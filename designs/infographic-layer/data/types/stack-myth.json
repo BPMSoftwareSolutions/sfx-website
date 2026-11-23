@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-myth",
+  "kind": "mark",
+  "label": "Myth",
+  "meaning": "A common myth, crossed: its mark in white on a disc of its tone, the myth in quotes in the tone's ink, and the truth under it. The box is 74 units tall for one line of truth and 31 more for each line after.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "cons"},
+  "faces": [{"id": "title", "holds": "words", "required": true}, {"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
+  "parts": [
+    {"id": "badge", "joint": "lift", "circle": {"at": [16, 20], "r": 15}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "mark", "joint": "lift", "glyph": {"face": "glyph", "at": [6.5, 10.5], "size": 19, "color": "$feature.white", "stroke": 3.6}},
+    {"id": "title", "joint": "lift", "text": {"face": "title", "at": [44, 29], "size": 25, "weight": 700, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "label", "joint": "lift", "text": {"face": "label", "at": [44, "h / 2 + 25"], "size": 24, "weight": 500, "color": "$feature.text", "lineHeight": 31}},
+    {"id": "underline", "joint": "light", "layer": "overlay", "line": {"from": [44, "h - 1"], "to": ["w", "h - 1"]}, "stroke": "$feature.tones.{tone}.icon", "width": 2}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "lift", "label": "Lift", "type": "prismatic", "axis": "-y", "min": 0, "max": 16, "home": 0},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "lift"}
+    ],
+    "actions": {
+      "run": {"label": "Highlight the myth", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "pop": {"label": "Pop out", "seconds": 0.9, "keys": [{"at": 0, "joints": {"lift": 0, "light": 0}}, {"at": 0.3, "joints": {"lift": 7, "light": 0.9}}, {"at": 0.7, "joints": {"lift": 7, "light": 0.9}}, {"at": 1, "joints": {"lift": 0, "light": 0}}]}
+    }
+  }
+}

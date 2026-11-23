@@ -285,7 +285,8 @@
         "signin",
         "workbench",
         "workbench-author",
-        "workbench-learning"
+        "workbench-learning",
+        "workbench-library"
       ]
     }
   }

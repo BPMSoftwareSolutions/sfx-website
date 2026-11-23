@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-vpc",
+  "description": "Amazon VPC: its mark, for VPC, drawn from its vector (jsDelivr).",
+  "original": "d2487ec0f8c1144bb9adf2397ae6b14b8b6a95b471a036f5f7f83686743c935f.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

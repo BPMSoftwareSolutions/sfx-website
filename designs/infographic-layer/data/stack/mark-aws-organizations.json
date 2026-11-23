@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-aws-organizations",
+  "description": "AWS Organizations: its mark, for Organizations, drawn from its vector (jsDelivr).",
+  "original": "1da58a8e8615e599011f2b1505550b1f4aef93dc29dd3f5163a7df2e7eec0363.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

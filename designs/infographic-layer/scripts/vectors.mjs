@@ -48,6 +48,14 @@ export function wrapped(png, where) {
  * @param {string} svg @param {number} mark the longer side, in pixels @param {string | undefined} fill @param {string} where @param {string} [box]
  */
 export function prepared(svg, mark, fill, where, box) {
+  // A DOCTYPE (as an illustrator's export writes, entities declared in it) is dropped and its entities expanded where the document uses them, so
+  // the file is a plain SVG: its root first after any comments, as a browser and the app's own sniffer (src/lib/image.js) know one.
+  const doctype = /<!DOCTYPE[^[>]*(?:\[([\s\S]*?)\])?\s*>/i.exec(svg);
+  if (doctype) {
+    const entities = new Map([...(doctype[1] ?? '').matchAll(/<!ENTITY\s+([A-Za-z_][\w.-]*)\s+(["'])([\s\S]*?)\2\s*>/g)].map((m) => [m[1], m[3]]));
+    svg = svg.slice(0, doctype.index) + svg.slice(doctype.index + doctype[0].length);
+    if (entities.size) svg = svg.replace(/&([A-Za-z_][\w.-]*);/g, (all, name) => entities.get(name) ?? all);
+  }
   const root = /<svg\b[^>]*>/.exec(svg);
   if (!root) throw new Error(`${where}: not an SVG document`);
   const tag = box ? root[0].replace(/\sviewBox=(["'])[^"']*\1/, '').replace('<svg', `<svg viewBox="${box}"`) : root[0];

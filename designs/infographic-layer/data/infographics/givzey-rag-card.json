@@ -1,0 +1,51 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "givzey-rag-card",
+  "title": "RAG · on Givzey's stack",
+  "about": "The RAG tier of the fundraising stack poster: a donor question searches OpenSearch and RDS at once, and Bedrock answers from what comes back, citing the agreement. Placed on the poster.",
+  "source": {
+    "description": "The RAG column of the owner's example (Agentic AI Stack), its words written for fundraising and its diagram built from the services Givzey's platform engineering posting names.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [639, 940]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "stack-panel", "box": [0, 0, 639, 940], "label": "RAG", "faces": {"definition": ["An LLM plus your donor records,", "retrieved at question time."]}, "vars": {"tone": "blue"}},
+    {"id": "zone", "role": "group", "object": "stack-zone", "box": [12, 176, 615, 470], "label": "Retrieval on OpenSearch and RDS", "vars": {"tone": "blue"}},
+    {"id": "question", "role": "node", "object": "stack-node", "box": [169.5, 218, 300, 72], "label": "Donor question", "faces": {"detail": "What's left on Ana's pledge?"}, "glyph": "chat", "vars": {"tone": "blue"}},
+    {"id": "opensearch", "role": "node", "object": "stack-node", "box": [36, 326, 268, 72], "label": "OpenSearch", "faces": {"detail": "Agreements & notes"}, "artwork": {"logo": {"asset": "mark-amazon-opensearch-service"}}, "vars": {"tone": "blue"}},
+    {"id": "rds", "role": "node", "object": "stack-node", "box": [335, 326, 268, 72], "label": "Amazon RDS", "faces": {"detail": "Pledges & payments"}, "artwork": {"logo": {"asset": "mark-amazon-rds"}}, "vars": {"tone": "blue"}},
+    {"id": "bedrock", "role": "node", "object": "stack-node", "box": [169.5, 434, 300, 72], "label": "Amazon Bedrock", "faces": {"detail": "Answers from that context"}, "artwork": {"logo": {"asset": "mark-amazon-bedrock"}}, "vars": {"tone": "blue"}},
+    {"id": "answer", "role": "node", "object": "stack-node", "box": [169.5, 542, 300, 72], "label": "Grounded answer", "faces": {"detail": "Cites the agreement"}, "glyph": "check-circle", "vars": {"tone": "blue"}},
+    {"id": "uses", "role": "label", "object": "stack-heading", "box": [32, 664, 575, 40], "label": "Fundraising uses", "vars": {"tone": "blue"}},
+    {"id": "use-1", "role": "note", "object": "stack-point", "box": [32, 722, 575, 40], "label": "Gift-agreement Q&A", "glyph": "tick"},
+    {"id": "use-2", "role": "note", "object": "stack-point", "box": [32, 774, 575, 40], "label": "Pledge and payment status", "glyph": "tick"},
+    {"id": "use-3", "role": "note", "object": "stack-point", "box": [32, 826, 575, 40], "label": "Accounting-guidance lookups", "glyph": "tick"},
+    {"id": "use-4", "role": "note", "object": "stack-point", "box": [32, 878, 575, 40], "label": "Fewer made-up donor facts", "glyph": "tick"}
+  ],
+  "links": [
+    {"id": "question--opensearch", "object": "flow-arrow", "from": "question", "to": "opensearch", "route": [[319.5, 290], [319.5, 308], [170, 308], [170, 326]]},
+    {"id": "question--rds", "object": "flow-arrow", "from": "question", "to": "rds", "route": [[319.5, 290], [319.5, 308], [469, 308], [469, 326]]},
+    {"id": "opensearch--bedrock", "object": "flow-arrow", "from": "opensearch", "to": "bedrock", "route": [[170, 398], [170, 416], [319.5, 416], [319.5, 434]]},
+    {"id": "rds--bedrock", "object": "flow-arrow", "from": "rds", "to": "bedrock", "route": [[469, 398], [469, 416], [319.5, 416], [319.5, 434]]},
+    {"id": "bedrock--answer", "object": "flow-arrow", "from": "bedrock", "to": "answer", "route": [[319.5, 506], [319.5, 542]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How RAG answers a donor question", "rest": 2.6, "steps": [
+      ["question--opensearch", "question--rds"],
+      ["opensearch--bedrock", "rds--bedrock"],
+      ["bedrock--answer"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 5.55, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "uses", "action": "run", "start": 2.9, "repeat": "once", "trace": "how"},
+    {"act": "use-1", "action": "pop", "start": 3, "repeat": "once", "trace": "how"},
+    {"act": "use-2", "action": "pop", "start": 3.25, "repeat": "once", "trace": "how"},
+    {"act": "use-3", "action": "pop", "start": 3.5, "repeat": "once", "trace": "how"},
+    {"act": "use-4", "action": "pop", "start": 3.75, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

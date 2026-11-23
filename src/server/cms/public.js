@@ -10,7 +10,8 @@
  *             ctx.data; 404 unless the article is public; archived articles render, noindex
  *   media     <media endpoint>/<id><extension>: the stored bytes, immutable caching (the id is the content
  *             hash), sandboxed and never sniffed (contracts/cms/media.schema.json)
- *   feed      the articles Atom feed: the serialization of feedModel() (contracts/observed/articles-feed)
+ *   marks     <marks endpoint>/<first 24 hex digits><extension>: a product logo's file (contracts/cms/mark.schema.json), served as media
+ *   feed     the articles Atom feed: the serialization of feedModel() (contracts/observed/articles-feed)
  */
 import { escapeHtml } from '../../lib/html.js';
 import { renderMarkdown } from '../../lib/markdown.js';
@@ -41,17 +42,18 @@ const MEDIA_FILE = /^([a-f0-9]{24})(\.[a-z0-9]{2,5})$/;
  * empty feed); `feedCopy` the feed's copy (src/content/articles.json `feed`); `lastmod` the site date.
  * @param {{
  *   cms: import('./service.js').Cms,
+ *   marks: ReturnType<typeof import('./marks.js').createMarks>,
  *   http: import('../../lib/http.js').Http,
  *   renderer: import('../render.js').Renderer,
  *   policy: import('../../policy/cms.js').CmsPolicy,
- *   endpoints: {media: string, articlesFeed: string},
+ *   endpoints: {media: string, marks: string, articlesFeed: string},
  *   articlesPath: string | null,
  *   siteName: string,
  *   feedCopy: {title: string, subtitle: string},
  *   lastmod: string,
  * }} deps
  */
-export function createCmsPublic({ cms, http, renderer, policy, endpoints, articlesPath, siteName, feedCopy, lastmod }) {
+export function createCmsPublic({ cms, marks, http, renderer, policy, endpoints, articlesPath, siteName, feedCopy, lastmod }) {
   /**
    * The media the given ids name, with the URL each is served at.
    * @param {Map<string, any>} all @param {(string | undefined)[]} ids
@@ -176,7 +178,25 @@ export function createCmsPublic({ cms, http, renderer, policy, endpoints, articl
     return (await cms.listed()).filter((a) => !a.seo.noindex).map((a) => ({ path: `${articlesPath}/${a.slug}`, lastmod: lastChange(a).slice(0, 10) }));
   }
 
-  return { listing, item, media, feed, feedModel, contentUrls };
+  /**
+   * A mark's file (src/server/cms/marks.js): served as media is, immutable (its name is its digest), sandboxed and never sniffed.
+   * @param {import('node:http').IncomingMessage} req @param {import('node:http').ServerResponse} res @param {URL} url
+   */
+  async function markFile(req, res, url) {
+    const file = await marks.file(url.pathname.slice(endpoints.marks.length + 1));
+    if (!file) return renderer.notFound(req, res, url);
+    const csp = res.getHeader('Content-Security-Policy');
+    return http.send(req, res, {
+      body: file.bytes,
+      contentType: file.contentType,
+      cacheControl: http.cacheControl.versionedAsset,
+      etag: true,
+      compress: file.contentType === 'image/svg+xml',
+      headers: { 'Content-Security-Policy': `${csp ? `${csp}; ` : ''}sandbox`, 'X-Content-Type-Options': 'nosniff' },
+    });
+  }
+
+  return { listing, item, media, marks: markFile, feed, feedModel, contentUrls };
 }
 
 /** @typedef {ReturnType<typeof createCmsPublic>} CmsPublic */

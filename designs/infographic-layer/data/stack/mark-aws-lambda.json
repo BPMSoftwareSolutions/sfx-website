@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-aws-lambda",
+  "description": "AWS Lambda: its mark, for Lambda, drawn from its vector (jsDelivr).",
+  "original": "9a7c65724eec3b01709727e9d964d8119f751f56ca60d1eb93cfbcde8b8d2074.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-title",
+  "kind": "mark",
+  "label": "Poster title",
+  "meaning": "A headline's words centred in their box on the poster's own ground, in the ground's title ink (dark on a light ground, light on a dark one), sized to the box: 0.82 of its height.",
+  "layer": "labels",
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "words", "text": {"face": "label", "at": ["w / 2", "h * 0.78"], "size": "h * 0.82", "weight": 800, "color": "$header.title.color", "anchor": "middle"}},
+    {"id": "glow", "joint": "light", "layer": "overlay", "text": {"face": "label", "at": ["w / 2", "h * 0.78"], "size": "h * 0.82", "weight": 800, "color": "$feature.tones.navy.glow", "anchor": "middle"}, "filter": "soft-glow"}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Highlight the title", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

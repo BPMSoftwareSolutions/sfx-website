@@ -21,6 +21,7 @@ import { validate as validateArticle } from '../../generated/validators/cms-arti
 import { validate as validateAuthor } from '../../generated/validators/cms-author.js';
 import { validate as validateCategory } from '../../generated/validators/cms-category.js';
 import { validate as validateMedia } from '../../generated/validators/cms-media.js';
+import { validate as validateMark } from '../../generated/validators/cms-mark.js';
 import { validate as validateRevision } from '../../generated/validators/cms-revision.js';
 import { validate as validateSettings } from '../../generated/validators/cms-settings.js';
 import { validate as validateVideo } from '../../generated/validators/cms-video.js';
@@ -44,12 +45,12 @@ import { describeErrors } from '../../lib/validate.js';
 import { candidateDigest } from '../../lib/composition.js';
 import fs from 'node:fs';
 
-/** @typedef {'scene-compositions'|'scene-model-calls'|'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'|'authoring-profiles'|'retained-outcomes'|'learning-scene-artifacts'} Collection */
+/** @typedef {'scene-compositions'|'scene-model-calls'|'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'marks'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'|'authoring-profiles'|'retained-outcomes'|'learning-scene-artifacts'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
 export const COLLECTIONS = Object.freeze({
-  'scene-compositions': { contract: 'https://www.sidefx.io/contracts/workbench/scene-composition/v1.json', validate: validateSceneComposition },
+  'scene-compositions': { contract: 'https://www.sidefx.io/contracts/workbench/scene-composition/v2.json', validate: validateSceneComposition },
   'scene-model-calls': { contract: 'https://www.sidefx.io/contracts/workbench/scene-model-call/v1.json', validate: validateSceneModelCall },
   articles: { contract: 'https://www.sidefx.io/contracts/cms/article/v2.json', validate: /** @type {Validator} */ (validateArticle) },
   revisions: { contract: 'https://www.sidefx.io/contracts/cms/revision/v2.json', validate: /** @type {Validator} */ (validateRevision) },
@@ -57,6 +58,8 @@ export const COLLECTIONS = Object.freeze({
   categories: { contract: 'https://www.sidefx.io/contracts/cms/category/v2.json', validate: /** @type {Validator} */ (validateCategory) },
   videos: { contract: 'https://www.sidefx.io/contracts/cms/video/v2.json', validate: /** @type {Validator} */ (validateVideo) },
   media: { contract: 'https://www.sidefx.io/contracts/cms/media/v2.json', validate: /** @type {Validator} */ (validateMedia) },
+  // Product logos named by reference as mark:<id> (designs/marks); their files are binaries mark-<digest 24>, apart from media's.
+  marks: { contract: 'https://www.sidefx.io/contracts/cms/mark/v1.json', validate: /** @type {Validator} */ (validateMark) },
   settings: { contract: 'https://www.sidefx.io/contracts/cms/settings/v2.json', validate: /** @type {Validator} */ (validateSettings) },
   readings: { contract: 'https://www.sidefx.io/contracts/cms/estate-reading/v1.json', validate: /** @type {Validator} */ (validateReading) },
   // One person's workbench conversations (docs/workbench-plan.md section 7), keyed by principal (W6).
@@ -89,7 +92,7 @@ export const COLLECTIONS = Object.freeze({
   // F03), one per run, create-only under p<principal>.<runId> (W6), each referenced by its turn's result by digest.
   'retained-outcomes': { contract: 'https://www.sidefx.io/contracts/workbench/retained-outcome/v1.json', validate: /** @type {Validator} */ (validateRetainedOutcome) },
   // A landed Scene Builder scene, kept once under its content digest; its composition names it by identity and digest.
-  'learning-scene-artifacts': { contract: 'https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v1.json', validate: /** @type {Validator} */ (validateSceneArtifact) },
+  'learning-scene-artifacts': { contract: 'https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v2.json', validate: /** @type {Validator} */ (validateSceneArtifact) },
 });
 
 /** @type {readonly Collection[]} */

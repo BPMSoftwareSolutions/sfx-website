@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v2.json",
   "title": "Retained Studio scene",
   "description": "An immutable, schema-checked scene at its content digest. The artifact is stored once; the composition that landed it refers to it by `reference`, and its lesson and estate outputs are named by reference inside it.",
   "type": "object",
@@ -63,7 +63,7 @@
           "const": "pattern"
         },
         "artifact": {
-          "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v1.json"
+          "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-candidate/v2.json"
         }
       }
     },

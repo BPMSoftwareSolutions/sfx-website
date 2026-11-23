@@ -10,7 +10,7 @@ Requirements: the owner's ["SideFX — Content Management & Distribution Require
 |---|---|---|
 | 0 Invariants | content store boundary (validate before write, after read), lifecycle service, visibility, image sniffing, Markdown renderer, multipart parser, editor URL space | `src/store/content/`, `src/server/cms/service.js`, `src/lib/image.js`, `src/lib/markdown.js`, `src/lib/multipart.js`, `src/lib/editor-paths.js` |
 | 1 Contracts | one per collection (`cms/*`), editor input (`cms/input/*`), editor view data (`cms/editor-view`), policy (`policy/cms`, `policy/youtube-csp`), copy (`content/articles`, `content/cms-admin`), queries (`query/articles`, `query/editor`), observed outputs (`observed/articles-feed`, `observed/article-jsonld`, `observed/media-response`), Blob responses (`external/blob-list`); bumped `policy/endpoints` v2, `route` v4, `page-context` v5, `health-ready` v2, `env` v2, `policy/storage` v2 | `contracts/` |
-| 2 Variability | the articles, authors, categories, videos, media and settings themselves, and estate readings | the content store (Azure Blob in production) |
+| 2 Variability | the articles, authors, categories, videos, media and settings themselves, estate readings, and the logos (marks) | the content store (Azure Blob in production) |
 
 The routes `/articles` and `/videos` are ordinary registered pages (`src/content/routes.json`) that declare `"collection"`. That makes them navigable, linkable and in the sitemap like any page, while their content comes from the store.
 
@@ -25,6 +25,7 @@ The routes `/articles` and `/videos` are ordinary registered pages (`src/content
 | `videos` | `cms/video` v2 | YouTube id | title, description, topics, duration, thumbnail override |
 | `media` | `cms/media` v2 | SHA-256 prefix | metadata; bytes stored beside it under the same id |
 | `settings` | `cms/settings` v2 | `publishing` | YouTube channel |
+| `marks` | `cms/mark` v1 | `<set>.<mark>` | product logos (the approved design, [designs/marks](../designs/marks/README.md)): what each stands for, its categories, what it was made from and its terms, and the SHA-256 of each file (the SVG, the 512 px PNG tile and, for a mark drawn in one dark color, their white versions), stored once each as the binaries `mark-<first 24 hex digits>`, apart from the media, so deleting an article's image never removes a logo. Published whole by `scripts/marks/publish.mjs`, never typed; content names one as `mark:<id>` ([below](#marks-logos-named-by-reference)) |
 | `readings` | `cms/estate-reading` v1 | `<kind>.<sequence>` | estate readings: one immutable document per capture, with the value, when it was observed, the SHA-256 of the SideFX API's answer, where it came from and who captured it ([estate-readings.md](estate-readings.md)) |
 | `workbench` | `workbench/conversation` v1 | `p<principal>.<conversation id>` | the agentic workbench's conversations, each private to the person whose principal starts its key. They are not published content: the workbench (`src/server/workbench/`) writes them, never the editor ([workbench.md](workbench.md)) |
 
@@ -113,7 +114,18 @@ Articles are written and reviewed to the [SideFX Article Production Standard](co
 | `/videos` | every video: thumbnail, description, topics, link to YouTube and the channel, and the articles that feature it |
 | `/articles.xml` | Atom feed of listed articles |
 | `/media/<id><ext>` | uploaded images, immutable caching, `Content-Security-Policy: sandbox`, nosniff |
+| `/marks/<first 24 hex digits of its SHA-256><ext>` | a logo's file, served as media is: immutable caching, sandboxed, nosniff; the extension is the one the bytes' own type decides |
 | `/sitemap.xml` | includes every listed article |
+
+## Marks: logos named by reference
+
+The approved design is [designs/marks](../designs/marks/README.md). A logo is kept once, in the `marks` collection, and content names it by reference: a lesson's diagram, an infographic's artwork or a scene writes `mark:<set>.<mark>` (`mark:cncf.kubernetes`) and nothing else of it. One rule draws the file each place needs (`src/lib/marks.js`): the 512 px tile, or its white tile on a dark ground for a mark drawn in one dark color. An infographic's artwork binding, a paint's pattern and a thing's glyph resolve it in the engine (`src/lib/infographic/engine.js` `kitOf`, drawn by `draw.js`); a Spatial scene stands it at its tile's proportions (`src/views/workbench/scene-figure.js`); a Learning Studio diagram's icon may name one (`content/workbench-learning-diagram` v6), laid out as a square of the icon's size. A reference to a mark the store does not hold draws nothing.
+
+The server holds the marks in memory (`src/server/cms/marks.js` `current()`): read once, then read again in the background once the held copy is older than `policy/cms` `cache.publicTtlSeconds`, so a page never waits on it but the first; the Blob store keeps the documents between listings, so a listing reads only what changed. A workbench request keeps the index current before it draws.
+
+Publishing is `node scripts/marks/publish.mjs ai-ecosystem` (the AI ecosystem's marks, as the infographic layer made them) and `node scripts/marks/publish.mjs cncf <export-dir>` (the CNCF landscape's, as `designs/infographic-layer/scripts/landscape.mjs` exported them), through the app's own module. They write into the local proof's store (`data/proof`) unless given `--production`, which is on the owner's word. Only bytes the store does not hold yet are sent, and a document is written only when something in it changed. A vector over the contract's ceiling for one file is left out, and the mark is published with its tile.
+
+The library, Workbench › Library › Logos, shows them ([workbench.md](workbench.md#the-logo-library)).
 
 YouTube embeds use `https://www.youtube-nocookie.com/embed/<id>` (CSP `frame-src`), thumbnails `https://i.ytimg.com` (CSP `img-src`); both origins are fixed in `src/policy/cms.json`.
 

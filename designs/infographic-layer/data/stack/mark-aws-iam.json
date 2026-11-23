@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-aws-iam",
+  "description": "AWS Identity and Access Management: its mark, for IAM, drawn from its vector (jsDelivr).",
+  "original": "799d7c6fb0983ed6d487b131817f4fc8c503f86b44b89180808843dbfe26b291.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

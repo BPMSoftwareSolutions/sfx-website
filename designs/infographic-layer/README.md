@@ -286,9 +286,10 @@ The seven pages above are five layouts of two diagrams. Each layout is data (`da
 node designs/infographic-layer/scripts/check.mjs
 node --watch designs/infographic-layer/scripts/serve.mjs [--port <port>]
 node designs/infographic-layer/scripts/look.mjs <id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press <control>,...] [--spatial <ms>] [--parity]
+node designs/infographic-layer/scripts/times.mjs <id> [<trace>]
 ```
 
-`look.mjs --press` takes controls, traces and views, so `--live 600 --press 04-4,spatial,wait,flat` walks what a person does: pick a trace, switch to Spatial in place, watch, and switch back.
+`times.mjs` prints when each step of each trace starts, counted from its trace's start as a track's `start` is, so tracks (a checklist that pops once a flow is done, a shot held for a trace) are timed from the clock itself. `look.mjs --press` takes controls, traces and views, so `--live 600 --press 04-4,spatial,wait,flat` walks what a person does: pick a trace, switch to Spatial in place, watch, and switch back.
 
 `check.mjs` takes under a second. For every infographic it checks:
 - its contract, and every name it uses, through the one resolver;
@@ -487,3 +488,65 @@ There are no estate reads or runs.
 2. Read it with `parity.mjs`: regions at 4× with a 5-pixel grid, and its colors with `--sample`.
 3. Make its repeated parts once, as infographics of their own, and place them; write the rest as things, at twice the example's pixels.
 4. Check it, and look at it beside the example with `parity.mjs --id`.
+
+## Company stack posters: agentic AI on a company's own stack
+
+The owner, 2026-11-23: “We want to create an infographic poster from the tech stack that Givzey is using in their industry. … It's about create domain-specific/industry agentic solutions using the common tech stacks that companies use in their industry.” And: “We will be doing this for many industries by simply taking job descriptions from different companies and posting illustrations of how to develop agentic solutions with their tech stack. We will generate gifs and videos that animate the orchestration in high fidelity.” The example is `Agentic AI Stack.png` at the design's root (LLM vs RAG vs AI Agents vs Agentic AI). The first company is Givzey (nonprofit fundraising), its stack read from its public platform engineering job posting: AWS (Organizations, IAM, VPC, ECS, Lambda, S3, RDS, SNS/SQS, CloudWatch), Pulumi, GitHub Actions, Python, Bedrock, SageMaker, OpenSearch, Dagster, PostgreSQL, Redis and New Relic.
+
+[Open the poster](http://127.0.0.1:4181/designs/infographic-layer/infographics/givzey-agentic-stack). It keeps every section of the example, written for fundraising, and builds each tier from the posting's own services, each product drawn by its own mark:
+
+| Section | What it shows |
+|---|---|
+| LLM | The officer's ask and the house style reach Bedrock at once; it drafts; the officer edits and sends. |
+| RAG | A donor question searches OpenSearch and RDS at once; Bedrock answers from both, citing the agreement. |
+| AI Agents | A Python agent on ECS: Bedrock decides, Lambda and SNS act at once, the agent observes and decides again, then the goal is met. |
+| Agentic AI | Dagster plans; a research agent and a SageMaker model work at once; a writer agent drafts; a reviewer sends it back once, then approves it into SQS. |
+| How the Stack Works | The five layers as nested rings (LLM, RAG, AI Agents, Agentic AI, Platform), each with its services' marks. |
+| Real-World Examples | Six fundraising tasks, each with the tier it needs. |
+| Build It on This Stack | One autonomous donor cycle: EventBridge wakes Dagster; four sources at once; a writer agent; an evaluation that sends it back once and a gift officer who approves the large asks; three actions at once; CloudWatch, then New Relic; and back to Dagster for the next run. Under it, the platform: git push, GitHub Actions, Pulumi, then ECS and Lambda at once, guarded by IAM, VPC and Organizations. |
+| Why This Matters, The Bigger Shift, Common Myths, The Future, At a Glance | The example's own sections, for fundraising. |
+
+It has seven traces, 57.4 seconds, in reading order: the four tiers (each card held in frame, its uses popping in turn once its flow is done), the layers (the dot climbs from the core outward, each layer's marks springing as it lights), the donor cycle, and shipping it. Autoplay traces plays them in turn. The footer credits the author and says where the stack came from: an illustration of what could be built on the stack the posting names, not Givzey's architecture, and not affiliated.
+
+**Made of pieces, placed by reference.** Each tier card (`givzey-llm-card` … `givzey-agentic-card`), the layers (`givzey-stack-layers`) and the cycle (`givzey-donor-cycle`) is an infographic of its own, so each can be shown or filmed alone; the poster (`givzey-agentic-stack`) places them and adds its own sections.
+
+**The kit, for every company: one look and fourteen types, all data.**
+- `stack-poster` is the product poster's look plus `slate`, the platform's tone, and a faster dot (520 units a second) for a poster this size.
+- `stack-panel` (a white panel under a glossy band of its tone, with an optional definition), `stack-zone` (a dashed field named in capitals), `stack-node` (a component: the product's mark, or a glyph for a person, agent or result, beside its name and role; it lights and springs as the flow arrives).
+- `stack-point` and `stack-myth` (a checked or crossed statement whose first line stays put however many lines follow), `stack-example` (a task and the tier it needs), `stack-layer` (a ring around the layers inside it), `stack-logo` (a mark alone), `stack-glance`, `stack-heading` and `stack-text`.
+- `stack-title`, `stack-subline` and `stack-chip` stand on the poster's ground. The first two take the ground's own inks (`header.title`, `header.subtitle`), so the title, the tagline and the source note turn light in Dark while the white panels stay white.
+- `author-credit` now inks the name in the ground's title color too. Its ink in Light is the same as before, so the processor GIF is unchanged; in Dark the name no longer disappears.
+
+**The marks.** `data/marks/company-stacks.json` holds the 20 products the posting names that no set had:
+- AWS services from AWS's own Architecture Icons, which AWS permits in architecture diagrams, read from the `aws-icons` 3.3.0 package (an MIT repackaging, pinned).
+- Pulumi, GitHub Actions, Docker, New Relic and Python from Simple Icons 16.37.0, in their brand colors.
+- Dagster's primary mark from its own repository at a pinned commit.
+- PostgreSQL and Redis are the AI ecosystem's marks, used from there.
+
+Simple Icons no longer carries AWS services. The CNCF landscape has several of these products, but its logos carry their names as wordmarks, too small to read on a chip, so it was not used for these.
+
+The set's recipes are `data/stack`. Its tiles are retained in the AI ecosystem's catalog, `data/ecosystem.json`, because the layer reads at most four artwork catalogs (`contracts/layer.draft.schema.json`) and a fifth would pass that bound. Each set's gallery shows only what its own recipes made: [the stack's](http://127.0.0.1:4181/designs/infographic-layer/stack) shows these 20, the ecosystem's its 87. `check.mjs` now keeps each set's folder and catalog by the set's declaration, so a new set is data only.
+
+**What it costs.**
+
+| Piece | Size |
+|---|---|
+| The poster's JSON | 10.4 KB |
+| A tier card | 4.4 to 5.4 KB |
+| The layers | 7.7 KB |
+| The cycle | 12.4 KB |
+| The fifteen kit types and the look | 25 KB |
+| The 20 mark tiles, by digest, cached once | 283 KB, from 29 KB of vectors |
+
+There are no estate reads or runs.
+
+**As a GIF and a video.** `givzey-agentic-stack-at-once` places the poster with every trace playing together and one fixed shot over the whole, as the processor poster's at-once edition does:
+
+```
+node designs/infographic-layer/scripts/video.mjs givzey-agentic-stack-at-once <out.gif> --theme light --camera still --width 1200 --height 1520 --fps 15 --lead 0.8 --tail 0.8
+node designs/infographic-layer/scripts/video.mjs givzey-agentic-stack <out.mp4> --theme light
+```
+
+The GIF runs all seven flows at once for the length of the longest, the donor cycle: 18.9 seconds and 3.0 MB at 1200 by 1520 (`givzey-agentic-stack-flows.gif` at the design's root, made in 53 seconds). The MP4 plays each trace in turn, the camera following.
+
+**The next company.** By the two-pages rule this poster is built once and the owner tries it before any other. The second company's poster then makes these pieces the template: it places them by reference and gives each thing its own words and marks by id (as the flow edition rebinds its portraits), so the layout, links, flows and tracks live once and a company is its words, its marks and its posting's new products in `company-stacks.json`.

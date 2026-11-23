@@ -1,0 +1,50 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "givzey-llm-card",
+  "title": "LLM · on Givzey's stack",
+  "about": "The LLM tier of the fundraising stack poster: a foundation model on Amazon Bedrock writes from the officer's ask and the house style at once, and a person sends what it drafts. Placed on the poster.",
+  "source": {
+    "description": "The LLM column of the owner's example (Agentic AI Stack), its words written for fundraising and its diagram built from the services Givzey's platform engineering posting names.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [639, 940]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "stack-panel", "box": [0, 0, 639, 940], "label": "LLM", "faces": {"definition": ["Writes and reasons from patterns it learned.", "It answers; a person acts."]}, "vars": {"tone": "orange"}},
+    {"id": "zone", "role": "group", "object": "stack-zone", "box": [12, 176, 615, 470], "label": "On Amazon Bedrock", "vars": {"tone": "orange"}},
+    {"id": "ask", "role": "node", "object": "stack-node", "box": [36, 218, 268, 72], "label": "Officer's ask", "faces": {"detail": "A thank-you for Ana"}, "glyph": "user", "vars": {"tone": "orange"}},
+    {"id": "style", "role": "node", "object": "stack-node", "box": [335, 218, 268, 72], "label": "House style", "faces": {"detail": "Voice, tone, signature"}, "glyph": "document", "vars": {"tone": "orange"}},
+    {"id": "bedrock", "role": "node", "object": "stack-node", "box": [169.5, 326, 300, 72], "label": "Amazon Bedrock", "faces": {"detail": "Foundation model writes"}, "artwork": {"logo": {"asset": "mark-amazon-bedrock"}}, "vars": {"tone": "orange"}},
+    {"id": "draft", "role": "node", "object": "stack-node", "box": [169.5, 434, 300, 72], "label": "Draft letter", "faces": {"detail": "Ready in seconds"}, "glyph": "envelope", "vars": {"tone": "orange"}},
+    {"id": "officer", "role": "node", "object": "stack-node", "box": [169.5, 542, 300, 72], "label": "Gift officer", "faces": {"detail": "Edits, then sends"}, "glyph": "user", "vars": {"tone": "orange"}},
+    {"id": "uses", "role": "label", "object": "stack-heading", "box": [32, 664, 575, 40], "label": "Fundraising uses", "vars": {"tone": "orange"}},
+    {"id": "use-1", "role": "note", "object": "stack-point", "box": [32, 722, 575, 40], "label": "Thank-you and stewardship letters", "glyph": "tick"},
+    {"id": "use-2", "role": "note", "object": "stack-point", "box": [32, 774, 575, 40], "label": "Summaries of visit and call notes", "glyph": "tick"},
+    {"id": "use-3", "role": "note", "object": "stack-point", "box": [32, 826, 575, 40], "label": "Gift-agreement terms in plain words", "glyph": "tick"},
+    {"id": "use-4", "role": "note", "object": "stack-point", "box": [32, 878, 575, 40], "label": "Appeals in each donor's language", "glyph": "tick"}
+  ],
+  "links": [
+    {"id": "ask--bedrock", "object": "flow-arrow", "from": "ask", "to": "bedrock", "route": [[170, 290], [170, 308], [319.5, 308], [319.5, 326]]},
+    {"id": "style--bedrock", "object": "flow-arrow", "from": "style", "to": "bedrock", "route": [[469, 290], [469, 308], [319.5, 308], [319.5, 326]]},
+    {"id": "bedrock--draft", "object": "flow-arrow", "from": "bedrock", "to": "draft", "route": [[319.5, 398], [319.5, 434]]},
+    {"id": "draft--officer", "object": "flow-arrow", "from": "draft", "to": "officer", "route": [[319.5, 506], [319.5, 542]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How an LLM drafts a donor letter", "rest": 2.6, "steps": [
+      ["ask--bedrock", "style--bedrock"],
+      ["bedrock--draft"],
+      ["draft--officer"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 5.55, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "uses", "action": "run", "start": 2.9, "repeat": "once", "trace": "how"},
+    {"act": "use-1", "action": "pop", "start": 3, "repeat": "once", "trace": "how"},
+    {"act": "use-2", "action": "pop", "start": 3.25, "repeat": "once", "trace": "how"},
+    {"act": "use-3", "action": "pop", "start": 3.5, "repeat": "once", "trace": "how"},
+    {"act": "use-4", "action": "pop", "start": 3.75, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

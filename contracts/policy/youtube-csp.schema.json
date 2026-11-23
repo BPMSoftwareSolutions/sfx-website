@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/youtube-csp/v2.json",
+  "$id": "https://www.sidefx.io/contracts/policy/youtube-csp/v3.json",
   "title": "Content-Security-Policy allows the YouTube embeds",
   "description": "The frame and image sources of the HTTP policy's CSP (src/policy/http.json), extracted by scripts/contracts/sources/csp.mjs, against the YouTube origins of the publishing policy (contracts/policy/cms.schema.json). Embedded videos and thumbnails load only if the CSP allows those origins; frames load from nowhere else.",
   "type": "object",
@@ -14,14 +14,14 @@
       "type": "array",
       "minItems": 1,
       "items": {
-        "$ref": "https://www.sidefx.io/contracts/policy/cms/v2.json#/properties/youtube/properties/embedOrigin"
+        "$ref": "https://www.sidefx.io/contracts/policy/cms/v3.json#/properties/youtube/properties/embedOrigin"
       },
       "$comment": "frame-src lists exactly the privacy-enhanced YouTube embed origin: nothing else may be framed."
     },
     "imgSrc": {
       "type": "array",
       "contains": {
-        "$ref": "https://www.sidefx.io/contracts/policy/cms/v2.json#/properties/youtube/properties/thumbnailOrigin"
+        "$ref": "https://www.sidefx.io/contracts/policy/cms/v3.json#/properties/youtube/properties/thumbnailOrigin"
       },
       "$comment": "img-src includes the YouTube thumbnail origin the Videos page loads thumbnails from."
     }

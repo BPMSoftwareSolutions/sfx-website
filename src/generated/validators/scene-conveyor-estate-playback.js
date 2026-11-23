@@ -3,32 +3,32 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate1130;
-const schema1745 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-playback/v1.json","title":"Scene Builder estate Spatial stage payload","description":"A projection of a teaching estateâ€™s assembly for the shared renderer, with parallel legs kept in each declared step.","type":"object","additionalProperties":false,"properties":{"run":{"type":"object","additionalProperties":false,"properties":{"state":{"const":"read"}},"required":["state"]},"cards":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"kind":{"const":"capability"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"within":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"ports":{"type":"array","minItems":0,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"contractId":{"type":"string","minLength":1},"variants":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}}},"required":["id","contractId"]}},"circuit":{"type":"object","additionalProperties":false,"properties":{"state":{"const":"read"},"scenarios":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"operations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"label":{"type":"string","minLength":1},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/kind"},"role":{"enum":["step","call"]}},"required":["id","label","kind","role"]}}},"required":["id","operations"]}},"footprint":{"type":"number","exclusiveMinimum":0,"description":"The minimum spacing between the centers of neighbouring machines before the circuit applies its scale."}},"required":["state","scenarios","footprint"]}},"required":["id","kind","capabilityId","ports","circuit"]}},"bindings":{"type":"array","minItems":0,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/binding"}},"links":{"type":"array","minItems":0,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped"]},"from":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"to":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"label":{"type":"string","minLength":1}},"required":["id","kind","from","to"]}},"layout":{"type":"object","additionalProperties":false,"properties":{"camera":{"type":"string","minLength":1},"positions":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/floor"}},"required":["card","at"]}}},"required":["camera","positions"]},"selection":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"}}},"labels":{"type":"boolean"},"program":{"type":"array","minItems":1,"items":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"ref":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"from":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"port":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"to":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"port":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]}},"required":["ref","from","to"]}}},"labelBudget":{"type":"integer","minimum":1},"labelMeasure":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"}},"required":["run","cards","bindings","links","layout","selection","labels","program","labelBudget","labelMeasure"]};
-const schema1334 = {"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."};
-const schema1332 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
-const schema1355 = {"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."};
-const schema1345 = {"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."};
-const schema1352 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."};
-const schema1771 = {"type":"object","additionalProperties":false,"required":["width","height","lineHeight","font","weight"],"properties":{"width":{"type":"number","exclusiveMinimum":0},"height":{"type":"number","exclusiveMinimum":0},"lineHeight":{"type":"number","exclusiveMinimum":0},"font":{"type":"string","pattern":"^[0-9]+px$"},"weight":{"type":"integer","minimum":100,"maximum":900}}};
+export const validate = validate1140;
+const schema1750 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-playback/v1.json","title":"Scene Builder estate Spatial stage payload","description":"A projection of a teaching estateâ€™s assembly for the shared renderer, with parallel legs kept in each declared step.","type":"object","additionalProperties":false,"properties":{"run":{"type":"object","additionalProperties":false,"properties":{"state":{"const":"read"}},"required":["state"]},"cards":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"kind":{"const":"capability"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"within":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"ports":{"type":"array","minItems":0,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"contractId":{"type":"string","minLength":1},"variants":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}}},"required":["id","contractId"]}},"circuit":{"type":"object","additionalProperties":false,"properties":{"state":{"const":"read"},"scenarios":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"operations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"label":{"type":"string","minLength":1},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/kind"},"role":{"enum":["step","call"]}},"required":["id","label","kind","role"]}}},"required":["id","operations"]}},"footprint":{"type":"number","exclusiveMinimum":0,"description":"The minimum spacing between the centers of neighbouring machines before the circuit applies its scale."}},"required":["state","scenarios","footprint"]}},"required":["id","kind","capabilityId","ports","circuit"]}},"bindings":{"type":"array","minItems":0,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/binding"}},"links":{"type":"array","minItems":0,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped"]},"from":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"to":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"label":{"type":"string","minLength":1}},"required":["id","kind","from","to"]}},"layout":{"type":"object","additionalProperties":false,"properties":{"camera":{"type":"string","minLength":1},"positions":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/floor"}},"required":["card","at"]}}},"required":["camera","positions"]},"selection":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"}}},"labels":{"type":"boolean"},"program":{"type":"array","minItems":1,"items":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"ref":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"from":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"port":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"to":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"port":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]}},"required":["ref","from","to"]}}},"labelBudget":{"type":"integer","minimum":1},"labelMeasure":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"}},"required":["run","cards","bindings","links","layout","selection","labels","program","labelBudget","labelMeasure"]};
+const schema1339 = {"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."};
+const schema1337 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
+const schema1360 = {"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."};
+const schema1350 = {"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."};
+const schema1357 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."};
+const schema1776 = {"type":"object","additionalProperties":false,"required":["width","height","lineHeight","font","weight"],"properties":{"width":{"type":"number","exclusiveMinimum":0},"height":{"type":"number","exclusiveMinimum":0},"lineHeight":{"type":"number","exclusiveMinimum":0},"font":{"type":"string","pattern":"^[0-9]+px$"},"weight":{"type":"integer","minimum":100,"maximum":900}}};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern222 = new RegExp("^c[0-9]{1,4}$", "u");
+const pattern236 = new RegExp("^c[0-9]{1,4}$", "u");
 const pattern27 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
-const pattern788 = new RegExp("^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$", "u");
-const pattern782 = new RegExp("^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "u");
-const pattern1123 = new RegExp("^[0-9]+px$", "u");
-const schema1339 = {"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}};
-const schema1340 = {"type":"string","pattern":"^b[0-9]{1,4}$"};
-const pattern223 = new RegExp("^b[0-9]{1,4}$", "u");
-const schema1341 = {"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}};
-const schema1337 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
-const pattern728 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+const pattern803 = new RegExp("^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$", "u");
+const pattern797 = new RegExp("^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "u");
+const pattern1138 = new RegExp("^[0-9]+px$", "u");
+const schema1344 = {"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}};
+const schema1345 = {"type":"string","pattern":"^b[0-9]{1,4}$"};
+const pattern237 = new RegExp("^b[0-9]{1,4}$", "u");
+const schema1346 = {"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}};
+const schema1342 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
+const pattern743 = new RegExp("^[a-z][a-z0-9-]*$", "u");
 
-function validate924(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate934(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate924.evaluated;
+const evaluated0 = validate934.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -71,7 +71,7 @@ errors++;
 if(data.card !== undefined){
 let data0 = data.card;
 if(typeof data0 === "string"){
-if(!pattern222.test(data0)){
+if(!pattern236.test(data0)){
 const err3 = {instancePath:instancePath+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -106,7 +106,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern728.test(data1)){
+if(!pattern743.test(data1)){
 const err6 = {instancePath:instancePath+"/port",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -139,16 +139,16 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate924.errors = vErrors;
+validate934.errors = vErrors;
 return errors === 0;
 }
-validate924.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate934.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1131(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1141(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1131.evaluated;
+const evaluated0 = validate1141.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -211,7 +211,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern223.test(data0)){
+if(!pattern237.test(data0)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -234,21 +234,21 @@ errors++;
 }
 }
 if(data.from !== undefined){
-if(!(validate924(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate924.errors : vErrors.concat(validate924.errors);
+if(!(validate934(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
 errors = vErrors.length;
 }
 }
 if(data.to !== undefined){
-if(!(validate924(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate924.errors : vErrors.concat(validate924.errors);
+if(!(validate934(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
 errors = vErrors.length;
 }
 }
 if(data.state !== undefined){
 let data3 = data.state;
 if(!((((((data3 === "unchecked") || (data3 === "holds")) || (data3 === "does-not-hold")) || (data3 === "stale")) || (data3 === "unavailable")) || (data3 === "not-published"))){
-const err7 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema1339.properties.state.enum},message:"must be equal to one of the allowed values"};
+const err7 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema1344.properties.state.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -269,17 +269,17 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate1131.errors = vErrors;
+validate1141.errors = vErrors;
 return errors === 0;
 }
-validate1131.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1141.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1130(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1140(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-playback/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1130.evaluated;
+const evaluated0 = validate1140.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -388,7 +388,7 @@ vErrors.push(err9);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1745.properties, key0))){
+if(!(func80.call(schema1750.properties, key0))){
 const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err10];
@@ -530,7 +530,7 @@ errors++;
 if(data3.id !== undefined){
 let data4 = data3.id;
 if(typeof data4 === "string"){
-if(!pattern222.test(data4)){
+if(!pattern236.test(data4)){
 const err22 = {instancePath:instancePath+"/cards/" + i0+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -602,7 +602,7 @@ errors++;
 if(data3.within !== undefined){
 let data7 = data3.within;
 if(typeof data7 === "string"){
-if(!pattern222.test(data7)){
+if(!pattern236.test(data7)){
 const err28 = {instancePath:instancePath+"/cards/" + i0+"/within",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -1091,7 +1091,7 @@ vErrors.push(err68);
 }
 errors++;
 }
-if(!pattern788.test(data23)){
+if(!pattern803.test(data23)){
 const err69 = {instancePath:instancePath+"/cards/" + i0+"/circuit/scenarios/" + i3+"/operations/" + i4+"/kind",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/kind/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"+"\""};
 if(vErrors === null){
 vErrors = [err69];
@@ -1116,7 +1116,7 @@ errors++;
 if(data20.role !== undefined){
 let data24 = data20.role;
 if(!((data24 === "step") || (data24 === "call"))){
-const err71 = {instancePath:instancePath+"/cards/" + i0+"/circuit/scenarios/" + i3+"/operations/" + i4+"/role",schemaPath:"#/properties/cards/items/properties/circuit/properties/scenarios/items/properties/operations/items/properties/role/enum",keyword:"enum",params:{allowedValues: schema1745.properties.cards.items.properties.circuit.properties.scenarios.items.properties.operations.items.properties.role.enum},message:"must be equal to one of the allowed values"};
+const err71 = {instancePath:instancePath+"/cards/" + i0+"/circuit/scenarios/" + i3+"/operations/" + i4+"/role",schemaPath:"#/properties/cards/items/properties/circuit/properties/scenarios/items/properties/operations/items/properties/role/enum",keyword:"enum",params:{allowedValues: schema1750.properties.cards.items.properties.circuit.properties.scenarios.items.properties.operations.items.properties.role.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err71];
 }
@@ -1250,8 +1250,8 @@ errors++;
 }
 const len5 = data26.length;
 for(let i5=0; i5<len5; i5++){
-if(!(validate1131(data26[i5], {instancePath:instancePath+"/bindings/" + i5,parentData:data26,parentDataProperty:i5,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1131.errors : vErrors.concat(validate1131.errors);
+if(!(validate1141(data26[i5], {instancePath:instancePath+"/bindings/" + i5,parentData:data26,parentDataProperty:i5,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1141.errors : vErrors.concat(validate1141.errors);
 errors = vErrors.length;
 }
 }
@@ -1349,7 +1349,7 @@ vErrors.push(err89);
 }
 errors++;
 }
-if(!pattern782.test(data30)){
+if(!pattern797.test(data30)){
 const err90 = {instancePath:instancePath+"/links/" + i6+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err90];
@@ -1374,7 +1374,7 @@ errors++;
 if(data29.kind !== undefined){
 let data31 = data29.kind;
 if(!((((data31 === "request-named") || (data31 === "scenario-child")) || (data31 === "port-mechanic")) || (data31 === "unmapped"))){
-const err92 = {instancePath:instancePath+"/links/" + i6+"/kind",schemaPath:"#/properties/links/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1745.properties.links.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err92 = {instancePath:instancePath+"/links/" + i6+"/kind",schemaPath:"#/properties/links/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1750.properties.links.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err92];
 }
@@ -1412,7 +1412,7 @@ errors++;
 if(data32.card !== undefined){
 let data33 = data32.card;
 if(typeof data33 === "string"){
-if(!pattern222.test(data33)){
+if(!pattern236.test(data33)){
 const err95 = {instancePath:instancePath+"/links/" + i6+"/from/card",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err95];
@@ -1509,7 +1509,7 @@ errors++;
 if(data35.card !== undefined){
 let data36 = data35.card;
 if(typeof data36 === "string"){
-if(!pattern222.test(data36)){
+if(!pattern236.test(data36)){
 const err103 = {instancePath:instancePath+"/links/" + i6+"/to/card",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err103];
@@ -1739,7 +1739,7 @@ errors++;
 if(data42.card !== undefined){
 let data43 = data42.card;
 if(typeof data43 === "string"){
-if(!pattern222.test(data43)){
+if(!pattern236.test(data43)){
 const err122 = {instancePath:instancePath+"/layout/positions/" + i7+"/card",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err122];
@@ -1886,7 +1886,7 @@ errors++;
 if(data46.card !== undefined){
 let data47 = data46.card;
 if(typeof data47 === "string"){
-if(!pattern222.test(data47)){
+if(!pattern236.test(data47)){
 const err134 = {instancePath:instancePath+"/selection/card",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err134];
@@ -2018,7 +2018,7 @@ vErrors.push(err144);
 }
 errors++;
 }
-if(!pattern782.test(data52)){
+if(!pattern797.test(data52)){
 const err145 = {instancePath:instancePath+"/program/" + i9+"/" + i10+"/ref",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err145];
@@ -2068,7 +2068,7 @@ errors++;
 if(data53.card !== undefined){
 let data54 = data53.card;
 if(typeof data54 === "string"){
-if(!pattern222.test(data54)){
+if(!pattern236.test(data54)){
 const err149 = {instancePath:instancePath+"/program/" + i9+"/" + i10+"/from/card",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err149];
@@ -2200,7 +2200,7 @@ errors++;
 if(data57.card !== undefined){
 let data58 = data57.card;
 if(typeof data58 === "string"){
-if(!pattern222.test(data58)){
+if(!pattern236.test(data58)){
 const err160 = {instancePath:instancePath+"/program/" + i9+"/" + i10+"/to/card",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err160];
@@ -2508,7 +2508,7 @@ errors++;
 if(data62.font !== undefined){
 let data66 = data62.font;
 if(typeof data66 === "string"){
-if(!pattern1123.test(data66)){
+if(!pattern1138.test(data66)){
 const err186 = {instancePath:instancePath+"/labelMeasure/font",schemaPath:"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label/properties/font/pattern",keyword:"pattern",params:{pattern: "^[0-9]+px$"},message:"must match pattern \""+"^[0-9]+px$"+"\""};
 if(vErrors === null){
 vErrors = [err186];
@@ -2588,7 +2588,7 @@ vErrors.push(err192);
 }
 errors++;
 }
-validate1130.errors = vErrors;
+validate1140.errors = vErrors;
 return errors === 0;
 }
-validate1130.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1140.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

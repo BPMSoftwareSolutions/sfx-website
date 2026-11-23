@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/scene-composition/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/scene-composition/v2.json",
   "title": "A reviewed Scene Builder composition and its retained result reference",
   "type": "object",
   "additionalProperties": false,
@@ -131,7 +131,7 @@
       "maxLength": 4000
     },
     "reference": {
-      "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v1.json#/$defs/reference"
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v2.json#/$defs/reference"
     },
     "parent": {
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"

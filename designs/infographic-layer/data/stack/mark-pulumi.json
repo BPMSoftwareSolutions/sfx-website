@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-pulumi",
+  "description": "Pulumi: its mark, for Pulumi, drawn from its vector (jsDelivr).",
+  "original": "04a1cef1c4720d6157584dd36a13d88ea1b72a1fd36709dbb3c1cfd85d0044ac.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

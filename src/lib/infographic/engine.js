@@ -14,6 +14,7 @@
  */
 import { layoutDiagram, describe } from '../learning-diagram.js';
 import { dimOf, tokenAt, routeLength } from './draw.js';
+import { artworkUrl, isMarkReference } from '../marks.js';
 
 /** The layer an engine call is given: its settings and words, types, looks, effects, artwork, infographics and sheets, read(path) for a data file it
  * names, and artworkPath, where its artwork is served. @typedef {any} Layer */
@@ -217,8 +218,12 @@ export function kitOf(L, look, things, links) {
   };
   const reach = Math.max(1, ...links.flatMap((l) => linkType(l).parts.flatMap((/** @type {any} */ p) => [p.width, p.head?.width].filter((v) => v !== undefined)
     .map((v) => dimOf(v, { w: 0, h: 0, tokens: Tk, vars: { means: l.means ?? linkType(l).defaults?.means } })))));
-  const art = new Set([...things.flatMap((t) => Object.values(t.artwork ?? {}).map((/** @type {any} */ a) => a.asset)), ...Object.values(look.paints).filter((/** @type {any} */ p) => p.pattern).map((/** @type {any} */ p) => p.pattern.asset)]);
-  return { radius, drawWidth: reach * 2 + 8, artwork: Object.fromEntries([...art].filter((a) => L.artwork[a]).map((a) => [a, `${L.artworkPath}${L.artwork[a].sha256}.png`])) };
+  // Every asset a thing binds or a paint patterns with, and every product logo a thing shows as its glyph (`mark:<id>`), each resolved by the
+  // one rule (src/lib/marks.js): a logo as the tile its look's ground needs. What resolves to nothing is left out, and its part draws nothing.
+  const art = new Set([...things.flatMap((t) => [...Object.values(t.artwork ?? {}).map((/** @type {any} */ a) => a.asset), ...(isMarkReference(t.glyph) ? [t.glyph] : [])]),
+    ...Object.values(look.paints).filter((/** @type {any} */ p) => p.pattern).map((/** @type {any} */ p) => p.pattern.asset)]);
+  const urls = [...art].map((a) => [a, artworkUrl(a, L.artwork, L.artworkPath, look.theme)]).filter(([, url]) => url);
+  return { radius, drawWidth: reach * 2 + 8, artwork: Object.fromEntries(urls) };
 }
 
 /** A step in brief, its ends only, in the Learning Studio's words: what a Spatial chapter heading and a sign say (the caption says the whole step).

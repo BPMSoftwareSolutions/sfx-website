@@ -1,0 +1,43 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/logo-picker.js",
+  "selectors": [
+    { "selector": "#wb-logo-picker", "purpose": "The Insert a logo dialog" },
+    { "selector": "#wb-logo-picker-q", "purpose": "Its search field" },
+    { "selector": "#wb-logo-picker-results", "purpose": "The logos the search found, each a choice" },
+    { "selector": "#wb-logo-picker-status", "purpose": "What the search found, or that it failed, and what was inserted" },
+    { "selector": "#wb-logo-picker-insert", "purpose": "Insert: writes the chosen reference into the field" },
+    { "selector": "#wb-logo-picker-cancel", "purpose": "Cancel: closes the dialog, writing nothing" },
+    { "selector": "[data-wb-logo-pick]", "purpose": "A button that opens the picker for the field it names, shown once the script runs" },
+    { "selector": "a[data-wb-lib-reference]", "purpose": "A tile of the library's answer, whose reference, image and title make a choice" },
+    { "selector": "[data-wb-lib-reference]", "purpose": "A choice, by the reference it carries" },
+    { "selector": "img", "purpose": "A tile's image: its address and its title" },
+    { "selector": "[data-wb-lib-count]", "purpose": "How many logos the library's answer found" },
+    { "selector": ".wb-lib-empty b", "purpose": "Why the library's answer found none" }
+  ],
+  "toggledClasses": [
+    { "class": "wb-logo-option", "styledIn": "/css/workbench-library.css", "purpose": "A choice in the picker" },
+    { "class": "wb-lib-plate", "styledIn": "/css/workbench-library.css", "purpose": "A choice's light plate, as a library tile's" },
+    { "class": "wb-lib-name", "styledIn": "/css/workbench-library.css", "purpose": "A choice's title, as a library tile's" }
+  ],
+  "checkedClasses": [],
+  "readAttributes": [
+    { "attribute": "data-wb-logo-src", "purpose": "The library's search across every set" },
+    { "attribute": "data-wb-logo-pick", "purpose": "The id of the field a button opens the picker for" },
+    { "attribute": "data-wb-lib-reference", "purpose": "A tile's and a choice's reference" },
+    { "attribute": "src", "purpose": "A tile's image address" },
+    { "attribute": "alt", "purpose": "A tile's title" },
+    { "attribute": "data-wb-logo-searching", "purpose": "What the status says while a search is asked" },
+    { "attribute": "data-wb-logo-failed", "purpose": "What the status says when a search failed" },
+    { "attribute": "data-wb-logo-inserted", "purpose": "What the status says once a reference is inserted" }
+  ],
+  "setAttributes": [
+    { "attribute": "role", "purpose": "A choice is an option of the results' listbox" },
+    { "attribute": "aria-selected", "purpose": "The chosen option" },
+    { "attribute": "data-wb-lib-reference", "purpose": "A choice's reference, its tile's" },
+    { "attribute": "src", "purpose": "A choice's image" },
+    { "attribute": "alt", "purpose": "A choice's image is decorative: its title is beside it" },
+    { "attribute": "loading", "purpose": "A choice's image loads when it comes into view" }
+  ],
+  "customProperties": []
+}

@@ -3,32 +3,32 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate962;
-const schema1416 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json","title":"Estate engineering screen: the view data of one page (DRAFT for review)","description":"data/screens/<page>.json, named for its page. What one page of the spatial workbench draws beside its scene: every word, the tools it offers and the states it can stand in. A state is one screen of the journey: a mode of the composer, what is chosen, what is open, how the camera looks and what the ledger holds. The page's script builds no word of its own and holds no state of its own: it draws these. A state is reached by the page's own tools and by its address (?state=<id>), so each one can be linked and reviewed. On approval the words join the composer's content file and the states become the cases the shared observation tests walk. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["v","page","title","about","scene","flat","tools","words","states"],"properties":{"$schema":{"type":"string"},"v":{"const":1},"page":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"title":{"type":"string","minLength":1,"maxLength":80,"description":"The page's title in the browser."},"about":{"type":"string","minLength":20,"maxLength":280,"description":"What the page is for, in one or two plain sentences."},"scene":{"oneOf":[{"type":"object","additionalProperties":false,"required":["assembly"],"properties":{"assembly":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}}},{"type":"object","additionalProperties":false,"required":["sheet"],"properties":{"sheet":{"const":"kinds"}}}],"description":"What the viewport draws: an assembly of data/assemblies, or the sheet of every kind."},"flat":{"type":"object","additionalProperties":false,"required":["href","note"],"properties":{"href":{"type":"string","pattern":"^[A-Za-z0-9_./#?=&+-]+$","maxLength":200,"description":"Where the same composition is drawn flat: the composer as the app draws it today."},"note":{"type":"string","minLength":10,"maxLength":200}},"description":"Flat and Spatial are two views of one composition. Neither is limited: what one can do the other can."},"tools":{"type":"array","minItems":1,"maxItems":32,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The tools of data/catalog.json this page offers, by id."},"words":{"type":"object","minProperties":1,"maxProperties":240,"propertyNames":{"type":"string","pattern":"^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$","maxLength":60},"additionalProperties":{"type":"string","minLength":1,"maxLength":320},"description":"Every word the page draws that its scene, its kinds, its catalog and its changes do not already hold, by key. A word in braces is filled from the data: {name}. scripts/check.mjs proves every key the script reads is here and every word drawn is one the data declares."},"states":{"type":"array","minItems":1,"maxItems":16,"items":{"$ref":"#/$defs/state"},"description":"The states of the page, in the order the journey walks them. The first is how the page opens."}},"$defs":{"state":{"type":"object","additionalProperties":false,"required":["id","mode","title","note","set"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"mode":{"enum":["compose","simulate","review"],"description":"The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting."},"title":{"type":"string","minLength":1,"maxLength":60},"note":{"type":"string","minLength":20,"maxLength":320,"description":"What the state shows and what to try, in the page's own words."},"shows":{"type":"array","maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The changes of data/changes.json this state demonstrates."},"set":{"type":"object","additionalProperties":false,"properties":{"select":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"The part that is chosen."},"question":{"enum":["what","change","happened"],"description":"The inspector's question that is open."},"enter":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId","description":"The assembly the camera has closed in on."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards whose circuit is drawn."},"explode":{"$ref":"#/$defs/unit"},"camera":{"$ref":"#/$defs/name"},"tool":{"$ref":"#/$defs/name"},"run":{"type":"boolean","description":"The run's calls are drawn."},"proposal":{"type":"boolean","description":"OV3's proposal is drawn as ghosts."},"frames":{"type":"boolean","description":"The coordinate frames are drawn."},"labels":{"type":"boolean","description":"The labels are drawn over the scene (true) or hidden (false). Absent: the catalog's labels.shown."},"flow":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"outcome":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"bindings":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId"},"description":"The bindings that exist in this state. Absent: all of the scene's."},"removed":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it."},"moved":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","at"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"at":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":-60,"maximum":60}}}},"description":"What stands somewhere else in this state: a card (a place on the floor) or a parameter's value (a point in its frame)."},"ledger":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/entry"},"description":"What the ledger holds when the state is reached."},"at":{"type":"object","additionalProperties":false,"required":["after","seconds"],"properties":{"after":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"An item of the state's flow."},"seconds":{"type":"number","minimum":0,"maximum":30}},"description":"A still moment of the flow: this long after the dot finishes that item. Shown when the page is still; otherwise the flow plays from the start."},"pose":{"type":"object","maxProperties":8,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"additionalProperties":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}},"description":"Joint values to try, by part: a pose shown in the scene and the inspector. It changes nothing kept and commands no equipment."},"frame":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"description":"The parts the camera frames, from the state's view: a machine that moves fills the view. Absent: the whole scene."},"act":{"type":"object","additionalProperties":false,"required":["action","at"],"properties":{"action":{"$ref":"#/$defs/name"},"at":{"$ref":"#/$defs/unit"}},"description":"Every part whose kind declares this action stands at this point of it, the operations on a board included: the scene frozen mid-action, for review. It changes nothing kept."}},"description":"What the state sets. Anything absent is as the scene declares it."}}},"entry":{"type":"object","additionalProperties":false,"required":["change","what","from","to"],"properties":{"change":{"$ref":"#/$defs/name","description":"A change of data/changes.json: its layer says which revision moved."},"what":{"type":"string","minLength":3,"maxLength":120,"description":"What was changed, in words."},"from":{"type":"integer","minimum":0,"maximum":9999},"to":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64} \\(sample\\)$","description":"The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample."}}},"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32},"unit":{"type":"number","minimum":0,"maximum":1}}};
-const schema1332 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
-const schema1419 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
+export const validate = validate972;
+const schema1421 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json","title":"Estate engineering screen: the view data of one page (DRAFT for review)","description":"data/screens/<page>.json, named for its page. What one page of the spatial workbench draws beside its scene: every word, the tools it offers and the states it can stand in. A state is one screen of the journey: a mode of the composer, what is chosen, what is open, how the camera looks and what the ledger holds. The page's script builds no word of its own and holds no state of its own: it draws these. A state is reached by the page's own tools and by its address (?state=<id>), so each one can be linked and reviewed. On approval the words join the composer's content file and the states become the cases the shared observation tests walk. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["v","page","title","about","scene","flat","tools","words","states"],"properties":{"$schema":{"type":"string"},"v":{"const":1},"page":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"title":{"type":"string","minLength":1,"maxLength":80,"description":"The page's title in the browser."},"about":{"type":"string","minLength":20,"maxLength":280,"description":"What the page is for, in one or two plain sentences."},"scene":{"oneOf":[{"type":"object","additionalProperties":false,"required":["assembly"],"properties":{"assembly":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}}},{"type":"object","additionalProperties":false,"required":["sheet"],"properties":{"sheet":{"const":"kinds"}}}],"description":"What the viewport draws: an assembly of data/assemblies, or the sheet of every kind."},"flat":{"type":"object","additionalProperties":false,"required":["href","note"],"properties":{"href":{"type":"string","pattern":"^[A-Za-z0-9_./#?=&+-]+$","maxLength":200,"description":"Where the same composition is drawn flat: the composer as the app draws it today."},"note":{"type":"string","minLength":10,"maxLength":200}},"description":"Flat and Spatial are two views of one composition. Neither is limited: what one can do the other can."},"tools":{"type":"array","minItems":1,"maxItems":32,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The tools of data/catalog.json this page offers, by id."},"words":{"type":"object","minProperties":1,"maxProperties":240,"propertyNames":{"type":"string","pattern":"^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$","maxLength":60},"additionalProperties":{"type":"string","minLength":1,"maxLength":320},"description":"Every word the page draws that its scene, its kinds, its catalog and its changes do not already hold, by key. A word in braces is filled from the data: {name}. scripts/check.mjs proves every key the script reads is here and every word drawn is one the data declares."},"states":{"type":"array","minItems":1,"maxItems":16,"items":{"$ref":"#/$defs/state"},"description":"The states of the page, in the order the journey walks them. The first is how the page opens."}},"$defs":{"state":{"type":"object","additionalProperties":false,"required":["id","mode","title","note","set"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"mode":{"enum":["compose","simulate","review"],"description":"The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting."},"title":{"type":"string","minLength":1,"maxLength":60},"note":{"type":"string","minLength":20,"maxLength":320,"description":"What the state shows and what to try, in the page's own words."},"shows":{"type":"array","maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The changes of data/changes.json this state demonstrates."},"set":{"type":"object","additionalProperties":false,"properties":{"select":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"The part that is chosen."},"question":{"enum":["what","change","happened"],"description":"The inspector's question that is open."},"enter":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId","description":"The assembly the camera has closed in on."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards whose circuit is drawn."},"explode":{"$ref":"#/$defs/unit"},"camera":{"$ref":"#/$defs/name"},"tool":{"$ref":"#/$defs/name"},"run":{"type":"boolean","description":"The run's calls are drawn."},"proposal":{"type":"boolean","description":"OV3's proposal is drawn as ghosts."},"frames":{"type":"boolean","description":"The coordinate frames are drawn."},"labels":{"type":"boolean","description":"The labels are drawn over the scene (true) or hidden (false). Absent: the catalog's labels.shown."},"flow":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"outcome":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"bindings":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId"},"description":"The bindings that exist in this state. Absent: all of the scene's."},"removed":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it."},"moved":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","at"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"at":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":-60,"maximum":60}}}},"description":"What stands somewhere else in this state: a card (a place on the floor) or a parameter's value (a point in its frame)."},"ledger":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/entry"},"description":"What the ledger holds when the state is reached."},"at":{"type":"object","additionalProperties":false,"required":["after","seconds"],"properties":{"after":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"An item of the state's flow."},"seconds":{"type":"number","minimum":0,"maximum":30}},"description":"A still moment of the flow: this long after the dot finishes that item. Shown when the page is still; otherwise the flow plays from the start."},"pose":{"type":"object","maxProperties":8,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"additionalProperties":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}},"description":"Joint values to try, by part: a pose shown in the scene and the inspector. It changes nothing kept and commands no equipment."},"frame":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"description":"The parts the camera frames, from the state's view: a machine that moves fills the view. Absent: the whole scene."},"act":{"type":"object","additionalProperties":false,"required":["action","at"],"properties":{"action":{"$ref":"#/$defs/name"},"at":{"$ref":"#/$defs/unit"}},"description":"Every part whose kind declares this action stands at this point of it, the operations on a board included: the scene frozen mid-action, for review. It changes nothing kept."}},"description":"What the state sets. Anything absent is as the scene declares it."}}},"entry":{"type":"object","additionalProperties":false,"required":["change","what","from","to"],"properties":{"change":{"$ref":"#/$defs/name","description":"A change of data/changes.json: its layer says which revision moved."},"what":{"type":"string","minLength":3,"maxLength":120,"description":"What was changed, in words."},"from":{"type":"integer","minimum":0,"maximum":9999},"to":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64} \\(sample\\)$","description":"The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample."}}},"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32},"unit":{"type":"number","minimum":0,"maximum":1}}};
+const schema1337 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
+const schema1424 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
 const pattern27 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
-const pattern824 = new RegExp("^[A-Za-z0-9_./#?=&+-]+$", "u");
-const pattern728 = new RegExp("^[a-z][a-z0-9-]*$", "u");
-const pattern826 = new RegExp("^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$", "u");
-const schema1420 = {"type":"object","additionalProperties":false,"required":["id","mode","title","note","set"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"mode":{"enum":["compose","simulate","review"],"description":"The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting."},"title":{"type":"string","minLength":1,"maxLength":60},"note":{"type":"string","minLength":20,"maxLength":320,"description":"What the state shows and what to try, in the page's own words."},"shows":{"type":"array","maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The changes of data/changes.json this state demonstrates."},"set":{"type":"object","additionalProperties":false,"properties":{"select":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"The part that is chosen."},"question":{"enum":["what","change","happened"],"description":"The inspector's question that is open."},"enter":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId","description":"The assembly the camera has closed in on."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards whose circuit is drawn."},"explode":{"$ref":"#/$defs/unit"},"camera":{"$ref":"#/$defs/name"},"tool":{"$ref":"#/$defs/name"},"run":{"type":"boolean","description":"The run's calls are drawn."},"proposal":{"type":"boolean","description":"OV3's proposal is drawn as ghosts."},"frames":{"type":"boolean","description":"The coordinate frames are drawn."},"labels":{"type":"boolean","description":"The labels are drawn over the scene (true) or hidden (false). Absent: the catalog's labels.shown."},"flow":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"outcome":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"bindings":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId"},"description":"The bindings that exist in this state. Absent: all of the scene's."},"removed":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it."},"moved":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","at"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"at":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":-60,"maximum":60}}}},"description":"What stands somewhere else in this state: a card (a place on the floor) or a parameter's value (a point in its frame)."},"ledger":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/entry"},"description":"What the ledger holds when the state is reached."},"at":{"type":"object","additionalProperties":false,"required":["after","seconds"],"properties":{"after":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"An item of the state's flow."},"seconds":{"type":"number","minimum":0,"maximum":30}},"description":"A still moment of the flow: this long after the dot finishes that item. Shown when the page is still; otherwise the flow plays from the start."},"pose":{"type":"object","maxProperties":8,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"additionalProperties":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}},"description":"Joint values to try, by part: a pose shown in the scene and the inspector. It changes nothing kept and commands no equipment."},"frame":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"description":"The parts the camera frames, from the state's view: a machine that moves fills the view. Absent: the whole scene."},"act":{"type":"object","additionalProperties":false,"required":["action","at"],"properties":{"action":{"$ref":"#/$defs/name"},"at":{"$ref":"#/$defs/unit"}},"description":"Every part whose kind declares this action stands at this point of it, the operations on a board included: the scene frozen mid-action, for review. It changes nothing kept."}},"description":"What the state sets. Anything absent is as the scene declares it."}}};
-const schema1345 = {"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."};
-const schema1334 = {"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."};
-const schema1426 = {"type":"number","minimum":0,"maximum":1};
-const schema1340 = {"type":"string","pattern":"^b[0-9]{1,4}$"};
-const pattern782 = new RegExp("^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "u");
-const pattern222 = new RegExp("^c[0-9]{1,4}$", "u");
-const pattern223 = new RegExp("^b[0-9]{1,4}$", "u");
-const schema1434 = {"type":"object","additionalProperties":false,"required":["change","what","from","to"],"properties":{"change":{"$ref":"#/$defs/name","description":"A change of data/changes.json: its layer says which revision moved."},"what":{"type":"string","minLength":3,"maxLength":120,"description":"What was changed, in words."},"from":{"type":"integer","minimum":0,"maximum":9999},"to":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64} \\(sample\\)$","description":"The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample."}}};
-const pattern840 = new RegExp("^sha256:[0-9a-f]{8,64} \\(sample\\)$", "u");
+const pattern839 = new RegExp("^[A-Za-z0-9_./#?=&+-]+$", "u");
+const pattern743 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+const pattern841 = new RegExp("^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$", "u");
+const schema1425 = {"type":"object","additionalProperties":false,"required":["id","mode","title","note","set"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"mode":{"enum":["compose","simulate","review"],"description":"The composer's own three modes (content/workbench-compose frame.modes): compose is authoring, simulate is exercising, review is promoting."},"title":{"type":"string","minLength":1,"maxLength":60},"note":{"type":"string","minLength":20,"maxLength":320,"description":"What the state shows and what to try, in the page's own words."},"shows":{"type":"array","maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/name"},"description":"The changes of data/changes.json this state demonstrates."},"set":{"type":"object","additionalProperties":false,"properties":{"select":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"The part that is chosen."},"question":{"enum":["what","change","happened"],"description":"The inspector's question that is open."},"enter":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId","description":"The assembly the camera has closed in on."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards whose circuit is drawn."},"explode":{"$ref":"#/$defs/unit"},"camera":{"$ref":"#/$defs/name"},"tool":{"$ref":"#/$defs/name"},"run":{"type":"boolean","description":"The run's calls are drawn."},"proposal":{"type":"boolean","description":"OV3's proposal is drawn as ghosts."},"frames":{"type":"boolean","description":"The coordinate frames are drawn."},"labels":{"type":"boolean","description":"The labels are drawn over the scene (true) or hidden (false). Absent: the catalog's labels.shown."},"flow":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"outcome":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"bindings":{"type":"array","maxItems":80,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId"},"description":"The bindings that exist in this state. Absent: all of the scene's."},"removed":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"description":"The cards removed in this state. A card that was inside a removed card stands on its own, as the composer does it."},"moved":{"type":"array","maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","at"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"at":{"type":"array","minItems":2,"maxItems":3,"items":{"type":"number","minimum":-60,"maximum":60}}}},"description":"What stands somewhere else in this state: a card (a place on the floor) or a parameter's value (a point in its frame)."},"ledger":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/entry"},"description":"What the ledger holds when the state is reached."},"at":{"type":"object","additionalProperties":false,"required":["after","seconds"],"properties":{"after":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref","description":"An item of the state's flow."},"seconds":{"type":"number","minimum":0,"maximum":30}},"description":"A still moment of the flow: this long after the dot finishes that item. Shown when the page is still; otherwise the flow plays from the start."},"pose":{"type":"object","maxProperties":8,"propertyNames":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"additionalProperties":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}},"description":"Joint values to try, by part: a pose shown in the scene and the inspector. It changes nothing kept and commands no equipment."},"frame":{"type":"array","minItems":1,"maxItems":24,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96},"description":"The parts the camera frames, from the state's view: a machine that moves fills the view. Absent: the whole scene."},"act":{"type":"object","additionalProperties":false,"required":["action","at"],"properties":{"action":{"$ref":"#/$defs/name"},"at":{"$ref":"#/$defs/unit"}},"description":"Every part whose kind declares this action stands at this point of it, the operations on a board included: the scene frozen mid-action, for review. It changes nothing kept."}},"description":"What the state sets. Anything absent is as the scene declares it."}}};
+const schema1350 = {"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."};
+const schema1339 = {"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."};
+const schema1431 = {"type":"number","minimum":0,"maximum":1};
+const schema1345 = {"type":"string","pattern":"^b[0-9]{1,4}$"};
+const pattern797 = new RegExp("^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "u");
+const pattern236 = new RegExp("^c[0-9]{1,4}$", "u");
+const pattern237 = new RegExp("^b[0-9]{1,4}$", "u");
+const schema1439 = {"type":"object","additionalProperties":false,"required":["change","what","from","to"],"properties":{"change":{"$ref":"#/$defs/name","description":"A change of data/changes.json: its layer says which revision moved."},"what":{"type":"string","minLength":3,"maxLength":120,"description":"What was changed, in words."},"from":{"type":"integer","minimum":0,"maximum":9999},"to":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64} \\(sample\\)$","description":"The candidate's new digest, for a change of meaning. Every digest a design state makes up says it is a sample."}}};
+const pattern855 = new RegExp("^sha256:[0-9a-f]{8,64} \\(sample\\)$", "u");
 
-function validate964(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate974(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate964.evaluated;
+const evaluated0 = validate974.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -101,7 +101,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern728.test(data0)){
+if(!pattern743.test(data0)){
 const err6 = {instancePath:instancePath+"/change",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -231,7 +231,7 @@ errors++;
 if(data.digest !== undefined){
 let data4 = data.digest;
 if(typeof data4 === "string"){
-if(!pattern840.test(data4)){
+if(!pattern855.test(data4)){
 const err17 = {instancePath:instancePath+"/digest",schemaPath:"#/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{8,64} \\(sample\\)$"},message:"must match pattern \""+"^sha256:[0-9a-f]{8,64} \\(sample\\)$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -264,16 +264,16 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate964.errors = vErrors;
+validate974.errors = vErrors;
 return errors === 0;
 }
-validate964.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate974.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate963(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate973(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate963.evaluated;
+const evaluated0 = validate973.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -381,7 +381,7 @@ errors++;
 if(data.mode !== undefined){
 let data1 = data.mode;
 if(!(((data1 === "compose") || (data1 === "simulate")) || (data1 === "review"))){
-const err9 = {instancePath:instancePath+"/mode",schemaPath:"#/properties/mode/enum",keyword:"enum",params:{allowedValues: schema1420.properties.mode.enum},message:"must be equal to one of the allowed values"};
+const err9 = {instancePath:instancePath+"/mode",schemaPath:"#/properties/mode/enum",keyword:"enum",params:{allowedValues: schema1425.properties.mode.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -488,7 +488,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern728.test(data5)){
+if(!pattern743.test(data5)){
 const err18 = {instancePath:instancePath+"/shows/" + i0,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -546,7 +546,7 @@ if(data.set !== undefined){
 let data6 = data.set;
 if(data6 && typeof data6 == "object" && !Array.isArray(data6)){
 for(const key1 in data6){
-if(!(func80.call(schema1420.properties.set.properties, key1))){
+if(!(func80.call(schema1425.properties.set.properties, key1))){
 const err22 = {instancePath:instancePath+"/set",schemaPath:"#/properties/set/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err22];
@@ -570,7 +570,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern782.test(data7)){
+if(!pattern797.test(data7)){
 const err24 = {instancePath:instancePath+"/set/select",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -595,7 +595,7 @@ errors++;
 if(data6.question !== undefined){
 let data8 = data6.question;
 if(!(((data8 === "what") || (data8 === "change")) || (data8 === "happened"))){
-const err26 = {instancePath:instancePath+"/set/question",schemaPath:"#/properties/set/properties/question/enum",keyword:"enum",params:{allowedValues: schema1420.properties.set.properties.question.enum},message:"must be equal to one of the allowed values"};
+const err26 = {instancePath:instancePath+"/set/question",schemaPath:"#/properties/set/properties/question/enum",keyword:"enum",params:{allowedValues: schema1425.properties.set.properties.question.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err26];
 }
@@ -608,7 +608,7 @@ errors++;
 if(data6.enter !== undefined){
 let data9 = data6.enter;
 if(typeof data9 === "string"){
-if(!pattern222.test(data9)){
+if(!pattern236.test(data9)){
 const err27 = {instancePath:instancePath+"/set/enter",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -647,7 +647,7 @@ const len1 = data10.length;
 for(let i2=0; i2<len1; i2++){
 let data11 = data10[i2];
 if(typeof data11 === "string"){
-if(!pattern222.test(data11)){
+if(!pattern236.test(data11)){
 const err30 = {instancePath:instancePath+"/set/open/" + i2,schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -749,7 +749,7 @@ vErrors.push(err37);
 }
 errors++;
 }
-if(!pattern728.test(data13)){
+if(!pattern743.test(data13)){
 const err38 = {instancePath:instancePath+"/set/camera",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -784,7 +784,7 @@ vErrors.push(err40);
 }
 errors++;
 }
-if(!pattern728.test(data14)){
+if(!pattern743.test(data14)){
 const err41 = {instancePath:instancePath+"/set/tool",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err41];
@@ -941,7 +941,7 @@ const len2 = data21.length;
 for(let i4=0; i4<len2; i4++){
 let data22 = data21[i4];
 if(typeof data22 === "string"){
-if(!pattern223.test(data22)){
+if(!pattern237.test(data22)){
 const err54 = {instancePath:instancePath+"/set/bindings/" + i4,schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err54];
@@ -1012,7 +1012,7 @@ const len3 = data23.length;
 for(let i6=0; i6<len3; i6++){
 let data24 = data23[i6];
 if(typeof data24 === "string"){
-if(!pattern222.test(data24)){
+if(!pattern236.test(data24)){
 const err59 = {instancePath:instancePath+"/set/removed/" + i6,schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err59];
@@ -1128,7 +1128,7 @@ vErrors.push(err67);
 }
 errors++;
 }
-if(!pattern782.test(data27)){
+if(!pattern797.test(data27)){
 const err68 = {instancePath:instancePath+"/set/moved/" + i8+"/id",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err68];
@@ -1260,8 +1260,8 @@ errors++;
 }
 const len6 = data30.length;
 for(let i10=0; i10<len6; i10++){
-if(!(validate964(data30[i10], {instancePath:instancePath+"/set/ledger/" + i10,parentData:data30,parentDataProperty:i10,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate964.errors : vErrors.concat(validate964.errors);
+if(!(validate974(data30[i10], {instancePath:instancePath+"/set/ledger/" + i10,parentData:data30,parentDataProperty:i10,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate974.errors : vErrors.concat(validate974.errors);
 errors = vErrors.length;
 }
 }
@@ -1325,7 +1325,7 @@ vErrors.push(err83);
 }
 errors++;
 }
-if(!pattern782.test(data33)){
+if(!pattern797.test(data33)){
 const err84 = {instancePath:instancePath+"/set/at/after",schemaPath:"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err84];
@@ -1420,7 +1420,7 @@ vErrors.push(err91);
 }
 errors++;
 }
-if(!pattern782.test(key4)){
+if(!pattern797.test(key4)){
 const err92 = {instancePath:instancePath+"/set/pose",schemaPath:"#/properties/set/properties/pose/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\"",propertyName:key4};
 if(vErrors === null){
 vErrors = [err92];
@@ -1489,7 +1489,7 @@ vErrors.push(err97);
 }
 errors++;
 }
-if(!pattern728.test(key6)){
+if(!pattern743.test(key6)){
 const err98 = {instancePath:instancePath+"/set/pose/" + key5.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key6};
 if(vErrors === null){
 vErrors = [err98];
@@ -1618,7 +1618,7 @@ vErrors.push(err108);
 }
 errors++;
 }
-if(!pattern782.test(data39)){
+if(!pattern797.test(data39)){
 const err109 = {instancePath:instancePath+"/set/frame/" + i11,schemaPath:"#/properties/set/properties/frame/items/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err109];
@@ -1724,7 +1724,7 @@ vErrors.push(err116);
 }
 errors++;
 }
-if(!pattern728.test(data41)){
+if(!pattern743.test(data41)){
 const err117 = {instancePath:instancePath+"/set/act/action",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err117];
@@ -1816,17 +1816,17 @@ vErrors.push(err124);
 }
 errors++;
 }
-validate963.errors = vErrors;
+validate973.errors = vErrors;
 return errors === 0;
 }
-validate963.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate973.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate962(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate972(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-screen/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate962.evaluated;
+const evaluated0 = validate972.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1925,7 +1925,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1416.properties, key0))){
+if(!(func80.call(schema1421.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -2277,7 +2277,7 @@ vErrors.push(err35);
 }
 errors++;
 }
-if(!pattern824.test(data9)){
+if(!pattern839.test(data9)){
 const err36 = {instancePath:instancePath+"/flat/href",schemaPath:"#/properties/flat/properties/href/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_./#?=&+-]+$"},message:"must match pattern \""+"^[A-Za-z0-9_./#?=&+-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -2383,7 +2383,7 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(!pattern728.test(data12)){
+if(!pattern743.test(data12)){
 const err45 = {instancePath:instancePath+"/tools/" + i0,schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -2473,7 +2473,7 @@ vErrors.push(err51);
 }
 errors++;
 }
-if(!pattern826.test(key4)){
+if(!pattern841.test(key4)){
 const err52 = {instancePath:instancePath+"/words",schemaPath:"#/properties/words/propertyNames/pattern",keyword:"pattern",params:{pattern: "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$"},message:"must match pattern \""+"^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$"+"\"",propertyName:key4};
 if(vErrors === null){
 vErrors = [err52];
@@ -2578,8 +2578,8 @@ errors++;
 }
 const len1 = data15.length;
 for(let i2=0; i2<len1; i2++){
-if(!(validate963(data15[i2], {instancePath:instancePath+"/states/" + i2,parentData:data15,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate963.errors : vErrors.concat(validate963.errors);
+if(!(validate973(data15[i2], {instancePath:instancePath+"/states/" + i2,parentData:data15,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate973.errors : vErrors.concat(validate973.errors);
 errors = vErrors.length;
 }
 }
@@ -2606,7 +2606,7 @@ vErrors.push(err62);
 }
 errors++;
 }
-validate962.errors = vErrors;
+validate972.errors = vErrors;
 return errors === 0;
 }
-validate962.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate972.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

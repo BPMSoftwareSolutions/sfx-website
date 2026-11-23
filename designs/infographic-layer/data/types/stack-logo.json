@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-logo",
+  "kind": "mark",
+  "label": "Product mark",
+  "meaning": "A product's own mark, inside its box, named by its label for anyone who cannot see it. It springs as the flow reaches it.",
+  "layer": "things",
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "logo", "holds": "artwork", "required": true}],
+  "parts": [
+    {"id": "glow", "joint": "light", "layer": "overlay", "rect": {"grow": [4, 4, 4, 4], "r": 10}, "fill": "none", "stroke": "$feature.tones.navy.glow", "width": 5, "filter": "soft-glow"},
+    {"id": "logo", "joint": "spring", "image": {"face": "logo", "fit": "contain"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "spring", "label": "Spring", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.9, "max": 1.35, "home": 1},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "spring"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Springs as the flow arrives",
+        "seconds": 0.8,
+        "keys": [{"at": 0, "joints": {"spring": 1, "light": 0}}, {"at": 0.2, "joints": {"spring": 1.22, "light": 0.8}}, {"at": 0.42, "joints": {"spring": 0.95}}, {"at": 0.6, "joints": {"spring": 1.04}}, {"at": 1, "joints": {"spring": 1, "light": 0}}]
+      }
+    }
+  }
+}

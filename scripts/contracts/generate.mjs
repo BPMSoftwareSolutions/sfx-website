@@ -246,7 +246,7 @@ export async function buildGenerated() {
 
   // The estate prompt receives this one self-contained response contract. The response is still
   // checked by the compiled candidate validator before the website projects it.
-  const sceneCandidateId = `${ID_BASE}workbench/learning-scene-candidate/v1.json`;
+  const sceneCandidateId = `${ID_BASE}workbench/learning-scene-candidate/v2.json`;
   const { $comment: _editorNote, ...responseSchema } = bundleSchema(sceneCandidateId, byId);
   files.set(path.join(ROOT, 'src/generated/learning-scene-response-schema.js'),
     `// ${GENERATED_BANNER}\n// Source schema: ${sceneCandidateId}\nexport const responseSchema = ${JSON.stringify(responseSchema, null, 2)};\n`);

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/cms/v2.json",
+  "$id": "https://www.sidefx.io/contracts/policy/cms/v3.json",
   "title": "Publishing policy",
-  "description": "src/policy/cms.json: the limits and protocol facts of the content system: listing and feed sizes, how long a public read may be cached, media size and extensions, admin request-body bounds, and the YouTube origins embeds and thumbnails load from (which the CSP in src/policy/http.json must allow).",
+  "description": "src/policy/cms.json: the limits and protocol facts of the content system: listing and feed sizes, the logo library's page size, how long a public read may be cached, media size and extensions, admin request-body bounds, and the YouTube origins embeds and thumbnails load from (which the CSP in src/policy/http.json must allow).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,6 +10,7 @@
     "listing",
     "cache",
     "media",
+    "marks",
     "admin",
     "youtube"
   ],
@@ -67,6 +68,22 @@
           "$comment": "How long an instance may serve its in-memory copy of the published content. Edits made on the same instance apply at once; on other instances within this bound. Above five minutes an editor could not trust that an unpublish took effect."
         }
       }
+    },
+    "marks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pageSize"
+      ],
+      "properties": {
+        "pageSize": {
+          "type": "integer",
+          "minimum": 12,
+          "maximum": 240,
+          "$comment": "Logos the library (Workbench › Library › Logos; designs/marks) draws a page at a time, each tile lazily: a set of thousands is never drawn whole. Insert a logo shows the first page of its search across every set."
+        }
+      },
+      "$comment": "v3 (designs/marks): the product logos kept as marks (cms/mark)."
     },
     "media": {
       "type": "object",
@@ -155,5 +172,5 @@
       }
     }
   },
-  "$comment": "v2: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6)."
+  "$comment": "v2: references contracts bumped for identity actors (docs/sfx-api-integration-plan.md I1.6). v3 (designs/marks): marks, the logo library's page size."
 }

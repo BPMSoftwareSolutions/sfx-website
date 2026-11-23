@@ -1,0 +1,78 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "givzey-stack-layers",
+  "title": "How the stack works · on Givzey's stack",
+  "about": "The fundraising stack poster's nested layers, each drawn as a ring around the ones inside it with the services Givzey's platform engineering posting names for it: the LLM core, RAG, AI Agents, Agentic AI, and the platform under them all. Its trace climbs from the core outward. Placed on the poster.",
+  "source": {
+    "description": "How the Stack Works of the owner's example (Agentic AI Stack): each layer adds a capability to the one inside it, here with each layer's own services.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [1260, 560]},
+  "opening": false,
+  "things": [
+    {"id": "panel", "role": "group", "object": "stack-panel", "box": [0, 0, 1260, 560], "label": "How the Stack Works", "vars": {"tone": "navy"}},
+    {"id": "platform", "role": "group", "object": "stack-layer", "box": [24, 96, 1212, 448], "label": "Platform · ships and guards it all", "vars": {"tone": "slate"}},
+    {"id": "agentic", "role": "group", "object": "stack-layer", "box": [48, 156, 1164, 372], "label": "Agentic AI · plans and teamwork", "vars": {"tone": "purple"}},
+    {"id": "agents", "role": "group", "object": "stack-layer", "box": [72, 216, 1116, 296], "label": "AI Agents · tools and actions", "vars": {"tone": "teal"}},
+    {"id": "rag", "role": "group", "object": "stack-layer", "box": [96, 276, 1068, 220], "label": "RAG · your donor knowledge", "vars": {"tone": "blue"}},
+    {"id": "llm", "role": "group", "object": "stack-layer", "box": [120, 336, 1020, 144], "label": "LLM · the language core", "vars": {"tone": "orange"}},
+    {"id": "pulumi", "role": "label", "object": "stack-logo", "box": [912, 104, 44, 44], "label": "Pulumi", "artwork": {"logo": {"asset": "mark-pulumi"}}},
+    {"id": "actions", "role": "label", "object": "stack-logo", "box": [964, 104, 44, 44], "label": "GitHub Actions", "artwork": {"logo": {"asset": "mark-github-actions"}}},
+    {"id": "docker", "role": "label", "object": "stack-logo", "box": [1016, 104, 44, 44], "label": "Docker", "artwork": {"logo": {"asset": "mark-docker"}}},
+    {"id": "iam", "role": "label", "object": "stack-logo", "box": [1068, 104, 44, 44], "label": "AWS IAM", "artwork": {"logo": {"asset": "mark-aws-iam"}}},
+    {"id": "cloudwatch", "role": "label", "object": "stack-logo", "box": [1120, 104, 44, 44], "label": "Amazon CloudWatch", "artwork": {"logo": {"asset": "mark-amazon-cloudwatch"}}},
+    {"id": "newrelic", "role": "label", "object": "stack-logo", "box": [1172, 104, 44, 44], "label": "New Relic", "artwork": {"logo": {"asset": "mark-new-relic"}}},
+    {"id": "dagster", "role": "label", "object": "stack-logo", "box": [1044, 164, 44, 44], "label": "Dagster", "artwork": {"logo": {"asset": "mark-dagster"}}},
+    {"id": "eventbridge", "role": "label", "object": "stack-logo", "box": [1096, 164, 44, 44], "label": "Amazon EventBridge", "artwork": {"logo": {"asset": "mark-amazon-eventbridge"}}},
+    {"id": "sqs", "role": "label", "object": "stack-logo", "box": [1148, 164, 44, 44], "label": "Amazon SQS", "artwork": {"logo": {"asset": "mark-amazon-sqs"}}},
+    {"id": "lambda", "role": "label", "object": "stack-logo", "box": [968, 224, 44, 44], "label": "AWS Lambda", "artwork": {"logo": {"asset": "mark-aws-lambda"}}},
+    {"id": "sns", "role": "label", "object": "stack-logo", "box": [1020, 224, 44, 44], "label": "Amazon SNS", "artwork": {"logo": {"asset": "mark-amazon-sns"}}},
+    {"id": "ecs", "role": "label", "object": "stack-logo", "box": [1072, 224, 44, 44], "label": "Amazon ECS", "artwork": {"logo": {"asset": "mark-amazon-ecs"}}},
+    {"id": "python", "role": "label", "object": "stack-logo", "box": [1124, 224, 44, 44], "label": "Python", "artwork": {"logo": {"asset": "mark-python"}}},
+    {"id": "opensearch", "role": "label", "object": "stack-logo", "box": [996, 284, 44, 44], "label": "Amazon OpenSearch Service", "artwork": {"logo": {"asset": "mark-amazon-opensearch-service"}}},
+    {"id": "s3", "role": "label", "object": "stack-logo", "box": [1048, 284, 44, 44], "label": "Amazon S3", "artwork": {"logo": {"asset": "mark-amazon-s3"}}},
+    {"id": "rds", "role": "label", "object": "stack-logo", "box": [1100, 284, 44, 44], "label": "Amazon RDS", "artwork": {"logo": {"asset": "mark-amazon-rds"}}},
+    {"id": "bedrock", "role": "node", "object": "stack-logo", "box": [960, 354, 64, 64], "label": "Amazon Bedrock", "artwork": {"logo": {"asset": "mark-amazon-bedrock"}}},
+    {"id": "sagemaker", "role": "node", "object": "stack-logo", "box": [1060, 354, 64, 64], "label": "Amazon SageMaker AI", "artwork": {"logo": {"asset": "mark-amazon-sagemaker-ai"}}},
+    {"id": "inside", "role": "note", "object": "stack-text", "box": [144, 418, 760, 40], "label": "Each layer adds a capability to the one inside it."}
+  ],
+  "links": [
+    {"id": "llm--rag", "object": "flow-path", "from": "llm", "to": "rag", "route": [[134, 350], [110, 290]]},
+    {"id": "rag--agents", "object": "flow-path", "from": "rag", "to": "agents", "route": [[110, 290], [86, 230]]},
+    {"id": "agents--agentic", "object": "flow-path", "from": "agents", "to": "agentic", "route": [[86, 230], [62, 170]]},
+    {"id": "agentic--platform", "object": "flow-path", "from": "agentic", "to": "platform", "route": [[62, 170], [38, 110]]}
+  ],
+  "flows": [
+    {"id": "layers", "label": "How each layer wraps the one inside it", "rest": 2.2, "steps": [
+      ["llm--rag"],
+      ["rag--agents"],
+      ["agents--agentic"],
+      ["agentic--platform"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["panel"], "start": 0, "seconds": 6.2, "fixed": true, "glide": 0.8, "trace": "layers"},
+    {"act": "bedrock", "action": "run", "start": 0.3, "repeat": "once", "trace": "layers"},
+    {"act": "sagemaker", "action": "run", "start": 0.42, "repeat": "once", "trace": "layers"},
+    {"act": "opensearch", "action": "run", "start": 0.85, "repeat": "once", "trace": "layers"},
+    {"act": "s3", "action": "run", "start": 0.97, "repeat": "once", "trace": "layers"},
+    {"act": "rds", "action": "run", "start": 1.09, "repeat": "once", "trace": "layers"},
+    {"act": "lambda", "action": "run", "start": 1.9, "repeat": "once", "trace": "layers"},
+    {"act": "sns", "action": "run", "start": 2.02, "repeat": "once", "trace": "layers"},
+    {"act": "ecs", "action": "run", "start": 2.14, "repeat": "once", "trace": "layers"},
+    {"act": "python", "action": "run", "start": 2.26, "repeat": "once", "trace": "layers"},
+    {"act": "dagster", "action": "run", "start": 2.95, "repeat": "once", "trace": "layers"},
+    {"act": "eventbridge", "action": "run", "start": 3.07, "repeat": "once", "trace": "layers"},
+    {"act": "sqs", "action": "run", "start": 3.19, "repeat": "once", "trace": "layers"},
+    {"act": "pulumi", "action": "run", "start": 4.0, "repeat": "once", "trace": "layers"},
+    {"act": "actions", "action": "run", "start": 4.12, "repeat": "once", "trace": "layers"},
+    {"act": "docker", "action": "run", "start": 4.24, "repeat": "once", "trace": "layers"},
+    {"act": "iam", "action": "run", "start": 4.36, "repeat": "once", "trace": "layers"},
+    {"act": "cloudwatch", "action": "run", "start": 4.48, "repeat": "once", "trace": "layers"},
+    {"act": "newrelic", "action": "run", "start": 4.6, "repeat": "once", "trace": "layers"},
+    {"act": "inside", "action": "run", "start": 4.9, "repeat": "once", "trace": "layers"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

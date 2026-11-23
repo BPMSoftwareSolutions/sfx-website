@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-dagster",
+  "description": "Dagster: its mark, for Dagster, drawn from its vector (GitHub).",
+  "original": "dbc98751eaee1de1e2f920a0a2a18607185f0c241394a015c262e182df25218d.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

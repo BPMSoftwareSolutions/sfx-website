@@ -296,6 +296,10 @@
             "title": "Provider emblems",
             "about": "One emblem for each provider the estate keeps, made by PhotoCraft from a recipe that names the provider by its identity and the digest of the definition it was drawn from. Each is composed by reference from shared motifs: the frame says what kind of provider it is, the rim its effect (teal observation, amber effect, violet pure, slate none declared), the glyph what it does, the mark its operation and the tab its runtime."
           },
+          "stack": {
+            "title": "Company stack marks",
+            "about": "The products a company's job posting names, one tile for each mark, for the company stack posters: AWS services from AWS's own Architecture Icons, other products from Simple Icons or the project itself, each vector pinned and retained by its digest (data/marks/company-stacks.json). Each mark is its owner's trademark, shown to name the product."
+          },
           "ecosystem": {
             "title": "AI ecosystem marks",
             "about": "Every product in The Modern AI Ecosystem tech stack, one tile for each mark: made by PhotoCraft from the product's own vector, fetched from a pinned public source (Simple Icons, LobeHub Icons, or the project itself) and retained by its digest (data/marks). Each mark is its owner's trademark, shown to name the product."
@@ -410,7 +414,8 @@
     "sets": [
       { "recipes": "designs/infographic-layer/data/recipes", "catalog": "designs/infographic-layer/data/artwork.json" },
       { "recipes": "designs/infographic-layer/data/emblems", "catalog": "designs/infographic-layer/data/emblems.json", "gallery": "emblems" },
-      { "recipes": "designs/infographic-layer/data/ecosystem", "catalog": "designs/infographic-layer/data/ecosystem.json", "gallery": "ecosystem" }
+      { "recipes": "designs/infographic-layer/data/ecosystem", "catalog": "designs/infographic-layer/data/ecosystem.json", "gallery": "ecosystem" },
+      { "recipes": "designs/infographic-layer/data/stack", "catalog": "designs/infographic-layer/data/ecosystem.json", "gallery": "stack" }
     ],
     "providers": {
       "statement": "SET NOCOUNT ON; DECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1); SELECT p.provider_id AS id, N'sha256:' + LOWER(CONVERT(varchar(64), x.definition_digest, 2)) AS digest, x.definition_json AS definition, (SELECT STRING_AGG(d.cid, N' ') FROM (SELECT DISTINCT c.capability_id AS cid FROM model.provider_definition pd JOIN model.provider_capability_implementation pci ON pci.provider_definition_pk = pd.provider_definition_pk JOIN model.capability_version cv ON cv.capability_version_pk = pci.capability_version_pk JOIN model.capability c ON c.capability_pk = cv.capability_pk WHERE pd.provider_pk = p.provider_pk) d) AS implements, (SELECT STRING_AGG(r.purpose + N':' + r.state, N' ') FROM media.v_requirement r WHERE r.object_kind = N'PROVIDER' AND r.is_current = 1 AND r.declared_id = p.provider_id) AS visuals FROM model.provider p LEFT JOIN analysis.v_selected_semantic_definition x ON x.estate_model_pk = @model AND x.object_kind = N'PROVIDER' AND x.namespace_id = N'sidefx:providers' AND x.declared_id = p.provider_id ORDER BY p.provider_id;"

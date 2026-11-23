@@ -3,30 +3,30 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate918;
-const schema1331 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json","title":"Estate engineering assembly: the view data of one scene (DRAFT for review)","description":"data/assemblies/<id>.json, named for its id. What one engineering scene draws. The meaning is the composer's own candidate, unchanged in shape (workbench/compose-defs: cards that pin a capability by identity, revision and digest, containment by within, bindings from a product port to an input port), so the scene is a second view of the same composition and never a second model. Around it the scene carries what the page reads by reference when it draws: a card's declared circuit, the calls a run kept, an exercise's outcomes. None of that is stored in a composition (composition by reference, CE1 to CE3). Meaning and view are apart, as in the composer (CC2): layout holds where things stand, what is open and how the camera looks, with a revision of its own and no part in the digest. The members marked proposed have no counterpart in the estate's contracts today: parameters, frames, bodies and annotations are the physical extension this design proposes, and each is meaning, so a change to one is a change of the candidate. Read cost in the product: the composition (one document, at most 64 KiB), plus one scenario read for each card that is open, plus one events read for a run being replayed, each kept for policy declarationCacheSeconds; nothing grows with the size of what a card refers to. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["v","id","title","standing","source","check","candidate","cards","bindings","links","circuits","layout"],"properties":{"$schema":{"type":"string"},"v":{"const":1},"id":{"$ref":"#/$defs/id"},"check":{"enum":["published","not-published"],"description":"Whether the estate publishes a check of a composition's bindings to this consumer. not-published (today, U31): every wire, a new one included, is drawn as a claim with that state. published: a new wire is unchecked until the estate's check answers."},"title":{"type":"string","minLength":1,"maxLength":80,"description":"The composition's title."},"standing":{"enum":["read","sample"],"description":"read: the identities, revisions, digests and calls are real, read from the estate and kept where source.readFrom says. sample: made for this design; nothing in the estate declares them, and the page says so."},"source":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":10,"maxLength":240,"description":"Where the scene's values come from, in one sentence the page shows."},"runId":{"type":"string","pattern":"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$","description":"The run the composition was derived from: provenance by reference, outside the digest (workbench/compose/orchestration-defs derivedFrom)."},"objective":{"type":"string","maxLength":200},"readFrom":{"type":"string","pattern":"^[A-Za-z0-9_./-]+$","maxLength":200,"description":"The file of this repository that keeps the real read the scene's values were taken from."}}},"candidate":{"type":"object","additionalProperties":false,"required":["revision","digest"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The digest of the meaning, as the page shows it. A sample's digest says it is one."}},"description":"The revision and digest of the meaning: cards, bindings and, where proposed, parameters, frames, bodies and annotations. Nothing of layout is in it."},"cards":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/card"},"description":"The composition's cards. At most policy/workbench compose.cardsMax (40): the bound is the composer's and is not raised."},"bindings":{"type":"array","maxItems":80,"items":{"$ref":"#/$defs/binding"},"description":"The composition's bindings, each the person's claim. At most policy/workbench compose.bindingsMax (80)."},"links":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/link"},"description":"Relations the page reads and never stores: the calls a run kept, the edges of an open circuit, what governs a body. At most policy/workbench compose.tree.callsMax (200)."},"circuits":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/circuit"},"description":"A card's own declared circuit: read by reference from its declaration or from the graphs a run kept, never copied into the composition. It is drawn small on the card's own object, and at full size when the card is open. At most one a card."},"frames":{"type":"array","maxItems":12,"items":{"$ref":"#/$defs/frame"},"description":"Proposed. The coordinate frames of a physical cell. The first has no parent: it is the cell's own."},"bodies":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/body"},"description":"Proposed. The physical things of a cell, each at a pose in a frame."},"parameters":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/parameter"},"description":"Proposed. A value a part's behavior depends on. A spatial one has a handle in the scene."},"annotations":{"type":"array","maxItems":24,"items":{"oneOf":[{"$ref":"#/$defs/space"},{"$ref":"#/$defs/dimension"}]},"description":"Proposed. Spaces (a region, an envelope) and measured distances."},"flows":{"type":"array","maxItems":6,"items":{"$ref":"#/$defs/flow"},"description":"Paths the dot can take: a replayed run, or an exercise. At most six, as in every diagram."},"outcomes":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/outcome"},"description":"What a run or an exercise left, as its evidence states it. The page computes none of it."},"proposal":{"$ref":"#/$defs/proposal"},"layout":{"$ref":"#/$defs/layout"}},"$defs":{"id":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64},"cardId":{"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."},"bindingId":{"type":"string","pattern":"^b[0-9]{1,4}$"},"ref":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."},"kind":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."},"floor":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."},"metres":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-20,"maximum":20},"description":"A point in a frame: x, y (up) and z, in metres."},"contractId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$","maxLength":100},"port":{"type":"object","additionalProperties":false,"required":["id","contractId"],"properties":{"id":{"$ref":"#/$defs/name","description":"A port of the part's kind."},"contractId":{"$ref":"#/$defs/contractId","description":"The contract the port carries, as the declaration answered it."},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"An outcome port's variants, as declared."}}},"card":{"type":"object","additionalProperties":false,"required":["id","kind","capabilityId","revision","digest","declaration","ports"],"properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability","description":"A card is always a capability (workbench/compose-defs: kind is const, so another kind of thing on the canvas is a version and a review)."},"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":120},"revision":{"type":"string","pattern":"^[0-9]{1,12}( \\(sample\\))?$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The definition digest the card pins, as the page shows it."},"declaration":{"enum":["current","newer","gone","unreadable"],"description":"What the estate declares now beside the pin (workbench/compose-defs declarationState)."},"within":{"$ref":"#/$defs/cardId","description":"The card this one is inside (workbench/compose-defs card.within): by reference, and no operation of the composition."},"takes":{"enum":["request","previous","nothing"],"description":"For a card that is an operation: what it takes (workbench/compose/promotion-defs operations). Absent for a card inside another."},"calls":{"type":"integer","minimum":1,"maximum":200,"description":"How many times the run the composition was derived from called it."},"ports":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/port"}}}},"end":{"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}},"binding":{"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}},"link":{"type":"object","additionalProperties":false,"required":["id","kind","from","to"],"properties":{"id":{"$ref":"#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped","sequence","return","selection","governs","publishes"]},"from":{"$ref":"#/$defs/ref"},"to":{"$ref":"#/$defs/ref"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation that made a call, or what a governing relation carries."},"shown":{"enum":["run","circuit","cell"],"description":"When the link is drawn: with a run being replayed, with an open circuit, or with a physical cell."}}},"cell":{"type":"object","additionalProperties":false,"required":["id","kind","label","role","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"The platform port the operation runs through: the kind of the mechanic."},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation's own name."},"role":{"enum":["step","call"],"description":"step: done through the capability's own port. call: invokes another capability (workbench/compose/orchestration-defs role)."},"calls":{"$ref":"#/$defs/cardId","description":"For a call: the card of the capability it invoked."},"does":{"type":"string","maxLength":160,"description":"What the operation does, as its source states it."},"portDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}$","description":"The digest of the port's selected definition."},"at":{"$ref":"#/$defs/floor","description":"Where it stands, from the middle of its scenario's bay."}}},"scenario":{"type":"object","additionalProperties":false,"required":["id","label","at","cells"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40},"at":{"$ref":"#/$defs/floor","description":"Where the bay's middle stands, from where its card stands."},"cells":{"type":"array","minItems":1,"maxItems":81,"items":{"$ref":"#/$defs/cell"}}}},"circuit":{"type":"object","additionalProperties":false,"required":["card","owned","scenarios"],"properties":{"card":{"$ref":"#/$defs/cardId"},"owned":{"type":"boolean","description":"false: the circuit is its capability's own declaration, shown by reference and changed only by authoring that capability. true: these are the composition's own operations."},"scenarios":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/scenario"}}}},"frame":{"type":"object","additionalProperties":false,"required":["id","label","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":32},"parent":{"$ref":"#/$defs/id","description":"The frame this one is placed in. Absent for the cell's own frame."},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees about the vertical."}}},"body":{"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180}}},"parameter":{"type":"object","additionalProperties":false,"required":["id","owner","parameter","value"],"properties":{"id":{"$ref":"#/$defs/id"},"owner":{"$ref":"#/$defs/ref","description":"The part whose kind declares the parameter."},"parameter":{"$ref":"#/$defs/name","description":"A parameter of the owner's kind."},"value":{"oneOf":[{"type":"string","maxLength":200},{"type":"number"},{"$ref":"#/$defs/metres"}],"description":"The value. A pose or a region is a point in its frame, in metres; the page shows it in the parameter's own unit."},"frame":{"$ref":"#/$defs/id","description":"The frame a spatial value is expressed in."},"limit":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":4,"maxLength":120}},"description":"A declared constraint on the value, in words. The page states it and never rules on it."}}},"space":{"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"A kind whose representation is a volume."},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"}}},"dimension":{"type":"object","additionalProperties":false,"required":["id","measure","label","frame","from","to","unit"],"properties":{"id":{"$ref":"#/$defs/id"},"measure":{"const":"distance"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"from":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}],"description":"A point, or the id of a parameter whose value is the point."},"to":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}]},"unit":{"enum":["mm","m"]}}},"flow":{"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},"description":"The flow, step by step. A step is the links that run at once: one link is a step of one, a fork is a step of several, and the dot splits and rejoins with them."}}},"fact":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","minLength":1,"maxLength":40},"value":{"type":"string","minLength":1,"maxLength":160}}},"outcome":{"type":"object","additionalProperties":false,"required":["id","label","says","flow","lights","evidence"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":48},"says":{"type":"string","minLength":10,"maxLength":240,"description":"What the outcome establishes, in one sentence."},"flow":{"$ref":"#/$defs/id"},"lights":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/ref"},"additionalProperties":{"enum":["idle","running","success","failure","uncertain","refused","held","blocked"]},"description":"What each part's ring shows once the flow has passed it."},"evidence":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/evidence"},"description":"What each invocation left, by part."},"context":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/fact"},"description":"What the exercise ran against: the revision, the initial state, the assumptions, the simulator and its version."},"motion":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/motion"},"description":"How equipment moved while the flow ran, as the evidence keeps it: the joint states a cell's controller reported, or a simulation's output. Each motion plays when the dot reaches the end of a step, and the flow waits for it. Played back, it moves the drawing and nothing else."}}},"evidence":{"type":"object","additionalProperties":false,"required":["part","facts"],"properties":{"part":{"$ref":"#/$defs/ref"},"facts":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/fact"}}}},"proposal":{"type":"object","additionalProperties":false,"required":["summary","meaning","layout"],"properties":{"summary":{"type":"string","minLength":10,"maxLength":240},"meaning":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"properties":{"op":{"const":"bind"},"binding":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}}},"layout":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","card","at"],"properties":{"op":{"const":"move"},"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}}}},"description":"A change OV3 proposes (workbench/composition-proposal: a meaning part and a layout part, each applied by the person or dismissed). Drawn as ghosts until then."},"layout":{"type":"object","additionalProperties":false,"required":["revision","camera","positions","open","explode"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"camera":{"$ref":"#/$defs/name","description":"The view the scene opens in."},"positions":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["card","at"],"properties":{"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}},"description":"Where each card stands. The composer's layout holds a card's place on a grid (workbench/compose-defs layout.positions: card, x, y); in the scene the same two numbers are x across and z toward the viewer."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"#/$defs/cardId"},"description":"The cards whose circuit is drawn in place (workbench/compose-defs layout.expanded)."},"explode":{"$ref":"#/$defs/unit","description":"How far apart the levels of containment are drawn, 0 (as built) to 1."},"cell":{"type":"object","additionalProperties":false,"required":["at","yaw"],"properties":{"at":{"$ref":"#/$defs/floor"},"yaw":{"type":"number","minimum":-180,"maximum":180}},"description":"Where a physical cell's own frame is drawn in the scene. Moving the whole cell here is arrangement; moving a body or a target inside it is the model."}},"description":"Presentation only, with a revision of its own and no part in the candidate's digest (CC2)."},"motion":{"type":"object","additionalProperties":false,"required":["part","after","seconds"],"properties":{"part":{"$ref":"#/$defs/ref","description":"A body whose kind has a rig (it moves), or whose kind has a hold (it is carried)."},"after":{"$ref":"#/$defs/ref","description":"An item of the outcome's flow: the motion starts when the dot finishes it."},"seconds":{"type":"number","minimum":0.2,"maximum":30,"description":"How long it took, as kept."},"keys":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"#/$defs/motionKey"},"description":"The part's joint values from at 0 to at 1, in order."},"carry":{"type":"object","additionalProperties":false,"required":["by","from","to"],"properties":{"by":{"$ref":"#/$defs/ref","description":"The body that carries it: its kind has a rig with a tool."},"from":{"$ref":"#/$defs/unit","description":"When it is gripped, in the carrier's motion."},"to":{"$ref":"#/$defs/unit","description":"When it is released."}},"description":"The part rides its carrier rigidly between those moments, and stays where it was released."}},"oneOf":[{"required":["keys"]},{"required":["carry"]}]},"motionKey":{"type":"object","additionalProperties":false,"required":["at","joints"],"properties":{"at":{"$ref":"#/$defs/unit"},"joints":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}}}},"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32},"unit":{"type":"number","minimum":0,"maximum":1}}};
-const schema1332 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
+export const validate = validate928;
+const schema1336 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json","title":"Estate engineering assembly: the view data of one scene (DRAFT for review)","description":"data/assemblies/<id>.json, named for its id. What one engineering scene draws. The meaning is the composer's own candidate, unchanged in shape (workbench/compose-defs: cards that pin a capability by identity, revision and digest, containment by within, bindings from a product port to an input port), so the scene is a second view of the same composition and never a second model. Around it the scene carries what the page reads by reference when it draws: a card's declared circuit, the calls a run kept, an exercise's outcomes. None of that is stored in a composition (composition by reference, CE1 to CE3). Meaning and view are apart, as in the composer (CC2): layout holds where things stand, what is open and how the camera looks, with a revision of its own and no part in the digest. The members marked proposed have no counterpart in the estate's contracts today: parameters, frames, bodies and annotations are the physical extension this design proposes, and each is meaning, so a change to one is a change of the candidate. Read cost in the product: the composition (one document, at most 64 KiB), plus one scenario read for each card that is open, plus one events read for a run being replayed, each kept for policy declarationCacheSeconds; nothing grows with the size of what a card refers to. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["v","id","title","standing","source","check","candidate","cards","bindings","links","circuits","layout"],"properties":{"$schema":{"type":"string"},"v":{"const":1},"id":{"$ref":"#/$defs/id"},"check":{"enum":["published","not-published"],"description":"Whether the estate publishes a check of a composition's bindings to this consumer. not-published (today, U31): every wire, a new one included, is drawn as a claim with that state. published: a new wire is unchecked until the estate's check answers."},"title":{"type":"string","minLength":1,"maxLength":80,"description":"The composition's title."},"standing":{"enum":["read","sample"],"description":"read: the identities, revisions, digests and calls are real, read from the estate and kept where source.readFrom says. sample: made for this design; nothing in the estate declares them, and the page says so."},"source":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":10,"maxLength":240,"description":"Where the scene's values come from, in one sentence the page shows."},"runId":{"type":"string","pattern":"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$","description":"The run the composition was derived from: provenance by reference, outside the digest (workbench/compose/orchestration-defs derivedFrom)."},"objective":{"type":"string","maxLength":200},"readFrom":{"type":"string","pattern":"^[A-Za-z0-9_./-]+$","maxLength":200,"description":"The file of this repository that keeps the real read the scene's values were taken from."}}},"candidate":{"type":"object","additionalProperties":false,"required":["revision","digest"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The digest of the meaning, as the page shows it. A sample's digest says it is one."}},"description":"The revision and digest of the meaning: cards, bindings and, where proposed, parameters, frames, bodies and annotations. Nothing of layout is in it."},"cards":{"type":"array","minItems":1,"maxItems":40,"items":{"$ref":"#/$defs/card"},"description":"The composition's cards. At most policy/workbench compose.cardsMax (40): the bound is the composer's and is not raised."},"bindings":{"type":"array","maxItems":80,"items":{"$ref":"#/$defs/binding"},"description":"The composition's bindings, each the person's claim. At most policy/workbench compose.bindingsMax (80)."},"links":{"type":"array","maxItems":200,"items":{"$ref":"#/$defs/link"},"description":"Relations the page reads and never stores: the calls a run kept, the edges of an open circuit, what governs a body. At most policy/workbench compose.tree.callsMax (200)."},"circuits":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/circuit"},"description":"A card's own declared circuit: read by reference from its declaration or from the graphs a run kept, never copied into the composition. It is drawn small on the card's own object, and at full size when the card is open. At most one a card."},"frames":{"type":"array","maxItems":12,"items":{"$ref":"#/$defs/frame"},"description":"Proposed. The coordinate frames of a physical cell. The first has no parent: it is the cell's own."},"bodies":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/body"},"description":"Proposed. The physical things of a cell, each at a pose in a frame."},"parameters":{"type":"array","maxItems":40,"items":{"$ref":"#/$defs/parameter"},"description":"Proposed. A value a part's behavior depends on. A spatial one has a handle in the scene."},"annotations":{"type":"array","maxItems":24,"items":{"oneOf":[{"$ref":"#/$defs/space"},{"$ref":"#/$defs/dimension"}]},"description":"Proposed. Spaces (a region, an envelope) and measured distances."},"flows":{"type":"array","maxItems":6,"items":{"$ref":"#/$defs/flow"},"description":"Paths the dot can take: a replayed run, or an exercise. At most six, as in every diagram."},"outcomes":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/outcome"},"description":"What a run or an exercise left, as its evidence states it. The page computes none of it."},"proposal":{"$ref":"#/$defs/proposal"},"layout":{"$ref":"#/$defs/layout"}},"$defs":{"id":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64},"cardId":{"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."},"bindingId":{"type":"string","pattern":"^b[0-9]{1,4}$"},"ref":{"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."},"kind":{"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."},"floor":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."},"metres":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-20,"maximum":20},"description":"A point in a frame: x, y (up) and z, in metres."},"contractId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$","maxLength":100},"port":{"type":"object","additionalProperties":false,"required":["id","contractId"],"properties":{"id":{"$ref":"#/$defs/name","description":"A port of the part's kind."},"contractId":{"$ref":"#/$defs/contractId","description":"The contract the port carries, as the declaration answered it."},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"An outcome port's variants, as declared."}}},"card":{"type":"object","additionalProperties":false,"required":["id","kind","capabilityId","revision","digest","declaration","ports"],"properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability","description":"A card is always a capability (workbench/compose-defs: kind is const, so another kind of thing on the canvas is a version and a review)."},"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":120},"revision":{"type":"string","pattern":"^[0-9]{1,12}( \\(sample\\))?$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The definition digest the card pins, as the page shows it."},"declaration":{"enum":["current","newer","gone","unreadable"],"description":"What the estate declares now beside the pin (workbench/compose-defs declarationState)."},"within":{"$ref":"#/$defs/cardId","description":"The card this one is inside (workbench/compose-defs card.within): by reference, and no operation of the composition."},"takes":{"enum":["request","previous","nothing"],"description":"For a card that is an operation: what it takes (workbench/compose/promotion-defs operations). Absent for a card inside another."},"calls":{"type":"integer","minimum":1,"maximum":200,"description":"How many times the run the composition was derived from called it."},"ports":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/port"}}}},"end":{"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}},"binding":{"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}},"link":{"type":"object","additionalProperties":false,"required":["id","kind","from","to"],"properties":{"id":{"$ref":"#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped","sequence","return","selection","governs","publishes"]},"from":{"$ref":"#/$defs/ref"},"to":{"$ref":"#/$defs/ref"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation that made a call, or what a governing relation carries."},"shown":{"enum":["run","circuit","cell"],"description":"When the link is drawn: with a run being replayed, with an open circuit, or with a physical cell."}}},"cell":{"type":"object","additionalProperties":false,"required":["id","kind","label","role","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"The platform port the operation runs through: the kind of the mechanic."},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation's own name."},"role":{"enum":["step","call"],"description":"step: done through the capability's own port. call: invokes another capability (workbench/compose/orchestration-defs role)."},"calls":{"$ref":"#/$defs/cardId","description":"For a call: the card of the capability it invoked."},"does":{"type":"string","maxLength":160,"description":"What the operation does, as its source states it."},"portDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}$","description":"The digest of the port's selected definition."},"at":{"$ref":"#/$defs/floor","description":"Where it stands, from the middle of its scenario's bay."}}},"scenario":{"type":"object","additionalProperties":false,"required":["id","label","at","cells"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40},"at":{"$ref":"#/$defs/floor","description":"Where the bay's middle stands, from where its card stands."},"cells":{"type":"array","minItems":1,"maxItems":81,"items":{"$ref":"#/$defs/cell"}}}},"circuit":{"type":"object","additionalProperties":false,"required":["card","owned","scenarios"],"properties":{"card":{"$ref":"#/$defs/cardId"},"owned":{"type":"boolean","description":"false: the circuit is its capability's own declaration, shown by reference and changed only by authoring that capability. true: these are the composition's own operations."},"scenarios":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/scenario"}}}},"frame":{"type":"object","additionalProperties":false,"required":["id","label","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":32},"parent":{"$ref":"#/$defs/id","description":"The frame this one is placed in. Absent for the cell's own frame."},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees about the vertical."}}},"body":{"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180}}},"parameter":{"type":"object","additionalProperties":false,"required":["id","owner","parameter","value"],"properties":{"id":{"$ref":"#/$defs/id"},"owner":{"$ref":"#/$defs/ref","description":"The part whose kind declares the parameter."},"parameter":{"$ref":"#/$defs/name","description":"A parameter of the owner's kind."},"value":{"oneOf":[{"type":"string","maxLength":200},{"type":"number"},{"$ref":"#/$defs/metres"}],"description":"The value. A pose or a region is a point in its frame, in metres; the page shows it in the parameter's own unit."},"frame":{"$ref":"#/$defs/id","description":"The frame a spatial value is expressed in."},"limit":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":4,"maxLength":120}},"description":"A declared constraint on the value, in words. The page states it and never rules on it."}}},"space":{"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"A kind whose representation is a volume."},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"}}},"dimension":{"type":"object","additionalProperties":false,"required":["id","measure","label","frame","from","to","unit"],"properties":{"id":{"$ref":"#/$defs/id"},"measure":{"const":"distance"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"from":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}],"description":"A point, or the id of a parameter whose value is the point."},"to":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}]},"unit":{"enum":["mm","m"]}}},"flow":{"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},"description":"The flow, step by step. A step is the links that run at once: one link is a step of one, a fork is a step of several, and the dot splits and rejoins with them."}}},"fact":{"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","minLength":1,"maxLength":40},"value":{"type":"string","minLength":1,"maxLength":160}}},"outcome":{"type":"object","additionalProperties":false,"required":["id","label","says","flow","lights","evidence"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":48},"says":{"type":"string","minLength":10,"maxLength":240,"description":"What the outcome establishes, in one sentence."},"flow":{"$ref":"#/$defs/id"},"lights":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/ref"},"additionalProperties":{"enum":["idle","running","success","failure","uncertain","refused","held","blocked"]},"description":"What each part's ring shows once the flow has passed it."},"evidence":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/evidence"},"description":"What each invocation left, by part."},"context":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/fact"},"description":"What the exercise ran against: the revision, the initial state, the assumptions, the simulator and its version."},"motion":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/motion"},"description":"How equipment moved while the flow ran, as the evidence keeps it: the joint states a cell's controller reported, or a simulation's output. Each motion plays when the dot reaches the end of a step, and the flow waits for it. Played back, it moves the drawing and nothing else."}}},"evidence":{"type":"object","additionalProperties":false,"required":["part","facts"],"properties":{"part":{"$ref":"#/$defs/ref"},"facts":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/fact"}}}},"proposal":{"type":"object","additionalProperties":false,"required":["summary","meaning","layout"],"properties":{"summary":{"type":"string","minLength":10,"maxLength":240},"meaning":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"properties":{"op":{"const":"bind"},"binding":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}}},"layout":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","card","at"],"properties":{"op":{"const":"move"},"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}}}},"description":"A change OV3 proposes (workbench/composition-proposal: a meaning part and a layout part, each applied by the person or dismissed). Drawn as ghosts until then."},"layout":{"type":"object","additionalProperties":false,"required":["revision","camera","positions","open","explode"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"camera":{"$ref":"#/$defs/name","description":"The view the scene opens in."},"positions":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["card","at"],"properties":{"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}},"description":"Where each card stands. The composer's layout holds a card's place on a grid (workbench/compose-defs layout.positions: card, x, y); in the scene the same two numbers are x across and z toward the viewer."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"#/$defs/cardId"},"description":"The cards whose circuit is drawn in place (workbench/compose-defs layout.expanded)."},"explode":{"$ref":"#/$defs/unit","description":"How far apart the levels of containment are drawn, 0 (as built) to 1."},"cell":{"type":"object","additionalProperties":false,"required":["at","yaw"],"properties":{"at":{"$ref":"#/$defs/floor"},"yaw":{"type":"number","minimum":-180,"maximum":180}},"description":"Where a physical cell's own frame is drawn in the scene. Moving the whole cell here is arrangement; moving a body or a target inside it is the model."}},"description":"Presentation only, with a revision of its own and no part in the candidate's digest (CC2)."},"motion":{"type":"object","additionalProperties":false,"required":["part","after","seconds"],"properties":{"part":{"$ref":"#/$defs/ref","description":"A body whose kind has a rig (it moves), or whose kind has a hold (it is carried)."},"after":{"$ref":"#/$defs/ref","description":"An item of the outcome's flow: the motion starts when the dot finishes it."},"seconds":{"type":"number","minimum":0.2,"maximum":30,"description":"How long it took, as kept."},"keys":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"#/$defs/motionKey"},"description":"The part's joint values from at 0 to at 1, in order."},"carry":{"type":"object","additionalProperties":false,"required":["by","from","to"],"properties":{"by":{"$ref":"#/$defs/ref","description":"The body that carries it: its kind has a rig with a tool."},"from":{"$ref":"#/$defs/unit","description":"When it is gripped, in the carrier's motion."},"to":{"$ref":"#/$defs/unit","description":"When it is released."}},"description":"The part rides its carrier rigidly between those moments, and stays where it was released."}},"oneOf":[{"required":["keys"]},{"required":["carry"]}]},"motionKey":{"type":"object","additionalProperties":false,"required":["at","joints"],"properties":{"at":{"$ref":"#/$defs/unit"},"joints":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}}}},"name":{"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32},"unit":{"type":"number","minimum":0,"maximum":1}}};
+const schema1337 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const pattern27 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
-const pattern768 = new RegExp("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", "u");
-const pattern769 = new RegExp("^[A-Za-z0-9_./-]+$", "u");
-const pattern770 = new RegExp("^sha256:[0-9a-f]{8,64}( \\(sample\\))?$", "u");
-const schema1333 = {"type":"object","additionalProperties":false,"required":["id","kind","capabilityId","revision","digest","declaration","ports"],"properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability","description":"A card is always a capability (workbench/compose-defs: kind is const, so another kind of thing on the canvas is a version and a review)."},"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":120},"revision":{"type":"string","pattern":"^[0-9]{1,12}( \\(sample\\))?$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The definition digest the card pins, as the page shows it."},"declaration":{"enum":["current","newer","gone","unreadable"],"description":"What the estate declares now beside the pin (workbench/compose-defs declarationState)."},"within":{"$ref":"#/$defs/cardId","description":"The card this one is inside (workbench/compose-defs card.within): by reference, and no operation of the composition."},"takes":{"enum":["request","previous","nothing"],"description":"For a card that is an operation: what it takes (workbench/compose/promotion-defs operations). Absent for a card inside another."},"calls":{"type":"integer","minimum":1,"maximum":200,"description":"How many times the run the composition was derived from called it."},"ports":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/port"}}}};
-const schema1334 = {"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."};
-const pattern222 = new RegExp("^c[0-9]{1,4}$", "u");
-const pattern773 = new RegExp("^[0-9]{1,12}( \\(sample\\))?$", "u");
-const schema1336 = {"type":"object","additionalProperties":false,"required":["id","contractId"],"properties":{"id":{"$ref":"#/$defs/name","description":"A port of the part's kind."},"contractId":{"$ref":"#/$defs/contractId","description":"The contract the port carries, as the declaration answered it."},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"An outcome port's variants, as declared."}}};
-const schema1337 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
-const schema1338 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$","maxLength":100};
-const pattern728 = new RegExp("^[a-z][a-z0-9-]*$", "u");
-const pattern777 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$", "u");
-const pattern382 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
+const pattern783 = new RegExp("^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", "u");
+const pattern784 = new RegExp("^[A-Za-z0-9_./-]+$", "u");
+const pattern785 = new RegExp("^sha256:[0-9a-f]{8,64}( \\(sample\\))?$", "u");
+const schema1338 = {"type":"object","additionalProperties":false,"required":["id","kind","capabilityId","revision","digest","declaration","ports"],"properties":{"id":{"$ref":"#/$defs/cardId"},"kind":{"const":"capability","description":"A card is always a capability (workbench/compose-defs: kind is const, so another kind of thing on the canvas is a version and a review)."},"capabilityId":{"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":120},"revision":{"type":"string","pattern":"^[0-9]{1,12}( \\(sample\\))?$"},"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$","description":"The definition digest the card pins, as the page shows it."},"declaration":{"enum":["current","newer","gone","unreadable"],"description":"What the estate declares now beside the pin (workbench/compose-defs declarationState)."},"within":{"$ref":"#/$defs/cardId","description":"The card this one is inside (workbench/compose-defs card.within): by reference, and no operation of the composition."},"takes":{"enum":["request","previous","nothing"],"description":"For a card that is an operation: what it takes (workbench/compose/promotion-defs operations). Absent for a card inside another."},"calls":{"type":"integer","minimum":1,"maximum":200,"description":"How many times the run the composition was derived from called it."},"ports":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/port"}}}};
+const schema1339 = {"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."};
+const pattern236 = new RegExp("^c[0-9]{1,4}$", "u");
+const pattern788 = new RegExp("^[0-9]{1,12}( \\(sample\\))?$", "u");
+const schema1341 = {"type":"object","additionalProperties":false,"required":["id","contractId"],"properties":{"id":{"$ref":"#/$defs/name","description":"A port of the part's kind."},"contractId":{"$ref":"#/$defs/contractId","description":"The contract the port carries, as the declaration answered it."},"variants":{"type":"array","maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"An outcome port's variants, as declared."}}};
+const schema1342 = {"type":"string","pattern":"^[a-z][a-z0-9-]*$","maxLength":32};
+const schema1343 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$","maxLength":100};
+const pattern743 = new RegExp("^[a-z][a-z0-9-]*$", "u");
+const pattern792 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$", "u");
+const pattern396 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
 
-function validate920(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate930(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate920.evaluated;
+const evaluated0 = validate930.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -79,7 +79,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern728.test(data0)){
+if(!pattern743.test(data0)){
 const err4 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -114,7 +114,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern777.test(data1)){
+if(!pattern792.test(data1)){
 const err7 = {instancePath:instancePath+"/contractId",schemaPath:"#/$defs/contractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$"},message:"must match pattern \""+"^[a-z0-9]+(?:-[a-z0-9]+)*\\.v[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -153,7 +153,7 @@ const len0 = data2.length;
 for(let i0=0; i0<len0; i0++){
 let data3 = data2[i0];
 if(typeof data3 === "string"){
-if(!pattern382.test(data3)){
+if(!pattern396.test(data3)){
 const err10 = {instancePath:instancePath+"/variants/" + i0,schemaPath:"#/properties/variants/items/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,39}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -222,16 +222,16 @@ vErrors.push(err14);
 }
 errors++;
 }
-validate920.errors = vErrors;
+validate930.errors = vErrors;
 return errors === 0;
 }
-validate920.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate930.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate919(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate929(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate919.evaluated;
+const evaluated0 = validate929.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -310,7 +310,7 @@ vErrors.push(err6);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1333.properties, key0))){
+if(!(func80.call(schema1338.properties, key0))){
 const err7 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err7];
@@ -324,7 +324,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern222.test(data0)){
+if(!pattern236.test(data0)){
 const err8 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -396,7 +396,7 @@ errors++;
 if(data.revision !== undefined){
 let data3 = data.revision;
 if(typeof data3 === "string"){
-if(!pattern773.test(data3)){
+if(!pattern788.test(data3)){
 const err14 = {instancePath:instancePath+"/revision",schemaPath:"#/properties/revision/pattern",keyword:"pattern",params:{pattern: "^[0-9]{1,12}( \\(sample\\))?$"},message:"must match pattern \""+"^[0-9]{1,12}( \\(sample\\))?$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -421,7 +421,7 @@ errors++;
 if(data.digest !== undefined){
 let data4 = data.digest;
 if(typeof data4 === "string"){
-if(!pattern770.test(data4)){
+if(!pattern785.test(data4)){
 const err16 = {instancePath:instancePath+"/digest",schemaPath:"#/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{8,64}( \\(sample\\))?$"},message:"must match pattern \""+"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -446,7 +446,7 @@ errors++;
 if(data.declaration !== undefined){
 let data5 = data.declaration;
 if(!((((data5 === "current") || (data5 === "newer")) || (data5 === "gone")) || (data5 === "unreadable"))){
-const err18 = {instancePath:instancePath+"/declaration",schemaPath:"#/properties/declaration/enum",keyword:"enum",params:{allowedValues: schema1333.properties.declaration.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/declaration",schemaPath:"#/properties/declaration/enum",keyword:"enum",params:{allowedValues: schema1338.properties.declaration.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -459,7 +459,7 @@ errors++;
 if(data.within !== undefined){
 let data6 = data.within;
 if(typeof data6 === "string"){
-if(!pattern222.test(data6)){
+if(!pattern236.test(data6)){
 const err19 = {instancePath:instancePath+"/within",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -484,7 +484,7 @@ errors++;
 if(data.takes !== undefined){
 let data7 = data.takes;
 if(!(((data7 === "request") || (data7 === "previous")) || (data7 === "nothing"))){
-const err21 = {instancePath:instancePath+"/takes",schemaPath:"#/properties/takes/enum",keyword:"enum",params:{allowedValues: schema1333.properties.takes.enum},message:"must be equal to one of the allowed values"};
+const err21 = {instancePath:instancePath+"/takes",schemaPath:"#/properties/takes/enum",keyword:"enum",params:{allowedValues: schema1338.properties.takes.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -554,8 +554,8 @@ errors++;
 }
 const len0 = data9.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate920(data9[i0], {instancePath:instancePath+"/ports/" + i0,parentData:data9,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate920.errors : vErrors.concat(validate920.errors);
+if(!(validate930(data9[i0], {instancePath:instancePath+"/ports/" + i0,parentData:data9,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate930.errors : vErrors.concat(validate930.errors);
 errors = vErrors.length;
 }
 }
@@ -582,20 +582,20 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate919.errors = vErrors;
+validate929.errors = vErrors;
 return errors === 0;
 }
-validate919.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate929.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1339 = {"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}};
-const schema1340 = {"type":"string","pattern":"^b[0-9]{1,4}$"};
-const pattern223 = new RegExp("^b[0-9]{1,4}$", "u");
-const schema1341 = {"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}};
+const schema1344 = {"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}};
+const schema1345 = {"type":"string","pattern":"^b[0-9]{1,4}$"};
+const pattern237 = new RegExp("^b[0-9]{1,4}$", "u");
+const schema1346 = {"type":"object","additionalProperties":false,"required":["card","port"],"properties":{"card":{"$ref":"#/$defs/cardId"},"port":{"$ref":"#/$defs/name"}}};
 
-function validate924(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate934(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate924.evaluated;
+const evaluated0 = validate934.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -638,7 +638,7 @@ errors++;
 if(data.card !== undefined){
 let data0 = data.card;
 if(typeof data0 === "string"){
-if(!pattern222.test(data0)){
+if(!pattern236.test(data0)){
 const err3 = {instancePath:instancePath+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -673,7 +673,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern728.test(data1)){
+if(!pattern743.test(data1)){
 const err6 = {instancePath:instancePath+"/port",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -706,16 +706,16 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate924.errors = vErrors;
+validate934.errors = vErrors;
 return errors === 0;
 }
-validate924.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate934.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate923(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate933(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate923.evaluated;
+const evaluated0 = validate933.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -778,7 +778,7 @@ errors++;
 if(data.id !== undefined){
 let data0 = data.id;
 if(typeof data0 === "string"){
-if(!pattern223.test(data0)){
+if(!pattern237.test(data0)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -801,21 +801,21 @@ errors++;
 }
 }
 if(data.from !== undefined){
-if(!(validate924(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate924.errors : vErrors.concat(validate924.errors);
+if(!(validate934(data.from, {instancePath:instancePath+"/from",parentData:data,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
 errors = vErrors.length;
 }
 }
 if(data.to !== undefined){
-if(!(validate924(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate924.errors : vErrors.concat(validate924.errors);
+if(!(validate934(data.to, {instancePath:instancePath+"/to",parentData:data,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
 errors = vErrors.length;
 }
 }
 if(data.state !== undefined){
 let data3 = data.state;
 if(!((((((data3 === "unchecked") || (data3 === "holds")) || (data3 === "does-not-hold")) || (data3 === "stale")) || (data3 === "unavailable")) || (data3 === "not-published"))){
-const err7 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema1339.properties.state.enum},message:"must be equal to one of the allowed values"};
+const err7 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema1344.properties.state.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -836,19 +836,19 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate923.errors = vErrors;
+validate933.errors = vErrors;
 return errors === 0;
 }
-validate923.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate933.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1344 = {"type":"object","additionalProperties":false,"required":["id","kind","from","to"],"properties":{"id":{"$ref":"#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped","sequence","return","selection","governs","publishes"]},"from":{"$ref":"#/$defs/ref"},"to":{"$ref":"#/$defs/ref"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation that made a call, or what a governing relation carries."},"shown":{"enum":["run","circuit","cell"],"description":"When the link is drawn: with a run being replayed, with an open circuit, or with a physical cell."}}};
-const schema1345 = {"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."};
-const pattern782 = new RegExp("^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "u");
+const schema1349 = {"type":"object","additionalProperties":false,"required":["id","kind","from","to"],"properties":{"id":{"$ref":"#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped","sequence","return","selection","governs","publishes"]},"from":{"$ref":"#/$defs/ref"},"to":{"$ref":"#/$defs/ref"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation that made a call, or what a governing relation carries."},"shown":{"enum":["run","circuit","cell"],"description":"When the link is drawn: with a run being replayed, with an open circuit, or with a physical cell."}}};
+const schema1350 = {"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."};
+const pattern797 = new RegExp("^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "u");
 
-function validate928(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate938(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate928.evaluated;
+const evaluated0 = validate938.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -921,7 +921,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern782.test(data0)){
+if(!pattern797.test(data0)){
 const err6 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -946,7 +946,7 @@ errors++;
 if(data.kind !== undefined){
 let data1 = data.kind;
 if(!(((((((((data1 === "request-named") || (data1 === "scenario-child")) || (data1 === "port-mechanic")) || (data1 === "unmapped")) || (data1 === "sequence")) || (data1 === "return")) || (data1 === "selection")) || (data1 === "governs")) || (data1 === "publishes"))){
-const err8 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1344.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/kind",schemaPath:"#/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1349.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -969,7 +969,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern782.test(data2)){
+if(!pattern797.test(data2)){
 const err10 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -1004,7 +1004,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern782.test(data3)){
+if(!pattern797.test(data3)){
 const err13 = {instancePath:instancePath+"/to",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -1064,7 +1064,7 @@ errors++;
 if(data.shown !== undefined){
 let data5 = data.shown;
 if(!(((data5 === "run") || (data5 === "circuit")) || (data5 === "cell"))){
-const err18 = {instancePath:instancePath+"/shown",schemaPath:"#/properties/shown/enum",keyword:"enum",params:{allowedValues: schema1344.properties.shown.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/shown",schemaPath:"#/properties/shown/enum",keyword:"enum",params:{allowedValues: schema1349.properties.shown.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -1085,23 +1085,23 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate928.errors = vErrors;
+validate938.errors = vErrors;
 return errors === 0;
 }
-validate928.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate938.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1348 = {"type":"object","additionalProperties":false,"required":["card","owned","scenarios"],"properties":{"card":{"$ref":"#/$defs/cardId"},"owned":{"type":"boolean","description":"false: the circuit is its capability's own declaration, shown by reference and changed only by authoring that capability. true: these are the composition's own operations."},"scenarios":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/scenario"}}}};
-const schema1350 = {"type":"object","additionalProperties":false,"required":["id","label","at","cells"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40},"at":{"$ref":"#/$defs/floor","description":"Where the bay's middle stands, from where its card stands."},"cells":{"type":"array","minItems":1,"maxItems":81,"items":{"$ref":"#/$defs/cell"}}}};
-const schema1352 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."};
-const schema1353 = {"type":"object","additionalProperties":false,"required":["id","kind","label","role","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"The platform port the operation runs through: the kind of the mechanic."},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation's own name."},"role":{"enum":["step","call"],"description":"step: done through the capability's own port. call: invokes another capability (workbench/compose/orchestration-defs role)."},"calls":{"$ref":"#/$defs/cardId","description":"For a call: the card of the capability it invoked."},"does":{"type":"string","maxLength":160,"description":"What the operation does, as its source states it."},"portDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}$","description":"The digest of the port's selected definition."},"at":{"$ref":"#/$defs/floor","description":"Where it stands, from the middle of its scenario's bay."}}};
-const schema1355 = {"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."};
-const pattern788 = new RegExp("^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$", "u");
-const pattern790 = new RegExp("^sha256:[0-9a-f]{8,64}$", "u");
+const schema1353 = {"type":"object","additionalProperties":false,"required":["card","owned","scenarios"],"properties":{"card":{"$ref":"#/$defs/cardId"},"owned":{"type":"boolean","description":"false: the circuit is its capability's own declaration, shown by reference and changed only by authoring that capability. true: these are the composition's own operations."},"scenarios":{"type":"array","minItems":1,"maxItems":6,"items":{"$ref":"#/$defs/scenario"}}}};
+const schema1355 = {"type":"object","additionalProperties":false,"required":["id","label","at","cells"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40},"at":{"$ref":"#/$defs/floor","description":"Where the bay's middle stands, from where its card stands."},"cells":{"type":"array","minItems":1,"maxItems":81,"items":{"$ref":"#/$defs/cell"}}}};
+const schema1357 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."};
+const schema1358 = {"type":"object","additionalProperties":false,"required":["id","kind","label","role","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"The platform port the operation runs through: the kind of the mechanic."},"label":{"type":"string","minLength":1,"maxLength":40,"description":"The operation's own name."},"role":{"enum":["step","call"],"description":"step: done through the capability's own port. call: invokes another capability (workbench/compose/orchestration-defs role)."},"calls":{"$ref":"#/$defs/cardId","description":"For a call: the card of the capability it invoked."},"does":{"type":"string","maxLength":160,"description":"What the operation does, as its source states it."},"portDigest":{"type":"string","pattern":"^sha256:[0-9a-f]{8,64}$","description":"The digest of the port's selected definition."},"at":{"$ref":"#/$defs/floor","description":"Where it stands, from the middle of its scenario's bay."}}};
+const schema1360 = {"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."};
+const pattern803 = new RegExp("^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$", "u");
+const pattern805 = new RegExp("^sha256:[0-9a-f]{8,64}$", "u");
 
-function validate932(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate942(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate932.evaluated;
+const evaluated0 = validate942.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1219,7 +1219,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern788.test(data1)){
+if(!pattern803.test(data1)){
 const err10 = {instancePath:instancePath+"/kind",schemaPath:"#/$defs/kind/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -1279,7 +1279,7 @@ errors++;
 if(data.role !== undefined){
 let data3 = data.role;
 if(!((data3 === "step") || (data3 === "call"))){
-const err15 = {instancePath:instancePath+"/role",schemaPath:"#/properties/role/enum",keyword:"enum",params:{allowedValues: schema1353.properties.role.enum},message:"must be equal to one of the allowed values"};
+const err15 = {instancePath:instancePath+"/role",schemaPath:"#/properties/role/enum",keyword:"enum",params:{allowedValues: schema1358.properties.role.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -1292,7 +1292,7 @@ errors++;
 if(data.calls !== undefined){
 let data4 = data.calls;
 if(typeof data4 === "string"){
-if(!pattern222.test(data4)){
+if(!pattern236.test(data4)){
 const err16 = {instancePath:instancePath+"/calls",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -1342,7 +1342,7 @@ errors++;
 if(data.portDigest !== undefined){
 let data6 = data.portDigest;
 if(typeof data6 === "string"){
-if(!pattern790.test(data6)){
+if(!pattern805.test(data6)){
 const err20 = {instancePath:instancePath+"/portDigest",schemaPath:"#/properties/portDigest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{8,64}$"},message:"must match pattern \""+"^sha256:[0-9a-f]{8,64}$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -1446,16 +1446,16 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate932.errors = vErrors;
+validate942.errors = vErrors;
 return errors === 0;
 }
-validate932.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate942.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate931(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate941(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate931.evaluated;
+const evaluated0 = validate941.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1681,8 +1681,8 @@ errors++;
 }
 const len1 = data4.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate932(data4[i1], {instancePath:instancePath+"/cells/" + i1,parentData:data4,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate932.errors : vErrors.concat(validate932.errors);
+if(!(validate942(data4[i1], {instancePath:instancePath+"/cells/" + i1,parentData:data4,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate942.errors : vErrors.concat(validate942.errors);
 errors = vErrors.length;
 }
 }
@@ -1709,16 +1709,16 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate931.errors = vErrors;
+validate941.errors = vErrors;
 return errors === 0;
 }
-validate931.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate941.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate930(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate940(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate930.evaluated;
+const evaluated0 = validate940.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -1771,7 +1771,7 @@ errors++;
 if(data.card !== undefined){
 let data0 = data.card;
 if(typeof data0 === "string"){
-if(!pattern222.test(data0)){
+if(!pattern236.test(data0)){
 const err4 = {instancePath:instancePath+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -1830,8 +1830,8 @@ errors++;
 }
 const len0 = data2.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate931(data2[i0], {instancePath:instancePath+"/scenarios/" + i0,parentData:data2,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate931.errors : vErrors.concat(validate931.errors);
+if(!(validate941(data2[i0], {instancePath:instancePath+"/scenarios/" + i0,parentData:data2,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate941.errors : vErrors.concat(validate941.errors);
 errors = vErrors.length;
 }
 }
@@ -1858,18 +1858,18 @@ vErrors.push(err10);
 }
 errors++;
 }
-validate930.errors = vErrors;
+validate940.errors = vErrors;
 return errors === 0;
 }
-validate930.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate940.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1358 = {"type":"object","additionalProperties":false,"required":["id","label","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":32},"parent":{"$ref":"#/$defs/id","description":"The frame this one is placed in. Absent for the cell's own frame."},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees about the vertical."}}};
-const schema1361 = {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-20,"maximum":20},"description":"A point in a frame: x, y (up) and z, in metres."};
+const schema1363 = {"type":"object","additionalProperties":false,"required":["id","label","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":32},"parent":{"$ref":"#/$defs/id","description":"The frame this one is placed in. Absent for the cell's own frame."},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180,"description":"Degrees about the vertical."}}};
+const schema1366 = {"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-20,"maximum":20},"description":"A point in a frame: x, y (up) and z, in metres."};
 
-function validate936(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate946(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate936.evaluated;
+const evaluated0 = validate946.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2151,17 +2151,17 @@ vErrors.push(err23);
 }
 errors++;
 }
-validate936.errors = vErrors;
+validate946.errors = vErrors;
 return errors === 0;
 }
-validate936.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate946.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1362 = {"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180}}};
+const schema1367 = {"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at","yaw"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"},"yaw":{"type":"number","minimum":-180,"maximum":180}}};
 
-function validate938(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate948(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate938.evaluated;
+const evaluated0 = validate948.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2289,7 +2289,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern788.test(data1)){
+if(!pattern803.test(data1)){
 const err11 = {instancePath:instancePath+"/kind",schemaPath:"#/$defs/kind/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -2498,17 +2498,17 @@ vErrors.push(err28);
 }
 errors++;
 }
-validate938.errors = vErrors;
+validate948.errors = vErrors;
 return errors === 0;
 }
-validate938.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate948.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1367 = {"type":"object","additionalProperties":false,"required":["id","owner","parameter","value"],"properties":{"id":{"$ref":"#/$defs/id"},"owner":{"$ref":"#/$defs/ref","description":"The part whose kind declares the parameter."},"parameter":{"$ref":"#/$defs/name","description":"A parameter of the owner's kind."},"value":{"oneOf":[{"type":"string","maxLength":200},{"type":"number"},{"$ref":"#/$defs/metres"}],"description":"The value. A pose or a region is a point in its frame, in metres; the page shows it in the parameter's own unit."},"frame":{"$ref":"#/$defs/id","description":"The frame a spatial value is expressed in."},"limit":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":4,"maxLength":120}},"description":"A declared constraint on the value, in words. The page states it and never rules on it."}}};
+const schema1372 = {"type":"object","additionalProperties":false,"required":["id","owner","parameter","value"],"properties":{"id":{"$ref":"#/$defs/id"},"owner":{"$ref":"#/$defs/ref","description":"The part whose kind declares the parameter."},"parameter":{"$ref":"#/$defs/name","description":"A parameter of the owner's kind."},"value":{"oneOf":[{"type":"string","maxLength":200},{"type":"number"},{"$ref":"#/$defs/metres"}],"description":"The value. A pose or a region is a point in its frame, in metres; the page shows it in the parameter's own unit."},"frame":{"$ref":"#/$defs/id","description":"The frame a spatial value is expressed in."},"limit":{"type":"object","additionalProperties":false,"required":["text"],"properties":{"text":{"type":"string","minLength":4,"maxLength":120}},"description":"A declared constraint on the value, in words. The page states it and never rules on it."}}};
 
-function validate940(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate950(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate940.evaluated;
+const evaluated0 = validate950.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -2616,7 +2616,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern782.test(data1)){
+if(!pattern797.test(data1)){
 const err9 = {instancePath:instancePath+"/owner",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -2651,7 +2651,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern728.test(data2)){
+if(!pattern743.test(data2)){
 const err12 = {instancePath:instancePath+"/parameter",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -2948,17 +2948,17 @@ vErrors.push(err33);
 }
 errors++;
 }
-validate940.errors = vErrors;
+validate950.errors = vErrors;
 return errors === 0;
 }
-validate940.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate950.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1373 = {"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"A kind whose representation is a volume."},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"}}};
+const schema1378 = {"type":"object","additionalProperties":false,"required":["id","kind","label","frame","at"],"properties":{"id":{"$ref":"#/$defs/id"},"kind":{"$ref":"#/$defs/kind","description":"A kind whose representation is a volume."},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"at":{"$ref":"#/$defs/metres"}}};
 
-function validate942(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate952(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate942.evaluated;
+const evaluated0 = validate952.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3076,7 +3076,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern788.test(data1)){
+if(!pattern803.test(data1)){
 const err10 = {instancePath:instancePath+"/kind",schemaPath:"#/$defs/kind/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -3250,17 +3250,17 @@ vErrors.push(err24);
 }
 errors++;
 }
-validate942.errors = vErrors;
+validate952.errors = vErrors;
 return errors === 0;
 }
-validate942.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate952.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1378 = {"type":"object","additionalProperties":false,"required":["id","measure","label","frame","from","to","unit"],"properties":{"id":{"$ref":"#/$defs/id"},"measure":{"const":"distance"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"from":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}],"description":"A point, or the id of a parameter whose value is the point."},"to":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}]},"unit":{"enum":["mm","m"]}}};
+const schema1383 = {"type":"object","additionalProperties":false,"required":["id","measure","label","frame","from","to","unit"],"properties":{"id":{"$ref":"#/$defs/id"},"measure":{"const":"distance"},"label":{"type":"string","minLength":1,"maxLength":40},"frame":{"$ref":"#/$defs/id"},"from":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}],"description":"A point, or the id of a parameter whose value is the point."},"to":{"oneOf":[{"$ref":"#/$defs/metres"},{"$ref":"#/$defs/id"}]},"unit":{"enum":["mm","m"]}}};
 
-function validate944(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate954(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate944.evaluated;
+const evaluated0 = validate954.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3760,7 +3760,7 @@ vErrors = null;
 if(data.unit !== undefined){
 let data8 = data.unit;
 if(!((data8 === "mm") || (data8 === "m"))){
-const err38 = {instancePath:instancePath+"/unit",schemaPath:"#/properties/unit/enum",keyword:"enum",params:{allowedValues: schema1378.properties.unit.enum},message:"must be equal to one of the allowed values"};
+const err38 = {instancePath:instancePath+"/unit",schemaPath:"#/properties/unit/enum",keyword:"enum",params:{allowedValues: schema1383.properties.unit.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err38];
 }
@@ -3781,18 +3781,18 @@ vErrors.push(err39);
 }
 errors++;
 }
-validate944.errors = vErrors;
+validate954.errors = vErrors;
 return errors === 0;
 }
-validate944.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate954.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1385 = {"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},"description":"The flow, step by step. A step is the links that run at once: one link is a step of one, a fork is a step of several, and the dot splits and rejoins with them."}}};
+const schema1390 = {"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":1,"maxItems":48,"items":{"type":"array","minItems":1,"maxItems":6,"uniqueItems":true,"items":{"$ref":"#/$defs/ref"}},"description":"The flow, step by step. A step is the links that run at once: one link is a step of one, a fork is a step of several, and the dot splits and rejoins with them."}}};
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
 
-function validate946(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate956(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate946.evaluated;
+const evaluated0 = validate956.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -3973,7 +3973,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern782.test(data4)){
+if(!pattern797.test(data4)){
 const err15 = {instancePath:instancePath+"/steps/" + i0+"/" + i1,schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -4050,19 +4050,19 @@ vErrors.push(err20);
 }
 errors++;
 }
-validate946.errors = vErrors;
+validate956.errors = vErrors;
 return errors === 0;
 }
-validate946.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate956.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1388 = {"type":"object","additionalProperties":false,"required":["id","label","says","flow","lights","evidence"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":48},"says":{"type":"string","minLength":10,"maxLength":240,"description":"What the outcome establishes, in one sentence."},"flow":{"$ref":"#/$defs/id"},"lights":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/ref"},"additionalProperties":{"enum":["idle","running","success","failure","uncertain","refused","held","blocked"]},"description":"What each part's ring shows once the flow has passed it."},"evidence":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/evidence"},"description":"What each invocation left, by part."},"context":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/fact"},"description":"What the exercise ran against: the revision, the initial state, the assumptions, the simulator and its version."},"motion":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/motion"},"description":"How equipment moved while the flow ran, as the evidence keeps it: the joint states a cell's controller reported, or a simulation's output. Each motion plays when the dot reaches the end of a step, and the flow waits for it. Played back, it moves the drawing and nothing else."}}};
-const schema1394 = {"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","minLength":1,"maxLength":40},"value":{"type":"string","minLength":1,"maxLength":160}}};
-const schema1392 = {"type":"object","additionalProperties":false,"required":["part","facts"],"properties":{"part":{"$ref":"#/$defs/ref"},"facts":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/fact"}}}};
+const schema1393 = {"type":"object","additionalProperties":false,"required":["id","label","says","flow","lights","evidence"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":48},"says":{"type":"string","minLength":10,"maxLength":240,"description":"What the outcome establishes, in one sentence."},"flow":{"$ref":"#/$defs/id"},"lights":{"type":"object","maxProperties":60,"propertyNames":{"$ref":"#/$defs/ref"},"additionalProperties":{"enum":["idle","running","success","failure","uncertain","refused","held","blocked"]},"description":"What each part's ring shows once the flow has passed it."},"evidence":{"type":"array","maxItems":24,"items":{"$ref":"#/$defs/evidence"},"description":"What each invocation left, by part."},"context":{"type":"array","maxItems":10,"items":{"$ref":"#/$defs/fact"},"description":"What the exercise ran against: the revision, the initial state, the assumptions, the simulator and its version."},"motion":{"type":"array","maxItems":8,"items":{"$ref":"#/$defs/motion"},"description":"How equipment moved while the flow ran, as the evidence keeps it: the joint states a cell's controller reported, or a simulation's output. Each motion plays when the dot reaches the end of a step, and the flow waits for it. Played back, it moves the drawing and nothing else."}}};
+const schema1399 = {"type":"object","additionalProperties":false,"required":["label","value"],"properties":{"label":{"type":"string","minLength":1,"maxLength":40},"value":{"type":"string","minLength":1,"maxLength":160}}};
+const schema1397 = {"type":"object","additionalProperties":false,"required":["part","facts"],"properties":{"part":{"$ref":"#/$defs/ref"},"facts":{"type":"array","minItems":1,"maxItems":8,"items":{"$ref":"#/$defs/fact"}}}};
 
-function validate949(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate959(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate949.evaluated;
+const evaluated0 = validate959.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4115,7 +4115,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern782.test(data0)){
+if(!pattern797.test(data0)){
 const err4 = {instancePath:instancePath+"/part",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -4301,19 +4301,19 @@ vErrors.push(err19);
 }
 errors++;
 }
-validate949.errors = vErrors;
+validate959.errors = vErrors;
 return errors === 0;
 }
-validate949.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate959.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1396 = {"type":"object","additionalProperties":false,"required":["part","after","seconds"],"properties":{"part":{"$ref":"#/$defs/ref","description":"A body whose kind has a rig (it moves), or whose kind has a hold (it is carried)."},"after":{"$ref":"#/$defs/ref","description":"An item of the outcome's flow: the motion starts when the dot finishes it."},"seconds":{"type":"number","minimum":0.2,"maximum":30,"description":"How long it took, as kept."},"keys":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"#/$defs/motionKey"},"description":"The part's joint values from at 0 to at 1, in order."},"carry":{"type":"object","additionalProperties":false,"required":["by","from","to"],"properties":{"by":{"$ref":"#/$defs/ref","description":"The body that carries it: its kind has a rig with a tool."},"from":{"$ref":"#/$defs/unit","description":"When it is gripped, in the carrier's motion."},"to":{"$ref":"#/$defs/unit","description":"When it is released."}},"description":"The part rides its carrier rigidly between those moments, and stays where it was released."}},"oneOf":[{"required":["keys"]},{"required":["carry"]}]};
-const schema1400 = {"type":"number","minimum":0,"maximum":1};
-const schema1399 = {"type":"object","additionalProperties":false,"required":["at","joints"],"properties":{"at":{"$ref":"#/$defs/unit"},"joints":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}}}};
+const schema1401 = {"type":"object","additionalProperties":false,"required":["part","after","seconds"],"properties":{"part":{"$ref":"#/$defs/ref","description":"A body whose kind has a rig (it moves), or whose kind has a hold (it is carried)."},"after":{"$ref":"#/$defs/ref","description":"An item of the outcome's flow: the motion starts when the dot finishes it."},"seconds":{"type":"number","minimum":0.2,"maximum":30,"description":"How long it took, as kept."},"keys":{"type":"array","minItems":2,"maxItems":24,"items":{"$ref":"#/$defs/motionKey"},"description":"The part's joint values from at 0 to at 1, in order."},"carry":{"type":"object","additionalProperties":false,"required":["by","from","to"],"properties":{"by":{"$ref":"#/$defs/ref","description":"The body that carries it: its kind has a rig with a tool."},"from":{"$ref":"#/$defs/unit","description":"When it is gripped, in the carrier's motion."},"to":{"$ref":"#/$defs/unit","description":"When it is released."}},"description":"The part rides its carrier rigidly between those moments, and stays where it was released."}},"oneOf":[{"required":["keys"]},{"required":["carry"]}]};
+const schema1405 = {"type":"number","minimum":0,"maximum":1};
+const schema1404 = {"type":"object","additionalProperties":false,"required":["at","joints"],"properties":{"at":{"$ref":"#/$defs/unit"},"joints":{"type":"object","minProperties":1,"maxProperties":8,"propertyNames":{"$ref":"#/$defs/name"},"additionalProperties":{"type":"number","minimum":-360,"maximum":360}}}};
 
-function validate952(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate962(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate952.evaluated;
+const evaluated0 = validate962.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4424,7 +4424,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern728.test(key1)){
+if(!pattern743.test(key1)){
 const err9 = {instancePath:instancePath+"/joints",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\"",propertyName:key1};
 if(vErrors === null){
 vErrors = [err9];
@@ -4515,16 +4515,16 @@ vErrors.push(err16);
 }
 errors++;
 }
-validate952.errors = vErrors;
+validate962.errors = vErrors;
 return errors === 0;
 }
-validate952.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate962.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate951(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate961(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate951.evaluated;
+const evaluated0 = validate961.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -4653,7 +4653,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern782.test(data0)){
+if(!pattern797.test(data0)){
 const err8 = {instancePath:instancePath+"/part",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -4688,7 +4688,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern782.test(data1)){
+if(!pattern797.test(data1)){
 const err11 = {instancePath:instancePath+"/after",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -4770,8 +4770,8 @@ errors++;
 }
 const len0 = data3.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate952(data3[i0], {instancePath:instancePath+"/keys/" + i0,parentData:data3,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate952.errors : vErrors.concat(validate952.errors);
+if(!(validate962(data3[i0], {instancePath:instancePath+"/keys/" + i0,parentData:data3,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate962.errors : vErrors.concat(validate962.errors);
 errors = vErrors.length;
 }
 }
@@ -4845,7 +4845,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern782.test(data6)){
+if(!pattern797.test(data6)){
 const err24 = {instancePath:instancePath+"/carry/by",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -4960,16 +4960,16 @@ vErrors.push(err33);
 }
 errors++;
 }
-validate951.errors = vErrors;
+validate961.errors = vErrors;
 return errors === 0;
 }
-validate951.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate961.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate948(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate958(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate948.evaluated;
+const evaluated0 = validate958.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5215,7 +5215,7 @@ vErrors.push(err20);
 }
 errors++;
 }
-if(!pattern782.test(key1)){
+if(!pattern797.test(key1)){
 const err21 = {instancePath:instancePath+"/lights",schemaPath:"#/$defs/ref/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"},message:"must match pattern \""+"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$"+"\"",propertyName:key1};
 if(vErrors === null){
 vErrors = [err21];
@@ -5251,7 +5251,7 @@ errors++;
 for(const key2 in data4){
 let data5 = data4[key2];
 if(!((((((((data5 === "idle") || (data5 === "running")) || (data5 === "success")) || (data5 === "failure")) || (data5 === "uncertain")) || (data5 === "refused")) || (data5 === "held")) || (data5 === "blocked"))){
-const err24 = {instancePath:instancePath+"/lights/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/lights/additionalProperties/enum",keyword:"enum",params:{allowedValues: schema1388.properties.lights.additionalProperties.enum},message:"must be equal to one of the allowed values"};
+const err24 = {instancePath:instancePath+"/lights/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/properties/lights/additionalProperties/enum",keyword:"enum",params:{allowedValues: schema1393.properties.lights.additionalProperties.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -5288,8 +5288,8 @@ errors++;
 }
 const len0 = data6.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate949(data6[i0], {instancePath:instancePath+"/evidence/" + i0,parentData:data6,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate949.errors : vErrors.concat(validate949.errors);
+if(!(validate959(data6[i0], {instancePath:instancePath+"/evidence/" + i0,parentData:data6,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate959.errors : vErrors.concat(validate959.errors);
 errors = vErrors.length;
 }
 }
@@ -5463,8 +5463,8 @@ errors++;
 }
 const len2 = data12.length;
 for(let i2=0; i2<len2; i2++){
-if(!(validate951(data12[i2], {instancePath:instancePath+"/motion/" + i2,parentData:data12,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate951.errors : vErrors.concat(validate951.errors);
+if(!(validate961(data12[i2], {instancePath:instancePath+"/motion/" + i2,parentData:data12,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate961.errors : vErrors.concat(validate961.errors);
 errors = vErrors.length;
 }
 }
@@ -5491,17 +5491,17 @@ vErrors.push(err42);
 }
 errors++;
 }
-validate948.errors = vErrors;
+validate958.errors = vErrors;
 return errors === 0;
 }
-validate948.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate958.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1405 = {"type":"object","additionalProperties":false,"required":["summary","meaning","layout"],"properties":{"summary":{"type":"string","minLength":10,"maxLength":240},"meaning":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"properties":{"op":{"const":"bind"},"binding":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}}},"layout":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","card","at"],"properties":{"op":{"const":"move"},"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}}}},"description":"A change OV3 proposes (workbench/composition-proposal: a meaning part and a layout part, each applied by the person or dismissed). Drawn as ghosts until then."};
+const schema1410 = {"type":"object","additionalProperties":false,"required":["summary","meaning","layout"],"properties":{"summary":{"type":"string","minLength":10,"maxLength":240},"meaning":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","binding","from","to"],"properties":{"op":{"const":"bind"},"binding":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end"},"to":{"$ref":"#/$defs/end"}}}},"layout":{"type":"array","maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["op","card","at"],"properties":{"op":{"const":"move"},"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}}}},"description":"A change OV3 proposes (workbench/composition-proposal: a meaning part and a layout part, each applied by the person or dismissed). Drawn as ghosts until then."};
 
-function validate956(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate966(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate956.evaluated;
+const evaluated0 = validate966.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -5670,7 +5670,7 @@ errors++;
 if(data2.binding !== undefined){
 let data4 = data2.binding;
 if(typeof data4 === "string"){
-if(!pattern223.test(data4)){
+if(!pattern237.test(data4)){
 const err14 = {instancePath:instancePath+"/meaning/" + i0+"/binding",schemaPath:"#/$defs/bindingId/pattern",keyword:"pattern",params:{pattern: "^b[0-9]{1,4}$"},message:"must match pattern \""+"^b[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -5693,14 +5693,14 @@ errors++;
 }
 }
 if(data2.from !== undefined){
-if(!(validate924(data2.from, {instancePath:instancePath+"/meaning/" + i0+"/from",parentData:data2,parentDataProperty:"from",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate924.errors : vErrors.concat(validate924.errors);
+if(!(validate934(data2.from, {instancePath:instancePath+"/meaning/" + i0+"/from",parentData:data2,parentDataProperty:"from",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
 errors = vErrors.length;
 }
 }
 if(data2.to !== undefined){
-if(!(validate924(data2.to, {instancePath:instancePath+"/meaning/" + i0+"/to",parentData:data2,parentDataProperty:"to",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate924.errors : vErrors.concat(validate924.errors);
+if(!(validate934(data2.to, {instancePath:instancePath+"/meaning/" + i0+"/to",parentData:data2,parentDataProperty:"to",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate934.errors : vErrors.concat(validate934.errors);
 errors = vErrors.length;
 }
 }
@@ -5802,7 +5802,7 @@ errors++;
 if(data8.card !== undefined){
 let data10 = data8.card;
 if(typeof data10 === "string"){
-if(!pattern222.test(data10)){
+if(!pattern236.test(data10)){
 const err24 = {instancePath:instancePath+"/layout/" + i1+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -5930,17 +5930,17 @@ vErrors.push(err34);
 }
 errors++;
 }
-validate956.errors = vErrors;
+validate966.errors = vErrors;
 return errors === 0;
 }
-validate956.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate966.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema1409 = {"type":"object","additionalProperties":false,"required":["revision","camera","positions","open","explode"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"camera":{"$ref":"#/$defs/name","description":"The view the scene opens in."},"positions":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["card","at"],"properties":{"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}},"description":"Where each card stands. The composer's layout holds a card's place on a grid (workbench/compose-defs layout.positions: card, x, y); in the scene the same two numbers are x across and z toward the viewer."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"#/$defs/cardId"},"description":"The cards whose circuit is drawn in place (workbench/compose-defs layout.expanded)."},"explode":{"$ref":"#/$defs/unit","description":"How far apart the levels of containment are drawn, 0 (as built) to 1."},"cell":{"type":"object","additionalProperties":false,"required":["at","yaw"],"properties":{"at":{"$ref":"#/$defs/floor"},"yaw":{"type":"number","minimum":-180,"maximum":180}},"description":"Where a physical cell's own frame is drawn in the scene. Moving the whole cell here is arrangement; moving a body or a target inside it is the model."}},"description":"Presentation only, with a revision of its own and no part in the candidate's digest (CC2)."};
+const schema1414 = {"type":"object","additionalProperties":false,"required":["revision","camera","positions","open","explode"],"properties":{"revision":{"type":"integer","minimum":0,"maximum":9999},"camera":{"$ref":"#/$defs/name","description":"The view the scene opens in."},"positions":{"type":"array","minItems":1,"maxItems":200,"items":{"type":"object","additionalProperties":false,"required":["card","at"],"properties":{"card":{"$ref":"#/$defs/cardId"},"at":{"$ref":"#/$defs/floor"}}},"description":"Where each card stands. The composer's layout holds a card's place on a grid (workbench/compose-defs layout.positions: card, x, y); in the scene the same two numbers are x across and z toward the viewer."},"open":{"type":"array","maxItems":40,"uniqueItems":true,"items":{"$ref":"#/$defs/cardId"},"description":"The cards whose circuit is drawn in place (workbench/compose-defs layout.expanded)."},"explode":{"$ref":"#/$defs/unit","description":"How far apart the levels of containment are drawn, 0 (as built) to 1."},"cell":{"type":"object","additionalProperties":false,"required":["at","yaw"],"properties":{"at":{"$ref":"#/$defs/floor"},"yaw":{"type":"number","minimum":-180,"maximum":180}},"description":"Where a physical cell's own frame is drawn in the scene. Moving the whole cell here is arrangement; moving a body or a target inside it is the model."}},"description":"Presentation only, with a revision of its own and no part in the candidate's digest (CC2)."};
 
-function validate960(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate970(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate960.evaluated;
+const evaluated0 = validate970.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6058,7 +6058,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern728.test(data1)){
+if(!pattern743.test(data1)){
 const err10 = {instancePath:instancePath+"/camera",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -6142,7 +6142,7 @@ errors++;
 if(data3.card !== undefined){
 let data4 = data3.card;
 if(typeof data4 === "string"){
-if(!pattern222.test(data4)){
+if(!pattern236.test(data4)){
 const err17 = {instancePath:instancePath+"/positions/" + i0+"/card",schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -6276,7 +6276,7 @@ const len2 = data7.length;
 for(let i2=0; i2<len2; i2++){
 let data8 = data7[i2];
 if(typeof data8 === "string"){
-if(!pattern222.test(data8)){
+if(!pattern236.test(data8)){
 const err28 = {instancePath:instancePath+"/open/" + i2,schemaPath:"#/$defs/cardId/pattern",keyword:"pattern",params:{pattern: "^c[0-9]{1,4}$"},message:"must match pattern \""+"^c[0-9]{1,4}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -6529,17 +6529,17 @@ vErrors.push(err48);
 }
 errors++;
 }
-validate960.errors = vErrors;
+validate970.errors = vErrors;
 return errors === 0;
 }
-validate960.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate970.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate918(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate928(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate918.evaluated;
+const evaluated0 = validate928.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -6668,7 +6668,7 @@ vErrors.push(err11);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1331.properties, key0))){
+if(!(func80.call(schema1336.properties, key0))){
 const err12 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err12];
@@ -6741,7 +6741,7 @@ errors++;
 if(data.check !== undefined){
 let data3 = data.check;
 if(!((data3 === "published") || (data3 === "not-published"))){
-const err18 = {instancePath:instancePath+"/check",schemaPath:"#/properties/check/enum",keyword:"enum",params:{allowedValues: schema1331.properties.check.enum},message:"must be equal to one of the allowed values"};
+const err18 = {instancePath:instancePath+"/check",schemaPath:"#/properties/check/enum",keyword:"enum",params:{allowedValues: schema1336.properties.check.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err18];
 }
@@ -6789,7 +6789,7 @@ errors++;
 if(data.standing !== undefined){
 let data5 = data.standing;
 if(!((data5 === "read") || (data5 === "sample"))){
-const err22 = {instancePath:instancePath+"/standing",schemaPath:"#/properties/standing/enum",keyword:"enum",params:{allowedValues: schema1331.properties.standing.enum},message:"must be equal to one of the allowed values"};
+const err22 = {instancePath:instancePath+"/standing",schemaPath:"#/properties/standing/enum",keyword:"enum",params:{allowedValues: schema1336.properties.standing.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -6862,7 +6862,7 @@ errors++;
 if(data6.runId !== undefined){
 let data8 = data6.runId;
 if(typeof data8 === "string"){
-if(!pattern768.test(data8)){
+if(!pattern783.test(data8)){
 const err28 = {instancePath:instancePath+"/source/runId",schemaPath:"#/properties/source/properties/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -6922,7 +6922,7 @@ vErrors.push(err32);
 }
 errors++;
 }
-if(!pattern769.test(data10)){
+if(!pattern784.test(data10)){
 const err33 = {instancePath:instancePath+"/source/readFrom",schemaPath:"#/properties/source/properties/readFrom/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_./-]+$"},message:"must match pattern \""+"^[A-Za-z0-9_./-]+$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -7029,7 +7029,7 @@ errors++;
 if(data11.digest !== undefined){
 let data13 = data11.digest;
 if(typeof data13 === "string"){
-if(!pattern770.test(data13)){
+if(!pattern785.test(data13)){
 const err42 = {instancePath:instancePath+"/candidate/digest",schemaPath:"#/properties/candidate/properties/digest/pattern",keyword:"pattern",params:{pattern: "^sha256:[0-9a-f]{8,64}( \\(sample\\))?$"},message:"must match pattern \""+"^sha256:[0-9a-f]{8,64}( \\(sample\\))?$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -7088,8 +7088,8 @@ errors++;
 }
 const len0 = data14.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate919(data14[i0], {instancePath:instancePath+"/cards/" + i0,parentData:data14,parentDataProperty:i0,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate919.errors : vErrors.concat(validate919.errors);
+if(!(validate929(data14[i0], {instancePath:instancePath+"/cards/" + i0,parentData:data14,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate929.errors : vErrors.concat(validate929.errors);
 errors = vErrors.length;
 }
 }
@@ -7120,8 +7120,8 @@ errors++;
 }
 const len1 = data16.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate923(data16[i1], {instancePath:instancePath+"/bindings/" + i1,parentData:data16,parentDataProperty:i1,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate923.errors : vErrors.concat(validate923.errors);
+if(!(validate933(data16[i1], {instancePath:instancePath+"/bindings/" + i1,parentData:data16,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate933.errors : vErrors.concat(validate933.errors);
 errors = vErrors.length;
 }
 }
@@ -7152,8 +7152,8 @@ errors++;
 }
 const len2 = data18.length;
 for(let i2=0; i2<len2; i2++){
-if(!(validate928(data18[i2], {instancePath:instancePath+"/links/" + i2,parentData:data18,parentDataProperty:i2,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate928.errors : vErrors.concat(validate928.errors);
+if(!(validate938(data18[i2], {instancePath:instancePath+"/links/" + i2,parentData:data18,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate938.errors : vErrors.concat(validate938.errors);
 errors = vErrors.length;
 }
 }
@@ -7184,8 +7184,8 @@ errors++;
 }
 const len3 = data20.length;
 for(let i3=0; i3<len3; i3++){
-if(!(validate930(data20[i3], {instancePath:instancePath+"/circuits/" + i3,parentData:data20,parentDataProperty:i3,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate930.errors : vErrors.concat(validate930.errors);
+if(!(validate940(data20[i3], {instancePath:instancePath+"/circuits/" + i3,parentData:data20,parentDataProperty:i3,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate940.errors : vErrors.concat(validate940.errors);
 errors = vErrors.length;
 }
 }
@@ -7216,8 +7216,8 @@ errors++;
 }
 const len4 = data22.length;
 for(let i4=0; i4<len4; i4++){
-if(!(validate936(data22[i4], {instancePath:instancePath+"/frames/" + i4,parentData:data22,parentDataProperty:i4,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate936.errors : vErrors.concat(validate936.errors);
+if(!(validate946(data22[i4], {instancePath:instancePath+"/frames/" + i4,parentData:data22,parentDataProperty:i4,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate946.errors : vErrors.concat(validate946.errors);
 errors = vErrors.length;
 }
 }
@@ -7248,8 +7248,8 @@ errors++;
 }
 const len5 = data24.length;
 for(let i5=0; i5<len5; i5++){
-if(!(validate938(data24[i5], {instancePath:instancePath+"/bodies/" + i5,parentData:data24,parentDataProperty:i5,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate938.errors : vErrors.concat(validate938.errors);
+if(!(validate948(data24[i5], {instancePath:instancePath+"/bodies/" + i5,parentData:data24,parentDataProperty:i5,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate948.errors : vErrors.concat(validate948.errors);
 errors = vErrors.length;
 }
 }
@@ -7280,8 +7280,8 @@ errors++;
 }
 const len6 = data26.length;
 for(let i6=0; i6<len6; i6++){
-if(!(validate940(data26[i6], {instancePath:instancePath+"/parameters/" + i6,parentData:data26,parentDataProperty:i6,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate940.errors : vErrors.concat(validate940.errors);
+if(!(validate950(data26[i6], {instancePath:instancePath+"/parameters/" + i6,parentData:data26,parentDataProperty:i6,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate950.errors : vErrors.concat(validate950.errors);
 errors = vErrors.length;
 }
 }
@@ -7317,8 +7317,8 @@ const _errs54 = errors;
 let valid20 = false;
 let passing0 = null;
 const _errs55 = errors;
-if(!(validate942(data29, {instancePath:instancePath+"/annotations/" + i7,parentData:data28,parentDataProperty:i7,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate942.errors : vErrors.concat(validate942.errors);
+if(!(validate952(data29, {instancePath:instancePath+"/annotations/" + i7,parentData:data28,parentDataProperty:i7,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate952.errors : vErrors.concat(validate952.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs55 === errors;
@@ -7328,8 +7328,8 @@ passing0 = 0;
 var props0 = true;
 }
 const _errs56 = errors;
-if(!(validate944(data29, {instancePath:instancePath+"/annotations/" + i7,parentData:data28,parentDataProperty:i7,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate944.errors : vErrors.concat(validate944.errors);
+if(!(validate954(data29, {instancePath:instancePath+"/annotations/" + i7,parentData:data28,parentDataProperty:i7,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate954.errors : vErrors.concat(validate954.errors);
 errors = vErrors.length;
 }
 var _valid0 = _errs56 === errors;
@@ -7395,8 +7395,8 @@ errors++;
 }
 const len8 = data30.length;
 for(let i8=0; i8<len8; i8++){
-if(!(validate946(data30[i8], {instancePath:instancePath+"/flows/" + i8,parentData:data30,parentDataProperty:i8,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate946.errors : vErrors.concat(validate946.errors);
+if(!(validate956(data30[i8], {instancePath:instancePath+"/flows/" + i8,parentData:data30,parentDataProperty:i8,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate956.errors : vErrors.concat(validate956.errors);
 errors = vErrors.length;
 }
 }
@@ -7427,8 +7427,8 @@ errors++;
 }
 const len9 = data32.length;
 for(let i9=0; i9<len9; i9++){
-if(!(validate948(data32[i9], {instancePath:instancePath+"/outcomes/" + i9,parentData:data32,parentDataProperty:i9,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate948.errors : vErrors.concat(validate948.errors);
+if(!(validate958(data32[i9], {instancePath:instancePath+"/outcomes/" + i9,parentData:data32,parentDataProperty:i9,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate958.errors : vErrors.concat(validate958.errors);
 errors = vErrors.length;
 }
 }
@@ -7445,14 +7445,14 @@ errors++;
 }
 }
 if(data.proposal !== undefined){
-if(!(validate956(data.proposal, {instancePath:instancePath+"/proposal",parentData:data,parentDataProperty:"proposal",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate956.errors : vErrors.concat(validate956.errors);
+if(!(validate966(data.proposal, {instancePath:instancePath+"/proposal",parentData:data,parentDataProperty:"proposal",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate966.errors : vErrors.concat(validate966.errors);
 errors = vErrors.length;
 }
 }
 if(data.layout !== undefined){
-if(!(validate960(data.layout, {instancePath:instancePath+"/layout",parentData:data,parentDataProperty:"layout",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate960.errors : vErrors.concat(validate960.errors);
+if(!(validate970(data.layout, {instancePath:instancePath+"/layout",parentData:data,parentDataProperty:"layout",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate970.errors : vErrors.concat(validate970.errors);
 errors = vErrors.length;
 }
 }
@@ -7467,7 +7467,7 @@ vErrors.push(err67);
 }
 errors++;
 }
-validate918.errors = vErrors;
+validate928.errors = vErrors;
 return errors === 0;
 }
-validate918.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate928.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-ecs",
+  "description": "Amazon ECS: its mark, for ECS, drawn from its vector (jsDelivr).",
+  "original": "c6f4ed6d2e640406a13c12cc2c171ef3c44c42cee178faacd08156dd0c46ea8a.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

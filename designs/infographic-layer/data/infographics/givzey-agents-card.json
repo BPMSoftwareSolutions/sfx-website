@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "givzey-agents-card",
+  "title": "AI Agents · on Givzey's stack",
+  "about": "The AI Agents tier of the fundraising stack poster: a Python agent on ECS takes a goal, Bedrock decides the next action, Lambda and SNS act at once, the agent observes and decides again until the goal is met. Placed on the poster.",
+  "source": {
+    "description": "The AI Agents column of the owner's example (Agentic AI Stack), its think, tool, observe loop written for fundraising and built from the services Givzey's platform engineering posting names.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [639, 940]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "stack-panel", "box": [0, 0, 639, 940], "label": "AI Agents", "faces": {"definition": ["An LLM that uses tools and takes", "actions toward a goal."]}, "vars": {"tone": "teal"}},
+    {"id": "zone", "role": "group", "object": "stack-zone", "box": [12, 176, 615, 470], "label": "A Python agent on Amazon ECS", "vars": {"tone": "teal"}},
+    {"id": "goal", "role": "node", "object": "stack-node", "box": [36, 218, 268, 72], "label": "Goal", "faces": {"detail": "Collect payment 2 of 5"}, "glyph": "target", "vars": {"tone": "teal"}},
+    {"id": "done", "role": "node", "object": "stack-node", "box": [335, 218, 268, 72], "label": "Done", "faces": {"detail": "Paid and logged"}, "glyph": "check-circle", "vars": {"tone": "teal"}},
+    {"id": "think", "role": "node", "object": "stack-node", "box": [169.5, 326, 300, 72], "label": "Amazon Bedrock", "faces": {"detail": "Decides the next action"}, "artwork": {"logo": {"asset": "mark-amazon-bedrock"}}, "vars": {"tone": "teal"}},
+    {"id": "lambda", "role": "node", "object": "stack-node", "box": [36, 434, 268, 72], "label": "AWS Lambda", "faces": {"detail": "CRM & agreement tools"}, "artwork": {"logo": {"asset": "mark-aws-lambda"}}, "vars": {"tone": "teal"}},
+    {"id": "sns", "role": "node", "object": "stack-node", "box": [335, 434, 268, 72], "label": "Amazon SNS", "faces": {"detail": "Email & SMS reminder"}, "artwork": {"logo": {"asset": "mark-amazon-sns"}}, "vars": {"tone": "teal"}},
+    {"id": "observe", "role": "node", "object": "stack-node", "box": [169.5, 542, 300, 72], "label": "Observe", "faces": {"detail": "Reads results, tries again"}, "glyph": "eye", "vars": {"tone": "teal"}},
+    {"id": "uses", "role": "label", "object": "stack-heading", "box": [32, 664, 575, 40], "label": "Fundraising uses", "vars": {"tone": "teal"}},
+    {"id": "use-1", "role": "note", "object": "stack-point", "box": [32, 722, 575, 40], "label": "Pledge payment reminders", "glyph": "tick"},
+    {"id": "use-2", "role": "note", "object": "stack-point", "box": [32, 774, 575, 40], "label": "Booking donor meetings", "glyph": "tick"},
+    {"id": "use-3", "role": "note", "object": "stack-point", "box": [32, 826, 575, 40], "label": "Routing agreements for signature", "glyph": "tick"},
+    {"id": "use-4", "role": "note", "object": "stack-point", "box": [32, 878, 575, 40], "label": "Logging every touch in the CRM", "glyph": "tick"}
+  ],
+  "links": [
+    {"id": "goal--think", "object": "flow-arrow", "from": "goal", "to": "think", "route": [[170, 290], [170, 308], [260, 308], [260, 326]]},
+    {"id": "think--lambda", "object": "flow-arrow", "from": "think", "to": "lambda", "route": [[319.5, 398], [319.5, 416], [170, 416], [170, 434]]},
+    {"id": "think--sns", "object": "flow-arrow", "from": "think", "to": "sns", "route": [[319.5, 398], [319.5, 416], [469, 416], [469, 434]]},
+    {"id": "lambda--observe", "object": "flow-arrow", "from": "lambda", "to": "observe", "route": [[170, 506], [170, 524], [319.5, 524], [319.5, 542]]},
+    {"id": "sns--observe", "object": "flow-arrow", "from": "sns", "to": "observe", "route": [[469, 506], [469, 524], [319.5, 524], [319.5, 542]]},
+    {"id": "observe--think", "object": "flow-arrow", "from": "observe", "to": "think", "route": [[169.5, 578], [24, 578], [24, 362], [169.5, 362]]},
+    {"id": "think--done", "object": "flow-arrow", "from": "think", "to": "done", "route": [[380, 326], [380, 308], [469, 308], [469, 290]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How an agent works a pledge payment", "rest": 2.6, "steps": [
+      ["goal--think"],
+      ["think--lambda", "think--sns"],
+      ["lambda--observe", "sns--observe"],
+      ["observe--think"],
+      ["think--done"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 8.06, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "uses", "action": "run", "start": 5.4, "repeat": "once", "trace": "how"},
+    {"act": "use-1", "action": "pop", "start": 5.5, "repeat": "once", "trace": "how"},
+    {"act": "use-2", "action": "pop", "start": 5.75, "repeat": "once", "trace": "how"},
+    {"act": "use-3", "action": "pop", "start": 6, "repeat": "once", "trace": "how"},
+    {"act": "use-4", "action": "pop", "start": 6.25, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

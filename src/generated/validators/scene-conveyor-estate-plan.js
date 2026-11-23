@@ -3,18 +3,18 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate914;
-const schema1321 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-plan/v1.json","title":"An estate scene's plan, as ask-model composes it","description":"What the estate's ask-model writes from a description: the capabilities with their operations and outcome variants, the estate they stand in, the bindings between them and the stories that run through them, in the description's own words. It decides no structure on its own: System One types every structural fact of it (data/estate-questions.json), and the consumer assembles the estate scene from both (estate.mjs).","type":"object","additionalProperties":false,"required":["title","about","estate","capabilities","bindings","stories"],"properties":{"title":{"type":"string","minLength":1,"maxLength":60},"about":{"type":"string","minLength":20,"maxLength":240},"estate":{"type":"object","additionalProperties":false,"required":["name","operations"],"description":"Where the capabilities stand and where a published capability goes.","properties":{"name":{"$ref":"#/$defs/name"},"operations":{"$ref":"#/$defs/operations"}}},"capabilities":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","name","does","operations","answers"],"properties":{"id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/name"},"does":{"type":"string","minLength":1,"maxLength":160},"operations":{"$ref":"#/$defs/operations"},"answers":{"type":"array","minItems":1,"maxItems":4,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"The outcome variants it can return, such as VERIFIED or NOT_VERIFIED."}}}},"bindings":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","provider","consumer","label"],"description":"The provider's outcome carried to the consumer's input: the consumer depends on the provider.","properties":{"id":{"$ref":"#/$defs/id"},"provider":{"$ref":"#/$defs/id"},"consumer":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40}}}},"stories":{"type":"array","minItems":1,"maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":2,"maxItems":10,"items":{"type":"object","additionalProperties":false,"required":["at","says"],"properties":{"at":{"type":"string","pattern":"^(?:estate|[a-z][a-z0-9-]{0,23}(?::[a-z][a-z0-9-]{0,23})?)$","description":"Where the work is: estate, a capability's id, or capability:operation."},"says":{"type":"string","minLength":1,"maxLength":160}}}}}}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,23}$"},"name":{"type":"string","minLength":1,"maxLength":40},"operations":{"type":"array","minItems":2,"maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["id","label","does"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":24},"does":{"type":"string","minLength":1,"maxLength":120}}}}}};
-const schema1322 = {"type":"string","minLength":1,"maxLength":40};
-const schema1324 = {"type":"string","pattern":"^[a-z][a-z0-9-]{0,23}$"};
+export const validate = validate924;
+const schema1326 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-plan/v1.json","title":"An estate scene's plan, as ask-model composes it","description":"What the estate's ask-model writes from a description: the capabilities with their operations and outcome variants, the estate they stand in, the bindings between them and the stories that run through them, in the description's own words. It decides no structure on its own: System One types every structural fact of it (data/estate-questions.json), and the consumer assembles the estate scene from both (estate.mjs).","type":"object","additionalProperties":false,"required":["title","about","estate","capabilities","bindings","stories"],"properties":{"title":{"type":"string","minLength":1,"maxLength":60},"about":{"type":"string","minLength":20,"maxLength":240},"estate":{"type":"object","additionalProperties":false,"required":["name","operations"],"description":"Where the capabilities stand and where a published capability goes.","properties":{"name":{"$ref":"#/$defs/name"},"operations":{"$ref":"#/$defs/operations"}}},"capabilities":{"type":"array","minItems":2,"maxItems":8,"items":{"type":"object","additionalProperties":false,"required":["id","name","does","operations","answers"],"properties":{"id":{"$ref":"#/$defs/id"},"name":{"$ref":"#/$defs/name"},"does":{"type":"string","minLength":1,"maxLength":160},"operations":{"$ref":"#/$defs/operations"},"answers":{"type":"array","minItems":1,"maxItems":4,"uniqueItems":true,"items":{"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,39}$"},"description":"The outcome variants it can return, such as VERIFIED or NOT_VERIFIED."}}}},"bindings":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["id","provider","consumer","label"],"description":"The provider's outcome carried to the consumer's input: the consumer depends on the provider.","properties":{"id":{"$ref":"#/$defs/id"},"provider":{"$ref":"#/$defs/id"},"consumer":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":40}}}},"stories":{"type":"array","minItems":1,"maxItems":3,"items":{"type":"object","additionalProperties":false,"required":["id","label","steps"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":60},"steps":{"type":"array","minItems":2,"maxItems":10,"items":{"type":"object","additionalProperties":false,"required":["at","says"],"properties":{"at":{"type":"string","pattern":"^(?:estate|[a-z][a-z0-9-]{0,23}(?::[a-z][a-z0-9-]{0,23})?)$","description":"Where the work is: estate, a capability's id, or capability:operation."},"says":{"type":"string","minLength":1,"maxLength":160}}}}}}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,23}$"},"name":{"type":"string","minLength":1,"maxLength":40},"operations":{"type":"array","minItems":2,"maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["id","label","does"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":24},"does":{"type":"string","minLength":1,"maxLength":120}}}}}};
+const schema1327 = {"type":"string","minLength":1,"maxLength":40};
+const schema1329 = {"type":"string","pattern":"^[a-z][a-z0-9-]{0,23}$"};
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const schema1323 = {"type":"array","minItems":2,"maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["id","label","does"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":24},"does":{"type":"string","minLength":1,"maxLength":120}}}};
-const pattern759 = new RegExp("^[a-z][a-z0-9-]{0,23}$", "u");
+const schema1328 = {"type":"array","minItems":2,"maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["id","label","does"],"properties":{"id":{"$ref":"#/$defs/id"},"label":{"type":"string","minLength":1,"maxLength":24},"does":{"type":"string","minLength":1,"maxLength":120}}}};
+const pattern774 = new RegExp("^[a-z][a-z0-9-]{0,23}$", "u");
 
-function validate915(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate925(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate915.evaluated;
+const evaluated0 = validate925.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -91,7 +91,7 @@ errors++;
 if(data0.id !== undefined){
 let data1 = data0.id;
 if(typeof data1 === "string"){
-if(!pattern759.test(data1)){
+if(!pattern774.test(data1)){
 const err6 = {instancePath:instancePath+"/" + i0+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,23}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,23}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -206,19 +206,19 @@ vErrors.push(err15);
 }
 errors++;
 }
-validate915.errors = vErrors;
+validate925.errors = vErrors;
 return errors === 0;
 }
-validate915.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
+validate925.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern382 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
-const pattern766 = new RegExp("^(?:estate|[a-z][a-z0-9-]{0,23}(?::[a-z][a-z0-9-]{0,23})?)$", "u");
+const pattern396 = new RegExp("^[A-Z][A-Z0-9_]{0,39}$", "u");
+const pattern781 = new RegExp("^(?:estate|[a-z][a-z0-9-]{0,23}(?::[a-z][a-z0-9-]{0,23})?)$", "u");
 
-function validate914(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate924(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-plan/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate914.evaluated;
+const evaluated0 = validate924.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -439,8 +439,8 @@ errors++;
 }
 }
 if(data2.operations !== undefined){
-if(!(validate915(data2.operations, {instancePath:instancePath+"/estate/operations",parentData:data2,parentDataProperty:"operations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate915.errors : vErrors.concat(validate915.errors);
+if(!(validate925(data2.operations, {instancePath:instancePath+"/estate/operations",parentData:data2,parentDataProperty:"operations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate925.errors : vErrors.concat(validate925.errors);
 errors = vErrors.length;
 }
 }
@@ -548,7 +548,7 @@ errors++;
 if(data6.id !== undefined){
 let data7 = data6.id;
 if(typeof data7 === "string"){
-if(!pattern759.test(data7)){
+if(!pattern774.test(data7)){
 const err28 = {instancePath:instancePath+"/capabilities/" + i0+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,23}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,23}$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -641,8 +641,8 @@ errors++;
 }
 }
 if(data6.operations !== undefined){
-if(!(validate915(data6.operations, {instancePath:instancePath+"/capabilities/" + i0+"/operations",parentData:data6,parentDataProperty:"operations",rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate915.errors : vErrors.concat(validate915.errors);
+if(!(validate925(data6.operations, {instancePath:instancePath+"/capabilities/" + i0+"/operations",parentData:data6,parentDataProperty:"operations",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate925.errors : vErrors.concat(validate925.errors);
 errors = vErrors.length;
 }
 }
@@ -673,7 +673,7 @@ const len1 = data11.length;
 for(let i1=0; i1<len1; i1++){
 let data12 = data11[i1];
 if(typeof data12 === "string"){
-if(!pattern382.test(data12)){
+if(!pattern396.test(data12)){
 const err38 = {instancePath:instancePath+"/capabilities/" + i0+"/answers/" + i1,schemaPath:"#/properties/capabilities/items/properties/answers/items/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,39}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -827,7 +827,7 @@ errors++;
 if(data14.id !== undefined){
 let data15 = data14.id;
 if(typeof data15 === "string"){
-if(!pattern759.test(data15)){
+if(!pattern774.test(data15)){
 const err50 = {instancePath:instancePath+"/bindings/" + i3+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,23}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,23}$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -852,7 +852,7 @@ errors++;
 if(data14.provider !== undefined){
 let data16 = data14.provider;
 if(typeof data16 === "string"){
-if(!pattern759.test(data16)){
+if(!pattern774.test(data16)){
 const err52 = {instancePath:instancePath+"/bindings/" + i3+"/provider",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,23}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,23}$"+"\""};
 if(vErrors === null){
 vErrors = [err52];
@@ -877,7 +877,7 @@ errors++;
 if(data14.consumer !== undefined){
 let data17 = data14.consumer;
 if(typeof data17 === "string"){
-if(!pattern759.test(data17)){
+if(!pattern774.test(data17)){
 const err54 = {instancePath:instancePath+"/bindings/" + i3+"/consumer",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,23}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,23}$"+"\""};
 if(vErrors === null){
 vErrors = [err54];
@@ -1030,7 +1030,7 @@ errors++;
 if(data20.id !== undefined){
 let data21 = data20.id;
 if(typeof data21 === "string"){
-if(!pattern759.test(data21)){
+if(!pattern774.test(data21)){
 const err67 = {instancePath:instancePath+"/stories/" + i4+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{0,23}$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{0,23}$"+"\""};
 if(vErrors === null){
 vErrors = [err67];
@@ -1149,7 +1149,7 @@ errors++;
 if(data24.at !== undefined){
 let data25 = data24.at;
 if(typeof data25 === "string"){
-if(!pattern766.test(data25)){
+if(!pattern781.test(data25)){
 const err77 = {instancePath:instancePath+"/stories/" + i4+"/steps/" + i5+"/at",schemaPath:"#/properties/stories/items/properties/steps/items/properties/at/pattern",keyword:"pattern",params:{pattern: "^(?:estate|[a-z][a-z0-9-]{0,23}(?::[a-z][a-z0-9-]{0,23})?)$"},message:"must match pattern \""+"^(?:estate|[a-z][a-z0-9-]{0,23}(?::[a-z][a-z0-9-]{0,23})?)$"+"\""};
 if(vErrors === null){
 vErrors = [err77];
@@ -1265,7 +1265,7 @@ vErrors.push(err86);
 }
 errors++;
 }
-validate914.errors = vErrors;
+validate924.errors = vErrors;
 return errors === 0;
 }
-validate914.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate924.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

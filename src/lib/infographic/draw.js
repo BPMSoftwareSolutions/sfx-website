@@ -14,6 +14,7 @@
  *   roundedPath(points, r), routeLength(points, r), lineOf(route, back)   a route's drawing, its length and the line short of its tip
  */
 import { textWidth } from '../learning-diagram.js';
+import { isMarkReference } from '../marks.js';
 
 const num = (/** @type {number} */ n) => String(Math.round(n * 100) / 100);
 const esc = (/** @type {unknown} */ s) => String(s).replace(/[&<>"']/g, (c) => /** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -208,6 +209,11 @@ export function drawSvg(X, options) {
 
   /** A glyph of the look's catalog at a size in its color: each shape stroked unless its paint fills it (the app's glyph drawing). */
   const glyph = (/** @type {string} */ name, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ size, /** @type {string} */ color, /** @type {string} */ solid, /** @type {number} */ stroke) => {
+    // A product's logo in a glyph's place: its tile, as the kit resolved it for the look's ground (src/lib/marks.js), in the glyph's square.
+    if (isMarkReference(name)) {
+      const url = X.artwork[name];
+      return url ? `<image href="${esc(url)}" x="${num(x)}" y="${num(y)}" width="${num(size)}" height="${num(size)}" preserveAspectRatio="xMidYMid meet"/>` : '';
+    }
     const G = glyphs[name];
     if (!G) throw new Error(`${name}: the look has no such glyph`);
     /** @type {Record<string, string>} */
@@ -218,7 +224,11 @@ export function drawSvg(X, options) {
     }).join('');
     return `<g transform="translate(${num(x)} ${num(y)}) scale(${num(size / 24)})" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round">${body}</g>`;
   };
-  const inkOf = (/** @type {string} */ name, /** @type {number} */ size) => { const [l, r] = glyphs[name].ink; return { left: (l * size) / 24, width: ((r - l) * size) / 24 }; };
+  const inkOf = (/** @type {string} */ name, /** @type {number} */ size) => {
+    if (isMarkReference(name)) return { left: 0, width: size };
+    const [l, r] = glyphs[name].ink;
+    return { left: (l * size) / 24, width: ((r - l) * size) / 24 };
+  };
   const capOf = (/** @type {number} */ size, /** @type {number} */ weight) => (M.capHeight[String(weight)] * size) / 1000;
 
   /** The paint attributes a part declares. @param {any} p @param {any} vars @param {(v: any) => number} d */

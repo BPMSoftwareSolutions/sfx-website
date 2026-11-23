@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-sqs",
+  "description": "Amazon SQS: its mark, for SQS, drawn from its vector (jsDelivr).",
+  "original": "8b931d53f6d8c97ab2f05ea44c7fbf4e9cb886bdb38577dbae650249c4daf0cc.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

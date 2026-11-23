@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v5.json",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-learning-diagram/v6.json",
   "title": "Learning Studio diagram",
   "description": "One teaching diagram (src/content/workbench-learning-diagrams/<id>.json), drawn by src/lib/learning-diagram.js in the visual system of policy/learning-diagram-theme: groups of nodes, the edges between them, notes under nodes and the named flows the animation follows (designs/sidefx-learning-studio-enterprise-v04, DIAGRAMS.md). A diagram carries content and either grid cells or pinned geometry; it never carries colors or sizes. It is a teaching figure: it names the catalog units (a lesson, a brief or the lab) it draws, and nothing in it claims a deployment or a run. The loader lays every diagram out and lints it at startup.",
-  "$comment": "v1 (the design's diagram contract, admitted): derivedFrom names catalog units (lesson ids, or lab) in place of the design's source files. v2 (designs/sidefx-learning-studio-enterprise-v04): a unit may also be a lesson brief of a briefs course (G01.1, I04.2). v3 (designs/sidefx-learning-studio-enterprise-v04, the case study): a unit may also be one the case study declares by its slug (a person, the topology, a scenario’s tag). v4: an icon is one of the glyphs the theme declares (policy/learning-diagram-theme icons.glyphs), through the generated enum contracts/generated/learning-diagram-glyphs.json, never a list kept here.",
+  "$comment": "v1 (the design's diagram contract, admitted): derivedFrom names catalog units (lesson ids, or lab) in place of the design's source files. v2 (designs/sidefx-learning-studio-enterprise-v04): a unit may also be a lesson brief of a briefs course (G01.1, I04.2). v3 (designs/sidefx-learning-studio-enterprise-v04, the case study): a unit may also be one the case study declares by its slug (a person, the topology, a scenario’s tag). v4: an icon is one of the glyphs the theme declares (policy/learning-diagram-theme icons.glyphs), through the generated enum contracts/generated/learning-diagram-glyphs.json, never a list kept here. v6 (designs/marks): an icon may instead name a product’s logo by reference (mark:<id>, cms/mark reference), drawn as its tile in the icon’s square by the one rule every drawing resolves a mark with (src/lib/marks.js).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -383,7 +383,14 @@
       "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
     },
     "icon": {
-      "$ref": "https://www.sidefx.io/contracts/generated/learning-diagram-glyphs.json"
+      "anyOf": [
+        {
+          "$ref": "https://www.sidefx.io/contracts/generated/learning-diagram-glyphs.json"
+        },
+        {
+          "$ref": "https://www.sidefx.io/contracts/cms/mark/v1.json#/$defs/reference"
+        }
+      ]
     },
     "box": {
       "type": "array",

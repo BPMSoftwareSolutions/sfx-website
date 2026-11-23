@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workbench-library/v1.json",
+  "title": "Logo library copy",
+  "description": "Every word of the logo library and of Insert a logo (src/content/workbench-library.json; the approved design, designs/marks): navigation, the page title, each set's title, the search, categories, counts and empty states, a logo's detail and the picker. The chrome only: every mark's title, what it stands for, its source and its terms are data (cms/mark).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "nav",
+    "page",
+    "crumb",
+    "title",
+    "about",
+    "sets",
+    "setsLabel",
+    "allSets",
+    "search",
+    "searchHint",
+    "categoriesLabel",
+    "all",
+    "count",
+    "empty",
+    "emptyCategory",
+    "emptyHint",
+    "clear",
+    "more",
+    "none",
+    "noneHint",
+    "detail",
+    "picker"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "nav": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rail",
+        "side",
+        "palette"
+      ],
+      "properties": {
+        "rail": {
+          "$ref": "#/$defs/words"
+        },
+        "side": {
+          "$ref": "#/$defs/words"
+        },
+        "palette": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "description"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "description": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "crumb": {
+      "$ref": "#/$defs/words"
+    },
+    "title": {
+      "$ref": "#/$defs/words"
+    },
+    "about": {
+      "$ref": "#/$defs/words"
+    },
+    "sets": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "https://www.sidefx.io/contracts/cms/mark/v1.json#/properties/set"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/words"
+      },
+      "description": "Each set's title, by its id, in the order the library shows them; a set the store holds that is not named here shows after them by its id."
+    },
+    "setsLabel": {
+      "$ref": "#/$defs/words"
+    },
+    "allSets": {
+      "$ref": "#/$defs/words"
+    },
+    "search": {
+      "$ref": "#/$defs/words"
+    },
+    "searchHint": {
+      "$ref": "#/$defs/words"
+    },
+    "categoriesLabel": {
+      "$ref": "#/$defs/words"
+    },
+    "all": {
+      "$ref": "#/$defs/words"
+    },
+    "count": {
+      "$ref": "#/$defs/words"
+    },
+    "empty": {
+      "$ref": "#/$defs/words"
+    },
+    "emptyCategory": {
+      "$ref": "#/$defs/words"
+    },
+    "emptyHint": {
+      "$ref": "#/$defs/words"
+    },
+    "clear": {
+      "$ref": "#/$defs/words"
+    },
+    "more": {
+      "$ref": "#/$defs/words"
+    },
+    "none": {
+      "$ref": "#/$defs/words"
+    },
+    "noneHint": {
+      "$ref": "#/$defs/words"
+    },
+    "detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "standsFor",
+        "reference",
+        "copy",
+        "copied",
+        "source",
+        "terms",
+        "files",
+        "close",
+        "kinds",
+        "fileKinds",
+        "onLight",
+        "onDark",
+        "onDarkWhite",
+        "onDarkPlate",
+        "onDarkWhiteAlt",
+        "onDarkPlateAlt"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "standsFor": {
+          "$ref": "#/$defs/words"
+        },
+        "reference": {
+          "$ref": "#/$defs/words"
+        },
+        "copy": {
+          "$ref": "#/$defs/words"
+        },
+        "copied": {
+          "$ref": "#/$defs/words"
+        },
+        "source": {
+          "$ref": "#/$defs/words"
+        },
+        "terms": {
+          "$ref": "#/$defs/words"
+        },
+        "files": {
+          "$ref": "#/$defs/words"
+        },
+        "close": {
+          "$ref": "#/$defs/words"
+        },
+        "onLight": {
+          "$ref": "#/$defs/words"
+        },
+        "onDark": {
+          "$ref": "#/$defs/words"
+        },
+        "onDarkWhite": {
+          "$ref": "#/$defs/words"
+        },
+        "onDarkPlate": {
+          "$ref": "#/$defs/words"
+        },
+        "onDarkWhiteAlt": {
+          "$ref": "#/$defs/words"
+        },
+        "onDarkPlateAlt": {
+          "$ref": "#/$defs/words"
+        },
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "vector",
+            "raster",
+            "crop"
+          ],
+          "properties": {
+            "vector": {
+              "$ref": "#/$defs/words"
+            },
+            "raster": {
+              "$ref": "#/$defs/words"
+            },
+            "crop": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "fileKinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "svg",
+            "png",
+            "svgWhite",
+            "pngWhite"
+          ],
+          "properties": {
+            "svg": {
+              "$ref": "#/$defs/words"
+            },
+            "png": {
+              "$ref": "#/$defs/words"
+            },
+            "svgWhite": {
+              "$ref": "#/$defs/words"
+            },
+            "pngWhite": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      }
+    },
+    "picker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "open",
+        "title",
+        "insert",
+        "cancel",
+        "inserted",
+        "searching",
+        "failed"
+      ],
+      "properties": {
+        "open": {
+          "$ref": "#/$defs/words"
+        },
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "insert": {
+          "$ref": "#/$defs/words"
+        },
+        "cancel": {
+          "$ref": "#/$defs/words"
+        },
+        "inserted": {
+          "$ref": "#/$defs/words"
+        },
+        "searching": {
+          "$ref": "#/$defs/words"
+        },
+        "failed": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f]*$",
+      "$comment": "One message: no control character except a line break."
+    }
+  }
+}

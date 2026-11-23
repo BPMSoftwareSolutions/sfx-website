@@ -14,6 +14,7 @@
   "adminBreakGlass": "/admin/break-glass",
   "articlesFeed": "/articles.xml",
   "media": "/media",
+  "marks": "/marks",
   "stylesheet": "/css/site.css",
   "aliases": {
     "/index.html": "/"

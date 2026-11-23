@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/query/workbench-library/v1.json",
+  "title": "Query parameters of the logo library",
+  "description": "What the logo library (/library/logos under the adminWorkbench endpoint; the approved design, designs/marks) reads from its query string: ?set the set shown (all: every set, as Insert a logo searches), ?q the search, ?cat a category of the set shown, ?mark the logo whose detail is open, ?page the page of what matches. Validated with the generated validator (src/generated/query.js); an invalid value is ignored.",
+  "$comment": "Apart from query/workbench so that the library needs no version of the workbench's shared contracts.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "set": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$",
+      "$comment": "A set's id (cms/mark set), or all."
+    },
+    "q": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[\\p{L}\\p{N} ._:/'’&()+,-]+$",
+      "$comment": "The search: a plain filter over each mark's title, what it stands for and its id, in the characters a name or an id uses."
+    },
+    "cat": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[^\\u0000-\\u001f]+$",
+      "$comment": "One of the categories its marks name (cms/mark categories)."
+    },
+    "mark": {
+      "$ref": "https://www.sidefx.io/contracts/cms/mark/v1.json#/properties/id"
+    },
+    "page": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,3}$",
+      "$comment": "The page of what matches, from 1."
+    }
+  },
+  "examples": [
+    {
+      "set": "cncf",
+      "cat": "Observability and Analysis"
+    },
+    {
+      "set": "all",
+      "q": "llm"
+    },
+    {
+      "mark": "ai-ecosystem.openai",
+      "page": "2"
+    }
+  ]
+}

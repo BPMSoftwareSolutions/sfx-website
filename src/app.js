@@ -51,7 +51,7 @@ import { createEstateDatabase } from './server/workbench/estate-database.js';
 import { estateAuthoringPolicy } from './policy/estate-authoring.js';
 import { createEstateAuthoring } from './server/workbench/estate-authoring.js';
 import { estateKinds, estateSettings, pageCatalog as estatePageCatalog } from './policy/workbench-estate.js';
-import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules } from './content/workbench.js';
+import { workbenchCopy, workbenchProjects, workbenchServices, workbenchProviders, workbenchPrograms, composeCopy, authorCopy, machineryCopy, declareCopy, libraryCopy, learningCopy, learningCatalog, learningSources, learningHints, learningReferences, learningCaseStudy, learningLabs, learningModules } from './content/workbench.js';
 import { learningSourcePolicy, sourceLanguage, fenceLanguage } from './policy/learning-source.js';
 // The studio's teaching diagrams: laid out, linted and checked against the catalog when the app loads; a violation stops the server (src/policy/learning-diagram.js).
 import { learningDiagrams } from './policy/learning-diagram.js';
@@ -82,6 +82,7 @@ import { createFeeds } from './server/feeds.js';
 import { createHandler } from './server/router.js';
 import { createCms } from './server/cms/service.js';
 import { createCmsPublic } from './server/cms/public.js';
+import { createMarks } from './server/cms/marks.js';
 import { createCmsAdmin } from './server/cms/admin.js';
 import { createReadings } from './server/cms/readings.js';
 import { createWorkbenchAdmin } from './server/workbench/admin.js';
@@ -262,10 +263,13 @@ export function createApp(opts) {
   });
 
   const cms = createCms({ store: content, policy: cmsPolicy, mediaPath: endpoints.media, logger, now });
+  // Product logos named by reference (collection marks; designs/marks), served beside media.
+  const marks = createMarks({ store: content, extensions: cmsPolicy.media.extensions, path: endpoints.marks, ttlSeconds: cmsPolicy.cache.publicTtlSeconds, now, logger });
   // The site date: the sitemap's lastmod for registered pages, and the feeds' date when they are empty.
   const lastmod = new Date(startedAt).toISOString().slice(0, 10);
   const cmsPublic = createCmsPublic({
     cms,
+    marks,
     http,
     renderer,
     policy: cmsPolicy,
@@ -434,6 +438,10 @@ export function createApp(opts) {
     estateScene: { kinds: estateKinds, settings: estateSettings, pageCatalog: estatePageCatalog },
     authorCopy,
     declareCopy,
+    // The logo library (designs/marks): the marks the content store holds, its words and its page size (policy/cms marks).
+    libraryCopy,
+    marks,
+    marksPageSize: cmsPolicy.marks.pageSize,
     learningCopy,
     learningCatalog,
     // The course source the image retains (content/workbench-learning-sources); an observation run may hand in other objects to
@@ -506,10 +514,10 @@ export function createApp(opts) {
       http,
       contentUrls: cmsPublic.contentUrls,
     }),
-    cms: { listing: cmsPublic.listing, item: cmsPublic.item, media: cmsPublic.media, feed: cmsPublic.feed, admin: cmsAdmin },
+    cms: { listing: cmsPublic.listing, item: cmsPublic.item, media: cmsPublic.media, marks: cmsPublic.marks, feed: cmsPublic.feed, admin: cmsAdmin },
     signIn,
     workbench,
   });
 
-  return { handler, assets, store, content, cms, cmsPublic, readings, config };
+  return { handler, assets, store, content, cms, cmsPublic, marks, readings, config };
 }

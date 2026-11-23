@@ -3,25 +3,25 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate1129;
-const schema1737 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-model-call/v1.json","title":"A single estate call under an approved Scene Builder composition","description":"One station's call, written before its admission and updated as it settles. An admitted call keeps its idempotency key and admission time (W2, W7); a call a successor composition reuses names the call it reuses and keeps that call's run by identity and digest, admitting nothing. What an admission answered is kept as it was answered: an uncertain admission's reason, a refusal's status and code, an ended session.","type":"object","additionalProperties":false,"properties":{"id":{"type":"string","minLength":1,"maxLength":100},"compositionId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"sequence":{"type":"integer","minimum":1},"station":{"type":"string","minLength":1,"maxLength":180},"capabilityId":{"type":"string","minLength":1,"maxLength":200},"requestDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"requestId":{"type":"string","minLength":1,"maxLength":200,"description":"The model request's own id, which its answer must echo. A reused call checks the reused answer against it."},"idempotencyKey":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"admittedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp","description":"When the admission was sent; what the hourly admission bound counts (W7)."},"reusedFrom":{"type":"string","minLength":1,"maxLength":100,"description":"The call of the earlier composition whose recorded outcome this call reuses, read back by run identity and digest."},"state":{"enum":["admitting","running","output","uncertain","refused","ended","invalid-request","failed","timeout","unavailable"]},"reason":{"enum":["timeout","network","status","not-json","too-large","contract"],"description":"Why an admission is uncertain: the transport's answer (src/sfx-api/client.js), never inferred."},"refusal":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":400,"maximum":499},"code":{"type":"string","minLength":1,"maxLength":200}}},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"findings":{"type":"array","maxItems":100,"items":{"type":"string","minLength":1,"maxLength":4000}}},"required":["id","compositionId","principalId","sequence","station","capabilityId","requestDigest","state"],"allOf":[{"if":{"not":{"required":["reusedFrom"]}},"then":{"required":["idempotencyKey"]},"else":{"not":{"required":["idempotencyKey"]}}},{"if":{"properties":{"state":{"const":"uncertain"}},"required":["state"]},"then":{"required":["reason"]}},{"if":{"properties":{"state":{"const":"refused"}},"required":["state"]},"then":{"required":["refusal"]}},{"if":{"properties":{"state":{"const":"output"}},"required":["state"]},"then":{"required":["runId","digest"]}}]};
-const schema164 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
-const schema163 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
-const schema182 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
-const schema178 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
-const schema168 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
+export const validate = validate1139;
+const schema1742 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-model-call/v1.json","title":"A single estate call under an approved Scene Builder composition","description":"One station's call, written before its admission and updated as it settles. An admitted call keeps its idempotency key and admission time (W2, W7); a call a successor composition reuses names the call it reuses and keeps that call's run by identity and digest, admitting nothing. What an admission answered is kept as it was answered: an uncertain admission's reason, a refusal's status and code, an ended session.","type":"object","additionalProperties":false,"properties":{"id":{"type":"string","minLength":1,"maxLength":100},"compositionId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"},"sequence":{"type":"integer","minimum":1},"station":{"type":"string","minLength":1,"maxLength":180},"capabilityId":{"type":"string","minLength":1,"maxLength":200},"requestDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"requestId":{"type":"string","minLength":1,"maxLength":200,"description":"The model request's own id, which its answer must echo. A reused call checks the reused answer against it."},"idempotencyKey":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"admittedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp","description":"When the admission was sent; what the hourly admission bound counts (W7)."},"reusedFrom":{"type":"string","minLength":1,"maxLength":100,"description":"The call of the earlier composition whose recorded outcome this call reuses, read back by run identity and digest."},"state":{"enum":["admitting","running","output","uncertain","refused","ended","invalid-request","failed","timeout","unavailable"]},"reason":{"enum":["timeout","network","status","not-json","too-large","contract"],"description":"Why an admission is uncertain: the transport's answer (src/sfx-api/client.js), never inferred."},"refusal":{"type":"object","additionalProperties":false,"required":["status","code"],"properties":{"status":{"type":"integer","minimum":400,"maximum":499},"code":{"type":"string","minLength":1,"maxLength":200}}},"runId":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"},"digest":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"},"findings":{"type":"array","maxItems":100,"items":{"type":"string","minLength":1,"maxLength":4000}}},"required":["id","compositionId","principalId","sequence","station","capabilityId","requestDigest","state"],"allOf":[{"if":{"not":{"required":["reusedFrom"]}},"then":{"required":["idempotencyKey"]},"else":{"not":{"required":["idempotencyKey"]}}},{"if":{"properties":{"state":{"const":"uncertain"}},"required":["state"]},"then":{"required":["reason"]}},{"if":{"properties":{"state":{"const":"refused"}},"required":["state"]},"then":{"required":["refusal"]}},{"if":{"properties":{"state":{"const":"output"}},"required":["state"]},"then":{"required":["runId","digest"]}}]};
+const schema175 = {"type":"string","pattern":"^c[0-9a-z]{12}$","$comment":"c and 12 random base-36 characters; part of the conversation's URL."};
+const schema174 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"The viewer's SideFX principal, lower case: whose conversation this is (W6)."};
+const schema193 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"The SHA-256 of an API answer's bytes exactly as received."};
+const schema189 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"An API run id (sfx-api mints them; observed as UUID-shaped)."};
+const schema179 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const pattern141 = new RegExp("^c[0-9a-z]{12}$", "u");
-const pattern140 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
+const pattern155 = new RegExp("^c[0-9a-z]{12}$", "u");
+const pattern154 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
 const pattern50 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const pattern118 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
+const pattern132 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
 
-function validate1129(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1139(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-model-call/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1129.evaluated;
+const evaluated0 = validate1139.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -443,7 +443,7 @@ vErrors.push(err26);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1737.properties, key0))){
+if(!(func80.call(schema1742.properties, key0))){
 const err27 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err27];
@@ -492,7 +492,7 @@ errors++;
 if(data.compositionId !== undefined){
 let data4 = data.compositionId;
 if(typeof data4 === "string"){
-if(!pattern141.test(data4)){
+if(!pattern155.test(data4)){
 const err31 = {instancePath:instancePath+"/compositionId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/conversationId/pattern",keyword:"pattern",params:{pattern: "^c[0-9a-z]{12}$"},message:"must match pattern \""+"^c[0-9a-z]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -517,7 +517,7 @@ errors++;
 if(data.principalId !== undefined){
 let data5 = data.principalId;
 if(typeof data5 === "string"){
-if(!pattern140.test(data5)){
+if(!pattern154.test(data5)){
 const err33 = {instancePath:instancePath+"/principalId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -697,7 +697,7 @@ errors++;
 if(data.idempotencyKey !== undefined){
 let data11 = data.idempotencyKey;
 if(typeof data11 === "string"){
-if(!pattern140.test(data11)){
+if(!pattern154.test(data11)){
 const err48 = {instancePath:instancePath+"/idempotencyKey",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err48];
@@ -722,7 +722,7 @@ errors++;
 if(data.admittedAt !== undefined){
 let data12 = data.admittedAt;
 if(typeof data12 === "string"){
-if(!pattern118.test(data12)){
+if(!pattern132.test(data12)){
 const err50 = {instancePath:instancePath+"/admittedAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -782,7 +782,7 @@ errors++;
 if(data.state !== undefined){
 let data14 = data.state;
 if(!((((((((((data14 === "admitting") || (data14 === "running")) || (data14 === "output")) || (data14 === "uncertain")) || (data14 === "refused")) || (data14 === "ended")) || (data14 === "invalid-request")) || (data14 === "failed")) || (data14 === "timeout")) || (data14 === "unavailable"))){
-const err55 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema1737.properties.state.enum},message:"must be equal to one of the allowed values"};
+const err55 = {instancePath:instancePath+"/state",schemaPath:"#/properties/state/enum",keyword:"enum",params:{allowedValues: schema1742.properties.state.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -795,7 +795,7 @@ errors++;
 if(data.reason !== undefined){
 let data15 = data.reason;
 if(!((((((data15 === "timeout") || (data15 === "network")) || (data15 === "status")) || (data15 === "not-json")) || (data15 === "too-large")) || (data15 === "contract"))){
-const err56 = {instancePath:instancePath+"/reason",schemaPath:"#/properties/reason/enum",keyword:"enum",params:{allowedValues: schema1737.properties.reason.enum},message:"must be equal to one of the allowed values"};
+const err56 = {instancePath:instancePath+"/reason",schemaPath:"#/properties/reason/enum",keyword:"enum",params:{allowedValues: schema1742.properties.reason.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err56];
 }
@@ -925,7 +925,7 @@ errors++;
 if(data.runId !== undefined){
 let data19 = data.runId;
 if(typeof data19 === "string"){
-if(!pattern140.test(data19)){
+if(!pattern154.test(data19)){
 const err67 = {instancePath:instancePath+"/runId",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},message:"must match pattern \""+"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"+"\""};
 if(vErrors === null){
 vErrors = [err67];
@@ -1044,7 +1044,7 @@ vErrors.push(err76);
 }
 errors++;
 }
-validate1129.errors = vErrors;
+validate1139.errors = vErrors;
 return errors === 0;
 }
-validate1129.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1139.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

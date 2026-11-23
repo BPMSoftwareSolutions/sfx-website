@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-rds",
+  "description": "Amazon RDS: its mark, for RDS, drawn from its vector (jsDelivr).",
+  "original": "d983630c31562fa96a18f0981e92cfd4d215eb423d85c5ddfb66e3ebf670aa78.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

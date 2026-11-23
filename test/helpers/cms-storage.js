@@ -18,11 +18,12 @@ import { cmsPolicy } from '../../src/policy/cms.js';
 import { endpoints } from '../../src/policy/endpoints.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { createCms } from '../../src/server/cms/service.js';
+import { createMarks } from '../../src/server/cms/marks.js';
 import { COLLECTION_NAMES } from '../../src/store/content/documents.js';
 import { blobSharedKeyAuth, createBlobContentStore, parseBlobList } from '../../src/store/content/blob.js';
 import { createFileContentStore } from '../../src/store/content/file.js';
 import { createMemoryContentStore } from '../../src/store/content/memory.js';
-import { contractId, exampleOf } from './contracts.js';
+import { contractId, contractValidator, exampleOf } from './contracts.js';
 import { identityActor } from './cms-admin.js';
 import { DEV_ACCOUNT, DEV_KEY, fakeBlobServer } from './blob-fake.js';
 import { PUBLIC_DIR } from './real-app.js';
@@ -38,6 +39,7 @@ const CONTRACT_FILE = {
   media: 'cms/media.schema.json',
   settings: 'cms/settings.schema.json',
   readings: 'cms/estate-reading.schema.json',
+  marks: 'cms/mark.schema.json',
 };
 
 /** A real image shipped in public/ (the upload input). */
@@ -79,6 +81,13 @@ async function exercise(store) {
   // An estate reading, as a capture stores it: create-only, never rewritten (src/server/cms/readings.js).
   const reading = example(CONTRACT_FILE.readings);
   await store.put('readings', reading.id, reading, { ifMatch: null });
+  // A mark, as the publish tool writes it (src/server/cms/marks.js): its files stored by digest, then the document naming them; published
+  // again unchanged, nothing is written.
+  const marks = createMarks({ store, extensions: cmsPolicy.media.extensions, path: endpoints.marks });
+  const { files, publishedAt, publishedBy, onDark, ...mark } = /** @type {any} */ (contractValidator().getSchema(contractId(CONTRACT_FILE.marks))?.schema).examples[1];
+  const logo = { png: fs.readFileSync(UPLOAD), svg: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>') };
+  await marks.publish(mark, logo, { actor: identity, now: Date.now });
+  await marks.publish(mark, logo, { actor, now: Date.now });
   return { article };
 }
 

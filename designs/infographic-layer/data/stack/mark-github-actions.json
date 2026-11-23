@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-github-actions",
+  "description": "GitHub Actions: its mark, for GitHub Actions, drawn from its vector (jsDelivr).",
+  "original": "e8c93b542d886ec07667105ddb8ea2c28debaa857802f497251f6959796c99a4.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

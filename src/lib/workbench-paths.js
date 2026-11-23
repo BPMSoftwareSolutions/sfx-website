@@ -79,6 +79,7 @@ export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
  *   | {kind: 'view-editor', id: string}
  *   | {kind: 'view-history', id: string, revision?: number}
  *   | {kind: 'archived'}
+ *   | {kind: 'library-logos'}
  *   | {kind: 'compose'}
  *   | {kind: 'compose-latest'}
  *   | {kind: 'composition', id: string}
@@ -160,6 +161,8 @@ export function workbenchPaths(base) {
     /** @param {string} id @param {number} revision */
     viewRevision: (id, revision) => `${base}/network/views/${encodeURIComponent(id)}/history/${revision}`,
     archived: () => `${base}/archived`,
+    /** The logo library (designs/marks); ?set= ?q= ?cat= ?mark= ?page= what it shows. */
+    libraryLogos: () => `${base}/library/logos`,
     /** The Capability Composer: the person's compositions (docs/capability-composer-plan.md 7.2). */
     compose: () => `${base}/compose`,
     /** The person's newest composition, or their compositions when they have none: a GET that changes nothing (6.8). */
@@ -209,6 +212,7 @@ export function workbenchPaths(base) {
         if (parts[0] === 'declare') return { kind: 'declare' };
         return null;
       }
+      if (parts[0] === 'library') return parts.length === 2 && parts[1] === 'logos' ? { kind: 'library-logos' } : null;
       if (parts[0] === 'network' && parts[1] === 'views') {
         if (parts.length === 2) return { kind: 'views' };
         const id = parts[2];

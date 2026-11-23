@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-layer",
+  "kind": "mark",
+  "label": "Stack layer",
+  "meaning": "One layer of the stack, drawn as a tinted ring around the layers inside it, named at its top left in its tone's ink: each layer adds a capability to the one inside it.",
+  "layer": "outlines",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "navy"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "ring", "rect": {"r": 28}, "fill": "$feature.tones.{tone}.halo", "stroke": "$feature.tones.{tone}.edge", "width": 2.5},
+    {"id": "label", "text": {"face": "label", "at": [22, 37], "size": 25, "weight": 800, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 28}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 6}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Highlight the layer", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

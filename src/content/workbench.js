@@ -126,6 +126,9 @@ export const authorCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('
 /** The declare page's own words (content/workbench-declare; docs/authoring-flight-foundation.md). */
 export const declareCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-declare.json')));
 
+/** The logo library's and Insert a logo's own words (content/workbench-library; designs/marks): the chrome's only. @type {any} */
+export const libraryCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-library.json')));
+
 /** The Learning Studio's own words (content/workbench-learning; designs/learning-studio): the chrome's only. @type {any} */
 export const learningCopy = Object.freeze((({ $schema, ...c }) => c)(loadContent('workbench-learning.json')));
 

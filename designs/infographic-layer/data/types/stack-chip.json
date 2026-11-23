@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-chip",
+  "kind": "mark",
+  "label": "Tier chip",
+  "meaning": "One tier's name (LLM, RAG, AI Agents, Agentic AI) in white on a glossy pill of its tone, its words 0.56 of the pill's height. It swells a little and glows as the flow reaches it.",
+  "layer": "pills",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "navy"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "glow", "joint": "swell", "rect": {"r": "h / 2"}, "fill": "none", "stroke": "$feature.tones.{tone}.glow", "width": 8, "filter": "soft-glow", "opacity": 0.7},
+    {"id": "pill", "joint": "swell", "rect": {"r": "h / 2"}, "fill": "@badge", "stroke": "$feature.tones.{tone}.glint", "width": 2},
+    {"id": "sheen", "joint": "swell", "rect": {"grow": [-4, -3, -4, "3 - h / 2"], "r": "h / 2 - 4"}, "fill": "@sheen"},
+    {"id": "label", "joint": "swell", "text": {"face": "label", "at": ["w / 2", "h / 2 + h * 0.2"], "size": "h * 0.56", "weight": 800, "color": "$feature.white", "anchor": "middle"}},
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {"grow": [4, 4, 4, 4], "r": "h / 2 + 4"}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "swell", "label": "Swell", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.95, "max": 1.15, "home": 1},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "swell"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Swell and glow as the flow arrives",
+        "seconds": 0.8,
+        "keys": [{"at": 0, "joints": {"swell": 1, "light": 0}}, {"at": 0.25, "joints": {"swell": 1.08, "light": 0.9}}, {"at": 0.6, "joints": {"swell": 0.99}}, {"at": 1, "joints": {"swell": 1, "light": 0}}]
+      }
+    }
+  }
+}

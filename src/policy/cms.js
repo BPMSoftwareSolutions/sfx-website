@@ -11,6 +11,7 @@ import { loadData } from '../lib/data.js';
  *   listing: {pageSize: number, relatedCount: number, feedSize: number, searchMaxTerms: number},
  *   cache: {publicTtlSeconds: number},
  *   media: {maxBytes: number, extensions: Record<string, string>},
+ *   marks: {pageSize: number},
  *   admin: {formBodyBytes: number, uploadBodyBytes: number, revisionsLimit: number},
  *   youtube: {embedOrigin: string, watchUrl: string, thumbnailOrigin: string},
  * }} CmsPolicy

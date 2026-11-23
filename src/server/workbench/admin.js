@@ -71,6 +71,7 @@ import { createAuthoring } from './authoring.js';
 import { createInvocations } from './invocations.js';
 import { AUTHOR_INTENTS, AUTHOR_TYPED, createAuthorAdmin, isAuthorRoute } from './authoring-admin.js';
 import { DECLARE_INTENTS, DECLARE_TYPED, createDeclareAdmin, isDeclareRoute } from './declare-admin.js';
+import { createLibraryAdmin, isLibraryRoute } from './library-admin.js';
 import { createLearningAdmin, isLearningRoute } from './learning-admin.js';
 import { createSceneBuilder } from './scene-builder.js';
 import { sceneAdmissionsSince } from './scene-compositions.js';
@@ -121,7 +122,7 @@ import { createCaptures } from './captures.js';
  */
 /** A file name a download may carry: the run's id. */
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
-/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|'learning-scene-builder'|import('./learning-admin.js').LearningKind} PageKind */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|'learning-scene-builder'|'library-logos'|import('./learning-admin.js').LearningKind} PageKind */
 
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
@@ -186,6 +187,9 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   estateScene: {kinds: Record<string, any>, settings: any, pageCatalog: (kindIds: string[]) => any},
  *   authorCopy: any,
  *   declareCopy: {page: {title: string, description: string}},
+ *   libraryCopy: {page: {title: string, description: string}, sets: Record<string, string>},
+ *   marks: ReturnType<typeof import('../cms/marks.js').createMarks>,
+ *   marksPageSize: number,
  *   learningCopy: any,
  *   learningCatalog: any,
  *   learningSources: Readonly<Record<string, string>>,
@@ -312,6 +316,15 @@ export function createWorkbenchAdmin(deps) {
     policy,
     renderPage: (req, res, url, viewer, kind, page, data, status) => render(req, res, url, viewer, kind, data, { page, ...(status ? { status } : {}) }),
     page: deps.declareCopy.page,
+  });
+  // The logo library (designs/marks): every mark the content store holds, drawn when asked for; viewing admits nothing.
+  const libraryAdmin = createLibraryAdmin({
+    marks: deps.marks,
+    href: paths.libraryLogos(),
+    titles: deps.libraryCopy.sets,
+    pageSize: deps.marksPageSize,
+    renderPage: (req, res, url, viewer, kind, page, data) => render(req, res, url, viewer, kind, data, { page }),
+    page: deps.libraryCopy.page,
   });
   // The Learning Studio (designs/learning-studio): declared content drawn as it is, under the project that hosts it, and
   // the course's retained source, checked against its declared digests once, here.
@@ -1178,6 +1191,8 @@ export function createWorkbenchAdmin(deps) {
       // role (policy/workbench surfaces), else 403, as any surface a viewer's roles don't include.
       const viewer = await gate.authenticate(req, res, policy.surfaces.workbench);
       if (!viewer) return;
+      // The marks a drawing names by reference (`mark:<id>`) resolve from the held index: read once, then kept current in the background.
+      await deps.marks.current().catch((err) => logger.warn('workbench: the marks could not be read; references to them draw nothing', { error: /** @type {Error} */ (err).message }));
       if (!route) {
         if (req.method === 'POST') req.resume();
         return renderer.notFound(req, res, url);
@@ -1210,6 +1225,7 @@ export function createWorkbenchAdmin(deps) {
         if (posted === null) return;
         return declareAdmin({ req, res, url, viewer, route, post: posted, base: await baseOf(viewer, await docsOf(viewer), undefined) });
       }
+      if (isLibraryRoute(route)) return libraryAdmin({ req, res, url, viewer, route, base: await baseOf(viewer, await docsOf(viewer), undefined) });
       if (isComposeRoute(route)) {
         const allowed = /** @type {Intent[]} */ ([...(/** @type {Record<string, readonly string[]>} */ (COMPOSE_INTENTS)[route.kind] ?? [])]);
         const posted = req.method === 'POST' ? await readPost(req, res, viewer, allowed, policy.formBodyBytes) : undefined;

@@ -61,6 +61,7 @@ import { SPATIAL_ENGINE, SPATIAL_STYLES } from '../../policy/learning-spatial.js
 import { TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_STYLES, infographicLayer, layoutsOf } from '../../policy/infographic.js';
 import { learningFigure, lazyFigure, stepWords } from './infographic-figure.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
+import { LOGO_PICKER_SCRIPT, LOGO_PICKER_STYLES, logoPicker } from './logo-picker.js';
 import { studioEntries, interactiveCourse, referenceLabel, sceneBuilderCopy } from './learning-nav.js';
 import { icon } from './icons.js';
 import { ui, fill, fillHtml } from './copy.js';
@@ -362,10 +363,10 @@ function exercise({ id, action, fields, exercise: x, chosen, code }) {
  * A studio page in the workbench: the breadcrumb follows the route (Projects, the project, its catalog, the course)
  * and ends at the page; a lesson's tabs, the course's source and Analyze code share the course's breadcrumb. A page
  * whose code carries tooltips draws them once, after its content.
- * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints, worldPlayer?: boolean, estatePlayer?: boolean}} o
+ * @param {PageContext} ctx @param {{screen: Screen, entry: string, inside?: boolean, glyph: string, title: string, crumbTitle?: string, course?: any, body: unknown, hints?: PageHints, worldPlayer?: boolean, estatePlayer?: boolean, picker?: boolean}} o
  *   course: a course of lesson briefs the page sits inside (a worked lab), named in the breadcrumb as the sidebar names it
  */
-function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints, worldPlayer, estatePlayer }) {
+function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, body, hints, worldPlayer, estatePlayer, picker }) {
   const d = /** @type {any} */ (ctx.data);
   const p = d.project;
   const catalogEntry = studioEntries(p.id)[0];
@@ -382,9 +383,15 @@ function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, b
       ...(layered ? [INFOGRAPHIC_STYLES, SCENE_STYLES] : []),
       ...(worldPlayer ? ['/css/workbench-learning-world.css'] : []),
       ...(estatePlayer ? ['/css/workbench-compose.css', ESTATE_STYLES] : []),
+      ...(picker ? [LOGO_PICKER_STYLES] : []),
     ],
-    ...(estatePlayer ? { scripts: [SPATIAL_ENGINE, ESTATE_SCRIPT] } : worldPlayer ? { scripts: [SPATIAL_ENGINE, '/js/learning-world-simulate.js', '/js/learning-world-stage.js', '/js/learning-world-story.js', '/js/learning-world-player.js'] }
-      : layered ? { scripts: [SPATIAL_ENGINE, TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT] } : {}),
+    scripts: [
+      ...(estatePlayer ? [SPATIAL_ENGINE, ESTATE_SCRIPT] : worldPlayer ? [SPATIAL_ENGINE, '/js/learning-world-simulate.js', '/js/learning-world-stage.js', '/js/learning-world-story.js', '/js/learning-world-player.js']
+        : layered ? [SPATIAL_ENGINE, TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT] : []),
+      // A page whose content names a logo by reference offers Insert a logo (designs/marks) over it.
+      ...(picker ? [LOGO_PICKER_SCRIPT] : []),
+    ],
+    ...(picker ? { overlay: logoPicker() } : {}),
     top,
     body: html`<div class="${cx('wb-page wb-ls-page', (screen === 'source' || screen === 'analysis') && 'wb-ls-reader')}">${body}${hints ? hints.panel() : ''}</div>`,
   });
@@ -392,7 +399,7 @@ function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, b
 
 /** @param {PageContext} ctx @param {{title: string, body: unknown, worldPlayer?: boolean, estatePlayer?: boolean}} o */
 export function sceneBuilderFrame(ctx, { title, body, worldPlayer, estatePlayer }) {
-  return frame(ctx, { screen: 'scene-builder', entry: 'scene-builder', glyph: 'cube', title, body, worldPlayer, estatePlayer });
+  return frame(ctx, { screen: 'scene-builder', entry: 'scene-builder', glyph: 'cube', title, body, worldPlayer, estatePlayer, picker: true });
 }
 
 /* ------------------------------------------------------------------ teaching diagrams */

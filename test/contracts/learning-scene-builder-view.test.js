@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import { loadData } from '../../src/lib/data.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
 import { fill } from '../../src/views/workbench/copy.js';
+import { libraryCopy } from '../../src/content/workbench.js';
 import render from '../../src/views/pages/workbench-learning-scene-builder.js';
 import { assertContract, contractId, contractValidator } from '../helpers/contracts.js';
 import { HOOK_FILES, assertClientHooks, declaredHooks, renderedHookTargets, renderedHooks, selectorParts } from '../helpers/markup.js';
@@ -122,7 +123,8 @@ for (const example of examples) {
   test(`${builder.state}: every word the page draws is one its copy, data or policy declares`, () => {
     const region = textOf(ownRegion(draw(example)));
     assert.ok(region, `${builder.state}: the page has its own region`);
-    const declared = new Set([...leaves(copy), ...leaves(example), ...leaves(workbenchPolicy.limits)].flatMap(words));
+    // Insert a logo, over the description, draws the library's own words (content/workbench-library picker).
+    const declared = new Set([...leaves(copy), ...leaves(example), ...leaves(workbenchPolicy.limits), ...leaves(libraryCopy.picker)].flatMap(words));
     const strangers = [...new Set(words(region))].filter((word) => !declared.has(word));
     assert.deepEqual(strangers, [], `${builder.state}: words drawn that no copy, example or limit declares`);
   });

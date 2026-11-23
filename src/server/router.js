@@ -19,6 +19,7 @@ import { schemas as requestSchemas, validators as requestValidators } from '../g
  *   listing: (req: Req, res: Res, url: URL, page: PageDef) => Promise<unknown>,
  *   item: (req: Req, res: Res, url: URL, collectionPage: PageDef, slug: string) => Promise<unknown>,
  *   media: (req: Req, res: Res, url: URL) => Promise<unknown>,
+ *   marks: (req: Req, res: Res, url: URL) => Promise<unknown>,
  *   feed: (req: Req, res: Res) => Promise<unknown>,
  *   admin: (req: Req, res: Res, url: URL) => Promise<unknown>,
  * }} CmsRoutes
@@ -101,6 +102,10 @@ export function createHandler(deps) {
     if (pathname.startsWith(endpoints.media + '/')) {
       if (!allow(req, res, ['GET', 'HEAD'])) return;
       return cms.media(req, res, url);
+    }
+    if (pathname.startsWith(endpoints.marks + '/')) {
+      if (!allow(req, res, ['GET', 'HEAD'])) return;
+      return cms.marks(req, res, url);
     }
 
     const page = findPage(pathname);

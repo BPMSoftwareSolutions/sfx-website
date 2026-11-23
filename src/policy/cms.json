@@ -12,6 +12,7 @@
       "image/svg+xml": ".svg"
     }
   },
+  "marks": { "pageSize": 120 },
   "admin": { "formBodyBytes": 655360, "uploadBodyBytes": 5373952, "revisionsLimit": 100 },
   "youtube": {
     "embedOrigin": "https://www.youtube-nocookie.com",

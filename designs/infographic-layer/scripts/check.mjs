@@ -164,9 +164,11 @@ for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name) && !/\.(png|jpe?g
 if (fs.existsSync(path.join(DESIGN, 'fonts'))) for (const name of fs.readdirSync(path.join(DESIGN, 'fonts'))) if (!/\.woff2$/.test(name) && name !== 'OFL.txt') fileFindings.push(`fonts/${name}: not a face or its license`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
-const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems', 'artwork', 'originals', 'metrics', 'marks', 'landscapes', 'ecosystem', 'layer.json', 'effects.json', 'hooks.json', 'artwork.json', 'emblems.json', 'ecosystem.json']);
+// Every PhotoCraft set's recipes folder and catalog are kept by its declaration (data/layer.json photocraft sets), so a new set is data only.
+const setKept = L.layer.photocraft.sets.flatMap((/** @type {any} */ s) => [path.basename(s.recipes), path.basename(s.catalog)]);
+const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'motifs', 'artwork', 'originals', 'metrics', 'marks', 'landscapes', 'layer.json', 'effects.json', 'hooks.json', ...setKept]);
 for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
-for (const dir of ['infographics', 'sheets', 'types', 'looks', 'recipes', 'motifs', 'emblems', 'metrics', 'marks', 'landscapes', 'ecosystem']) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
+for (const dir of ['infographics', 'sheets', 'types', 'looks', 'motifs', 'metrics', 'marks', 'landscapes', ...setKept.filter((n) => !n.endsWith('.json'))]) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
 report('files', fileFindings, 'nothing for an infographic but its data');
 
 // The layer's artwork, in every set (data/layer.json photocraft sets): each asset retained once by a digest that holds, made from a recipe of its own

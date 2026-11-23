@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-docker",
+  "description": "Docker: its mark, for Docker, drawn from its vector (jsDelivr).",
+  "original": "18a8abf7f18df1195f30ffca8b3803104afc172d0576d208327fac81a99e69b0.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

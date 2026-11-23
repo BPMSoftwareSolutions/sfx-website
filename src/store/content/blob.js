@@ -25,9 +25,10 @@ const TRANSIENT = new Set(POLICY.retryStatuses);
 const BINARY_PREFIX = 'binary/';
 /**
  * Collections whose documents this instance keeps in memory between listings (revisions grow without bound;
- * estate readings are immutable and small, and grow only by an editor's capture).
+ * estate readings are immutable and small, and grow only by an editor's capture; marks are small, about 0.6 KB each, and change only when a set
+ * is published again, so listing them again reads only what changed).
  */
-const CACHED = new Set(['articles', 'authors', 'categories', 'videos', 'media', 'settings', 'readings']);
+const CACHED = new Set(['articles', 'authors', 'categories', 'videos', 'media', 'settings', 'readings', 'marks']);
 
 export class BlobError extends Error {
   /** @param {number} status @param {string} code @param {string} message */

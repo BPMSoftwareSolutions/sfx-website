@@ -4,7 +4,8 @@
  * logos are read where they live, at the pinned commit. Each distinct logo is sized so its longer side is the tile's mark (scripts/vectors.mjs)
  * and placed on a transparent tile by the PhotoCraft CLI. The tiles go to <out>/logos/<logo>.png, never into the repository.
  *
- * <out>/index.json names every item: its category, subcategory, logo, tile, and the tile's SHA-256. <out>/sheets/<category>-<n>.png lays a
+ * Each tile has its vector beside it (<logo>.svg), and a logo drawn in one dark color its white version for a dark ground (<logo>.white.svg and
+ * .png). <out>/index.json names every item: its category, subcategory, logo, tile, and the tile's SHA-256. <out>/sheets/<category>-<n>.png lays a
  * category's tiles out for review, 120 to a sheet. A run again makes only what is not made yet (a tile whose prepared logo has the same digest is
  * kept), so an interrupted run goes on where it stopped. A logo that cannot be made is named in the index, with why.
  *
@@ -20,7 +21,7 @@ import { createHash } from 'node:crypto';
 import { execFile, execFileSync } from 'node:child_process';
 import { promisify } from 'node:util';
 import { loadLayer } from './layer.mjs';
-import { prepared, wrapped } from './vectors.mjs';
+import { prepared, wrapped, darkOnly } from './vectors.mjs';
 
 const run = promisify(execFile);
 const args = process.argv.slice(2);

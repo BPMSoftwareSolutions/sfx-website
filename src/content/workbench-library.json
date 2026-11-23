@@ -1,0 +1,70 @@
+{
+  "$schema": "../../contracts/editor/content/workbench-library.schema.json",
+  "nav": {
+    "rail": "Library · Logos",
+    "side": "Library",
+    "palette": "Logos"
+  },
+  "page": {
+    "title": "Logos",
+    "description": "Every product logo the studio can show, kept once and named by reference."
+  },
+  "crumb": "Library",
+  "title": "Logos",
+  "about": "Every product logo the studio can show, kept once and named by reference. Put one in a lesson, scene, infographic or slide by its reference; the app draws the file each needs.",
+  "sets": {
+    "ai-ecosystem": "AI ecosystem",
+    "cncf": "CNCF landscape"
+  },
+  "setsLabel": "Sets",
+  "allSets": "Every set",
+  "search": "Search logos",
+  "searchHint": "/",
+  "categoriesLabel": "Categories",
+  "all": "All",
+  "count": "{shown} of {total} logos",
+  "empty": "No logos match “{query}”",
+  "emptyCategory": "No logos in this category",
+  "emptyHint": "Try another name, or look in all categories.",
+  "clear": "Clear search",
+  "more": "Show more",
+  "none": "No logos are published yet",
+  "noneHint": "A set shows here once it is published into the content store.",
+  "detail": {
+    "label": "Logo detail",
+    "standsFor": "Stands for",
+    "reference": "Reference",
+    "copy": "Copy",
+    "copied": "Copied",
+    "source": "Made from",
+    "terms": "Terms",
+    "files": "Files",
+    "close": "Close",
+    "kinds": {
+      "vector": "its owner's vector",
+      "raster": "its owner's image",
+      "crop": "a crop of the example (no file published)"
+    },
+    "fileKinds": {
+      "svg": "SVG",
+      "png": "PNG 512",
+      "svgWhite": "SVG, white",
+      "pngWhite": "PNG 512, white"
+    },
+    "onLight": "{title} on a light ground",
+    "onDark": "On a dark ground",
+    "onDarkWhite": "Drawn white",
+    "onDarkPlate": "On a light plate",
+    "onDarkWhiteAlt": "{title} drawn white on a dark ground",
+    "onDarkPlateAlt": "{title} on a light plate on a dark ground"
+  },
+  "picker": {
+    "open": "Insert a logo",
+    "title": "Insert a logo",
+    "insert": "Insert",
+    "cancel": "Cancel",
+    "inserted": "Inserted {reference}",
+    "searching": "Searching…",
+    "failed": "The logos could not be read. Try again."
+  }
+}

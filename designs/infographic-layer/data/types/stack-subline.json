@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-subline",
+  "kind": "mark",
+  "label": "Poster subline",
+  "meaning": "A line or a few of quieter words centred on the poster's own ground (a tagline, a source note), in the ground's subtitle ink: 42 units a line.",
+  "layer": "labels",
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "words", "text": {"face": "label", "at": ["w / 2", "h / 2 + 10"], "size": 30, "weight": 500, "color": "$header.subtitle.color", "anchor": "middle", "lineHeight": 42}},
+    {"id": "underline", "joint": "light", "layer": "overlay", "line": {"from": ["w * 0.3", "h - 1"], "to": ["w * 0.7", "h - 1"]}, "stroke": "$feature.tones.navy.edge", "width": 2}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Highlight the subline", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

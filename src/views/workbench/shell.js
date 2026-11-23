@@ -17,7 +17,7 @@
  */
 import { html, raw, cx } from '../../lib/html.js';
 import { layout } from '../layout.js';
-import { authorCopy, composeCopy, declareCopy } from '../../content/workbench.js';
+import { authorCopy, composeCopy, declareCopy, libraryCopy } from '../../content/workbench.js';
 import { ui, notices, fill, conversationCount } from './copy.js';
 import { icon, iconSprite } from './icons.js';
 import { hidden, post, UNDO_FIELD } from './forms.js';
@@ -30,7 +30,7 @@ import { learningPalette, learningProject, studioFoldLabel, studioRows } from '.
 /**
  * Where a page is. entry: a Learning Studio page under its hosting project (./learning-nav.js), the sidebar entry
  * that is current; inside: the page sits inside that entry (a lesson inside its course), so the entry is its location.
- * @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'|'compose'|'author'|'declare', id?: string, entry?: string, inside?: boolean}} Where
+ * @typedef {{kind: 'home'|'conversation'|'project'|'projects'|'capabilities'|'network'|'archived'|'compose'|'author'|'declare'|'library', id?: string, entry?: string, inside?: boolean}} Where
  */
 
 const CURRENT = raw(' aria-current="page"');
@@ -84,6 +84,7 @@ function rail(ctx, d, where, sideClosed) {
     ${railLink(paths.declare(), 'braces', declareCopy.nav.rail, at(where, 'declare'))}
     ${railLink(paths.capabilities(), 'hexagons', ui.rail.capabilities, at(where, 'capabilities'), html`<span class="wb-rail-soon" aria-hidden="true"></span>`)}
     ${railLink(paths.network(), 'network', ui.rail.network, at(where, 'network'), html`<span class="${cx('wb-rail-dot', `wb-state-${d.network.state}`)}" aria-hidden="true"></span>`)}
+    ${railLink(paths.libraryLogos(), 'product-mark', libraryCopy.nav.rail, at(where, 'library'))}
     ${railLink(paths.archived(), 'archive', ui.rail.archived, at(where, 'archived'))}
     <span class="wb-rail-sep"></span>
     <button class="wb-rail-btn" type="button" aria-label="${ui.rail.keys}" data-tip="${ui.rail.keys}" data-wb-keys hidden>${icon('keyboard')}</button>
@@ -190,6 +191,7 @@ function sidebar(ctx, d, where) {
         ${destRow(paths.declare(), 'braces', declareCopy.nav.side, at(where, 'declare'))}
         ${destRow(paths.capabilities(), 'hexagons', ui.side.capabilities, at(where, 'capabilities'), soon)}
         ${destRow(paths.network(), 'network', ui.side.network, at(where, 'network'))}
+        ${destRow(paths.libraryLogos(), 'product-mark', libraryCopy.nav.side, at(where, 'library'))}
         ${destRow(paths.archived(), 'archive', ui.side.archived, at(where, 'archived'), n.archivedCount ? html`<span class="wb-end-count">${n.archivedCount}</span>` : '')}
       </nav>
       <nav class="wb-side-scroll" aria-label="${ui.side.nav}">
@@ -318,6 +320,7 @@ function palette(d) {
         item(paths.declare(), 'braces', declareCopy.nav.side),
         item(paths.projects(), 'folders', ui.side.projects, ui.soon),
         item(paths.capabilities(), 'hexagons', ui.side.capabilities, ui.soon),
+        item(paths.libraryLogos(), 'product-mark', libraryCopy.nav.palette, libraryCopy.nav.side),
         item(paths.archived(), 'archive', ui.side.archived, n.archivedCount ? String(n.archivedCount) : undefined),
       ])}
       ${operationsPalette(d, item, group)}

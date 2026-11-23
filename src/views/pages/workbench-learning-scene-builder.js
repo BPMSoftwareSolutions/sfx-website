@@ -11,6 +11,7 @@ import { worldEdition } from '../workbench/learning-world.js';
 import { workbenchPolicy } from '../../policy/workbench.js';
 import { fill } from '../workbench/copy.js';
 import { learningModules } from '../../content/workbench.js';
+import { logoPick } from '../workbench/logo-picker.js';
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
@@ -57,6 +58,7 @@ export default function render(ctx) {
           <input type="hidden" name="_token" value="${token}">
           <input type="hidden" name="intent" value="learning-scene">
           <label for="wb-ls-builder-description">${C.description}</label>
+          ${logoPick('wb-ls-builder-description')}
           <textarea id="wb-ls-builder-description" name="description" maxlength="${workbenchPolicy.limits.objectiveMaxChars}" placeholder="${C.placeholder}" required>${description}</textarea>
           ${state === 'sign-in'
             ? ctx.signIn && html`<a class="wb-btn wb-btn-primary" href="${ctx.signIn.href}">${C.signIn}</a>`

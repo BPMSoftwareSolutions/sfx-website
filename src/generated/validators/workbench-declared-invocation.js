@@ -3,22 +3,22 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate130;
-const schema294 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/declared-invocation/v1.json","title":"Approved declaration and complete invocation","description":"Internal consumer approval record. Catalogue membership, root input declaration and exact serialized schema are read with the owner session. The payload must conform; approval re-reads the declaration. The executed revision still requires independent execution evidence.","type":"object","additionalProperties":false,"required":["body","bodyDigest","preparedAt","declaration"],"properties":{"body":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api/declared-admission/v1.json"},"bodyDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"preparedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"declaration":{"type":"object","additionalProperties":false,"required":["capabilityRevision","contractRevision","contractDigest","schemaText","catalogDigest","detailsDigest","scenarioDigest","contractId"],"properties":{"capabilityRevision":{"type":"string","pattern":"^[0-9]{1,18}$"},"contractRevision":{"type":"string","pattern":"^[0-9]{1,18}$"},"contractDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"schemaText":{"type":"string","minLength":2,"maxLength":262144},"catalogDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"detailsDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"scenarioDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"contractId":{"type":"string","minLength":1,"maxLength":200}}}}};
-const schema295 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/declared-admission/v1.json","title":"Established capability admission envelope","description":"The existing POST /runs capability/observe envelope, with a target and input resolved from the authenticated catalogue and root declaration. Source: the installed Host CLI module 2d41ff928c0c3bcca3e41d6f7d8526e6bb3fb9c7582b885fd1b520a6c29d190a, parseArgs submission builder, verified 2026-11-14. No Host operation or answer is added. This envelope is necessary but is not authorization; the invocation service also resolves and validates the target and complete payload before approval and admission.","type":"object","additionalProperties":false,"required":["object","operation","subject","namespace","input"],"properties":{"object":{"const":"capability"},"operation":{"const":"observe"},"subject":{"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$"},"namespace":{"type":"string","minLength":1,"maxLength":200},"input":{"type":"object","$comment":"Exactly the root input instance. Contract identifiers and payload wrappers exist here only when the selected declared input schema requires them."}}};
-const schema297 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
-const schema168 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
+export const validate = validate132;
+const schema305 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/declared-invocation/v1.json","title":"Approved declaration and complete invocation","description":"Internal consumer approval record. Catalogue membership, root input declaration and exact serialized schema are read with the owner session. The payload must conform; approval re-reads the declaration. The executed revision still requires independent execution evidence.","type":"object","additionalProperties":false,"required":["body","bodyDigest","preparedAt","declaration"],"properties":{"body":{"$ref":"https://www.sidefx.io/contracts/external/sfx-api/declared-admission/v1.json"},"bodyDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"preparedAt":{"$ref":"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"},"declaration":{"type":"object","additionalProperties":false,"required":["capabilityRevision","contractRevision","contractDigest","schemaText","catalogDigest","detailsDigest","scenarioDigest","contractId"],"properties":{"capabilityRevision":{"type":"string","pattern":"^[0-9]{1,18}$"},"contractRevision":{"type":"string","pattern":"^[0-9]{1,18}$"},"contractDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"schemaText":{"type":"string","minLength":2,"maxLength":262144},"catalogDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"detailsDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"scenarioDigest":{"$ref":"https://www.sidefx.io/contracts/workbench/authoring-defs/v1.json#/$defs/digest"},"contractId":{"type":"string","minLength":1,"maxLength":200}}}}};
+const schema306 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-api/declared-admission/v1.json","title":"Established capability admission envelope","description":"The existing POST /runs capability/observe envelope, with a target and input resolved from the authenticated catalogue and root declaration. Source: the installed Host CLI module 2d41ff928c0c3bcca3e41d6f7d8526e6bb3fb9c7582b885fd1b520a6c29d190a, parseArgs submission builder, verified 2026-11-14. No Host operation or answer is added. This envelope is necessary but is not authorization; the invocation service also resolves and validates the target and complete payload before approval and admission.","type":"object","additionalProperties":false,"required":["object","operation","subject","namespace","input"],"properties":{"object":{"const":"capability"},"operation":{"const":"observe"},"subject":{"type":"string","pattern":"^[a-z0-9][a-z0-9.-]{0,199}$"},"namespace":{"type":"string","minLength":1,"maxLength":200},"input":{"type":"object","$comment":"Exactly the root input instance. Contract identifiers and payload wrappers exist here only when the selected declared input schema requires them."}}};
+const schema308 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$"};
+const schema179 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"UTC, as Date.prototype.toISOString writes it. The service normalizes the API's instants to this form before storing them.","examples":["2026-11-11T18:08:47.848Z"]};
 const pattern52 = new RegExp("^[a-z0-9][a-z0-9.-]{0,199}$", "u");
 const pattern50 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const pattern118 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const pattern250 = new RegExp("^[0-9]{1,18}$", "u");
+const pattern132 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
+const pattern264 = new RegExp("^[0-9]{1,18}$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
-function validate130(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate132(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/declared-invocation/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate130.evaluated;
+const evaluated0 = validate132.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -280,7 +280,7 @@ errors++;
 if(data.preparedAt !== undefined){
 let data7 = data.preparedAt;
 if(typeof data7 === "string"){
-if(!pattern118.test(data7)){
+if(!pattern132.test(data7)){
 const err22 = {instancePath:instancePath+"/preparedAt",schemaPath:"https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp/pattern",keyword:"pattern",params:{pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"},message:"must match pattern \""+"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -400,7 +400,7 @@ errors++;
 if(data8.capabilityRevision !== undefined){
 let data9 = data8.capabilityRevision;
 if(typeof data9 === "string"){
-if(!pattern250.test(data9)){
+if(!pattern264.test(data9)){
 const err33 = {instancePath:instancePath+"/declaration/capabilityRevision",schemaPath:"#/properties/declaration/properties/capabilityRevision/pattern",keyword:"pattern",params:{pattern: "^[0-9]{1,18}$"},message:"must match pattern \""+"^[0-9]{1,18}$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -425,7 +425,7 @@ errors++;
 if(data8.contractRevision !== undefined){
 let data10 = data8.contractRevision;
 if(typeof data10 === "string"){
-if(!pattern250.test(data10)){
+if(!pattern264.test(data10)){
 const err35 = {instancePath:instancePath+"/declaration/contractRevision",schemaPath:"#/properties/declaration/properties/contractRevision/pattern",keyword:"pattern",params:{pattern: "^[0-9]{1,18}$"},message:"must match pattern \""+"^[0-9]{1,18}$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -640,7 +640,7 @@ vErrors.push(err52);
 }
 errors++;
 }
-validate130.errors = vErrors;
+validate132.errors = vErrors;
 return errors === 0;
 }
-validate130.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate132.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

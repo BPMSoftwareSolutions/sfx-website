@@ -2,7 +2,7 @@
   "$schema": "../../contracts/recipe.draft.schema.json",
   "id": "mark-postgresql",
   "description": "PostgreSQL: its mark, for PostgreSQL MCP Server, PostgreSQL, pgvector, drawn from its vector (GitHub).",
-  "original": "eb98d1c5e2678fb77eb5c9408ddb1d17b2cd3133ae8f85323b644f27d3c3e8df.svg",
+  "original": "32bc10e3c0545a54d6f51eab57f4da37d870fd459ef153280712972b2fe50e65.svg",
   "document": {
     "width": 512,
     "height": 512,

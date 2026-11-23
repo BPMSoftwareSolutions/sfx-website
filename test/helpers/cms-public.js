@@ -16,6 +16,7 @@ import { readQuery } from '../../src/lib/validate.js';
 import { atomXmlFrom } from '../../src/lib/seo.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
 import { createMemoryContentStore } from '../../src/store/content/memory.js';
+import { createMarks } from '../../src/server/cms/marks.js';
 import { contractId, exampleOf } from './contracts.js';
 
 /** @param {string} name */
@@ -47,6 +48,10 @@ export async function seedPublicContent(store, prefix) {
   await store.put('settings', settings.id, settings);
   await store.put('media', media.id, media);
   await store.putBinary(media.id, bytes, media.contentType);
+  // A product logo, as the publish tool writes it: a PNG tile and its vector, each stored by digest (src/server/cms/marks.js).
+  const marks = createMarks({ store, extensions: cmsPolicy.media.extensions, path: endpoints.marks });
+  const mark = (await marks.publish({ id: `${prefix.replace(/[^a-z0-9-]/g, '')}set.logo`, set: `${prefix.replace(/[^a-z0-9-]/g, '')}set`, title: 'Logo', standsFor: ['Logo'], source: { kind: 'vector', url: 'https://example.com/logo.svg', terms: 'The mark is its owner\x27s trademark.' } },
+    { png: bytes, svg: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>') }, { actor: 'observation', now: Date.now })).doc;
 
   const base = exampleOf(cms('article'), { include: ['heroImage', 'category', 'seo'] });
   const idBase = prefix.replace(/[^a-z0-9]/g, '').slice(0, 12).padEnd(6, '0');
@@ -67,7 +72,7 @@ export async function seedPublicContent(store, prefix) {
   const scheduled = await article('scheduled', { status: 'scheduled', publishAt: later }, ['publishedAt']);
   const draft = await article('draft', { status: 'draft' }, ['publishedAt']);
   for (let i = 0; i < cmsPolicy.listing.pageSize; i++) await article(`more-${i + 1}`, { tags: ['observability'], videos: [], body: base.body.replace(/^::video.*$/m, '') }, ['heroImage']);
-  return { author, category, video, media, published, post, due, archived, scheduled, draft };
+  return { author, category, video, media, mark, published, post, due, archived, scheduled, draft };
 }
 
 /**
@@ -97,6 +102,8 @@ function publicRequests(seeded) {
       ['unknown article', `${articles}/no-such-article`],
       ['media with the wrong extension', `${endpoints.media}/${seeded.media.id}.gif`],
       ['unknown media', `${endpoints.media}/${'0'.repeat(24)}.png`],
+      ["a mark's file with the wrong extension", `${endpoints.marks}/${seeded.mark.files.png.sha256.slice(0, 24)}.svg`],
+      ['unknown mark file', `${endpoints.marks}/${'0'.repeat(24)}.png`],
     ],
   };
 }
@@ -174,5 +181,13 @@ export async function observeCmsPublic({ app, get, add }) {
   for (const method of ['GET', 'HEAD']) {
     const res = await app.request({ method, path: mediaPath });
     add('observed/media-response.schema.json', `${method} ${mediaPath}`, { method, status: res.status, headers: res.headers });
+  }
+  // A mark's files, served as media is: its tile and its vector, GET and HEAD.
+  for (const kind of /** @type {const} */ (['png', 'svg'])) {
+    const markPath = /** @type {string} */ (app.app.marks.url(seeded.mark, kind));
+    for (const method of ['GET', 'HEAD']) {
+      const res = await app.request({ method, path: markPath });
+      add('observed/media-response.schema.json', `${method} ${markPath}`, { method, status: res.status, headers: res.headers });
+    }
   }
 }

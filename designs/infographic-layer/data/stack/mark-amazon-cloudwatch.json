@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-cloudwatch",
+  "description": "Amazon CloudWatch: its mark, for CloudWatch, drawn from its vector (jsDelivr).",
+  "original": "56516b372c78d9ca3ebf02590fe688c06e82ecfd22414296ac834cba266cc6fb.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

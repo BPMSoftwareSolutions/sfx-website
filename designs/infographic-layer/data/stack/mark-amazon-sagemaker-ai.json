@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-sagemaker-ai",
+  "description": "Amazon SageMaker AI: its mark, for SageMaker, drawn from its vector (jsDelivr).",
+  "original": "a5e10f31db3c2b4df77469f1c58f6eab294271693e2fe34feef5279bd552313e.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

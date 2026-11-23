@@ -1,0 +1,28 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/workbench-library.js",
+  "selectors": [
+    { "selector": "[data-wb-lib-search]", "purpose": "The search form whose query the live search asks" },
+    { "selector": "#wb-lib-q", "purpose": "The search field: typed into, and focused by /" },
+    { "selector": "#wb-lib-results", "purpose": "The logos that match, replaced by the answer's own" },
+    { "selector": "[data-wb-lib-close]", "purpose": "The open detail's Close link, followed on Escape" },
+    { "selector": "[data-wb-lib-copy]", "purpose": "A detail's Copy button, shown where the clipboard can be written" },
+    { "selector": "[data-wb-lib-reference]", "purpose": "What holds a logo's reference: Copy copies the one around it" },
+    { "selector": "span", "purpose": "The Copy button's label, which says Copied once it has" },
+    { "selector": "[data-wb-lib-more]", "purpose": "Show more: the next page's link, whose logos are added in place" },
+    { "selector": "[data-wb-lib-grid]", "purpose": "The grid of logos, here and in the next page's answer" },
+    { "selector": "[data-wb-lib-count]", "purpose": "How many of what matches show, here and in the next page's answer" }
+  ],
+  "toggledClasses": [],
+  "checkedClasses": [],
+  "readAttributes": [
+    { "attribute": "action", "purpose": "Where the search form asks" },
+    { "attribute": "href", "purpose": "The Close link's and Show more's addresses" },
+    { "attribute": "data-wb-lib-reference", "purpose": "The reference Copy puts on the clipboard" },
+    { "attribute": "data-wb-lib-copied", "purpose": "What Copy says once it has copied" }
+  ],
+  "setAttributes": [
+    { "attribute": "href", "purpose": "Show more's address, moved on to the page after the one added" }
+  ],
+  "customProperties": []
+}

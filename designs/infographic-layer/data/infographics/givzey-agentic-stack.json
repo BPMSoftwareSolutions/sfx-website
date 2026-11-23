@@ -1,0 +1,76 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "givzey-agentic-stack",
+  "title": "The Agentic AI Stack for Fundraising · on Givzey's stack",
+  "about": "LLM vs RAG vs AI Agents vs Agentic AI, each built from the services Givzey's platform engineering posting names (AWS, Bedrock, SageMaker, OpenSearch, Dagster, Pulumi, GitHub Actions), with real fundraising examples, how the layers stack, one autonomous donor cycle end to end, why it matters, the myths, the future and the tiers at a glance.",
+  "source": {
+    "description": "The owner's example (Agentic AI Stack), its sections kept and written for nonprofit fundraising; the stack is the one Givzey's public platform engineering job posting names, every product drawn by its own mark.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [2700, 3420]},
+  "opening": false,
+  "placed": [
+    {"infographic": "givzey-llm-card", "at": [36, 384], "as": "llm"},
+    {"infographic": "givzey-rag-card", "at": [699, 384], "as": "rag"},
+    {"infographic": "givzey-agents-card", "at": [1362, 384], "as": "agents"},
+    {"infographic": "givzey-agentic-card", "at": [2025, 384], "as": "agentic"},
+    {"infographic": "givzey-stack-layers", "at": [36, 1352], "as": "stack"},
+    {"infographic": "givzey-donor-cycle", "at": [36, 1940], "as": "cycle"}
+  ],
+  "things": [
+    {"id": "title", "role": "header", "object": "stack-title", "box": [0, 30, 2700, 136], "label": "The Agentic AI Stack for Fundraising"},
+    {"id": "deck-llm", "role": "label", "object": "stack-chip", "box": [831, 184, 142, 72], "label": "LLM", "vars": {"tone": "orange"}},
+    {"id": "deck-vs-1", "role": "label", "object": "stack-title", "box": [995, 190, 50, 60], "label": "vs"},
+    {"id": "deck-rag", "role": "label", "object": "stack-chip", "box": [1067, 184, 142, 72], "label": "RAG", "vars": {"tone": "blue"}},
+    {"id": "deck-vs-2", "role": "label", "object": "stack-title", "box": [1231, 190, 50, 60], "label": "vs"},
+    {"id": "deck-agents", "role": "label", "object": "stack-chip", "box": [1303, 184, 230, 72], "label": "AI Agents", "vars": {"tone": "teal"}},
+    {"id": "deck-vs-3", "role": "label", "object": "stack-title", "box": [1555, 190, 50, 60], "label": "vs"},
+    {"id": "deck-agentic", "role": "label", "object": "stack-chip", "box": [1627, 184, 242, 72], "label": "Agentic AI", "vars": {"tone": "purple"}},
+    {"id": "tagline", "role": "label", "object": "stack-subline", "box": [250, 280, 2200, 84], "label": "From AI that answers donors to AI that raises gifts, built on the stack in Givzey's platform engineering posting.", "lines": ["From AI that answers donors → to AI that raises gifts. Know which one each use case really needs.", "Built on the stack in Givzey's platform engineering posting: AWS, Bedrock, SageMaker, OpenSearch, Dagster, Pulumi and GitHub Actions."]},
+
+    {"id": "examples", "role": "group", "object": "stack-panel", "box": [1320, 1352, 1344, 560], "label": "Real-World Examples in Fundraising", "vars": {"tone": "blue"}},
+    {"id": "example-1", "role": "note", "object": "stack-example", "box": [1348, 1452, 1288, 62], "label": "Draft a thank-you letter to a first-time donor", "glyph": "envelope", "faces": {"tier": "LLM"}, "vars": {"tone": "orange"}},
+    {"id": "example-2", "role": "note", "object": "stack-example", "box": [1348, 1526, 1288, 62], "label": "Answer “what's left on this pledge?” from the signed agreement", "glyph": "chat", "faces": {"tier": "RAG"}, "vars": {"tone": "blue"}},
+    {"id": "example-3", "role": "note", "object": "stack-example", "box": [1348, 1600, 1288, 62], "label": "Find every agreement with a naming-rights clause", "glyph": "document", "faces": {"tier": "RAG"}, "vars": {"tone": "blue"}},
+    {"id": "example-4", "role": "note", "object": "stack-example", "box": [1348, 1674, 1288, 62], "label": "Send the second-payment reminder and log it in the CRM", "glyph": "clock", "faces": {"tier": "AI Agent"}, "vars": {"tone": "teal"}},
+    {"id": "example-5", "role": "note", "object": "stack-example", "box": [1348, 1748, 1288, 62], "label": "Book a stewardship visit on the gift officer's calendar", "glyph": "calendar", "faces": {"tier": "AI Agent"}, "vars": {"tone": "teal"}},
+    {"id": "example-6", "role": "note", "object": "stack-example", "box": [1348, 1822, 1288, 62], "label": "Run a portfolio: research → outreach → follow-up → gift", "glyph": "hub", "faces": {"tier": "Agentic AI"}, "vars": {"tone": "purple"}},
+
+    {"id": "why", "role": "group", "object": "stack-panel", "box": [36, 2628, 639, 440], "label": "Why This Matters", "vars": {"tone": "orange"}},
+    {"id": "why-1", "role": "note", "object": "stack-point", "box": [68, 2732, 575, 40], "label": "Pick the right tier for each job", "glyph": "tick"},
+    {"id": "why-2", "role": "note", "object": "stack-point", "box": [68, 2792, 575, 40], "label": "Don't build an agent for a lookup", "glyph": "tick"},
+    {"id": "why-3", "role": "note", "object": "stack-point", "box": [68, 2852, 575, 40], "label": "Keep inference spend in check", "glyph": "tick"},
+    {"id": "why-4", "role": "note", "object": "stack-point", "box": [68, 2912, 575, 40], "label": "Pilot what officers will trust", "glyph": "tick"},
+    {"id": "why-5", "role": "note", "object": "stack-point", "box": [68, 2972, 575, 40], "label": "Explain it plainly to your board", "glyph": "tick"},
+
+    {"id": "shift", "role": "group", "object": "stack-panel", "box": [699, 2628, 639, 440], "label": "The Bigger Shift", "vars": {"tone": "blue"}},
+    {"id": "last-era", "role": "node", "object": "stack-node", "box": [727, 2728, 583, 76], "label": "Last era: AI that drafts", "faces": {"detail": "Officers research, write and send every touch"}, "glyph": "document", "vars": {"tone": "blue"}},
+    {"id": "next-era", "role": "node", "object": "stack-node", "box": [727, 2840, 583, 76], "label": "Next era: AI that runs the portfolio", "faces": {"detail": "Officers build relationships and close gifts"}, "glyph": "users", "vars": {"tone": "blue"}},
+    {"id": "advice", "role": "note", "object": "stack-text", "box": [727, 2952, 583, 71], "label": "Start with RAG on your gift agreements. Add autonomy only when your evals say so.", "lines": ["Start with RAG on your gift agreements.", "Add autonomy only when your evals say so."]},
+
+    {"id": "myths", "role": "group", "object": "stack-panel", "box": [1362, 2628, 639, 440], "label": "Common Myths", "vars": {"tone": "teal"}},
+    {"id": "myth-1", "role": "note", "object": "stack-myth", "box": [1390, 2724, 583, 74], "label": "An agent uses tools and acts: books, sends, logs.", "faces": {"title": "“Every donor chatbot is an agent.”"}, "glyph": "cross-mark"},
+    {"id": "myth-2", "role": "note", "object": "stack-myth", "box": [1390, 2828, 583, 74], "label": "More agents means more cost and more ways to fail.", "faces": {"title": "“More agents means more gifts.”"}, "glyph": "cross-mark"},
+    {"id": "myth-3", "role": "note", "object": "stack-myth", "box": [1390, 2932, 583, 74], "label": "It reduces them. Still evaluate before any send.", "faces": {"title": "“RAG ends hallucinations.”"}, "glyph": "cross-mark"},
+
+    {"id": "future", "role": "group", "object": "stack-panel", "box": [2025, 2628, 639, 440], "label": "The Future", "vars": {"tone": "purple"}},
+    {"id": "future-1", "role": "note", "object": "stack-point", "box": [2057, 2732, 575, 40], "label": "A virtual officer for every portfolio", "glyph": "tick", "vars": {"tone": "purple"}},
+    {"id": "future-2", "role": "note", "object": "stack-point", "box": [2057, 2792, 575, 40], "label": "Pledges that steward themselves", "glyph": "tick", "vars": {"tone": "purple"}},
+    {"id": "future-3", "role": "note", "object": "stack-point", "box": [2057, 2852, 575, 40], "label": "Real-time gift forecasting", "glyph": "tick", "vars": {"tone": "purple"}},
+    {"id": "future-4", "role": "note", "object": "stack-point", "box": [2057, 2912, 575, 40], "label": "Planned-giving and grant research", "glyph": "tick", "vars": {"tone": "purple"}},
+    {"id": "teammates", "role": "note", "object": "stack-text", "box": [2057, 2984, 575, 40], "label": "AI is moving from tools to teammates."},
+
+    {"id": "glance", "role": "group", "object": "stack-panel", "box": [36, 3096, 2628, 204], "label": "At a Glance", "vars": {"tone": "navy"}},
+    {"id": "glance-llm", "role": "note", "object": "stack-glance", "box": [60, 3192, 500, 92], "label": "Knows language and patterns", "faces": {"title": "LLM"}, "glyph": "chat", "vars": {"tone": "orange"}},
+    {"id": "glance-rag", "role": "note", "object": "stack-glance", "box": [580, 3192, 500, 92], "label": "Knows your donors", "faces": {"title": "RAG"}, "glyph": "database", "vars": {"tone": "blue"}},
+    {"id": "glance-agents", "role": "note", "object": "stack-glance", "box": [1100, 3192, 500, 92], "label": "Acts with tools", "faces": {"title": "AI Agents"}, "glyph": "bolt", "vars": {"tone": "teal"}},
+    {"id": "glance-agentic", "role": "note", "object": "stack-glance", "box": [1620, 3192, 500, 92], "label": "Runs the portfolio", "faces": {"title": "Agentic AI"}, "glyph": "hub", "vars": {"tone": "purple"}},
+    {"id": "glance-result", "role": "note", "object": "stack-glance", "box": [2140, 3192, 500, 92], "label": "Gifts secured and stewarded", "faces": {"title": "Result"}, "glyph": "target", "vars": {"tone": "green"}},
+
+    {"id": "credit", "role": "note", "object": "author-credit", "box": [36, 3324, 330, 76], "boxes": {"photo": [36, 3324, 76, 76]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
+    {"id": "source-note", "role": "label", "object": "stack-subline", "box": [400, 3320, 2264, 84], "label": "Stack as named in Givzey's public platform engineering job posting; an illustration, not Givzey's architecture, and not affiliated. Product marks are their owners' trademarks.", "lines": ["Stack as named in Givzey's public platform engineering job posting. An illustration of how agentic solutions could be built on it; not Givzey's architecture, and not affiliated.", "Product marks are their owners' trademarks. AWS service icons are AWS Architecture Icons."]}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.6, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

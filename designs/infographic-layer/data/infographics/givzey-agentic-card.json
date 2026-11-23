@@ -1,0 +1,57 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "givzey-agentic-card",
+  "title": "Agentic AI · on Givzey's stack",
+  "about": "The Agentic AI tier of the fundraising stack poster: Dagster plans a portfolio run, a research agent and a SageMaker propensity model work at once, a writer agent drafts, a reviewer agent sends it back once and then approves it into SQS. Placed on the poster.",
+  "source": {
+    "description": "The Agentic AI column of the owner's example (Agentic AI Stack): an orchestrator that plans and delegates to research, write and review, written for fundraising and built from the services Givzey's platform engineering posting names.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [639, 940]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "stack-panel", "box": [0, 0, 639, 940], "label": "Agentic AI", "faces": {"definition": ["Many agents that plan, delegate,", "check each other and self-correct."]}, "vars": {"tone": "purple"}},
+    {"id": "zone", "role": "group", "object": "stack-zone", "box": [12, 176, 615, 470], "label": "Orchestrated by Dagster", "vars": {"tone": "purple"}},
+    {"id": "dagster", "role": "node", "object": "stack-node", "box": [169.5, 218, 300, 72], "label": "Dagster", "faces": {"detail": "Plans the portfolio run"}, "artwork": {"logo": {"asset": "mark-dagster"}}, "vars": {"tone": "purple"}},
+    {"id": "research", "role": "node", "object": "stack-node", "box": [36, 326, 268, 72], "label": "Research agent", "faces": {"detail": "OpenSearch + RDS"}, "glyph": "eye", "vars": {"tone": "purple"}},
+    {"id": "propensity", "role": "node", "object": "stack-node", "box": [335, 326, 268, 72], "label": "SageMaker", "faces": {"detail": "Who to ask, for what"}, "artwork": {"logo": {"asset": "mark-amazon-sagemaker-ai"}}, "vars": {"tone": "purple"}},
+    {"id": "writer", "role": "node", "object": "stack-node", "box": [169.5, 434, 300, 72], "label": "Writer agent", "faces": {"detail": "Drafts with Bedrock"}, "glyph": "document", "vars": {"tone": "purple"}},
+    {"id": "reviewer", "role": "node", "object": "stack-node", "box": [36, 542, 268, 72], "label": "Reviewer agent", "faces": {"detail": "Checks facts & tone"}, "glyph": "shield-check", "vars": {"tone": "purple"}},
+    {"id": "sqs", "role": "node", "object": "stack-node", "box": [335, 542, 268, 72], "label": "Amazon SQS", "faces": {"detail": "Approved work queued"}, "artwork": {"logo": {"asset": "mark-amazon-sqs"}}, "vars": {"tone": "purple"}},
+    {"id": "uses", "role": "label", "object": "stack-heading", "box": [32, 664, 575, 40], "label": "Fundraising uses", "vars": {"tone": "purple"}},
+    {"id": "use-1", "role": "note", "object": "stack-point", "box": [32, 722, 575, 40], "label": "Running whole donor portfolios", "glyph": "tick"},
+    {"id": "use-2", "role": "note", "object": "stack-point", "box": [32, 774, 575, 40], "label": "Multi-year pledge lifecycles", "glyph": "tick"},
+    {"id": "use-3", "role": "note", "object": "stack-point", "box": [32, 826, 575, 40], "label": "Stewardship at campaign scale", "glyph": "tick"},
+    {"id": "use-4", "role": "note", "object": "stack-point", "box": [32, 878, 575, 40], "label": "Self-checks before any send", "glyph": "tick"}
+  ],
+  "links": [
+    {"id": "dagster--research", "object": "flow-arrow", "from": "dagster", "to": "research", "route": [[319.5, 290], [319.5, 308], [170, 308], [170, 326]]},
+    {"id": "dagster--propensity", "object": "flow-arrow", "from": "dagster", "to": "propensity", "route": [[319.5, 290], [319.5, 308], [469, 308], [469, 326]]},
+    {"id": "research--writer", "object": "flow-arrow", "from": "research", "to": "writer", "route": [[170, 398], [170, 416], [319.5, 416], [319.5, 434]]},
+    {"id": "propensity--writer", "object": "flow-arrow", "from": "propensity", "to": "writer", "route": [[469, 398], [469, 416], [319.5, 416], [319.5, 434]]},
+    {"id": "writer--reviewer", "object": "flow-arrow", "from": "writer", "to": "reviewer", "route": [[280, 506], [280, 542]]},
+    {"id": "reviewer--writer", "object": "flow-arrow", "from": "reviewer", "to": "writer", "route": [[200, 542], [200, 506]]},
+    {"id": "reviewer--sqs", "object": "flow-arrow", "from": "reviewer", "to": "sqs", "route": [[304, 578], [335, 578]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How agents run a donor portfolio", "rest": 2.6, "steps": [
+      ["dagster--research", "dagster--propensity"],
+      ["research--writer", "propensity--writer"],
+      ["writer--reviewer"],
+      ["reviewer--writer"],
+      ["writer--reviewer"],
+      ["reviewer--sqs"]
+    ]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 8.7, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "uses", "action": "run", "start": 6.05, "repeat": "once", "trace": "how"},
+    {"act": "use-1", "action": "pop", "start": 6.15, "repeat": "once", "trace": "how"},
+    {"act": "use-2", "action": "pop", "start": 6.4, "repeat": "once", "trace": "how"},
+    {"act": "use-3", "action": "pop", "start": 6.65, "repeat": "once", "trace": "how"},
+    {"act": "use-4", "action": "pop", "start": 6.9, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

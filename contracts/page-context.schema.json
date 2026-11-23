@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v47.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v48.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the observation tests request every route of the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1442,6 +1442,7 @@
                         "workbench-declare",
                         "workbench-learning",
                         "workbench-learning-scene-builder",
+                        "workbench-library-logos",
                         "workbench-learning-path",
                         "workbench-learning-course",
                         "workbench-learning-lesson",
@@ -1712,6 +1713,38 @@
       }
     },
     {
+      "$comment": "v48 (designs/marks): the logo library's view workbench-library-logos receives data in its own shape (workbench/library-logos-view).",
+      "if": {
+        "type": "object",
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "type": "object",
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-library-logos"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/library-logos-view/v1.json"
+          }
+        }
+      }
+    },
+    {
       "$comment": "The Learning Studio Scene Builder receives its own view data.",
       "if": {
         "type": "object",
@@ -1738,7 +1771,7 @@
         ],
         "properties": {
           "data": {
-            "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-builder-view/v4.json"
+            "$ref": "https://www.sidefx.io/contracts/workbench/learning-scene-builder-view/v5.json"
           }
         }
       }
@@ -2806,6 +2839,7 @@
             "workbench-declare",
             "workbench-learning",
             "workbench-learning-scene-builder",
+            "workbench-library-logos",
             "workbench-learning-path",
             "workbench-learning-course",
             "workbench-learning-lesson",

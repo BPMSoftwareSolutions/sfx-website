@@ -11,7 +11,7 @@
     {"id": "portrait", "in": "photo", "image": {"face": "picture", "fit": "cover"}},
     {"id": "ring", "in": "photo", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2"}, "fill": "none", "stroke": "$feature.tones.navy.edge", "width": 3.5},
     {"id": "role", "when": "role", "text": {"face": "role", "at": ["h * 1.22", "h * 0.38"], "size": "h * 0.21", "weight": 600, "color": "$feature.tones.navy.edge"}},
-    {"id": "name", "text": {"face": "label", "at": ["h * 1.22", "h * 0.8"], "size": "h * 0.4", "weight": 700, "color": "$feature.text"}},
+    {"id": "name", "text": {"face": "label", "at": ["h * 1.22", "h * 0.8"], "size": "h * 0.4", "weight": 700, "color": "$header.title.color"}},
     {"id": "ring-light", "in": "photo", "joint": "light", "layer": "overlay", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 2"}, "fill": "none", "stroke": "$feature.tones.navy.glow", "width": 6}
   ],
   "rig": {

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-sns",
+  "description": "Amazon SNS: its mark, for SNS, drawn from its vector (jsDelivr).",
+  "original": "65ed97a1e4a16789749615c683512714c85ec7e487e3de5a15506908461c07eb.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

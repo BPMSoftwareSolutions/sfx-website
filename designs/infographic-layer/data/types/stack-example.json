@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-example",
+  "kind": "mark",
+  "label": "Real-world example",
+  "meaning": "One real-world task and the tier it needs: the task's glyph on a disc, its words, a double chevron, and the tier's name on a pill of the tier's tone at the row's right (its last 218 units).",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "navy"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}, {"id": "tier", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "body", "rect": {"r": 16}, "fill": "$feature.white", "stroke": "$feature.hairline", "width": 2},
+    {"id": "disc", "circle": {"at": ["h / 2", "h / 2"], "r": "h / 2 - 10"}, "fill": "$feature.tones.navy.halo"},
+    {"id": "symbol", "glyph": {"face": "glyph", "at": ["h / 2 - 16", "h / 2 - 16"], "size": 32, "color": "$feature.tones.navy.icon", "stroke": 1.9}},
+    {"id": "label", "text": {"face": "label", "at": ["h + 6", "h / 2 + 9"], "size": 25, "weight": 600, "color": "$feature.text"}},
+    {"id": "chevrons", "path": {"d": "M2 2L9 9L2 16M11 2L18 9L11 16", "units": 20, "box": ["w - 266", "h / 2 - 10", 20, 20]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 3, "cap": "round", "join": "round"},
+    {"id": "chip", "rect": {"grow": ["230 - w", -12, -12, -12], "r": "h / 2 - 12"}, "fill": "@badge"},
+    {"id": "tier", "text": {"face": "tier", "at": ["w - 121", "h / 2 + 9"], "size": 25, "weight": 800, "color": "$feature.white", "anchor": "middle"}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 16}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 3.5}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Highlight the example", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

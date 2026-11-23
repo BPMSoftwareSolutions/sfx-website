@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "givzey-agentic-stack-at-once",
+  "title": "The Agentic AI Stack for Fundraising · Every flow at once",
+  "about": "The fundraising stack poster with all seven of its flows running at once on one clock, the camera holding the whole poster: for an animated GIF of the poster, credited to its author.",
+  "source": {
+    "description": "The fundraising stack poster, placed by reference. Its time plays every trace together, and one fixed shot holds the whole poster over the cards' own shots for the length of the longest flow, the donor cycle.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [2700, 3420]},
+  "opening": false,
+  "placed": [{"infographic": "givzey-agentic-stack", "at": [0, 0], "as": ""}],
+  "tracks": [{"shot": ["title", "glance", "source-note"], "start": 0, "seconds": 17.2, "fixed": true, "glide": 0, "trace": "cycle-cycle"}],
+  "time": {"together": true, "autoplay": false, "loop": true, "captions": false}
+}

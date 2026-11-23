@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "stack-poster",
+  "label": "Company stack poster",
+  "theme": "light",
+  "about": "The company stack posters (LLM vs RAG vs AI Agents vs Agentic AI, built on one company's stack): the product poster's tones, faces and paints, plus slate for the platform underneath every tier.",
+  "over": "poster",
+  "tokens": [
+    {
+      "set": {
+        "motion": {"speed": 520},
+        "feature": {
+          "tones": {
+            "slate": {
+              "ink": "#1F2A3D", "icon": "#3B4A63", "edge": "#5B6B86", "glow": "#B8C4D6", "glint": "#D3DCE8", "halo": "#E6EBF2", "band": "#F7F9FB",
+              "ribbon": ["#1F2A3D", "#3B4A63", "#56677F", "#6F8099"], "tab": ["#56677F", "#3B4A63", "#1F2A3D"], "badge": ["#5B6B86", "#3B4A63", "#26334A"],
+              "tile": "#F1F4F8", "name": "#34435C", "pill": ["#1F2A3D", "#33425A", "#56677F"], "rule": "#C3CDDA"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "font": "poster.font",
+  "metrics": "designs/infographic-layer/data/metrics/roboto-condensed.json"
+}

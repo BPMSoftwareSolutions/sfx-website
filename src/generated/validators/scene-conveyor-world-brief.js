@@ -3,15 +3,15 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate903;
-const schema1235 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/world-brief/v1.json","title":"A business-world episode's brief, as ask-model directs it","description":"The first station of the conveyor: the director's brief ask-model writes from the description before the plan is composed, so the plan keeps every stage, person, system, machine, decision option and measure the description names. It carries no bounds of its own: only the plan is held to the bounds the episode is drawn under.","type":"object","required":["story","cast","systems","stations","machines","stages","decision","measures","rule"],"additionalProperties":false,"properties":{"story":{"type":"string"},"cast":{"type":"array","minItems":1,"items":{"type":"object","required":["name","role","does"],"additionalProperties":false,"properties":{"name":{"type":"string"},"role":{"type":"string"},"does":{"type":"string"}}}},"systems":{"type":"array","items":{"type":"string"}},"stations":{"type":"array","items":{"type":"string"}},"machines":{"type":"array","items":{"type":"string"}},"stages":{"type":"array","minItems":1,"items":{"type":"object","required":["name","happens","information","physical"],"additionalProperties":false,"properties":{"name":{"type":"string"},"happens":{"type":"string"},"information":{"type":"string"},"physical":{"type":"string"}}}},"decision":{"type":"object","required":["asks","options","chosen"],"additionalProperties":false,"properties":{"asks":{"type":"string"},"options":{"type":"array","minItems":2,"items":{"type":"object","required":["says","then"],"additionalProperties":false,"properties":{"says":{"type":"string"},"then":{"type":"string"}}}},"chosen":{"type":"string"}}},"measures":{"type":"array","minItems":1,"items":{"type":"string"}},"rule":{"type":"string"}},"examples":[{"story":"Nia has to show which accepted orders were actually fulfilled before their deadline.","rule":"An accepted order is not a fulfilled order until its fulfillment is recorded.","cast":[{"name":"Nia","role":"Order coordinator","does":"Accepts orders and checks their fulfillment record."}],"systems":["Order intake","Fulfillment record"],"stations":[],"machines":[],"stages":[{"name":"Accept the orders","happens":"Nia accepts one order and refuses a malformed one.","information":"An accepted order reaches the fulfillment record.","physical":"Nia walks to the fulfillment record."}],"decision":{"asks":"When should Nia call an order done?","chosen":"Check the fulfillment record first.","options":[{"says":"Check the fulfillment record first.","then":"Nia can rely on the record."},{"says":"Call it done once accepted.","then":"The order is called done before it is fulfilled."}]},"measures":["Accepted and fulfilled orders"]}]};
+export const validate = validate913;
+const schema1240 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/world-brief/v1.json","title":"A business-world episode's brief, as ask-model directs it","description":"The first station of the conveyor: the director's brief ask-model writes from the description before the plan is composed, so the plan keeps every stage, person, system, machine, decision option and measure the description names. It carries no bounds of its own: only the plan is held to the bounds the episode is drawn under.","type":"object","required":["story","cast","systems","stations","machines","stages","decision","measures","rule"],"additionalProperties":false,"properties":{"story":{"type":"string"},"cast":{"type":"array","minItems":1,"items":{"type":"object","required":["name","role","does"],"additionalProperties":false,"properties":{"name":{"type":"string"},"role":{"type":"string"},"does":{"type":"string"}}}},"systems":{"type":"array","items":{"type":"string"}},"stations":{"type":"array","items":{"type":"string"}},"machines":{"type":"array","items":{"type":"string"}},"stages":{"type":"array","minItems":1,"items":{"type":"object","required":["name","happens","information","physical"],"additionalProperties":false,"properties":{"name":{"type":"string"},"happens":{"type":"string"},"information":{"type":"string"},"physical":{"type":"string"}}}},"decision":{"type":"object","required":["asks","options","chosen"],"additionalProperties":false,"properties":{"asks":{"type":"string"},"options":{"type":"array","minItems":2,"items":{"type":"object","required":["says","then"],"additionalProperties":false,"properties":{"says":{"type":"string"},"then":{"type":"string"}}}},"chosen":{"type":"string"}}},"measures":{"type":"array","minItems":1,"items":{"type":"string"}},"rule":{"type":"string"}},"examples":[{"story":"Nia has to show which accepted orders were actually fulfilled before their deadline.","rule":"An accepted order is not a fulfilled order until its fulfillment is recorded.","cast":[{"name":"Nia","role":"Order coordinator","does":"Accepts orders and checks their fulfillment record."}],"systems":["Order intake","Fulfillment record"],"stations":[],"machines":[],"stages":[{"name":"Accept the orders","happens":"Nia accepts one order and refuses a malformed one.","information":"An accepted order reaches the fulfillment record.","physical":"Nia walks to the fulfillment record."}],"decision":{"asks":"When should Nia call an order done?","chosen":"Check the fulfillment record first.","options":[{"says":"Check the fulfillment record first.","then":"Nia can rely on the record."},{"says":"Call it done once accepted.","then":"The order is called done before it is fulfilled."}]},"measures":["Accepted and fulfilled orders"]}]};
 const func80 = Object.prototype.hasOwnProperty;
 
-function validate903(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate913(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/world-brief/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate903.evaluated;
+const evaluated0 = validate913.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -110,7 +110,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1235.properties, key0))){
+if(!(func80.call(schema1240.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -716,7 +716,7 @@ vErrors.push(err58);
 }
 errors++;
 }
-validate903.errors = vErrors;
+validate913.errors = vErrors;
 return errors === 0;
 }
-validate903.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate913.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

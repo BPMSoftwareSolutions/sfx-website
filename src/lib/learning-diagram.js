@@ -23,6 +23,7 @@
  *
  * `kit` is {theme, metrics}, the two policy files (src/policy/learning-diagram.js).
  */
+import { isMarkReference, markArt } from './marks.js';
 
 /**
  * @typedef {{theme: any, metrics: any}} DiagramKit
@@ -600,10 +601,14 @@ const A_PAD = 22;
 
 /**
  * A glyph's ink at a size: where it starts in its 24-unit box and how wide it is. Every glyph is the theme's (icons.glyphs) and the
- * content contract names only those, so nothing falls back to another.
+ * content contract names only those or a product's logo (`mark:<id>`, src/lib/marks.js), which stands as a square of the icon's size.
  * @param {any} T the theme @param {string} name @param {number} size
  */
-const inkOf = (T, name, size) => { const [l, r] = T.icons.glyphs[name].ink; return { left: (l * size) / 24, width: ((r - l) * size) / 24 }; };
+const inkOf = (T, name, size) => {
+  if (isMarkReference(name)) return { left: 0, width: size };
+  const [l, r] = T.icons.glyphs[name].ink;
+  return { left: (l * size) / 24, width: ((r - l) * size) / 24 };
+};
 
 /** The header's stacked plates (the reference's title glyph), lowest first, in a 60-unit box. */
 function plates(id, plates) {
@@ -627,6 +632,11 @@ const shapeSvg = (s) => (s.path !== undefined ? `<path d="${s.path}"` : s.circle
  * @param {string} name @param {number} x @param {number} y @param {number} size @param {string} color @param {any} theme @param {string} [extra] @param {number} [stroke]
  */
 function icon(name, x, y, size, color, theme, extra = '', stroke = theme.icons.stroke) {
+  // A product's logo is its tile, by the one rule every drawing resolves a mark with; the studio's diagrams stand on a dark ground.
+  if (isMarkReference(name)) {
+    const art = markArt(name, 'dark');
+    return art ? `<image href="${art.url}" x="${num(x)}" y="${num(y)}" width="${num(size)}" height="${num(size)}" preserveAspectRatio="xMidYMid meet"/>` : '';
+  }
   const s = size / 24;
   const I = theme.icons;
   /** @type {Record<string, string>} */

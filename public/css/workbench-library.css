@@ -1,0 +1,81 @@
+/* The logo library, Workbench › Library › Logos, and Insert a logo (designs/marks; src/views/pages/workbench-library-logos.js,
+ * src/views/workbench/logo-picker.js, public/js/workbench-library.js, public/js/logo-picker.js). On the workbench's tokens; dark like the
+ * workbench, and every logo stands on a light plate, so each reads whatever it is drawn in. No inline styles anywhere (CSP). */
+
+/* ============================================================ the page: the logos, and the open one's detail beside them */
+.wb-lib{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-height:100%}
+.wb-lib-open{grid-template-columns:minmax(0,1fr) 360px}
+.wb-lib-main{min-width:0;padding:32px 32px 80px;max-width:1240px;width:100%;margin:0 auto}
+.wb-body .wb-lib-main h1{max-width:none;margin:12px 0 0;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-0.03em;line-height:1.15}
+.wb-lib-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 12px}
+.wb-lib-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.wb-lib-tab{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;color:var(--muted);font-weight:500}
+.wb-lib-tab:hover{color:var(--text)}
+.wb-lib-tab[aria-current]{background:var(--raise-2);color:var(--text)}
+.wb-lib-tab b{font-weight:500;color:var(--muted-2)}
+.wb-lib-search{flex:1;min-width:220px;max-width:420px;display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--muted)}
+.wb-lib-search:focus-within{border-color:var(--accent)}
+.wb-lib-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text)}
+.wb-lib-search input::-webkit-search-cancel-button{filter:invert(.7)}
+.wb-lib-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.wb-lib-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel);color:var(--muted);font-size:13px}
+.wb-lib-chip:hover{color:var(--text)}
+.wb-lib-chip[aria-current]{border-color:var(--accent);background:var(--panel-2);color:var(--text)}
+.wb-lib-chip b{font-weight:500;color:var(--muted-2)}
+.wb-lib-results{min-height:120px}
+.wb-lib-count{margin:0 0 10px;color:var(--muted);font-size:13px}
+.wb-lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.wb-lib-tile{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--raise);color:var(--text);transition:border-color .15s}
+.wb-lib-tile:hover{border-color:var(--line-2)}
+.wb-lib-tile[aria-current]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.wb-lib-plate{display:grid;place-items:center;aspect-ratio:1;overflow:hidden;border-radius:10px;background:#f4f5f8}
+.wb-lib-plate img{width:82%;height:82%;object-fit:contain}
+.wb-lib-name{overflow:hidden;font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+.wb-lib-more{display:flex;width:max-content;margin:18px auto 0}
+.wb-lib-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:36px;border:1px dashed var(--line-2);border-radius:14px;color:var(--muted);text-align:center}
+.wb-lib-empty b{color:var(--text);font-size:15px}
+.wb-lib-empty .wb-btn{margin-top:8px}
+
+/* ------------------------------------------------------------------ a logo's detail */
+.wb-lib-detail{position:sticky;top:0;align-self:start;max-height:100%;overflow:auto;padding:20px 18px 32px;border-left:1px solid var(--line);background:var(--side)}
+.wb-lib-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.wb-lib-detail h2{margin:0;font-size:18px;line-height:1.3}
+.wb-lib-cat{display:inline-block;margin-top:6px;padding:2px 10px;border:1px solid var(--line-2);border-radius:999px;color:var(--muted);font:12px var(--mono)}
+.wb-lib-previews{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.wb-lib-ground{display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--line);border-radius:12px}
+.wb-lib-light{background:#ffffff}
+.wb-lib-dark{background:#121418}
+.wb-lib-ground>img{width:78%;height:78%;object-fit:contain}
+.wb-lib-onplate{display:grid;place-items:center;width:78%;height:78%;border-radius:10px;background:#ffffff}
+.wb-lib-onplate img{width:84%;height:84%;object-fit:contain}
+.wb-lib-fields{margin:0}
+.wb-lib-fields>div{margin:12px 0}
+.wb-lib-fields dt{margin-bottom:4px;color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.wb-lib-fields dd{margin:0;overflow-wrap:anywhere}
+.wb-lib-ref{display:flex;align-items:center;gap:6px}
+.wb-lib-ref code{flex:1;min-width:0;overflow:auto;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg-2);white-space:nowrap}
+.wb-lib-link{display:block;margin-top:4px;color:var(--accent-2);word-break:break-all}
+.wb-lib-files{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ------------------------------------------------------------------ Insert a logo */
+.wb-logo-pick{margin:0 0 8px}
+.wb-logo-picker{width:min(760px,94vw);max-height:84vh;margin:auto;padding:0;border:1px solid var(--line-2);border-radius:16px;background:var(--bg-2);color:var(--text)}
+.wb-logo-picker::backdrop{background:rgba(0,0,0,.55)}
+.wb-logo-picker-box{display:flex;flex-direction:column;max-height:84vh}
+.wb-logo-picker-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.wb-logo-picker-head h2{flex:1;margin:0;font-size:16px}
+.wb-logo-picker-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;min-height:120px;overflow:auto;padding:12px 16px}
+.wb-logo-option{display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--raise);color:var(--text);text-align:left}
+.wb-logo-option:hover{border-color:var(--line-2)}
+.wb-logo-option[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.wb-logo-picker-status{margin:0;padding:0 16px;color:var(--muted);font-size:13px;min-height:1.5em}
+.wb-logo-picker-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+
+/* ------------------------------------------------------------------ a phone: three across, the detail a sheet over the page */
+@media (max-width:760px){
+  .wb-lib-open{grid-template-columns:minmax(0,1fr)}
+  .wb-lib-main{padding:20px 16px 40px}
+  .wb-lib-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wb-lib-search{max-width:none}
+  .wb-lib-detail{position:fixed;top:auto;right:0;bottom:0;left:0;z-index:30;max-height:72vh;border-top:1px solid var(--line-2);border-left:0;border-radius:16px 16px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.35)}
+}

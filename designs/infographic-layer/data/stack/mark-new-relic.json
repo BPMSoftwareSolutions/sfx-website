@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-new-relic",
+  "description": "New Relic: its mark, for New Relic, drawn from its vector (jsDelivr).",
+  "original": "aedab2aac4a22e4d9817e371d7f9eab16a9bb912abbe5ce74db1fc2b7343f63e.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

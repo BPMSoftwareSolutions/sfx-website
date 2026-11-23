@@ -345,7 +345,7 @@ export function reviewOf(L, options = {}) {
   // A set with a gallery of its own is linked, not listed.
   const galleries = (L.layer.photocraft?.sets ?? []).filter((/** @type {any} */ s) => s.gallery);
   const inGallery = new Set(galleries.map((/** @type {any} */ s) => s.catalog));
-  const linked = galleries.map((/** @type {any} */ s) => `    <li><b><a href="${BASE}${s.gallery}">${esc(W.galleries[s.gallery].title)}</a></b><span>${esc(fill(W.galleryLink, { n: Object.values(L.artwork).filter((/** @type {any} */ a) => a.catalog === s.catalog).length }))}</span></li>`);
+  const linked = galleries.map((/** @type {any} */ s) => `    <li><b><a href="${BASE}${s.gallery}">${esc(W.galleries[s.gallery].title)}</a></b><span>${esc(fill(W.galleryLink, { n: piecesOf(L, s).length }))}</span></li>`);
   const art = [...linked, ...Object.entries(L.artwork).filter(([, a]) => !inGallery.has(a.catalog)).map(([k, a]) => `    <li class="ig-art"><img src="${a.catalog.startsWith('designs/scene-layer') ? '/designs/scene-layer/artwork/' : ARTWORK_PATH}${a.sha256}.png" alt="" loading="lazy"><div><b><code>${esc(k)}</code></b><span>${esc(a.description)}</span><span class="ig-entry-facts">${esc(a.producer)}${a.recipe ? ` · recipe <code>${esc(`${L.recipeSet[a.recipe]?.recipes ?? ''}/${a.recipe}.json`.replace('designs/infographic-layer/', ''))}</code>` : ''} · ${esc(a.catalog)} · ${esc(a.sha256.slice(0, 12))}</span></div></li>`)].join('\n');
   return `${head(W.title, [], theme)}
 <body class="ig-page">
@@ -387,14 +387,22 @@ ${art}
 }
 
 /**
- * A recipe set's own page (data/layer.json photocraft sets, its gallery): every piece of its catalog, grouped by the motif each stands on first (an
+ * A recipe set's own pieces: those its recipes made, whichever catalog retains them (two sets of product marks share one catalog).
+ * @param {any} L @param {any} set @returns {[string, any][]}
+ */
+function piecesOf(L, set) {
+  return Object.entries(L.artwork).filter(([id, a]) => a.catalog === set.catalog && L.recipeSet[a.recipe ?? id] === set);
+}
+
+/**
+ * A recipe set's own page (data/layer.json photocraft sets, its gallery): every piece its recipes made, grouped by the motif each stands on first (an
  * emblem's frame, the kind of provider it is), the largest group first, each piece with the estate object it stands for and what it is. Built when
  * asked for from the catalog, the recipes and the motifs; nothing is written for it.
  * @param {any} L @param {string} gallery @param {{ theme?: string }} [options]
  */
 export function galleryOf(L, gallery, options = {}) {
   const W = L.words, theme = options.theme ?? L.layer.themes.default, set = L.layer.photocraft.sets.find((/** @type {any} */ s) => s.gallery === gallery);
-  const G = W.galleries[gallery], pieces = Object.entries(L.artwork).filter(([, a]) => a.catalog === set.catalog);
+  const G = W.galleries[gallery], pieces = piecesOf(L, set);
   /** @type {Map<string, [string, any][]>} */
   const groups = new Map();
   const motifs = new Set();

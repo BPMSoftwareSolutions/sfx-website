@@ -1,0 +1,544 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/library-logos-view/v1.json",
+  "title": "Logo library view",
+  "description": "What the logo library (Workbench › Library › Logos; the approved design, designs/marks) draws, built when asked for from the marks the content store holds (cms/mark; src/server/workbench/library-admin.js): the sets, the one shown and its categories, the page of logos that match, and the detail of the one open. Every word is the library's copy (content/workbench-library); every value here is data. A set of thousands is drawn a page at a time, each tile lazily.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "token",
+    "nav",
+    "network",
+    "library"
+  ],
+  "properties": {
+    "token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/token"
+    },
+    "nav": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/nav"
+    },
+    "network": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState"
+    },
+    "library": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "href",
+        "sets",
+        "set",
+        "categories",
+        "marks",
+        "page"
+      ],
+      "properties": {
+        "href": {
+          "type": "string",
+          "pattern": "^/admin/workbench/library/logos$",
+          "description": "The library's own address: every tab, chip, page and detail is it with a query."
+        },
+        "sets": {
+          "type": "array",
+          "maxItems": 32,
+          "description": "Every set the store holds marks of, in the copy's order, then any other by its id; empty when none is published.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title",
+              "count",
+              "href"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "https://www.sidefx.io/contracts/cms/mark/v1.json#/properties/set"
+              },
+              "title": {
+                "$ref": "#/$defs/line"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "href": {
+                "$ref": "#/$defs/href"
+              }
+            }
+          }
+        },
+        "set": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,47}$",
+          "description": "The set shown: one of sets, or all (every set, as Insert a logo searches); the first set when none is asked for."
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "The search, as typed."
+        },
+        "category": {
+          "$ref": "#/$defs/line",
+          "description": "The category shown, or every one when absent."
+        },
+        "categories": {
+          "type": "array",
+          "maxItems": 64,
+          "description": "The categories of the set shown, by name, each with how many of its marks name it and its chip's address (the category shown: its own, which shows every one again).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "count",
+              "href"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/line"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "href": {
+                "$ref": "#/$defs/href"
+              }
+            }
+          }
+        },
+        "all": {
+          "$ref": "#/$defs/href",
+          "description": "The All chip's address: the set shown, every category."
+        },
+        "clear": {
+          "$ref": "#/$defs/href",
+          "description": "Clear search: the set shown without the search."
+        },
+        "marks": {
+          "type": "array",
+          "maxItems": 240,
+          "description": "The page of what matches, in name order.",
+          "items": {
+            "$ref": "#/$defs/tile"
+          }
+        },
+        "page": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "number",
+            "size",
+            "shown",
+            "total"
+          ],
+          "properties": {
+            "number": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 240
+            },
+            "shown": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many of what matches this page and the ones before it show."
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many match."
+            },
+            "more": {
+              "$ref": "#/$defs/href",
+              "description": "The next page's address, while more match."
+            }
+          }
+        },
+        "selected": {
+          "$ref": "#/$defs/detail"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "line": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "href": {
+      "type": "string",
+      "pattern": "^/admin/workbench/library/logos(?:\\?[^\\s#]*)?$"
+    },
+    "file": {
+      "type": "string",
+      "pattern": "^/marks/[a-f0-9]{24}\\.(?:png|svg)$",
+      "description": "A mark's file, where it is served (src/server/cms/marks.js)."
+    },
+    "tile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "reference",
+        "tile",
+        "href"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/cms/mark/v1.json#/properties/id"
+        },
+        "title": {
+          "$ref": "#/$defs/line"
+        },
+        "reference": {
+          "$ref": "https://www.sidefx.io/contracts/cms/mark/v1.json#/$defs/reference"
+        },
+        "tile": {
+          "$ref": "#/$defs/file"
+        },
+        "href": {
+          "$ref": "#/$defs/href",
+          "description": "Its detail, open beside the page it is on."
+        },
+        "open": {
+          "const": true,
+          "description": "Its detail is the one open."
+        }
+      }
+    },
+    "detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "reference",
+        "tile",
+        "standsFor",
+        "kind",
+        "terms",
+        "files",
+        "close"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://www.sidefx.io/contracts/cms/mark/v1.json#/properties/id"
+        },
+        "title": {
+          "$ref": "#/$defs/line"
+        },
+        "reference": {
+          "$ref": "https://www.sidefx.io/contracts/cms/mark/v1.json#/$defs/reference"
+        },
+        "tile": {
+          "$ref": "#/$defs/file"
+        },
+        "white": {
+          "$ref": "#/$defs/file",
+          "description": "Its white tile: on a dark ground it is drawn white. Absent, it stands on a light plate there."
+        },
+        "category": {
+          "$ref": "#/$defs/line"
+        },
+        "standsFor": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        },
+        "kind": {
+          "enum": [
+            "vector",
+            "raster",
+            "crop"
+          ],
+          "description": "What it was made from: its owner's vector, its owner's image, or a crop of an example where its owner publishes no file."
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://[^\\s]{1,600}$",
+          "description": "Where the file it was made from is published, pinned."
+        },
+        "page": {
+          "type": "string",
+          "pattern": "^https://[^\\s]{1,600}$",
+          "description": "The page its terms are published on."
+        },
+        "terms": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "href"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "svg",
+                  "png",
+                  "svgWhite",
+                  "pngWhite"
+                ]
+              },
+              "href": {
+                "$ref": "#/$defs/file"
+              }
+            }
+          }
+        },
+        "close": {
+          "$ref": "#/$defs/href",
+          "description": "The page without the detail open."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "library": {
+        "href": "/admin/workbench/library/logos",
+        "sets": [
+          {
+            "id": "ai-ecosystem",
+            "title": "AI ecosystem",
+            "count": 2,
+            "href": "/admin/workbench/library/logos?set=ai-ecosystem"
+          },
+          {
+            "id": "cncf",
+            "title": "CNCF landscape",
+            "count": 1,
+            "href": "/admin/workbench/library/logos?set=cncf"
+          }
+        ],
+        "set": "ai-ecosystem",
+        "categories": [
+          {
+            "label": "Foundation models",
+            "count": 1,
+            "href": "/admin/workbench/library/logos?set=ai-ecosystem&cat=Foundation+models"
+          },
+          {
+            "label": "Orchestration",
+            "count": 1,
+            "href": "/admin/workbench/library/logos?set=ai-ecosystem&cat=Orchestration"
+          }
+        ],
+        "all": "/admin/workbench/library/logos?set=ai-ecosystem",
+        "marks": [
+          {
+            "id": "ai-ecosystem.langgraph",
+            "title": "LangGraph",
+            "reference": "mark:ai-ecosystem.langgraph",
+            "tile": "/marks/2b7e1c9d0a4f5e6b8c3d1a2f.png",
+            "href": "/admin/workbench/library/logos?set=ai-ecosystem&mark=ai-ecosystem.langgraph"
+          },
+          {
+            "id": "ai-ecosystem.openai",
+            "title": "OpenAI",
+            "reference": "mark:ai-ecosystem.openai",
+            "tile": "/marks/9f2c4e1a7b3d5f6a8c0e2b4d.png",
+            "href": "/admin/workbench/library/logos?set=ai-ecosystem&mark=ai-ecosystem.openai",
+            "open": true
+          }
+        ],
+        "page": {
+          "number": 1,
+          "size": 120,
+          "shown": 2,
+          "total": 2
+        },
+        "selected": {
+          "id": "ai-ecosystem.openai",
+          "title": "OpenAI",
+          "reference": "mark:ai-ecosystem.openai",
+          "tile": "/marks/9f2c4e1a7b3d5f6a8c0e2b4d.png",
+          "white": "/marks/4d6f8a0c2e4b6d8f0a1c3e5b.png",
+          "category": "Foundation models",
+          "standsFor": [
+            "OpenAI"
+          ],
+          "kind": "vector",
+          "url": "https://openai.com/brand/",
+          "page": "https://openai.com/brand/",
+          "terms": "The OpenAI logo is a trademark of OpenAI; used as its brand guidelines allow.",
+          "files": [
+            {
+              "kind": "svg",
+              "href": "/marks/1a3c5e7f9b2d4f6a8c0e1b3d.svg"
+            },
+            {
+              "kind": "png",
+              "href": "/marks/9f2c4e1a7b3d5f6a8c0e2b4d.png"
+            },
+            {
+              "kind": "pngWhite",
+              "href": "/marks/4d6f8a0c2e4b6d8f0a1c3e5b.png"
+            }
+          ],
+          "close": "/admin/workbench/library/logos?set=ai-ecosystem"
+        }
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "library": {
+        "href": "/admin/workbench/library/logos",
+        "sets": [
+          {
+            "id": "cncf",
+            "title": "CNCF landscape",
+            "count": 1985,
+            "href": "/admin/workbench/library/logos?set=cncf"
+          }
+        ],
+        "set": "cncf",
+        "query": "zzzz",
+        "category": "Observability and Analysis",
+        "categories": [
+          {
+            "label": "Observability and Analysis",
+            "count": 212,
+            "href": "/admin/workbench/library/logos?set=cncf&q=zzzz"
+          }
+        ],
+        "all": "/admin/workbench/library/logos?set=cncf&q=zzzz",
+        "clear": "/admin/workbench/library/logos?set=cncf&cat=Observability+and+Analysis",
+        "marks": [],
+        "page": {
+          "number": 1,
+          "size": 120,
+          "shown": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "unknown",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "library": {
+        "href": "/admin/workbench/library/logos",
+        "sets": [],
+        "set": "ai-ecosystem",
+        "categories": [],
+        "marks": [],
+        "page": {
+          "number": 1,
+          "size": 120,
+          "shown": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "token": "form-token-example",
+      "nav": {
+        "pinned": [],
+        "projects": [],
+        "groups": [],
+        "archivedCount": 0
+      },
+      "network": {
+        "state": "ok",
+        "capability": "ask-model",
+        "namespace": "sidefx:capabilities"
+      },
+      "library": {
+        "href": "/admin/workbench/library/logos",
+        "sets": [
+          {
+            "id": "ai-ecosystem",
+            "title": "AI ecosystem",
+            "count": 75,
+            "href": "/admin/workbench/library/logos?set=ai-ecosystem"
+          },
+          {
+            "id": "cncf",
+            "title": "CNCF landscape",
+            "count": 1985,
+            "href": "/admin/workbench/library/logos?set=cncf"
+          }
+        ],
+        "set": "all",
+        "query": "llm",
+        "categories": [],
+        "clear": "/admin/workbench/library/logos?set=all",
+        "marks": [
+          {
+            "id": "ai-ecosystem.vllm",
+            "title": "vLLM",
+            "reference": "mark:ai-ecosystem.vllm",
+            "tile": "/marks/5c7e9a1b3d5f7a9c1e3b5d7f.png",
+            "href": "/admin/workbench/library/logos?set=all&q=llm&mark=ai-ecosystem.vllm"
+          },
+          {
+            "id": "cncf.llm-d",
+            "title": "llm-d",
+            "reference": "mark:cncf.llm-d",
+            "tile": "/marks/6d8f0b2c4e6a8c0e2a4c6e8a.png",
+            "href": "/admin/workbench/library/logos?set=all&q=llm&mark=cncf.llm-d"
+          }
+        ],
+        "page": {
+          "number": 1,
+          "size": 2,
+          "shown": 2,
+          "total": 3,
+          "more": "/admin/workbench/library/logos?set=all&q=llm&page=2"
+        }
+      }
+    }
+  ]
+}

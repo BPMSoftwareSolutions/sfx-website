@@ -18,6 +18,7 @@ import { infographicLayer, ARTWORK_PATH } from '../../policy/infographic.js';
 import { sceneLayer as S } from '../../policy/scene-figure.js';
 import { jsonAttribute } from '../../policy/learning-spatial.js';
 import { icon } from './icons.js';
+import { artworkUrl, isMarkReference, markArt } from '../../lib/marks.js';
 
 /** A six-digit hex color as [r, g, b] in 0 to 1, rounded to thousandths. @param {string} hex */
 const rgb = (hex) => [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1000) / 1000);
@@ -29,7 +30,12 @@ const rgb = (hex) => [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 
  */
 export function sceneFigure(L, X, time) {
   const W = S.layer.words, SP = infographicLayer.words.spatial;
-  const { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
+  // The scene's artwork: the scene layer's own, and every product logo a thing binds (`mark:<id>`), each standing at its tile's proportions and
+  // resolved by the one rule every drawing uses (src/lib/marks.js), for the ground the infographic's look stands on.
+  const ground = X.look.theme ?? 'dark';
+  const marks = Object.fromEntries(X.things.flatMap((/** @type {any} */ t) => Object.values(t.artwork ?? {}).map((/** @type {any} */ a) => a.asset))
+    .filter(isMarkReference).flatMap((/** @type {string} */ a) => { const art = markArt(a, ground); return art ? [[a, { size: art.size }]] : []; }));
+  const { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, { ...S.artwork, ...marks });
   /** @type {string[]} */
   const found = [];
   if (!validScene(scene)) for (const e of validScene.errors ?? []) found.push(`${e.instancePath || '/'}: ${e.message}`);
@@ -41,7 +47,7 @@ export function sceneFigure(L, X, time) {
   const spatial = { ...S.spatial, palette, lighting: { ...S.spatial.lighting, ...(/** @type {any} */ (scene).lighting ?? {}) } };
   const V = S.layer.voice;
   const used = new Set(scene.things.flatMap((/** @type {any} */ t) => Object.values(t.artwork ?? {}).map((/** @type {any} */ f) => f.asset)));
-  const artwork = Object.fromEntries([...used].map((id) => [id, `${ARTWORK_PATH}${S.artwork[id].sha256}.png`]));
+  const artwork = Object.fromEntries([...used].map((id) => [id, artworkUrl(id, S.artwork, ARTWORK_PATH, ground)]));
   const types = Object.fromEntries(scene.objects.map((/** @type {string} */ o) => [o, S.catalog[o]]));
   const { pick, flow, say, motion, direction, pacing, follow, labels, print, time: clock, dots, arrows, layout } = S.layer;
   const data = {

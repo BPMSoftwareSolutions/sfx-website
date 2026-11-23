@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-opensearch-service",
+  "description": "Amazon OpenSearch Service: its mark, for OpenSearch, drawn from its vector (jsDelivr).",
+  "original": "eafba48a3d5ef06941bd01b4d067638216f0b09dae50f177513d15b19244f8a8.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

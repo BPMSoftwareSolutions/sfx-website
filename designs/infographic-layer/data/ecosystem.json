@@ -870,6 +870,206 @@
         512,
         512
       ]
+    },
+    "mark-amazon-bedrock": {
+      "sha256": "8c69cd688ad26e0856028b8bcbc8521f3d196bc83f0153226098e4bf8c267c45",
+      "description": "Amazon Bedrock: its mark, for Amazon Bedrock, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-bedrock",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-sagemaker-ai": {
+      "sha256": "d96f692a5a1d3db03ec8e33af0b634f92818e8d9007ae912e9ecd12f3e58f9b0",
+      "description": "Amazon SageMaker AI: its mark, for SageMaker, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-sagemaker-ai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-opensearch-service": {
+      "sha256": "91d6e020ea168a006ccfa00182b6bcd3ec80b41b3ce7a2aa8befcbec8da4f803",
+      "description": "Amazon OpenSearch Service: its mark, for OpenSearch, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-opensearch-service",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-s3": {
+      "sha256": "46c194c653ebb738ee28487a4ecbf9742b8249be6e3adb57f032838dacedb49c",
+      "description": "Amazon S3: its mark, for S3, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-s3",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-rds": {
+      "sha256": "fca8dc9197c6a8c0c127b2014b6463a001f5274adb78cc275136a557d8d70ef7",
+      "description": "Amazon RDS: its mark, for RDS, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-rds",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-aws-lambda": {
+      "sha256": "b2cc36d7cd458a4777b106876c2c8053ab5c786a5d1630d2a2f4f8bea5f958aa",
+      "description": "AWS Lambda: its mark, for Lambda, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-aws-lambda",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-ecs": {
+      "sha256": "6ebfe8a83c88c73a2dbd31ca22f215ffc63d438ea76447b581e0b80e9a14e81a",
+      "description": "Amazon ECS: its mark, for ECS, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-ecs",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-sqs": {
+      "sha256": "4de49aa86dc00ce6c059a775b948f0d099e9ebb5635aa6e70421d02fecc00256",
+      "description": "Amazon SQS: its mark, for SQS, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-sqs",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-sns": {
+      "sha256": "853b6247d02ca941498bfcb81141233a3c79757ef9ef1f474de6d7e09e73b9c5",
+      "description": "Amazon SNS: its mark, for SNS, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-sns",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-eventbridge": {
+      "sha256": "f053c0bf3c005d6323c7e529683e3b12afae349233a0ce8e36934fe6a5de2171",
+      "description": "Amazon EventBridge: its mark, for EventBridge, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-eventbridge",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-cloudwatch": {
+      "sha256": "304e47a0a21774c6833befba0afada91b4122d849ffe9c31bef7ea931851013b",
+      "description": "Amazon CloudWatch: its mark, for CloudWatch, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-cloudwatch",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-aws-iam": {
+      "sha256": "523e0d54d6e16a991c0b95211d66fe389788b9a7c09fb3e3a6ec9d6bce81fded",
+      "description": "AWS Identity and Access Management: its mark, for IAM, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-aws-iam",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-amazon-vpc": {
+      "sha256": "aa13333904dd5b0ce04d0d8b8b0dde18205fe3fc93a191f878ddcbeae5eb15fe",
+      "description": "Amazon VPC: its mark, for VPC, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-amazon-vpc",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-aws-organizations": {
+      "sha256": "794a4a286449aa1628a55e17e5aa47c68e3d0ebfb9aedc41527c419afcbdc156",
+      "description": "AWS Organizations: its mark, for Organizations, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-aws-organizations",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-pulumi": {
+      "sha256": "719967e293849605c4efcf92634d807a86851bae6639b42dfd082a509f3ea38a",
+      "description": "Pulumi: its mark, for Pulumi, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-pulumi",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-github-actions": {
+      "sha256": "9622bb1732ff5064244b01cdee2831379bd62cfa7a30733d3007fd13080e423c",
+      "description": "GitHub Actions: its mark, for GitHub Actions, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-github-actions",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-docker": {
+      "sha256": "33cbeabb41c3999140ef5e17036cc2a13108a4cf165d7c80761e666c9a118f01",
+      "description": "Docker: its mark, for Docker, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-docker",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-new-relic": {
+      "sha256": "ca787588ccb2d42ba1bd0c09999bd3f85a7f65d984729440c69a4f6f394a5061",
+      "description": "New Relic: its mark, for New Relic, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-new-relic",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-python": {
+      "sha256": "71df96dea0fda4421c3cea835ace9114c9f89a42a729bdbaa6d307f8b8486686",
+      "description": "Python: its mark, for Python, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-python",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-dagster": {
+      "sha256": "0759c0b5efc36952446f4d514b3ce0c08b787e8ab936f572b722011a27d44fbb",
+      "description": "Dagster: its mark, for Dagster, drawn from its vector (GitHub).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-dagster",
+      "size": [
+        512,
+        512
+      ]
     }
   }
 }

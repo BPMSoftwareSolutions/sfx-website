@@ -37,6 +37,7 @@
  */
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
 import { defaultViewLoader } from '../../src/app.js';
@@ -45,6 +46,7 @@ import { endpoints } from '../../src/policy/endpoints.js';
 import { httpPolicy } from '../../src/policy/http.js';
 import { sfxApiPolicy } from '../../src/policy/sfx-api.js';
 import { workbenchPolicy } from '../../src/policy/workbench.js';
+import { cmsPolicy } from '../../src/policy/cms.js';
 import { workbenchPaths } from '../../src/lib/workbench-paths.js';
 import { readQuery } from '../../src/lib/validate.js';
 import { schemas as querySchemas, validators as queryValidators } from '../../src/generated/query.js';
@@ -578,6 +580,27 @@ async function driveWorkbench({ t, boot, bootOpts = {}, fetchFor, onPost, onRedi
   ({ page } = await submit(b, 'archive', page, paths.conversation(inProject), { intent: 'archive', archived: 'true' }));
   const archived = await b.get('archived page', paths.archived());
   await submit(b, 'restore from the archive', archived, paths.conversation(inProject), { intent: 'archive', archived: 'false' });
+
+  // The logo library (designs/marks): empty, then with the mark contract's own examples published through the app, and copies of the first
+  // past one page so Show more is drawn; at one link of each kind its page draws (a set, a category, a detail, the next page) and the
+  // searches (one that matches nothing, and Insert a logo's, across every set).
+  await b.get('library (nothing published)', paths.libraryLogos());
+  const tile = fs.readFileSync(path.join(ROOT_DIR, 'public', 'img', 'og.png'));
+  const markExamples = /** @type {any} */ (contractValidator().getSchema(contractId('cms/mark.schema.json'))?.schema).examples;
+  const published = [...markExamples, ...Array.from({ length: cmsPolicy.marks.pageSize }, (_, n) => ({ ...markExamples[0], id: `${markExamples[0].id}-${n + 2}` }))];
+  for (const example of published) {
+    const { files, publishedAt, publishedBy, onDark, ...mark } = example;
+    await app.app.marks.publish({ ...mark, ...(onDark ? { onDark } : {}) }, { png: tile, ...(onDark ? { pngWhite: tile } : {}) }, { actor: 'publisher', now: () => clock.t });
+  }
+  const library = await b.get('library', paths.libraryLogos());
+  const links = [...library.text.matchAll(/<a\b[^>]*\shref="([^"#]*\/library\/logos\?[^"#]+)"/g)].map((m) => decode(m[1]));
+  for (const key of ['set', 'cat', 'mark', 'page']) {
+    const link = links.find((l) => new URL(l, 'http://library').searchParams.has(key));
+    assert.ok(link, `the library links to a page with ?${key}`);
+    await b.get(`library: ${link}`, /** @type {string} */ (link));
+  }
+  await b.get('library: nothing matches', paths.withQuery(paths.libraryLogos(), { q: 'zzzz' }));
+  await b.get('library: the search of Insert a logo', paths.withQuery(paths.libraryLogos(), { set: 'all', q: 'k' }));
 
   // Delete: the confirmation, then the conversation is gone.
   const confirm = await b.get('delete confirmation', paths.withQuery(paths.conversation(inProject), { confirm: 'delete' }));

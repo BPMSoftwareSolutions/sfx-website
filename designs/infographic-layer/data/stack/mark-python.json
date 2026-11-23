@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-python",
+  "description": "Python: its mark, for Python, drawn from its vector (jsDelivr).",
+  "original": "b6ebfbe7eac4a98b3d6ac4905672e91730b75db86994851560620409a3c03802.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

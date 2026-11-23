@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-s3",
+  "description": "Amazon S3: its mark, for S3, drawn from its vector (jsDelivr).",
+  "original": "3d1eaf52d1b7246f7035b3d2e5ee4793e9b9230e468926f1bee6debeb626e15b.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

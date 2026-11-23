@@ -1,0 +1,17 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "stack-text",
+  "kind": "mark",
+  "label": "Panel words",
+  "meaning": "Words on a panel, from the left of their box, in the panel's text ink: 40 units tall for one line and 31 more for each line after.",
+  "layer": "labels",
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "words", "text": {"face": "label", "at": [0, "h / 2 + 9"], "size": 25, "weight": 500, "color": "$feature.text", "lineHeight": 31}},
+    {"id": "underline", "joint": "light", "layer": "overlay", "line": {"from": [0, "h - 1"], "to": ["w", "h - 1"]}, "stroke": "$feature.tones.navy.edge", "width": 2}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Highlight the words", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

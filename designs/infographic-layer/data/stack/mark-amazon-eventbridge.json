@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-amazon-eventbridge",
+  "description": "Amazon EventBridge: its mark, for EventBridge, drawn from its vector (jsDelivr).",
+  "original": "85ca115396c11fc4e99bbeb4982b2aafe6ed781d7c92271596de8fe0838833da.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}
