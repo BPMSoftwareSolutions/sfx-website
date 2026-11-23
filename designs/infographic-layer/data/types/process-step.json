@@ -3,18 +3,33 @@
   "id": "process-step",
   "kind": "mark",
   "label": "Illustrated step",
-  "meaning": "A step of a product's process: its icon at the top of its box in its tone, its caption under it with the first line always at the same place; the box is 102 units tall for one line and 27.5 more for each line after.",
+  "meaning": "A process step: its icon at its box's top, its caption under it, first line fixed (box 102 tall for one line, 27.5 more per extra line). As the flow reaches it, the icon springs and settles while its halo lights.",
   "layer": "things",
   "vars": {"tone": "feature.tones"},
   "defaults": {"tone": "blue"},
   "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
   "parts": [
     {"id": "halo", "joint": "light", "circle": {"at": ["w / 2", 28], "r": 40}, "fill": "$feature.tones.{tone}.halo"},
-    {"id": "symbol", "glyph": {"face": "glyph", "at": ["w / 2 - 28", 0], "size": 56, "color": "$feature.tones.{tone}.icon", "stroke": 1.9}},
+    {"id": "symbol", "joint": "spring", "glyph": {"face": "glyph", "at": ["w / 2 - 28", 0], "size": 56, "color": "$feature.tones.{tone}.icon", "stroke": 1.9}},
     {"id": "label", "text": {"face": "label", "at": ["w / 2", "h / 2 + 42"], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
   ],
   "rig": {
-    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
-    "actions": {"run": {"label": "Highlight illustrated step", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "spring", "label": "Icon spring", "type": "scale", "at": ["w / 2", 28], "min": 0.9, "max": 1.4, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "The icon springs as the flow arrives",
+        "seconds": 0.8,
+        "keys": [
+          {"at": 0, "joints": {"light": 0, "spring": 1}},
+          {"at": 0.2, "joints": {"light": 0.9, "spring": 1.25}},
+          {"at": 0.42, "joints": {"spring": 0.95}},
+          {"at": 0.6, "joints": {"spring": 1.04}},
+          {"at": 1, "joints": {"light": 0, "spring": 1}}
+        ]
+      }
+    }
   }
 }

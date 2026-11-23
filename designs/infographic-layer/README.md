@@ -341,7 +341,12 @@ The owner, 2026-11-22: “Let's cultivate creating infographics like this as wel
 - When to Use? and its six tiles;
 - the Key Takeaways bar and its three takeaways.
 
-Its six traces are the six cards' How it Works. Autoplay traces plays them in turn, and the camera follows each card's dot. Nothing is dimmed at rest (the poster look's `dim` is 1): the traces are six processes, not paths through one diagram.
+Its six traces are the six cards' How it Works. Autoplay traces plays them in turn. Nothing is dimmed at rest (the poster look's `dim` is 1): the traces are six processes, not paths through one diagram. Each card plays its own tracks, which travel with it wherever it is placed:
+- a fixed shot frames the whole card while its trace plays, then lets the camera return to the whole poster before the next card;
+- each step's icon springs and settles as the dot reaches it (`process-step` run);
+- once the flow is done, the Pros box pops out for a second (it lifts over a soft shadow, its points with it: `feature-panel` and `comparison-point` pop), then the Cons box. In Spatial their plates and signs light for that second.
+
+The owner, 2026-11-23: “It must zoom in perfectly to fit the entire chip quandrant. The Pros box must animate once by slightly popping out for one second and then same with the Cons once the "How it works" flow is done before it zooms out and transitions to the next chip quandrant.” And: “each icon should animate”. The poster look gives each trace 3.4 seconds after its last step for this (`motion.rest`). In Dark the theme lays the studio's timing over the look, so there the pops are cut short until a flow can carry its own rest (a line in the engine, `src/lib/infographic/engine.js`, where a trace's end is counted).
 
 **A card is made once and placed by reference.** An infographic's `placed` names others and where each stands. When the layer is read, each one's things, links and flows are put in before the infographic's own: ids prefixed, and every box, point and route moved (`layer.mjs` `placedIn`). Nothing is copied. `cpu-card` … `dpu-card` stand on the poster, and the CPU and GPU briefs place the same cards, so each card's words live in one file.
 
