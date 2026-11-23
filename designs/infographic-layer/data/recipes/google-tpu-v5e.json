@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "google-tpu-v5e",
+  "description": "Google TPU v5e with its multicolor G, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+  "crop": {
+    "from": "Processors Powering Modern AI.png",
+    "sha256": "b12380b0d4ebd5becbb180d4d3e19eb67b6e74e0446d20c8e1e94fcf2c03d0d5",
+    "at": [8, 448],
+    "outline": [[0,0],[262,0],[262,117],[259,117],[252,120],[249,125],[247,131],[247,213],[17,213],[8,209],[3,202],[0,194]]
+  },
+  "document": { "width": 262, "height": 213, "background": "transparent" },
+  "ops": []
+}

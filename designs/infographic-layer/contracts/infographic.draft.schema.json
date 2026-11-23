@@ -165,7 +165,7 @@
           "infographic": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]{0,63}$",
-            "description": "Another infographic of the layer (data/infographics/<id>.json), with no structure and placing none of this one."
+            "description": "Another infographic of the layer (data/infographics/<id>.json). Placements may be composed by reference and must be acyclic. A placed diagram supplies its things directly or through other placements."
           },
           "at": {
             "$ref": "#/$defs/point",
@@ -173,8 +173,8 @@
           },
           "as": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9-]{0,31}$",
-            "description": "The prefix its ids take here (default: its id), so the same one can stand twice."
+            "pattern": "^([a-z][a-z0-9-]{0,31})?$",
+            "description": "The prefix its ids take here (default: its id). An empty prefix preserves the placed poster's thing ids and trace links for another edition."
           }
         }
       },
@@ -187,7 +187,7 @@
       "items": {
         "$ref": "#/$defs/thing"
       },
-      "description": "What stands on it. With a structure, a thing of the structure's own id takes what is declared here over it (its type, words, faces, artwork, vars); any other is placed where it says."
+      "description": "What stands on it. A thing that matches a placed or structural thing by id overrides the fields it declares and keeps its drawing order. A new id adds a thing."
     },
     "links": {
       "type": "array",

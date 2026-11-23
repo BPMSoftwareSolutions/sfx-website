@@ -385,6 +385,12 @@ Its six traces are the six cards' How it Works. Autoplay traces plays them in tu
 
 **The briefs.** [CPU](http://127.0.0.1:4181/designs/infographic-layer/infographics/cpu-product-brief) and [GPU](http://127.0.0.1:4181/designs/infographic-layer/infographics/gpu-product-brief) each place their card and add their own When to Use? with four tiles in the posters' words. The emerald and sapphire looks they were first drawn in are gone: the poster look draws them.
 
+**Branded hardware edition.** The edition places the full poster with `"as": ""`, so its six trace links still work. Its six portrait entries give the artwork, accessible labels and boxes for the original branded illustrations. [Open the branded poster on the TPU trace](http://127.0.0.1:4181/designs/infographic-layer/infographics/processors-powering-modern-ai-branded?trace=tpu-how).
+
+For another poster, set a portrait's artwork by catalog ID, for example `"artwork": {"picture": {"asset": "google-tpu-v5e"}}`. The six IDs are `intel-xeon-6`, `nvidia-rtx-6000-ada`, `google-tpu-v5e`, `qualcomm-hexagon-npu`, `groq-lpu` and `nvidia-bluefield-3`. Each PhotoCraft recipe pins the supplied poster by digest and crops at its native resolution. Its mask trims the surrounding infographic panels and retains the board and markings.
+
+For classes, the pictured names identify products or families. The lease record supplies the assigned hardware model. The reference depicts the RTX 6000 Ada with two exposed fans. NVIDIA specifies a blower cooler. [NVIDIA product specification](https://marketplace.nvidia.com/en-us/enterprise/laptops-workstations/nvidia-rtx-6000-ada-generation/).
+
 **What it costs.**
 
 | Piece | Size |

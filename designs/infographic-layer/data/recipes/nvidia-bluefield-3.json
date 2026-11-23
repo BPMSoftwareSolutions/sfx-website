@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "nvidia-bluefield-3",
+  "description": "NVIDIA BlueField-3 DPU network adapter, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+  "crop": {
+    "from": "Processors Powering Modern AI.png",
+    "sha256": "b12380b0d4ebd5becbb180d4d3e19eb67b6e74e0446d20c8e1e94fcf2c03d0d5",
+    "at": [618, 728],
+    "outline": [[0,0],[262,0],[262,122],[222,122],[214,124],[209,129],[207,134],[206,140],[206,231],[18,231],[10,227],[4,222],[0,215]]
+  },
+  "document": { "width": 262, "height": 231, "background": "transparent" },
+  "ops": []
+}

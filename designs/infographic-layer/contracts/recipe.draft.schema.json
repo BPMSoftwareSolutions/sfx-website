@@ -5,7 +5,21 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "id", "description", "document", "ops"],
+  "allOf": [
+    { "if": { "required": ["crop"] }, "then": { "not": { "required": ["original"] }, "properties": { "document": { "properties": { "background": { "const": "transparent" } } } } },
+      "else": { "properties": { "ops": { "minItems": 1 } } } }
+  ],
   "properties": {
+    "crop": {
+      "description": "A native-resolution crop of an image supplied at the design root. The document's size and the source pixel at its top left define the rectangle. An optional polygon in crop pixels keeps only the visible artwork.",
+      "type": "object", "additionalProperties": false, "required": ["from", "sha256", "at"],
+      "properties": {
+        "from": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]*\\.(png|jpg|jpeg)$" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "at": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
+        "outline": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/pair" } }
+      }
+    },
     "$schema": { "const": "../../contracts/recipe.draft.schema.json" },
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "Its name: the file's own (<its set's recipes folder>/<id>.json, data/layer.json photocraft sets), and the artwork's." },
     "description": { "type": "string", "minLength": 1, "maxLength": 240, "description": "What the artwork is, for the catalog." },
@@ -32,7 +46,6 @@
     },
     "ops": {
       "type": "array",
-      "minItems": 1,
       "maxItems": 200,
       "items": { "oneOf": [{ "$ref": "#/$defs/op" }, { "$ref": "#/$defs/use" }] }
     }

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "processors-powering-modern-ai-branded",
+  "title": "CPU vs GPU vs TPU vs NPU vs LPU vs DPU · Branded hardware",
+  "about": "The six-processor poster with the original Intel, NVIDIA, Google, Qualcomm and Groq markings visible in each hardware illustration.",
+  "source": {
+    "description": "Chip illustrations are native-resolution crops from the supplied poster. Visible markings identify the products or families depicted. The lease record identifies the hardware assigned to a class.",
+    "from": "designs/infographic-layer/Processors Powering Modern AI.png"
+  },
+  "look": "poster",
+  "canvas": {"size": [2438, 2580]},
+  "opening": false,
+  "placed": [{"infographic": "processors-powering-modern-ai", "at": [0, 0], "as": ""}],
+  "things": [
+    {"id": "cpu-portrait", "label": "Intel Xeon 6 CPU in its socket", "box": [16, 328, 494, 432], "artwork": {"picture": {"asset": "intel-xeon-6"}}},
+    {"id": "gpu-portrait", "label": "NVIDIA RTX 6000 Ada Generation graphics card", "box": [1236, 328, 592, 432], "artwork": {"picture": {"asset": "nvidia-rtx-6000-ada"}}},
+    {"id": "tpu-portrait", "label": "Google TPU v5e with its multicolor G", "box": [16, 896, 524, 426], "artwork": {"picture": {"asset": "google-tpu-v5e"}}},
+    {"id": "npu-portrait", "label": "Qualcomm Hexagon NPU on a board", "box": [1236, 896, 520, 424], "artwork": {"picture": {"asset": "qualcomm-hexagon-npu"}}},
+    {"id": "lpu-portrait", "label": "Groq LPU with its wordmark on the package", "box": [16, 1456, 512, 462], "artwork": {"picture": {"asset": "groq-lpu"}}},
+    {"id": "dpu-portrait", "label": "NVIDIA BlueField-3 DPU network adapter", "box": [1236, 1456, 524, 462], "artwork": {"picture": {"asset": "nvidia-bluefield-3"}}}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.6, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

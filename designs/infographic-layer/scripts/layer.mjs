@@ -145,13 +145,19 @@ export function loadLayer() {
 function placedIn(raw, found, valid) {
   /** @type {Record<string, any>} */
   const out = {};
-  for (const [id, doc] of Object.entries(raw)) {
-    if (!doc?.placed || !valid(doc)) { out[id] = doc; continue; }
+  const active = new Set();
+  /** @param {string} id @returns {any} */
+  function resolve(id) {
+    if (Object.hasOwn(out, id)) return out[id];
+    const doc = raw[id];
+    if (!doc?.placed || !valid(doc)) return out[id] = doc;
+    active.add(id);
     /** @type {any[]} */ const things = [], links = [], flows = [];
     for (const p of doc.placed) {
-      const src = raw[p.infographic], pre = `${p.as ?? p.infographic}-`, [dx, dy] = p.at;
-      if (!src) { found.push(`data/infographics/${id}.json placed: ${p.infographic} is none of the layer's infographics`); continue; }
-      if (src.structure || src.placed) { found.push(`data/infographics/${id}.json placed: ${p.infographic} ${src.structure ? 'reads a structure' : 'places others'}, and only things, links and flows are placed`); continue; }
+      if (!Object.hasOwn(raw, p.infographic)) { found.push(`data/infographics/${id}.json placed: ${p.infographic} is none of the layer's infographics`); continue; }
+      if (active.has(p.infographic)) { found.push(`data/infographics/${id}.json: placement cycle through ${p.infographic}`); continue; }
+      const src = resolve(p.infographic), pre = p.as === '' ? '' : `${p.as ?? p.infographic}-`, [dx, dy] = p.at;
+      if (src.structure) { found.push(`data/infographics/${id}.json placed: ${p.infographic} reads a structure, and only things, links and flows are placed`); continue; }
       const point = (/** @type {number[]} */ q) => [q[0] + dx, q[1] + dy], box = (/** @type {number[]} */ b) => [b[0] + dx, b[1] + dy, b[2], b[3]];
       const each = (/** @type {Record<string, number[]>} */ o, /** @type {(v: number[]) => number[]} */ f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
       for (const t of src.things ?? []) things.push({ ...t, id: pre + t.id, ...(t.box ? { box: box(t.box) } : {}), ...(t.boxes ? { boxes: each(t.boxes, box) } : {}), ...(t.points ? { points: each(t.points, point) } : {}) });
@@ -159,8 +165,20 @@ function placedIn(raw, found, valid) {
       for (const f of src.flows ?? []) flows.push({ ...f, id: pre + f.id, steps: f.steps.map((/** @type {string[]} */ s) => s.map((x) => pre + x)), ...(f.said ? { said: { ...f.said, thing: pre + f.said.thing } } : {}) });
     }
     const { placed, ...own } = doc;
-    out[id] = { ...own, things: [...things, ...(doc.things ?? [])], links: [...links, ...(doc.links ?? [])], flows: [...flows, ...(doc.flows ?? [])] };
+    active.delete(id);
+    // A local thing may rebind a face of a placed thing. Its position and order in the drawing survive.
+    const byId = new Map(things.map((t, i) => [t.id, i]));
+    if (byId.size !== things.length) found.push(`data/infographics/${id}.json: placed things share an id; give their placements distinct prefixes`);
+    const localIds = new Set();
+    for (const t of doc.things ?? []) {
+      if (localIds.has(t.id)) found.push(`data/infographics/${id}.json: duplicate local thing id ${t.id}`);
+      localIds.add(t.id);
+      const i = byId.get(t.id);
+      if (i === undefined) things.push(t); else things[i] = merge(things[i], t);
+    }
+    return out[id] = { ...own, things, links: [...links, ...(doc.links ?? [])], flows: [...flows, ...(doc.flows ?? [])] };
   }
+  for (const id of Object.keys(raw)) resolve(id);
   return out;
 }
 
@@ -169,7 +187,7 @@ function placedIn(raw, found, valid) {
  * recipe gives for that parameter, else the parameter's default. What cannot be put in place is found: a motif there is not, a value for a parameter
  * the motif does not take, a parameter given no value and with no default. The commands are then held to the recipe contract, as one recipe.
  * @param {{ motifs: Record<string, any>, recipes?: any }} L @param {any} r
- * @returns {{ ops: any[], found: string[] }}
+ * @returns {{ ops: any[], found: string[], original?: string }}
  */
 export function recipeOps(L, r) {
   const found = [], ops = [];
@@ -195,10 +213,11 @@ export function recipeOps(L, r) {
   const { validators } = contracts();
   if (!found.length && !validators.recipe({ ...r, ops })) found.push(...said(`${r.id}, its commands put in place,`, validators.recipe.errors));
   let original;
-  if (!found.length && r.original) {
-    original = path.join(DESIGN, 'data/originals', r.original);
-    if (!fs.existsSync(original) || createHash('sha256').update(fs.readFileSync(original)).digest('hex') !== path.parse(original).name) {
-      found.push(`${r.id}: missing or mismatched original ${r.original}`);
+  if (!found.length && (r.original || r.crop)) {
+    original = r.crop ? path.join(DESIGN, r.crop.from) : path.join(DESIGN, 'data/originals', r.original);
+    const expected = r.crop?.sha256 ?? path.parse(original).name;
+    if (!fs.existsSync(original) || createHash('sha256').update(fs.readFileSync(original)).digest('hex') !== expected) {
+      found.push(`${r.id}: missing or mismatched original ${r.crop?.from ?? r.original}`);
     }
   }
   return { ops, found, original };

@@ -180,6 +180,66 @@
         768,
         512
       ]
+    },
+    "intel-xeon-6": {
+      "sha256": "1f2981932bfc543550dd36e82dcf5fd007862c22c499b16587b66d1717b47848",
+      "description": "Intel Xeon 6 CPU in its socket, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "intel-xeon-6",
+      "size": [
+        247,
+        216
+      ]
+    },
+    "nvidia-rtx-6000-ada": {
+      "sha256": "69f7adc7c51d5ef8014fd58b55318354f8e7c1d477e182c1959a3a4e1897cb42",
+      "description": "NVIDIA RTX 6000 Ada Generation graphics card, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "nvidia-rtx-6000-ada",
+      "size": [
+        296,
+        216
+      ]
+    },
+    "google-tpu-v5e": {
+      "sha256": "38703528241eb9c4b8960b88027fe352a617b74bc29339a1c72d3e0e50d05cec",
+      "description": "Google TPU v5e with its multicolor G, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "google-tpu-v5e",
+      "size": [
+        262,
+        213
+      ]
+    },
+    "qualcomm-hexagon-npu": {
+      "sha256": "dd0d760f176d2d770a5a5d1cdfe9ccf03f26b6982179b3201b3313ed049633cc",
+      "description": "Qualcomm Hexagon NPU on a board, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "qualcomm-hexagon-npu",
+      "size": [
+        260,
+        212
+      ]
+    },
+    "groq-lpu": {
+      "sha256": "0ffda358150ddf80bd25a99abf53624abd74716f0d0e0cfa99148577d904b53b",
+      "description": "Groq LPU with its wordmark on the package, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "groq-lpu",
+      "size": [
+        256,
+        231
+      ]
+    },
+    "nvidia-bluefield-3": {
+      "sha256": "e2ad19a8370e33c3d9dc8a6b031f3c1feb4974e0531f99b31d9eaa5c53764bb9",
+      "description": "NVIDIA BlueField-3 DPU network adapter, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "nvidia-bluefield-3",
+      "size": [
+        262,
+        231
+      ]
     }
   }
 }

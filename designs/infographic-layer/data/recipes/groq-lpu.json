@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "groq-lpu",
+  "description": "Groq LPU with its wordmark on the package, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+  "crop": {
+    "from": "Processors Powering Modern AI.png",
+    "sha256": "b12380b0d4ebd5becbb180d4d3e19eb67b6e74e0446d20c8e1e94fcf2c03d0d5",
+    "at": [8, 728],
+    "outline": [[0,0],[256,0],[256,121],[252,124],[248,129],[247,134],[247,231],[18,231],[10,228],[4,223],[0,214]]
+  },
+  "document": { "width": 256, "height": 231, "background": "transparent" },
+  "ops": []
+}

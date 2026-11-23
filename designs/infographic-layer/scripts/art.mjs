@@ -55,8 +55,19 @@ try {
     const set = draft ? null : L.recipeSet[id], catalog = set ? catalogs.get(set.catalog) : { assets: {} };
     // One run of the CLI: the new document, each command with its parameters, the PNG with no metadata. Arguments go as an array, never a shell
     // string (a shell would strip the JSON's quotes or rewrite its paths).
-    const file = path.join(scratch, `${id}.png`), argv = ['run', '--no-gpu', '--new', JSON.stringify(r.document)];
-    if (original) argv.push('--cmd', 'file.placeEmbedded', '--params', JSON.stringify({ path: original, fit: true, smartObject: false }));
+    const file = path.join(scratch, `${id}.png`), argv = ['run', '--no-gpu'];
+    if (r.crop && original) {
+      const [x, y] = r.crop.at, { width, height } = r.document;
+      argv.push(original, '--cmd', 'image.crop', '--params', JSON.stringify({ x, y, width, height }));
+      if (r.crop.outline) {
+        argv.push('--cmd', 'layer.new.layerFromBackground', '--params', '{"ifPresent":true}',
+          '--cmd', 'select.lasso', '--params', JSON.stringify({ points: r.crop.outline, polygonal: true, antiAlias: false }),
+          '--cmd', 'layer.layerMask.revealSelection');
+      }
+    } else {
+      argv.push('--new', JSON.stringify(r.document));
+      if (original) argv.push('--cmd', 'file.placeEmbedded', '--params', JSON.stringify({ path: original, fit: true, smartObject: false }));
+    }
     for (const [command, params] of ops) argv.push('--cmd', command, '--params', JSON.stringify(params));
     argv.push('--out', file, '--metadata', 'none');
     for (let attempt = 1; ; attempt++) {

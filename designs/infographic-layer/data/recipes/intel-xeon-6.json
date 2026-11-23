@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "intel-xeon-6",
+  "description": "Intel Xeon 6 CPU in its socket, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+  "crop": {
+    "from": "Processors Powering Modern AI.png",
+    "sha256": "b12380b0d4ebd5becbb180d4d3e19eb67b6e74e0446d20c8e1e94fcf2c03d0d5",
+    "at": [8, 164],
+    "outline": [[0,0],[247,0],[247,216],[17,216],[11,214],[6,211],[2,205],[0,195]]
+  },
+  "document": { "width": 247, "height": 216, "background": "transparent" },
+  "ops": []
+}

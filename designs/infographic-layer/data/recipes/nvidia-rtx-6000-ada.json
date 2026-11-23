@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "nvidia-rtx-6000-ada",
+  "description": "NVIDIA RTX 6000 Ada Generation graphics card, extracted at native resolution from the supplied illustration. The artwork retains its original vendor markings.",
+  "crop": {
+    "from": "Processors Powering Modern AI.png",
+    "sha256": "b12380b0d4ebd5becbb180d4d3e19eb67b6e74e0446d20c8e1e94fcf2c03d0d5",
+    "at": [618, 164],
+    "outline": [[0,0],[296,0],[296,117],[259,117],[252,119],[247,123],[245,128],[245,216],[19,216],[12,214],[5,209],[1,200],[0,194]]
+  },
+  "document": { "width": 296, "height": 216, "background": "transparent" },
+  "ops": []
+}
