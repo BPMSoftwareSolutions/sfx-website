@@ -354,7 +354,8 @@ class Scene extends GL {
 				}
 				for (const f of type.faces || []) {
 					const key = t.id + '|' + f.id, timed = st.printing[key];
-					const print = timed?.show ?? t.faces?.[f.id], art = t.artwork?.[f.id];
+					// The thing's own binding, else what its type always wears there (a figure's emblem), unless the face is printed.
+					const print = timed?.show ?? t.faces?.[f.id], art = t.artwork?.[f.id] ?? (!print && f.artwork ? { asset: f.artwork } : undefined);
 					if (!print && !art) continue;
 					const anchor = f.joint ? mul(m, this.chainOf(type.rig, values, f.joint)) : m;
 					const plane = mul(anchor, model(f.at, [f.size[0], f.size[1], 1], f.rotate));

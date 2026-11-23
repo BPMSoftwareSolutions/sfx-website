@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kits",
+  "description": "A file of kits (data/kits/<id>.json): pieces of an object type, written once and put together by reference into any number of types, as a PhotoCraft motif is into any number of recipes. A kit adds parts, joints, faces, mounts and actions in the one part and rig grammar every Spatial object uses; a value may be a parameter (\"@glow\") the type that uses the kit gives, else the kit's default. A kit used on a mount (a point an earlier kit declares, on one of its joints or the foot) stands at that point and rides that joint. An assembled type is held to the type contract and the rig rules like every type. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "kits"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/kits.draft.schema.json"
+    },
+    "params": {
+      "$ref": "#/$defs/params",
+      "description": "Parameters every kit of the file takes, with their defaults (a body's rim and glow). Absent: none."
+    },
+    "kits": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "objects-draft#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/kit"
+      }
+    }
+  },
+  "$defs": {
+    "param": {
+      "type": "string",
+      "pattern": "^@[a-z][a-z0-9-]{0,31}$",
+      "description": "A parameter, by name: the value the using type gives, else the kit's default."
+    },
+    "color": {
+      "oneOf": [
+        {
+          "$ref": "objects#/$defs/partColor"
+        },
+        {
+          "$ref": "#/$defs/param"
+        }
+      ]
+    },
+    "kit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "says"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "description": "What it is called, when a type that uses it is called by it (a body, the thing held). Absent: it names nothing."
+        },
+        "says": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80,
+          "description": "What it adds, in a few plain words."
+        },
+        "params": {
+          "$ref": "#/$defs/params",
+          "description": "Its own parameters, beside its file's. Absent: its file's alone."
+        },
+        "labelHeight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "description": "How far above the foot a type built on it hangs its label. Absent: it raises no label."
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/part"
+          },
+          "description": "Shapes that stay: on the foot, or on the mount's joint. Absent: none."
+        },
+        "joints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/joint"
+          },
+          "description": "Joints it adds, each after its parent; one with no parent rides the mount's joint, else the foot. Absent: none."
+        },
+        "faces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "objects-draft#/$defs/face"
+          },
+          "description": "Faces it adds; one with no joint rides the mount's joint. Absent: none."
+        },
+        "mounts": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "objects-draft#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at"
+            ],
+            "properties": {
+              "at": {
+                "$ref": "objects-draft#/$defs/vec3",
+                "description": "The point, from the middle of the foot."
+              },
+              "joint": {
+                "$ref": "objects-draft#/$defs/name",
+                "description": "The joint it rides. Absent: the mount's joint, else the foot."
+              }
+            }
+          },
+          "description": "Points later kits stand on (a hand, a shoulder, the ground beside): by name. Absent: none."
+        },
+        "actions": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "objects-draft#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "objects-draft#/$defs/action"
+          },
+          "description": "Motions it declares by name; a later kit's action replaces an earlier one of the same name. Absent: none."
+        }
+      },
+      "description": "One kit: what it is called and says, its parameters and what it adds."
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mesh",
+        "at",
+        "size",
+        "color"
+      ],
+      "properties": {
+        "mesh": {
+          "$ref": "objects-draft#/$defs/part/properties/mesh"
+        },
+        "at": {
+          "$ref": "objects-draft#/$defs/vec3"
+        },
+        "size": {
+          "$ref": "objects-draft#/$defs/dim3"
+        },
+        "color": {
+          "$ref": "#/$defs/color"
+        },
+        "rotate": {
+          "$ref": "objects-draft#/$defs/vec3"
+        },
+        "glow": {
+          "$ref": "objects-draft#/$defs/unit"
+        },
+        "taper": {
+          "$ref": "objects-draft#/$defs/unit"
+        },
+        "apex": {
+          "$ref": "objects-draft#/$defs/unit"
+        },
+        "repeat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "step"
+          ],
+          "properties": {
+            "count": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 64
+                },
+                {
+                  "$ref": "#/$defs/param"
+                }
+              ]
+            },
+            "step": {
+              "$ref": "objects-draft#/$defs/vec3"
+            }
+          }
+        }
+      },
+      "description": "A part of the objects grammar whose color and count of copies may be parameters; the assembled type holds it to the grammar."
+    },
+    "joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "axis",
+        "at",
+        "min",
+        "max",
+        "home",
+        "parts"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "objects-draft#/$defs/name"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "parent": {
+          "$ref": "objects-draft#/$defs/name"
+        },
+        "type": {
+          "enum": [
+            "revolute",
+            "prismatic"
+          ]
+        },
+        "axis": {
+          "enum": [
+            "x",
+            "y",
+            "z",
+            "-x",
+            "-y",
+            "-z"
+          ]
+        },
+        "at": {
+          "$ref": "objects-draft#/$defs/vec3"
+        },
+        "min": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "max": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "home": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 1000
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/part"
+          }
+        }
+      },
+      "description": "A joint of the objects grammar whose parts may name parameters."
+    },
+    "params": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,31}$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "color"
+            ],
+            "properties": {
+              "color": {
+                "$ref": "objects#/$defs/partColor"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "count"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 64
+              }
+            }
+          }
+        ]
+      },
+      "description": "The values a using type may give, each with its default: a color, or a count of copies."
+    }
+  }
+}

@@ -18,7 +18,8 @@ import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, artworkBytes, loadArtwork, loadLayer, loadSound, problems, soundBytes } from './layer.mjs';
-import { ARTWORK_PATH, BASE, SOUND_PATH, collectionOf, pageOf, refusedOf, reviewOf } from './pages.mjs';
+import { ARTWORK_PATH, BASE, FIGURES_PATH, SOUND_PATH, collectionOf, figuresOf, pageOf, refusedOf, reviewOf } from './pages.mjs';
+import { galleryId, galleryOf, kindsOf } from './gallery.mjs';
 
 /** @type {Record<string, string>} */
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav' };
@@ -81,8 +82,12 @@ function answer(req, res) {
     if (!clip) return send(res, 404, 'text/plain; charset=utf-8', 'not found');
     return sendRetained(req, res, TYPES['.wav'], soundBytes(clip));
   }
+  if (p === FIGURES_PATH) return send(res, 200, HTML, figuresOf(loadLayer()));
   if (p.startsWith(`${BASE}scenes/`)) {
     const id = p.slice(`${BASE}scenes/`.length), L = loadLayer();
+    // A kind's gallery of figures is a scene built when it is asked for (scripts/gallery.mjs), held to every check a scene is.
+    const gallery = kindsOf(L).find((k) => galleryId(k.kit) === id);
+    if (gallery && !Object.hasOwn(L.scenes, id)) L.scenes[id] = galleryOf(L, gallery.kit);
     if (!Object.hasOwn(L.scenes, id)) return send(res, 404, 'text/plain; charset=utf-8', `no scene ${id}`);
     const found = problems(L, id);
     return found.length ? send(res, 422, HTML, refusedOf(L, id, found)) : send(res, 200, HTML, pageOf(L, id));

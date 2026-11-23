@@ -142,7 +142,8 @@
         "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "description": "Its width and height." },
         "rotate": { "$ref": "#/$defs/vec3", "description": "Turns about x, y and z in radians, applied in that order, from a face facing +z. Absent: facing +z." },
         "joint": { "$ref": "#/$defs/name", "description": "The rig joint carrying the face. Position and rotation describe its pose when the joint is home. Omit to attach to the foot." },
-        "density": { "type": "integer", "minimum": 8, "maximum": 4096, "description": "How many image pixels a unit of this face's width prints at, for a screen meant to be read up close (source code, a diff, a query on a monitor); the layer's maxPixels still bounds the image. Absent: the layer's (data/layer.json print.pixelsPerUnit)." }
+        "density": { "type": "integer", "minimum": 8, "maximum": 4096, "description": "How many image pixels a unit of this face's width prints at, for a screen meant to be read up close (source code, a diff, a query on a monitor); the layer's maxPixels still bounds the image. Absent: the layer's (data/layer.json print.pixelsPerUnit)." },
+        "artwork": { "$ref": "#/$defs/name", "description": "Artwork the type always wears on this face (a provider's emblem on its figure's chest), an identity from the shared artwork catalogs; a thing's own binding of the face, or a print on it, stands in its place. Absent: the face is bare until a scene binds or prints it." }
       },
       "description": "A flat rectangle on the object a scene can print on."
     }

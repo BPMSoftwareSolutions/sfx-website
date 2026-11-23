@@ -12,10 +12,12 @@
  *   pageOf(L, id)              the page of a scene that holds every check (the caller checks first: scripts/layer.mjs problems)
  *   refusedOf(L, id, found)    the page that says why a scene that breaks its checks is not drawn
  *   reviewOf(L)                the review page: what the design proves, and every scene
+ *   figuresOf(L)               the figures' page: each kind of figure, and its gallery (scripts/gallery.mjs)
  */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, artworkUsed, effectsOf, linesOf, waysOf } from './layer.mjs';
+import { galleryId, kindsOf } from './gallery.mjs';
 
 const { icon, iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const esc = (/** @type {unknown} */ s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -43,6 +45,7 @@ const header = (/** @type {any} */ W, /** @type {string} */ title, /** @type {st
   </header>`;
 const sceneUrl = (/** @type {string} */ id) => `${BASE}scenes/${encodeURIComponent(id)}`;
 const collectionUrl = (/** @type {string} */ id) => `${BASE}collections/${encodeURIComponent(id)}`;
+export const FIGURES_PATH = `${BASE}figures`;
 const sceneEntry = (/** @type {any} */ s) => `    <li><a href="${sceneUrl(s.id)}">${esc(s.title)}</a><span>${esc(s.about)}</span></li>`;
 
 /** The page of a scene that holds every check. @param {import('./layer.mjs').Layer} L @param {string} id */
@@ -131,7 +134,7 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   const types = Object.fromEntries(scene.objects.map((/** @type {string} */ o) => [o, L.catalog[o]]));
   const { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout } = L.layer;
   const voice = { clips, gap: V.gap, rate: V.open.rate, drift: V.drift, volume: V.volume, shown: V.shown, captions: V.captions };
-  const artwork = Object.fromEntries([...artworkUsed(scene)].map((id) => [id, `${ARTWORK_PATH}${L.artwork[id].sha256}.png`]));
+  const artwork = Object.fromEntries([...artworkUsed(scene, L.catalog)].map((id) => [id, `${ARTWORK_PATH}${L.artwork[id].sha256}.png`]));
   const clipsOfEffects = Object.fromEntries(Object.entries(effectsOf(L, scene)).map(([id, clip]) =>
     [id, { file: `${SOUND_PATH}${clip.sha256}.wav`, seconds: clip.seconds }]));
   const sound = { ...L.layer.effects, clips: clipsOfEffects };
@@ -198,6 +201,26 @@ ${W.proves.map((/** @type {string} */ p) => `    <li>${esc(p)}</li>`).join('\n')
   <ul class="sl-scenes">
 ${L.collections.map((/** @type {any} */ c) => `    <li><a href="${collectionUrl(c.id)}">${esc(c.title)}</a><span>${esc(c.label)}</span></li>`).join('\n')}
 ${Object.values(L.scenes).filter((s) => !L.collections.some((/** @type {any} */ c) => c.scenes.includes(s.id))).map(sceneEntry).join('\n')}
+  </ul>
+${W.figures && Object.keys(L.figures).length ? `  <h2>${esc(W.figures)}</h2>
+  <ul class="sl-scenes">
+    <li><a href="${FIGURES_PATH}">${esc(W.figures)}</a><span>${esc(W.figuresAbout)}</span></li>
+  </ul>
+` : ''}</main>
+</body>
+</html>
+`;
+}
+
+/** The figures' page: each kind of figure, how many, and the gallery it stands in. @param {import('./layer.mjs').Layer} L */
+export function figuresOf(L) {
+  const W = L.layer.words;
+  return `${head(W.figures)}
+<body class="sl-page">
+<main class="sl-main sl-review">
+${header(W, W.figures, W.figuresAbout)}
+  <ul class="sl-scenes">
+${kindsOf(L).map((k) => `    <li><a href="${sceneUrl(galleryId(k.kit))}">${esc(fill(W.figureKind, { kind: k.label, count: k.figures.length }))}</a><span>${esc(k.says)}</span></li>`).join('\n')}
   </ul>
 </main>
 </body>

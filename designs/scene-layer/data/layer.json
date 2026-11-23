@@ -1,10 +1,16 @@
 {
   "$schema": "../contracts/layer.draft.schema.json",
-  "artwork": ["designs/scene-layer/data/artwork.json", "designs/infographic-layer/data/artwork.json"],
+  "artwork": ["designs/scene-layer/data/artwork.json", "designs/infographic-layer/data/artwork.json", "designs/infographic-layer/data/emblems.json"],
+  "kits": "designs/scene-layer/data/kits",
+  "gallery": { "floor": "studio-floor", "row": 10, "spacing": [2.1, 2.4], "wave": 0.3, "rest": 2.5, "view": "tilted" },
   "catalog": [
     {
       "path": "designs/scene-layer/data/objects",
       "held": "file"
+    },
+    {
+      "path": "designs/scene-layer/data/figures.json",
+      "held": "figures"
     },
     {
       "path": "src/content/workbench-learning-objects.json",
@@ -296,6 +302,9 @@
       "hours": "{value} h"
     },
     "scenes": "Scenes",
+    "figures": "The estate's providers, as figures",
+    "figuresAbout": "Each provider stood up from its PhotoCraft emblem: its body says what kind of provider it is, the thing it carries what it does, what it does when it runs its operation, its badge its runtime, and it wears its emblem. Pick one to read it.",
+    "figureKind": "{kind}: {count} providers",
     "proves": [
       "A scene is one document under one contract (contracts/scene.draft.schema.json), and one runtime (scripts/scene.js) plays every scene. The runtime names no scene.",
       "Building a scene writes data only: its object types (data/objects) and the scene (data/scenes). If a scene needs code, the layer is missing a piece, and the piece goes into the layer for every scene.",

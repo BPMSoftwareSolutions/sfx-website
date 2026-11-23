@@ -39,7 +39,7 @@ await import(pathToFileURL(path.join(DESIGN, 'scripts/timeline.js')).href);
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
-const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound', 'collections'];
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound', 'collections', 'kits', 'figures'];
 const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
   path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
@@ -68,6 +68,8 @@ const contracts = () => {
     collections: ajv.compile(SCHEMAS.collections),
     objects: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('objects-draft')),
     type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
+    kits: ajv.compile(SCHEMAS.kits),
+    figures: ajv.compile(SCHEMAS.figures),
   };
   compiled = { stamp, SCHEMAS, validators };
   return compiled;
@@ -370,8 +372,10 @@ export function artworkBytes(digest) {
 }
 
 /** @param {any} scene */
-export const artworkUsed = (scene) => new Set(scene.things.flatMap((/** @type {any} */ t) =>
-  Object.values(t.artwork ?? {}).map((/** @type {any} */ f) => f.asset)));
+export const artworkUsed = (scene, catalog = {}) => new Set([...scene.things.flatMap((/** @type {any} */ t) =>
+  Object.values(t.artwork ?? {}).map((/** @type {any} */ f) => f.asset)),
+  // and what the scene's types wear on their own faces (a provider's emblem on its figure)
+  ...scene.objects.flatMap((/** @type {string} */ o) => (catalog[o]?.faces ?? []).filter((/** @type {any} */ f) => f.artwork).map((/** @type {any} */ f) => f.artwork))]);
 
 export const SOUND_DIR = path.join(DESIGN, 'data/sound');
 
@@ -400,6 +404,151 @@ export function soundBytes(clip) {
 export const effectsOf = (L, scene) => Object.fromEntries(
   [...new Set((scene.effects ?? []).map((/** @type {any} */ fx) => fx.clip))].map((id) => [id, L.sound[id]]));
 
+/**
+ * The kits object types are put together from (data/layer.json kits: a folder of kit files, contracts/kits.draft.schema.json), each with its
+ * parameters' defaults, its file's and its own; with what loading them found. @param {any} layer
+ */
+function loadKits(layer) {
+  /** @type {Record<string, any>} */
+  const kits = {};
+  /** @type {string[]} */
+  const found = [];
+  if (!layer.kits) return { kits, found };
+  const { validators } = contracts();
+  for (const file of filesOf(layer.kits)) {
+    const doc = json(path.join(ROOT, file));
+    if (!validators.kits(doc)) { found.push(...said(file, validators.kits.errors)); continue; }
+    for (const [id, kit] of Object.entries(doc.kits)) {
+      if (kits[id]) { found.push(`${file}: kit ${id} is already declared`); continue; }
+      kits[id] = { ...kit, params: { ...doc.params, ...kit.params }, file };
+    }
+  }
+  return { kits, found };
+}
+
+const round = (/** @type {number} */ v) => Math.round(v * 10000) / 10000;
+const plus = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.map((v, i) => round(v + b[i]));
+
+/**
+ * An object type put together from kits by reference, in order (contracts/kits.draft.schema.json): each kit's parts, joints, faces and mounts, at the
+ * mount it is used on and riding that mount's joint, its parameters given; a later kit's action replaces an earlier one of the same name. The type is
+ * called by the labels of its kits that have one, joined. What cannot be put together is said, and the type is then held to the type contract and the
+ * rig rules like every type.
+ * @param {Record<string, any>} kits @param {{kit: string, mount?: string, with?: Record<string, any>}[]} uses
+ * @param {{ meaning: string, join: string }} given @returns {{ type: any, found: string[] }}
+ */
+export function assemble(kits, uses, { meaning, join }) {
+  /** @type {string[]} */
+  const found = [], labels = [];
+  /** @type {any} */
+  const type = { label: '', meaning, labelHeight: 0, parts: [], rig: { joints: [], actions: {} }, faces: [] };
+  /** @type {Map<string, {at: number[], joint?: string}>} */
+  const mounts = new Map();
+  for (const use of uses) {
+    const kit = kits[use.kit];
+    if (!kit) { found.push(`kit ${use.kit}: there is no such kit`); continue; }
+    const mount = use.mount ? mounts.get(use.mount) : undefined;
+    if (use.mount && !mount) { found.push(`kit ${use.kit}: no kit before it declares the mount ${use.mount}`); continue; }
+    const off = mount?.at ?? [0, 0, 0], on = mount?.joint;
+    /** @type {Record<string, any>} */
+    const values = { ...Object.fromEntries(Object.entries(kit.params ?? {}).map(([k, p]) => [k, /** @type {any} */ (p).color ?? /** @type {any} */ (p).count])), ...use.with };
+    const value = (/** @type {any} */ v) => {
+      if (typeof v !== 'string' || !v.startsWith('@')) return v;
+      if (!Object.hasOwn(values, v.slice(1))) found.push(`kit ${use.kit}: its parameter ${v} has no value`);
+      return values[v.slice(1)];
+    };
+    const part = (/** @type {any} */ p) => ({ ...p, at: plus(p.at, off), color: value(p.color), ...(p.repeat ? { repeat: { ...p.repeat, count: value(p.repeat.count) } } : {}) });
+    const jointOf = (/** @type {string} */ id) => type.rig.joints.find((/** @type {any} */ j) => j.id === id);
+    if (kit.parts) {
+      if (on && !jointOf(on)) found.push(`kit ${use.kit}: its mount rides ${on}, which is no joint before it`);
+      else (on ? jointOf(on).parts : type.parts).push(...kit.parts.map(part));
+    }
+    for (const j of kit.joints ?? []) {
+      const parent = j.parent ?? on;
+      type.rig.joints.push({ ...j, at: plus(j.at, off), ...(parent ? { parent } : {}), parts: j.parts.map(part) });
+    }
+    for (const f of kit.faces ?? []) { const joint = f.joint ?? on; type.faces.push({ ...f, at: plus(f.at, off), ...(joint ? { joint } : {}) }); }
+    for (const [name, m] of Object.entries(kit.mounts ?? {})) { const joint = /** @type {any} */ (m).joint ?? on; mounts.set(name, { at: plus(/** @type {any} */ (m).at, off), ...(joint ? { joint } : {}) }); }
+    Object.assign(type.rig.actions, kit.actions);
+    if (kit.labelHeight) type.labelHeight = Math.max(type.labelHeight, round(kit.labelHeight + off[1]));
+    if (kit.label) labels.push(kit.label);
+  }
+  type.label = labels.join(join);
+  if (!type.faces.length) delete type.faces;
+  return { type, found };
+}
+
+/**
+ * The figures a figures file stands up (contracts/figures.draft.schema.json): one type for each recipe in its folder, of the recipe's id, put together
+ * from the kit each of the recipe's motifs stands as, in the recipe's order, then the kits the file adds for that recipe; the values the file names
+ * (a frame's rim and glow) given to every kit that takes them, a recipe's other values to its own motif's kit, each color as the palette's. The figure
+ * wears the recipe's own artwork (its catalog keeps it under the recipe's id) on the file's face. It is called by its kits' labels, and what it is is
+ * the recipe's subject and what the recipe's description says it is (after its colon).
+ * @param {any} doc @param {string} file @param {Record<string, any>} kits
+ * @returns {{ types: Record<string, any>, figures: Record<string, {subject: any, kits: string[]}>, found: string[] }}
+ */
+function standFigures(doc, file, kits) {
+  const { validators } = contracts();
+  /** @type {Record<string, any>} */
+  const types = {}, figures = {};
+  /** @type {string[]} */
+  const found = [];
+  const colorOf = (/** @type {string} */ id, /** @type {string} */ hex) => {
+    const c = doc.colors[hex.toLowerCase()];
+    if (c === undefined) found.push(`${file}: ${id} gives the color ${hex}, which its colors do not read`);
+    return c;
+  };
+  for (const recipeFile of filesOf(doc.from)) {
+    const recipe = json(path.join(ROOT, recipeFile)), id = recipe.id;
+    /** @type {Record<string, any>} */
+    const shared = {};
+    for (const op of recipe.ops) for (const p of doc.params) if (typeof op.with?.[p] === 'string') shared[p] = colorOf(id, op.with[p]);
+    const uses = [];
+    for (const op of recipe.ops) {
+      if (!Object.hasOwn(doc.motifs, op.motif)) { found.push(`${file}: ${id} composes ${op.motif}, which its motifs do not stand up`); continue; }
+      const use = doc.motifs[op.motif];
+      if (!use) continue;
+      const takes = kits[use.kit]?.params ?? {};
+      const own = Object.fromEntries(Object.entries(op.with ?? {}).filter(([k, v]) => Object.hasOwn(takes, k) && !doc.params.includes(k) && typeof v === 'string').map(([k, v]) => [k, colorOf(id, /** @type {string} */ (v))]));
+      uses.push({ ...use, with: { ...Object.fromEntries(Object.entries(shared).filter(([k]) => Object.hasOwn(takes, k))), ...own, ...use.with } });
+    }
+    for (const use of doc.adds?.[id] ?? []) {
+      const takes = kits[use.kit]?.params ?? {};
+      uses.push({ ...use, with: { ...Object.fromEntries(Object.entries(shared).filter(([k]) => Object.hasOwn(takes, k))), ...use.with } });
+    }
+    const said_ = String(recipe.description), is = said_.includes(': ') ? said_.slice(said_.indexOf(': ') + 2) : said_;
+    const { type, found: put } = assemble(kits, uses, { meaning: `${recipe.subject?.id ?? id}: ${is}`, join: doc.join });
+    found.push(...put.map((p) => `${file}: ${id}: ${p}`));
+    const face = (type.faces ?? []).find((/** @type {any} */ f) => f.id === doc.wears);
+    if (!face) { found.push(`${file}: ${id}: none of its kits declares the face ${doc.wears} it wears its artwork on`); continue; }
+    face.artwork = id;
+    if (!validators.type(type)) { found.push(...said(`${file} ${id}`, validators.type.errors)); continue; }
+    types[id] = type;
+    figures[id] = { subject: recipe.subject, kits: uses.map((u) => u.kit) };
+  }
+  return { types, figures, found };
+}
+
+/**
+ * Every rule a figure breaks: the rig rules, with the action a pick plays, and the artwork it wears, which a catalog keeps with its PNG; [] when they
+ * hold. A figure is checked whole here, though no scene uses it yet.
+ * @param {Layer} L @returns {string[]}
+ */
+export function figureProblems(L) {
+  const out = [], wanted = [...new Set([L.layer.pick.action, L.layer.flow.arrive])];
+  for (const id of Object.keys(L.figures)) {
+    const type = L.catalog[id], where = L.sourceOf[id];
+    out.push(...rigProblems(id, type.parts, type.rig, { wanted }).map((/** @type {string} */ p) => `${where}: ${p}`));
+    for (const f of type.faces ?? []) {
+      if (!f.artwork) continue;
+      const a = L.artwork[f.artwork];
+      if (!a) out.push(`${where}: ${id} wears ${f.artwork}, which no artwork catalog keeps`);
+      else if (!fs.existsSync(path.join(a.dir ?? ARTWORK_DIR, `${a.sha256}.png`))) out.push(`${where}: no retained PNG for ${f.artwork} (${a.sha256})`);
+    }
+  }
+  return out;
+}
+
 /** The layer's settings, its catalog, the spatial settings and every scene, as they stand on disk, with what loading them found. */
 export function loadLayer() {
   const found = [], { validators, SCHEMAS } = contracts();
@@ -413,10 +562,26 @@ export function loadLayer() {
   const catalog = {};
   /** @type {Record<string, string>} */
   const sourceOf = {};
+  /** @type {Record<string, {subject: any, kits: string[]}>} */
+  const figures = {};
+  const { kits, found: kitFindings } = loadKits(layer);
+  found.push(...kitFindings);
   for (const source of layer.catalog ?? []) {
     for (const file of filesOf(source.path)) {
       const doc = json(path.join(ROOT, file));
       if (source.held === 'file' && !validators.objects(doc)) { found.push(...said(file, validators.objects.errors)); continue; }
+      if (source.held === 'figures') {
+        if (!validators.figures(doc)) { found.push(...said(file, validators.figures.errors)); continue; }
+        const stood = standFigures(doc, file, kits);
+        found.push(...stood.found);
+        for (const [id, type] of Object.entries(stood.types)) {
+          if (catalog[id]) { found.push(`${file}: ${id} is already declared in ${sourceOf[id]}`); continue; }
+          catalog[id] = type;
+          sourceOf[id] = file;
+          figures[id] = stood.figures[id];
+        }
+        continue;
+      }
       for (const [id, type] of Object.entries(doc.types ?? {})) {
         if (source.held === 'types' && !validators.type(type)) { found.push(...said(`${file} /types/${id}`, validators.type.errors)); continue; }
         if (catalog[id]) found.push(`${file}: ${id} is already declared in ${sourceOf[id]}`);
@@ -441,7 +606,7 @@ export function loadLayer() {
     const list = json(listFile), held = holdClips(list, path.relative(DESIGN, listFile).replaceAll('\\', '/'));
     if (held.length) found.push(...held); else clips = list.clips;
   }
-  return { layer, catalog, sourceOf, scenes, collections, clips, artwork, sound, spatial: spatial(layer), found };
+  return { layer, catalog, sourceOf, figures, kits, scenes, collections, clips, artwork, sound, spatial: spatial(layer), found };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
 
@@ -462,7 +627,8 @@ export function problems(L, id) {
   const refs = references(SCHEMAS.scene, scene, given, L.catalog);
   out.push(...refs.map((p) => `${file} ${p}`));
   if (refs.length) return Object.assign(out, { checked: refs.checked });
-  for (const asset of artworkUsed(scene)) {
+  for (const asset of artworkUsed(scene, L.catalog)) {
+    if (!L.artwork[asset]) { out.push(`${file}: a type it uses wears ${asset}, which no artwork catalog keeps`); continue; }
     const digest = L.artwork[asset].sha256;
     if (!fs.existsSync(path.join(L.artwork[asset].dir ?? ARTWORK_DIR, `${digest}.png`))) out.push(`${file}: no retained PNG for ${asset} (${digest})`);
   }

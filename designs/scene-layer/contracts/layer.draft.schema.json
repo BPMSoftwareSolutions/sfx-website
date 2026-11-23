@@ -63,13 +63,33 @@
           "held": {
             "enum": [
               "file",
-              "types"
+              "types",
+              "figures"
             ],
-            "description": "file: each file is the layer's own, held whole to contracts/objects.draft.schema.json. types: each file is held by its own contract elsewhere, and each of its types is held here to the draft's type, read where it is (by reference, never copied)."
+            "description": "file: each file is the layer's own, held whole to contracts/objects.draft.schema.json. types: each file is held by its own contract elsewhere, and each of its types is held here to the draft's type, read where it is (by reference, never copied). figures: the file says how types are stood up from another layer's recipes, put together from the layer's kits (contracts/figures.draft.schema.json); each type it stands up is held to the draft's type."
           }
         }
       },
       "description": "Where the object types every scene draws from are, in order; a type declared twice is a finding."
+    },
+    "kits": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9/._-]*$",
+      "description": "The folder of kit files, from the repository's root, that object types are put together from by reference (contracts/kits.draft.schema.json): a figures source of the catalog puts its types together from them. Absent: no kits."
+    },
+    "gallery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["floor", "row", "spacing", "wave", "view", "rest"],
+      "properties": {
+        "floor": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "The object a gallery's figures stand on: a type of the catalog, resolved by the gallery's own scene." },
+        "row": { "type": "integer", "minimum": 1, "maximum": 64, "description": "How many figures stand in a row." },
+        "spacing": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }, "description": "How far apart figures stand across a row and between rows, in world units." },
+        "wave": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "description": "Seconds between one figure playing its run and the next, so a wave runs through the gallery." },
+        "rest": { "type": "number", "minimum": 0, "maximum": 60, "description": "Seconds after the last figure starts before the gallery plays again." },
+        "view": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "The view a gallery opens on: a camera preset, resolved by the gallery's own scene." }
+      },
+      "description": "How a catalog's figures stand as a gallery: one scene for each kind of figure (the kit each is built on first), built when it is asked for and never written. Absent: no gallery."
     },
     "artwork": {
       "type": "array",
@@ -665,6 +685,18 @@
         "scenes": {
           "$ref": "#/$defs/words",
           "description": "The review page's heading over its scenes."
+        },
+        "figures": {
+          "$ref": "#/$defs/words",
+          "description": "The title of the figures' page, and the review page's heading over the galleries. Absent: no galleries are offered."
+        },
+        "figuresAbout": {
+          "$ref": "#/$defs/words",
+          "description": "One line under the figures' title, and the end of each gallery's about."
+        },
+        "figureKind": {
+          "$ref": "#/$defs/words",
+          "description": "A gallery's title: {kind} is the kit its figures are built on, {count} how many stand in it."
         },
         "proves": {
           "type": "array",

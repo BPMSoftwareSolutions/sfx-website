@@ -1,0 +1,451 @@
+{
+  "$schema": "../../contracts/kits.draft.schema.json",
+  "params": {
+    "glow": { "color": "teal" }
+  },
+  "kits": {
+    "prop-altitude": { "label": "peaks", "says": "holding up two peaks with an orb above them", "parts": [
+      { "mesh": "cone", "at": [0, 0.13, 0.09], "size": [0.1, 0.2, 0.1], "color": "slate" },
+      { "mesh": "cone", "at": [0.1, 0.1, 0.07], "size": [0.07, 0.14, 0.07], "color": "metal" },
+      { "mesh": "cone", "at": [0, 0.205, 0.09], "size": [0.035, 0.06, 0.035], "color": "white" },
+      { "mesh": "sphere", "at": [0.05, 0.27, 0.1], "size": [0.03, 0.03, 0.03], "color": "@glow", "glow": 0.9 }
+    ] },
+    "prop-angle": { "label": "angle brackets", "says": "holding angle brackets", "parts": [
+      { "mesh": "box", "at": [-0.01, 0.17, 0.09], "size": [0.025, 0.11, 0.03], "color": "@glow", "glow": 0.6, "rotate": [0, 0, -0.7] },
+      { "mesh": "box", "at": [-0.01, 0.09, 0.09], "size": [0.025, 0.11, 0.03], "color": "@glow", "glow": 0.6, "rotate": [0, 0, 0.7] },
+      { "mesh": "box", "at": [0.11, 0.17, 0.09], "size": [0.025, 0.11, 0.03], "color": "orchid", "glow": 0.4, "rotate": [0, 0, 0.7] },
+      { "mesh": "box", "at": [0.11, 0.09, 0.09], "size": [0.025, 0.11, 0.03], "color": "orchid", "glow": 0.4, "rotate": [0, 0, -0.7] }
+    ] },
+    "prop-bars": { "label": "bars", "says": "holding a bar chart", "parts": [
+      { "mesh": "box", "at": [0.03, 0.035, 0.09], "size": [0.2, 0.02, 0.07], "color": "metal" },
+      { "mesh": "box", "at": [-0.04, 0.085, 0.09], "size": [0.05, 0.08, 0.05], "color": "blue" },
+      { "mesh": "box", "at": [0.03, 0.115, 0.09], "size": [0.05, 0.14, 0.05], "color": "teal" },
+      { "mesh": "box", "at": [0.1, 0.145, 0.09], "size": [0.05, 0.2, 0.05], "color": "@glow", "glow": 0.5 }
+    ] },
+    "prop-bell": { "label": "a bell", "says": "ringing a bell", "parts": [
+      { "mesh": "cone", "at": [0.04, 0.13, 0.09], "size": [0.09, 0.13, 0.09], "color": "gold", "taper": 0.35 },
+      { "mesh": "sphere", "at": [0.04, 0.055, 0.09], "size": [0.025, 0.025, 0.025], "color": "metal" },
+      { "mesh": "sphere", "at": [0.04, 0.21, 0.09], "size": [0.025, 0.025, 0.025], "color": "gold" }
+    ] },
+    "prop-bits": { "label": "bits", "says": "holding a block of bits", "parts": [
+      { "mesh": "box", "at": [-0.02, 0.07, 0.09], "size": [0.045, 0.045, 0.045], "color": "white", "repeat": { "count": 3, "step": [0.055, 0, 0] } },
+      { "mesh": "box", "at": [-0.02, 0.125, 0.09], "size": [0.045, 0.045, 0.045], "color": "@glow", "glow": 0.6, "repeat": { "count": 3, "step": [0.055, 0, 0] } },
+      { "mesh": "box", "at": [-0.02, 0.18, 0.09], "size": [0.045, 0.045, 0.045], "color": "slate", "repeat": { "count": 3, "step": [0.055, 0, 0] } }
+    ] },
+    "prop-blueprint": { "label": "a blueprint", "says": "unrolling a blueprint", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.2, 0.09], "size": [0.03, 0.24, 0.03], "color": "blue", "rotate": [0, 0, 1.5708] },
+      { "mesh": "box", "at": [0.04, 0.115, 0.1], "size": [0.22, 0.16, 0.01], "color": "blue" },
+      { "mesh": "box", "at": [0.04, 0.06, 0.106], "size": [0.2, 0.004, 0.004], "color": "white", "glow": 0.4, "repeat": { "count": 4, "step": [0, 0.035, 0] } },
+      { "mesh": "box", "at": [-0.04, 0.115, 0.106], "size": [0.004, 0.14, 0.004], "color": "white", "glow": 0.4, "repeat": { "count": 3, "step": [0.08, 0, 0] } }
+    ] },
+    "prop-bolt": { "label": "a bolt", "says": "holding a bolt of lightning", "parts": [
+      { "mesh": "box", "at": [0.07, 0.2, 0.09], "size": [0.04, 0.11, 0.03], "color": "gold", "glow": 0.8, "rotate": [0, 0, -0.45] },
+      { "mesh": "box", "at": [0.045, 0.135, 0.09], "size": [0.1, 0.03, 0.03], "color": "gold", "glow": 0.8 },
+      { "mesh": "box", "at": [0.02, 0.07, 0.09], "size": [0.04, 0.11, 0.03], "color": "gold", "glow": 0.8, "rotate": [0, 0, -0.45] }
+    ] },
+    "prop-braces": { "label": "braces", "says": "holding a pair of braces", "parts": [
+      { "mesh": "box", "at": [-0.02, 0.165, 0.09], "size": [0.02, 0.075, 0.03], "color": "@glow", "glow": 0.6, "repeat": { "count": 2, "step": [0, -0.095, 0] } },
+      { "mesh": "box", "at": [-0.04, 0.118, 0.09], "size": [0.03, 0.02, 0.03], "color": "@glow", "glow": 0.6 },
+      { "mesh": "box", "at": [0.0, 0.21, 0.09], "size": [0.03, 0.02, 0.03], "color": "@glow", "glow": 0.6, "repeat": { "count": 2, "step": [0, -0.185, 0] } },
+      { "mesh": "box", "at": [0.11, 0.165, 0.09], "size": [0.02, 0.075, 0.03], "color": "orchid", "glow": 0.4, "repeat": { "count": 2, "step": [0, -0.095, 0] } },
+      { "mesh": "box", "at": [0.13, 0.118, 0.09], "size": [0.03, 0.02, 0.03], "color": "orchid", "glow": 0.4 },
+      { "mesh": "box", "at": [0.09, 0.21, 0.09], "size": [0.03, 0.02, 0.03], "color": "orchid", "glow": 0.4, "repeat": { "count": 2, "step": [0, -0.185, 0] } }
+    ] },
+    "prop-branches": { "label": "branches", "says": "holding a branching history", "parts": [
+      { "mesh": "cylinder", "at": [0.0, 0.13, 0.09], "size": [0.016, 0.2, 0.016], "color": "metal" },
+      { "mesh": "cylinder", "at": [0.045, 0.16, 0.09], "size": [0.013, 0.12, 0.013], "color": "metal", "rotate": [0, 0, -0.7] },
+      { "mesh": "sphere", "at": [0.0, 0.04, 0.09], "size": [0.028, 0.028, 0.028], "color": "blue" },
+      { "mesh": "sphere", "at": [0.0, 0.23, 0.09], "size": [0.028, 0.028, 0.028], "color": "@glow", "glow": 0.7 },
+      { "mesh": "sphere", "at": [0.09, 0.205, 0.09], "size": [0.028, 0.028, 0.028], "color": "ok", "glow": 0.5 }
+    ] },
+    "prop-bubble": { "label": "a speech bubble", "says": "holding up a speech bubble", "parts": [
+      { "mesh": "sphere", "at": [0.05, 0.17, 0.09], "size": [0.12, 0.085, 0.04], "color": "white" },
+      { "mesh": "wedge", "at": [0.0, 0.075, 0.09], "size": [0.05, 0.06, 0.03], "color": "white", "apex": 0.2, "rotate": [0, 0, 3.1416] },
+      { "mesh": "sphere", "at": [0.01, 0.17, 0.13], "size": [0.016, 0.016, 0.01], "color": "@glow", "glow": 0.9, "repeat": { "count": 3, "step": [0.04, 0, 0] } }
+    ] },
+    "prop-candles": { "label": "candles", "says": "holding a candlestick chart", "parts": [
+      { "mesh": "box", "at": [-0.03, 0.1, 0.09], "size": [0.006, 0.16, 0.006], "color": "ok", "glow": 0.4 },
+      { "mesh": "box", "at": [-0.03, 0.1, 0.09], "size": [0.035, 0.1, 0.035], "color": "ok", "glow": 0.3 },
+      { "mesh": "box", "at": [0.03, 0.14, 0.09], "size": [0.006, 0.13, 0.006], "color": "stop", "glow": 0.4 },
+      { "mesh": "box", "at": [0.03, 0.14, 0.09], "size": [0.035, 0.07, 0.035], "color": "stop", "glow": 0.3 },
+      { "mesh": "box", "at": [0.09, 0.16, 0.09], "size": [0.006, 0.18, 0.006], "color": "ok", "glow": 0.4 },
+      { "mesh": "box", "at": [0.09, 0.16, 0.09], "size": [0.035, 0.12, 0.035], "color": "ok", "glow": 0.3 }
+    ] },
+    "prop-capsule": { "label": "a capsule", "says": "holding a sealed capsule", "parts": [
+      { "mesh": "sphere", "at": [0.04, 0.1, 0.09], "size": [0.05, 0.07, 0.05], "color": "@glow", "glow": 0.3 },
+      { "mesh": "sphere", "at": [0.04, 0.17, 0.09], "size": [0.05, 0.07, 0.05], "color": "white" },
+      { "mesh": "cylinder", "at": [0.04, 0.135, 0.09], "size": [0.052, 0.012, 0.052], "color": "metal" }
+    ] },
+    "prop-chain": { "label": "a chain", "says": "holding a chain of links", "parts": [
+      { "mesh": "sphere", "at": [0.04, 0.07, 0.09], "size": [0.025, 0.045, 0.012], "color": "metal", "repeat": { "count": 2, "step": [0, 0.12, 0] } },
+      { "mesh": "sphere", "at": [0.04, 0.13, 0.09], "size": [0.012, 0.045, 0.025], "color": "@glow", "glow": 0.5 },
+      { "mesh": "sphere", "at": [0.04, 0.25, 0.09], "size": [0.012, 0.045, 0.025], "color": "metal" }
+    ] },
+    "prop-check-badge": { "label": "a rosette", "says": "holding up a rosette", "parts": [
+      { "mesh": "wedge", "at": [0.01, 0.05, 0.09], "size": [0.04, 0.08, 0.01], "color": "stop", "rotate": [0, 0, 3.1416], "repeat": { "count": 2, "step": [0.06, 0, 0] } },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.09], "size": [0.09, 0.02, 0.09], "color": "gold", "rotate": [1.5708, 0, 0] },
+      { "mesh": "box", "at": [0.02, 0.14, 0.105], "size": [0.025, 0.06, 0.02], "color": "ok", "glow": 0.6, "rotate": [0, 0, 0.7] },
+      { "mesh": "box", "at": [0.065, 0.16, 0.105], "size": [0.025, 0.11, 0.02], "color": "ok", "glow": 0.6, "rotate": [0, 0, -0.6] }
+    ] },
+    "prop-chip": { "label": "a chip", "says": "holding up a chip", "parts": [
+      { "mesh": "box", "at": [0.04, 0.13, 0.09], "size": [0.16, 0.16, 0.03], "color": "dark" },
+      { "mesh": "box", "at": [-0.05, 0.07, 0.09], "size": [0.03, 0.012, 0.012], "color": "metal", "repeat": { "count": 5, "step": [0, 0.03, 0] } },
+      { "mesh": "box", "at": [0.13, 0.07, 0.09], "size": [0.03, 0.012, 0.012], "color": "metal", "repeat": { "count": 5, "step": [0, 0.03, 0] } },
+      { "mesh": "box", "at": [0.04, 0.13, 0.106], "size": [0.07, 0.07, 0.01], "color": "@glow", "glow": 0.7 }
+    ] },
+    "prop-chunks": { "label": "chunks", "says": "carrying a stack of chunks", "parts": [
+      { "mesh": "box", "at": [0.02, 0.055, 0.09], "size": [0.1, 0.05, 0.08], "color": "blue", "rotate": [0, 0.2, 0] },
+      { "mesh": "box", "at": [0.06, 0.11, 0.09], "size": [0.1, 0.05, 0.08], "color": "@glow", "glow": 0.3, "rotate": [0, -0.15, 0] },
+      { "mesh": "box", "at": [0.03, 0.165, 0.09], "size": [0.1, 0.05, 0.08], "color": "teal", "rotate": [0, 0.3, 0] }
+    ] },
+    "prop-cogs": { "label": "two cogs", "says": "holding two meshing cogs", "parts": [
+      { "mesh": "cylinder", "at": [0.0, 0.11, 0.09], "size": [0.06, 0.03, 0.06], "color": "metal", "rotate": [1.5708, 0, 0] },
+      { "mesh": "box", "at": [0.0, 0.11, 0.09], "size": [0.15, 0.025, 0.03], "color": "metal" },
+      { "mesh": "box", "at": [0.0, 0.11, 0.09], "size": [0.15, 0.025, 0.03], "color": "metal", "rotate": [0, 0, 1.0472] },
+      { "mesh": "box", "at": [0.0, 0.11, 0.09], "size": [0.15, 0.025, 0.03], "color": "metal", "rotate": [0, 0, 2.0944] },
+      { "mesh": "cylinder", "at": [0.1, 0.19, 0.09], "size": [0.04, 0.03, 0.04], "color": "@glow", "glow": 0.3, "rotate": [1.5708, 0, 0] },
+      { "mesh": "box", "at": [0.1, 0.19, 0.09], "size": [0.1, 0.02, 0.03], "color": "@glow", "glow": 0.3 },
+      { "mesh": "box", "at": [0.1, 0.19, 0.09], "size": [0.1, 0.02, 0.03], "color": "@glow", "glow": 0.3, "rotate": [0, 0, 1.0472] },
+      { "mesh": "box", "at": [0.1, 0.19, 0.09], "size": [0.1, 0.02, 0.03], "color": "@glow", "glow": 0.3, "rotate": [0, 0, 2.0944] }
+    ] },
+    "prop-compass": { "label": "a compass", "says": "holding a compass", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.09], "size": [0.1, 0.025, 0.1], "color": "gold", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.104], "size": [0.085, 0.006, 0.085], "color": "white", "rotate": [1.5708, 0, 0] },
+      { "mesh": "wedge", "at": [0.04, 0.19, 0.11], "size": [0.03, 0.08, 0.006], "color": "stop", "glow": 0.4 },
+      { "mesh": "wedge", "at": [0.04, 0.11, 0.11], "size": [0.03, 0.08, 0.006], "color": "@glow", "glow": 0.4, "rotate": [0, 0, 3.1416] }
+    ] },
+    "prop-constellation": { "label": "a constellation", "says": "holding up a constellation", "parts": [
+      { "mesh": "sphere", "at": [-0.03, 0.08, 0.09], "size": [0.022, 0.022, 0.022], "color": "core", "glow": 0.9 },
+      { "mesh": "sphere", "at": [0.04, 0.2, 0.09], "size": [0.022, 0.022, 0.022], "color": "core", "glow": 0.9 },
+      { "mesh": "sphere", "at": [0.11, 0.12, 0.09], "size": [0.022, 0.022, 0.022], "color": "core", "glow": 0.9 },
+      { "mesh": "sphere", "at": [0.06, 0.05, 0.11], "size": [0.016, 0.016, 0.016], "color": "core", "glow": 0.9 },
+      { "mesh": "box", "at": [0.005, 0.14, 0.09], "size": [0.139, 0.006, 0.006], "color": "@glow", "glow": 0.7, "rotate": [0, 0, 1.0427] },
+      { "mesh": "box", "at": [0.075, 0.16, 0.09], "size": [0.106, 0.006, 0.006], "color": "@glow", "glow": 0.7, "rotate": [0, 0, -0.8520] },
+      { "mesh": "box", "at": [0.085, 0.085, 0.1], "size": [0.086, 0.006, 0.006], "color": "@glow", "glow": 0.7, "rotate": [0, 0, 0.9505] }
+    ] },
+    "prop-crate": { "label": "a crate", "says": "carrying a crate", "parts": [
+      { "mesh": "box", "at": [0.04, 0.11, 0.09], "size": [0.16, 0.14, 0.14], "color": { "mix": ["gold", "dark", 0.55] } },
+      { "mesh": "box", "at": [0.04, 0.07, 0.09], "size": [0.17, 0.02, 0.145], "color": { "mix": ["gold", "dark", 0.35] }, "repeat": { "count": 2, "step": [0, 0.08, 0] } },
+      { "mesh": "box", "at": [0.04, 0.11, 0.161], "size": [0.02, 0.17, 0.006], "color": { "mix": ["gold", "dark", 0.35] }, "rotate": [0, 0, 0.78] }
+    ] },
+    "prop-crc": { "label": "a checksum ring", "says": "holding a ring of bits around a check", "parts": [
+      { "mesh": "box", "at": [0.11, 0.15, 0.09], "size": [0.025, 0.025, 0.025], "color": "@glow", "glow": 0.6 },
+      { "mesh": "box", "at": [0.075, 0.211, 0.09], "size": [0.025, 0.025, 0.025], "color": "@glow", "glow": 0.6 },
+      { "mesh": "box", "at": [0.005, 0.211, 0.09], "size": [0.025, 0.025, 0.025], "color": "white" },
+      { "mesh": "box", "at": [-0.03, 0.15, 0.09], "size": [0.025, 0.025, 0.025], "color": "@glow", "glow": 0.6 },
+      { "mesh": "box", "at": [0.005, 0.089, 0.09], "size": [0.025, 0.025, 0.025], "color": "white" },
+      { "mesh": "box", "at": [0.075, 0.089, 0.09], "size": [0.025, 0.025, 0.025], "color": "@glow", "glow": 0.6 },
+      { "mesh": "box", "at": [0.03, 0.14, 0.095], "size": [0.02, 0.04, 0.015], "color": "ok", "glow": 0.7, "rotate": [0, 0, 0.7] },
+      { "mesh": "box", "at": [0.055, 0.155, 0.095], "size": [0.02, 0.07, 0.015], "color": "ok", "glow": 0.7, "rotate": [0, 0, -0.6] }
+    ] },
+    "prop-crown": { "label": "a crown", "says": "holding up a crown", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.085, 0.09], "size": [0.08, 0.06, 0.08], "color": "gold", "glow": 0.2 },
+      { "mesh": "cone", "at": [-0.02, 0.145, 0.15], "size": [0.02, 0.06, 0.02], "color": "gold", "glow": 0.2, "repeat": { "count": 3, "step": [0.06, 0, 0] } },
+      { "mesh": "cone", "at": [0.01, 0.145, 0.04], "size": [0.02, 0.06, 0.02], "color": "gold", "glow": 0.2, "repeat": { "count": 2, "step": [0.06, 0, 0] } },
+      { "mesh": "sphere", "at": [0.04, 0.085, 0.168], "size": [0.016, 0.016, 0.01], "color": "stop", "glow": 0.6 }
+    ] },
+    "prop-cycle": { "label": "a cycle", "says": "turning a cycle of arrows", "parts": [
+      { "mesh": "sphere", "at": [0.11, 0.15, 0.09], "size": [0.018, 0.018, 0.018], "color": "teal", "glow": 0.5 },
+      { "mesh": "sphere", "at": [0.075, 0.211, 0.09], "size": [0.018, 0.018, 0.018], "color": "teal", "glow": 0.5 },
+      { "mesh": "sphere", "at": [-0.03, 0.15, 0.09], "size": [0.018, 0.018, 0.018], "color": "teal", "glow": 0.5 },
+      { "mesh": "sphere", "at": [0.005, 0.089, 0.09], "size": [0.018, 0.018, 0.018], "color": "teal", "glow": 0.5 },
+      { "mesh": "cone", "at": [0.01, 0.215, 0.09], "size": [0.03, 0.05, 0.03], "color": "@glow", "glow": 0.7, "rotate": [0, 0, 1.5708] },
+      { "mesh": "cone", "at": [0.07, 0.085, 0.09], "size": [0.03, 0.05, 0.03], "color": "@glow", "glow": 0.7, "rotate": [0, 0, -1.5708] }
+    ] },
+    "prop-cylinder": { "label": "a database", "says": "carrying a database", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.06, 0.09], "size": [0.08, 0.05, 0.08], "color": "blue", "repeat": { "count": 3, "step": [0, 0.055, 0] } },
+      { "mesh": "cylinder", "at": [0.04, 0.0875, 0.09], "size": [0.082, 0.008, 0.082], "color": "@glow", "glow": 0.7, "repeat": { "count": 2, "step": [0, 0.055, 0] } },
+      { "mesh": "cylinder", "at": [0.04, 0.2, 0.09], "size": [0.08, 0.01, 0.08], "color": { "mix": ["blue", "white", 0.3] } }
+    ] },
+    "prop-dots": { "label": "dots in a row", "says": "holding dots in a row, one after another", "parts": [
+      { "mesh": "box", "at": [0.04, 0.12, 0.09], "size": [0.16, 0.008, 0.008], "color": "metal" },
+      { "mesh": "sphere", "at": [-0.02, 0.12, 0.09], "size": [0.03, 0.03, 0.03], "color": "@glow", "glow": 0.7, "repeat": { "count": 3, "step": [0.06, 0, 0] } }
+    ] },
+    "prop-editor": { "label": "an editor", "says": "holding an editor", "parts": [
+      { "mesh": "box", "at": [0.04, 0.05, 0.09], "size": [0.03, 0.06, 0.03], "color": "metal" },
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.2, 0.14, 0.02], "color": "dark" },
+      { "mesh": "box", "at": [0.04, 0.15, 0.101], "size": [0.18, 0.12, 0.004], "color": { "mix": ["dark", "blue", 0.25] } },
+      { "mesh": "box", "at": [0.01, 0.19, 0.104], "size": [0.1, 0.008, 0.004], "color": "@glow", "glow": 0.6, "repeat": { "count": 4, "step": [0, -0.025, 0] } },
+      { "mesh": "box", "at": [0.09, 0.115, 0.104], "size": [0.008, 0.02, 0.004], "color": "white", "glow": 0.8 }
+    ] },
+    "prop-envelope": { "label": "an envelope", "says": "holding an envelope", "parts": [
+      { "mesh": "box", "at": [0.04, 0.12, 0.09], "size": [0.2, 0.13, 0.025], "color": "white" },
+      { "mesh": "wedge", "at": [0.04, 0.15, 0.104], "size": [0.2, 0.07, 0.006], "color": { "mix": ["white", "slate", 0.3] }, "rotate": [0, 0, 3.1416] },
+      { "mesh": "sphere", "at": [0.04, 0.12, 0.11], "size": [0.02, 0.02, 0.008], "color": "stop", "glow": 0.3 }
+    ] },
+    "prop-evidence": { "label": "an evidence bag", "says": "holding a sealed evidence bag", "parts": [
+      { "mesh": "box", "at": [0.04, 0.13, 0.09], "size": [0.15, 0.19, 0.02], "color": { "mix": ["white", "slate", 0.2] } },
+      { "mesh": "box", "at": [0.04, 0.205, 0.09], "size": [0.15, 0.03, 0.022], "color": "stop" },
+      { "mesh": "box", "at": [0.04, 0.11, 0.101], "size": [0.1, 0.05, 0.004], "color": "white" },
+      { "mesh": "sphere", "at": [0.09, 0.06, 0.1], "size": [0.02, 0.02, 0.01], "color": "@glow", "glow": 0.7 }
+    ] },
+    "prop-exchange": { "label": "a pair of arrows", "says": "holding arrows going both ways", "parts": [
+      { "mesh": "cylinder", "at": [0.03, 0.17, 0.09], "size": [0.012, 0.16, 0.012], "color": "@glow", "glow": 0.6, "rotate": [0, 0, 1.5708] },
+      { "mesh": "cone", "at": [0.13, 0.17, 0.09], "size": [0.03, 0.05, 0.03], "color": "@glow", "glow": 0.6, "rotate": [0, 0, -1.5708] },
+      { "mesh": "cylinder", "at": [0.05, 0.09, 0.09], "size": [0.012, 0.16, 0.012], "color": "white", "rotate": [0, 0, 1.5708] },
+      { "mesh": "cone", "at": [-0.05, 0.09, 0.09], "size": [0.03, 0.05, 0.03], "color": "white", "rotate": [0, 0, 1.5708] }
+    ] },
+    "prop-eye": { "label": "an eye", "says": "holding up a watchful eye", "parts": [
+      { "mesh": "sphere", "at": [0.04, 0.14, 0.09], "size": [0.1, 0.06, 0.04], "color": "white" },
+      { "mesh": "cylinder", "at": [0.04, 0.14, 0.128], "size": [0.04, 0.008, 0.04], "color": "@glow", "glow": 0.7, "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.14, 0.133], "size": [0.018, 0.008, 0.018], "color": "dark", "rotate": [1.5708, 0, 0] }
+    ] },
+    "prop-file": { "label": "a file", "says": "holding a file", "parts": [
+      { "mesh": "box", "at": [0.04, 0.12, 0.09], "size": [0.14, 0.18, 0.015], "color": "white" },
+      { "mesh": "wedge", "at": [0.09, 0.19, 0.092], "size": [0.04, 0.04, 0.016], "color": "slate", "apex": 0 },
+      { "mesh": "box", "at": [0.03, 0.15, 0.099], "size": [0.09, 0.008, 0.004], "color": "slate", "repeat": { "count": 4, "step": [0, -0.025, 0] } }
+    ] },
+    "prop-fingerprint": { "label": "a fingerprint", "says": "holding up a fingerprint", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.084], "size": [0.065, 0.006, 0.085], "color": "dark", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.088], "size": [0.052, 0.006, 0.07], "color": "@glow", "glow": 0.7, "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.092], "size": [0.04, 0.006, 0.055], "color": "dark", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.096], "size": [0.028, 0.006, 0.04], "color": "@glow", "glow": 0.7, "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.1], "size": [0.014, 0.006, 0.022], "color": "dark", "rotate": [1.5708, 0, 0] }
+    ] },
+    "prop-flow": { "label": "a flow", "says": "holding a little flow of steps", "parts": [
+      { "mesh": "sphere", "at": [-0.03, 0.08, 0.09], "size": [0.03, 0.03, 0.03], "color": "blue" },
+      { "mesh": "sphere", "at": [0.04, 0.18, 0.09], "size": [0.03, 0.03, 0.03], "color": "@glow", "glow": 0.6 },
+      { "mesh": "sphere", "at": [0.11, 0.08, 0.09], "size": [0.03, 0.03, 0.03], "color": "ok" },
+      { "mesh": "box", "at": [0.005, 0.13, 0.09], "size": [0.122, 0.01, 0.01], "color": "metal", "rotate": [0, 0, 0.9601] },
+      { "mesh": "box", "at": [0.075, 0.13, 0.09], "size": [0.122, 0.01, 0.01], "color": "metal", "rotate": [0, 0, -0.9601] }
+    ] },
+    "prop-folder": { "label": "a folder", "says": "holding a folder", "parts": [
+      { "mesh": "box", "at": [0.04, 0.11, 0.09], "size": [0.2, 0.14, 0.02], "color": "gold" },
+      { "mesh": "box", "at": [-0.02, 0.19, 0.09], "size": [0.07, 0.025, 0.02], "color": "gold" },
+      { "mesh": "box", "at": [0.04, 0.1, 0.102], "size": [0.2, 0.12, 0.005], "color": { "mix": ["gold", "white", 0.3] } }
+    ] },
+    "prop-gear": { "label": "a gear", "says": "holding a gear", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.09], "size": [0.07, 0.035, 0.07], "color": "metal", "rotate": [1.5708, 0, 0] },
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.18, 0.03, 0.035], "color": "metal" },
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.18, 0.03, 0.035], "color": "metal", "rotate": [0, 0, 1.0472] },
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.18, 0.03, 0.035], "color": "metal", "rotate": [0, 0, 2.0944] },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.09], "size": [0.025, 0.04, 0.025], "color": "@glow", "glow": 0.7, "rotate": [1.5708, 0, 0] }
+    ] },
+    "prop-globe": { "label": "a globe", "says": "holding a globe", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.04, 0.09], "size": [0.012, 0.05, 0.012], "color": "metal" },
+      { "mesh": "sphere", "at": [0.04, 0.15, 0.09], "size": [0.09, 0.09, 0.09], "color": "blue" },
+      { "mesh": "ring", "at": [0.04, 0.15, 0.09], "size": [0.093, 0.6, 0.093], "color": "@glow", "glow": 0.6 },
+      { "mesh": "ring", "at": [0.04, 0.15, 0.09], "size": [0.093, 0.6, 0.093], "color": "@glow", "glow": 0.6, "rotate": [0, 0, 1.5708] }
+    ] },
+    "prop-graph": { "label": "a graph", "says": "holding a graph of nodes", "parts": [
+      { "mesh": "sphere", "at": [-0.02, 0.07, 0.09], "size": [0.028, 0.028, 0.028], "color": "blue" },
+      { "mesh": "sphere", "at": [0.1, 0.08, 0.09], "size": [0.028, 0.028, 0.028], "color": "teal" },
+      { "mesh": "sphere", "at": [0.04, 0.2, 0.09], "size": [0.028, 0.028, 0.028], "color": "@glow", "glow": 0.7 },
+      { "mesh": "box", "at": [0.01, 0.135, 0.09], "size": [0.143, 0.008, 0.008], "color": "metal", "rotate": [0, 0, 1.1384] },
+      { "mesh": "box", "at": [0.07, 0.14, 0.09], "size": [0.134, 0.008, 0.008], "color": "metal", "rotate": [0, 0, 2.0344] },
+      { "mesh": "box", "at": [0.04, 0.075, 0.09], "size": [0.12, 0.008, 0.008], "color": "metal", "rotate": [0, 0, 0.0831] }
+    ] },
+    "prop-hash": { "label": "a hash", "says": "holding up a hash", "parts": [
+      { "mesh": "box", "at": [0.01, 0.13, 0.09], "size": [0.02, 0.18, 0.02], "color": "@glow", "glow": 0.6, "rotate": [0, 0, -0.15] },
+      { "mesh": "box", "at": [0.07, 0.13, 0.09], "size": [0.02, 0.18, 0.02], "color": "@glow", "glow": 0.6, "rotate": [0, 0, -0.15] },
+      { "mesh": "box", "at": [0.04, 0.165, 0.09], "size": [0.16, 0.02, 0.02], "color": "@glow", "glow": 0.6 },
+      { "mesh": "box", "at": [0.04, 0.095, 0.09], "size": [0.16, 0.02, 0.02], "color": "@glow", "glow": 0.6 }
+    ] },
+    "prop-house": { "label": "a house", "says": "holding a little house", "parts": [
+      { "mesh": "box", "at": [0.04, 0.08, 0.09], "size": [0.14, 0.1, 0.12], "color": "white" },
+      { "mesh": "wedge", "at": [0.04, 0.17, 0.09], "size": [0.17, 0.08, 0.13], "color": "stop" },
+      { "mesh": "box", "at": [0.04, 0.06, 0.152], "size": [0.035, 0.06, 0.005], "color": { "mix": ["gold", "dark", 0.5] } },
+      { "mesh": "box", "at": [0.085, 0.09, 0.152], "size": [0.03, 0.03, 0.005], "color": "@glow", "glow": 0.8 }
+    ] },
+    "prop-infra": { "label": "a server rack", "says": "carrying a server rack", "parts": [
+      { "mesh": "box", "at": [0.04, 0.13, 0.09], "size": [0.12, 0.22, 0.1], "color": "dark" },
+      { "mesh": "box", "at": [0.03, 0.06, 0.142], "size": [0.08, 0.025, 0.005], "color": { "mix": ["dark", "slate", 0.4] }, "repeat": { "count": 5, "step": [0, 0.035, 0] } },
+      { "mesh": "sphere", "at": [0.08, 0.06, 0.145], "size": [0.008, 0.008, 0.008], "color": "@glow", "glow": 1, "repeat": { "count": 5, "step": [0, 0.035, 0] } }
+    ] },
+    "prop-ingress": { "label": "a gateway arch", "says": "holding a gateway arch with a way in", "parts": [
+      { "mesh": "box", "at": [-0.02, 0.11, 0.09], "size": [0.03, 0.18, 0.03], "color": "metal", "repeat": { "count": 2, "step": [0.12, 0, 0] } },
+      { "mesh": "box", "at": [0.04, 0.215, 0.09], "size": [0.16, 0.03, 0.035], "color": "@glow", "glow": 0.5 },
+      { "mesh": "cone", "at": [0.04, 0.11, 0.12], "size": [0.03, 0.05, 0.03], "color": "@glow", "glow": 0.7, "rotate": [-1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.11, 0.17], "size": [0.01, 0.08, 0.01], "color": "@glow", "glow": 0.7, "rotate": [-1.5708, 0, 0] }
+    ] },
+    "prop-integer": { "label": "number tiles", "says": "holding up number tiles", "parts": [
+      { "mesh": "box", "at": [-0.02, 0.12, 0.09], "size": [0.05, 0.07, 0.02], "color": "white", "repeat": { "count": 3, "step": [0.06, 0, 0] } },
+      { "mesh": "box", "at": [-0.02, 0.12, 0.101], "size": [0.012, 0.045, 0.004], "color": "dark", "repeat": { "count": 3, "step": [0.06, 0, 0] } },
+      { "mesh": "box", "at": [0.04, 0.165, 0.101], "size": [0.04, 0.008, 0.004], "color": "@glow", "glow": 0.7 }
+    ] },
+    "prop-kernel": { "label": "a kernel core", "says": "holding a glowing core in its orbits", "parts": [
+      { "mesh": "sphere", "at": [0.04, 0.15, 0.09], "size": [0.04, 0.04, 0.04], "color": "@glow", "glow": 0.95 },
+      { "mesh": "ring", "at": [0.04, 0.15, 0.09], "size": [0.09, 0.5, 0.09], "color": "violet", "glow": 0.5, "rotate": [0.6, 0, 0] },
+      { "mesh": "ring", "at": [0.04, 0.15, 0.09], "size": [0.09, 0.5, 0.09], "color": "blue", "glow": 0.5, "rotate": [-0.6, 0, 0.9] },
+      { "mesh": "ring", "at": [0.04, 0.15, 0.09], "size": [0.09, 0.5, 0.09], "color": "orchid", "glow": 0.5, "rotate": [1.2, 0.6, 0] }
+    ] },
+    "prop-key": { "label": "a key", "says": "holding a key", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.21, 0.09], "size": [0.04, 0.015, 0.04], "color": "gold", "glow": 0.2, "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.21, 0.09], "size": [0.018, 0.017, 0.018], "color": "dark", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.11, 0.09], "size": [0.012, 0.14, 0.012], "color": "gold", "glow": 0.2 },
+      { "mesh": "box", "at": [0.06, 0.06, 0.09], "size": [0.04, 0.015, 0.012], "color": "gold", "glow": 0.2 },
+      { "mesh": "box", "at": [0.055, 0.09, 0.09], "size": [0.03, 0.015, 0.012], "color": "gold", "glow": 0.2 }
+    ] },
+    "prop-layers": { "label": "layers", "says": "holding a stack of layers", "parts": [
+      { "mesh": "box", "at": [0.03, 0.06, 0.09], "size": [0.16, 0.025, 0.12], "color": "blue" },
+      { "mesh": "box", "at": [0.04, 0.1, 0.09], "size": [0.16, 0.025, 0.12], "color": "@glow", "glow": 0.3 },
+      { "mesh": "box", "at": [0.05, 0.14, 0.09], "size": [0.16, 0.025, 0.12], "color": "teal" }
+    ] },
+    "prop-migrate": { "label": "a migration", "says": "moving one block on to the next", "parts": [
+      { "mesh": "box", "at": [-0.02, 0.1, 0.09], "size": [0.07, 0.07, 0.07], "color": "slate" },
+      { "mesh": "box", "at": [0.12, 0.17, 0.09], "size": [0.07, 0.07, 0.07], "color": "@glow", "glow": 0.4 },
+      { "mesh": "cylinder", "at": [0.045, 0.13, 0.09], "size": [0.01, 0.08, 0.01], "color": "white", "rotate": [0, 0, -1.0] },
+      { "mesh": "cone", "at": [0.08, 0.152, 0.09], "size": [0.025, 0.04, 0.025], "color": "white", "rotate": [0, 0, -1.0] }
+    ] },
+    "prop-page": { "label": "a page", "says": "holding a page", "parts": [
+      { "mesh": "box", "at": [0.04, 0.13, 0.09], "size": [0.15, 0.2, 0.012], "color": "white" },
+      { "mesh": "box", "at": [0.03, 0.2, 0.098], "size": [0.1, 0.015, 0.004], "color": "@glow", "glow": 0.5 },
+      { "mesh": "box", "at": [0.04, 0.165, 0.098], "size": [0.11, 0.008, 0.004], "color": "slate", "repeat": { "count": 5, "step": [0, -0.025, 0] } }
+    ] },
+    "prop-password": { "label": "a password", "says": "holding a hidden password under a lock", "parts": [
+      { "mesh": "box", "at": [0.04, 0.1, 0.09], "size": [0.2, 0.07, 0.02], "color": "dark" },
+      { "mesh": "sphere", "at": [-0.02, 0.1, 0.104], "size": [0.015, 0.015, 0.008], "color": "white", "glow": 0.7, "repeat": { "count": 4, "step": [0.04, 0, 0] } },
+      { "mesh": "box", "at": [0.04, 0.18, 0.09], "size": [0.07, 0.06, 0.03], "color": "gold" },
+      { "mesh": "box", "at": [0.02, 0.225, 0.09], "size": [0.012, 0.04, 0.012], "color": "gold", "repeat": { "count": 2, "step": [0.04, 0, 0] } },
+      { "mesh": "box", "at": [0.04, 0.245, 0.09], "size": [0.052, 0.012, 0.012], "color": "gold" }
+    ] },
+    "prop-person": { "label": "a person", "says": "holding up a little person", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.05, 0.09], "size": [0.06, 0.012, 0.06], "color": "metal" },
+      { "mesh": "cone", "at": [0.04, 0.115, 0.09], "size": [0.055, 0.11, 0.055], "color": "@glow", "glow": 0.3, "taper": 0.4 },
+      { "mesh": "sphere", "at": [0.04, 0.2, 0.09], "size": [0.035, 0.035, 0.035], "color": { "mix": ["gold", "white", 0.4] } }
+    ] },
+    "prop-plane": { "label": "a paper plane", "says": "launching a paper plane", "parts": [
+      { "mesh": "wedge", "at": [0.04, 0.15, 0.09], "size": [0.08, 0.2, 0.02], "color": "white", "rotate": [0, 0, -1.5708] },
+      { "mesh": "wedge", "at": [0.04, 0.14, 0.1], "size": [0.06, 0.2, 0.02], "color": { "mix": ["white", "slate", 0.25] }, "rotate": [-0.5, 0, -1.5708] },
+      { "mesh": "box", "at": [0.0, 0.15, 0.09], "size": [0.1, 0.006, 0.006], "color": "@glow", "glow": 0.6 }
+    ] },
+    "prop-platform": { "label": "a platform", "says": "carrying a platform", "parts": [
+      { "mesh": "box", "at": [0.04, 0.08, 0.09], "size": [0.2, 0.03, 0.14], "color": "metal" },
+      { "mesh": "box", "at": [-0.03, 0.125, 0.04], "size": [0.02, 0.07, 0.02], "color": "metal", "repeat": { "count": 2, "step": [0.14, 0, 0] } },
+      { "mesh": "box", "at": [-0.03, 0.125, 0.14], "size": [0.02, 0.07, 0.02], "color": "metal", "repeat": { "count": 2, "step": [0.14, 0, 0] } },
+      { "mesh": "box", "at": [0.04, 0.17, 0.09], "size": [0.16, 0.025, 0.11], "color": "@glow", "glow": 0.3 }
+    ] },
+    "prop-plug": { "label": "a plug", "says": "holding a plug", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.06, 0.09], "size": [0.012, 0.06, 0.012], "color": "dark" },
+      { "mesh": "box", "at": [0.04, 0.13, 0.09], "size": [0.08, 0.1, 0.07], "color": "white" },
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.082, 0.01, 0.072], "color": "@glow", "glow": 0.7 },
+      { "mesh": "box", "at": [0.02, 0.2, 0.09], "size": [0.012, 0.05, 0.012], "color": "metal", "repeat": { "count": 2, "step": [0.04, 0, 0] } }
+    ] },
+    "prop-projector": { "label": "a projector", "says": "projecting a beam of light", "parts": [
+      { "mesh": "box", "at": [0.02, 0.09, 0.09], "size": [0.14, 0.07, 0.11], "color": "dark" },
+      { "mesh": "cylinder", "at": [0.06, 0.09, 0.155], "size": [0.03, 0.04, 0.03], "color": "metal", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cone", "at": [0.06, 0.09, 0.235], "size": [0.06, 0.12, 0.06], "color": "@glow", "glow": 0.6, "taper": 0.15, "rotate": [-1.5708, 0, 0] }
+    ] },
+    "prop-prompt": { "label": "a terminal", "says": "holding a terminal with a waiting prompt", "parts": [
+      { "mesh": "box", "at": [0.04, 0.14, 0.09], "size": [0.2, 0.14, 0.025], "color": "dark" },
+      { "mesh": "box", "at": [-0.02, 0.155, 0.104], "size": [0.02, 0.045, 0.006], "color": "@glow", "glow": 0.9, "rotate": [0, 0, 0.7] },
+      { "mesh": "box", "at": [-0.02, 0.125, 0.104], "size": [0.02, 0.045, 0.006], "color": "@glow", "glow": 0.9, "rotate": [0, 0, -0.7] },
+      { "mesh": "box", "at": [0.04, 0.115, 0.104], "size": [0.05, 0.012, 0.006], "color": "white", "glow": 0.8 }
+    ] },
+    "prop-pulse": { "label": "a pulse line", "says": "holding a live pulse line", "parts": [
+      { "mesh": "box", "at": [0.04, 0.14, 0.09], "size": [0.22, 0.12, 0.012], "color": "dark" },
+      { "mesh": "box", "at": [-0.04, 0.14, 0.098], "size": [0.06, 0.008, 0.006], "color": "ok", "glow": 0.9 },
+      { "mesh": "box", "at": [0.0, 0.16, 0.098], "size": [0.008, 0.08, 0.006], "color": "ok", "glow": 0.9, "rotate": [0, 0, -0.3] },
+      { "mesh": "box", "at": [0.03, 0.14, 0.098], "size": [0.008, 0.1, 0.006], "color": "ok", "glow": 0.9, "rotate": [0, 0, 0.3] },
+      { "mesh": "box", "at": [0.09, 0.14, 0.098], "size": [0.06, 0.008, 0.006], "color": "ok", "glow": 0.9 }
+    ] },
+    "prop-puzzle": { "label": "a puzzle piece", "says": "holding a puzzle piece that fits", "parts": [
+      { "mesh": "box", "at": [0.04, 0.12, 0.09], "size": [0.12, 0.12, 0.03], "color": "@glow", "glow": 0.25 },
+      { "mesh": "sphere", "at": [0.04, 0.19, 0.09], "size": [0.025, 0.025, 0.015], "color": "@glow", "glow": 0.25 },
+      { "mesh": "sphere", "at": [0.11, 0.12, 0.09], "size": [0.025, 0.025, 0.015], "color": "@glow", "glow": 0.25 }
+    ] },
+    "prop-report": { "label": "a report", "says": "holding a report", "parts": [
+      { "mesh": "box", "at": [0.04, 0.13, 0.09], "size": [0.16, 0.2, 0.012], "color": "white" },
+      { "mesh": "box", "at": [0.03, 0.2, 0.098], "size": [0.1, 0.012, 0.004], "color": "slate" },
+      { "mesh": "box", "at": [0.0, 0.09, 0.098], "size": [0.025, 0.04, 0.004], "color": "teal" },
+      { "mesh": "box", "at": [0.035, 0.1, 0.098], "size": [0.025, 0.06, 0.004], "color": "blue" },
+      { "mesh": "box", "at": [0.07, 0.11, 0.098], "size": [0.025, 0.08, 0.004], "color": "@glow", "glow": 0.6 }
+    ] },
+    "prop-roots": { "label": "roots", "says": "holding a seedling with its roots", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.17, 0.09], "size": [0.016, 0.1, 0.016], "color": "ok" },
+      { "mesh": "sphere", "at": [0.04, 0.235, 0.09], "size": [0.04, 0.025, 0.03], "color": "ok", "glow": 0.3 },
+      { "mesh": "cylinder", "at": [0.01, 0.09, 0.09], "size": [0.01, 0.1, 0.01], "color": { "mix": ["gold", "dark", 0.5] }, "rotate": [0, 0, 0.6] },
+      { "mesh": "cylinder", "at": [0.07, 0.09, 0.09], "size": [0.01, 0.1, 0.01], "color": { "mix": ["gold", "dark", 0.5] }, "rotate": [0, 0, -0.6] },
+      { "mesh": "cylinder", "at": [0.04, 0.07, 0.09], "size": [0.01, 0.11, 0.01], "color": "@glow", "glow": 0.3 }
+    ] },
+    "prop-scales": { "label": "scales", "says": "holding a pair of scales", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.03, 0.09], "size": [0.05, 0.015, 0.05], "color": "gold" },
+      { "mesh": "cylinder", "at": [0.04, 0.11, 0.09], "size": [0.012, 0.18, 0.012], "color": "gold" },
+      { "mesh": "box", "at": [0.04, 0.2, 0.09], "size": [0.2, 0.012, 0.012], "color": "gold" },
+      { "mesh": "box", "at": [-0.05, 0.17, 0.09], "size": [0.004, 0.06, 0.004], "color": "metal", "repeat": { "count": 2, "step": [0.18, 0, 0] } },
+      { "mesh": "cylinder", "at": [-0.05, 0.14, 0.09], "size": [0.04, 0.012, 0.04], "color": "@glow", "glow": 0.4, "repeat": { "count": 2, "step": [0.18, 0, 0] } }
+    ] },
+    "prop-shield-check": { "label": "a small shield", "says": "holding a small shield marked with a check", "parts": [
+      { "mesh": "box", "at": [0.04, 0.16, 0.09], "size": [0.14, 0.12, 0.03], "color": { "mix": ["metal", "white", 0.3] } },
+      { "mesh": "wedge", "at": [0.04, 0.06, 0.09], "size": [0.14, 0.08, 0.03], "color": { "mix": ["metal", "white", 0.3] }, "rotate": [0, 0, 3.1416] },
+      { "mesh": "box", "at": [0.04, 0.222, 0.09], "size": [0.145, 0.014, 0.034], "color": "@glow", "glow": 0.6 },
+      { "mesh": "box", "at": [0.02, 0.13, 0.108], "size": [0.02, 0.045, 0.01], "color": "ok", "glow": 0.8, "rotate": [0, 0, 0.7] },
+      { "mesh": "box", "at": [0.06, 0.15, 0.108], "size": [0.02, 0.09, 0.01], "color": "ok", "glow": 0.8, "rotate": [0, 0, -0.6] }
+    ] },
+    "prop-sparkle": { "label": "a sparkle", "says": "holding up a sparkle", "parts": [
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.028, 0.22, 0.028], "color": "@glow", "glow": 0.9 },
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.028, 0.22, 0.028], "color": "@glow", "glow": 0.9, "rotate": [0, 0, 1.5708] },
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.02, 0.12, 0.02], "color": "@glow", "glow": 0.9, "rotate": [0, 0, 0.7854] },
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.02, 0.12, 0.02], "color": "@glow", "glow": 0.9, "rotate": [0, 0, -0.7854] },
+      { "mesh": "sphere", "at": [0.04, 0.15, 0.09], "size": [0.03, 0.03, 0.03], "color": "white", "glow": 1 }
+    ] },
+    "prop-squeeze": { "label": "a press", "says": "squeezing a block in a press", "parts": [
+      { "mesh": "box", "at": [0.04, 0.04, 0.09], "size": [0.16, 0.02, 0.1], "color": "metal", "repeat": { "count": 2, "step": [0, 0.18, 0] } },
+      { "mesh": "cylinder", "at": [-0.03, 0.13, 0.09], "size": [0.008, 0.18, 0.008], "color": "metal", "repeat": { "count": 2, "step": [0.14, 0, 0] } },
+      { "mesh": "box", "at": [0.04, 0.13, 0.09], "size": [0.12, 0.06, 0.08], "color": "@glow", "glow": 0.4 }
+    ] },
+    "prop-star": { "label": "a star", "says": "holding up a star", "parts": [
+      { "mesh": "sphere", "at": [0.04, 0.15, 0.09], "size": [0.035, 0.035, 0.015], "color": "gold", "glow": 0.6 },
+      { "mesh": "cone", "at": [0.04, 0.2, 0.09], "size": [0.025, 0.07, 0.012], "color": "gold", "glow": 0.6 },
+      { "mesh": "cone", "at": [-0.0076, 0.1655, 0.09], "size": [0.025, 0.07, 0.012], "color": "gold", "glow": 0.6, "rotate": [0, 0, 1.2566] },
+      { "mesh": "cone", "at": [0.0106, 0.1095, 0.09], "size": [0.025, 0.07, 0.012], "color": "gold", "glow": 0.6, "rotate": [0, 0, 2.5133] },
+      { "mesh": "cone", "at": [0.0694, 0.1095, 0.09], "size": [0.025, 0.07, 0.012], "color": "gold", "glow": 0.6, "rotate": [0, 0, -2.5133] },
+      { "mesh": "cone", "at": [0.0876, 0.1655, 0.09], "size": [0.025, 0.07, 0.012], "color": "gold", "glow": 0.6, "rotate": [0, 0, -1.2566] }
+    ] },
+    "prop-tag": { "label": "a tag", "says": "holding a tag on a string", "parts": [
+      { "mesh": "box", "at": [0.05, 0.13, 0.09], "size": [0.15, 0.09, 0.012], "color": { "mix": ["gold", "white", 0.3] }, "rotate": [0, 0, -0.3] },
+      { "mesh": "cylinder", "at": [0.0, 0.15, 0.09], "size": [0.012, 0.014, 0.012], "color": "dark", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [-0.02, 0.19, 0.09], "size": [0.004, 0.08, 0.004], "color": "metal", "rotate": [0, 0, 0.8] },
+      { "mesh": "box", "at": [0.06, 0.12, 0.097], "size": [0.1, 0.015, 0.004], "color": "@glow", "glow": 0.6, "rotate": [0, 0, -0.3] }
+    ] },
+    "prop-target": { "label": "a target", "says": "holding a target with a dart in it", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.04, 0.09], "size": [0.012, 0.05, 0.012], "color": "metal" },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.09], "size": [0.09, 0.01, 0.09], "color": "stop", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.094], "size": [0.068, 0.006, 0.068], "color": "white", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.098], "size": [0.046, 0.006, 0.046], "color": "stop", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.102], "size": [0.024, 0.006, 0.024], "color": "@glow", "glow": 0.7, "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.055, 0.17, 0.15], "size": [0.006, 0.11, 0.006], "color": "metal", "rotate": [1.2, 0, 0] }
+    ] },
+    "prop-trace": { "label": "a trace", "says": "holding a trace of steps", "parts": [
+      { "mesh": "sphere", "at": [-0.04, 0.08, 0.09], "size": [0.015, 0.015, 0.015], "color": "@glow", "glow": 0.8, "repeat": { "count": 5, "step": [0.035, 0.025, 0] } },
+      { "mesh": "cone", "at": [0.15, 0.2, 0.09], "size": [0.025, 0.05, 0.025], "color": "@glow", "glow": 0.8, "rotate": [0, 0, -0.95] }
+    ] },
+    "prop-tree": { "label": "a tree", "says": "holding up a tree of nodes", "parts": [
+      { "mesh": "sphere", "at": [0.04, 0.21, 0.09], "size": [0.03, 0.03, 0.03], "color": "@glow", "glow": 0.7 },
+      { "mesh": "sphere", "at": [-0.02, 0.12, 0.09], "size": [0.026, 0.026, 0.026], "color": "blue" },
+      { "mesh": "sphere", "at": [0.1, 0.12, 0.09], "size": [0.026, 0.026, 0.026], "color": "teal" },
+      { "mesh": "sphere", "at": [-0.04, 0.04, 0.09], "size": [0.02, 0.02, 0.02], "color": "slate", "repeat": { "count": 2, "step": [0.04, 0, 0] } },
+      { "mesh": "box", "at": [0.01, 0.165, 0.09], "size": [0.008, 0.1, 0.008], "color": "metal", "rotate": [0, 0, 0.588] },
+      { "mesh": "box", "at": [0.07, 0.165, 0.09], "size": [0.008, 0.1, 0.008], "color": "metal", "rotate": [0, 0, -0.588] }
+    ] },
+    "prop-vault-file": { "label": "a vault file", "says": "holding a file behind a vault door", "parts": [
+      { "mesh": "box", "at": [0.04, 0.06, 0.1], "size": [0.12, 0.09, 0.012], "color": "white" },
+      { "mesh": "cylinder", "at": [0.04, 0.17, 0.09], "size": [0.07, 0.03, 0.07], "color": "metal", "rotate": [1.5708, 0, 0] },
+      { "mesh": "box", "at": [0.04, 0.17, 0.11], "size": [0.09, 0.01, 0.01], "color": "@glow", "glow": 0.5 },
+      { "mesh": "box", "at": [0.04, 0.17, 0.11], "size": [0.09, 0.01, 0.01], "color": "@glow", "glow": 0.5, "rotate": [0, 0, 1.0472] },
+      { "mesh": "box", "at": [0.04, 0.17, 0.11], "size": [0.09, 0.01, 0.01], "color": "@glow", "glow": 0.5, "rotate": [0, 0, 2.0944] }
+    ] },
+    "prop-vault": { "label": "a safe", "says": "carrying a safe", "parts": [
+      { "mesh": "box", "at": [0.04, 0.11, 0.09], "size": [0.16, 0.16, 0.12], "color": "metal" },
+      { "mesh": "box", "at": [0.04, 0.11, 0.152], "size": [0.13, 0.13, 0.01], "color": { "mix": ["metal", "white", 0.25] } },
+      { "mesh": "cylinder", "at": [0.04, 0.12, 0.16], "size": [0.03, 0.015, 0.03], "color": "@glow", "glow": 0.6, "rotate": [1.5708, 0, 0] },
+      { "mesh": "box", "at": [0.09, 0.11, 0.162], "size": [0.008, 0.04, 0.012], "color": "dark" }
+    ] },
+    "prop-window": { "label": "a window", "says": "holding up an app window, one of its regions lit", "params": {
+      "header": { "color": "slate" }, "left": { "color": "slate" }, "middle": { "color": "slate" }, "right": { "color": "slate" }, "footer": { "color": "slate" }
+    }, "parts": [
+      { "mesh": "box", "at": [0.04, 0.14, 0.09], "size": [0.22, 0.16, 0.015], "color": "dark" },
+      { "mesh": "box", "at": [0.04, 0.205, 0.099], "size": [0.21, 0.025, 0.004], "color": "@header", "glow": 0.4 },
+      { "mesh": "box", "at": [-0.04, 0.14, 0.099], "size": [0.045, 0.095, 0.004], "color": "@left", "glow": 0.4 },
+      { "mesh": "box", "at": [0.04, 0.14, 0.099], "size": [0.1, 0.095, 0.004], "color": "@middle", "glow": 0.4 },
+      { "mesh": "box", "at": [0.12, 0.14, 0.099], "size": [0.045, 0.095, 0.004], "color": "@right", "glow": 0.4 },
+      { "mesh": "box", "at": [0.04, 0.075, 0.099], "size": [0.21, 0.02, 0.004], "color": "@footer", "glow": 0.4 }
+    ] },
+    "prop-wrap": { "label": "a wrapped parcel", "says": "holding a wrapped parcel", "parts": [
+      { "mesh": "box", "at": [0.04, 0.1, 0.09], "size": [0.14, 0.12, 0.12], "color": "blue" },
+      { "mesh": "box", "at": [0.04, 0.1, 0.09], "size": [0.145, 0.025, 0.125], "color": "gold" },
+      { "mesh": "box", "at": [0.04, 0.1, 0.09], "size": [0.025, 0.125, 0.125], "color": "gold" },
+      { "mesh": "sphere", "at": [0.04, 0.17, 0.09], "size": [0.03, 0.02, 0.02], "color": "gold", "glow": 0.3 }
+    ] }
+  }
+}

@@ -1,0 +1,441 @@
+{
+  "$schema": "../../contracts/kits.draft.schema.json",
+  "params": {
+    "rim": { "color": "slate" },
+    "glow": { "color": "teal" }
+  },
+  "kits": {
+    "body-chip": {
+      "label": "Chip",
+      "says": "A chip that walked off its board: pins down both sides, a visor and an antenna",
+      "labelHeight": 1.55,
+      "parts": [
+        { "mesh": "box", "at": [-0.14, 0.025, 0.03], "size": [0.15, 0.05, 0.22], "color": { "mix": ["dark", "slate", 0.3] }, "repeat": { "count": 2, "step": [0.28, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.14, 0.18, 0], "size": [0.045, 0.26, 0.045], "color": "metal", "repeat": { "count": 2, "step": [0.28, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.31, 0], "size": [0.36, 0.06, 0.12], "color": "metal" }
+      ],
+      "joints": [
+        {
+          "id": "bob", "label": "Body", "type": "prismatic", "axis": "y", "at": [0, 0.31, 0], "min": 0, "max": 0.06, "home": 0,
+          "parts": [
+            { "mesh": "box", "at": [0, 0.62, 0], "size": [0.62, 0.56, 0.14], "color": { "mix": ["dark", "slate", 0.18] } },
+            { "mesh": "box", "at": [-0.345, 0.4, 0], "size": [0.07, 0.035, 0.08], "color": { "mix": ["metal", "white", 0.45] }, "repeat": { "count": 6, "step": [0, 0.088, 0] } },
+            { "mesh": "box", "at": [0.345, 0.4, 0], "size": [0.07, 0.035, 0.08], "color": { "mix": ["metal", "white", 0.45] }, "repeat": { "count": 6, "step": [0, 0.088, 0] } },
+            { "mesh": "sphere", "at": [-0.255, 0.85, 0.07], "size": [0.022, 0.022, 0.01], "color": "core", "glow": 0.4 },
+            { "mesh": "box", "at": [0, 0.865, 0.072], "size": [0.5, 0.018, 0.012], "color": "@rim", "glow": 0.55, "repeat": { "count": 2, "step": [0, -0.49, 0] } },
+            { "mesh": "box", "at": [-0.25, 0.62, 0.072], "size": [0.018, 0.49, 0.012], "color": "@rim", "glow": 0.55, "repeat": { "count": 2, "step": [0.5, 0, 0] } },
+            { "mesh": "sphere", "at": [-0.38, 0.84, 0], "size": [0.05, 0.05, 0.05], "color": "metal", "repeat": { "count": 2, "step": [0.76, 0, 0] } }
+          ]
+        },
+        {
+          "id": "look", "label": "Neck", "parent": "bob", "type": "revolute", "axis": "y", "at": [0, 0.92, 0], "min": -45, "max": 45, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0, 0.93, 0], "size": [0.06, 0.06, 0.06], "color": "metal" }]
+        },
+        {
+          "id": "head", "label": "Head", "parent": "look", "type": "revolute", "axis": "x", "at": [0, 0.96, 0], "min": -20, "max": 25, "home": 0,
+          "parts": [
+            { "mesh": "box", "at": [0, 1.08, 0], "size": [0.38, 0.24, 0.26], "color": { "mix": ["metal", "white", 0.3] } },
+            { "mesh": "box", "at": [0, 1.1, 0.13], "size": [0.3, 0.07, 0.02], "color": "@glow", "glow": 0.85 },
+            { "mesh": "box", "at": [0, 1.0, 0.131], "size": [0.12, 0.015, 0.01], "color": "dark" },
+            { "mesh": "cylinder", "at": [-0.2, 1.08, 0], "size": [0.045, 0.03, 0.045], "color": "@rim", "glow": 0.4, "rotate": [0, 0, 1.5708], "repeat": { "count": 2, "step": [0.4, 0, 0] } }
+          ]
+        },
+        {
+          "id": "lamp", "label": "Antenna", "parent": "head", "type": "prismatic", "axis": "y", "at": [0, 1.2, 0], "min": 0, "max": 0.08, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [0, 1.25, 0], "size": [0.012, 0.14, 0.012], "color": "metal" },
+            { "mesh": "sphere", "at": [0, 1.335, 0], "size": [0.035, 0.035, 0.035], "color": "@glow", "glow": 0.9 }
+          ]
+        },
+        {
+          "id": "arm-l", "label": "Left arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [-0.38, 0.84, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [-0.42, 0.66, 0], "size": [0.035, 0.34, 0.035], "color": "metal" },
+            { "mesh": "sphere", "at": [-0.42, 0.47, 0], "size": [0.055, 0.055, 0.055], "color": { "mix": ["metal", "white", 0.3] } }
+          ]
+        },
+        {
+          "id": "arm-r", "label": "Right arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [0.38, 0.84, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0.42, 0.66, 0], "size": [0.035, 0.34, 0.035], "color": "metal" }]
+        },
+        {
+          "id": "hand", "label": "Hand", "parent": "arm-r", "type": "revolute", "axis": "y", "at": [0.42, 0.47, 0], "min": -360, "max": 360, "home": 0,
+          "parts": [{ "mesh": "sphere", "at": [0.42, 0.47, 0], "size": [0.055, 0.055, 0.055], "color": { "mix": ["metal", "white", 0.3] } }]
+        }
+      ],
+      "faces": [{ "id": "badge", "at": [0, 0.62, 0.0765], "size": [0.44, 0.44], "joint": "bob" }],
+      "mounts": {
+        "hand": { "at": [0.42, 0.47, 0], "joint": "hand" },
+        "tab": { "at": [-0.2, 0.9, 0], "joint": "bob" }
+      },
+      "actions": {
+        "run": { "label": "Hops on its legs", "seconds": 1.2, "keys": [
+          { "at": 0, "joints": { "bob": 0, "arm-l": 0, "arm-r": 0, "head": 0 } },
+          { "at": 0.25, "joints": { "bob": 0.06, "arm-l": 40, "arm-r": 40, "head": -8 } },
+          { "at": 0.5, "joints": { "bob": 0, "arm-l": 0, "arm-r": 0, "head": 0 } },
+          { "at": 0.75, "joints": { "bob": 0.06, "arm-l": 40, "arm-r": 40, "head": -8 } },
+          { "at": 1, "joints": { "bob": 0, "arm-l": 0, "arm-r": 0, "head": 0 } }
+        ] }
+      }
+    },
+    "body-cell": {
+      "label": "Kernel cell",
+      "says": "A hexagonal cell of a kernel, hovering on a ring of light, with a sensor dome",
+      "labelHeight": 1.4,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.01, 0], "size": [0.26, 0.02, 0.26], "color": "dark" },
+        { "mesh": "cylinder", "at": [0, 0.025, 0], "size": [0.22, 0.01, 0.22], "color": "@glow", "glow": 0.6 },
+        { "mesh": "ring", "at": [0, 0.06, 0], "size": [0.24, 0.5, 0.24], "color": "@glow", "glow": 0.9 },
+        { "mesh": "cylinder", "at": [0, 0.1, 0], "size": [0.07, 0.12, 0.07], "color": "metal", "glow": 0.2 }
+      ],
+      "joints": [
+        {
+          "id": "bob", "label": "Body", "type": "prismatic", "axis": "y", "at": [0, 0.16, 0], "min": 0, "max": 0.06, "home": 0,
+          "parts": [
+            { "mesh": "cone", "at": [0, 0.21, 0], "size": [0.3, 0.12, 0.3], "color": "metal", "taper": 0.35, "rotate": [3.1416, 0, 0] },
+            { "mesh": "hex", "at": [0, 0.53, 0], "size": [0.36, 0.52, 0.36], "color": { "mix": ["metal", "dark", 0.35] } },
+            { "mesh": "hex", "at": [0, 0.3, 0], "size": [0.375, 0.035, 0.375], "color": "@rim", "glow": 0.5 },
+            { "mesh": "hex", "at": [0, 0.76, 0], "size": [0.375, 0.035, 0.375], "color": "@rim", "glow": 0.5 },
+            { "mesh": "sphere", "at": [-0.365, 0.53, 0], "size": [0.03, 0.03, 0.03], "color": "@glow", "glow": 0.9, "repeat": { "count": 2, "step": [0.73, 0, 0] } },
+            { "mesh": "sphere", "at": [-0.38, 0.66, 0], "size": [0.05, 0.05, 0.05], "color": "metal", "repeat": { "count": 2, "step": [0.76, 0, 0] } }
+          ]
+        },
+        {
+          "id": "look", "label": "Collar", "parent": "bob", "type": "revolute", "axis": "y", "at": [0, 0.8, 0], "min": -45, "max": 45, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0, 0.81, 0], "size": [0.14, 0.04, 0.14], "color": "metal" }]
+        },
+        {
+          "id": "head", "label": "Dome", "parent": "look", "type": "revolute", "axis": "x", "at": [0, 0.83, 0], "min": -20, "max": 25, "home": 0,
+          "parts": [
+            { "mesh": "sphere", "at": [0, 0.86, 0], "size": [0.22, 0.16, 0.22], "color": { "mix": ["metal", "white", 0.3] } },
+            { "mesh": "cylinder", "at": [0, 0.9, 0], "size": [0.205, 0.035, 0.205], "color": "@glow", "glow": 0.8 },
+            { "mesh": "sphere", "at": [0, 0.93, 0.19], "size": [0.05, 0.05, 0.03], "color": "core", "glow": 0.9 }
+          ]
+        },
+        {
+          "id": "lamp", "label": "Sensor mast", "parent": "head", "type": "prismatic", "axis": "y", "at": [0, 1.0, 0], "min": 0, "max": 0.08, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [0, 1.04, 0], "size": [0.014, 0.12, 0.014], "color": "metal" },
+            { "mesh": "hex", "at": [0, 1.11, 0], "size": [0.04, 0.03, 0.04], "color": "@glow", "glow": 0.9 }
+          ]
+        },
+        {
+          "id": "arm-l", "label": "Left manipulator", "parent": "bob", "type": "revolute", "axis": "-x", "at": [-0.38, 0.66, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [-0.41, 0.5, 0], "size": [0.03, 0.28, 0.03], "color": "metal" },
+            { "mesh": "box", "at": [-0.41, 0.35, 0], "size": [0.1, 0.03, 0.08], "color": { "mix": ["metal", "white", 0.3] } }
+          ]
+        },
+        {
+          "id": "arm-r", "label": "Right manipulator", "parent": "bob", "type": "revolute", "axis": "-x", "at": [0.38, 0.66, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0.41, 0.5, 0], "size": [0.03, 0.28, 0.03], "color": "metal" }]
+        },
+        {
+          "id": "hand", "label": "Claw", "parent": "arm-r", "type": "revolute", "axis": "y", "at": [0.41, 0.35, 0], "min": -360, "max": 360, "home": 0,
+          "parts": [
+            { "mesh": "box", "at": [0.41, 0.35, 0], "size": [0.1, 0.03, 0.08], "color": { "mix": ["metal", "white", 0.3] } },
+            { "mesh": "box", "at": [0.37, 0.39, 0.03], "size": [0.02, 0.06, 0.02], "color": "metal", "repeat": { "count": 2, "step": [0.08, 0, 0] } }
+          ]
+        }
+      ],
+      "faces": [{ "id": "badge", "at": [0, 0.53, 0.318], "size": [0.34, 0.34], "joint": "bob" }],
+      "mounts": {
+        "hand": { "at": [0.41, 0.35, 0], "joint": "hand" },
+        "tab": { "at": [-0.2, 0.78, 0.08], "joint": "bob" }
+      },
+      "actions": {
+        "run": { "label": "Hovers and looks about", "seconds": 1.8, "keys": [
+          { "at": 0, "joints": { "bob": 0, "look": 0, "lamp": 0 } },
+          { "at": 0.3, "joints": { "bob": 0.06, "look": 30, "lamp": 0.07 } },
+          { "at": 0.65, "joints": { "bob": 0.02, "look": -30, "lamp": 0.07 } },
+          { "at": 1, "joints": { "bob": 0, "look": 0, "lamp": 0 } }
+        ] }
+      }
+    },
+    "body-medallion": {
+      "label": "Medallion",
+      "says": "A medallion on a pedestal, with arms, a round head and a halo",
+      "labelHeight": 1.6,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.025, 0], "size": [0.26, 0.05, 0.26], "color": { "mix": ["gold", "dark", 0.55] } },
+        { "mesh": "cylinder", "at": [0, 0.053, 0], "size": [0.2, 0.008, 0.2], "color": "@rim", "glow": 0.4 },
+        { "mesh": "cylinder", "at": [0, 0.16, 0], "size": [0.05, 0.22, 0.05], "color": "metal" }
+      ],
+      "joints": [
+        {
+          "id": "bob", "label": "Medallion", "type": "prismatic", "axis": "y", "at": [0, 0.27, 0], "min": 0, "max": 0.06, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [0, 0.62, 0], "size": [0.34, 0.1, 0.34], "color": { "mix": ["gold", "dark", 0.4] }, "rotate": [1.5708, 0, 0] },
+            { "mesh": "ring", "at": [0, 0.62, 0], "size": [0.345, 0.9, 0.345], "color": "@rim", "glow": 0.6, "rotate": [1.5708, 0, 0] },
+            { "mesh": "cylinder", "at": [0, 0.62, 0.052], "size": [0.27, 0.008, 0.27], "color": { "mix": ["gold", "white", 0.3] }, "rotate": [1.5708, 0, 0] },
+            { "mesh": "sphere", "at": [-0.36, 0.78, 0], "size": [0.05, 0.05, 0.05], "color": "metal", "repeat": { "count": 2, "step": [0.72, 0, 0] } },
+            { "mesh": "cylinder", "at": [0, 0.97, 0], "size": [0.06, 0.05, 0.06], "color": "metal" }
+          ]
+        },
+        {
+          "id": "look", "label": "Neck", "parent": "bob", "type": "revolute", "axis": "y", "at": [0, 1.0, 0], "min": -45, "max": 45, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0, 1.01, 0], "size": [0.045, 0.06, 0.045], "color": "metal" }]
+        },
+        {
+          "id": "head", "label": "Head", "parent": "look", "type": "revolute", "axis": "x", "at": [0, 1.04, 0], "min": -20, "max": 25, "home": 0,
+          "parts": [
+            { "mesh": "sphere", "at": [0, 1.15, 0], "size": [0.14, 0.14, 0.14], "color": { "mix": ["metal", "white", 0.35] } },
+            { "mesh": "cylinder", "at": [0, 1.17, 0], "size": [0.142, 0.04, 0.142], "color": "dark" },
+            { "mesh": "sphere", "at": [-0.05, 1.17, 0.133], "size": [0.025, 0.025, 0.015], "color": "@glow", "glow": 0.9, "repeat": { "count": 2, "step": [0.1, 0, 0] } }
+          ]
+        },
+        {
+          "id": "lamp", "label": "Halo", "parent": "head", "type": "prismatic", "axis": "y", "at": [0, 1.28, 0], "min": 0, "max": 0.08, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [0, 1.3, 0], "size": [0.012, 0.1, 0.012], "color": "metal" },
+            { "mesh": "ring", "at": [0, 1.36, 0], "size": [0.1, 0.6, 0.1], "color": "@glow", "glow": 0.85 }
+          ]
+        },
+        {
+          "id": "arm-l", "label": "Left arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [-0.36, 0.78, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [-0.4, 0.62, 0], "size": [0.032, 0.3, 0.032], "color": "metal" },
+            { "mesh": "sphere", "at": [-0.4, 0.46, 0], "size": [0.05, 0.05, 0.05], "color": { "mix": ["metal", "white", 0.35] } }
+          ]
+        },
+        {
+          "id": "arm-r", "label": "Right arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [0.36, 0.78, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0.4, 0.62, 0], "size": [0.032, 0.3, 0.032], "color": "metal" }]
+        },
+        {
+          "id": "hand", "label": "Hand", "parent": "arm-r", "type": "revolute", "axis": "y", "at": [0.4, 0.46, 0], "min": -360, "max": 360, "home": 0,
+          "parts": [{ "mesh": "sphere", "at": [0.4, 0.46, 0], "size": [0.05, 0.05, 0.05], "color": { "mix": ["metal", "white", 0.35] } }]
+        }
+      ],
+      "faces": [{ "id": "badge", "at": [0, 0.62, 0.068], "size": [0.42, 0.42], "joint": "bob" }],
+      "mounts": {
+        "hand": { "at": [0.4, 0.46, 0], "joint": "hand" },
+        "tab": { "at": [0.24, 0.88, 0], "joint": "bob" }
+      },
+      "actions": {
+        "run": { "label": "Turns and bows", "seconds": 1.8, "keys": [
+          { "at": 0, "joints": { "look": 0, "head": 0, "bob": 0, "lamp": 0 } },
+          { "at": 0.3, "joints": { "look": 25, "head": 0, "bob": 0.03, "lamp": 0.06 } },
+          { "at": 0.55, "joints": { "look": -25, "head": 0, "bob": 0.03, "lamp": 0.06 } },
+          { "at": 0.8, "joints": { "look": 0, "head": 20, "bob": 0, "lamp": 0 } },
+          { "at": 1, "joints": { "look": 0, "head": 0, "bob": 0, "lamp": 0 } }
+        ] }
+      }
+    },
+    "body-portal": {
+      "label": "Portal",
+      "says": "A walking portal: a glowing gate for a body, a beacon for a head",
+      "labelHeight": 1.65,
+      "parts": [
+        { "mesh": "box", "at": [-0.15, 0.025, 0.03], "size": [0.15, 0.05, 0.22], "color": { "mix": ["dark", "slate", 0.3] }, "repeat": { "count": 2, "step": [0.3, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.15, 0.17, 0], "size": [0.045, 0.24, 0.045], "color": "metal", "repeat": { "count": 2, "step": [0.3, 0, 0] } },
+        { "mesh": "box", "at": [0, 0.3, 0], "size": [0.4, 0.08, 0.14], "color": "metal" }
+      ],
+      "joints": [
+        {
+          "id": "bob", "label": "Gate", "type": "prismatic", "axis": "y", "at": [0, 0.3, 0], "min": 0, "max": 0.06, "home": 0,
+          "parts": [
+            { "mesh": "box", "at": [0, 0.37, 0], "size": [0.22, 0.08, 0.14], "color": "metal" },
+            { "mesh": "cylinder", "at": [0, 0.72, -0.02], "size": [0.37, 0.05, 0.37], "color": { "mix": ["metal", "dark", 0.3] }, "rotate": [1.5708, 0, 0] },
+            { "mesh": "cylinder", "at": [0, 0.72, 0.005], "size": [0.32, 0.01, 0.32], "color": "@glow", "glow": 0.85, "rotate": [1.5708, 0, 0] },
+            { "mesh": "ring", "at": [0, 0.72, 0], "size": [0.35, 0.7, 0.35], "color": "@rim", "glow": 0.7, "rotate": [1.5708, 0, 0] },
+            { "mesh": "sphere", "at": [-0.37, 0.86, 0], "size": [0.05, 0.05, 0.05], "color": "metal", "repeat": { "count": 2, "step": [0.74, 0, 0] } },
+            { "mesh": "cylinder", "at": [0, 1.1, 0], "size": [0.05, 0.05, 0.05], "color": "metal" }
+          ]
+        },
+        {
+          "id": "look", "label": "Neck", "parent": "bob", "type": "revolute", "axis": "y", "at": [0, 1.12, 0], "min": -45, "max": 45, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0, 1.13, 0], "size": [0.04, 0.05, 0.04], "color": "metal" }]
+        },
+        {
+          "id": "head", "label": "Beacon", "parent": "look", "type": "revolute", "axis": "x", "at": [0, 1.15, 0], "min": -20, "max": 25, "home": 0,
+          "parts": [
+            { "mesh": "cone", "at": [0, 1.22, 0], "size": [0.1, 0.12, 0.1], "color": { "mix": ["metal", "white", 0.3] }, "taper": 0.3 },
+            { "mesh": "box", "at": [0, 1.21, 0.075], "size": [0.1, 0.025, 0.02], "color": "@glow", "glow": 0.9 },
+            { "mesh": "sphere", "at": [0, 1.3, 0], "size": [0.06, 0.06, 0.06], "color": "@glow", "glow": 0.9 }
+          ]
+        },
+        {
+          "id": "lamp", "label": "Spark", "parent": "head", "type": "prismatic", "axis": "y", "at": [0, 1.34, 0], "min": 0, "max": 0.08, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [0, 1.37, 0], "size": [0.01, 0.1, 0.01], "color": "metal" },
+            { "mesh": "sphere", "at": [0, 1.43, 0], "size": [0.025, 0.025, 0.025], "color": "core", "glow": 1 }
+          ]
+        },
+        {
+          "id": "arm-l", "label": "Left arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [-0.37, 0.86, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [-0.41, 0.69, 0], "size": [0.032, 0.32, 0.032], "color": "metal" },
+            { "mesh": "sphere", "at": [-0.41, 0.52, 0], "size": [0.05, 0.05, 0.05], "color": { "mix": ["metal", "white", 0.3] } }
+          ]
+        },
+        {
+          "id": "arm-r", "label": "Right arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [0.37, 0.86, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0.41, 0.69, 0], "size": [0.032, 0.32, 0.032], "color": "metal" }]
+        },
+        {
+          "id": "hand", "label": "Hand", "parent": "arm-r", "type": "revolute", "axis": "y", "at": [0.41, 0.52, 0], "min": -360, "max": 360, "home": 0,
+          "parts": [{ "mesh": "sphere", "at": [0.41, 0.52, 0], "size": [0.05, 0.05, 0.05], "color": { "mix": ["metal", "white", 0.3] } }]
+        }
+      ],
+      "faces": [{ "id": "badge", "at": [0, 0.72, 0.03], "size": [0.42, 0.42], "joint": "bob" }],
+      "mounts": {
+        "hand": { "at": [0.41, 0.52, 0], "joint": "hand" },
+        "tab": { "at": [-0.26, 0.98, 0], "joint": "bob" }
+      },
+      "actions": {
+        "run": { "label": "Opens its gate", "seconds": 1.6, "keys": [
+          { "at": 0, "joints": { "bob": 0, "arm-l": 0, "arm-r": 0, "lamp": 0 } },
+          { "at": 0.35, "joints": { "bob": 0.05, "arm-l": 70, "arm-r": 70, "lamp": 0.08 } },
+          { "at": 0.65, "joints": { "bob": 0.05, "arm-l": 70, "arm-r": 70, "lamp": 0.08 } },
+          { "at": 1, "joints": { "bob": 0, "arm-l": 0, "arm-r": 0, "lamp": 0 } }
+        ] }
+      }
+    },
+    "body-standin": {
+      "label": "Stand-in",
+      "says": "A crash-test dummy on a stand: it stands in for the real thing",
+      "labelHeight": 1.45,
+      "parts": [
+        { "mesh": "cylinder", "at": [0, 0.02, 0], "size": [0.24, 0.04, 0.24], "color": "dark" },
+        { "mesh": "cylinder", "at": [0, 0.043, 0], "size": [0.2, 0.006, 0.2], "color": "@rim", "glow": 0.4 },
+        { "mesh": "cylinder", "at": [0, 0.19, 0], "size": [0.022, 0.3, 0.022], "color": "metal" }
+      ],
+      "joints": [
+        {
+          "id": "bob", "label": "Dummy", "type": "prismatic", "axis": "y", "at": [0, 0.34, 0], "min": 0, "max": 0.06, "home": 0,
+          "parts": [
+            { "mesh": "box", "at": [0, 0.39, 0], "size": [0.26, 0.1, 0.15], "color": "gold" },
+            { "mesh": "cylinder", "at": [-0.08, 0.27, 0], "size": [0.045, 0.16, 0.045], "color": "gold", "repeat": { "count": 2, "step": [0.16, 0, 0] } },
+            { "mesh": "sphere", "at": [-0.08, 0.18, 0], "size": [0.045, 0.045, 0.045], "color": "dark", "repeat": { "count": 2, "step": [0.16, 0, 0] } },
+            { "mesh": "cylinder", "at": [-0.08, 0.11, 0], "size": [0.04, 0.12, 0.04], "color": "gold", "repeat": { "count": 2, "step": [0.16, 0, 0] } },
+            { "mesh": "sphere", "at": [0, 0.64, 0], "size": [0.2, 0.25, 0.14], "color": "gold" },
+            { "mesh": "cylinder", "at": [0, 0.45, 0], "size": [0.2, 0.035, 0.14], "color": "dark" },
+            { "mesh": "cylinder", "at": [-0.2, 0.7, 0], "size": [0.05, 0.012, 0.05], "color": "dark", "rotate": [0, 0, 1.5708], "repeat": { "count": 2, "step": [0.4, 0, 0] } },
+            { "mesh": "cylinder", "at": [-0.204, 0.7, 0], "size": [0.025, 0.014, 0.025], "color": "gold", "rotate": [0, 0, 1.5708], "repeat": { "count": 2, "step": [0.408, 0, 0] } },
+            { "mesh": "sphere", "at": [-0.22, 0.8, 0], "size": [0.05, 0.05, 0.05], "color": "dark", "repeat": { "count": 2, "step": [0.44, 0, 0] } }
+          ]
+        },
+        {
+          "id": "look", "label": "Neck", "parent": "bob", "type": "revolute", "axis": "y", "at": [0, 0.88, 0], "min": -45, "max": 45, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0, 0.9, 0], "size": [0.04, 0.07, 0.04], "color": "dark" }]
+        },
+        {
+          "id": "head", "label": "Head", "parent": "look", "type": "revolute", "axis": "x", "at": [0, 0.93, 0], "min": -20, "max": 25, "home": 0,
+          "parts": [
+            { "mesh": "sphere", "at": [0, 1.06, 0], "size": [0.13, 0.15, 0.13], "color": "gold" },
+            { "mesh": "cylinder", "at": [-0.128, 1.06, 0], "size": [0.045, 0.012, 0.045], "color": "dark", "rotate": [0, 0, 1.5708], "repeat": { "count": 2, "step": [0.256, 0, 0] } },
+            { "mesh": "cylinder", "at": [-0.132, 1.06, 0], "size": [0.022, 0.014, 0.022], "color": "gold", "rotate": [0, 0, 1.5708], "repeat": { "count": 2, "step": [0.264, 0, 0] } },
+            { "mesh": "box", "at": [0, 1.08, 0.126], "size": [0.12, 0.018, 0.012], "color": "dark" }
+          ]
+        },
+        {
+          "id": "lamp", "label": "Sensor", "parent": "head", "type": "prismatic", "axis": "y", "at": [0, 1.19, 0], "min": 0, "max": 0.08, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [0, 1.21, 0], "size": [0.012, 0.08, 0.012], "color": "metal" },
+            { "mesh": "sphere", "at": [0, 1.26, 0], "size": [0.03, 0.03, 0.03], "color": "@glow", "glow": 0.9 }
+          ]
+        },
+        {
+          "id": "arm-l", "label": "Left arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [-0.22, 0.8, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [-0.25, 0.64, 0], "size": [0.035, 0.28, 0.035], "color": "gold" },
+            { "mesh": "sphere", "at": [-0.25, 0.48, 0], "size": [0.045, 0.045, 0.045], "color": "dark" }
+          ]
+        },
+        {
+          "id": "arm-r", "label": "Right arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [0.22, 0.8, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0.25, 0.64, 0], "size": [0.035, 0.28, 0.035], "color": "gold" }]
+        },
+        {
+          "id": "hand", "label": "Hand", "parent": "arm-r", "type": "revolute", "axis": "y", "at": [0.25, 0.48, 0], "min": -360, "max": 360, "home": 0,
+          "parts": [{ "mesh": "sphere", "at": [0.25, 0.48, 0], "size": [0.045, 0.045, 0.045], "color": "dark" }]
+        }
+      ],
+      "faces": [{ "id": "badge", "at": [0, 0.66, 0.145], "size": [0.26, 0.26], "joint": "bob" }],
+      "mounts": {
+        "hand": { "at": [0.25, 0.48, 0.02], "joint": "hand" },
+        "tab": { "at": [-0.08, 0.86, 0.06], "joint": "bob" }
+      },
+      "actions": {
+        "run": { "label": "Wobbles on its stand", "seconds": 1.6, "keys": [
+          { "at": 0, "joints": { "look": 0, "bob": 0, "arm-l": 0, "arm-r": 0 } },
+          { "at": 0.25, "joints": { "look": 20, "bob": 0.03, "arm-l": 30, "arm-r": -20 } },
+          { "at": 0.6, "joints": { "look": -20, "bob": 0, "arm-l": -20, "arm-r": 30 } },
+          { "at": 1, "joints": { "look": 0, "bob": 0, "arm-l": 0, "arm-r": 0 } }
+        ] }
+      }
+    },
+    "body-shield": {
+      "label": "Guardian",
+      "says": "A helmeted guardian bearing a shield, a plume on its helmet",
+      "labelHeight": 1.5,
+      "parts": [
+        { "mesh": "box", "at": [-0.12, 0.025, 0.03], "size": [0.14, 0.05, 0.22], "color": "metal", "repeat": { "count": 2, "step": [0.24, 0, 0] } },
+        { "mesh": "cylinder", "at": [-0.12, 0.18, 0], "size": [0.05, 0.26, 0.05], "color": { "mix": ["metal", "white", 0.2] }, "repeat": { "count": 2, "step": [0.24, 0, 0] } }
+      ],
+      "joints": [
+        {
+          "id": "bob", "label": "Body", "type": "prismatic", "axis": "y", "at": [0, 0.31, 0], "min": 0, "max": 0.06, "home": 0,
+          "parts": [
+            { "mesh": "box", "at": [0, 0.34, 0], "size": [0.34, 0.08, 0.18], "color": "metal" },
+            { "mesh": "box", "at": [0, 0.6, 0], "size": [0.38, 0.46, 0.2], "color": { "mix": ["metal", "white", 0.25] } },
+            { "mesh": "box", "at": [0, 0.56, 0.105], "size": [0.12, 0.4, 0.012], "color": "@glow", "glow": 0.3 },
+            { "mesh": "box", "at": [0, 0.42, 0], "size": [0.4, 0.05, 0.22], "color": "dark" },
+            { "mesh": "sphere", "at": [-0.23, 0.8, 0], "size": [0.09, 0.07, 0.1], "color": "metal", "repeat": { "count": 2, "step": [0.46, 0, 0] } }
+          ]
+        },
+        {
+          "id": "look", "label": "Gorget", "parent": "bob", "type": "revolute", "axis": "y", "at": [0, 0.84, 0], "min": -45, "max": 45, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0, 0.86, 0], "size": [0.07, 0.06, 0.07], "color": "metal" }]
+        },
+        {
+          "id": "head", "label": "Helmet", "parent": "look", "type": "revolute", "axis": "x", "at": [0, 0.88, 0], "min": -20, "max": 25, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [0, 1.0, 0], "size": [0.13, 0.22, 0.13], "color": { "mix": ["metal", "white", 0.25] } },
+            { "mesh": "sphere", "at": [0, 1.11, 0], "size": [0.13, 0.08, 0.13], "color": { "mix": ["metal", "white", 0.25] } },
+            { "mesh": "box", "at": [0, 1.02, 0.126], "size": [0.16, 0.025, 0.02], "color": "dark" },
+            { "mesh": "box", "at": [0, 1.02, 0.137], "size": [0.12, 0.012, 0.01], "color": "@glow", "glow": 0.9 }
+          ]
+        },
+        {
+          "id": "lamp", "label": "Plume", "parent": "head", "type": "prismatic", "axis": "y", "at": [0, 1.18, 0], "min": 0, "max": 0.08, "home": 0,
+          "parts": [{ "mesh": "box", "at": [0, 1.24, -0.02], "size": [0.035, 0.14, 0.18], "color": "@glow", "glow": 0.45 }]
+        },
+        {
+          "id": "arm-l", "label": "Shield arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [-0.25, 0.78, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [
+            { "mesh": "cylinder", "at": [-0.28, 0.61, 0], "size": [0.04, 0.3, 0.04], "color": "metal" },
+            { "mesh": "sphere", "at": [-0.28, 0.45, 0], "size": [0.05, 0.05, 0.05], "color": "metal" },
+            { "mesh": "box", "at": [-0.29, 0.56, 0.08], "size": [0.04, 0.04, 0.14], "color": "dark" },
+            { "mesh": "box", "at": [-0.3, 0.6, 0.16], "size": [0.36, 0.38, 0.04], "color": { "mix": ["metal", "dark", 0.4] } },
+            { "mesh": "wedge", "at": [-0.3, 0.34, 0.16], "size": [0.36, 0.14, 0.04], "color": { "mix": ["metal", "dark", 0.4] }, "rotate": [0, 0, 3.1416] },
+            { "mesh": "box", "at": [-0.3, 0.79, 0.16], "size": [0.38, 0.02, 0.045], "color": "@rim", "glow": 0.5 }
+          ]
+        },
+        {
+          "id": "arm-r", "label": "Right arm", "parent": "bob", "type": "revolute", "axis": "-x", "at": [0.25, 0.78, 0], "min": -40, "max": 160, "home": 0,
+          "parts": [{ "mesh": "cylinder", "at": [0.28, 0.61, 0], "size": [0.04, 0.3, 0.04], "color": "metal" }]
+        },
+        {
+          "id": "hand", "label": "Gauntlet", "parent": "arm-r", "type": "revolute", "axis": "y", "at": [0.28, 0.45, 0], "min": -360, "max": 360, "home": 0,
+          "parts": [{ "mesh": "sphere", "at": [0.28, 0.45, 0], "size": [0.05, 0.05, 0.05], "color": "metal" }]
+        }
+      ],
+      "faces": [{ "id": "badge", "at": [-0.3, 0.62, 0.183], "size": [0.3, 0.3], "joint": "arm-l" }],
+      "mounts": {
+        "hand": { "at": [0.3, 0.45, 0.02], "joint": "hand" },
+        "tab": { "at": [0.12, 0.74, 0.1], "joint": "bob" },
+        "side": { "at": [-0.6, 0, -0.18] }
+      },
+      "actions": {
+        "run": { "label": "Raises its shield", "seconds": 1.6, "keys": [
+          { "at": 0, "joints": { "arm-l": 0, "head": 0, "bob": 0, "lamp": 0 } },
+          { "at": 0.35, "joints": { "arm-l": 70, "head": -10, "bob": 0.04, "lamp": 0.08 } },
+          { "at": 0.7, "joints": { "arm-l": 70, "head": -10, "bob": 0.04, "lamp": 0.08 } },
+          { "at": 1, "joints": { "arm-l": 0, "head": 0, "bob": 0, "lamp": 0 } }
+        ] }
+      }
+    }
+  }
+}

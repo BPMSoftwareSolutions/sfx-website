@@ -5,6 +5,8 @@
  *
  *   - every scene: its contract, every reference it makes, its time, its rules on every path its choices take, and the rig rules of the types it uses
  *     (scripts/layer.mjs problems: the checks the consumer's agent loop will hold a model's scene to);
+ *   - every figure the catalog stands up from recipes (data/figures.json, put together from data/kits): the type contract, the rig rules and the
+ *     artwork it wears; and each kind's gallery (scripts/gallery.mjs), built as it is when asked for, held to every check a scene is;
  *   - nothing exists for a scene but its data: no page, page data or other generated file sits in the design, since every page is built when it is
  *     asked for (scripts/serve.mjs, pages.mjs) and a model can only ever write a scene's JSON; the clips its lines are spoken in (scripts/voice.mjs,
  *     never committed) are each named once by their list, and how many of each scene's lines are spoken is said;
@@ -17,8 +19,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ARTWORK_DIR, SOUND_DIR, DESIGN, ROOT, artworkBytes, soundBytes, loadLayer, problems, holdHooks, linesOf } from './layer.mjs';
-import { collectionOf, pageOf, refusedOf, reviewOf } from './pages.mjs';
+import { ARTWORK_DIR, SOUND_DIR, DESIGN, ROOT, artworkBytes, soundBytes, loadLayer, problems, holdHooks, linesOf, figureProblems } from './layer.mjs';
+import { collectionOf, figuresOf, pageOf, refusedOf, reviewOf } from './pages.mjs';
+import { galleryId, galleryOf, kindsOf } from './gallery.mjs';
 
 const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
 const L = loadLayer();
@@ -35,6 +38,19 @@ for (const id of Object.keys(L.scenes)) {
   if (!p.length) scenePages.push(pageOf(L, id));
 }
 const otherPages = [reviewOf(L), refusedOf(L, Object.keys(L.scenes)[0], ['a finding']), ...L.collections.map((/** @type {any} */ c) => collectionOf(L, c))];
+
+// The figures, whole, and each kind's gallery as the server builds it when it is asked for (then gone again: it is never written).
+const kinds = kindsOf(L);
+report('figures', figureProblems(L), `${Object.keys(L.figures).length} figures of ${kinds.length} kinds, put together from ${Object.keys(L.kits).length} kits`);
+if (kinds.length) otherPages.push(figuresOf(L));
+for (const k of kinds) {
+  const id = galleryId(k.kit);
+  L.scenes[id] = galleryOf(L, k.kit);
+  const p = problems(L, id);
+  report(id, p, `${k.figures.length} figures, ${p.checked} references resolved`);
+  if (!p.length) scenePages.push(pageOf(L, id));
+  delete L.scenes[id];
+}
 
 // Nothing exists for a scene but its data: the design holds its contracts, its data, its tools, its stylesheet and the briefs scenes are written from
 // (prose a person wrote, longer than a scene's source can carry), and no page or page data; and the clips its lines are spoken in, never committed,

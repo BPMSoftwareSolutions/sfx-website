@@ -1,0 +1,69 @@
+{
+  "$schema": "../../contracts/kits.draft.schema.json",
+  "kits": {
+    "gesture-scan": { "says": "it looks around, its lamp raised, when it runs", "actions": {
+      "run": { "label": "Looks around", "seconds": 2, "keys": [
+        { "at": 0, "joints": { "look": 0, "head": 0, "lamp": 0, "arm-r": 0 } },
+        { "at": 0.2, "joints": { "look": 0, "head": -8, "lamp": 0.07, "arm-r": 30 } },
+        { "at": 0.45, "joints": { "look": 35, "head": -8, "lamp": 0.07, "arm-r": 30 } },
+        { "at": 0.75, "joints": { "look": -35, "head": -8, "lamp": 0.07, "arm-r": 30 } },
+        { "at": 0.9, "joints": { "look": 0, "head": 0, "lamp": 0.03, "arm-r": 10 } },
+        { "at": 1, "joints": { "look": 0, "head": 0, "lamp": 0, "arm-r": 0 } }
+      ] }
+    } },
+    "gesture-nod": { "says": "it holds up what it carries and nods, when it runs", "actions": {
+      "run": { "label": "Nods yes", "seconds": 1.4, "keys": [
+        { "at": 0, "joints": { "head": 0, "arm-r": 0, "bob": 0 } },
+        { "at": 0.25, "joints": { "head": 20, "arm-r": 70, "bob": 0.03 } },
+        { "at": 0.45, "joints": { "head": 0, "arm-r": 70, "bob": 0 } },
+        { "at": 0.65, "joints": { "head": 20, "arm-r": 70, "bob": 0.03 } },
+        { "at": 1, "joints": { "head": 0, "arm-r": 0, "bob": 0 } }
+      ] }
+    } },
+    "gesture-write": { "says": "it writes with what it carries, when it runs", "actions": {
+      "run": { "label": "Writes", "seconds": 1.6, "keys": [
+        { "at": 0, "joints": { "arm-r": 0, "head": 0, "look": 0 } },
+        { "at": 0.2, "joints": { "arm-r": 75, "head": 14, "look": 10 } },
+        { "at": 0.35, "joints": { "arm-r": 45, "head": 14, "look": 10 } },
+        { "at": 0.5, "joints": { "arm-r": 75, "head": 14, "look": 10 } },
+        { "at": 0.65, "joints": { "arm-r": 45, "head": 14, "look": 10 } },
+        { "at": 0.8, "joints": { "arm-r": 75, "head": 14, "look": 10 } },
+        { "at": 1, "joints": { "arm-r": 0, "head": 0, "look": 0 } }
+      ] }
+    } },
+    "gesture-seal": { "says": "it raises what it carries and presses it down, when it runs", "actions": {
+      "run": { "label": "Seals", "seconds": 1.6, "keys": [
+        { "at": 0, "joints": { "arm-r": 0, "bob": 0, "head": 0, "lamp": 0 } },
+        { "at": 0.35, "joints": { "arm-r": 130, "bob": 0.05, "head": -10, "lamp": 0.05 } },
+        { "at": 0.5, "joints": { "arm-r": 35, "bob": 0, "head": 18, "lamp": 0.08 } },
+        { "at": 0.75, "joints": { "arm-r": 35, "bob": 0, "head": 18, "lamp": 0.08 } },
+        { "at": 1, "joints": { "arm-r": 0, "bob": 0, "head": 0, "lamp": 0 } }
+      ] }
+    } },
+    "gesture-run": { "says": "it bounces and spins what it carries, when it runs", "actions": {
+      "run": { "label": "Runs", "seconds": 1.4, "keys": [
+        { "at": 0, "joints": { "bob": 0, "hand": 0, "arm-r": 0, "lamp": 0 } },
+        { "at": 0.25, "joints": { "bob": 0.06, "hand": 90, "arm-r": 50, "lamp": 0.07 } },
+        { "at": 0.5, "joints": { "bob": 0, "hand": 180, "arm-r": 50, "lamp": 0.07 } },
+        { "at": 0.75, "joints": { "bob": 0.06, "hand": 270, "arm-r": 50, "lamp": 0.07 } },
+        { "at": 1, "joints": { "bob": 0, "hand": 360, "arm-r": 0, "lamp": 0 } }
+      ] }
+    } },
+    "gesture-pass": { "says": "it hands on what it carries, when it runs", "actions": {
+      "run": { "label": "Hands it on", "seconds": 1.6, "keys": [
+        { "at": 0, "joints": { "arm-r": 0, "look": 0, "head": 0, "bob": 0 } },
+        { "at": 0.35, "joints": { "arm-r": 95, "look": -12, "head": 8, "bob": 0.03 } },
+        { "at": 0.7, "joints": { "arm-r": 95, "look": -12, "head": 8, "bob": 0.03 } },
+        { "at": 1, "joints": { "arm-r": 0, "look": 0, "head": 0, "bob": 0 } }
+      ] }
+    } },
+    "gesture-aim": { "says": "it points what it carries at its target, when it runs", "actions": {
+      "run": { "label": "Aims", "seconds": 1.6, "keys": [
+        { "at": 0, "joints": { "arm-r": 0, "look": 0, "head": 0, "lamp": 0 } },
+        { "at": 0.3, "joints": { "arm-r": 85, "look": 18, "head": -8, "lamp": 0.07 } },
+        { "at": 0.75, "joints": { "arm-r": 85, "look": 18, "head": -8, "lamp": 0.07 } },
+        { "at": 1, "joints": { "arm-r": 0, "look": 0, "head": 0, "lamp": 0 } }
+      ] }
+    } }
+  }
+}
