@@ -441,7 +441,11 @@ There are no estate reads or runs.
 
 - **An infographic's time can play every trace together** (`time.together`), as a sheet's traces play. Each flow starts as the opening ends, there is no trace to choose and no chapters, and the time lasts as long as the longest flow. The loader sets the engine's own `together` for it (`scripts/layer.mjs` `expand`). It also sizes the dot pool as a sheet's is: the sum of each flow's widest step, so all sixteen dots can move at once.
 - **The edition** places the flow edition with `time.together`. One fixed shot holds the whole poster for the length of the longest flow, over the cards' own shots, so even the page's Follow holds still.
-- **The GIF:** `video.mjs processors-powering-modern-ai-flows-at-once <out.gif> --theme light --camera still --width 1200 --height 1270 --fps 15 --lead 0.8 --tail 0.8`. With `--camera still` Follow is never pressed, and an `.gif` out makes one palette from all its frames (each frame only what changed) and loops forever. It is 9.6 seconds and 1.4 MB.
+- **Credited to its author.** The owner, 2026-11-23: “update the GIF to include my picture as the author of this artwork.”
+  - The edition's canvas runs 144 units taller than the poster's, and Sidney Jones's credit stands at its bottom right below the takeaways.
+  - The credit is an `author-credit`: the portrait in a ring on a lifted disc, “Created by” above the name, the words sized to the photo.
+  - The portrait is the supplied picture at the design root (`Sidney Jones portrait.png`), cut to a circle inside its own ring by the recipe `author-sidney-jones`.
+- **The GIF:** `video.mjs processors-powering-modern-ai-flows-at-once <out.gif> --theme light --camera still --width 1200 --height 1341 --fps 15 --lead 0.8 --tail 0.8`. With `--camera still` Follow is never pressed, and an `.gif` out makes one palette from all its frames (each frame only what changed) and loops forever. It is 9.6 seconds and 1.5 MB.
 
 **Recreating the next one.**
 1. Put the example at the design's root.

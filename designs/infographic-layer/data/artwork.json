@@ -340,6 +340,16 @@
         262,
         231
       ]
+    },
+    "author-sidney-jones": {
+      "sha256": "01a9c97f6f500cf5fb5ec8ac1a1dfb4006fc9bd5e2549aebd98e98de472485b4",
+      "description": "Sidney Jones, the poster's author: the supplied portrait cut to a circle inside its ring, for the author's credit.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "author-sidney-jones",
+      "size": [
+        148,
+        148
+      ]
     }
   }
 }

@@ -2,17 +2,20 @@
   "$schema": "../../contracts/infographic.draft.schema.json",
   "id": "processors-powering-modern-ai-flows-at-once",
   "title": "CPU vs GPU vs TPU vs NPU vs LPU vs DPU · Every flow at once",
-  "about": "The flow edition with all six cards' flows running at once on one clock, the camera holding the whole poster: for an animated GIF of the poster.",
+  "about": "The flow edition with all six cards' flows running at once on one clock, the camera holding the whole poster: for an animated GIF of the poster, credited to its author below the takeaways.",
   "source": {
     "description": "The flow edition, placed by reference. Its time plays every trace together, and one fixed shot holds the whole poster over the cards' own shots.",
     "from": "designs/infographic-layer/Processors Powering Modern AI.png"
   },
   "look": "poster",
-  "canvas": {"size": [2438, 2580]},
+  "canvas": {"size": [2438, 2724]},
   "opening": false,
   "placed": [{"infographic": "processors-powering-modern-ai-flows", "at": [0, 0], "as": ""}],
+  "things": [
+    {"id": "credit", "role": "note", "object": "author-credit", "box": [1990, 2580, 438, 128], "boxes": {"photo": [1990, 2580, 128, 128]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}}
+  ],
   "tracks": [
-    {"shot": ["header", "takeaways"], "start": 0, "seconds": 7.97, "fixed": true, "glide": 0, "trace": "gpu-how"}
+    {"shot": ["header", "takeaways", "credit"], "start": 0, "seconds": 7.97, "fixed": true, "glide": 0, "trace": "gpu-how"}
   ],
   "time": {"together": true, "autoplay": false, "loop": true, "captions": false}
 }
