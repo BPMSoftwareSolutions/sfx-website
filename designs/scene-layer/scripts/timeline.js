@@ -196,6 +196,14 @@ function make(scene, settings) {
 				else continue;
 				out.push({ q0, q1: q1 + hold, frame: unique(frame.concat(also)), key: 'rule:' + n + ':' + x.i });
 			}
+			// A shot holds until the next of its rule takes over when that comes sooner than the camera could glide to the whole: it never sets off
+			// for home and turns straight back (a flow whose pause between steps outlasts its hold zoomed out and in at every step).
+			const glide = r.glide === undefined ? direction.glide : r.glide;
+			out.sort((a, b) => a.q0 - b.q0);
+			for (let k = 0; k + 1 < out.length; k++) {
+				const gap = out[k + 1].q0 - out[k].q1;
+				if (gap > -EPS && gap < glide) out[k].q1 = out[k + 1].q0 + EPS;
+			}
 			return { rule: r, list: out };
 		});
 		const focusAt = (v) => {
