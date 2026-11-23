@@ -147,6 +147,21 @@ Each mark is its owner's trademark, shown to name the product. Five marks follow
 - Azure AI Foundry's icon stands for both Azure AI tiles.
 - Haystack, Mem0, Pipedream, AutoGen and FastMCP keep the rounded tiles their owners publish.
 
+## A landscape's logos, by reference: the CNCF landscape
+
+The owner, 2026-11-23, after the ecosystem marks: “Now, let's do the same for all these icons: https://landscape.cncf.io/”. That landscape has 2,449 items and 1,991 distinct logos, and its own repository (`cncf/landscape`) keeps every one of them as an SVG.
+
+Made the way the ecosystem marks are, the repository would keep about 2,000 vectors, recipes and tiles: tens of megabytes that grow with the landscape. That is the cost the cheap rule forbids. So a landscape is held by reference.
+
+- **The data:** `data/landscapes/cncf.json` (`contracts/landscape.draft.schema.json`) names the repository, the commit it is read at, its list (`landscape.yml`), its logo folder, and the terms. This file is all the repository keeps of it.
+- **The tool:** `scripts/landscape.mjs <id> <out-dir>` reads the list and each logo where they live, at that commit. It sizes each logo so its longer side is 400 px (`scripts/vectors.mjs`, the same preparation the marks use) and has PhotoCraft place it on a transparent 512 px tile, four at a time. It writes to a folder outside the repository:
+  - `logos/<logo>.png`, one tile per logo;
+  - `index.json`, every item with its category, subcategory, logo and tile, each tile's digest, and any logo that could not be made, with why;
+  - `sheets/<category>-<n>.png`, review sheets, 120 tiles to a sheet.
+
+  A run again keeps every tile whose logo is unchanged, so an interrupted run goes on where it stopped; `--limit <n>` makes a trial of the first n.
+- **The logos as published:** CNCF asks every logo to carry its name, so most are wordmarks, and each keeps the whitespace its own file draws around it. The list is Apache-2.0 or CC-BY-4.0; each logo is generally its company's copyright, cached by the landscape, and its owner's trademark.
+
 ## A capability, as an infographic: data only
 
 The owner, 2026-11-22: “Let's generate an infographic for this capability: generate-executive-financial-report.” And: “We've already built the infrastructure for infographics to be generated via data only. If you find something missing that prevents the variability then that's different. The foundational invariants must remain generic.”

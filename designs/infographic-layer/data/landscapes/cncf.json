@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/landscape.draft.schema.json",
+  "id": "cncf",
+  "title": "CNCF Cloud Native Landscape",
+  "from": {
+    "repo": "cncf/landscape",
+    "commit": "dad8b96a85dc5b11fb916be2f138b1ea8a067573",
+    "list": "landscape.yml",
+    "logos": "hosted_logos",
+    "page": "https://landscape.cncf.io",
+    "terms": "The list is Apache-2.0 or CC-BY-4.0; each project's and product's logo is generally copyrighted by the company that created it, cached by the landscape for reliability, and its owner's trademark."
+  },
+  "tile": { "size": 512, "mark": 400 }
+}

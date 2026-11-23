@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/designs/infographic-layer/landscape.draft.json",
+  "title": "A landscape, by reference",
+  "description": "A published landscape of products (a list of items in categories, each with its logo) whose logos PhotoCraft makes into tiles without anything of it being copied here: its list and logos are read where they live, pinned to one commit, and the tiles are written to a folder outside the repository with an index of every item, its category and its tile, and a review sheet per category (scripts/landscape.mjs). What grows with the landscape stays out of the repository; this file is the whole of it here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "title", "from", "tile"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$", "description": "Its file's name."},
+    "title": {"type": "string", "minLength": 1, "maxLength": 120},
+    "from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repo", "commit", "list", "logos", "page", "terms"],
+      "properties": {
+        "repo": {"type": "string", "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", "description": "The GitHub repository the landscape is kept in."},
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$", "description": "The commit it is read at, so the tiles never change under the same data."},
+        "list": {"type": "string", "pattern": "^[A-Za-z0-9_./-]+\\.ya?ml$", "description": "The list in the repository: categories of subcategories of items, each item with its name and its logo (the CNCF landscape.yml form)."},
+        "logos": {"type": "string", "pattern": "^[A-Za-z0-9_./-]+$", "description": "The folder in the repository an item's logo is named in."},
+        "page": {"type": "string", "pattern": "^https://", "description": "Where the landscape is published."},
+        "terms": {"type": "string", "minLength": 1, "maxLength": 400, "description": "What its list and its logos are published under."}
+      }
+    },
+    "tile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "mark"],
+      "properties": {
+        "size": {"type": "integer", "minimum": 64, "maximum": 4096, "description": "Each tile's width and height, in pixels, on a transparent ground."},
+        "mark": {"type": "integer", "minimum": 16, "maximum": 4096, "description": "The longer side of the logo, centred in the tile."}
+      }
+    }
+  }
+}
