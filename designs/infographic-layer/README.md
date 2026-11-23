@@ -1,6 +1,6 @@
 # The infographic layer (design)
 
-**2026-11-22 · a design: it never ships.** Start it with `node --watch designs/infographic-layer/scripts/serve.mjs` and open the address it prints (http://127.0.0.1:4181/designs/infographic-layer/): the review page, and four infographics. Ctrl+C stops it. Nothing needs a restart: data, the runtime and the stylesheet are read on every request, and the contracts again when one changes.
+**2026-11-22 · a design: it never ships.** Start it with `node --watch designs/infographic-layer/scripts/serve.mjs` and open the address it prints (http://127.0.0.1:4181/designs/infographic-layer/): the review page, and six infographics. Ctrl+C stops it. Nothing needs a restart: data, the runtime and the stylesheet are read on every request, and the contracts again when one changes.
 
 **An infographic is its data, and nothing else exists for it.** Its page is built when it is asked for, from `data/infographics/<id>.json` and what it names where that lives, after every check. No page, page data or other file is written for an infographic.
 
@@ -122,7 +122,49 @@ The authoring altitudes climb: the marker on altitude 01 is at the foot of the p
 
 **Made and checked like all the layer's artwork.** `data/layer.json` photocraft `sets` keeps two sets: the layer's artwork (`data/recipes`, `data/artwork.json`) and the emblems (`data/emblems`, `data/emblems.json`), their PNGs together in `data/artwork`. `art.mjs` makes either set. It also previews a recipe not in a set yet (`art.mjs <draft.json> --preview <dir> --sheet <columns>`), laid out on one contact sheet by PhotoCraft's own `file.automate.contactSheetII`. `check.mjs` holds every recipe's motifs, every motif used, each provider drawn once, and no two emblems alike. Re-making all 199 gives the same digests.
 
-**What it costs.** A recipe is 0.6 to 0.9 KB and a motif 0.4 to 4.6 KB. An emblem is a 256 px PNG of 28 to 60 KB, 41 KB on average, 8.2 MB for all 199. The frame is most of each emblem's bytes, and its glow about a third. A 192 px export saved a quarter and a flat wash in place of the glow less, both looking worse, so neither is used. Making all 199 takes about 35 seconds. The gallery loads each emblem lazily, as it scrolls into view. The estate costs one read per `providers.mjs`, about 0.7 MB. `scripts/infographic/promote.mjs` copies only `data/artwork.json`, so no emblem reaches the app until an infographic there binds one. A change to a motif makes every emblem that uses it again.
+**Transparent.** The owner, 2026-11-22: “those emblems need to be transparent.” A frame is its rim and nothing inside it, so whatever an emblem stands on shows through: a card, a light page, a dark one.
+
+**What it costs.** A recipe is 0.6 to 0.9 KB and a motif 0.4 to 4.6 KB. An emblem is a 256 px PNG, 30 KB on average, 6.0 MB for all 199. Making all 199 takes about 35 seconds. The gallery loads each emblem lazily, as it scrolls into view. The estate costs one read per `providers.mjs`, about 0.7 MB. `scripts/infographic/promote.mjs` copies only `data/artwork.json`, so no emblem reaches the app until an infographic there binds one. A change to a motif makes every emblem that uses it again.
+
+## A capability, as an infographic: data only
+
+The owner, 2026-11-22: “Let's generate an infographic for this capability: generate-executive-financial-report.” And: “We've already built the infrastructure for infographics to be generated via data only. If you find something missing that prevents the variability then that's different. The foundational invariants must remain generic.”
+
+And, on whether anything in it runs at once: “Generate how the orchestration "should" be so that we can have an idea of how to change it.” And: “make the infographic sophisticated and high-fidelity like the rest of the infographics in our "Reveal flow".” And: “We need to design this to be as efficient as possible. Then we will update the estate accordingly.”
+
+Three files, data only, each an infographic or sheet with its own things, links and flows, as a model would write them:
+- **`data/infographics/generate-executive-financial-report.json`, as it runs today.** Run 321bffd5 as the estate kept its events: six groups named and captioned in the capability's own words, the seven sources analyze fetches drawn inside it, every card rising with its provider's emblem (`card-emblem`) and its measured time, the report sealed when it is retained. One trace, 26 steps, one operation after another. The model cards carry `ask-model`: the run's two model calls went through ask-model to deepseek-flash, not the Gemini port the saved document names.
+- **`data/infographics/generate-executive-financial-report-efficient.json`, at its most efficient.** About 26 s instead of 48.3 s. One trace, 18 steps: the dot splits six ways inside analyze and rejoins at compose. A time marked ≈ is estimated from run 321bffd5's measured steps and the RapidAPI module times of run 4087f39a; the others are measured.
+- **`data/sheets/financial-report-today-and-efficient.json`**: both at once, side by side. A dot moves along its path, not by a step's measured time; the cards and titles carry the times.
+
+**What today's run shows** (read from run 321bffd5's events, the estate's stored procedures and declarations, and `model.execution_fact`):
+- Nothing runs at once: 655 steps one at a time, 48.3 s. analyze 21.2 s (its seven sources 18.9 s, one after another), model 11.3 s, review-model 10.7 s, everything else under 4 s.
+- normalize-financial-position declares the Yahoo pages the fallback “when RapidAPI is unavailable or rate-limited”, yet fetches them on every report: the key-statistics page (3.3 s) and the three statement pages (12.7 s). The statement pages parse to no rows on every report since 2026-11-16, so 80 of the report's inputs read n/a.
+- The Yahoo chart is fetched twice: as normalize's price (0.4 s) and as the report's scrape (2.7 s, 2.3 s of it a wait with no recorded cause).
+- The reviewer writes all eight commentary fields again (2,315 output tokens) to correct some of them.
+- deliver goes through download-artifact, which only looks the artifact up again before deliver-estate-artifact (0.4 s).
+- The estate does run legs at once. In both runs of dispatch-pair-demo (2026-10-25), its two legs' nested calls ran side by side for about 2 s. analyze-financial-position-circuit declares a concurrent fork of four legs.
+
+**At its most efficient.** Every operation that produces something stays; only work that produces nothing, or waits for nothing, goes.
+- analyze fetches its six sources at once: five RapidAPI yahoo-finance15 modules (financial-data, statistics, balance-sheet, income-statement, cashflow-statement) and the Yahoo chart. The slowest, about 1.8 s, sets the time, so analyze takes about 4.4 s instead of 21.2 s.
+- The Yahoo key-statistics and statement pages are fetched only for a value RapidAPI left missing.
+- The chart is fetched once, and compose names the company from it, so identify and scrape leave the report.
+- The reviewer returns its verdict, its findings and the replacements only: about 8 s instead of 10.7 s (7 to 8.7 s by the retained reviews' time per output token).
+- deliver dispatches deliver-estate-artifact straight from the retain receipt: about 0.5 s instead of 0.9 s.
+- The two model calls stay in order, since the review reads the commentary. They are 19 s of the 26; only a faster model would shorten them, and none declared is known to be faster (Gemini was slower in the retained reports).
+
+**Updating the estate, in order.** Each step is a declared change; nothing is written before the owner says so.
+1. **A trial read first.** fetch-finance15-module for balance-sheet, income-statement and cashflow-statement on one ticker, read against what normalize reads from the statements: several periods, and the rows it reads by label. If the modules do not carry them, the statement legs are the three Yahoo pages at once with their parser repaired, about 3 s more.
+2. **fetch-financial-fundamentals, re-declared as the fork.** It already fetches four of the modules, one after another, and nothing calls it, so no new capability is added. It gains cashflow-statement and the chart, and runs the six as legs: a broadcast and an all-required join that keeps a failed leg as a gap (`branchFailure: collect`), its dispatch authority concurrent with six legs, as analyze-financial-position-circuit declares four. Its input and output become one carrier contract, as concurrent-fanout-demo's are, because the compiler refuses a fork where they differ (`EDGE_CONTRACT_MISMATCH`). It binds fetch-finance15-module and scrape-web-page by reference. Each leg builds its request from the ticker and keeps its answer in its own slot: no session keys (`finance_fundamentals_fetch_step` keeps three today), no `$.next`.
+3. **normalize-financial-position** dispatches it once in place of its seven fetches. The Yahoo pages become a for-each over the gaps the join leaves, the form fly-flight-plan declares. Its statement inputs read the modules, and its inputs carry the chart's name, exchange and currency (`analysis.finance_position_normalize_step`, `finance_position_statement_inputs`; its document re-declared through capability-from-dsl).
+4. **generate-executive-financial-report.** identify and scrape leave. compose names the company from the analysis. review asks for verdict, findings and replacements, with `maximumOutputTokens`. render applies the replacements, and finish prints the findings. deliver dispatches deliver-estate-artifact, and return reads its receipt (`analysis.finance_executive_report_step`, `_review`, `_render`, `_finish`; its document re-declared, two operations fewer).
+5. **The owner proves it in the app**, locally (`node scripts/proof/local.mjs`): one report, held against run 321bffd5. It has the same outcome contract, its statement inputs are filled, its six legs overlap in its events, and its time is recorded.
+
+**What it costs.** Per report, 8 outside calls instead of 10: 5 RapidAPI, 1 Yahoo chart, 2 model. That is three more RapidAPI calls against the plan's quota and five fewer Yahoo pages. The reviewer writes about 1,000 fewer output tokens. Nothing is copied: the fork binds its providers by reference, and each answer is held once, in its leg's slot.
+
+**For the platform, not declarable:** the first read of each capability's authority (4.1 s of the run), which the legs now read side by side; and the 2.3 s wait before the report's scrape, which leaves with the scrape.
+
+**The pieces added, for every infographic:** a thing may say its `role` (header, group, node, note, label), so the opening and Spatial treat a hand-laid lane as a group; and the type `card-emblem`, a rising card that carries an emblem at its left. A wide fork's links carry no meaning, so the step's words stay within the Spatial view's 200 characters. In Spatial the groups stand as plates and the cards as the scene layer's default object; the emblems are drawn in Flat only, because the scene layer's catalogs do not list them.
 
 ## Both views, one infographic
 

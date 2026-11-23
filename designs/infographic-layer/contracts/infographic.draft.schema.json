@@ -586,6 +586,10 @@
         "nudge": {
           "$ref": "#/$defs/point",
           "description": "How far its content block moves inside it."
+        },
+        "role": {
+          "enum": ["header", "group", "node", "note", "label"],
+          "description": "The part of a structure it stands for, when no structure lays it out: so the opening brings it in with its kind, and the Spatial view stands it as one (a group a plate on the ground, a note a sign). A structure's things have theirs."
         }
       }
     },

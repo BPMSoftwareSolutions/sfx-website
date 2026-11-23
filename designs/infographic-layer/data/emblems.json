@@ -2,7 +2,7 @@
   "$schema": "../contracts/artwork.draft.schema.json",
   "assets": {
     "apply-declared-change": {
-      "sha256": "2d9a4396b29412ecb03497a92558f49f726dea357d5570645a02f189e3da921b",
+      "sha256": "ac1b6d6e070b17210a4d8e8597800634873f821d5a4ce648e8d61250c01b607d",
       "description": "Database on a medallion, marked Complete: it applies a declared change to the estate database.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "apply-declared-change",
@@ -12,7 +12,7 @@
       ]
     },
     "ask-model": {
-      "sha256": "3bc2cd0ae57c9cdc422246825e1e528eb8e4fe785e64df2f51731938a2acc847",
+      "sha256": "74b1cc11a28fbea19dec4b168d3f6824ab65d910a088b0eec5d2a3d6ed39ef5d",
       "description": "Bubble on a medallion, marked By a model: it asks a model.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "ask-model",
@@ -22,7 +22,7 @@
       ]
     },
     "ask-system-one": {
-      "sha256": "7fb70cf29fae6b7d255eaba425d3c62034e7fbead2070e6d80fb8420e032172b",
+      "sha256": "d87a5deca6e362a03404fe461f0e5e5a8ec0b4afc0b49f935b78d07b14e3c961",
       "description": "Bubble on a medallion, marked Fast: it asks System One, the fast answer.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "ask-system-one",
@@ -32,7 +32,7 @@
       ]
     },
     "author-workspace-file": {
-      "sha256": "f28e6255d7a2d478a040c5a491092c63f290039acfca902c525b38d3d1a8b36b",
+      "sha256": "b522d159453a35bc7b0867a86073d1533e3c2f15ac63d9a26ffb713fb2892e26",
       "description": "File on a medallion, marked Write: it authors a workspace file.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "author-workspace-file",
@@ -42,7 +42,7 @@
       ]
     },
     "brotli-codec": {
-      "sha256": "458e464cef8f8ab8a193f3d3240711d8a66505de34aa5fd46bfa22ab95dff410",
+      "sha256": "918a745ba0ab7ecb0e87dd4cb54b24d86cbd5538624c6524ad737965d3bbbdee",
       "description": "Squeeze on an observation chip, marked Decode, C# tab: it decodes Brotli.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "brotli-codec",
@@ -52,7 +52,7 @@
       ]
     },
     "cli-login-input-provider": {
-      "sha256": "55bf048c07e496462eb0278f3367b6eb8dfdfca4d1de8790d05d6ebd08a88ff8",
+      "sha256": "0c6e59d55d33f5c4629d1a7cb42804c390cd9f8370307e7c18ef420a92e98c19",
       "description": "Prompt on a medallion, marked Key, C# tab: it takes sign-in input at the command line.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cli-login-input-provider",
@@ -62,7 +62,7 @@
       ]
     },
     "cpp-platform-admitted-consumer-platform": {
-      "sha256": "f0f7a6203fff2d9e2476f383a365d018d0f3bda338a56c7dec16934f7843d710",
+      "sha256": "a419d7746917a06285f33ab05ba736246c688aafbfbf598163f0520919621766",
       "description": "Platform on a cell, C++ tab: it is the admitted consumer platform of the C++ kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cpp-platform-admitted-consumer-platform",
@@ -72,7 +72,7 @@
       ]
     },
     "cpp-platform-atomic-filesystem-artifact-store": {
-      "sha256": "91f32d3f2364da2b59ea1e259bcc10487d1fbedaf3f2890d21ff49507f0830ba",
+      "sha256": "bc9a1764668a66ebc89455c66d34d550d3aac53696cfba89c8caae471027b2f9",
       "description": "Crate on a cell, C++ tab: it is the atomic file-system artifact store of the C++ kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cpp-platform-atomic-filesystem-artifact-store",
@@ -82,7 +82,7 @@
       ]
     },
     "cpp-platform-semantic-transformation-engine": {
-      "sha256": "5ae1076afcf04f7870a1d1a22316116855f9be71942f40e60cdac2759133503b",
+      "sha256": "990afeef081e22c0ec47753cbef4a16d9b87e2a729c08ffe14e027e79ca6f3da",
       "description": "Gear on a cell, C++ tab: it is the semantic transformation engine of the C++ kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cpp-platform-semantic-transformation-engine",
@@ -92,7 +92,7 @@
       ]
     },
     "cpython-ast-bounded-v1": {
-      "sha256": "37ffc2eeb7810082be1dcd210b2cde104ffa2d9a635b6c5848db646975aa33f8",
+      "sha256": "2a6e9a9be1ccc4c4f9f5c6b63b8e1927468c490fc155e6650556547026a83bcf",
       "description": "Syntax tree on an observation chip, C# tab: it parses Python source into a flat syntax tree with a bounded CPython.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cpython-ast-bounded-v1",
@@ -102,7 +102,7 @@
       ]
     },
     "cpython-base64-bounded-v1": {
-      "sha256": "a01780ff0f3e2c8f732e7f39f919ad35b5c7fb122b3c1dc662976cc99cf4ea6f",
+      "sha256": "885281185574ac899d5f97926295b5e3a4beba6807528cd062b1648d37699dee",
       "description": "Bits on an observation chip, C# tab: it encodes text as Base64 with a bounded CPython.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cpython-base64-bounded-v1",
@@ -112,7 +112,7 @@
       ]
     },
     "cpython-binascii-bounded-v1": {
-      "sha256": "a305fec55177e17e19e877d43e6efbddd06dd240634ff73b57001f288714033d",
+      "sha256": "99cbe3959ac607bbe7a70ab379a12979544344a8438478c40f18653b3a86f76b",
       "description": "Checksum on an observation chip, C# tab: it takes the CRC-32 of Base64 bytes with a bounded CPython.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cpython-binascii-bounded-v1",
@@ -122,7 +122,7 @@
       ]
     },
     "cpython-hashlib-bounded-v1": {
-      "sha256": "aa467535ceae3bba9ea02ce013f00ba298f77c59bf5f8355a8185e1e7cc1f54d",
+      "sha256": "06957a2d59904275ac4d1297b8faa5235c7abfa80e29e087bc249692b07b9c0c",
       "description": "Hash on an observation chip, C# tab: it takes the SHA-256 of Base64 bytes with a bounded CPython.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cpython-hashlib-bounded-v1",
@@ -132,7 +132,7 @@
       ]
     },
     "cpython-html-bounded-v1": {
-      "sha256": "c32cb160b8016dc4b9ae9d2d437fac2e1beb9c4982fcc5155f7ab703448e210b",
+      "sha256": "1726a4ff88d8ff9fc4b35ca05281f661f48644790042109babecaa7bcf4bff84",
       "description": "Angle brackets on an observation chip, C# tab: it escapes text for HTML with a bounded CPython.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cpython-html-bounded-v1",
@@ -142,7 +142,7 @@
       ]
     },
     "cpython-textwrap-bounded-v1": {
-      "sha256": "92e010f6958f0cba1a4a7b7ebea6a0f35b51fc896858d54f7473119b841f9b99",
+      "sha256": "f43da8c277078ca0ddafbd0072a2103f6974d1a83fb3a443a5c7eb56b74f4c55",
       "description": "Wrap on an observation chip, C# tab: it wraps a paragraph to a bounded width with a bounded CPython.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "cpython-textwrap-bounded-v1",
@@ -152,7 +152,7 @@
       ]
     },
     "design-altitude-contracts-provider": {
-      "sha256": "ac1b551dff987fba2c8707be7ecfcba62ad963fb89a73dc22024f0b66df7700c",
+      "sha256": "3c63ff0535bfd9ac38bd5ba397bb7a2224ff17a9bd226959f49d8555789372a5",
       "description": "Compass on a shield, marked Bounded by contract: it is the design altitude of scenario contracts.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "design-altitude-contracts-provider",
@@ -162,7 +162,7 @@
       ]
     },
     "design-altitude-feature-provider": {
-      "sha256": "90317900aa33925157e57fdd3950505dfcfd926839b44b6226259dfe4fad026a",
+      "sha256": "8652fb414201c62566a08cac939608a61bfdbb17bd9c83e6db50ad6c3371caa7",
       "description": "Compass on a shield, marked Document: it is the design altitude of the feature.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "design-altitude-feature-provider",
@@ -172,7 +172,7 @@
       ]
     },
     "design-altitude-intent-provider": {
-      "sha256": "c8a3682911b81dcefdaf0c5464da74e1c02c9c4819f912f145db7067df1b048e",
+      "sha256": "cd9219a7862bc0bf614066c525c9a59a10182376690fabe7b91622eee669423b",
       "description": "Compass on a shield, marked Resolve: it is the design altitude of intent and scope.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "design-altitude-intent-provider",
@@ -182,7 +182,7 @@
       ]
     },
     "design-altitude-providers-provider": {
-      "sha256": "2850c893536dae7f63c1664df9481eefb0888fdae81f964716cc98f7fd1656d5",
+      "sha256": "db6583a7804ca27d4259577d2d951b8554e87cf2275c289dd63e30e7b4a73fd5",
       "description": "Compass on a shield, marked Reference: it is the design altitude of providers and bindings.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "design-altitude-providers-provider",
@@ -192,7 +192,7 @@
       ]
     },
     "design-altitude-topology-provider": {
-      "sha256": "2d71bba111a0cde42db3029637c15a983d24c000fc8ed6b89eba3bceb47b0d6e",
+      "sha256": "db9c2c4ea55d5c2075d815affe4142599298e2e8ca5363ec1302ff22fed92ad0",
       "description": "Compass on a shield, marked Topology: it is the design altitude of topology and verification.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "design-altitude-topology-provider",
@@ -202,7 +202,7 @@
       ]
     },
     "fixture-166-provider": {
-      "sha256": "2b842a94026bf0dba02b88af4c6f8af30f35a14b8a4758937d89dfceca5baf04",
+      "sha256": "50c08af7ec3162e93c60e69445173f26a5b7ef48be121ab5a1f005c25a0f1d9e",
       "description": "Candles on an effect dashed stand-in, C#, Node.js and Python tab: it stands in for a finance summary.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "fixture-166-provider",
@@ -212,7 +212,7 @@
       ]
     },
     "fixture-fin15-provider": {
-      "sha256": "414423bfb64834aedce3d83e5e8c3fb7191cceebd0a16a13581e93ff6419e9a7",
+      "sha256": "05e93331f568810ecc6ae6f78d593bf45fe280ca531a9bc04cca4fd31b4275e8",
       "description": "Bars on an effect dashed stand-in, C#, Node.js and Python tab: it stands in for finance modules.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "fixture-fin15-provider",
@@ -222,7 +222,7 @@
       ]
     },
     "fixture-rt1-provider": {
-      "sha256": "2b741ec3502ed6c9981d606947f01ca6448d26220b4bc0104eeec3b2f7f89050",
+      "sha256": "b80ca38531911286f350781e80aa6524af584c49001584f40d071e7d95e427ce",
       "description": "Pulse on an effect dashed stand-in, C#, Node.js and Python tab: it stands in for a real-time summary.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "fixture-rt1-provider",
@@ -232,7 +232,7 @@
       ]
     },
     "generate-executive-financial-report": {
-      "sha256": "93a37a2e5521ae27397882c4faeba9708d46d30d1c0a9ce4a87dadcc304152f6",
+      "sha256": "f57c79c1c25ea3b49ddeab13858fe286bde5f35120c64f271239a2cbed00e2a6",
       "description": "Report on a medallion: it generates an executive financial report.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "generate-executive-financial-report",
@@ -242,7 +242,7 @@
       ]
     },
     "go-platform-admitted-consumer-platform": {
-      "sha256": "659cb17b86a50ce2d9368c0488d4dc81b0b16ac20f2259ef047195689696d736",
+      "sha256": "82736025c01257edac9ac7ba6940ae604ec4b6bb025f97cdc84f9736c242aefe",
       "description": "Platform on a cell, Go tab: it is the admitted consumer platform of the Go kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "go-platform-admitted-consumer-platform",
@@ -252,7 +252,7 @@
       ]
     },
     "go-platform-atomic-filesystem-artifact-store": {
-      "sha256": "2a331b949ec2e752bfffe3028c6bc9b122e5b4e6e342d0078aaa884b56d75582",
+      "sha256": "eb9f51652a18e874cf5af539b6e4fe6ae68fb8d420889ef9445e3a6bab315039",
       "description": "Crate on a cell, Go tab: it is the atomic file-system artifact store of the Go kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "go-platform-atomic-filesystem-artifact-store",
@@ -262,7 +262,7 @@
       ]
     },
     "go-platform-semantic-transformation-engine": {
-      "sha256": "a3fffdfc64ecf6db3b24cf795bbbb65a413fbef8394c1f7d608bbf7774221100",
+      "sha256": "3cf464dd2462eef2632fbb2b3edb070571bae57ffb2e801be9463bf36815e6a4",
       "description": "Gear on a cell, Go tab: it is the semantic transformation engine of the Go kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "go-platform-semantic-transformation-engine",
@@ -272,7 +272,7 @@
       ]
     },
     "google-gemini-argon": {
-      "sha256": "e5b80963d08c25fc04f9201a0a57250743fa6c2ea01502adef49044e9ba08686",
+      "sha256": "a27d77165b58a02d715d03f7c0bce1c1351ed29285e1f7a79ae4c4a360e8a141",
       "description": "Model on a portal, marked Digest: it is a hosted model overlay (Argon).",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "google-gemini-argon",
@@ -282,7 +282,7 @@
       ]
     },
     "google-gemini-select": {
-      "sha256": "008c08713bc00db8985e865a8e2f90c22ad2d9e564c61ef99852e0742edaff4b",
+      "sha256": "ebfed2cefe84961a6ed7fd1177a08207737c3afd142a8f9aa49754fa78c71730",
       "description": "Model on a portal, marked Complete: it is a hosted model overlay that selects.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "google-gemini-select",
@@ -292,7 +292,7 @@
       ]
     },
     "google-gemini-summary": {
-      "sha256": "9c23e28fd96c9a1ad558a2d780ec83244f3547d271382e6b2496f331216d365e",
+      "sha256": "c8cad9730fd7b7de11cad534f361de4af24ac7aacdab54526c9438762f8d9685",
       "description": "Model on a portal, marked List: it is a hosted model overlay that summarizes.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "google-gemini-summary",
@@ -302,7 +302,7 @@
       ]
     },
     "google-gemini": {
-      "sha256": "80ec9e1420931d7fbfe0909900d6e7299b88f33bd373279659d2c532fb8867c5",
+      "sha256": "3b56834bed035ecf9ecc8ef9983b07baae98c27d8ea5f88926dbc5c1701da9a4",
       "description": "Model on a portal: it is a hosted model.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "google-gemini",
@@ -312,7 +312,7 @@
       ]
     },
     "http-client-credential-exchange": {
-      "sha256": "5639dec637b101f61aedb83e1ba2ad51602d6f2c6c746ba7a994f90dc7a2dad3",
+      "sha256": "b324540e77d310a5e1a49a048749b116c9b448255d79b470dd7efd2e2cec7d3e",
       "description": "Globe on an observation chip, marked Key, C# tab: it is an HTTP exchange with a credential header.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "http-client-credential-exchange",
@@ -322,7 +322,7 @@
       ]
     },
     "http-client-vault-exchange": {
-      "sha256": "e162a30dd1b44cde331ae9d1406cfd434ed38a93b6486850ab35db940e26203c",
+      "sha256": "b36486995439a6aacc27fb17913aebcdde04b793242636765d266e6fe43f1791",
       "description": "Globe on an observation chip, marked Vault-held, C# tab: it is an HTTP exchange with a vault-held credential.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "http-client-vault-exchange",
@@ -332,7 +332,7 @@
       ]
     },
     "http-client": {
-      "sha256": "5330d5e1af215aef563f66ba2b63a3d88a8fdd2cb68816e0f0d6c0937cfc0e42",
+      "sha256": "54daf20f262ced472bf4a820c15330988b22e4e7975e69fc9e3d7e3463338f3e",
       "description": "Globe on an observation chip, C# tab: it is a native HTTP client.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "http-client",
@@ -342,7 +342,7 @@
       ]
     },
     "http-exchange": {
-      "sha256": "d4aae934a71eef7c1ad52857329f58ad56a389d8f71042220e6cdb89842540e2",
+      "sha256": "e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996",
       "description": "Exchange on a medallion: it is a declared HTTP exchange.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "http-exchange",
@@ -352,7 +352,7 @@
       ]
     },
     "ide-session-provider": {
-      "sha256": "d425c7ccd3a7132d69eda90fab87c233ed6cfb6cf670aa789baea061a44977a6",
+      "sha256": "1590f5ed2738f40765b2bca33240128177d6f26c779cdcb8224d45716e4e0edf",
       "description": "Editor on a medallion, marked Reference, C# tab: it establishes an IDE session.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "ide-session-provider",
@@ -362,7 +362,7 @@
       ]
     },
     "identity-principal-provider": {
-      "sha256": "cdabb5874d5d3db8caf009b55d9ad07d5f3a62b5b1a92fa2aa233e6e5115aae2",
+      "sha256": "9335235db845e4218ec011a4cac9701fd69d74ff8b60a889367089e9fe09d986",
       "description": "Principal on a medallion, marked Add, C# tab: it resolves and provisions an identity principal.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "identity-principal-provider",
@@ -372,7 +372,7 @@
       ]
     },
     "java-admitted-consumer-platform": {
-      "sha256": "5e63fd22ca073c751cc6a807f95b6eca291dac85d1cd6276a4286c73d2db0b6a",
+      "sha256": "fa60cc1824a334eb4801eece556acd03a560a9fc13522165f8447bac01d432f1",
       "description": "Platform on a cell, Java tab: it is the admitted consumer platform of the Java kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "java-admitted-consumer-platform",
@@ -382,7 +382,7 @@
       ]
     },
     "java-atomic-filesystem-artifact-store": {
-      "sha256": "ebf6764c2abf3c566973bb39f9826e737d2016b985878a887f3f15d595fbcc51",
+      "sha256": "f5e77f266ab6cd4c4145261cc8d977f03f0da15f66b1fb59705d3d1a8bbb2342",
       "description": "Crate on a cell, Java tab: it is the atomic file-system artifact store of the Java kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "java-atomic-filesystem-artifact-store",
@@ -392,7 +392,7 @@
       ]
     },
     "java-semantic-transformation-engine": {
-      "sha256": "23a135f89df17f01d1abba4cd4f570bacad765fbd4746e2652e836bf2eeb29ac",
+      "sha256": "b26da491398aa0386f7ac4487a0cdee146030f906bae1245ab34d8535d70c4a2",
       "description": "Gear on a cell, Java tab: it is the semantic transformation engine of the Java kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "java-semantic-transformation-engine",
@@ -402,7 +402,7 @@
       ]
     },
     "npm-semver": {
-      "sha256": "3f65f636a6e9a0e1f8122e00380433527b7269da7edf60155996660fc95aaf52",
+      "sha256": "3fa59a8c8a2eb892704c1dadf01edaad6ed9a4d8ec68e11f8e64283d8ad62c49",
       "description": "Version tag on a pure chip, marked Complete, Node.js tab: it checks a version satisfies a range (the semver package).",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "npm-semver",
@@ -412,7 +412,7 @@
       ]
     },
     "npm-validator": {
-      "sha256": "ddaf4363a7a6097a0e77740c9f596d5b4e2c64a8079b8842f6f182094e14fd81",
+      "sha256": "045947f10542594eb0d6df0ff386371a62f8f0e84f34476429c74f3aa6897cfa",
       "description": "Envelope on a pure chip, marked Complete, Node.js tab: it checks an email address (the validator package).",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "npm-validator",
@@ -422,7 +422,7 @@
       ]
     },
     "opentofu-cli-acquire": {
-      "sha256": "5772bfc60ce3ee2d1cdb31058936ced3924581b1b3e60f17aef57088b5a53aaa",
+      "sha256": "269f0fd83a56d7c2a5dab2fe88fed794cc65d102af472d8d020ffba1af2d72ef",
       "description": "Infrastructure on an effect chip, marked Take in, C# tab: it acquires the OpenTofu CLI.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "opentofu-cli-acquire",
@@ -432,7 +432,7 @@
       ]
     },
     "opentofu-cli-apply-vault-google": {
-      "sha256": "a48eb285694e583218e53194e4a8d65261b651d6a9fc998327e2d4b9b6d738be",
+      "sha256": "92f822f3a11dfe0a78534b3c7ad6d0c692f4e5f4e5113a33ca7b72e1bf7fb48d",
       "description": "Infrastructure on an effect chip, marked Vault-held and Complete, C# tab: it applies a plan with a vault-held cloud credential.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "opentofu-cli-apply-vault-google",
@@ -442,7 +442,7 @@
       ]
     },
     "opentofu-cli-apply": {
-      "sha256": "bb3c155f1c9573a94ae26dad79e25e6505404d0495513d330856a74333d8dbf8",
+      "sha256": "583ae58138565dfa75f2ac2943caddc1bd25eedd7d6a8a713cb8a6689fa05d7b",
       "description": "Infrastructure on an effect chip, marked Complete, C# tab: it applies a plan.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "opentofu-cli-apply",
@@ -452,7 +452,7 @@
       ]
     },
     "opentofu-cli-plan-digest": {
-      "sha256": "fc9645e09a32d2adbb8984fcf57373c9767dc3bc7120e352a882adae0b20f48b",
+      "sha256": "04b88c39bf359e8e780bf821d58182fc55f19df8d4d0cc9d6101d8de73930334",
       "description": "Infrastructure on an observation chip, marked Digest, C# tab: it takes a saved plan's digest.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "opentofu-cli-plan-digest",
@@ -462,7 +462,7 @@
       ]
     },
     "opentofu-cli-plan-vault-google": {
-      "sha256": "c137ddd20086e3da7891f73ec9d74fb355baeb56cc8cebf1f267df76b803db34",
+      "sha256": "7b151cac492b8756f358a99a2ed4c5ced1a751b1303888c0805609ffdcc40f3a",
       "description": "Infrastructure on an effect chip, marked Vault-held and Plan, C# tab: it plans infrastructure with a vault-held cloud credential.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "opentofu-cli-plan-vault-google",
@@ -472,7 +472,7 @@
       ]
     },
     "opentofu-cli-plan": {
-      "sha256": "ef80700c3a6c6a0d75d4efc53a7443820a903b8fc92f6ea8bd2073bb520a2eda",
+      "sha256": "0883e26417f061fd4bbef16475fc297df642dedfc5ed5f4aad836012adabf666",
       "description": "Infrastructure on an effect chip, marked Plan, C# tab: it plans infrastructure.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "opentofu-cli-plan",
@@ -482,7 +482,7 @@
       ]
     },
     "opentofu-cli": {
-      "sha256": "0a90fba5fd5eaab7c41ff3608f303c09bf470a267d2b93789bf740ce9d751a12",
+      "sha256": "19edd5a43b1f39b31e914e7a53d79b3c1f277c126f24affbee5a99d603cb1f76",
       "description": "Infrastructure on an observation chip, marked Version, C# tab: it reads the OpenTofu CLI's version.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "opentofu-cli",
@@ -492,7 +492,7 @@
       ]
     },
     "password-credential-provider": {
-      "sha256": "3b8557cf3c4d00da1d4ce09e8fa2f1bd417ebbe497f77903e859a17a2961e766",
+      "sha256": "af6be74061b46f09497636792b6bdfa870b61e506e544247020d6b9189e8df19",
       "description": "Password on a medallion, marked Complete, C# tab: it verifies and enrolls a password credential.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "password-credential-provider",
@@ -502,7 +502,7 @@
       ]
     },
     "py-adapters-atomic-filesystem-artifact-store": {
-      "sha256": "bd55791385a2ab2980c0cc8f25417335f6408d6e84f98c929c64a33ce057c423",
+      "sha256": "19f59b2ddfca8811a236d97c57eb3ccc3db2e627a3a58ac5f04d8f75a05310c5",
       "description": "Crate on a cell, Python tab: it is the atomic file-system artifact store of the Python kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-adapters-atomic-filesystem-artifact-store",
@@ -512,7 +512,7 @@
       ]
     },
     "py-adapters-declarative-consumer-mechanics": {
-      "sha256": "057d34bb1130a6e7c7065d238094bd0b5a30704d3df8b31a92f9f90118744b31",
+      "sha256": "d79fb424d03b4f48f4ddd6c756662247007f9ee541f373caaae907d1b0965156",
       "description": "Cogs on a cell, Python tab: it is the declarative consumer mechanics of the Python kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-adapters-declarative-consumer-mechanics",
@@ -522,7 +522,7 @@
       ]
     },
     "py-adapters-in-memory-authority-resolver": {
-      "sha256": "b23931c0d77ab8a3987da7da6511b7caaabb9938b6a8fb48ad4b847436932f8c",
+      "sha256": "4a87661339610b23132ac6863441af715f5cf17c9949cae5fc39debd4f7f65e3",
       "description": "Crown on a cell, marked Resolve, Python tab: it resolves execution authority in memory, in Python.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-adapters-in-memory-authority-resolver",
@@ -532,7 +532,7 @@
       ]
     },
     "py-adapters-in-memory-execution-observer": {
-      "sha256": "76b1c889548cfb7da29c0296d961fbb7c6c3b94a71c3d8975274a3e810e9d9b8",
+      "sha256": "3c54c185e8c50ace17d9404a6e90e089b52509adb4b6580a467c83f069e54522",
       "description": "Eye on a cell, Python tab: it observes execution in memory, in Python.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-adapters-in-memory-execution-observer",
@@ -542,7 +542,7 @@
       ]
     },
     "py-adapters-in-memory-semantic-executor": {
-      "sha256": "e7114a28fe32dd8772284e7b47f8c78bead3fe95b7cdcdc1f044b2afb9651da9",
+      "sha256": "75618e23c96795e14917294f60fcd19d878a05e4eabd925e90ea5277d2955d71",
       "description": "Chip on a cell, marked Run, Python tab: it executes semantics in memory, in Python.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-adapters-in-memory-semantic-executor",
@@ -552,7 +552,7 @@
       ]
     },
     "py-adapters-json-document-mechanics": {
-      "sha256": "fe50613c8dec1dc64cf4760eab342fd29024bd71c6de8db70e71637fbf776bb1",
+      "sha256": "801a850b8af58dcdb438f890a71840bf307b1134c783ce9bf108ebb569dc3590",
       "description": "JSON on a cell, marked Prepare, Python tab: it is the JSON document mechanics of the Python kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-adapters-json-document-mechanics",
@@ -562,7 +562,7 @@
       ]
     },
     "py-adapters-json-schema-contract-validator": {
-      "sha256": "2b40e400c4e496c6ff3f929338d0187293fd361ec016ccf6afbd7b2c8893b3b4",
+      "sha256": "8f012fb4fffd8031a329d3b0d84bb3e89f58a9d1f9c4a00c293a33e12074a44c",
       "description": "JSON on a cell, marked Admit, Python tab: it admits contracts by JSON Schema, in Python.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-adapters-json-schema-contract-validator",
@@ -572,7 +572,7 @@
       ]
     },
     "py-adapters-predicate-contract-validator": {
-      "sha256": "188fd42717192dab5d48777fe4aaba7a1b5b4d3450bcb83eba9a9fd60427e24f",
+      "sha256": "c707a2588de7d0441a4b948d8c43c4085c0de04608bf754889fa3cea812debc8",
       "description": "JSON on a cell, marked Complete, Python tab: it validates contracts by predicate, in Python.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-adapters-predicate-contract-validator",
@@ -582,7 +582,7 @@
       ]
     },
     "py-adapters-semantic-transformation-engine": {
-      "sha256": "00df770fa3aeb967b0d62d98ded2662719645567a52b2bdd1accbb228b4e5a5e",
+      "sha256": "a3cc699315837e8ec006a5ed1b4a6572e53e53ab5b452a2a052066226d8ac0a1",
       "description": "Gear on a cell, Python tab: it is the semantic transformation engine of the Python kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-adapters-semantic-transformation-engine",
@@ -592,7 +592,7 @@
       ]
     },
     "py-kernel-scenario-kernel": {
-      "sha256": "0d8fab7f79bdc650eb47edfdc6330a845a4469444b7b9ae32287aee6b073b20f",
+      "sha256": "13fb60435f671e0226e7fda56b88857c935480d3a8e0e0bd480ffc37b5d197b8",
       "description": "Kernel on a cell, Python tab: it is the Python scenario kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-kernel-scenario-kernel",
@@ -602,7 +602,7 @@
       ]
     },
     "py-platform-consumer": {
-      "sha256": "e40d4ad47fdc35ec1abc61fd91a38b4db6f15f1a641553b75983badbea2a005a",
+      "sha256": "676a1cab4a5c1dff9ca065cbb6f253aa66ec7827e6fb9431e2d5d5f9621c2270",
       "description": "Platform on a cell, Python tab: it is the consumer platform of the Python kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "py-platform-consumer",
@@ -612,7 +612,7 @@
       ]
     },
     "python-markdown-page-libraries-v1": {
-      "sha256": "2c94d054c6ac7ab676b5a3558b3f229a32dc8f5bf957b7a7e8578d9f863d0f27",
+      "sha256": "bcc323a266a8d432642f96563986ed6b17e549a889c5ec99914211d74e72a496",
       "description": "Page on an observation chip, marked Complete, Python tab: it renders a Markdown page and verifies it independently.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "python-markdown-page-libraries-v1",
@@ -622,7 +622,7 @@
       ]
     },
     "rapidapi-realty-us": {
-      "sha256": "ca6ef35a3e95bb59c061782f0ee90397d80096f6839cea89d4b7743b7e23550e",
+      "sha256": "7746d14facb600d2416b5a1bb85ec072a5146516c6ef5b259cb76c72b147ceae",
       "description": "House on a portal: it is a real estate listings API.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "rapidapi-realty-us",
@@ -632,7 +632,7 @@
       ]
     },
     "rapidapi-supplier-yahoo-finance166": {
-      "sha256": "80b0d2bb5f48f485c8defb313edf0985f12923f5e1305cdec7cbef6e88371510",
+      "sha256": "05c76fccafd65af73899dd7e6ec42bae4f714f3472b90b80fd31223b77950f44",
       "description": "Candles on a portal, marked By a principal: it is the external supplier of a market data API (finance166).",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "rapidapi-supplier-yahoo-finance166",
@@ -642,7 +642,7 @@
       ]
     },
     "rapidapi-yahoo-finance-real-time1": {
-      "sha256": "bf389ac91f01673e26e9846424b5096b69c2d0cb0a9a152d781a66d961cb70ee",
+      "sha256": "470e4dd1aa9b19bd250cdb3ae82516900e5e330fa946d336ed3cdda4df5e793c",
       "description": "Pulse on a portal: it is a real-time market data API.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "rapidapi-yahoo-finance-real-time1",
@@ -652,7 +652,7 @@
       ]
     },
     "rapidapi-yahoo-finance15": {
-      "sha256": "758c2c2eb7fbea0231cfb00dd9f199563b36aeab8dfaf9742330c76392b51096",
+      "sha256": "fb780ab8707f2ece37863d5dd6db73059ee22ddc084f8d7a95ec103759da7de8",
       "description": "Bars on a portal: it is a market data API (finance15).",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "rapidapi-yahoo-finance15",
@@ -662,7 +662,7 @@
       ]
     },
     "rapidapi-yahoo-finance166": {
-      "sha256": "02b85bf85930361fcebbf964691f34ecf6f22dff1d27b21d9fe30f9e465d32c4",
+      "sha256": "a4a34cf90a4465556ece4d5ca5c5069bc06c2ee400ea2f811ae52a70d793b21d",
       "description": "Candles on a portal: it is a market data API (finance166).",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "rapidapi-yahoo-finance166",
@@ -672,7 +672,7 @@
       ]
     },
     "read-dsl-authoring-fingerprint": {
-      "sha256": "ff62537f155ba0110713e3bd3464e6362b97f596423163157d60ae8a25baf1b1",
+      "sha256": "b2d5230dc8f3f4572c69ed43e14fd02b8e04ef9a2684f8a3ed53693f471b3fb6",
       "description": "Fingerprint on a medallion, marked Read: it reads the DSL authoring's fingerprint.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "read-dsl-authoring-fingerprint",
@@ -682,7 +682,7 @@
       ]
     },
     "read-identity-principal-runs": {
-      "sha256": "60e37ca362a2c1855d6f4dd1faf3d5667896d7d64e2120254cfd44b29081e0a8",
+      "sha256": "475a486a7c1856636d21813ca1a8820ed0407160c00e5f7531b59cb21b768d3d",
       "description": "Principal on a medallion, marked List: it reads a principal's runs from sfx-identity.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "read-identity-principal-runs",
@@ -692,7 +692,7 @@
       ]
     },
     "read-vault-credential": {
-      "sha256": "b713a683be1e3bd1a3827fe92f84f9f98910b5fb33044a7d1c5e3857fccc56ee",
+      "sha256": "9c8bce569c3fb25d2e9bf908a7bd3bc1351ad91ea17f85a5f32a6004e1372c08",
       "description": "Vault on a medallion, marked Read: it reads a vault credential.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "read-vault-credential",
@@ -702,7 +702,7 @@
       ]
     },
     "request-capability-from-objective-v3": {
-      "sha256": "012bb2ac17fa826f687ad5e240881337fe7b2fbd199976df291e4a331e3169b6",
+      "sha256": "44ec37689856022dcaff929381e8e05bd930923807195ee363695c88864763d5",
       "description": "Target on a medallion, marked Port: it requests a capability from an objective.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "request-capability-from-objective-v3",
@@ -712,7 +712,7 @@
       ]
     },
     "sda-declared-read-graph-provider-v1": {
-      "sha256": "c6b74b309772de2afcf6ab5467db5fbfd3a8b43e7e73ded6b6f98437315804e3",
+      "sha256": "4a1192747e9bfc76d1dd13266fc4f6fa28017bc6a08469ed1f113e0afce326a5",
       "description": "Graph on an effect chip, marked Find, C#, Node.js and Python tab: it runs a declared read graph as a query.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sda-declared-read-graph-provider-v1",
@@ -722,7 +722,7 @@
       ]
     },
     "sfx-api-ingress-compose": {
-      "sha256": "a7ccf9d40e2acdbddc28b83ffffd2f0e523703914d68309400053b9fc270f51d",
+      "sha256": "fc4132c32b39c0db0832959282baa4869e3f5f683e1b4c804e71a6321b91f642",
       "description": "Ingress on an observation chip, marked Envelope, C# tab: it composes a raw HTTP/1.1 response.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-api-ingress-compose",
@@ -732,7 +732,7 @@
       ]
     },
     "sfx-api-ingress-resolve": {
-      "sha256": "4bbaaca3d22e4f8ad3bdff49c2a4eeb55bfffe291288b19ab9dc7c2bcb5ad4e2",
+      "sha256": "4179a5bf48b15b99ea0e9d4790df79e0baf9d0f82030fa945cdd9da9f9d81d16",
       "description": "Ingress on an observation chip, marked Resolve, C# tab: it resolves an HTTP request with the session digest of its carrier.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-api-ingress-resolve",
@@ -742,7 +742,7 @@
       ]
     },
     "sfx-api-run-trace-encode": {
-      "sha256": "1b8d2849dbacc54fb90b95a5754036856cf51ce858769d8e32007d37578de46d",
+      "sha256": "1f86645cef06a256d34598b40608a715ec26632156691ca4f2f7dc867c65b315",
       "description": "Squeeze on an observation chip, marked Digest, C# tab: it brotli-compresses a run trace's chunk and takes its SHA-256.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-api-run-trace-encode",
@@ -752,7 +752,7 @@
       ]
     },
     "sfx-authoring-altitude-01": {
-      "sha256": "23b56151ce93156b7caf3e6971343728b2fa939a134a30b5588de5fc993081b6",
+      "sha256": "b39544c2f29fea7c98a40157afe496469e7b9027357f8d39e1275a9f7bfc8d38",
       "description": "Altitude on a shield, marked Document: it stands at authoring altitude 1, feature parse.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-01",
@@ -762,7 +762,7 @@
       ]
     },
     "sfx-authoring-altitude-02": {
-      "sha256": "4173ddffc279d28bbcbb8b73c0a931204e2491a12b6a1611281021ccb41d2e78",
+      "sha256": "ef3a9d96beef6ed164af48d1624bc2db4ad19747c627fe96bbc68700b879d079",
       "description": "Altitude on a shield, marked By a model: it stands at authoring altitude 2, capability meaning.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-02",
@@ -772,7 +772,7 @@
       ]
     },
     "sfx-authoring-altitude-03": {
-      "sha256": "b60c28b3981f705c3c99a287958a13dfdbd9fc800e9ef10bdfd41fe4df3f2295",
+      "sha256": "ece139bc45c6f531d5816728fa62bc831a826e3a42a22d3244ca2c2c8d4693f3",
       "description": "Altitude on a shield, marked In and out: it stands at authoring altitude 3, scenario inputs, effects and outputs.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-03",
@@ -782,7 +782,7 @@
       ]
     },
     "sfx-authoring-altitude-04": {
-      "sha256": "373dcd576f1a943cdc35830659de3a5025ef7e5de8b1e4d774e6422c611a1208",
+      "sha256": "6ec811756bb9e25ac0f25cb77428b1ce4ebedeef8701b01578664ba405998ea2",
       "description": "Altitude on a shield, marked Bounded by contract: it stands at authoring altitude 4, contracts and schemas.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-04",
@@ -792,7 +792,7 @@
       ]
     },
     "sfx-authoring-altitude-05": {
-      "sha256": "d75ac20e6ff005e3780981b6ca23357adef642eaefe6cf12326df852506f251e",
+      "sha256": "96daa8c495fa13cb1d6c449585cce04f1abd2fb1029df041cc356add0101f708",
       "description": "Altitude on a shield, marked Envelope: it stands at authoring altitude 5, semantic authority envelope.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-05",
@@ -802,7 +802,7 @@
       ]
     },
     "sfx-authoring-altitude-06": {
-      "sha256": "e72f84066400b9214391bc58c2a29735b7b995b6d1877a1c0e023014cd894154",
+      "sha256": "4c806d5f5fe28566548c4f2d2e770a0c4152cdbef309993e77de1451f93f3720",
       "description": "Altitude on a shield, marked Syntax tree: it stands at authoring altitude 6, transformation syntax tree.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-06",
@@ -812,7 +812,7 @@
       ]
     },
     "sfx-authoring-altitude-07": {
-      "sha256": "78d4f8d8ca1624f74d8ca4106dee7e52b06cf98ae1363b7f8dc78850aa101c85",
+      "sha256": "466a380c13b8b3c0832b7ecb363e9aa0ff1d769e71ce11fbeae7fcc3d4efa5f2",
       "description": "Altitude on a shield, marked Port: it stands at authoring altitude 7, execution authorities and ports.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-07",
@@ -822,7 +822,7 @@
       ]
     },
     "sfx-authoring-altitude-08": {
-      "sha256": "d2c519f6b5c04a537157df292f6b6bb99575f7488368838b89223337553cb4a1",
+      "sha256": "38f6563315484aa64ea6a0c45310d8beae4d2ebe99e48b1b43040b3423ab0f3f",
       "description": "Altitude on a shield, marked Reference: it stands at authoring altitude 8, providers, bindings and overlays.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-08",
@@ -832,7 +832,7 @@
       ]
     },
     "sfx-authoring-altitude-09": {
-      "sha256": "a1593839fb51ae680a93f5dafd1a09804226c486ffd0256ca24bb74364a26e0a",
+      "sha256": "4d95f812dc8a48ab98a8132b7f471ad1ffd3553be18a785dbec3e5561d65b51e",
       "description": "Altitude on a shield, marked Command line: it stands at authoring altitude 9, interface and CLI display.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-09",
@@ -842,7 +842,7 @@
       ]
     },
     "sfx-authoring-altitude-10": {
-      "sha256": "c534b15d61894d24300d87b33f3786a2398737b8ec53f38b5c0f1815febb9836",
+      "sha256": "ae6f69218336a3ef30b14d5f5b55f0bdc1b8ecdeedcc668d991261a53cf22a3a",
       "description": "Altitude on a shield, marked Complete: it stands at authoring altitude 10, fixtures and proof.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-10",
@@ -852,7 +852,7 @@
       ]
     },
     "sfx-authoring-altitude-11": {
-      "sha256": "02589b3b0cf7f351a49e093270156f6fbc204ab530319e67f4eccbe03c90140f",
+      "sha256": "833ab2ed3e1a348a43ee8002c43fc051056fd3c48674df3c9f8a565e3b937a26",
       "description": "Altitude on a shield, marked Resolve: it stands at authoring altitude 11, alignment evaluation.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-authoring-altitude-11",
@@ -862,7 +862,7 @@
       ]
     },
     "sfx-estate-csharp-missing-positive-integer-run": {
-      "sha256": "a8a9c0b8e3faf514a2c4aa69a3e8c44da65b3d77d1c6c1a311c1182f2e26389e",
+      "sha256": "5890b4baaeb7907cb70b5d0b38f5504041bec2ca80dcad40c605564ed4de96aa",
       "description": "Missing integer on an observation chip, marked Run, C# tab: it runs the missing-positive-integer program in the estate database.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-estate-csharp-missing-positive-integer-run",
@@ -872,7 +872,7 @@
       ]
     },
     "sfx-estate-database-clearance-prepare": {
-      "sha256": "5e89d19b070319b47a1c1296554b0c26d1a9106fd5cd97d2ff146282b679d978",
+      "sha256": "6932c8119a72e8dff94e3b3f164b148a65371429099ae969725324a221902185",
       "description": "Database on an observation chip, marked Prepare, C# tab: it prepares a flight's clearance in the estate database.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-estate-database-clearance-prepare",
@@ -882,7 +882,7 @@
       ]
     },
     "sfx-estate-database-clearance-resolve": {
-      "sha256": "0e9bd50ab6fe424abb6f913dbf366ccd28a13f42739b34e81709a7a5c06e58bf",
+      "sha256": "535a07eaa23f8d9d6bf2167edc1f3ad9cb1b6dc40ae28097c858dafbca40cbc9",
       "description": "Database on an observation chip, marked Admit, C# tab: it resolves a flight's clearance in the estate database.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-estate-database-clearance-resolve",
@@ -892,7 +892,7 @@
       ]
     },
     "sfx-estate-database-credential": {
-      "sha256": "e79b6620dc99271b25fffa40de5c644890ab172e3c771f8a19522ba9e6d1df78",
+      "sha256": "3f56758931157784e129cebf2074d5dcf8d877e4ed7fe4e7d8b3344f00aa4726",
       "description": "Database on an observation chip, marked Key, C# tab: it carries the estate database's credential.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-estate-database-credential",
@@ -902,7 +902,7 @@
       ]
     },
     "sfx-estate-database-find-sda-bound": {
-      "sha256": "e38b52177f5bb27533d9463b7e7974788423e25fc5b65a4299ea40178bc7b14e",
+      "sha256": "b67ccfca2c04291f3fe331204b7a0f0142bc790ce4edb77971b9cb6774d6edc4",
       "description": "Database on an observation chip, marked Find, C# tab: it finds the SDA-bound capabilities in the estate database.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-estate-database-find-sda-bound",
@@ -912,7 +912,7 @@
       ]
     },
     "sfx-estate-database-resolve-data-source": {
-      "sha256": "bed794d0f120223c543e691d77988676f16e9e3d7c43f6728eca735bd18c0bd3",
+      "sha256": "f9b3c570be6362ab3e168eeac8404b53391727f2212513ee0e168f2e7ffa0799",
       "description": "Database on an observation chip, marked Resolve, C# tab: it resolves an estate DATA_SOURCE.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-estate-database-resolve-data-source",
@@ -922,7 +922,7 @@
       ]
     },
     "sfx-estate-database-run-statement": {
-      "sha256": "603aa224530eef7fa298886ff21c7de7ecb6ae5aa2fb8c809a0d3da908655064",
+      "sha256": "5c2a9f3732e062de6e63f769cdca8626cf1e840ea778d26c79478f6453cde741",
       "description": "Database on an observation chip, marked Run, C# tab: it runs a port binding's statement in the estate database.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-estate-database-run-statement",
@@ -932,7 +932,7 @@
       ]
     },
     "sfx-flight-foundation-compose-csharp": {
-      "sha256": "3c7e7af18dc7eb785047e0303284c404b2c41684b4e8b3cd76f9ce3e1c8630e2",
+      "sha256": "f27174d11f56904b1b71a091168c6e6e29de6ff6f82221ce72c38f70604d9c8b",
       "description": "Blueprint on a pure chip, marked Compose, C# tab: it composes a flight plan on the C# kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-flight-foundation-compose-csharp",
@@ -942,7 +942,7 @@
       ]
     },
     "sfx-flight-foundation-compose": {
-      "sha256": "d20c5998f0e703c31b1e57ca18f7fc52105dd205c9ef472e911d442e84e2e172",
+      "sha256": "dad0248521e2896784127cfb4a14af858775e082db68c755b49de026f60103cc",
       "description": "Blueprint on a pure chip, marked Compose, Node.js tab: it composes a flight plan.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-flight-foundation-compose",
@@ -952,7 +952,7 @@
       ]
     },
     "sfx-identity-database-clearance-plan": {
-      "sha256": "e11da915933e5af79768ae041f3ed6a85da665e15391a9be5c58b67afc67d942",
+      "sha256": "4831338492fbbb94d547c980d3f693bef69f15bcbe331271ae3cc0b4d66df56e",
       "description": "Shield check on an observation chip, marked For a flight, C# tab: it plans a flight's clearance.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-database-clearance-plan",
@@ -962,7 +962,7 @@
       ]
     },
     "sfx-identity-database-credential": {
-      "sha256": "e54e9ba06e66484e845b8ac593ba49f65443ba8eff170e85f3fa7e7fb66e9def",
+      "sha256": "23eb77adf7f0f4ba116aba955026a358fbad74e4aca6c5a351a4c0bfa752f0c0",
       "description": "Key on an observation chip, marked Vault-held, C# tab: it carries the identity database's vault-held credential.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-database-credential",
@@ -972,7 +972,7 @@
       ]
     },
     "sfx-identity-database-list-principal-runs": {
-      "sha256": "7c1a0255fc1b87e8181db78299b61f1806b7a9fee41d9231ced469628fad1b74",
+      "sha256": "c116bfcbc6141eb1600285e7fb96697c3595ee81a2705c67f788edac8d819899",
       "description": "Principal on an observation chip, marked List, C# tab: it lists a principal's runs.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-database-list-principal-runs",
@@ -982,7 +982,7 @@
       ]
     },
     "sfx-identity-database-list-runs": {
-      "sha256": "15404e975aeb1299b5da4925fbd84cfd15ce641fba3d259f6d97b7d3afc05f9e",
+      "sha256": "5b5a26ed025c71952fe0ab725974fcb1a0e4c7865f29e8b12efdd1b3fdca3788",
       "description": "Trace on an observation chip, marked List, C# tab: it lists runs.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-database-list-runs",
@@ -992,7 +992,7 @@
       ]
     },
     "sfx-identity-database-read-flight-plan": {
-      "sha256": "59e74498e58b7c29ba4f3a35bf364fe1db8719aaaec9d12af4e430c4f06ebabe",
+      "sha256": "5612d5f7be20e76e5f656a3a5ff9918b18dd89e027f542863d148c86258dc93a",
       "description": "Flight plan on an observation chip, marked Read, C# tab: it reads a flight plan.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-database-read-flight-plan",
@@ -1002,7 +1002,7 @@
       ]
     },
     "sfx-identity-database-read-flight-recording": {
-      "sha256": "969699d64df113c263b9d1e476819aa2bf7118d4f97909326a9c949a431e69c4",
+      "sha256": "59bd17acbe2500f0e95db1511d331e53624903677a84e9d32a76fe612c7c773a",
       "description": "Flight plan on an observation chip, marked Stream, C# tab: it reads a flight's recording.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-database-read-flight-recording",
@@ -1012,7 +1012,7 @@
       ]
     },
     "sfx-identity-database-record-flight-plan": {
-      "sha256": "812ea575adbc1b91ef5fea07eaba7c82b8da43f1e50bda43c8c6db6a25b37bdb",
+      "sha256": "90f363a5382d7dad04bcc8e9b7e7c83046cf85396761a0f4e1d5938f6da822f4",
       "description": "Flight plan on an effect chip, marked Add, C# tab: it records a flight plan.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-database-record-flight-plan",
@@ -1022,7 +1022,7 @@
       ]
     },
     "sfx-identity-database-upsert-flight-plan": {
-      "sha256": "050c62f11fb6cb0e6045c74c40a357d4de7e07e9dd432cfa58958949de4b2cb9",
+      "sha256": "d2b17bc4d95840f5c69ba9f5262088f14e7a4965732c9eef035ff44e71a49f44",
       "description": "Flight plan on an effect chip, marked Write, C# tab: it upserts a flight plan.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-database-upsert-flight-plan",
@@ -1032,7 +1032,7 @@
       ]
     },
     "sfx-identity-evidence-append-trace-chunks": {
-      "sha256": "2b92f444a8cfca81f806238c1e0c1425428f93e3fa309ed7028d6b0265663725",
+      "sha256": "9adb5538b66357a19effe83ecf860fb02181438459d6a05a318971f4e000a010",
       "description": "Chunks on an effect chip, marked Add, C# tab: it appends chunks to a run's trace.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-evidence-append-trace-chunks",
@@ -1042,7 +1042,7 @@
       ]
     },
     "sfx-identity-evidence-complete-run": {
-      "sha256": "f5586f13612233fd3ca99797d40e89183f1504ccb1515e7f43d79c4eef4f88da",
+      "sha256": "9722807523a60b6057f59a74d8f030956e496c1b0cd70b912ad76dd06de81314",
       "description": "Trace on an effect chip, marked Complete, C# tab: it completes a run's evidence.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-evidence-complete-run",
@@ -1052,7 +1052,7 @@
       ]
     },
     "sfx-identity-evidence-read-run": {
-      "sha256": "6c3a06e0e1b6c09f1ba23f1828b34e2850eef47417e5b7f971ab94a0af91e738",
+      "sha256": "ae9c6624204b6baa54c999eaf2d92a7af3922903739b62a543af7406f2d1faa0",
       "description": "Trace on an observation chip, marked Read, C# tab: it reads a run's evidence.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-evidence-read-run",
@@ -1062,7 +1062,7 @@
       ]
     },
     "sfx-identity-evidence-read-trace-chunks": {
-      "sha256": "b9b041ea02cfc583059286033174fe58ae1d7515e00d87c170f54a49ed834eb5",
+      "sha256": "bd7b3062965344cd22d9201f5bd51fda9e817248421b597dc713647c0cb40c14",
       "description": "Chunks on an observation chip, marked Read, C# tab: it reads a run's trace chunks.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-evidence-read-trace-chunks",
@@ -1072,7 +1072,7 @@
       ]
     },
     "sfx-identity-evidence-register-run": {
-      "sha256": "d2006b47dcd8c5769d4f95270438d6ef4ac70921674cd1cfa869059769cc52b9",
+      "sha256": "94351bae09827299bf9b5ab80ebdc86f5f4613e4b13b0baa5970e57d9a5d6831",
       "description": "Trace on an effect chip, marked Add, C# tab: it registers a run's evidence.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-evidence-register-run",
@@ -1082,7 +1082,7 @@
       ]
     },
     "sfx-identity-flights": {
-      "sha256": "4c0ded5e6da421aea9d9054f8189c5de4dbb9f05ca498ff7703c3027a4cbba49",
+      "sha256": "090390ab140da17f19653d7eef458797333e58b524d5de32a7ed963fd222b168",
       "description": "Flight plan on a portal, marked List: it is the sfx-identity flight store, over HTTPS.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-flights",
@@ -1092,7 +1092,7 @@
       ]
     },
     "sfx-identity-login-derive": {
-      "sha256": "ed715f26f1f137669a08200da85ed34adfe039b575b0787abd364c5a60933143",
+      "sha256": "378f231d9b54ca2c122f20812b5fc29498a4debf72285643e7a731b8c0552ad9",
       "description": "Fingerprint on an observation chip, marked Digest, C# tab: it derives an Argon2id tag.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-login-derive",
@@ -1102,7 +1102,7 @@
       ]
     },
     "sfx-identity-login-open": {
-      "sha256": "e26495e2ae3dc617bc2cf803859776a7017634af0b88660a59c3c09a8046c116",
+      "sha256": "f6f292beb187ad03d5aaaedf91c1486b4d64a646d0787a8b80a7a9342f59d223",
       "description": "Principal on an observation chip, marked Key, C# tab: it signs in against sfx-identity with Argon2id.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-identity-login-open",
@@ -1112,7 +1112,7 @@
       ]
     },
     "sfx-provider-simulator-capability-invoke-v1": {
-      "sha256": "de3362e3c4c3d97ec62b96d6b7d005c0c72c489c3c8824a7b567e121a2c97cbf",
+      "sha256": "2a9acd881bab33f189f7c4a283b40f73d224079e10144509096a73270795d77a",
       "description": "Bolt on an effect dashed stand-in, C#, Node.js and Python tab: it simulates a capability invocation.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-provider-simulator-capability-invoke-v1",
@@ -1122,7 +1122,7 @@
       ]
     },
     "sfx-provider-simulator-model-response-v1": {
-      "sha256": "02febef62ffd39ceabf5db3f66a69533e421a6aac73ced92be8c3687c447d616",
+      "sha256": "662ac4145bf51d902b01d336f4b981101aa4c077b27069db56c35891ce43fa68",
       "description": "Model on an effect dashed stand-in, C#, Node.js and Python tab: it simulates a governed model response.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-provider-simulator-model-response-v1",
@@ -1132,7 +1132,7 @@
       ]
     },
     "sfx-runtime-probe": {
-      "sha256": "8d2a06a77a29c3f9199d71e7cbcd93b4336385af5f9bb488ffd1c1bac97ae409",
+      "sha256": "468e2adea0fee97e6d6662420830ffc0d7d42eecae64bfa5bde5e1934badc326",
       "description": "Layers on an observation chip, marked Find, C# tab: it probes each kernel language's runtime modules.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-runtime-probe",
@@ -1142,7 +1142,7 @@
       ]
     },
     "sfx-sqlserver-read-provider-v1": {
-      "sha256": "d2c4beca0363bfb7725afc27c425ec0ade2f4e15ef36ccedb71663494f4852e8",
+      "sha256": "7b012f0a6741b059a9478fcf3768c67d81653c605df4f67360836f68a96f64a5",
       "description": "Database on an effect chip, marked Read, Node.js tab: it reads SQL Server on a declared connection, from the host.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-sqlserver-read-provider-v1",
@@ -1152,7 +1152,7 @@
       ]
     },
     "sfx-ui-explorer-region-header": {
-      "sha256": "8a9adeed89f71e7b904e42ca10b1b463fac94b9cb92d246efd378e5e73d8fb51",
+      "sha256": "f48c6ccf947b125bf7c7ab146bcad6b977d5573805651df6a7f2282d72966fe8",
       "description": "Explorer window on a chip, Node.js tab: it fills the explorer's header.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-ui-explorer-region-header",
@@ -1162,7 +1162,7 @@
       ]
     },
     "sfx-ui-explorer-region-left-sidebar": {
-      "sha256": "6ebf95d8546b635817ee04614c379d20f0c326acbbdbaf57b68bc3280330cf52",
+      "sha256": "85f4acd2c8caa17b044f2dc89877b2013d5a0bf9c18a59635f850edcfa8ffbe2",
       "description": "Explorer window on a chip, Node.js tab: it fills the explorer's left sidebar.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-ui-explorer-region-left-sidebar",
@@ -1172,7 +1172,7 @@
       ]
     },
     "sfx-ui-explorer-region-middle": {
-      "sha256": "7ef59f6c7ca8bdce57022a83b6952e00488441cdefd34941f6e1c0bd74bfbbad",
+      "sha256": "c1ac2580497d5eb12c5edb32856e6cda7d31e9d13d799335f39f8117edbb4ebd",
       "description": "Explorer window on a chip, Node.js tab: it fills the explorer's middle region.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-ui-explorer-region-middle",
@@ -1182,7 +1182,7 @@
       ]
     },
     "sfx-ui-explorer-region-right-sidebar": {
-      "sha256": "ea9a44a44f0225e0ea27db114bbbac5c4afe8ba03ee59ada1bcb2fc6160da060",
+      "sha256": "7c85ccde2d0500105506bb3cce358ed41e0c4f716b93b198a13a83286550c79f",
       "description": "Explorer window on a chip, Node.js tab: it fills the explorer's right sidebar.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-ui-explorer-region-right-sidebar",
@@ -1192,7 +1192,7 @@
       ]
     },
     "sfx-ui-provider-drilldown": {
-      "sha256": "f49916486682d7eaf6e8151c1c44f6b4bda988cf6b66de1a439d986beacaceb0",
+      "sha256": "d60b9c5110f0afbf5d6ad0ce3762ade700b12d6089d070ce4b1971914c8d1bee",
       "description": "Explorer window on a chip, marked Find, Node.js tab: it prepares the provider drill-down view.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-ui-provider-drilldown",
@@ -1202,7 +1202,7 @@
       ]
     },
     "sfx-ui-shell-footer": {
-      "sha256": "db30ccfa5eeddd9496c2b7d6ae266a97b9664d0fd1680474708557e2e5a8b049",
+      "sha256": "49b3998224fc46c274f3c68ae083beec5cfc1e28f0629ce842d68ba7a52532d8",
       "description": "Explorer window on a chip, Node.js tab: it fills the explorer's footer.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-ui-shell-footer",
@@ -1212,7 +1212,7 @@
       ]
     },
     "sfx-vault-file-host-write": {
-      "sha256": "6e5b4ef2e7fc0e6e5fa78d48366d76f700adcf2c844520a17dd5d5bb8b7fc92f",
+      "sha256": "05bda78dbf581c5e22b94b537daa87b963d7262b7a14a7d874029759a7e456b8",
       "description": "Vault file on an effect chip, marked Write, C# tab: it writes the host vault file.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-vault-file-host-write",
@@ -1222,7 +1222,7 @@
       ]
     },
     "sfx-vault-file-host": {
-      "sha256": "5878921167fffa4670de82a08cf0435f04829681ed7a21b3d7c2dfe581cdd870",
+      "sha256": "4a3f58b37850ebaf360930da7dcd06f3db56f24673f248ccdf21b1a9457087d2",
       "description": "Vault file on an observation chip, marked On the host, C# tab: it reads the vault file on the host.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-vault-file-host",
@@ -1232,7 +1232,7 @@
       ]
     },
     "sfx-vault-file-reference": {
-      "sha256": "7b12fb1bbb334d41dc5ccedfe02a4067c533746fc49002494646a09285cf2082",
+      "sha256": "60a8a36ce72c95f6d0f7cd42a3b3635a5d0bf57aed383199baf73128738deb89",
       "description": "Vault file on an observation chip, marked Reference, C# tab: it reads the host vault file by its store locator.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-vault-file-reference",
@@ -1242,7 +1242,7 @@
       ]
     },
     "sfx-vault-file": {
-      "sha256": "1003fc8b1c451cef90c6b80f9e828a54e721a814aa41dfdf85c232b8da4d0b7f",
+      "sha256": "ddd4a7241217033fb470234e0536aa1bb7ff73d6a4e387968b3ce8b49eda4b69",
       "description": "Vault file on an observation chip, marked Read, C# tab: it reads the host vault file.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-vault-file",
@@ -1252,7 +1252,7 @@
       ]
     },
     "sfx-vault-secret-service-reference-carry": {
-      "sha256": "3a43093f33c70d397043a91955d64984ba80848b0195021a74f0a1c10de202ea",
+      "sha256": "c6e54d9d1751c685fff7aa783fceb43766216674e0918e30cdac4fa28c9ef3b6",
       "description": "Vault on an observation chip, marked Carry, C# tab: it carries a vault credential reference on.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-vault-secret-service-reference-carry",
@@ -1262,7 +1262,7 @@
       ]
     },
     "sfx-vault-secret-service-reference": {
-      "sha256": "869e239d44edc3c1c933c7598c6471d7d4758bfb042654795bd67e3051222732",
+      "sha256": "070ddbf042a718d7a120a3e65f2b336a7252d37cc6e8ba20ce82892510f967b5",
       "description": "Vault on an observation chip, marked Reference, C# tab: it opens a vault entry by reference.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-vault-secret-service-reference",
@@ -1272,7 +1272,7 @@
       ]
     },
     "sfx-vault-secret-service-seal": {
-      "sha256": "87219dc6a07d4dc0dccb09ea998d5eab89977849ad2d4c2fc56703cc064f1df4",
+      "sha256": "04356e6271a517ee8f94573ce3c01513f56ad636e8c27abe4faf5ae558dbbfe4",
       "description": "Vault on an observation chip, marked Seal, C# tab: it seals a vault entry by reference.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-vault-secret-service-seal",
@@ -1282,7 +1282,7 @@
       ]
     },
     "sfx-vault-secret-service": {
-      "sha256": "4a8d60e2895edf06a0b8a1e324a1af2e170b63d50ff9bfc1d38718fde54bc6a9",
+      "sha256": "e4483f1cff6fcbb811cd81c5bf75b97524fd16b54a98937bea8ab23ac310209c",
       "description": "Vault on an observation chip, marked Key, C# tab: it opens a vault entry with the host's secret service.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sfx-vault-secret-service",
@@ -1292,7 +1292,7 @@
       ]
     },
     "sidefx-bounded-http": {
-      "sha256": "45637e33fb26e109560d38a48792b7a26b215720a099ba64eec41795169fbd0b",
+      "sha256": "dce05bdc33c98f58b5fc9e1bbef434f5e0fa21ce326f3f05acbac2218ebd679b",
       "description": "Globe on a portal, marked Bounded by contract, Node.js tab: it is an HTTP exchange held to its bounds.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sidefx-bounded-http",
@@ -1302,7 +1302,7 @@
       ]
     },
     "sim-stream-balance-provider": {
-      "sha256": "19b8ab0ab6926f0df4f656b6ab0e1970f174095abc815319b0566dea7b4da6df",
+      "sha256": "d545f43275f3f5f68dcff6685669b88c79190bf5552c20e350143b99f89e9906",
       "description": "Scales on a dashed stand-in, marked Stream: it simulates a stream of a balance sheet.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sim-stream-balance-provider",
@@ -1312,7 +1312,7 @@
       ]
     },
     "sim-stream-cashflow-provider": {
-      "sha256": "f912254bbabce672610445b8fb8cf9bcc60ed5a10a4aec7d6e123aacf8b1a40c",
+      "sha256": "ad0cdde05954b44931b8c2c641b32a8464fbf770bcf42e415318cbb8ba87c7e1",
       "description": "Cash flow on a dashed stand-in, marked Stream: it simulates a stream of cash flow.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sim-stream-cashflow-provider",
@@ -1322,7 +1322,7 @@
       ]
     },
     "sim-stream-income-provider": {
-      "sha256": "6e39344e1cccbbd4882d0e066e0efaf878c24783f3994a0198a5c02eb43ad65f",
+      "sha256": "13ff445fe24b3938a1524d9fc322e6b59bec9e75f37aea73725d01daae9853c9",
       "description": "Bars on a dashed stand-in, marked Stream: it simulates a stream of an income statement.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sim-stream-income-provider",
@@ -1332,7 +1332,7 @@
       ]
     },
     "sim-stream-quote-provider": {
-      "sha256": "f6eb95656427fe52f2355407fdfef2accebc8e471fe8ac0ef7d5001c41d451f5",
+      "sha256": "48081cfdc0e7abd2d4c9a375ebedea7e381ae2bc101abbe0c94a3ffdd5e402df",
       "description": "Candles on a dashed stand-in, marked Stream: it simulates a stream of quotes.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sim-stream-quote-provider",
@@ -1342,7 +1342,7 @@
       ]
     },
     "sim-stream-statistics-provider": {
-      "sha256": "4efcdb73565618f5e0a4297b837d9057243be4d54e111b6c9a9808368f06cbd1",
+      "sha256": "4e21377107eb9cf4037d155cb765f18bbffa1bdfa31f18562f030ab84a751c96",
       "description": "Bell curve on a dashed stand-in, marked Stream: it simulates a stream of statistics.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sim-stream-statistics-provider",
@@ -1352,7 +1352,7 @@
       ]
     },
     "sk-cs-adapters-in-memory": {
-      "sha256": "51c7300d82e839af5232caccdd70ee5e2f4e55b0421db18294be91292a14d453",
+      "sha256": "9010c88ca61bdf9718d0a77731424aacb6982cf92accbc3e698e7430c5417343",
       "description": "Chip on a cell, marked By authority, C# tab: it resolves authority and executes in memory, in C#.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-adapters-in-memory",
@@ -1362,7 +1362,7 @@
       ]
     },
     "sk-cs-adapters-json": {
-      "sha256": "ba41d5ef0149b5e3229c985d86dd565544f69ff188c59e35d5ac4457a8050dbc",
+      "sha256": "d6a1d4c9ec181442a7893146d0c7989facf01adb74bdc91aa06b0d790bf0156c",
       "description": "JSON on a cell, C# tab: it is the JSON representation of the C# kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-adapters-json",
@@ -1372,7 +1372,7 @@
       ]
     },
     "sk-cs-adapters-schema-json-schema-validator": {
-      "sha256": "781cdf8367b91107bf2302134c6061a6ea09f9c80c6efaa4b451ba569ebf5e2a",
+      "sha256": "e55ea820401ff48cd83341e4b85ec3b346ca65a8dd828bdf4308cba38007bf97",
       "description": "JSON on a cell, marked Admit, C# tab: it admits contracts by JSON Schema, in C#.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-adapters-schema-json-schema-validator",
@@ -1382,7 +1382,7 @@
       ]
     },
     "sk-cs-adapters-schema": {
-      "sha256": "d6a3a9b35f1a9795b13089f76ccad206922d177af4612dabf0adb2b82b096a56",
+      "sha256": "377948af141b1620fc016bdbc9a4d04a467dfc2d83451c836027809052a918d8",
       "description": "JSON on a cell, marked Complete, C# tab: it validates contracts by JSON Schema, in C#.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-adapters-schema",
@@ -1392,7 +1392,7 @@
       ]
     },
     "sk-cs-adapters-telemetry": {
-      "sha256": "4dd05b30baf34a74d476789e8eab5554706cbc00404eaff95a4ed4bee2fa7665",
+      "sha256": "7bcf56ac890d4857d28b78ad150bce04ff33f8d5ded989bcd12f49edfe2df432",
       "description": "Eye on a cell, marked Stream, C# tab: it observes execution as telemetry, in C#.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-adapters-telemetry",
@@ -1402,7 +1402,7 @@
       ]
     },
     "sk-cs-consumer-admitted-consumer-platform": {
-      "sha256": "06a2c5428a5a58e4271cd186e3a1524d8c84a4be4b580207af104995841c87a3",
+      "sha256": "004c51adb4c45278376980776d371ff3128d77fe0c7b30972502ab49435f6212",
       "description": "Platform on a cell, C# tab: it is the admitted consumer platform of the C# kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-consumer-admitted-consumer-platform",
@@ -1412,7 +1412,7 @@
       ]
     },
     "sk-cs-consumer-atomic-filesystem-artifact-store": {
-      "sha256": "9dd6e44f8fe194da324e6771a4be7d7f74ed5d1e2c38cc5fb63bba03ebb8a9f7",
+      "sha256": "a1ed0905d1f6666a2753f05431e6fcc132a0b8665bf3a057968bc7632da1f876",
       "description": "Crate on a cell, C# tab: it is the atomic file-system artifact store of the C# kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-consumer-atomic-filesystem-artifact-store",
@@ -1422,7 +1422,7 @@
       ]
     },
     "sk-cs-consumer-declarative-consumer-mechanics": {
-      "sha256": "a71b93da7b17c44a2c8b54fc3f2b46ecc8b07c7634ce3047c68ccf3d4fad8832",
+      "sha256": "a00cc5dba2bdcf602c7a1ae35e757f6fa68c3a6380f3f155457397e4c66d7867",
       "description": "Cogs on a cell, C# tab: it is the declarative consumer mechanics of the C# kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-consumer-declarative-consumer-mechanics",
@@ -1432,7 +1432,7 @@
       ]
     },
     "sk-cs-consumer-embodiment-plan-invocation": {
-      "sha256": "3e77e65dfd04a7fc3d7b7a6ca1514d7bf600b82dba6d32cbf3c5462c0a021af9",
+      "sha256": "e555cdd169d236c36c6f012ca1da38c10992a1012cfdec1b44b8503bc1c34eee",
       "description": "Blueprint on a chip, marked Run, C# tab: it invokes an embodiment plan, in C#.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-consumer-embodiment-plan-invocation",
@@ -1442,7 +1442,7 @@
       ]
     },
     "sk-cs-consumer-semantic-transformation-engine": {
-      "sha256": "27185ce54cfe05addad567e8535b5b5956823f4964fd2d99994d97efb1933d3b",
+      "sha256": "ebe55e50a289b91d5019ad7bafdc8f3b57ea85f3cd9d7666da9eca394dd58c3e",
       "description": "Gear on a cell, C# tab: it is the semantic transformation engine of the C# kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-consumer-semantic-transformation-engine",
@@ -1452,7 +1452,7 @@
       ]
     },
     "sk-cs-scenario-kernel": {
-      "sha256": "81b53161edfc78a283fe504a45d723c96f8d528b1baecca276a3c48d47521023",
+      "sha256": "0cba5a1ed60b86e8939715e7ec779d1942644b0775dd713b3fe5879ba3401c91",
       "description": "Kernel on a cell, C# tab: it is the C# scenario kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-scenario-kernel",
@@ -1462,7 +1462,7 @@
       ]
     },
     "sk-cs-wpf-authority-backed-view-model": {
-      "sha256": "46165d799aa66d5ba5ba5e2e81e97fc641ec124765710358b773a61690cd2f3b",
+      "sha256": "1321de3ac508dcef2c5f5093606ad341c19618b04084ff35492e6579c8a0c4b6",
       "description": "Explorer window on a cell, marked By authority, C# tab: it is an authority-backed view model for a desktop UI, in C#.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-cs-wpf-authority-backed-view-model",
@@ -1472,7 +1472,7 @@
       ]
     },
     "sk-node-cognition-llm-connector": {
-      "sha256": "bc441545aec1d8250811fbfeeea53f47829bc4caea1279c44437c01c44c95a73",
+      "sha256": "2dc840b97c5dd4f6bbe3947e08fff25410f854d8c2caae1605f62decbe5297ed",
       "description": "Model on a cell, marked Port, Node.js tab: it connects a language model.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-cognition-llm-connector",
@@ -1482,7 +1482,7 @@
       ]
     },
     "sk-node-delivery-atomic-filesystem-store": {
-      "sha256": "3b10eabef402a435d7112a51b3294ef19f649d97ae67e386b7d5357c8f5d43a0",
+      "sha256": "cd79e4159f0bdad0de7968d394c84c29435350d3bf2c07861a0ea95763c3af53",
       "description": "Crate on a cell, marked Carry, Node.js tab: it delivers artifacts to an atomic file-system store.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-delivery-atomic-filesystem-store",
@@ -1492,7 +1492,7 @@
       ]
     },
     "sk-node-effects-credential-reference-binding": {
-      "sha256": "69f027b8a936689658697a3dd4da85c287f9a08f6fcf60181ade2256f2ef4872",
+      "sha256": "df696209ce9eda23d81ff194f5fc231efac9874cb1a76e86b76dbfd3b67a6eb2",
       "description": "Key on a cell, marked Reference, Node.js tab: it binds an external credential by reference.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-effects-credential-reference-binding",
@@ -1502,7 +1502,7 @@
       ]
     },
     "sk-node-effects-disposable-root-lifecycle": {
-      "sha256": "81bed6f35c30d6462cf15b8736fb0c49fa8b1d9b108eda6de3c63acc62acd92e",
+      "sha256": "a93eaf8f21624442be28fb6011117ce9d0525fab131c4897d5c2611d9f0ddaf8",
       "description": "Lifecycle on a cell, Node.js tab: it is a disposable root's governed lifecycle.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-effects-disposable-root-lifecycle",
@@ -1512,7 +1512,7 @@
       ]
     },
     "sk-node-effects-external-root-batch": {
-      "sha256": "f0c604653a3c11121d30f0ee660c69918116f1b860800ba655de1d5253a7ca4b",
+      "sha256": "1ebe6c83439486a3586ca8495bac7672187afa05134f8a2463b28a14998ece77",
       "description": "Roots on a cell, marked Add, Node.js tab: it materializes a batch into a governed external root.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-effects-external-root-batch",
@@ -1522,7 +1522,7 @@
       ]
     },
     "sk-node-effects-file-system-shaping": {
-      "sha256": "9e81ff6477ce979202286b667efaca30e2b5b01777c4e035fc2ecbc0189794f2",
+      "sha256": "26423804abf8d15d71b9360a5ab04c2f46d8a4a313afca56f36d6c0afbad6666",
       "description": "Folder on a cell, marked Prepare, Node.js tab: it shapes the file system, governed.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-effects-file-system-shaping",
@@ -1532,7 +1532,7 @@
       ]
     },
     "sk-node-effects-filesystem-output": {
-      "sha256": "63819312ad6a0f1f49a981b0fbb5516e3dd24dcf9a133153d2eb51822e7a2e79",
+      "sha256": "f551605cdc182872ad19459ee3885af84f0ef710a12b786b763c1451b82e0cb7",
       "description": "Folder on a chip, marked Write, Node.js tab: it observes governed file-system output.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-effects-filesystem-output",
@@ -1542,7 +1542,7 @@
       ]
     },
     "sk-node-effects-governed-http-exchange": {
-      "sha256": "f74aa7daaf855031d95ab97e884887a3460ca2a4eefe2d674be3f055a72223d1",
+      "sha256": "be98e60dbd04b021de65683e5416a86f9a7ac248d29ac069e82f4f614b3f598a",
       "description": "Exchange on a cell, Node.js tab: it is a governed HTTP exchange.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-effects-governed-http-exchange",
@@ -1552,7 +1552,7 @@
       ]
     },
     "sk-node-effects-os-environment-credential": {
-      "sha256": "e98635f94042495b2d94cd32790ee32b5dcc08288d69e3e7b02a97986f3e7176",
+      "sha256": "ad033913a7e5ba9d42eaaf103cc3ebb624e013c9ef54e691dc71c91a7ce8c7f5",
       "description": "Key on a cell, marked Command line, Node.js tab: it binds a credential from the operating system's environment.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-effects-os-environment-credential",
@@ -1562,7 +1562,7 @@
       ]
     },
     "sk-node-effects-tooling-binding-transaction": {
-      "sha256": "0fe5452808a34f7efe0d3b8f6df6f19567acbc9e85a58ae485c2ae190a7d707f",
+      "sha256": "1cc7c60350d2f8c35bbce40bfabb1c6ef75f7538d1e9c365eee6d2216e2f1831",
       "description": "Chain on a cell, marked Complete, Node.js tab: it is a governed tooling binding transaction.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-effects-tooling-binding-transaction",
@@ -1572,7 +1572,7 @@
       ]
     },
     "sk-node-effects-tooling-migration": {
-      "sha256": "f13dc90e01d3f2db1bc18bae33f5a12a2bb10529aa9d87f34bf2ffd3d0472d42",
+      "sha256": "5d91a2af88c40f065d67039aaec00f4b3abb28f4e97a20ef36dc4df5f7e129b3",
       "description": "Migration on a cell, Node.js tab: it is a governed tooling migration.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-effects-tooling-migration",
@@ -1582,7 +1582,7 @@
       ]
     },
     "sk-node-evaluation-carrier-evidence": {
-      "sha256": "13b57068db0d395aebc86dc95b7b88d345db9005701630263bbfaa29cac81be7",
+      "sha256": "1541113227a8ab02689fc11a1ccb77c8043a610d3a253b5876b0a5dfeb6e7dad",
       "description": "Capsule on a cell, marked Find, Node.js tab: it evaluates the evidence of a carrier's compilation.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-evaluation-carrier-evidence",
@@ -1592,7 +1592,7 @@
       ]
     },
     "sk-node-evaluation-proof-binding": {
-      "sha256": "c69d014774fef590b27ca7a428ef4a96ea5f0ea9acd76b61f100e6a850b98b9b",
+      "sha256": "6a2b125a3f7635d0ff19f1edb4b7aa3b0caa0712e2a1bf672bd2e3e3ecc000dd",
       "description": "Shield check on a cell, marked Reference, Node.js tab: it evaluates a profile-governed proof binding.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-evaluation-proof-binding",
@@ -1602,7 +1602,7 @@
       ]
     },
     "sk-node-execution-authority-transformation": {
-      "sha256": "da3cb7761c960602029bc76c78977a704f812e2e82b5b6d4027cc1d8e7a7bde4",
+      "sha256": "16297840500695add0ceb2e1e1d6145bf13ad37dc96b7138ea3d0d057f9458be",
       "description": "Gear on a cell, marked By authority, Node.js tab: it transforms an authority's state.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-execution-authority-transformation",
@@ -1612,7 +1612,7 @@
       ]
     },
     "sk-node-execution-capability-invocation": {
-      "sha256": "0815cf0cfc589bdd65613f5918a3f25b6f9c6f1822d6f514530f8af49fe11440",
+      "sha256": "b77a5d4ffe38ae01ef7b73afb00ccdc084c54f3fc446796cd6a4c550a6f0fd1c",
       "description": "Bolt on a cell, Node.js tab: it invokes a projected capability.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-execution-capability-invocation",
@@ -1622,7 +1622,7 @@
       ]
     },
     "sk-node-execution-declarative-value-port": {
-      "sha256": "f77992eeede35080bcd4bbc35e6331b4fdfc3c7361291c67e448b9a6dc57d696",
+      "sha256": "7b430705829062a39fdfb3726936ca1cee46f9b70894be3a1f6e5adb8d8bc648",
       "description": "Plug on a cell, Node.js tab: it is a declarative value port.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-execution-declarative-value-port",
@@ -1632,7 +1632,7 @@
       ]
     },
     "sk-node-execution-external-root-application": {
-      "sha256": "2538bfa54ea6f9f09b184d28e3cb7a83184d173302b7ba514443f48eb3385f5d",
+      "sha256": "93d1da18483577f112b0609cde6dc94f58f9b61e7a94394b8a2eea82ddcf42da",
       "description": "Roots on a cell, marked Run, Node.js tab: it applies a projection to a governed external root.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-execution-external-root-application",
@@ -1642,7 +1642,7 @@
       ]
     },
     "sk-node-execution-graph-compilation": {
-      "sha256": "cf7b9d2ae159ac0d7344e733adb4eb59ae68f4ba323a4efc063b167234e074fd",
+      "sha256": "1a62040d4e109c7a88c7adde2e6fa16e6a633458487f1f3fa8763cbf084ce6c0",
       "description": "Graph on a cell, marked Prepare, Node.js tab: it compiles a semantic execution graph.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-execution-graph-compilation",
@@ -1652,7 +1652,7 @@
       ]
     },
     "sk-node-execution-invocation-and-binding": {
-      "sha256": "f2b194f6b5cd60f40482a01623c64900cc89b1b1a6fc73e230b0f4fa7ee3dd8d",
+      "sha256": "26cfa00c6713fa6443eb2d89077678ef95550b75a46ca2a25a80fb91eb0f92bf",
       "description": "Bolt on a cell, marked Reference, Node.js tab: it invokes a projected capability and binds it.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-execution-invocation-and-binding",
@@ -1662,7 +1662,7 @@
       ]
     },
     "sk-node-execution-serial": {
-      "sha256": "e9b8ab0342b60da7a6e18f875cbbb77554c04d4398f1cb97544dde56e8e9c5e0",
+      "sha256": "1030dc91570e793c538d15dd1adda120f5c20621b914335a2dabfe3c9f6b7291",
       "description": "Steps on a cell, Node.js tab: it executes in governed series.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-execution-serial",
@@ -1672,7 +1672,7 @@
       ]
     },
     "sk-node-extraction-carrier-graph": {
-      "sha256": "a9ebf8744fa099f6f5f03b2f6d98bcf474c3dc47576832d54a53aceae2f3b1cd",
+      "sha256": "b1fd49e9076df5d67d8db1f3914cc14b3782256ab426623db58056b7dcc77524",
       "description": "Graph on a cell, marked Draw out, Node.js tab: it extracts a scenario's semantic carrier graph.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-extraction-carrier-graph",
@@ -1682,7 +1682,7 @@
       ]
     },
     "sk-node-ingestion-json-authority": {
-      "sha256": "24ba6568024599236289c4923e88f34cea5a0d0784c1f998833c9fc6709862c6",
+      "sha256": "e06415b824eca4d7bf593240c475d4913238998f893aef5cbfbd2e2432e34ae7",
       "description": "JSON on a cell, marked Take in, Node.js tab: it ingests a profile-governed JSON authority.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-ingestion-json-authority",
@@ -1692,7 +1692,7 @@
       ]
     },
     "sk-node-interface-json-cli": {
-      "sha256": "9f71445660f55a565c5809f68033a991e22f920934463bb48076c81b473a0f90",
+      "sha256": "0f8175b0341b18492a50ff1440d96656d12fb53673166a87f474104432592583",
       "description": "Prompt on a cell, Node.js tab: it is a JSON command line.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-interface-json-cli",
@@ -1702,7 +1702,7 @@
       ]
     },
     "sk-node-interface-json-query-cli": {
-      "sha256": "c565df990820b27fa74198f0afdbd6e39d66279ec1a59977eb2edd5da907013c",
+      "sha256": "eb6c5dc39089c89d8bb062b450fda18ad9e8f0fed7dec8c15233b1802ab6e884",
       "description": "Prompt on a cell, marked Find, Node.js tab: it queries JSON from the command line.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-interface-json-query-cli",
@@ -1712,7 +1712,7 @@
       ]
     },
     "sk-node-language-managed-module-invocation": {
-      "sha256": "4dc61bc46d96456736fa8fe84b124f759acbd232a57c48259f5fc58a35f9a85c",
+      "sha256": "474db0fb4bbc392f90164b1258af4fb5f45bbf6c44f386788bece7e901890d10",
       "description": "Puzzle on a cell, marked Run, Node.js tab: it invokes a managed language module.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-language-managed-module-invocation",
@@ -1722,7 +1722,7 @@
       ]
     },
     "sk-node-observation-external-root": {
-      "sha256": "47c2e37c3c4882e8c3535f9330e41ac2563879bb774f55c0c4225de3fb0fd8f2",
+      "sha256": "399adcf6bd1e4f706f4d9baeb73a8cf6932dcc096480a0bd2b6c2d0d65f7c867",
       "description": "Roots on a cell, marked Read, Node.js tab: it observes a governed external root.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-observation-external-root",
@@ -1732,7 +1732,7 @@
       ]
     },
     "sk-node-observation-feature-resolution": {
-      "sha256": "81248541a729f931282a1d828af2be918709c291274774eaeaffef8a6584c385",
+      "sha256": "18bed67de7885fa04e13034ab81137be150bab318e6d2820c86fdfc98ddb1e05",
       "description": "Puzzle on a cell, marked Resolve, Node.js tab: it resolves a capability's canonical feature.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-observation-feature-resolution",
@@ -1742,7 +1742,7 @@
       ]
     },
     "sk-node-observation-governed-repository": {
-      "sha256": "bfeaac476458e6ff9356829b82f711e23da72d89d6bb88a385de705af0fc5624",
+      "sha256": "4211207b6717fc4fcd3fe461da9698099c55fa207e0c336f3b7ea9471cd43098",
       "description": "Branches on a cell, marked Read, Node.js tab: it observes a governed repository.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-observation-governed-repository",
@@ -1752,7 +1752,7 @@
       ]
     },
     "sk-node-observation-http-external": {
-      "sha256": "74395a9953a5c5265f83fb0b8806d7d084711baa8bee0fad2d3c65a46c073bf0",
+      "sha256": "fbfb55370769854547afa2a58e698bdb443e562bcd1aea5cad21b2314834bfb5",
       "description": "Globe on a cell, marked Read, Node.js tab: it observes an external service over HTTP.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-observation-http-external",
@@ -1762,7 +1762,7 @@
       ]
     },
     "sk-node-observation-target-execution": {
-      "sha256": "1a27217316d8f437865e9fa3f4e7291c92228de5a9a4c4104c7c31b94fcc4db4",
+      "sha256": "748a9f017cfdaa260301e6d39fba2deed808f2a24c08bc17daaa13a23924201f",
       "description": "Target on a cell, marked Read, Node.js tab: it observes a governed target's execution.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-observation-target-execution",
@@ -1772,7 +1772,7 @@
       ]
     },
     "sk-node-platform": {
-      "sha256": "f5cb5ec561da9758e4ed19e433716d7b109fec85dd68e2e7f3caa03f8cf1b1a3",
+      "sha256": "1466c14f2fec3b869cfaa9bbb7849e600b5ced321d7171ae86e40743c6c6d273",
       "description": "Kernel on a cell, Node.js tab: it is the Node.js scenario kernel.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-platform",
@@ -1782,7 +1782,7 @@
       ]
     },
     "sk-node-projection-authority-transformation": {
-      "sha256": "be6e3287b3c64f0c34eac851f049a27455103ca1f5866c2fbf5529a8985d7f8c",
+      "sha256": "b345c34c1ff6cb6a0fbf0fa5649b5118b699f11741e3f3b54cd2d64b5bb8c981",
       "description": "Projector on a cell, marked By authority, Node.js tab: it projects an authority's transformed state.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-projection-authority-transformation",
@@ -1792,7 +1792,7 @@
       ]
     },
     "sk-node-projection-declarative-state": {
-      "sha256": "56d3e94580e9c2f2d78362f9e9f4fe42d5629e6860bbc4f5e6ef15ddfc9a4a24",
+      "sha256": "ef6acc8f867dab8be7c85b22cbc67f5c9bb96cafff6a95a19911b967c1db47b0",
       "description": "Projector on a cell, Node.js tab: it projects declared state.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-projection-declarative-state",
@@ -1802,7 +1802,7 @@
       ]
     },
     "sk-node-projection-external-root-consumer": {
-      "sha256": "862dc09a7787c8f2a88e1f591c95542075a52b98a014e697ea7871dcd6699b64",
+      "sha256": "97f768ca07da7698f771d3fac94e268dabbd05f6a7ad230a8cfb7e5885033203",
       "description": "Projector on a cell, marked Carry, Node.js tab: it projects a governed external root to the consumer.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-projection-external-root-consumer",
@@ -1812,7 +1812,7 @@
       ]
     },
     "sk-node-recall-semantic-vector-index": {
-      "sha256": "c66006f31f210cf312b15ab074debee5b25aefdd0015cbb283b70f5291dff352",
+      "sha256": "ce17a1c6448e1acf9ae209b0e7089880d542fca02143b2872b2071366abfde80",
       "description": "Constellation on a cell, Node.js tab: it recalls by a deterministic semantic vector index.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-recall-semantic-vector-index",
@@ -1822,7 +1822,7 @@
       ]
     },
     "sk-node-representation-base64-digest": {
-      "sha256": "09eb42b78dcee906548a3eb4270e4dbe9633200d6a5fc12832aa0718ee507986",
+      "sha256": "e8376e33abdd1253677afe41798771ab6f3a8c95da06d54df9528cf89ab0b7a7",
       "description": "Bits on a cell, marked Digest, Node.js tab: it digests bounded Base64 bytes.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-representation-base64-digest",
@@ -1832,7 +1832,7 @@
       ]
     },
     "sk-node-schema-fixture-contract-validator": {
-      "sha256": "2afbbf0a7a41100d60a66b808451e516c8ff2252f7d1f7ae54161ca7060c1f60",
+      "sha256": "d782a5c1f575d1693f25a2166a729778d7a57639d8aa8f295f34fda18297f77d",
       "description": "JSON on a cell, marked Complete, Node.js tab: it validates fixtures against their contracts.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-schema-fixture-contract-validator",
@@ -1842,7 +1842,7 @@
       ]
     },
     "sk-node-schema-json-schema-admission": {
-      "sha256": "23d292fc625b339bf189859d47268c9b6915d191bfa85cbb935b1602040422ba",
+      "sha256": "742eb8075ba0554bde0f7dde789cc6b9555d543c9100b2d33af28d7c7cecb718",
       "description": "JSON on a cell, marked Admit, Node.js tab: it admits contracts by JSON Schema, in Node.js.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-schema-json-schema-admission",
@@ -1852,7 +1852,7 @@
       ]
     },
     "sk-node-validation-semantic-carrier": {
-      "sha256": "2678ffb733ecabbbfc2d4b9b03cf4fca21fb3267d7bed7124b5b460e33075c29",
+      "sha256": "be4ef1f593eafae3ae1885e6cae6dc2894df06df9c3a9ad50b5e00540116d4bb",
       "description": "Capsule on a cell, marked Complete, Node.js tab: it validates a scenario's semantic carrier.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sk-node-validation-semantic-carrier",
@@ -1862,7 +1862,7 @@
       ]
     },
     "sql-database-reader": {
-      "sha256": "343206908ad804c8e42e36312fdbdb2416c4ac3ac5b86dc1088886d13db6fcb0",
+      "sha256": "b81184051bb165b4a1c2a5bbc7112c0d11b1e6ddff634ff42be403e81a857054",
       "description": "Database on a medallion, marked Find: it is the SQL database reader capability.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sql-database-reader",
@@ -1872,7 +1872,7 @@
       ]
     },
     "sql-server-client-execute": {
-      "sha256": "41d3eacd3bd279ab9ba6964a97b8c889f97d51e10fd725202a59719e84194f43",
+      "sha256": "dadb7548baa8f2a9e186a0300a70c84a8f77f05cd28d62d708ce9efbd7c67022",
       "description": "Database on an effect chip, marked List and Run, C# tab: it runs a SQL Server batch.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sql-server-client-execute",
@@ -1882,7 +1882,7 @@
       ]
     },
     "sql-server-client-statement": {
-      "sha256": "cc0d7b98f6ee566476e979d0cb7039411897201f2b822dc9f18ad92dba8b24cd",
+      "sha256": "4c12a81fc8a9266d2a6140a56086f9067ed2d417988fc1eeeed4afc1c9c0108f",
       "description": "Database on an effect chip, marked Run, C# tab: it runs one SQL Server statement.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sql-server-client-statement",
@@ -1892,7 +1892,7 @@
       ]
     },
     "sql-server-client": {
-      "sha256": "a943629cddc0e5ee4c01573ebdbc19b53e639b0d1e320bc49032469d707eceea",
+      "sha256": "c1a0c8775ccb75c2269133f922b5eb5c176b34a393987b74002c89b06e041f90",
       "description": "Database on an observation chip, marked Read, C# tab: it reads SQL Server.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "sql-server-client",
@@ -1902,7 +1902,7 @@
       ]
     },
     "tree-sitter-csharp": {
-      "sha256": "781bbf79cc619b5ea374dffbcb5e368e029890216354329dd65b79a30068c7e7",
+      "sha256": "e740e82d7ff697c13e641dfbd8a6d7ba5cdaf0eb8ccfa739f453d3c715a7ef4a",
       "description": "Syntax tree on an observation chip, C# tab: it parses C# source into a syntax tree.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "tree-sitter-csharp",
@@ -1912,7 +1912,7 @@
       ]
     },
     "vrc-accept-provider": {
-      "sha256": "debe7e3d097339cabb3971c3ecebf2a5a6fdf6ccec66c3178f68abfd34b3210d",
+      "sha256": "0b72516c2c2399b0f7e7641d73d4a7027490cc6f43d45f750e058b98bbc1fff0",
       "description": "Accepted on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for acceptance.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "vrc-accept-provider",
@@ -1922,7 +1922,7 @@
       ]
     },
     "vrc-candidate-provider": {
-      "sha256": "4b8c92d4de9e96252f43aa9f3390f35a2ce5cf579fd9e83099526580b1ee19f3",
+      "sha256": "af7b1a6d784f5169da1e847e3c46bd1dbc8ca3f2cdfe6add019e3941148375ea",
       "description": "Candidate on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for a candidate.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "vrc-candidate-provider",
@@ -1932,7 +1932,7 @@
       ]
     },
     "vrc-conform-provider": {
-      "sha256": "d0da0b8cb1d753f7565b9a6cc7d0bc08f4c0d9a74aec7548977b7569e4bcb82a",
+      "sha256": "1b1b7678ed7e777cb5e26569267e0209ca2127dbe4cc25f9337eb0ee94fc17b1",
       "description": "Shield check on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for conformance.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "vrc-conform-provider",
@@ -1942,7 +1942,7 @@
       ]
     },
     "vrc-context-provider": {
-      "sha256": "16397af125947640c18f4dea9014bd03af2ebe72834bd44808c872ffc25de94b",
+      "sha256": "5381c99a20ce612f61ab217802796a8eb229f36b0cbe67dfbd5a45ee1c13010c",
       "description": "Layers on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for context.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "vrc-context-provider",
@@ -1952,7 +1952,7 @@
       ]
     },
     "vrc-evidence-provider": {
-      "sha256": "0916221712cd548cbd19bdc3bd86ed8a185fdaffa8fae513efdc5029f979356f",
+      "sha256": "02539fdc64e3c2cc07d875dbc029d7420b165dd83ce55203a55d3a3d24d4b5f6",
       "description": "Evidence on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for evidence.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "vrc-evidence-provider",
@@ -1962,7 +1962,7 @@
       ]
     },
     "vrc-invoke-provider": {
-      "sha256": "9c58c841ab0bcbd0b0521b7f9b6610a4161b2e94deefd080432d62aca01b89f3",
+      "sha256": "cf730a8c49ac8c8e61ebdab5356fd5f8c6596086c950fab413892157cfa93c48",
       "description": "Bolt on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for an invocation check.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "vrc-invoke-provider",
@@ -1972,7 +1972,7 @@
       ]
     },
     "vrc-migration-provider": {
-      "sha256": "99ae1cdf2e0c0c34af167ae72b57f4943837b4829ce8425552f297c18f8bfff8",
+      "sha256": "2a59f481a1a61931a05d766a4ee7334165f049532807452b3ed6b0984a6490a0",
       "description": "Migration on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for a migration check.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "vrc-migration-provider",
@@ -1982,7 +1982,7 @@
       ]
     },
     "vrc-repo-provider": {
-      "sha256": "4e67db1449f9b00afd0dbe7c74c0fe97abb72f2840d4c43f2ed95a794d3a34b3",
+      "sha256": "6787849e7c0c8a4bcfd5e4edc003b7c537d5344c25915b47a9b0a6d1803e5175",
       "description": "Branches on an effect dashed stand-in, C#, Node.js and Python tab: it is a verification fixture that stands in for repository facts.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "vrc-repo-provider",

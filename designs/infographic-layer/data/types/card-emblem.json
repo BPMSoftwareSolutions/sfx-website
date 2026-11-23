@@ -1,0 +1,44 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "card-emblem",
+  "kind": "mark",
+  "label": "Rising card with an emblem",
+  "meaning": "A card that carries an emblem at its left, its provider's or its own: as the dot arrives the card rises off its shadow, the emblem swells and settles, its name swells a little, and a wide light blooms under it and fades.",
+  "layer": "things",
+  "vars": { "tone": "node.tones", "size": "node.sizes" },
+  "defaults": { "tone": "blue", "size": "md" },
+  "faces": [{ "id": "label", "holds": "words" }, { "id": "emblem", "holds": "artwork", "about": "The emblem, standing at the card's left." }],
+  "parts": [
+    { "id": "haze", "layer": "outlines", "joint": "light", "rect": { "grow": [14, 14, 14, 14], "r": "$node.radius + 14" }, "fill": "$node.tones.{tone}.glow", "opacity": 0.5, "filter": "haze" },
+    { "id": "shadow", "rect": { "grow": [1.5, 0.5, 1.5, 2.5], "r": "$node.radius" }, "fill": "$node.shadow.color", "opacity": "$node.shadow.opacity", "filter": "soft-shadow" },
+    { "id": "glow", "rect": { "r": "$node.radius" }, "fill": "none", "stroke": "$node.tones.{tone}.glow", "width": 6, "opacity": "$node.glow.opacity", "filter": "soft-glow" },
+    { "id": "body", "joint": "lift", "rect": { "r": "$node.radius" }, "fill": "@card-fill" },
+    { "id": "inner", "joint": "lift", "rect": { "r": "$node.radius" }, "fill": "@card-inner" },
+    { "id": "rim", "joint": "lift", "rect": { "grow": [-0.5, -0.5, -0.5, -0.5], "r": "$node.radius" }, "fill": "none", "stroke": "@card-stroke", "width": "$node.strokeWidth" },
+    { "id": "emblem", "joint": "badge", "when": "emblem", "image": { "face": "emblem", "fit": "contain", "grow": [-10, -8, "h - 6 - w", -8] } },
+    { "id": "content", "joint": "pop", "row": {
+      "align": "start",
+      "pad": "h + 2",
+      "gap": 0,
+      "words": { "face": "label", "size": "$node.sizes.{size}.text", "weight": "$node.weight", "color": "$node.color", "lineHeight": "$node.sizes.{size}.lineHeight", "lift": "$node.twoLineLift" }
+    } },
+    { "id": "pulse", "layer": "overlay", "joint": "light", "rect": { "r": "$node.radius" }, "fill": "none", "stroke": "$motion.pulse.color", "width": "$motion.pulse.width", "filter": "bloom" }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "Light", "type": "light", "min": 0, "max": 1, "home": 0 },
+      { "id": "lift", "label": "Lift", "type": "prismatic", "axis": "-y", "min": 0, "max": 6, "home": 0 },
+      { "id": "badge", "label": "Emblem", "type": "scale", "at": ["10 + (h - 16)/2", "h/2"], "min": 0.9, "max": 1.25, "home": 1, "parent": "lift" },
+      { "id": "pop", "label": "Name", "type": "scale", "at": ["w/2", "h/2"], "min": 0.9, "max": 1.2, "home": 1, "parent": "lift" }
+    ],
+    "actions": {
+      "run": { "label": "Rise, light and show the emblem", "seconds": 1.3, "keys": [
+        { "at": 0, "joints": { "light": 0, "lift": 0, "badge": 1, "pop": 1 } },
+        { "at": 0.12, "joints": { "light": 0.95, "lift": 4, "badge": 1.16, "pop": 1.05 } },
+        { "at": 0.3, "joints": { "badge": 0.97 } },
+        { "at": 0.45, "joints": { "light": 0.6, "lift": 3, "badge": 1.02, "pop": 1.02 } },
+        { "at": 1, "joints": { "light": 0, "lift": 0, "badge": 1, "pop": 1 } }
+      ] }
+    }
+  }
+}

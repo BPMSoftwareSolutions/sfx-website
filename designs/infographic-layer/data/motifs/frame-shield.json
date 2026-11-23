@@ -2,17 +2,14 @@
   "$schema": "../../contracts/motif.draft.schema.json",
   "id": "frame-shield",
   "label": "Authoring and design altitudes",
-  "description": "A shield, as each altitude of authoring and design holds its line: a deep body, a glow of its family, a sheen and a bevelled rim.",
+  "description": "A shield's bevelled rim, open inside so whatever it stands on shows through: an altitude of authoring and design holding its line.",
   "params": {
     "rim": { "default": "#94a3b8", "about": "its effect, or none declared" },
-    "glow": { "default": "#fb7185", "about": "its family's color, glowing behind the glyph" }
+    "glow": { "default": "#fb7185", "about": "its family's color: the halo of its rim" }
   },
   "ops": [
-    ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [{ "anchor": [56, 20], "in": [36, 20], "out": [56, 20] }, { "anchor": [200, 20], "in": [200, 20], "out": [220, 20] }, { "anchor": [228, 48], "in": [228, 28], "out": [228, 48] }, { "anchor": [228, 128], "in": [228, 128], "out": [228, 186] }, { "anchor": [128, 240], "in": [190, 220], "out": [66, 220] }, { "anchor": [28, 128], "in": [28, 186], "out": [28, 128] }, { "anchor": [28, 48], "in": [28, 48], "out": [28, 28] }] }] }, "fill": { "gradient": { "stops": [[0, "#080d1a"], [1, "#22304f"]], "angle": 90, "style": "linear" } }, "name": "body" }],
-    ["layer.layerStyle.dropShadow", { "color": "#000000", "opacity": 50, "distance": 6, "size": 12, "angle": 90 }],
-    ["shape.create", { "kind": "ellipse", "rect": [40, 26, 176, 176], "fill": { "gradient": { "stops": [[0, "@glow"], [1, "@glow"]], "opacityStops": [[0, 0.5], [1, 0]], "style": "radial" } }, "name": "glow" }],
     ["shape.create", { "kind": "path", "path": { "subpaths": [{ "closed": true, "knots": [{ "anchor": [56, 20], "in": [36, 20], "out": [56, 20] }, { "anchor": [200, 20], "in": [200, 20], "out": [220, 20] }, { "anchor": [228, 48], "in": [228, 28], "out": [228, 48] }, { "anchor": [228, 128], "in": [228, 128], "out": [228, 186] }, { "anchor": [128, 240], "in": [190, 220], "out": [66, 220] }, { "anchor": [28, 128], "in": [28, 186], "out": [28, 128] }, { "anchor": [28, 48], "in": [28, 48], "out": [28, 28] }] }] }, "fill": null, "stroke": { "width": 7, "color": "@rim", "align": "inside", "join": "round" }, "name": "rim" }],
     ["layer.layerStyle.bevelEmboss", { "style": "inner", "technique": "smooth", "depth": 160, "size": 4, "soften": 1, "angle": 120, "altitude": 45 }],
-    ["layer.layerStyle.outerGlow", { "color": "@rim", "opacity": 30, "size": 10 }]
+    ["layer.layerStyle.outerGlow", { "color": "@glow", "opacity": 35, "size": 10 }]
   ]
 }
