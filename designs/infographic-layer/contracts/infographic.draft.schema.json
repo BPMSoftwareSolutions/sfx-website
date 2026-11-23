@@ -686,7 +686,7 @@
         "unit": {
           "type": "string",
           "maxLength": 64
-        },
+        }, "rest": {"$ref": "#/$defs/seconds", "description": "How long its trace stays after its last step, for what its own tracks play then (a card’s panels popping out). Absent: the look’s motion.rest."},
         "steps": {
           "type": "array",
           "minItems": 1,

@@ -49,7 +49,7 @@
     {"id": "infer--respond", "object": "flow-path", "from": "infer", "to": "respond", "route": [[1035.6, 217], [1121.4, 217]]}
   ],
   "flows": [
-    {"id": "how", "label": "How an NPU works", "steps": [["input--activate"], ["activate--quantize"], ["quantize--infer"], ["infer--respond"]]}
+    {"id": "how", "label": "How an NPU works", "rest": 3.4, "steps": [["input--activate"], ["activate--quantize"], ["quantize--infer"], ["infer--respond"]]}
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 6.5, "fixed": true, "glide": 0.8, "trace": "how"},

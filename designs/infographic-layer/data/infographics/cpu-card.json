@@ -49,7 +49,7 @@
     {"id": "manage--return", "object": "flow-path", "from": "manage", "to": "return", "route": [[1015.2, 225], [1102, 225]]}
   ],
   "flows": [
-    {"id": "how", "label": "How a CPU works", "steps": [["request--schedule"], ["schedule--execute"], ["execute--manage"], ["manage--return"]]}
+    {"id": "how", "label": "How a CPU works", "rest": 3.4, "steps": [["request--schedule"], ["schedule--execute"], ["execute--manage"], ["manage--return"]]}
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 6.5, "fixed": true, "glide": 0.8, "trace": "how"},

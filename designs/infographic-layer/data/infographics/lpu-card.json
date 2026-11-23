@@ -49,7 +49,7 @@
     {"id": "tokens--respond", "object": "flow-path", "from": "tokens", "to": "respond", "route": [[1034, 222], [1106.2, 222]]}
   ],
   "flows": [
-    {"id": "how", "label": "How an LPU works", "steps": [["prompt--weights"], ["weights--execute"], ["execute--tokens"], ["tokens--respond"]]}
+    {"id": "how", "label": "How an LPU works", "rest": 3.4, "steps": [["prompt--weights"], ["weights--execute"], ["execute--tokens"], ["tokens--respond"]]}
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 6.5, "fixed": true, "glide": 0.8, "trace": "how"},

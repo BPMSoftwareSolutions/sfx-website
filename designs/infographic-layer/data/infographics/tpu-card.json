@@ -49,7 +49,7 @@
     {"id": "scale--trained", "object": "flow-path", "from": "scale", "to": "trained", "route": [[1040.6, 219], [1111.6, 219]]}
   ],
   "flows": [
-    {"id": "how", "label": "How a TPU works", "steps": [["load--systolic"], ["systolic--matrix"], ["matrix--scale"], ["scale--trained"]]}
+    {"id": "how", "label": "How a TPU works", "rest": 3.4, "steps": [["load--systolic"], ["systolic--matrix"], ["matrix--scale"], ["scale--trained"]]}
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 6.5, "fixed": true, "glide": 0.8, "trace": "how"},

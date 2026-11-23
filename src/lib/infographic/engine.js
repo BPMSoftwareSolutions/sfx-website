@@ -311,7 +311,8 @@ export function timeOf(L, X) {
       windows.push({ ls, start: s, end: s + seconds });
       s += seconds + dwell;
     });
-    const end = s - dwell + rest;
+    // A flow may stay longer after its last step than the look's rest, for what its own tracks play then (a card's panels popping out).
+    const end = s - dwell + (f.rest ?? rest);
     for (const id of new Set(windows[0].ls.map((l) => l.from))) tracks.push({ act: id, action: F.lights.action, start: Math.max(from, windows[0].start - sources), repeat: 'once' });
     for (const w of windows) {
       for (const to of new Set(w.ls.map((l) => l.to))) for (const note of X.notes.get(to) ?? []) tracks.push({ act: note, action: F.lights.action, start: w.end + noteDelay, repeat: 'once' });

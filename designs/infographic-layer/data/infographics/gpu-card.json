@@ -49,7 +49,7 @@
     {"id": "backpropagate--update", "object": "flow-path", "from": "backpropagate", "to": "update", "route": [[1048.4, 227], [1117, 227]]}
   ],
   "flows": [
-    {"id": "how", "label": "How a GPU works", "steps": [["load--distribute"], ["distribute--multiply"], ["multiply--backpropagate"], ["backpropagate--update"]]}
+    {"id": "how", "label": "How a GPU works", "rest": 3.4, "steps": [["load--distribute"], ["distribute--multiply"], ["multiply--backpropagate"], ["backpropagate--update"]]}
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 6.5, "fixed": true, "glide": 0.8, "trace": "how"},
