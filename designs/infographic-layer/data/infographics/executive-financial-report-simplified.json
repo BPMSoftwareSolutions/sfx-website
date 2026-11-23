@@ -1,0 +1,58 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "executive-financial-report-simplified",
+  "title": "Executive financial report · simplified workflow",
+  "about": "The chart supplies price and company identity in one read. A missing required field triggers its matching financial module, then an approved fallback if still needed. Any unavailable inputs are identified in the analysis. The reviewer returns a verdict, findings and edits only to affected fields.",
+  "source": {
+    "description": "Proposed design based on run 321bffd5 and the report declaration. The run recorded two chart reads, statement pages with zero parsed rows and two governed model calls. This diagram proposes a shared chart, field-specific fallback and a review that returns only corrections.",
+    "from": "designs/infographic-layer/README.md"
+  },
+  "look": "night",
+  "canvas": {"size":[1950,1070]},
+  "things": [
+    {"id":"title","role":"header","object":"title-block","box":[0,0,1950,116],"faces":{"title":"Executive financial report · proposed workflow"}},
+    {"id":"sources","role":"group","object":"frame","box":[42,147,1866,371],"boxes":{"label":[76,122,335,50]},"label":"Gather evidence","glyph":"cloud","vars":{"means":"category"}},
+    {"id":"editorial","role":"group","object":"frame","box":[42,589,1866,180],"boxes":{"label":[76,564,432,50]},"label":"Write, review and finalize","glyph":"file","vars":{"means":"category"}},
+    {"id":"delivery","role":"group","object":"frame","box":[42,840,1866,181],"boxes":{"label":[76,815,327,50]},"label":"Retain and deliver","glyph":"package","vars":{"means":"category"}},
+
+    {"id":"ticker","role":"node","object":"card-lift","box":[74,299,234,94],"label":"Ticker","lines":["Ticker"],"glyph":"user","vars":{"tone":"blue"}},
+    {"id":"primary","role":"node","object":"card-emblem","box":[391,201,388,94],"label":"Read primary financial modules","lines":["Financial data","and statistics"],"vars":{"tone":"violet"},"artwork":{"emblem":{"asset":"rapidapi-yahoo-finance15"}}},
+    {"id":"chart","role":"node","object":"card-lift","box":[391,392,388,94],"label":"Read Yahoo chart once","lines":["Read Yahoo chart","once per report"],"glyph":"globe","vars":{"tone":"violet"}},
+    {"id":"coverage","role":"node","object":"card-lift","box":[895,201,389,94],"label":"Check required fields and price","lines":["Check required fields","including price"],"glyph":"funnel","vars":{"tone":"cyan"}},
+    {"id":"identity","role":"node","object":"card-lift","box":[895,392,389,94],"label":"Read company identity from chart","lines":["Company name,","exchange, currency"],"glyph":"eye","vars":{"tone":"cyan"}},
+    {"id":"fallback","role":"node","object":"card-lift","box":[1438,201,433,94],"label":"Fetch only the missing fields","lines":["Missing fields only","Fetch matching source"],"glyph":"branch","vars":{"tone":"violet"}},
+    {"id":"position","role":"node","object":"card-lift","box":[1438,392,433,94],"label":"Calculate financial position","lines":["Calculate position","Record remaining gaps"],"glyph":"gauge","vars":{"tone":"cyan"}},
+
+    {"id":"write","role":"node","object":"card-emblem","box":[1438,644,433,94],"label":"Write evidence-based commentary","lines":["Write commentary","from cited evidence"],"vars":{"tone":"blue"},"artwork":{"emblem":{"asset":"ask-model"}}},
+    {"id":"review","role":"node","object":"card-emblem","box":[829,644,446,94],"label":"Review every rule and return a verdict and targeted edits","lines":["Review every rule","Verdict and targeted edits"],"vars":{"tone":"blue"},"artwork":{"emblem":{"asset":"ask-model"}}},
+    {"id":"finalize","role":"node","object":"card-lift","box":[231,644,442,94],"label":"Check calculations and writing on the final report","lines":["Finalize report","Check math and writing"],"glyph":"shield-check","vars":{"tone":"cyan"}},
+
+    {"id":"retain","role":"node","object":"card-lift","box":[231,895,442,94],"label":"Retain the owned Markdown artifact","lines":["Retain Markdown","Record owner and digest"],"glyph":"database","vars":{"tone":"violet"}},
+    {"id":"send","role":"node","object":"card-lift","box":[829,895,446,94],"label":"Deliver on the requested channel","lines":["Deliver report","Workspace or download"],"glyph":"envelope","vars":{"tone":"violet"}},
+    {"id":"receipt","role":"node","object":"card-sealed","box":[1438,895,433,94],"label":"Report and matching delivery receipt","lines":["Report and receipt","Digests match"],"glyph":"document","vars":{"tone":"blue"},"artwork":{"seal":{"asset":"seal-ring"}}}
+  ],
+  "links": [
+    {"id":"read-financials","from":"ticker","to":"primary","means":"invocation","route":[[308,346],[350,346],[350,248],[391,248]]},
+    {"id":"read-chart","from":"ticker","to":"chart","means":"invocation","route":[[308,346],[350,346],[350,439],[391,439]]},
+    {"id":"financial-fields","from":"primary","to":"coverage","means":"evidence","route":[[779,248],[895,248]]},
+    {"id":"chart-price","from":"chart","to":"coverage","means":"evidence","route":[[779,439],[837,439],[837,277],[895,277]]},
+    {"id":"chart-identity","from":"chart","to":"identity","means":"evidence","route":[[779,439],[895,439]]},
+    {"id":"fields-present","from":"coverage","to":"position","means":"dependency","route":[[1284,268],[1358,268],[1358,439],[1438,439]]},
+    {"id":"fields-missing","from":"coverage","to":"fallback","means":"invocation","route":[[1284,237],[1438,237]]},
+    {"id":"fallback-result","from":"fallback","to":"position","means":"evidence","route":[[1655,295],[1655,392]]},
+    {"id":"analysis-to-writer","from":"position","to":"write","means":"evidence","route":[[1676,486],[1676,644]]},
+    {"id":"identity-to-writer","from":"identity","to":"write","means":"evidence","route":[[1089,486],[1089,548],[1594,548],[1594,644]]},
+    {"id":"draft-to-review","from":"write","to":"review","means":"invocation","route":[[1438,691],[1275,691]]},
+    {"id":"verdict-to-finalize","from":"review","to":"finalize","means":"return","route":[[829,691],[673,691]]},
+    {"id":"final-to-retain","from":"finalize","to":"retain","means":"invocation","route":[[483,738],[483,895]]},
+    {"id":"artifact-to-delivery","from":"retain","to":"send","means":"invocation","route":[[673,942],[829,942]]},
+    {"id":"delivery-to-receipt","from":"send","to":"receipt","means":"return","route":[[1275,942],[1438,942]]}
+  ],
+  "flows": [
+    {"id":"complete","label":"Required fields present","steps":[["read-financials","read-chart"],["financial-fields","chart-price","chart-identity"],["fields-present"],["analysis-to-writer","identity-to-writer"],["draft-to-review"],["verdict-to-finalize"],["final-to-retain"],["artifact-to-delivery"],["delivery-to-receipt"]]},
+    {"id":"missing","label":"Required field missing","steps":[["read-financials","read-chart"],["financial-fields","chart-price","chart-identity"],["fields-missing"],["fallback-result"],["analysis-to-writer","identity-to-writer"],["draft-to-review"],["verdict-to-finalize"],["final-to-retain"],["artifact-to-delivery"],["delivery-to-receipt"]]}
+  ],
+  "opening": false,
+  "direction": {"rules":[{"on":"flow","zoom":0.85,"glide":0.85,"hold":0.45}]},
+  "time": {"captions":true,"tour":true}
+}

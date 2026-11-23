@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/sheet.draft.schema.json",
+  "id": "executive-financial-report-evidence-paths",
+  "title": "Executive financial report · evidence paths",
+  "about": "Compare two reports on the same clock. The first has every required input. The second follows the additional source read for a missing field before it calculates the financial position.",
+  "look": "night",
+  "frame": "whole",
+  "columns": 2,
+  "panels": [
+    {"infographic":"executive-financial-report-simplified","trace":"complete"},
+    {"infographic":"executive-financial-report-simplified","trace":"missing"}
+  ]
+}
