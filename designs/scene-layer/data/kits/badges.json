@@ -4,14 +4,6 @@
     "glow": { "color": "teal" }
   },
   "kits": {
-    "runtime": { "says": "with its runtime's badge", "params": {
-      "a": { "color": "slate" }, "b": { "color": "slate" }, "c": { "color": "slate" }
-    }, "parts": [
-      { "mesh": "box", "at": [0, 0.035, 0], "size": [0.1, 0.07, 0.022], "color": "dark" },
-      { "mesh": "box", "at": [-0.03, 0.035, 0.012], "size": [0.024, 0.05, 0.004], "color": "@a", "glow": 0.5 },
-      { "mesh": "box", "at": [0, 0.035, 0.012], "size": [0.024, 0.05, 0.004], "color": "@b", "glow": 0.5 },
-      { "mesh": "box", "at": [0.03, 0.035, 0.012], "size": [0.024, 0.05, 0.004], "color": "@c", "glow": 0.5 }
-    ] },
     "meter": { "says": "beside a meter of lit tiles, one for each level it stands at", "params": {
       "count": { "count": 2 }
     }, "parts": [
@@ -21,6 +13,21 @@
     "meter-one": { "says": "beside a meter of one lit tile, the first level", "parts": [
       { "mesh": "box", "at": [0, 0.01, 0], "size": [0.16, 0.02, 0.16], "color": "metal" },
       { "mesh": "box", "at": [0, 0.06, 0], "size": [0.1, 0.075, 0.1], "color": "@glow", "glow": 0.55 }
+    ] },
+    "pane-header": { "says": "the window's header stands out: it fills the header", "parts": [
+      { "mesh": "box", "at": [0.04, 0.205, 0.11], "size": [0.21, 0.025, 0.03], "color": "gold", "glow": 0.7 }
+    ] },
+    "pane-left": { "says": "the window's left sidebar stands out: it fills the left sidebar", "parts": [
+      { "mesh": "box", "at": [-0.04, 0.14, 0.11], "size": [0.045, 0.095, 0.03], "color": "gold", "glow": 0.7 }
+    ] },
+    "pane-middle": { "says": "the window's middle stands out: it fills the middle", "parts": [
+      { "mesh": "box", "at": [0.04, 0.14, 0.11], "size": [0.1, 0.095, 0.03], "color": "gold", "glow": 0.7 }
+    ] },
+    "pane-right": { "says": "the window's right sidebar stands out: it fills the right sidebar", "parts": [
+      { "mesh": "box", "at": [0.12, 0.14, 0.11], "size": [0.045, 0.095, 0.03], "color": "gold", "glow": 0.7 }
+    ] },
+    "pane-footer": { "says": "the window's footer stands out: it fills the footer", "parts": [
+      { "mesh": "box", "at": [0.04, 0.075, 0.11], "size": [0.21, 0.02, 0.03], "color": "gold", "glow": 0.7 }
     ] }
   }
 }

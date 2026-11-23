@@ -14,16 +14,33 @@
  *   spatialView(L, X, time)                  { figure, data, scripts, found, flatOnly }: the scene layer's figure of it, for the infographic's page,
  *                                            or what the scene layer finds in it
  */
-import { sceneOf } from '../../../src/lib/infographic/spatial.js';
+import { sceneOf as standUp } from '../../../src/lib/infographic/spatial.js';
 import * as scenes from '../../scene-layer/scripts/layer.mjs';
 import { figureOf } from '../../scene-layer/scripts/pages.mjs';
+
+/**
+ * The scene an expanded infographic stands as (the app's sceneOf), with each card that wears an emblem stood as its provider's figure
+ * (data/layer.json spatial figure).
+ * @param {any} L @param {any} X @param {any} time @param {Record<string, any>} catalog @param {Record<string, any>} artwork
+ */
+export function sceneOf(L, X, time, catalog, artwork) {
+  const scene = standUp(L, X, time, catalog, artwork), face = L.layer.spatial.figure;
+  if (!face) return scene;
+  // A card that wears an artwork on the profile's face (a provider's emblem) stands as the type of the catalog that wears that same artwork: the
+  // provider's own figure (the scene layer stands one up from each emblem's recipe). Else it stands as it did.
+  /** @type {Map<string, string>} */
+  const wearer = new Map();
+  for (const [id, type] of Object.entries(catalog)) for (const f of type.faces ?? []) if (f.artwork) wearer.set(f.artwork, id);
+  const cards = new Map(X.things.map((/** @type {any} */ t) => [t.id, t]));
+  for (const t of scene.things) { const asset = cards.get(t.id)?.artwork?.[face]?.asset, figure = asset && wearer.get(asset); if (figure) t.object = figure; }
+  return { ...scene, objects: [...new Set(scene.things.map((/** @type {any} */ t) => t.object))] };
+}
 
 /**
  * The scene layer's own figure of an infographic's scene, after the scene layer's own checks, for the infographic's page to hold beside its Flat view;
  * or, where those checks find something, what they find.
  * @param {any} L @param {any} X @param {any} time
  */
-export { sceneOf };
 export function spatialView(L, X, time) {
   const S = scenes.loadLayer(), { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
   // The theme's colors laid over the scene layer's palette by name (its ground, floor, grid, rim ...), so both views stand on one ground.

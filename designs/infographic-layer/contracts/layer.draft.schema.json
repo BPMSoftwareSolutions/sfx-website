@@ -504,6 +504,10 @@
           "$ref": "#/$defs/name",
           "description": "The face of the note's object its words are printed on."
         },
+        "figure": {
+          "$ref": "#/$defs/name",
+          "description": "The face whose artwork a card stands by: a card that wears an artwork there (a provider's emblem) stands as the scene layer's type that wears that same artwork (the provider's figure, stood up from the emblem's recipe). Absent: every card stands as its scene map or the fallback names."
+        },
         "art": {
           "type": "object",
           "additionalProperties": false,

@@ -140,12 +140,41 @@ A `fade` track declares the thing, face, start, duration, endpoint opacities and
 
 The five PhotoCraft exports total 97,060 bytes in the shared catalog. Each scene adds one short binding per placement and one URL per referenced identity. The browser requests one PNG per unique digest, and the preview requires zero estate reads or runs.
 
-**The catalogs scenes bind from** are the ones `data/layer.json` lists in `artwork`: this layer's and the infographic layer's (`designs/infographic-layer/data/artwork.json`).
+**The catalogs scenes bind from** are the ones `data/layer.json` lists in `artwork`: this layer's, the infographic layer's (`designs/infographic-layer/data/artwork.json`) and its emblems (`designs/infographic-layer/data/emblems.json`), which the provider figures wear.
 - Each catalog is held to the contract its `$schema` names. The infographic layer's also keeps the recipe each asset is made from.
 - Each asset's PNG sits in the artwork folder beside its catalog, and an asset is named once across them all.
 - So art made for an infographic stands in its Spatial view by its id, served and checked by digest like this layer's own.
 
 The `token` object (`data/objects/token.json`) is a square of artwork on a slender post. It stands such a mark, the seal an infographic presses onto its Host, in front of what it marks.
+
+## Provider figures: one for every provider, no two alike
+
+The owner, 2026-11-22: “Let's have some fun with the infographics. Look up all the providers in the estate to understand their context, and then use photocraft to generate a tailored 3D spatial object or character for each provider.” And, on a first cut where every provider of a kind stood in one body: “they cannot all have the same shape. They need to have distinction.”
+
+Open `/designs/scene-layer/figures`: 199 figures, one for each provider the estate keeps, in six galleries by kind, a wave running through each as every figure plays its run. Pick one for its card. In an infographic's Spatial view, a card that wears a provider's emblem stands as that provider's figure (`designs/infographic-layer/data/layer.json` spatial `figure`).
+
+**PhotoCraft draws flat images, so the figure is modeled as data and wears PhotoCraft's work.** Each figure is stood up from its provider's emblem recipe (`designs/infographic-layer/data/emblems/<id>.json`), the classification made from the estate's own context (`providers.mjs --context`, one read). Nothing about a provider is copied: the recipe names it by identity and digest, and the figure follows the recipe. Each part of the emblem stands as a part of the figure:
+
+| The emblem's | Says | The figure's | Kits |
+|---|---|---|---|
+| Frame | what kind of provider it is | base, head and backdrop: a chip on legs with a pinned yoke and a chip for a head; a kernel cell hovering on a ring with a honeycomb at its back; a bearer before a gold medallion on a pedestal; a walker before a portal between two pillars; a crash-test dummy on a stand; a guardian in a cape bearing a shield | `data/kits/bodies.json` |
+| Glyph | what it does | its body: the glyph's thing grown three times over (a database provider is a stack of disks, an HTTP client a globe, a report generator a report) | `data/kits/props.json` |
+| Mark | its operation | the tool in its hand (a magnifier to search, a stamp to seal, a key, a pen, a play button) and how it moves when it runs (looks around, nods, writes, seals, runs, hands on, aims); a second mark goes to the other hand | `data/kits/gestures.json`, `tools.json`, `props.json` |
+| Tab | its runtime | a crest on its head: a hexagon for C#, a spire for Node.js, twin orbs for Python, a steaming cup for Java, ears for Go, a plus-marked cube for C++, a stack of three for all three | `data/kits/crests.json` |
+| Rim | its effect | a piece on its shoulder: a periscope (it observes), a piston (it changes things), an orb (it is pure); none where none is declared | `data/kits/crests.json` |
+| The emblem itself | | the PhotoCraft PNG, on a plaque at its feet (on the guardian, its shield) | the infographic layer's `emblems.json` |
+
+The authoring altitudes stand beside a meter of lit tiles, one for each level. Where two providers' recipes differ only in color, the figure carries what the estate says tells them apart (`adds`): the source each parser reads (Python, C#), the check a fixture makes, the region of the explorer each region provider fills.
+
+**The generic pieces, each once for every scene:**
+- **Kits** (`data/kits/*.json`, `contracts/kits.draft.schema.json`): pieces of an object type written once and put together by reference, in the one part and rig grammar, with parameters (`"@glow"`) and mounts (a point on a joint later kits stand on). A kit can be used at a scale, and a use can name several mounts and take the first free one.
+- **Figures** (`data/figures.json`, `contracts/figures.draft.schema.json`, a catalog source `held: figures`): how types are stood up from another layer's recipes: the kit each motif stands as, the kit a value stands as (the rim), the kits one recipe adds, how its colors read as the palette's, and which face wears its artwork. `scripts/layer.mjs assemble` puts each together, and the type is held to the type contract and the rig rules like every type.
+- **A face a type always wears** (`objects.draft` face `artwork`): a scene's binding or print stands in its place.
+- **Galleries** (`scripts/gallery.mjs`, `data/layer.json` gallery): one scene per kind, built when asked for, held to every check a scene is, never written.
+
+**Checked** (`scripts/check.mjs`): every figure holds the type contract and the rig rules, wears artwork a catalog keeps, and **no two figures stand in the same shape** (their parts compared wherever they stand, whatever their colors); each gallery holds every scene check, the space checks included.
+
+**What it costs.** No file per provider: one map of 14 KB and 97 KB of kits (6 bodies, 71 things a body can be, 13 tools, 7 gestures, 7 crests, 3 effect pieces, the meters and the panes). A figure is put together when the layer loads, about 33 parts and 4.9 KB in memory, 199 in under 60 ms warm. A gallery page carries only the types it stands (0.1 to 0.5 MB); an infographic's Spatial page carries only the figures its cards wear. Zero estate reads or runs; the PNGs are the emblems already retained.
 
 ## A scene beside another view of it
 

@@ -431,10 +431,10 @@ const plus = (/** @type {number[]} */ a, /** @type {number[]} */ b) => a.map((v,
 
 /**
  * An object type put together from kits by reference, in order (contracts/kits.draft.schema.json): each kit's parts, joints, faces and mounts, at the
- * mount it is used on and riding that mount's joint, its parameters given; a later kit's action replaces an earlier one of the same name. The type is
- * called by the labels of its kits that have one, joined. What cannot be put together is said, and the type is then held to the type contract and the
- * rig rules like every type.
- * @param {Record<string, any>} kits @param {{kit: string, mount?: string, with?: Record<string, any>}[]} uses
+ * mount it is used on (of several, the first no earlier kit stands on) and riding that mount's joint, at the scale it is used at, its parameters given;
+ * a later kit's action replaces an earlier one of the same name. The type is called by the labels of the kits it is named by, joined. What cannot be
+ * put together is said, and the type is then held to the type contract and the rig rules like every type.
+ * @param {Record<string, any>} kits @param {{kit: string, mount?: string | string[], scale?: number, named?: boolean, with?: Record<string, any>}[]} uses
  * @param {{ meaning: string, join: string }} given @returns {{ type: any, found: string[] }}
  */
 export function assemble(kits, uses, { meaning, join }) {
@@ -444,12 +444,17 @@ export function assemble(kits, uses, { meaning, join }) {
   const type = { label: '', meaning, labelHeight: 0, parts: [], rig: { joints: [], actions: {} }, faces: [] };
   /** @type {Map<string, {at: number[], joint?: string}>} */
   const mounts = new Map();
+  /** @type {Set<string>} */
+  const taken = new Set();
   for (const use of uses) {
     const kit = kits[use.kit];
     if (!kit) { found.push(`kit ${use.kit}: there is no such kit`); continue; }
-    const mount = use.mount ? mounts.get(use.mount) : undefined;
-    if (use.mount && !mount) { found.push(`kit ${use.kit}: no kit before it declares the mount ${use.mount}`); continue; }
-    const off = mount?.at ?? [0, 0, 0], on = mount?.joint;
+    const choices = use.mount === undefined ? [] : [use.mount].flat(), name = choices.find((m) => !taken.has(m)) ?? choices.at(-1);
+    const mount = name ? mounts.get(name) : undefined;
+    if (name && !mount) { found.push(`kit ${use.kit}: no kit before it declares the mount ${name}`); continue; }
+    if (name && kit.parts) taken.add(name);
+    const off = mount?.at ?? [0, 0, 0], on = mount?.joint, k = use.scale ?? 1;
+    const at = (/** @type {number[]} */ p) => plus(p.map((v) => v * k), off), big = (/** @type {number[]} */ v) => v.map((x) => round(x * k));
     /** @type {Record<string, any>} */
     const values = { ...Object.fromEntries(Object.entries(kit.params ?? {}).map(([k, p]) => [k, /** @type {any} */ (p).color ?? /** @type {any} */ (p).count])), ...use.with };
     const value = (/** @type {any} */ v) => {
@@ -457,7 +462,7 @@ export function assemble(kits, uses, { meaning, join }) {
       if (!Object.hasOwn(values, v.slice(1))) found.push(`kit ${use.kit}: its parameter ${v} has no value`);
       return values[v.slice(1)];
     };
-    const part = (/** @type {any} */ p) => ({ ...p, at: plus(p.at, off), color: value(p.color), ...(p.repeat ? { repeat: { ...p.repeat, count: value(p.repeat.count) } } : {}) });
+    const part = (/** @type {any} */ p) => ({ ...p, at: at(p.at), size: big(p.size), color: value(p.color), ...(p.repeat ? { repeat: { count: value(p.repeat.count), step: big(p.repeat.step) } } : {}) });
     const jointOf = (/** @type {string} */ id) => type.rig.joints.find((/** @type {any} */ j) => j.id === id);
     if (kit.parts) {
       if (on && !jointOf(on)) found.push(`kit ${use.kit}: its mount rides ${on}, which is no joint before it`);
@@ -465,13 +470,13 @@ export function assemble(kits, uses, { meaning, join }) {
     }
     for (const j of kit.joints ?? []) {
       const parent = j.parent ?? on;
-      type.rig.joints.push({ ...j, at: plus(j.at, off), ...(parent ? { parent } : {}), parts: j.parts.map(part) });
+      type.rig.joints.push({ ...j, at: at(j.at), ...(parent ? { parent } : {}), parts: j.parts.map(part) });
     }
-    for (const f of kit.faces ?? []) { const joint = f.joint ?? on; type.faces.push({ ...f, at: plus(f.at, off), ...(joint ? { joint } : {}) }); }
-    for (const [name, m] of Object.entries(kit.mounts ?? {})) { const joint = /** @type {any} */ (m).joint ?? on; mounts.set(name, { at: plus(/** @type {any} */ (m).at, off), ...(joint ? { joint } : {}) }); }
+    for (const f of kit.faces ?? []) { const joint = f.joint ?? on; type.faces.push({ ...f, at: at(f.at), size: big(f.size), ...(joint ? { joint } : {}) }); }
+    for (const [id, m] of Object.entries(kit.mounts ?? {})) { const joint = /** @type {any} */ (m).joint ?? on; mounts.set(id, { at: at(/** @type {any} */ (m).at), ...(joint ? { joint } : {}) }); }
     Object.assign(type.rig.actions, kit.actions);
-    if (kit.labelHeight) type.labelHeight = Math.max(type.labelHeight, round(kit.labelHeight + off[1]));
-    if (kit.label) labels.push(kit.label);
+    if (kit.labelHeight) type.labelHeight = Math.max(type.labelHeight, round(kit.labelHeight * k + off[1]));
+    if (use.named && kit.label) labels.push(kit.label);
   }
   type.label = labels.join(join);
   if (!type.faces.length) delete type.faces;
@@ -506,11 +511,17 @@ function standFigures(doc, file, kits) {
     const uses = [];
     for (const op of recipe.ops) {
       if (!Object.hasOwn(doc.motifs, op.motif)) { found.push(`${file}: ${id} composes ${op.motif}, which its motifs do not stand up`); continue; }
-      const use = doc.motifs[op.motif];
-      if (!use) continue;
-      const takes = kits[use.kit]?.params ?? {};
-      const own = Object.fromEntries(Object.entries(op.with ?? {}).filter(([k, v]) => Object.hasOwn(takes, k) && !doc.params.includes(k) && typeof v === 'string').map(([k, v]) => [k, colorOf(id, /** @type {string} */ (v))]));
-      uses.push({ ...use, with: { ...Object.fromEntries(Object.entries(shared).filter(([k]) => Object.hasOwn(takes, k))), ...own, ...use.with } });
+      for (const use of [doc.motifs[op.motif] ?? []].flat()) {
+        const takes = kits[use.kit]?.params ?? {};
+        const own = Object.fromEntries(Object.entries(op.with ?? {}).filter(([k, v]) => Object.hasOwn(takes, k) && !doc.params.includes(k) && typeof v === 'string').map(([k, v]) => [k, colorOf(id, /** @type {string} */ (v))]));
+        uses.push({ ...use, with: { ...Object.fromEntries(Object.entries(shared).filter(([k]) => Object.hasOwn(takes, k))), ...own, ...use.with } });
+      }
+    }
+    // A value the recipe gives may stand as a kit too (its frame's rim says its effect).
+    for (const [name, byValue] of Object.entries(doc.values ?? {})) {
+      const given = recipe.ops.map((/** @type {any} */ op) => op.with?.[name]).find((/** @type {any} */ v) => typeof v === 'string');
+      const use = given && /** @type {any} */ (byValue)[given.toLowerCase()];
+      if (use) uses.push({ ...use, with: { ...Object.fromEntries(Object.entries(shared).filter(([k]) => Object.hasOwn(kits[use.kit]?.params ?? {}, k))), ...use.with } });
     }
     for (const use of doc.adds?.[id] ?? []) {
       const takes = kits[use.kit]?.params ?? {};
@@ -536,8 +547,15 @@ function standFigures(doc, file, kits) {
  */
 export function figureProblems(L) {
   const out = [], wanted = [...new Set([L.layer.pick.action, L.layer.flow.arrive])];
+  // No two figures stand alike in shape: their parts, wherever they stand and whatever their colors (the owner, 2026-11-22: "they cannot all have
+  // the same shape. They need to have distinction.").
+  /** @type {Map<string, string>} */
+  const shapes = new Map();
+  const shapeOf = (/** @type {any} */ t) => JSON.stringify([t.parts, ...t.rig.joints.map((/** @type {any} */ j) => j.parts)].flat().map((/** @type {any} */ p) => [p.mesh, p.at, p.size, p.rotate, p.taper, p.apex, p.repeat]));
   for (const id of Object.keys(L.figures)) {
-    const type = L.catalog[id], where = L.sourceOf[id];
+    const type = L.catalog[id], where = L.sourceOf[id], shape = shapeOf(type);
+    if (shapes.has(shape)) out.push(`${where}: ${id} stands in the same shape as ${shapes.get(shape)}; tell them apart by what each is`);
+    else shapes.set(shape, id);
     out.push(...rigProblems(id, type.parts, type.rig, { wanted }).map((/** @type {string} */ p) => `${where}: ${p}`));
     for (const f of type.faces ?? []) {
       if (!f.artwork) continue;

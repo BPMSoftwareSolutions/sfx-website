@@ -4,51 +4,164 @@
   "description": "How object types are stood up from another layer's PhotoCraft recipes (data/figures.json): each recipe in a folder becomes one type of the same id, put together from kits by reference. Each motif the recipe composes, in its order, stands as the kit this file names for it; the recipe's own artwork (the PNG its catalog keeps under its id) is worn on a face; its colors read as the palette's. A recipe names its subject by identity and digest, so a figure follows its recipe and copies nothing of what it portrays. Draft: a design never ships.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "from", "wears", "join", "params", "colors", "motifs"],
+  "required": [
+    "$schema",
+    "from",
+    "wears",
+    "join",
+    "params",
+    "colors",
+    "motifs"
+  ],
   "properties": {
-    "$schema": { "const": "../contracts/figures.draft.schema.json" },
-    "from": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*$", "description": "The folder of recipes, from the repository's root; every recipe there is stood up." },
-    "wears": { "$ref": "objects-draft#/$defs/name", "description": "The face each figure wears its recipe's artwork on; its first kit declares it." },
-    "join": { "type": "string", "minLength": 1, "maxLength": 12, "description": "What stands between the labels of the kits that have one, in a figure's label (\" with \")." },
+    "$schema": {
+      "const": "../contracts/figures.draft.schema.json"
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9/._-]*$",
+      "description": "The folder of recipes, from the repository's root; every recipe there is stood up."
+    },
+    "wears": {
+      "$ref": "objects-draft#/$defs/name",
+      "description": "The face each figure wears its recipe's artwork on; its first kit declares it."
+    },
+    "join": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 12,
+      "description": "What stands between the labels of the kits a figure is named by (\" with \")."
+    },
     "params": {
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$" },
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,31}$"
+      },
       "description": "The values a recipe gives that every kit of its figure takes (a frame's rim and glow), read from whichever op of the recipe gives them."
     },
     "colors": {
       "type": "object",
-      "propertyNames": { "pattern": "^#[0-9a-f]{6}$" },
-      "additionalProperties": { "$ref": "objects#/$defs/partColor" },
+      "propertyNames": {
+        "pattern": "^#[0-9a-f]{6}$"
+      },
+      "additionalProperties": {
+        "$ref": "objects#/$defs/partColor"
+      },
       "description": "Each color a recipe gives, as the palette's: a palette name or a mix of two."
     },
     "motifs": {
       "type": "object",
-      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,63}$" },
-      "additionalProperties": { "oneOf": [{ "$ref": "#/$defs/use" }, { "type": "null" }] },
-      "description": "Each motif a recipe may compose: the kit it stands as, or null when it adds nothing a figure shows (a motif that only moves another)."
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,63}$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/use"
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/use"
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": "Each motif a recipe may compose: the kit it stands as, or the kits (an operation both moves the figure and puts a tool in its hand), or null when it adds nothing a figure shows (a motif that only moves another)."
     },
     "adds": {
       "type": "object",
-      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,47}$" },
-      "additionalProperties": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/use" } },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,47}$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "$ref": "#/$defs/use"
+        }
+      },
       "description": "Kits one recipe's figure carries after its motifs', by the recipe's id: what its artwork says that no motif carries (an authoring altitude's level). Absent: none."
+    },
+    "values": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,31}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {
+          "pattern": "^#[0-9a-f]{6}$"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/use"
+        }
+      },
+      "description": "Kits a value the recipe gives stands as, by the value's name and the value (a frame's rim, which says the provider's effect, stands as the piece on its shoulder); a value not listed stands as nothing. Put together after the motifs' kits. Absent: none."
     }
   },
   "$defs": {
     "use": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kit"],
+      "required": [
+        "kit"
+      ],
       "properties": {
-        "kit": { "$ref": "objects-draft#/$defs/name" },
-        "mount": { "$ref": "objects-draft#/$defs/name", "description": "The mount it stands on, declared by an earlier kit. Absent: the foot." },
+        "kit": {
+          "$ref": "objects-draft#/$defs/name"
+        },
+        "mount": {
+          "oneOf": [
+            {
+              "$ref": "objects-draft#/$defs/name"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "objects-draft#/$defs/name"
+              }
+            }
+          ],
+          "description": "The mount it stands on, declared by an earlier kit; of several, the first no earlier kit stands on (a second tool goes to the other hand). Absent: the foot."
+        },
         "with": {
           "type": "object",
-          "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,31}$" },
-          "additionalProperties": { "oneOf": [{ "$ref": "objects#/$defs/partColor" }, { "type": "integer", "minimum": 2, "maximum": 64 }] },
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "objects#/$defs/partColor"
+              },
+              {
+                "type": "integer",
+                "minimum": 2,
+                "maximum": 64
+              }
+            ]
+          },
           "description": "Values it gives the kit's parameters, over the recipe's. Absent: none."
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 10,
+          "description": "How many times its own size it stands, its parts and the points it declares measured from the mount (a held thing grown into a body). Absent: 1."
+        },
+        "named": {
+          "const": true,
+          "description": "The figure is called by this kit's label, with the others so marked, joined. Absent: not by this one."
         }
       },
       "description": "One kit, used: on a mount, with values."

@@ -317,6 +317,7 @@
     "frame": "area",
     "note": "sign",
     "noteFace": "name",
+    "figure": "emblem",
     "fallback": "component",
     "view": "tilted",
     "art": {

@@ -1,0 +1,78 @@
+{
+  "$schema": "../../contracts/kits.draft.schema.json",
+  "params": {
+    "glow": { "color": "teal" }
+  },
+  "kits": {
+    "prop-magnifier": { "label": "a magnifier", "says": "holding a magnifier", "parts": [
+      { "mesh": "cylinder", "at": [0.0, 0.07, 0.09], "size": [0.012, 0.1, 0.012], "color": "dark", "rotate": [0, 0, -0.6] },
+      { "mesh": "cylinder", "at": [0.05, 0.16, 0.09], "size": [0.055, 0.015, 0.055], "color": "metal", "rotate": [1.5708, 0, 0] },
+      { "mesh": "cylinder", "at": [0.05, 0.16, 0.09], "size": [0.045, 0.017, 0.045], "color": "@glow", "glow": 0.4, "rotate": [1.5708, 0, 0] }
+    ] },
+    "prop-pen": { "label": "a pen", "says": "holding a pen", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.13, 0.09], "size": [0.014, 0.18, 0.014], "color": "violet", "rotate": [0, 0, -0.5] },
+      { "mesh": "cylinder", "at": [0.073, 0.19, 0.09], "size": [0.016, 0.04, 0.016], "color": "@glow", "glow": 0.5, "rotate": [0, 0, -0.5] },
+      { "mesh": "cone", "at": [-0.0126, 0.0334, 0.09], "size": [0.014, 0.04, 0.014], "color": "metal", "rotate": [0, 0, 2.6416] }
+    ] },
+    "prop-stamp": { "label": "a stamp", "says": "holding a stamp", "parts": [
+      { "mesh": "sphere", "at": [0.04, 0.2, 0.09], "size": [0.03, 0.03, 0.03], "color": "dark" },
+      { "mesh": "cylinder", "at": [0.04, 0.14, 0.09], "size": [0.015, 0.08, 0.015], "color": "metal" },
+      { "mesh": "box", "at": [0.04, 0.08, 0.09], "size": [0.1, 0.04, 0.07], "color": "stop" },
+      { "mesh": "box", "at": [0.04, 0.054, 0.09], "size": [0.09, 0.012, 0.06], "color": "@glow", "glow": 0.6 }
+    ] },
+    "prop-play": { "label": "a play button", "says": "holding a play button", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.09], "size": [0.08, 0.02, 0.08], "color": "ok", "glow": 0.3, "rotate": [1.5708, 0, 0] },
+      { "mesh": "wedge", "at": [0.045, 0.15, 0.105], "size": [0.06, 0.07, 0.012], "color": "white", "glow": 0.7, "rotate": [0, 0, -1.5708] }
+    ] },
+    "prop-merge": { "label": "a merge", "says": "holding two arrows that merge into one", "parts": [
+      { "mesh": "cylinder", "at": [0.0, 0.1, 0.09], "size": [0.01, 0.1, 0.01], "color": "white", "rotate": [0, 0, -0.6] },
+      { "mesh": "cylinder", "at": [0.08, 0.1, 0.09], "size": [0.01, 0.1, 0.01], "color": "white", "rotate": [0, 0, 0.6] },
+      { "mesh": "cylinder", "at": [0.04, 0.18, 0.09], "size": [0.01, 0.07, 0.01], "color": "@glow", "glow": 0.6 },
+      { "mesh": "cone", "at": [0.04, 0.235, 0.09], "size": [0.025, 0.04, 0.025], "color": "@glow", "glow": 0.6 }
+    ] },
+    "prop-arrow-up": { "label": "an arrow up", "says": "holding an arrow pointing up", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.11, 0.09], "size": [0.014, 0.14, 0.014], "color": "@glow", "glow": 0.6 },
+      { "mesh": "cone", "at": [0.04, 0.21, 0.09], "size": [0.04, 0.06, 0.04], "color": "@glow", "glow": 0.6 }
+    ] },
+    "prop-arrow-down": { "label": "an arrow down", "says": "holding an arrow pointing down", "parts": [
+      { "mesh": "cylinder", "at": [0.04, 0.15, 0.09], "size": [0.014, 0.14, 0.014], "color": "@glow", "glow": 0.6 },
+      { "mesh": "cone", "at": [0.04, 0.05, 0.09], "size": [0.04, 0.06, 0.04], "color": "@glow", "glow": 0.6, "rotate": [3.1416, 0, 0] }
+    ] },
+    "prop-expand": { "label": "an opening box", "says": "holding a box opening, something rising out", "parts": [
+      { "mesh": "box", "at": [0.04, 0.07, 0.09], "size": [0.1, 0.06, 0.1], "color": "metal" },
+      { "mesh": "box", "at": [0.04, 0.115, 0.155], "size": [0.1, 0.008, 0.05], "color": { "mix": ["metal", "white", 0.3] }, "rotate": [0.9, 0, 0] },
+      { "mesh": "box", "at": [0.04, 0.115, 0.025], "size": [0.1, 0.008, 0.05], "color": { "mix": ["metal", "white", 0.3] }, "rotate": [-0.9, 0, 0] },
+      { "mesh": "sphere", "at": [0.04, 0.15, 0.09], "size": [0.03, 0.03, 0.03], "color": "@glow", "glow": 0.9 }
+    ] },
+    "prop-plus": { "label": "a plus", "says": "holding up a plus", "parts": [
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.14, 0.04, 0.04], "color": "ok", "glow": 0.5 },
+      { "mesh": "box", "at": [0.04, 0.15, 0.09], "size": [0.04, 0.14, 0.04], "color": "ok", "glow": 0.5 }
+    ] },
+    "prop-grid": { "label": "a grid", "says": "holding a grid of cells", "parts": [
+      { "mesh": "box", "at": [0.04, 0.14, 0.09], "size": [0.16, 0.16, 0.012], "color": "dark" },
+      { "mesh": "box", "at": [-0.01, 0.09, 0.098], "size": [0.04, 0.04, 0.006], "color": "@glow", "glow": 0.5, "repeat": { "count": 3, "step": [0.05, 0, 0] } },
+      { "mesh": "box", "at": [-0.01, 0.14, 0.098], "size": [0.04, 0.04, 0.006], "color": "white", "repeat": { "count": 3, "step": [0.05, 0, 0] } },
+      { "mesh": "box", "at": [-0.01, 0.19, 0.098], "size": [0.04, 0.04, 0.006], "color": "@glow", "glow": 0.5, "repeat": { "count": 3, "step": [0.05, 0, 0] } }
+    ] },
+    "prop-list": { "label": "a list", "says": "holding a list", "parts": [
+      { "mesh": "box", "at": [0.04, 0.13, 0.09], "size": [0.14, 0.19, 0.012], "color": "white" },
+      { "mesh": "sphere", "at": [-0.005, 0.19, 0.098], "size": [0.01, 0.01, 0.006], "color": "@glow", "glow": 0.6, "repeat": { "count": 5, "step": [0, -0.032, 0] } },
+      { "mesh": "box", "at": [0.05, 0.19, 0.098], "size": [0.08, 0.008, 0.004], "color": "slate", "repeat": { "count": 5, "step": [0, -0.032, 0] } }
+    ] },
+    "prop-brackets": { "label": "square brackets", "says": "holding square brackets", "parts": [
+      { "mesh": "box", "at": [-0.01, 0.13, 0.09], "size": [0.02, 0.18, 0.03], "color": "@glow", "glow": 0.6 },
+      { "mesh": "box", "at": [0.0, 0.21, 0.09], "size": [0.04, 0.02, 0.03], "color": "@glow", "glow": 0.6, "repeat": { "count": 2, "step": [0, -0.16, 0] } },
+      { "mesh": "box", "at": [0.13, 0.13, 0.09], "size": [0.02, 0.18, 0.03], "color": "orchid", "glow": 0.4 },
+      { "mesh": "box", "at": [0.12, 0.21, 0.09], "size": [0.04, 0.02, 0.03], "color": "orchid", "glow": 0.4, "repeat": { "count": 2, "step": [0, -0.16, 0] } }
+    ] },
+    "source-python": { "says": "holding the Python source it parses", "parts": [
+      { "mesh": "box", "at": [0.04, 0.12, 0.09], "size": [0.12, 0.16, 0.01], "color": "white" },
+      { "mesh": "sphere", "at": [0.025, 0.135, 0.1], "size": [0.025, 0.025, 0.012], "color": "blue", "glow": 0.3 },
+      { "mesh": "sphere", "at": [0.055, 0.105, 0.1], "size": [0.025, 0.025, 0.012], "color": "gold", "glow": 0.3 }
+    ] },
+    "source-csharp": { "says": "holding the C# source it parses", "parts": [
+      { "mesh": "box", "at": [0.04, 0.12, 0.09], "size": [0.12, 0.16, 0.01], "color": "white" },
+      { "mesh": "hex", "at": [0.04, 0.12, 0.1], "size": [0.035, 0.012, 0.035], "color": "violet", "glow": 0.4, "rotate": [1.5708, 0, 0] }
+    ] }
+  }
+}
