@@ -20,7 +20,8 @@
           }
         ],
         "actions": {
-          "run": { "label": "The lamp turns to the sign", "seconds": 1.6, "keys": [ { "at": 0, "joints": { "lamp": 0 } }, { "at": 0.5, "joints": { "lamp": 25 } }, { "at": 1, "joints": { "lamp": 0 } } ] }
+          "run": { "label": "The lamp turns to the sign", "seconds": 1.6, "keys": [ { "at": 0, "joints": { "lamp": 0 } }, { "at": 0.5, "joints": { "lamp": 25 } }, { "at": 1, "joints": { "lamp": 0 } } ] },
+          "pop": { "label": "The lamp holds on the sign for a second", "seconds": 1, "keys": [ { "at": 0, "joints": { "lamp": 0 } }, { "at": 0.25, "joints": { "lamp": 25 } }, { "at": 0.7, "joints": { "lamp": 25 } }, { "at": 1, "joints": { "lamp": 0 } } ] }
         }
       },
       "faces": [

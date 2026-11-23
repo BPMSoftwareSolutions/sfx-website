@@ -51,6 +51,17 @@
   "flows": [
     {"id": "how", "label": "How a CPU works", "steps": [["request--schedule"], ["schedule--execute"], ["execute--manage"], ["manage--return"]]}
   ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 6.5, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "pros", "action": "pop", "start": 4.4, "repeat": "once", "trace": "how"},
+    {"act": "pro-1", "action": "pop", "start": 4.4, "repeat": "once", "trace": "how"},
+    {"act": "pro-2", "action": "pop", "start": 4.4, "repeat": "once", "trace": "how"},
+    {"act": "pro-3", "action": "pop", "start": 4.4, "repeat": "once", "trace": "how"},
+    {"act": "cons", "action": "pop", "start": 5.4, "repeat": "once", "trace": "how"},
+    {"act": "con-1", "action": "pop", "start": 5.4, "repeat": "once", "trace": "how"},
+    {"act": "con-2", "action": "pop", "start": 5.4, "repeat": "once", "trace": "how"},
+    {"act": "con-3", "action": "pop", "start": 5.4, "repeat": "once", "trace": "how"}
+  ],
   "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
   "time": {"autoplay": false, "loop": false, "captions": true}
 }

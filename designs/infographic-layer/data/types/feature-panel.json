@@ -3,16 +3,36 @@
   "id": "feature-panel",
   "kind": "mark",
   "label": "Verdict panel",
-  "meaning": "A tinted panel headed in its tone's ink: a product's benefits (pros) or its trade-offs (cons).",
+  "meaning": "A tinted panel headed in its tone's ink: a product's benefits (pros) or its trade-offs (cons). Its pop lifts it toward the viewer over a soft shadow for a second; the points standing on it pop with it.",
   "layer": "outlines",
   "vars": {"tone": "feature.tones"},
   "defaults": {"tone": "pros"},
   "faces": [{"id": "label", "holds": "words", "required": true}],
   "parts": [
-    {"id": "paper", "rect": {"r": 18}, "fill": "$feature.white"},
-    {"id": "band", "rect": {"r": 18}, "fill": "$feature.tones.{tone}.band", "stroke": "$feature.tones.{tone}.edge", "width": 2.4},
-    {"id": "label", "text": {"face": "label", "at": [22.5, 34.5], "size": 31, "weight": 700, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "shade", "joint": "shade", "rect": {"grow": [-2, -6, -2, 10], "r": 18}, "fill": "$feature.shade", "fillOpacity": 0.3, "filter": "soft-glow"},
+    {"id": "paper", "joint": "lift", "rect": {"r": 18}, "fill": "$feature.white"},
+    {"id": "band", "joint": "lift", "rect": {"r": 18}, "fill": "$feature.tones.{tone}.band", "stroke": "$feature.tones.{tone}.edge", "width": 2.4},
+    {"id": "label", "joint": "lift", "text": {"face": "label", "at": [22.5, 34.5], "size": 31, "weight": 700, "color": "$feature.tones.{tone}.ink"}},
     {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 18}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 3}
   ],
-  "rig": {"joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}], "actions": {"run": {"label": "Highlight verdict panel", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}}
+  "rig": {
+    "joints": [
+      {"id": "lift", "label": "Lift", "type": "prismatic", "axis": "-y", "min": 0, "max": 16, "home": 0},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "lift"},
+      {"id": "shade", "label": "Shadow", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {"label": "Highlight verdict panel", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "pop": {
+        "label": "Pop out verdict panel",
+        "seconds": 1,
+        "keys": [
+          {"at": 0, "joints": {"lift": 0, "light": 0, "shade": 0}},
+          {"at": 0.25, "joints": {"lift": 9, "light": 0.8, "shade": 1}},
+          {"at": 0.7, "joints": {"lift": 9, "light": 0.8, "shade": 1}},
+          {"at": 1, "joints": {"lift": 0, "light": 0, "shade": 0}}
+        ]
+      }
+    }
+  }
 }

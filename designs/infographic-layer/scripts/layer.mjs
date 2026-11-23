@@ -152,7 +152,7 @@ function placedIn(raw, found, valid) {
     const doc = raw[id];
     if (!doc?.placed || !valid(doc)) return out[id] = doc;
     active.add(id);
-    /** @type {any[]} */ const things = [], links = [], flows = [];
+    /** @type {any[]} */ const things = [], links = [], flows = [], tracks = [];
     for (const p of doc.placed) {
       if (!Object.hasOwn(raw, p.infographic)) { found.push(`data/infographics/${id}.json placed: ${p.infographic} is none of the layer's infographics`); continue; }
       if (active.has(p.infographic)) { found.push(`data/infographics/${id}.json: placement cycle through ${p.infographic}`); continue; }
@@ -163,6 +163,14 @@ function placedIn(raw, found, valid) {
       for (const t of src.things ?? []) things.push({ ...t, id: pre + t.id, ...(t.box ? { box: box(t.box) } : {}), ...(t.boxes ? { boxes: each(t.boxes, box) } : {}), ...(t.points ? { points: each(t.points, point) } : {}) });
       for (const l of src.links ?? []) links.push({ ...l, id: pre + l.id, from: pre + l.from, to: pre + l.to, ...(l.via ? { via: l.via.map(point) } : {}), ...(l.route ? { route: l.route.map(point) } : {}) });
       for (const f of src.flows ?? []) flows.push({ ...f, id: pre + f.id, steps: f.steps.map((/** @type {string[]} */ s) => s.map((x) => pre + x)), ...(f.said ? { said: { ...f.said, thing: pre + f.said.thing } } : {}) });
+      // Its tracks, each thing, link and trace they name prefixed (a card's shot on itself, its panels' pops); a move along a path is not placed.
+      for (const x of src.tracks ?? []) {
+        if (x.path !== undefined) { found.push(`data/infographics/${id}.json placed: ${p.infographic} moves a thing along a path, and paths are not placed`); continue; }
+        const y = { ...x };
+        for (const k of ['act', 'print', 'who', 'move', 'tween', 'trace']) if (typeof y[k] === 'string') y[k] = pre + y[k];
+        for (const k of ['shot', 'flow']) if (Array.isArray(y[k])) y[k] = y[k].map((/** @type {string} */ v) => pre + v);
+        tracks.push(y);
+      }
     }
     const { placed, ...own } = doc;
     active.delete(id);
@@ -176,7 +184,7 @@ function placedIn(raw, found, valid) {
       const i = byId.get(t.id);
       if (i === undefined) things.push(t); else things[i] = merge(things[i], t);
     }
-    return out[id] = { ...own, things, links: [...links, ...(doc.links ?? [])], flows: [...flows, ...(doc.flows ?? [])] };
+    return out[id] = { ...own, things, links: [...links, ...(doc.links ?? [])], flows: [...flows, ...(doc.flows ?? [])], ...(tracks.length || doc.tracks ? { tracks: [...tracks, ...(doc.tracks ?? [])] } : {}) };
   }
   for (const id of Object.keys(raw)) resolve(id);
   return out;

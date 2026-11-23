@@ -12,7 +12,7 @@
         "canvas": {"background": ["#F3F6FB", "#F0F4FA", "#E6EEF6"], "grid": {"opacity": 0}, "backdropShare": 1},
         "header": {"title": {"color": "#1E2533"}},
         "drop": {"blur": 7, "y": 4, "color": "#23324F", "opacity": 0.16},
-        "motion": {"dot": {"core": "#FFFFFF", "color": "#1F5FD0"}, "pulse": {"color": "#1F5FD0"}},
+        "motion": {"dot": {"core": "#FFFFFF", "color": "#1F5FD0"}, "pulse": {"color": "#1F5FD0"}, "rest": 3.4},
         "feature": {
           "white": "#FFFFFF",
           "text": "#1E2533",

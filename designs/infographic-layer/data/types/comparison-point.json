@@ -3,18 +3,28 @@
   "id": "comparison-point",
   "kind": "mark",
   "label": "Comparison point",
-  "meaning": "One checked or crossed statement, its mark on its first line: the box is 37.5 units tall for one line and 30 more for each line after.",
+  "meaning": "One checked or crossed statement, its mark on its first line: the box is 37.5 units tall for one line and 30 more for each line after. Its pop lifts it with the panel it stands on.",
   "layer": "things",
   "vars": {"tone": "feature.tones"},
   "defaults": {"tone": "pros"},
   "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "glyph", "holds": "glyph", "required": true}],
   "parts": [
-    {"id": "mark", "glyph": {"face": "glyph", "at": [0, 8.5], "size": 20, "color": "$feature.tones.{tone}.icon", "stroke": 3.2}},
-    {"id": "label", "text": {"face": "label", "at": [34, "h / 2 + 7.25"], "size": 20, "weight": 500, "color": "$feature.text", "lineHeight": 30}},
+    {"id": "mark", "joint": "lift", "glyph": {"face": "glyph", "at": [0, 8.5], "size": 20, "color": "$feature.tones.{tone}.icon", "stroke": 3.2}},
+    {"id": "label", "joint": "lift", "text": {"face": "label", "at": [34, "h / 2 + 7.25"], "size": 20, "weight": 500, "color": "$feature.text", "lineHeight": 30}},
     {"id": "underline", "joint": "light", "layer": "overlay", "line": {"from": [34, "h - 2"], "to": ["w", "h - 2"]}, "stroke": "$feature.tones.{tone}.edge", "width": 2}
   ],
   "rig": {
-    "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],
-    "actions": {"run": {"label": "Highlight comparison point", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+    "joints": [
+      {"id": "lift", "label": "Lift", "type": "prismatic", "axis": "-y", "min": 0, "max": 16, "home": 0},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "lift"}
+    ],
+    "actions": {
+      "run": {"label": "Highlight comparison point", "seconds": 0.8, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.2, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]},
+      "pop": {
+        "label": "Pop out with its panel",
+        "seconds": 1,
+        "keys": [{"at": 0, "joints": {"lift": 0}}, {"at": 0.25, "joints": {"lift": 9}}, {"at": 0.7, "joints": {"lift": 9}}, {"at": 1, "joints": {"lift": 0}}]
+      }
+    }
   }
 }

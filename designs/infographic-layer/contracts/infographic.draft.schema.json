@@ -178,7 +178,7 @@
           }
         }
       },
-      "description": "Other infographics drawn in this one, by reference: each one's things, links and flows are read where they live and put in when this one is read, their ids prefixed and every box, point and route moved by at, before this one's own things. Nothing of them is copied, so a card made once stands on every page that places it; this one's look draws them."
+      "description": "Other infographics drawn in this one, by reference: each one's things, links, flows and tracks are read where they live and put in when this one is read, their ids and the ids their tracks name prefixed, and every box, point and route moved by at, before this one's own things. Nothing of them is copied, so a card made once stands on every page that places it; this one's look draws them."
     },
     "things": {
       "type": "array",
