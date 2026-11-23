@@ -84,7 +84,7 @@ function pageData(L, X, time) {
   const dot = L.types[X.dot], trail = dot.trail, d = (/** @type {any} */ v) => dimOf(v, { w: 0, h: 0, tokens: Tk, vars: {} });
   const W = L.words;
   return {
-    id: X.id, W: X.W, H: X.H, trace: X.trace, dim: X.look.dim,
+    id: X.id, W: X.W, H: X.H, trace: X.together ? null : X.trace, dim: X.look.dim,
     scene: time.scene, settings: time.settings, opened: time.opened,
     flows: time.options.map((/** @type {any} */ o) => ({ id: o.id, label: o.label, from: o.from, to: o.to,
       chapters: time.scene.chapters.filter((/** @type {any} */ c) => c.start >= o.from && c.start < o.to).map((/** @type {any} */ c) => c.id) })),
@@ -95,10 +95,16 @@ function pageData(L, X, time) {
   };
 }
 
-/** The page of an infographic that holds every check, in a theme. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ trace?: string, theme?: string }} [options] */
+/**
+ * The page of an infographic that holds every check, in a theme, its flows one at a time or all at once (together; absent, as its time says).
+ * @param {import('./layer.mjs').Layer} L @param {string} id @param {{ trace?: string, theme?: string, together?: boolean }} [options]
+ */
 export function pageOf(L, id, options = {}) {
-  const X = expand(L, id, options);
-  return figurePage(L, X, timeOf(L, X), { prefix: `ig-${id}`, flat: pageUrl(id), spatial: spatialUrl(id), sheet: false });
+  const X = expand(L, id, options), opens = Boolean(L.infographics[id]?.time?.together);
+  // The flows as the viewer asked, where that is not how the infographic opens, stay on its address, so the theme and the view keep them.
+  const asked = options.together === undefined || options.together === opens ? null : options.together ? 'all' : 'one';
+  const flat = asked ? withParam(pageUrl(id), 'flows', asked) : pageUrl(id);
+  return figurePage(L, X, timeOf(L, X), { prefix: `ig-${id}`, flat, spatial: asked ? withParam(flat, 'view', 'spatial') : spatialUrl(id), sheet: false, flows: { base: pageUrl(id), opens } });
 }
 
 /** The page of a sheet that holds every check, in a theme: its panels, every trace at once, in both views. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ theme?: string }} [options] */
@@ -172,7 +178,7 @@ ${embed ? '        <input type="hidden" name="embed" value="">\n' : ''}        <
  * version. A sheet's panels play every trace at once, so it has no trace to pick and no chapter to step to. A Reveal flow's page carries the Layout
  * drop-down; embedded, the page is its figure alone.
  * @param {import('./layer.mjs').Layer} L @param {any} X @param {ReturnType<typeof timeOf>} time
- * @param {{ prefix: string, flat: string, spatial: string, sheet: boolean, embed?: boolean, layouts?: { diagram: string, current: string, list: any[] } }} at
+ * @param {{ prefix: string, flat: string, spatial: string, sheet: boolean, embed?: boolean, layouts?: { diagram: string, current: string, list: any[] }, flows?: { base: string, opens: boolean } }} at
  */
 function figurePage(L, X, time, at) {
   const W = L.words, data = pageData(L, X, time);
@@ -201,24 +207,30 @@ function figurePage(L, X, time, at) {
   const timeControls = L.layer.controls.time.filter((/** @type {any} */ c) => (c.needs === 'direction' ? follows : c.needs === 'chapters' ? time.scene.chapters.length > 0 : true));
   // The trace chips, and the toggle that plays every trace in turn (in sight in both views; the runtime presses it as the page's time says).
   const tour = L.layer.controls.tour;
-  const traces = X.flows.length > 1 && !at.sheet ? `    <nav class="ig-traces" aria-label="${esc(W.trace)}">
+  const traces = X.flows.length > 1 && !at.sheet && !X.together ? `    <nav class="ig-traces" aria-label="${esc(W.trace)}">
       <span class="ig-traces-word">${esc(W.trace)}</span>
 ${X.flows.map((/** @type {any} */ f) => `      <a class="ig-trace" href="${withParam(at.flat, 'trace', f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
 ${tour ? `      ${timeControl(tour, 'ig-tour')}\n` : ''}    </nav>
+` : '';
+  // One at a time | All at once: a standard option of every figure with more than one flow, two links like the theme's, the one shown current.
+  const F = at.flows;
+  const flowsSwitch = F && X.flows.length > 1 ? `    <nav class="ig-views ig-flows" aria-label="${esc(W.flows.label)}">
+${/** @type {[string, boolean][]} */ ([['one', false], ['all', true]]).map(([k, on]) => `      <a class="ig-view" href="${on === F.opens ? F.base : withParam(F.base, 'flows', k)}" data-ig-flows="${k}"${on === Boolean(X.together) ? ' aria-current="page"' : ''}>${esc(W.flows[k])}</a>`).join('\n')}
+    </nav>
 ` : '';
   return `${head(X.title, sp.found.length ? [] : ['/designs/scene-layer/styles/scene.css'], X.look.theme)}
 <body class="ig-page${at.embed ? ' is-embed' : ''}">
 ${str(iconSprite())}
 <main class="ig-main${at.sheet ? ' is-sheet' : ''}${at.embed ? ' is-embed' : ''}">
 ${at.embed ? '' : header(W, X.title, X.ig.about)}
-  <figure class="ig-figure${at.sheet ? ' is-sheet' : ''}" data-ig-figure>
+  <figure class="ig-figure${at.sheet ? ' is-sheet' : ''}${X.together && !at.sheet ? ' is-together' : ''}" data-ig-figure>
     <figcaption class="ig-cap">
 ${X.tag ? `      <span class="ig-tag">${esc(W.tag)}</span>\n` : ''}      <span class="ig-title">${esc(X.title)}</span>
 ${X.flows.length ? `      <span class="ig-meta">${esc(at.sheet ? fill(W.panels, { n: X.flows.length }) : W.animated)}</span>\n` : ''}${at.layouts ? layoutPicker(L, at.layouts, Boolean(at.embed)) : ''}      <nav class="ig-views" aria-label="${esc(W.views)}">
         <a class="ig-view" href="${at.flat}" data-ig-view="flat" aria-current="page">${esc(W.spatial.flat)}</a>
         <a class="ig-view" href="${at.spatial}" data-ig-view="spatial">${esc(W.spatial.spatial)}</a>
       </nav>
-  ${themes(L, at.flat, X.look.theme)}    </figcaption>
+  ${flowsSwitch}${themes(L, at.flat, X.look.theme)}    </figcaption>
 ${traces}    <div class="ig-frame" data-ig-frame tabindex="0" role="region" aria-label="${esc(X.title)}">
       ${svg}
       <p class="ig-caption" data-ig-caption aria-live="polite" hidden></p>

@@ -374,7 +374,7 @@ function standing(u, sameTime) {
 	let at = clock, on = playing;
 	if (shown === 'spatial' && sceneFigure) { const back = {}; sceneFigure.dispatchEvent(new CustomEvent('sl-hide', { detail: back })); if (typeof back.at === 'number') { at = back.at; on = Boolean(back.playing); } }
 	const here = new URL(location.href);
-	for (const k of ['trace', 'view', 'layout', 'embed']) { const v = here.searchParams.get(k); if (v !== null && !u.searchParams.has(k)) u.searchParams.set(k, v); }
+	for (const k of ['trace', 'view', 'layout', 'embed', 'flows']) { const v = here.searchParams.get(k); if (v !== null && !u.searchParams.has(k)) u.searchParams.set(k, v); }
 	if (trace && choice) u.searchParams.set('trace', trace);
 	if (shown === 'spatial') u.searchParams.set('view', 'spatial');
 	if (sameTime) u.searchParams.set('t', String(Math.round(at * 1000) / 1000));
@@ -393,6 +393,16 @@ function standing(u, sameTime) {
 /* The theme switch: the page drawn in the other theme, here where it stands. With no script the link opens the page in that theme at its start. */
 for (const a of document.querySelectorAll('[data-ig-theme]')) a.addEventListener('click', (e) => {
 	try { const u = standing(new URL(a.href), true); e.preventDefault(); location.assign(u.href); } catch { /* the link as it stands */ }
+});
+/* The flows switch (one at a time, or all at once): the page drawn the other way, in the same view, Expand and theme, playing if it was, from the
+ * start of its time (the two times differ). The link's own flows stand: none on it is how the infographic opens. With no script the link opens it. */
+for (const a of document.querySelectorAll('[data-ig-flows]')) a.addEventListener('click', (e) => {
+	try {
+		const want = new URL(a.href).searchParams.get('flows'), u = standing(new URL(a.href), false);
+		if (want) u.searchParams.set('flows', want); else u.searchParams.delete('flows');
+		u.searchParams.delete('step');
+		e.preventDefault(); location.assign(u.href);
+	} catch { /* the link as it stands */ }
 });
 /* The Layout drop-down (a Reveal flow's): this Reveal flow in the layout picked, on the same trace and step, in the same view, theme, Expand and
  * Autoplay, playing if it is. With no script its form's button shows the layout picked at its start. */

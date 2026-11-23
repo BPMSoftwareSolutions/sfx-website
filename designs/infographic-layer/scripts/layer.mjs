@@ -26,13 +26,14 @@ import { lintDiagram, textWidth } from '../../../src/lib/learning-diagram.js';
 import { merge, fill, themeOf, lookOf, expand as expandIn, kitOf, stepWords, timeOf } from '../../../src/lib/infographic/engine.js';
 
 /**
- * The engine's infographic laid out, and played as a sheet is where its time asks for every trace at once (time.together): each flow from the end
- * of the opening, no trace to choose and no chapters, the time as long as the longest flow (the engine's timeOf, together).
+ * The engine's infographic laid out, and played as a sheet is where its flows play all at once: each flow from the end of the opening, no trace
+ * to choose and no chapters, the time as long as the longest flow (the engine's timeOf, together). Its time says how it opens (time.together);
+ * the viewer may ask for either (options.together: the page's One at a time | All at once switch). One flow plays the same either way.
  * @param {any} L @param {string} id @param {any} [options] @returns {any}
  */
 const expand = (L, id, options) => {
   const X = expandIn(L, id, options);
-  if (!L.infographics[id]?.time?.together) return X;
+  if (!(options?.together ?? L.infographics[id]?.time?.together) || X.flows.length < 2) return X;
   // Every flow moving at once needs a dot for each of their widest steps together, as a sheet's pool has (src/lib/infographic/sheet.js).
   const pool = X.flows.reduce((/** @type {number} */ a, /** @type {any} */ f) => a + Math.max(1, ...f.steps.map((/** @type {string[]} */ s) => s.length)), 0);
   return Object.assign(X, { together: true, pool: Math.max(X.pool, pool) });

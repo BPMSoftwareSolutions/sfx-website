@@ -313,9 +313,18 @@ Then it checks what sits around the data:
 
 It has the Learning Studio figure's parts:
 - the tag, the title, Animated, and the Flat/Spatial switch, which shows either view in place;
-- the Trace chips, which are links, so a trace can be picked without a script, and Autoplay traces at their end;
+- with more than one flow, the **One at a time | All at once** switch, between Flat | Spatial and Dark | Light;
+- the Trace chips, which are links, so a trace can be picked without a script, and Autoplay traces at their end (one at a time only);
 - the drawing, which stands at rest without a script, its off-trace parts dimmed;
 - the stop control and the text version, in the studio's words.
+
+**One at a time | All at once is a standard option of every figure with more than one flow.** The owner, 2026-11-23, on the at-once poster: “All diagrams need to flow currently. In fact, that can be standard option in the presentation surface.”
+- **One at a time** plays one trace, picked by its chip or by Autoplay traces. **All at once** plays every flow together from the end of the opening, as a sheet plays its panels. There is no trace to pick and no chapter to step, so the chips and Previous and Next give way, every part on any flow stands lit (as Spatial already stood it), and the time lasts as long as the longest flow.
+- An infographic's `time.together` says only how it opens. The switch is two links, like the theme's, so it works with no script: `?flows=all` or `?flows=one` where that is not how it opens. The server builds the page that way (`scripts/layer.mjs` `expand`, `together`). With the runtime, a pick keeps the view, Expand and theme, playing if it was, from the start of the new time. The theme switch keeps the pick.
+- `video.mjs --flows all` films any infographic that way, so an at-once GIF needs no file of its own.
+- `check.mjs` holds every infographic with more than one flow the other way too, in both views, and builds that page.
+- Before this, a together page still handed the runtime a picked trace (the first, or `?trace=`), so it played and looped only that trace's window. The at-once poster stopped every flow at its LLM card's 5.55 seconds, and the GIF made from it looped those seconds.
+- The Learning Studio's Reveal flows keep their Layout drop-down, whose Every trace layouts are their all-at-once; the app's figure takes the switch when this design is built.
 
 The figure fills the window below the page's header, and the drawing fills the room the rest leaves. So the step, the caption (on a solid backing) and the controls over the drawing are always on screen, on a desktop and on a phone. Expand gives the figure the whole page: in the app, the workbench's view beside its rail and sidebar, to the pixel ([contract-driven-spatial.md](../../docs/contract-driven-spatial.md)).
 
@@ -475,7 +484,7 @@ There are no estate reads or runs.
 
 **Every flow at once, as a GIF** (`processors-powering-modern-ai-flows-at-once`). The owner, 2026-11-23: “we need to create a GIF out of this … We do not want the camera to move, and we want all flows to run concurrently.”
 
-- **An infographic's time can play every trace together** (`time.together`), as a sheet's traces play. Each flow starts as the opening ends, there is no trace to choose and no chapters, and the time lasts as long as the longest flow. The loader sets the engine's own `together` for it (`scripts/layer.mjs` `expand`). It also sizes the dot pool as a sheet's is: the sum of each flow's widest step, so all sixteen dots can move at once.
+- **An infographic's time can open with every trace together** (`time.together`), as a sheet's traces play; any figure with more than one flow can be switched to it (the page's All at once). Each flow starts as the opening ends, there is no trace to choose and no chapters, and the time lasts as long as the longest flow. The loader sets the engine's own `together` for it (`scripts/layer.mjs` `expand`). It also sizes the dot pool as a sheet's is: the sum of each flow's widest step, so all sixteen dots can move at once.
 - **The edition** places the flow edition with `time.together`. One fixed shot holds the whole poster for the length of the longest flow, over the cards' own shots, so even the page's Follow holds still.
 - **Credited to its author.** The owner, 2026-11-23: “update the GIF to include my picture as the author of this artwork.”
   - Sidney Jones's credit stands to the right of the When to Use? badge, centered on it, in the gap between the DPU card and the DPU tile, its right edge on the cards'. The owner, 2026-11-23, pointing there: “We need to move my credit image in the Gif here.” The canvas stays the poster's own.
@@ -547,6 +556,6 @@ node designs/infographic-layer/scripts/video.mjs givzey-agentic-stack-at-once <o
 node designs/infographic-layer/scripts/video.mjs givzey-agentic-stack <out.mp4> --theme light
 ```
 
-The GIF runs all seven flows at once for the length of the longest, the donor cycle: 18.9 seconds and 3.0 MB at 1200 by 1520 (`givzey-agentic-stack-flows.gif` at the design's root, made in 53 seconds). The MP4 plays each trace in turn, the camera following.
+The GIF runs all seven flows at once for the length of the longest, the donor cycle: 18.9 seconds and 1.4 MB at 1200 by 1520 (`givzey-agentic-stack-flows.gif` at the design's root, made in a minute). The MP4 plays each trace in turn, the camera following.
 
 **The next company.** By the two-pages rule this poster is built once and the owner tries it before any other. The second company's poster then makes these pieces the template: it places them by reference and gives each thing its own words and marks by id (as the flow edition rebinds its portraits), so the layout, links, flows and tracks live once and a company is its words, its marks and its posting's new products in `company-stacks.json`.

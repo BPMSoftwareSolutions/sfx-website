@@ -252,6 +252,7 @@
         "infographics": "Infographics",
         "sheets": "Sheets: every trace at once",
         "theme": "Theme",
+        "flows": {"label": "Flows", "one": "One at a time", "all": "All at once"},
         "layout": "Layout",
         "layoutGo": "Show",
         "revealFlow": "Reveal flow",

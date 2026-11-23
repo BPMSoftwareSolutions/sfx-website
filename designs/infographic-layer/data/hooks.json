@@ -107,6 +107,10 @@
       "purpose": "A theme switch's link: followed with the page's trace, view and moment, so the page comes back in that theme where it stood."
     },
     {
+      "selector": "[data-ig-flows]",
+      "purpose": "The flows switch's link (one at a time, or all at once): followed with the page's view and moment, so the page comes back playing its flows that way where it stood."
+    },
+    {
       "selector": "[data-ig-tools]",
       "purpose": "The Flat view's Stop and hint under the drawing, put away with it while Spatial shows (the scene has its own)."
     },

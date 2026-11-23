@@ -6,7 +6,9 @@
  *
  *   node scripts/marks/publish.mjs ai-ecosystem                 the AI ecosystem's marks, as the infographic layer made them
  *   node scripts/marks/publish.mjs cncf <export-dir>            the CNCF landscape's logos, as landscape.mjs exported them
- *     --production    into production's store (your az login; the owner's word first), not the local proof's (data/proof)
+ *     --production    into production's store, not the local proof's (data/proof): the owner's word first. Its Blob endpoint comes from
+ *                     AZURE_STORAGE_BLOB_ENDPOINT (container CONTENT_CONTAINER, default content), signed in with your az login; without it
+ *                     the tool stops rather than publish anywhere else
  *     --by <name>     who publishes (default: this machine's user)
  *
  * The local proof's store is where `node scripts/proof/local.mjs` reads, so what is published there shows in the proof at once.
@@ -35,6 +37,12 @@ if (!set || (set === 'cncf' && !from) || !['ai-ecosystem', 'cncf'].includes(set)
 loadDotEnv(path.join(ROOT_DIR, '.env'));
 const config = loadConfig(production ? process.env : proofEnv());
 const store = createContentStore(config, { logger: { info() {}, warn() {}, error() {}, debug() {} } });
+// Production is the Blob store and nothing else: a --production that found no Blob endpoint would publish into a local folder.
+const where = String(/** @type {any} */ (store).describe ?? 'a local folder');
+if (production && !where.startsWith('azure-blob')) {
+  console.error("--production needs AZURE_STORAGE_BLOB_ENDPOINT, production's Blob endpoint: nothing was published.");
+  process.exit(2);
+}
 await store.init();
 const marks = createMarks({ store, extensions: cmsPolicy.media.extensions, path: endpoints.marks });
 const IG = path.join(ROOT_DIR, 'designs/infographic-layer');
@@ -110,7 +118,7 @@ if (set === 'ai-ecosystem') {
   }
 }
 
-console.log(`${todo.length} marks of ${set} into ${production ? 'production\'s store' : 'the local proof\'s store (data/proof)'}, published by ${by}`);
+console.log(`${todo.length} marks of ${set} into ${production ? `production's store, ${where}` : 'the local proof\'s store (data/proof)'}, published by ${by}`);
 let written = 0, same = 0, done = 0;
 /** @type {string[]} */
 const failed = [];

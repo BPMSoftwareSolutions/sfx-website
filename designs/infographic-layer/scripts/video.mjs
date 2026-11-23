@@ -9,8 +9,9 @@
  * out unless --captions.
  *
  *   node designs/infographic-layer/scripts/video.mjs <infographic> <out.mp4|out.gif> [--theme light|dark] [--width 1920] [--height 1080] [--fps 30]
- *                                                    [--lead 2] [--tail 1.5] [--captions] [--camera follow|still]
+ *                                                    [--lead 2] [--tail 1.5] [--captions] [--camera follow|still] [--flows one|all]
  *
+ *   --flows     its flows one at a time or all at once, as the page's switch plays them (default: as its time opens)
  *   --lead      seconds on the whole infographic before Play (default 2)
  *   --tail      seconds on the whole infographic after the last trace (default 1.5)
  */
@@ -28,14 +29,16 @@ const option = (/** @type {string} */ flag, /** @type {string} */ fallback) => {
 const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
 const theme = option('--theme', 'light'), width = Number(option('--width', '1920')), height = Number(option('--height', '1080')), fps = Number(option('--fps', '30'));
 const lead = Number(option('--lead', '2')), tail = Number(option('--tail', '1.5')), captions = flag('--captions'), camera = option('--camera', 'follow');
+const flows = option('--flows', ''), together = ({ all: true, one: false })[flows];
 const [id, out] = args;
-if (!id || !out) { console.error('usage: video.mjs <infographic> <out.mp4|out.gif> [--theme light|dark] [--width 1920] [--height 1080] [--fps 30] [--lead 2] [--tail 1.5] [--captions] [--camera follow|still]'); process.exit(2); }
+if (!id || !out) { console.error('usage: video.mjs <infographic> <out.mp4|out.gif> [--theme light|dark] [--width 1920] [--height 1080] [--fps 30] [--lead 2] [--tail 1.5] [--captions] [--camera follow|still] [--flows one|all]'); process.exit(2); }
 if (!['follow', 'still'].includes(camera)) { console.error(`--camera ${camera}: follow or still`); process.exit(2); }
+if (flows && together === undefined) { console.error(`--flows ${flows}: one or all`); process.exit(2); }
 
 // How long its traces play, one after another, and the color round the drawing where the frame is wider than the canvas: the look's own ground.
 const L = loadLayer();
 if (!L.infographics[id]) { console.error(`${id}: none of the layer's infographics`); process.exit(2); }
-const X = expand(L, id), time = timeOf(L, X), seconds = time.scene.time.seconds;
+const X = expand(L, id, { together }), time = timeOf(L, X), seconds = time.scene.time.seconds;
 const ground = /** @type {string[]} */ (lookOf(L, X.ig?.look ?? L.infographics[id].look, theme).tokens.canvas.background)[1];
 
 // The stepped clock: the page's time stands still until the tool moves it a frame on, and every animation frame it asked for then runs at once.
@@ -53,7 +56,7 @@ const browser = await launch();
 try {
   const page = await browser.page({ width, height });
   await page.onNew(CLOCK);
-  await page.goto(`${server.url}infographics/${encodeURIComponent(id)}?theme=${theme}`);
+  await page.goto(`${server.url}infographics/${encodeURIComponent(id)}?theme=${theme}${flows ? `&flows=${flows}` : ''}`);
   await page.evaluate(`document.fonts.ready.then(() => Promise.all([...document.querySelectorAll('image')].map((i) => i.decode ? i.decode().catch(() => {}) : null)))`);
   // The drawing alone: its frame laid over the whole page, everything in it but the drawing (and the caption, when asked) put away.
   const laid = await page.evaluate(`(() => {

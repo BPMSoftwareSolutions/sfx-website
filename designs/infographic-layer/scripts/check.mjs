@@ -48,9 +48,11 @@ report('types', Object.values(L.types).flatMap((/** @type {any} */ t) => (t.kind
 /** @type {string[]} */
 const pages = [];
 const S = scenes.loadLayer();
+const holding = new Set();
 for (const id of Object.keys(L.infographics)) {
   const p = problems(L, id);
   if (p.length) { report(id, p, ''); continue; }
+  holding.add(id);
   const X = expand(L, id), time = timeOf(L, X), { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
   S.scenes[scene.id] = scene;
   const spatial = scenes.problems(S, scene.id).map((/** @type {string} */ f) => `Spatial: ${f}`);
@@ -97,6 +99,22 @@ for (const T of L.layer.themes.list) {
   pages.push(pageOf(L, first, { theme: T.id }), ...(sheet ? [sheetPageOf(L, sheet, { theme: T.id })] : []));
 }
 report('themes', themeFindings, `${themed} drawings in a theme other than their look's, every token resolved, every number one, both views; pages in ${L.layer.themes.list.map((/** @type {any} */ t) => t.label).join(' and ')}`);
+// Every infographic with more than one flow plays them one at a time or all at once (its page's switch): the other way from how its time opens, it
+// is laid out and held to every check a drawing is held to, its Spatial view to the scene layer's, and its page is built for the checks below.
+const flowFindings = [];
+let switched = 0;
+for (const id of holding) {
+  const together = !L.infographics[id].time?.together, X = expand(L, id, { together });
+  if (X.flows.length < 2) continue;
+  const file = `data/infographics/${id}.json ${together ? 'all at once' : 'one at a time'}`;
+  flowFindings.push(...standingProblems(L, file, X));
+  const { flatOnly, ...scene } = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork);
+  S.scenes[scene.id] = scene;
+  flowFindings.push(...scenes.problems(S, scene.id).map((/** @type {string} */ f) => `${file} Spatial: ${f}`));
+  pages.push(pageOf(L, id, { together }));
+  switched += 1;
+}
+report('flows', flowFindings, `${switched} infographics with more than one flow, each also held the other way (one at a time, or all at once), both views, its page built`);
 const galleries = L.layer.photocraft.sets.filter((/** @type {any} */ s) => s.gallery).map((/** @type {any} */ s) => s.gallery);
 const others = [...L.layer.themes.list.flatMap((/** @type {any} */ t) => [reviewOf(L, { theme: t.id }), ...galleries.map((/** @type {string} */ g) => galleryOf(L, g, { theme: t.id }))]), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];
 

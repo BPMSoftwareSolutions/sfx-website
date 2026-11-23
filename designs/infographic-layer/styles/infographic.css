@@ -33,6 +33,7 @@
 /* The theme switch: in a figure's bar right after Flat and Spatial (so it stays in sight when the figure is expanded); on the review page, at the top
  * of its header. */
 .ig-cap .ig-themes{margin-left:0}
+.ig-cap .ig-flows{margin-left:0}
 .ig-head{position:relative}
 .ig-head .ig-themes{position:absolute;top:0;right:0;margin:0}
 .ig-head h1{margin:0;font-size:22px;font-weight:600}
@@ -84,6 +85,8 @@
 .ig text{font-kerning:normal;text-rendering:geometricPrecision}
 .ig-part{transition:opacity .3s}
 .ig-part.is-off{opacity:var(--ig-dim,.3)}
+/* Every flow playing at once: no trace is picked, so a part on any of them stands lit (as its Spatial view stands it). */
+.ig-figure.is-together .ig-part.is-off{opacity:1}
 .ig-focus{pointer-events:none}
 .ig-figure.is-still .ig-motion{display:none}
 @media (prefers-reduced-motion:reduce){.ig-motion{display:none}.ig-part{transition:none}}
