@@ -29,13 +29,13 @@ const record = (fields) => { const r = { ...fields }; Object.defineProperty(r, '
  * @param {any} ws the workspace, its situation laid under it
  * @param {Record<string, any>} decl the signals as declared, the catalog's words laid under each (scripts/render.mjs)
  * @param {Record<string, any>} signals the signals as generated; one the configuration does not emit is undefined
- * @param {{ titleOf: (inst: any) => string, drawn: (inst: any) => boolean, isView: (inst: any) => boolean, iconOf: (kind: string, key: any) => { glyph?: string, mark?: string, picture?: string }, detailsOf: (kind: string, key: any) => Record<string, any>, anchorOf: (inst: any) => string | undefined }} o
+ * @param {{ titleOf: (inst: any) => string, drawn: (inst: any) => boolean, isView: (inst: any) => boolean, iconOf: (kind: string, key: any) => { glyph?: string, mark?: string, picture?: string }, detailsOf: (kind: string, key: any) => Record<string, any>, anchorOf: (kind: string, key: any) => string | undefined }} o
  *   a view's title in words, whether a block is drawn now, whether its type is a view, the icon of a thing (an input, a result, a decision's pick,
  *   a signal, a derived value, a view's instance: its glyph, its product mark, its painted tile, so every record carries its icon as a guide), and
  *   what the thing indicates now (its value and unit, its words, its formula, a decision's pick, kind, role and reason, a signal's p95, mean and peak
  *   and what emits it), so an icon's popup says it at full fidelity; and a view's anchor on the page (its id), so an icon links to its component:
- *   a control to control-<name>, a decision to choice-<name> (the layer's own blocks draw those ids), a view to its anchor, a result, a derived value
- *   or a signal to the first view that draws it
+ *   a control or a decision where a block type says it stands them (anchors), a view at its own id, a result, a derived value or a signal at the first
+ *   view that draws it
  */
 export function impactOf(ws, decl, signals, o) {
   const inputs = ws.inputs ?? {}, math = ws.math ?? {}, decisions = ws.decisions ?? {}, derived = ws.derived ?? {};
@@ -96,7 +96,7 @@ export function impactOf(ws, decl, signals, o) {
   /** The first view a node reaches, nearest first. @param {string} from */
   const firstView = (from) => { const seen = new Set([from]), queue = [from]; while (queue.length) { const n = /** @type {string} */ (queue.shift()); if (n.startsWith('view:')) return insts[Number(n.slice(5))]; for (const to of out.get(n) ?? []) if (!seen.has(to)) { seen.add(to); queue.push(to); } } return undefined; };
   /** Where a thing's component stands on the page. @param {string} kind @param {any} key */
-  const anchorOf = (kind, key) => { if (kind === 'input') return `control-${key}`; if (kind === 'decision') return `choice-${key}`; if (kind === 'view') return o.anchorOf(key); const v = firstView(`${kind}:${key}`); return v ? o.anchorOf(v) : undefined; };
+  const anchorOf = (kind, key) => { if (kind === 'input' || kind === 'decision' || kind === 'view') return o.anchorOf(kind, key); const v = firstView(`${kind}:${key}`); return v ? o.anchorOf('view', v) : undefined; };
   const icons = (kind, key) => { const i = o.iconOf(kind, key) ?? {}, d = o.detailsOf(kind, key) ?? {}; return { glyph: i.glyph, mark: i.mark, picture: i.picture, anchor: anchorOf(kind, key), ...Object.fromEntries(DETAILS.map((k) => [k, d[k]])) }; };
   /** @type {Map<any, { tokens: string[], drivers: any[] }>} */
   const reachedBy = new Map();

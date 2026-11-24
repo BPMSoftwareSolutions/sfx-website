@@ -73,7 +73,7 @@ const shell = (L, title, here, theme, drawn) => `${head(L, title, theme)}
 <body class="wb-body ws-body">
 ${String(iconSprite())}
 ${designHead(L, here, theme)}
-${drawn.form ? `<form class="ws-split" method="get" action="" aria-label="${esc(title)}" data-ws-split data-ws-inputs>` : '<div class="ws-split" data-ws-split>'}
+${drawn.form ? `<form class="ws-split" method="get" action="" aria-label="${esc(title)}" data-ws-split data-ws-inputs data-ws-lit="${L.layer.lit.ms}">` : `<div class="ws-split" data-ws-split data-ws-lit="${L.layer.lit.ms}">`}
 ${drawn.panels.left ? `${panel(L, 'left', drawn.panels.left)}\n` : ''}<div class="ws-view" data-ws-view>
 ${drawn.top ? `<div class="ws-top">${drawn.top}</div>\n` : ''}<div class="wb-page wb-ls-page">
 ${drawn.html}

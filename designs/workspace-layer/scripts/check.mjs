@@ -290,16 +290,22 @@ export async function check(root = DESIGN) {
   // The reports: each workspace's report builds at the defaults, as HTML and as Markdown, every section with its heading, and the HTML carries no script.
   const reportFindings = [];
   let reports = 0;
+  const reportCss = cssClasses(read(path.join(ROOT, L.layer.report.style)));
+  /** @type {Set<string>} */
+  const reportDrawn = new Set();
   for (const id of holding) {
     try {
       const r = reportOf(L, id, { figures: F }), html = reportHtml(L, r), md = reportMarkdown(L, r);
+      for (const c of renderedClasses(html)) { reportDrawn.add(c); if (!reportCss.has(c)) reportFindings.push(`${id}: its report draws class ${c}, which ${L.layer.report.style} does not style`); }
       if (/<script[\s>]/.test(html)) reportFindings.push(`${id}: its report carries a script`);
       for (const s of r.sections) if (!s.heading) reportFindings.push(`${id}: a section of its report has no heading`);
       if (!md.startsWith('# ')) reportFindings.push(`${id}: its Markdown report has no title`);
       reports += 1;
     } catch (e) { reportFindings.push(`${id}: its report does not build: ${/** @type {Error} */ (e).message}`); }
   }
-  report('reports', reportFindings, `${reports} reports, each built as HTML and Markdown at the defaults`);
+  // The report's stylesheet is held to its reports where it lives (the layer's own root); a design built on the layer holds only that what its reports draw is styled.
+  if (reports && L.layer.report.style.startsWith(`${rel}/`)) for (const c of reportCss) if (!reportDrawn.has(c)) reportFindings.push(`${L.layer.report.style} styles .${c}, which no report draws`);
+  report('reports', reportFindings, `${reports} reports, each built as HTML and Markdown at the defaults, each class styled`);
 
   // Parity: a workspace that names a page of the app's draws the same markup as that page, as the app's own view draws it now, figures aside.
   const parityFindings = [];

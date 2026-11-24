@@ -6,11 +6,12 @@
  * rise to the level; walk: a random walk around it), its noise, its spikes (and how high), its floor, how many rows it has (a series per partner, say)
  * and what each row is called, its span in hours and its step in minutes, and when it exists at all (a cache's hits, when the design has a cache).
  * Every number comes from a generator seeded by the signal's name, so the same situation draws the same series every time and a check reads the same
- * words. Nothing here is measured: a design of what the dashboard would show, which the build replaces with the estate's own telemetry under the same
- * contract.
+ * words; the generator's own constants (how many points, a spike's shape, a walk's bounds, the rows' spread) are the layer's policy (data/layer.json
+ * signals), not literals here. Nothing here is measured: a design of what the dashboard would show, which the build replaces with the estate's own
+ * telemetry under the same contract.
  *
  *   import { signalsOf, statOf } from './signals.mjs';
- *   signalsOf(decl, at, finding) -> Record<name, { label, unit, digits, span, end, step, series, hours, totals, rows?, rowHours?, names?, now, min,
+ *   signalsOf(decl, at, finding, policy) -> Record<name, { label, unit, digits, span, end, step, series, hours, totals, rows?, rowHours?, names?, now, min,
  *                                   max, mean, p95, sum, change, change-share } | undefined>   (undefined: a signal whose `when` does not hold)
  *   statOf(signals, name)        -> the statistic a formula names ({submissions-now}, -min, -max, -mean, -p95, -sum, -change, -change-share)
  */
@@ -39,9 +40,9 @@ export function statOf(signals, name) {
 
 /**
  * One series of n points, by the signal's shape, with its noise and spikes, at or above its floor.
- * @param {any} d @param {number} level @param {number} n @param {{ share: number, spikeTo: number, span: number, growth: number, spikes: number }} o @param {() => number} rnd
+ * @param {any} d @param {number} level @param {number} n @param {{ share: number, spikeTo: number, span: number, growth: number, spikes: number }} o @param {() => number} rnd @param {any} P
  */
-function seriesOf(d, level, n, o, rnd) {
+function seriesOf(d, level, n, o, rnd, P) {
   const end = d.end ?? 24, peak = d['peak-hour'] ?? 18, base = d.base ?? 0.08, noise = d.noise ?? 0.08;
   // A day's curve: a bell over the peak hour wide enough that the peak hour holds the share of the day's volume the situation says.
   const sigma = Math.min(6, Math.max(0.6, 1 / (Math.max(0.03, o.share) * Math.sqrt(2 * Math.PI))));
@@ -52,14 +53,14 @@ function seriesOf(d, level, n, o, rnd) {
     let v;
     if (d.shape === 'day') { const dh = Math.min(Math.abs(h - peak), 24 - Math.abs(h - peak)); v = level * (base + (1 - base) * Math.exp(-(dh * dh) / (2 * sigma * sigma))); }
     else if (d.shape === 'growth') v = level * (1 - o.growth * (1 - i / Math.max(1, n - 1)));
-    else if (d.shape === 'walk') { walk += level * (d.drift ?? 0.04) * (rnd() + rnd() - 1); walk = Math.max(level * 0.5, Math.min(level * 1.5, walk)); v = walk; }
+    else if (d.shape === 'walk') { walk += level * (d.drift ?? 0.04) * (rnd() + rnd() - 1); walk = Math.max(level * P.walk[0], Math.min(level * P.walk[1], walk)); v = walk; }
     else v = level;
     v *= 1 + noise * (rnd() + rnd() - 1);
     out.push(v);
   }
   for (let k = 0; k < o.spikes; k += 1) {
     const at = Math.floor(rnd() * n), height = o.spikeTo > 0 ? o.spikeTo : level * (2 + 2 * rnd());
-    for (const [j, s] of [1, 0.6, 0.35, 0.15].entries()) if (at + j < n) out[at + j] = Math.max(out[at + j], out[at + j] + (height - out[at + j]) * s);
+    for (const [j, s] of P.spike.entries()) if (at + j < n) out[at + j] = Math.max(out[at + j], out[at + j] + (height - out[at + j]) * s);
   }
   const floor = d.floor ?? 0;
   return out.map((v) => Math.max(floor, v));
@@ -74,9 +75,10 @@ const stats = (xs) => {
 /**
  * Every signal a workspace declares, generated from the situation, in order: a signal's formulas may name the statistics of the signals before it.
  * @param {Record<string, any>} decl @param {(name: string) => number | string | boolean | undefined} at @param {(f: string) => void} finding
+ * @param {any} P the generator's policy (data/layer.json signals): the points a series has at most, a spike's shape, a walk's bounds, the rows' spread
  * @returns {Record<string, any>}
  */
-export function signalsOf(decl, at, finding) {
+export function signalsOf(decl, at, finding, P) {
   /** @type {Record<string, any>} */
   const out = {};
   const look = (/** @type {string} */ name) => { const v = at(name); return v !== undefined ? v : statOf(out, name); };
@@ -94,11 +96,11 @@ export function signalsOf(decl, at, finding) {
     const level = num(d.level, 0, 'level'), spikeTo = num(d['spike-to'], 0, 'spike-to'), growth = num(d.growth, 0.3, 'growth');
     const shareGiven = num(d['peak-share'], 25, 'peak share'), share = shareGiven > 1 ? shareGiven / 100 : shareGiven;
     // The span (hours) and the step (minutes) may follow the situation too (a range the person picks); the step keeps a series under 600 points.
-    const span = Math.max(1, num(d.span, 24, 'span')), step = Math.max(num(d.step, 5, 'step'), (span * 60) / 600), n = Math.max(2, Math.round((span * 60) / step)), digits = d.digits ?? 1, perHour = Math.max(1, Math.round(60 / step));
+    const span = Math.max(1, num(d.span, 24, 'span')), step = Math.max(num(d.step, 5, 'step'), (span * 60) / P.points), n = Math.max(2, Math.round((span * 60) / step)), digits = d.digits ?? 1, perHour = Math.max(1, Math.round(60 / step));
     const o = { share, spikeTo, span, growth, spikes: Math.max(0, Math.round(num(d.spikes, 0, 'spikes'))) }, rnd = random(hash(name) ^ (d.seed ?? 0));
-    const series = seriesOf(d, level, n, o, rnd).map((v) => round(v, digits));
+    const series = seriesOf(d, level, n, o, rnd, P).map((v) => round(v, digits));
     const rowCount = Math.max(0, Math.round(num(d.rows, 0, 'rows')));
-    const rows = rowCount ? Array.from({ length: rowCount }, (_, r) => seriesOf(d, level * (0.8 + 0.4 * ((r * 7) % 5) / 4), n, o, random(hash(`${name}:${r}`))).map((v) => round(v, digits))) : undefined;
+    const rows = rowCount ? Array.from({ length: rowCount }, (_, r) => seriesOf(d, level * (P.rows[0] + P.rows[1] * ((r * 7) % 5) / 4), n, o, random(hash(`${name}:${r}`)), P).map((v) => round(v, digits))) : undefined;
     /** Each hour's mean and sum of a series. @param {number[]} xs */
     const byHour = (xs) => { /** @type {number[]} */ const means = [], sums = []; for (let h = 0; h < Math.ceil(xs.length / perHour); h += 1) { const slice = xs.slice(h * perHour, (h + 1) * perHour), sum = slice.reduce((a, b) => a + b, 0); means.push(round(sum / slice.length, digits)); sums.push(round(sum, digits)); } return { means, sums }; };
     const { means: hours, sums: totals } = byHour(series);

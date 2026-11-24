@@ -11,6 +11,8 @@
   const split = document.querySelector('[data-ws-split]');
   if (!split) return;
   split.classList.add('is-live');
+  // How long what a change reaches stays lit: the layer's policy, carried by the page.
+  const litMs = Number(split.getAttribute('data-ws-lit'));
   const panels = [...document.querySelectorAll('[data-ws-panel]')];
   for (const bar of document.querySelectorAll('[data-ws-splitter]')) {
     const side = bar.getAttribute('data-ws-splitter');
@@ -61,7 +63,7 @@
     lit = next;
     for (const el of lit) el.classList.add('is-lit');
     clearTimeout(litTimer);
-    litTimer = setTimeout(() => { for (const el of lit) el.classList.remove('is-lit'); lit = []; }, 5000);
+    litTimer = setTimeout(() => { for (const el of lit) el.classList.remove('is-lit'); lit = []; }, litMs);
     const first = lit[0];
     if (!first) return;
     const r = first.getBoundingClientRect();

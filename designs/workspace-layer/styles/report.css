@@ -1,0 +1,14 @@
+/* The report (designs/workspace-layer, scripts/report.mjs): a download that stands alone, so this sheet is inlined into it. Its tokens follow the
+ * reader's color scheme and go light to print. scripts/check.mjs holds that every class here is drawn by a report and every class a report draws is
+ * styled here. */
+.rp{--rp-text:#202124;--rp-muted:#5f6368;--rp-line:#dadce0;--rp-faint:#f1f3f4;--rp-bg:#fff;margin:0;padding:32px 40px 64px;font:14px/1.5 -apple-system,"Segoe UI",Roboto,Inter,sans-serif;color:var(--rp-text);background:var(--rp-bg);max-width:1100px}
+@media (prefers-color-scheme:dark){.rp{--rp-text:#e8eaed;--rp-muted:#9aa0a6;--rp-line:#2b2d30;--rp-faint:#1b1c1e;--rp-bg:#131314}}
+.rp-title{margin:0 0 4px;font-size:24px;font-weight:600;letter-spacing:-.01em}
+.rp-built{margin:0 0 8px;color:var(--rp-muted);font-size:13px}
+.rp-heading{margin:32px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--rp-line);font-size:16px;font-weight:600}
+.rp table{width:100%;border-collapse:collapse;font-size:12.5px}
+.rp th{padding:6px 8px;border-bottom:1px solid var(--rp-line);text-align:left;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--rp-muted)}
+.rp td{padding:6px 8px;border-bottom:1px solid var(--rp-faint);vertical-align:top;font-variant-numeric:tabular-nums}
+.rp-key{font-weight:500;white-space:nowrap}
+.rp-empty{color:var(--rp-muted)}
+@media print{.rp{--rp-text:#202124;--rp-muted:#5f6368;--rp-line:#dadce0;--rp-faint:#f1f3f4;--rp-bg:#fff;padding:0}.rp-heading{break-after:avoid}.rp tr{break-inside:avoid}}

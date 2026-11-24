@@ -184,5 +184,8 @@
       },
       "text": "@submit"
     }
-  ]
+  ],
+  "anchors": {
+    "input": "control-{name}"
+  }
 }

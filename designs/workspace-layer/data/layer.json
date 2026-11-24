@@ -142,15 +142,273 @@
           "assumption": "Assumption",
           "step": "Step",
           "because": "Because",
-          "none": "No remediation: hold the configuration.",
           "levels": {
             "configuration": "Configuration",
             "telemetry": "Telemetry",
             "observability": "Observability",
             "experience": "Tiles"
-          }
+          },
+          "empty": "Nothing to report."
+        },
+        "chart": {
+          "up": "▲",
+          "down": "▼",
+          "hour": "{hh}:00",
+          "day": "{n}d"
         }
       }
     }
-  ]
+  ],
+  "lit": {
+    "ms": 5000
+  },
+  "charts": {
+    "plot": {
+      "width": 400,
+      "height": 180,
+      "left": 46,
+      "right": 10,
+      "top": 18,
+      "bottom": 40,
+      "headroom": 1.05,
+      "dot": 2.6,
+      "legendStep": 120
+    },
+    "bars": {
+      "bottom": 26,
+      "share": 0.6,
+      "radius": 2
+    },
+    "heatmap": {
+      "left": 60,
+      "top": 8,
+      "foot": 22,
+      "levels": 6
+    },
+    "gauge": {
+      "width": 200,
+      "height": 118,
+      "center": 100,
+      "radius": 78,
+      "stroke": 12,
+      "value": 90,
+      "unit": 108,
+      "ticks": 116,
+      "tickInset": 22
+    },
+    "stat": {
+      "width": 240,
+      "height": 48,
+      "pad": 3,
+      "top": 8
+    },
+    "text": {
+      "value": 30,
+      "unit": 11,
+      "axis": 9
+    },
+    "ticks": {
+      "every": 60,
+      "least": 2,
+      "most": 6
+    }
+  },
+  "signals": {
+    "points": 600,
+    "spike": [
+      1,
+      0.6,
+      0.35,
+      0.15
+    ],
+    "walk": [
+      0.5,
+      1.5
+    ],
+    "rows": [
+      0.8,
+      0.4
+    ]
+  },
+  "report": {
+    "style": "designs/workspace-layer/styles/report.css",
+    "sections": [
+      {
+        "heading": "situation",
+        "of": "controls",
+        "columns": [
+          [
+            "control",
+            "label"
+          ],
+          [
+            "value",
+            "value"
+          ],
+          [
+            "purpose",
+            "about"
+          ]
+        ]
+      },
+      {
+        "heading": "observability",
+        "of": "derived",
+        "columns": [
+          [
+            "result",
+            "label"
+          ],
+          [
+            "value",
+            "value"
+          ],
+          [
+            "assumption",
+            "about"
+          ]
+        ]
+      },
+      {
+        "heading": "configuration",
+        "of": "decisions",
+        "columns": [
+          [
+            "decision",
+            "label"
+          ],
+          [
+            "pick",
+            "pick"
+          ],
+          [
+            "kind",
+            "kind"
+          ],
+          [
+            "reason",
+            "because"
+          ]
+        ]
+      },
+      {
+        "heading": "telemetry",
+        "of": "signals",
+        "columns": [
+          [
+            "signal",
+            "label"
+          ],
+          [
+            "now",
+            "now"
+          ],
+          [
+            "p95",
+            "p95"
+          ],
+          [
+            "mean",
+            "mean"
+          ],
+          [
+            "peak",
+            "max"
+          ],
+          [
+            "emittedBy",
+            "emitted"
+          ],
+          [
+            "purpose",
+            "about"
+          ]
+        ]
+      },
+      {
+        "heading": "drivers",
+        "of": "impact",
+        "columns": [
+          [
+            "control",
+            "label"
+          ],
+          [
+            "value",
+            "value"
+          ],
+          [
+            "levels/configuration",
+            "configuration"
+          ],
+          [
+            "levels/telemetry",
+            "signals"
+          ],
+          [
+            "levels/observability",
+            "derived"
+          ],
+          [
+            "levels/experience",
+            "views"
+          ]
+        ]
+      },
+      {
+        "heading": "experience",
+        "of": "views",
+        "columns": [
+          [
+            "tile",
+            "label"
+          ],
+          [
+            "control",
+            "drivers"
+          ],
+          [
+            "decision",
+            "decisions"
+          ]
+        ]
+      },
+      {
+        "heading": "results",
+        "of": "math",
+        "columns": [
+          [
+            "result",
+            "label"
+          ],
+          [
+            "value",
+            "value"
+          ],
+          [
+            "formula",
+            "formula"
+          ],
+          [
+            "assumption",
+            "about"
+          ]
+        ]
+      },
+      {
+        "heading": "remediation",
+        "of": "remedies",
+        "columns": [
+          [
+            "step",
+            "step"
+          ],
+          [
+            "because",
+            "because"
+          ]
+        ]
+      }
+    ]
+  }
 }

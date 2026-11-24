@@ -84,6 +84,10 @@
     {
       "attribute": "data-ws-impact",
       "purpose": "The controls that reach a block, by name (an input, choose-<decision>)."
+    },
+    {
+      "attribute": "data-ws-lit",
+      "purpose": "How long what a change reaches stays lit, in milliseconds: the layer's policy, carried by the page."
     }
   ],
   "setAttributes": [

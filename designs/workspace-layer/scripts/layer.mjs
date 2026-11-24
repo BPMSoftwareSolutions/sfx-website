@@ -67,7 +67,12 @@ export function loadLayer(root = DESIGN) {
   /** @type {string[]} */
   const found = [];
   const { validators } = contracts();
-  const layer = json(path.join(root, 'data/layer.json'));
+  const own = json(path.join(root, 'data/layer.json'));
+  // A layer that extends another lays its members over that one's: objects member by member, arrays and words whole; the result is held to the contract.
+  /** @param {any} base @param {any} over @returns {any} */
+  const layOver = (base, over) => { if (!base || !over || typeof base !== 'object' || typeof over !== 'object' || Array.isArray(base) || Array.isArray(over)) return over; const out = { ...base }; for (const [k, v] of Object.entries(over)) out[k] = k in base ? layOver(base[k], v) : v; return out; };
+  const layer = own.extends ? layOver(json(path.join(ROOT, own.extends)), own) : own;
+  if (own.extends && !fs.existsSync(path.join(ROOT, own.extends))) found.push(`data/layer.json extends ${own.extends}, which is not there`);
   if (!validators.layer(layer)) found.push(...said('data/layer.json', validators.layer.errors));
   /** @type {any} */
   let words = {};

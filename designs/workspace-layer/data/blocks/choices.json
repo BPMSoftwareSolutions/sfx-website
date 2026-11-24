@@ -176,5 +176,8 @@
         }
       ]
     }
-  ]
+  ],
+  "anchors": {
+    "decision": "choice-{name}"
+  }
 }

@@ -301,7 +301,7 @@ function drawPart(part, scope, ctx) {
  */
 function drawChart(spec, scope, ctx) {
   const data = resolveData(spec, scope, ctx);
-  const drawn = chart(data);
+  const drawn = chart(data, { words: ctx.L.words.chart, policy: ctx.L.layer.charts });
   if (!drawn) { ctx.finding(`chart: no kind is named ${String(data.kind)}`); return ''; }
   for (const w of drawn.words) ctx.say(w);
   return drawn.html;
@@ -594,7 +594,7 @@ function derive(ws, values, ctx, given) {
     const emitted = candidateOf(picks[by])?.signals?.[name];
     decl[name] = emitted ? { ...emitted, ...s } : { absent: true };
   }
-  signals = signalsOf(decl, at, (f) => ctx.finding(f));
+  signals = signalsOf(decl, at, (f) => ctx.finding(f), ctx.L.layer.signals);
   for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) {
     try {
       const v = evaluate(m.is, at);
@@ -693,7 +693,12 @@ export function renderWorkspace(L, id, options = {}) {
     titleOf: (inst) => { const t = resolve(inst.title ?? inst.id, scope, ctx); return t === undefined ? String(L.blocks[inst.block]?.label ?? inst.block) : wordsOf(t); },
     drawn: (inst) => (inst.when === undefined || has(resolve(inst.when, scope, ctx))) && (inst.unless === undefined || !has(resolve(inst.unless, scope, ctx))),
     isView: (inst) => viewTypes.has(inst.block),
-    anchorOf: (inst) => { const a = inst.id === undefined ? undefined : resolve(inst.id, scope, ctx); return a === undefined ? undefined : wordsOf(a); },
+    // A view stands at its own id; a control or a decision where a block type says it stands them (anchors: control-{name}, choice-{name}).
+    anchorOf: (kind, key) => {
+      if (kind === 'view') { const a = key.id === undefined ? undefined : resolve(key.id, scope, ctx); return a === undefined ? undefined : wordsOf(a); }
+      const pattern = Object.values(L.blocks).map((/** @type {any} */ b) => b.anchors?.[kind]).find(Boolean);
+      return pattern ? pattern.replace('{name}', key) : undefined;
+    },
     // The icon of a thing, as its declaration carries it: an input's painted tile or glyph, a result's or derived value's glyph, the product mark or
     // glyph of a decision's pick, a signal's glyph (the catalog's under its own), a view's glyph.
     iconOf: (kind, key) => {

@@ -1,5 +1,6 @@
 {
   "$schema": "../../workspace-layer/contracts/layer.draft.schema.json",
+  "extends": "designs/workspace-layer/data/layer.json",
   "served": "/designs/sre-dashboard/",
   "blocks": [
     "designs/workspace-layer/data/blocks",
@@ -7,16 +8,8 @@
   ],
   "workspaces": "designs/sre-dashboard/data/workspaces",
   "choices": "designs/workspace-layer/data/choices",
-  "diagrams": "src/content/workbench-learning-diagrams",
-  "app": "https://www.sidefx.io/admin/workbench",
   "figures": {
-    "layer": "designs/infographic-layer",
-    "flows": "/designs/infographic-layer/flows/",
-    "infographics": "/designs/infographic-layer/infographics/",
-    "sheets": "/designs/infographic-layer/sheets/",
-    "derived": "/designs/sre-dashboard/figures/",
-    "default": "studio",
-    "bar": 0.07
+    "derived": "/designs/sre-dashboard/figures/"
   },
   "styles": [
     "/public/css/site.css",
@@ -30,38 +23,6 @@
   "scripts": [
     "/designs/workspace-layer/scripts/workspace.js"
   ],
-  "themes": {
-    "default": "dark",
-    "cookie": "ws-theme",
-    "list": [
-      {
-        "id": "dark",
-        "label": "Dark"
-      },
-      {
-        "id": "light",
-        "label": "Light"
-      }
-    ]
-  },
-  "icons": {
-    "sizes": {
-      "xs": "wb-i-xs",
-      "sm": "wb-i-sm",
-      "md": ""
-    }
-  },
-  "code": {
-    "line": "wb-ls-line",
-    "number": "wb-ls-num",
-    "text": "wb-ls-text",
-    "indent": "wb-ls-indent",
-    "role": "wb-ls-syn-{role}",
-    "indentWidth": "wb-ls-in-{n}",
-    "tab": "wb-ls-tab-{n}",
-    "maxIndent": 24,
-    "breakAfter": ".(,"
-  },
   "words": [
     {
       "from": "designs/workspace-layer/data/layer.json",
