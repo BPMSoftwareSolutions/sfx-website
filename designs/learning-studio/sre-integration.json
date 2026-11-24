@@ -1,0 +1,19 @@
+{
+  "$schema": "contracts/sre-integration.draft.schema.json",
+  "placement": {
+    "design": "sre-dashboard",
+    "workspace": "retail-settlement-sre",
+    "caseStudy": "retail-settlement"
+  },
+  "route": "sre-dashboard",
+  "icon": "signal",
+  "title": "SRE Dashboard",
+  "summary": "Change the Retail Settlement workload and architecture, then use the resulting signals to explain what moved the service-level objective and health score.",
+  "provenance": "Simulated telemetry",
+  "open": "Open SRE Dashboard",
+  "review": {
+    "title": "SRE Dashboard in Learning Studio",
+    "catalog": "Open the Learning Studio catalog",
+    "caseStudy": "Open the settlement case study"
+  }
+}

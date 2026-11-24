@@ -4,6 +4,8 @@
 
 [Open the design review](index.html), [start in Workbench Projects](projects.html), or [open the learning catalog](workbench.html). The HTML opens directly from this checkout.
 
+The SRE Dashboard preview shows how the Studio hosts a workspace declared in JSON. [SRE Dashboard integration](SRE-INTEGRATION.md)
+
 [Read the approval method in the source reader](source/WorkbenchService.java.html#L80), [open the pinned README](source/README.md.html), or [compare the language examples](source/examples.html). Course links, the lesson excerpt and test citations all lead to the in-app reader. The lesson's annotated terms still open its source inspector.
 
 Hover or tap a code term to see what it means. From the keyboard, focus a code block, press **F2**, and use **Left** or **Right** to move between terms. **Escape** closes the tooltip. The same glossary feeds the reader, lesson excerpts, code reveals, Markdown code fences and Analyze Code. [Tooltip data](code-hints.json)

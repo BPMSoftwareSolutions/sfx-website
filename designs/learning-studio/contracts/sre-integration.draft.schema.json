@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Learning Studio SRE dashboard integration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "placement", "route", "icon", "title", "summary", "provenance", "open", "review"],
+  "properties": {
+    "$schema": { "const": "contracts/sre-integration.draft.schema.json" },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["design", "workspace", "caseStudy"],
+      "properties": {
+        "design": { "$ref": "#/$defs/id" },
+        "workspace": { "$ref": "#/$defs/id" },
+        "caseStudy": { "$ref": "#/$defs/id" }
+      }
+    },
+    "route": { "$ref": "#/$defs/id" },
+    "icon": { "$ref": "#/$defs/id" },
+    "title": { "$ref": "#/$defs/text" },
+    "summary": { "$ref": "#/$defs/text" },
+    "provenance": { "$ref": "#/$defs/text" },
+    "open": { "$ref": "#/$defs/text" },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "catalog", "caseStudy"],
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "catalog": { "$ref": "#/$defs/text" },
+        "caseStudy": { "$ref": "#/$defs/text" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$" },
+    "text": { "type": "string", "minLength": 1 }
+  }
+}

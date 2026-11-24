@@ -1,0 +1,59 @@
+.ls-sre-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 24px;
+}
+
+.ls-sre-toolbar .ws-themes { position: static; }
+.ls-sre-case-action { margin-top: 12px; }
+
+.ls-sre-main .ws-body {
+  height: auto;
+  min-height: 0;
+  background: transparent;
+}
+
+.ls-sre-main .ws-panel[open] {
+  width: var(--ws-panel-width, min(280px, 21vw));
+  max-height: calc(100dvh - var(--top-h) - 58px);
+}
+
+.ls-sre-main .ws-splitter { height: calc(100dvh - var(--top-h) - 58px); }
+.ls-sre-main .ws-view { padding-inline: 8px; }
+.ls-sre-main .sd-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+
+@container (max-width: 520px) {
+  .ls-sre-main .sd-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  .ls-sre-main .sd-flow-row {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .ls-sre-main .sd-flow-cell { padding-inline: 4px; overflow-wrap: anywhere; }
+  .ls-sre-main .sd-flow-level { white-space: normal; }
+  .ls-sre-main .sd-flow-art,
+  .ls-sre-main .sd-flow .sd-ic { position: static; }
+
+  .ls-sre-main .sd-flow .sd-ic-pop {
+    inset-inline: 4px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .ls-sre-main .sd-tools { position: relative; }
+  .ls-sre-main .sd-health { position: static; }
+  .ls-sre-main .sd-health-parts { inset-inline: 0; min-width: 0; }
+}
+
+@media (max-width: 800px) {
+  .ls-sre-toolbar { padding-inline: 12px; }
+  .ls-sre-main .ws-panel[open] { width: auto; max-height: none; }
+}
