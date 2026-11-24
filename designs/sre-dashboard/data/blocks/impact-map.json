@@ -1,0 +1,91 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "impact-map",
+  "label": "Impact map",
+  "meaning": "The map from the situation to the tiles, one row per control: what it reaches in the configuration (the math and the decisions), the telemetry (the signals), the observability (the derived values) and the experience (the tiles that draw them), each a chip, from the workspace's own declarations.",
+  "slots": {
+    "rows": { "kind": "list", "required": true, "fields": { "name": "value", "label": "text", "configuration": "list", "signals": "list", "derived": "list", "views": "list", "reaches": "flag" }, "about": "The impact's rows (@impact/inputs)." },
+    "situation": { "kind": "text", "required": true },
+    "configuration": { "kind": "text", "required": true },
+    "telemetry": { "kind": "text", "required": true },
+    "observability": { "kind": "text", "required": true },
+    "experience": { "kind": "text", "required": true },
+    "reaches": { "kind": "text", "required": true, "about": "Said of a control that reaches a signal and a tile." },
+    "none": { "kind": "text", "required": true, "about": "Said of a level a control does not reach." }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "sd-flow",
+      "attrs": { "role": "table" },
+      "children": [
+        {
+          "tag": "div",
+          "class": "sd-flow-head",
+          "attrs": { "role": "row" },
+          "children": [
+            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@situation" },
+            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@configuration" },
+            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@telemetry" },
+            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@observability" },
+            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@experience" }
+          ]
+        },
+        {
+          "tag": "div",
+          "each": "@rows",
+          "as": "r",
+          "class": "sd-flow-row",
+          "attrs": { "role": "row" },
+          "children": [
+            {
+              "tag": "span",
+              "class": "sd-flow-cell sd-flow-input",
+              "attrs": { "role": "cell" },
+              "children": [
+                { "tag": "b", "text": "@r/label" },
+                { "tag": "span", "class": "sd-flow-ok", "attrs": { "title": "@reaches" }, "when": "@r/reaches", "children": [{ "icon": "check-circle", "size": "xs" }] }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-flow-cell",
+              "attrs": { "role": "cell" },
+              "children": [
+                { "tag": "span", "class": "sd-chip sd-chip-{@x/kind}", "each": "@r/configuration", "as": "x", "text": "@x/label" },
+                { "tag": "span", "class": "sd-flow-none", "text": "@none", "unless": "@r/configuration" }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-flow-cell",
+              "attrs": { "role": "cell" },
+              "children": [
+                { "tag": "span", "class": "sd-chip sd-chip-{@x/kind}", "each": "@r/signals", "as": "x", "text": "@x/label" },
+                { "tag": "span", "class": "sd-flow-none", "text": "@none", "unless": "@r/signals" }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-flow-cell",
+              "attrs": { "role": "cell" },
+              "children": [
+                { "tag": "span", "class": "sd-chip sd-chip-{@x/kind}", "each": "@r/derived", "as": "x", "text": "@x/label" },
+                { "tag": "span", "class": "sd-flow-none", "text": "@none", "unless": "@r/derived" }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-flow-cell",
+              "attrs": { "role": "cell" },
+              "children": [
+                { "tag": "span", "class": "sd-chip sd-chip-{@x/kind}", "each": "@r/views", "as": "x", "text": "@x/label" },
+                { "tag": "span", "class": "sd-flow-none", "text": "@none", "unless": "@r/views" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

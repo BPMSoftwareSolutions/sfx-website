@@ -181,6 +181,27 @@
       "about": "How the partner takes a batch and returns its confirmation.",
       "glyph": "protocol",
       "picture": "sketch-tile-interface"
+    },
+    "objective": {
+      "label": "Availability objective",
+      "kind": "choice",
+      "default": "three-nines",
+      "options": [
+        {
+          "id": "three-nines",
+          "label": "99.9 %"
+        },
+        {
+          "id": "three-nines-five",
+          "label": "99.95 %"
+        },
+        {
+          "id": "four-nines",
+          "label": "99.99 %"
+        }
+      ],
+      "about": "What the retailer is promised: the share of requests admission answers.",
+      "glyph": "check-circle"
     }
   },
   "math": {
@@ -225,6 +246,12 @@
       "label": "Evidence events a day",
       "unit": "events",
       "digits": 0
+    },
+    "objective-value": {
+      "is": "if({objective} == \"four-nines\", 99.99, if({objective} == \"three-nines-five\", 99.95, 99.9))",
+      "label": "Availability objective",
+      "unit": "%",
+      "digits": 2
     }
   },
   "decisions": {
@@ -268,9 +295,9 @@
       "label": "Authoritative store",
       "options": [
         {
-          "when": "{regions} >= 2 or {peak-submissions} >= 1",
+          "when": "{regions} >= 2 or {peak-submissions} >= 1 or {objective-value} >= 99.99",
           "pick": "spanner",
-          "because": "{peak-submissions} submissions a second across {regions} regions need one consistent claim everywhere."
+          "because": "{peak-submissions} submissions a second across {regions} regions, at {objective-value} % promised, need one consistent claim everywhere, surviving a region."
         },
         {
           "pick": "cloud-sql",
@@ -379,12 +406,14 @@
           "when": "{events-a-day} >= 1000000",
           "pick": "opentelemetry",
           "because": "{events-a-day} evidence events a day: sample traces at 10%, and keep every batch's evidence events.",
-          "detail": "10% of traces, every event kept"
+          "detail": "10% of traces, every event kept, a point every 5 minutes",
+          "step": 5
         },
         {
           "pick": "opentelemetry",
           "because": "{events-a-day} evidence events a day: keep every trace and every event.",
-          "detail": "Every trace and event kept"
+          "detail": "Every trace and event kept, a point every minute",
+          "step": 1
         }
       ]
     }

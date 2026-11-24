@@ -117,6 +117,13 @@ The owner, 2026-11-23: “Let's create a separate design for an SRE dashboard th
 - **One control by name** (`@control/<name>`) beside `@controls`, so a block draws one input its own way.
 - **A layer served anywhere** (`served`, and `blocks` and `choices` as several folders in order): `loadLayer(root)`, `start(port, root)`, `check(root)` and the look's `--design` take another design's folder; the contracts, the renderer, the runtime and its hooks stay this layer's. A design's own stylesheets are held to its pages; the ones it loads from here are held here.
 
+The owner, 2026-11-23: “We need to map: situation, configuration, user experience, telemetry, observability. These must all be in sync.” And: “when data flows through, the impact must be reflected on all levels.” So the chain is data and the check holds it:
+
+- **A candidate declares what it emits** (`signals` in a catalog of choices), and **a signal emitted by a decision** (`emitted-by`) exists only while that decision's pick emits it, taking the catalog's words under its own; a signal no candidate emits is a finding. A tile guarded by such a signal is drawn only while it exists, so the telemetry and the experience follow the configuration.
+- **A decision's own values stand in formulas** (`{telemetry-step}`: the telemetry decision's sampling step, which every signal's step reads).
+- **The impact of the situation** (`@impact`, `scripts/impact.mjs`): from the declarations alone, what each input reaches at every level (the math and the decisions, the signals, the derived values, the titled blocks that draw them), one graph with an edge wherever a formula names a value, a signal is emitted by a pick or a block refers to a value, in this situation (an absent signal and an undrawn block left out). A block draws it as a map, and the check holds, where a workspace declares signals, that every input reaches a signal and a tile.
+- **The situation gained the availability objective** (an input of the stack workspace, 99.9, 99.95 or 99.99 %), which the store decision reads and the dashboard's SLO arithmetic reads, so the objective is declared once; and the telemetry decision carries its sampling step.
+
 ## What it costs
 
 | Piece | Size |

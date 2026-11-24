@@ -19,13 +19,24 @@ The address is this machine's, fixture data with no identity: nothing is measure
 One dashboard, `data/workspaces/retail-settlement-sre.json`, in the workspace layer's shell: the situation in the left panel, the architecture in the right, both resizable and collapsible, the dashboard filling the view between them.
 
 - **The head**: the title, the situation in a line (stores, batches a day, regions, partners, the compute and the store the decisions picked, the hour the range ends at), and the range as pill tabs (6H, 1D, 3D, 1W), a radio group in the page's form.
-- **Six KPI tiles**, each a number as a finance tile says it, with its change in green or red and a sparkline: availability against the 99.9 % objective, error budget left, submissions now over the range, partner reply p95, headroom at peak against capacity, burn rate. Their tones come from declared bands.
-- **Submissions a minute** over the range, the soft gradient under the line, the capacity the pods give as a dotted reference; **failed requests** against the SLO line.
-- **Four gauges**: CPU, memory, database connections of the pool, and cache hits, which exists only when the design has a cache (the cache signal's `when`); otherwise the queue depth takes its place.
+- **Six KPI tiles**, each a number as a finance tile says it, with its change in green or red and a sparkline: availability against the objective the situation sets (99.9, 99.95 or 99.99 %), error budget left, submissions now over the range, partner reply p95, headroom at peak against capacity, burn rate. Their tones come from declared bands.
+- **Submissions a minute** over the range, the soft gradient under the line, the capacity the pods give as a dotted reference; **failed requests** against the objective's line.
+- **Four gauges**: CPU, memory, then what the store emits (database connections of the pool with Cloud SQL, Spanner sessions with Spanner), then cache hits when the design has a cache, else the queue depth.
 - **Partner reply by partner**, a heatmap with a row per partner; **status reads a minute**.
-- **Pods by hour** as bars, **reconciliation lag**, **queue depth** or **evidence events an hour**, **claims kept** growing with every batch.
+- **Pods by hour** with GKE or **instances by hour** with Cloud Run, **reconciliation lag**, **evidence events an hour**; **gateway requests a minute**, **partner calls a minute** with a partner API or **files exchanged an hour** with a file drop, **claims kept** growing with every batch; and the queue, wide, when the gauges hold the cache.
+- **The map, at the foot**: one row per control of the situation and everything it reaches, as chips: the configuration (the math and the decisions), the telemetry (the signals), the observability (the derived values) and the experience (the tiles), with a line that counts them.
 
 Dark by default, Light by the switch; every color is a token of `styles/dashboard.css`, set once for each theme.
+
+## Every level, in sync
+
+The owner, 2026-11-23: “We need to map: situation, configuration, user experience, telemetry, observability. These must all be in sync.” And: “when data flows through, the impact must be reflected on all levels.” The dashboard holds that as data and proves it with a check:
+
+- **Situation → configuration.** The inputs live once, in the stack workspace; the decisions pick candidates from the one catalog. The availability objective is an input of the situation now, and the store decision reads it (99.99 % needs a store that survives a region).
+- **Configuration → telemetry.** The catalog of choices declares what each candidate emits (GKE: pods, CPU, memory; Cloud Run: instances, CPU, memory; Cloud SQL: connections; Spanner: sessions; Memorystore: cache hits; a partner API: partner calls and replies; a file drop: files exchanged and replies; the gateways: gateway requests; OpenTelemetry: evidence events). A signal emitted by a decision exists only while the pick emits it, and takes the catalog's words. The telemetry decision carries its sampling step, and every signal's step reads it (`{telemetry-step}`): one point a minute while everything is kept, one every five when traces are sampled.
+- **Telemetry → observability.** Availability, the budget, the burn rate and the headroom are formulas over the signals and the objective; the SLO lines on the charts read the same objective.
+- **Observability → experience.** Every tile names what it draws by reference, and a tile guarded by a signal is drawn only while the signal exists, so picking Cloud Run swaps the pods tile for instances, and Spanner swaps connections for sessions.
+- **The map is generated**, never drawn by hand (`scripts/impact.mjs` in the workspace layer): one graph from the declarations, an edge wherever a formula names a value, a signal is emitted by a decision's pick, or a block refers to a value; a signal the configuration does not emit now and a tile not drawn now are left out. **The check holds** that every input reaches a signal and a tile; an input that changed nothing a person sees would be a finding.
 
 ## How it is built: data, and three generic pieces added to the engine
 
@@ -36,6 +47,8 @@ Everything in this folder is data under the workspace layer's contracts: a layer
 - **Derived values** (`derived`) after the signals: availability is `100 - {errors-mean}`, the budget, the burn rate and the headroom follow. Every number of the math and the derived values also stands in `@facts/<name>` with its label, unit, digits and words.
 - **The chart part** of the block grammar ([scripts/charts.mjs](../workspace-layer/scripts/charts.mjs)): a gauge, a stat, a series, bars, a heatmap, each drawn from the values its block type names, every color a class, every word it says recorded and read back by the check. A plotted chart takes a width about its tile's, so its ticks stay legible in a narrow tile.
 - **One control by name** (`@control/<name>`), so a block can draw one input its own way (the range as pills) beside the controls block that draws them all.
+- **Signals that follow the configuration** (`emitted-by`): the catalog of choices declares each candidate's signals, a signal emitted by a decision exists only while the pick emits it, and a decision's own values stand in formulas (`{telemetry-step}`).
+- **The impact of the situation** (`@impact`, [scripts/impact.mjs](../workspace-layer/scripts/impact.mjs)): what each input reaches at every level, from the declarations, drawn by the map block and held by the check.
 - **Another design on the layer**: the layer file names where it is served and reads the workspace layer's block types before its own; the server, the check and the look take a design's root. The contracts, the renderer, the runtime and its hooks stay the workspace layer's.
 
 The signals are a design of what the dashboard would show. The build replaces the generator with the estate's own telemetry under the same contract (a signal's series, hours, rows and statistics), and nothing above it changes: the tiles, the charts, the SLO arithmetic and the words are the same data.
@@ -46,34 +59,37 @@ The signals are a design of what the dashboard would show. The build replaces th
 |---|---|---|
 | Submissions a minute | peak submissions a second × 60 | a day's curve, the peak hour holding the peak share |
 | Status reads a minute | peak reads × 60 | a day's curve |
-| Partner reply, ms, a row per partner | 420 + 2 × batches in flight, capped at 60 % of the timeout; a spike a day, to the timeout | a walk |
+| Partner reply, ms, a row per partner (emitted by the partner interface) | 420 + 2 × batches in flight, capped at 60 % of the timeout; a spike a day, to the timeout | a walk |
 | Failed requests, % | 0.02 + batches in flight / 4000; a spike a day, up to 0.2 + timeout / 60 | a walk |
-| CPU, % | 12 + 85 × requests / what the pods serve | a day's curve, 30 % between peaks |
-| Memory, % | 38 + batches in flight / 40 | a walk |
-| Pods | pods at peak (a pod for every 25 requests a second with a third of headroom, never fewer than two) | a day's curve, half between peaks |
-| Database connections | 7 a pod of a pool of 10 | a day's curve |
-| Cache hits, %, only with a cache | 80 + reads a batch / 12 | a walk |
+| CPU, % (emitted by the compute) | 12 + 85 × requests / what the pods serve | a day's curve, 30 % between peaks |
+| Memory, % (emitted by the compute) | 38 + batches in flight / 40 | a walk |
+| Pods (GKE) or instances (Cloud Run) | pods at peak (a pod for every 25 requests a second with a third of headroom, never fewer than two) | a day's curve, half between peaks; instances nearly none between |
+| Database connections (Cloud SQL) or Spanner sessions | 7 a pod of a pool of 10 | a day's curve |
+| Cache hits, % (Memorystore) | 80 + reads a batch / 12 | a walk |
+| Gateway requests a minute (emitted by the gateway) | requests a second × 60 | a day's curve |
+| Partner calls a minute (a partner API) or files exchanged an hour (a file drop) | submissions a minute × 1.1; batches a day × peak share | a day's curve |
 | Queue depth | batches in flight at peak | a day's curve, a spike every two days |
 | Reconciliation lag, s | timeout / 2 + batches in flight / 20; a spike every two days, to twice the timeout | a walk |
 | Claims kept, GB | the claims kept, growing by the range's share of the retention | a growth |
-| Evidence events an hour | events a day × peak share | a day's curve |
+| Evidence events an hour (emitted by OpenTelemetry) | events a day × peak share | a day's curve |
 
-The capacity line is what the pods can take a minute with the status reads that come with each batch counted; the range sets every signal's span, and every series ends at 19:00, an hour past the peak, so “now” is the busy evening.
+The capacity line is what the pods can take a minute with the status reads that come with each batch counted; the range sets every signal's span, the telemetry decision its step, and every series ends at 19:00, an hour past the peak, so “now” is the busy evening.
 
 ## What it costs
 
 | Piece | Size |
 |---|---|
-| The dashboard | 27,225 bytes of JSON; its page 141 KB in Dark, no figures |
-| The nine block types | 10,509 bytes in all |
-| The stylesheet | 5,836 bytes |
-| Building a page | milliseconds; the check, the dashboard at every extreme of its situation and every range, about 3 s |
+| The dashboard | 34,563 bytes of JSON; its page 267 KB in Dark, no figures (seventeen signals of up to 600 points each, drawn inline) |
+| The catalog's emitted signals, in the workspace layer | 1,915 bytes over ten candidates |
+| The ten block types | 14,926 bytes in all |
+| The stylesheet | 7,380 bytes |
+| Building a page | milliseconds; the check, the dashboard at every extreme of its situation, every range, every objective and every candidate, about 8 s |
 
-Every read is a file the designs already keep; there are no estate reads and no runs. A signal of 24 hours at 5 minutes is 288 numbers, a week at 17 minutes 600, and nothing of a signal is written anywhere.
+Every read is a file the designs already keep; there are no estate reads and no runs. A signal is at most 600 numbers whatever the range, and nothing of a signal is written anywhere.
 
 ## What the check holds
 
-The workspace layer's check, with this folder as its root: the layer, the block types and the dashboard to their contracts; every reference, formula, signal and decision at the defaults and at every extreme of every input, every range and every candidate chosen (38 situations); no page or page data in the folder; no inline style or script; the runtime's hooks; every class of the stylesheet drawn and every class drawn styled, in both themes and every situation; every word on the page, the charts' ticks and labels included, one the data declares.
+The workspace layer's check, with this folder as its root: the layer, the block types and the dashboard to their contracts; every reference, formula, signal and decision at the defaults and at every extreme of every input, every range, every objective and every candidate chosen (41 situations); a signal emitted by a decision names a decision and a signal some candidate emits; every input reaches a signal and a tile; no page or page data in the folder; no inline style or script; the runtime's hooks; every class of the stylesheet drawn and every class drawn styled, in both themes and every situation; every word on the page, the charts' ticks and labels included, one the data declares.
 
 ## Next
 

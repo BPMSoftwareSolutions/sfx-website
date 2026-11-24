@@ -27,6 +27,7 @@
 .sd-w-4{grid-column:span 4}
 .sd-w-6{grid-column:span 6}
 .sd-w-8{grid-column:span 8}
+.sd-w-12{grid-column:span 12}
 .sd-tile-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
 .sd-tile-title{margin:0;font-size:13px;font-weight:500;color:var(--sd-muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sd-tile-note{font-size:11.5px;color:var(--sd-muted);white-space:nowrap;opacity:.8}
@@ -75,6 +76,24 @@
 .ch-heat-3{fill:var(--sd-heat-3)}
 .ch-heat-4{fill:var(--sd-heat-4)}
 .ch-heat-5{fill:var(--sd-heat-5)}
+
+/* The map from the situation to the tiles: a row per control, a chip per thing it reaches, in the kind's tone. */
+.sd-flow{display:grid;grid-template-columns:1.1fr 2fr 2fr 1.3fr 2.2fr;margin:14px 0 0;border:1px solid var(--sd-line);border-radius:16px;background:var(--sd-tile);overflow:hidden;font-size:12.5px}
+.sd-flow-head,.sd-flow-row{display:contents}
+.sd-flow-cell{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;min-width:0;padding:10px 12px;border-bottom:1px solid var(--sd-line)}
+.sd-flow-row:last-child .sd-flow-cell{border-bottom:0}
+.sd-flow-level{font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-flow-input{align-items:center;gap:6px;font-weight:500}
+.sd-flow-ok{display:inline-flex;color:var(--sd-good)}
+.sd-chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;line-height:1.4;color:var(--sd-text);background:color-mix(in srgb,var(--sd-accent) 24%,transparent)}
+.sd-chip-math{background:color-mix(in srgb,var(--sd-accent) 24%,transparent)}
+.sd-chip-decision{background:color-mix(in srgb,var(--sd-violet) 26%,transparent)}
+.sd-chip-signal{background:color-mix(in srgb,var(--sd-teal) 26%,transparent)}
+.sd-chip-derived{background:color-mix(in srgb,var(--sd-good) 26%,transparent)}
+.sd-chip-view{background:transparent;border:1px solid var(--sd-line)}
+.sd-flow-none{color:var(--sd-muted);font-style:italic}
+.sd-flow-sum{margin:10px 0 0;font-size:12.5px;color:var(--sd-muted)}
+.sd .wb-section-h{margin-top:22px}
 
 /* The grid answers to the view it stands in (the panels narrow it): the KPI tiles go three to a row, then two; the wide tiles take the row. */
 @container (max-width:1100px){

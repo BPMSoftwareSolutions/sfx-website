@@ -81,6 +81,8 @@ export function signalsOf(decl, at, finding) {
   const out = {};
   const look = (/** @type {string} */ name) => { const v = at(name); return v !== undefined ? v : statOf(out, name); };
   for (const [name, d] of Object.entries(decl)) {
+    // A signal the configuration does not emit now (scripts/render.mjs lays the catalog under each): nothing, without a finding.
+    if (d.absent) { out[name] = undefined; continue; }
     const num = (/** @type {string | number | undefined} */ f, /** @type {number} */ fallback, /** @type {string} */ what) => {
       if (f === undefined) return fallback;
       if (typeof f === 'number') return f;

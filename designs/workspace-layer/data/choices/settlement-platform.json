@@ -15,49 +15,129 @@
       "kind": "cloud",
       "mark": "mark-google-cloud",
       "role": "API management in front of admission: per-partner policy, quotas, keys and analytics.",
-      "qualification": "Enforces identity and scope before any batch reaches admission."
+      "qualification": "Enforces identity and scope before any batch reaches admission.",
+      "signals": {
+        "gateway-requests": {
+          "label": "Gateway requests",
+          "unit": "a minute",
+          "digits": 0,
+          "about": "Every request the gateway admits or refuses, per partner policy."
+        }
+      }
     },
     "api-gateway": {
       "title": "Cloud API Gateway",
       "kind": "cloud",
       "mark": "mark-google-cloud",
       "role": "A managed gateway for one API: the contract and the identity policy, nothing more.",
-      "qualification": "Enforces identity and scope before any batch reaches admission."
+      "qualification": "Enforces identity and scope before any batch reaches admission.",
+      "signals": {
+        "gateway-requests": {
+          "label": "Gateway requests",
+          "unit": "a minute",
+          "digits": 0,
+          "about": "Every request the gateway admits or refuses."
+        }
+      }
     },
     "gke": {
       "title": "Google Kubernetes Engine",
       "kind": "cloud",
       "mark": "mark-kubernetes",
       "role": "A cluster you schedule, roll out to and roll back, across regions.",
-      "qualification": "Runs the service; it never defines what admission means."
+      "qualification": "Runs the service; it never defines what admission means.",
+      "signals": {
+        "pods": {
+          "label": "Pods",
+          "unit": "pods",
+          "digits": 0,
+          "about": "Pods running, as the cluster schedules them."
+        },
+        "cpu": {
+          "label": "CPU",
+          "unit": "%",
+          "digits": 0,
+          "about": "Of what runs the service, at the moment."
+        },
+        "memory": {
+          "label": "Memory",
+          "unit": "%",
+          "digits": 0,
+          "about": "Of what runs the service, at the moment."
+        }
+      }
     },
     "cloud-run": {
       "title": "Cloud Run",
       "kind": "cloud",
       "mark": "mark-google-cloud",
       "role": "A request-scaled runtime that scales to zero between closings.",
-      "qualification": "Runs the service; it never defines what admission means."
+      "qualification": "Runs the service; it never defines what admission means.",
+      "signals": {
+        "instances": {
+          "label": "Instances",
+          "unit": "instances",
+          "digits": 0,
+          "about": "Instances serving, scaled by requests, to zero between closings."
+        },
+        "cpu": {
+          "label": "CPU",
+          "unit": "%",
+          "digits": 0,
+          "about": "Of what runs the service, at the moment."
+        },
+        "memory": {
+          "label": "Memory",
+          "unit": "%",
+          "digits": 0,
+          "about": "Of what runs the service, at the moment."
+        }
+      }
     },
     "spanner": {
       "title": "Cloud Spanner",
       "kind": "cloud",
       "mark": "mark-google-cloud-spanner",
       "role": "The authoritative store: one durable claim per admitted batch, consistent across regions.",
-      "qualification": "Holds the durable claim and the idempotency boundary."
+      "qualification": "Holds the durable claim and the idempotency boundary.",
+      "signals": {
+        "sessions": {
+          "label": "Spanner sessions",
+          "unit": "sessions",
+          "digits": 0,
+          "about": "Sessions the service holds open to the store."
+        }
+      }
     },
     "cloud-sql": {
       "title": "Cloud SQL for PostgreSQL",
       "kind": "cloud",
       "mark": "mark-postgresql",
       "role": "The authoritative store in one region: one durable claim per admitted batch.",
-      "qualification": "Holds the durable claim and the idempotency boundary."
+      "qualification": "Holds the durable claim and the idempotency boundary.",
+      "signals": {
+        "connections": {
+          "label": "Database connections",
+          "unit": "connections",
+          "digits": 0,
+          "about": "Connections open to the store, of its pool."
+        }
+      }
     },
     "memorystore": {
       "title": "Memorystore for Redis",
       "kind": "cloud",
       "mark": "mark-redis",
       "role": "A derived cache for status reads, with the freshness each answer states.",
-      "qualification": "Serves status fast; it never decides reconciliation."
+      "qualification": "Serves status fast; it never decides reconciliation.",
+      "signals": {
+        "cache": {
+          "label": "Cache hits",
+          "unit": "%",
+          "digits": 1,
+          "about": "The share of status reads the cache answers."
+        }
+      }
     },
     "read-the-store": {
       "title": "Read the store",
@@ -87,14 +167,42 @@
       "kind": "vendor",
       "glyph": "globe",
       "role": "The partner's own interface: a request, an acknowledgment, and later a confirmation.",
-      "qualification": "Its acknowledgment is never taken for its confirmation."
+      "qualification": "Its acknowledgment is never taken for its confirmation.",
+      "signals": {
+        "latency": {
+          "label": "Partner reply",
+          "unit": "ms",
+          "digits": 0,
+          "about": "How long a settlement partner takes to answer a call."
+        },
+        "partner-calls": {
+          "label": "Partner calls",
+          "unit": "a minute",
+          "digits": 1,
+          "about": "Calls made to the partners, retries counted."
+        }
+      }
     },
     "file-drop": {
       "title": "Partner file drop",
       "kind": "vendor",
       "glyph": "file",
       "role": "The partner's file exchange: a batch file out, a confirmation file back, each kept as an artifact.",
-      "qualification": "Its receipt is never taken for its confirmation."
+      "qualification": "Its receipt is never taken for its confirmation.",
+      "signals": {
+        "latency": {
+          "label": "Partner reply",
+          "unit": "ms",
+          "digits": 0,
+          "about": "How long a settlement partner takes to confirm a file."
+        },
+        "files-exchanged": {
+          "label": "Files exchanged",
+          "unit": "an hour",
+          "digits": 0,
+          "about": "Files dropped to and picked up from the partners."
+        }
+      }
     },
     "terraform": {
       "title": "Terraform",
@@ -129,7 +237,15 @@
       "kind": "dependency",
       "mark": "mark-opentelemetry",
       "role": "Correlated signals for every batch: the trace, the events and the measures that make its evidence.",
-      "qualification": "No batch detail reaches general-purpose telemetry."
+      "qualification": "No batch detail reaches general-purpose telemetry.",
+      "signals": {
+        "events": {
+          "label": "Evidence events",
+          "unit": "an hour",
+          "digits": 0,
+          "about": "Events written to the evidence store."
+        }
+      }
     }
   }
 }

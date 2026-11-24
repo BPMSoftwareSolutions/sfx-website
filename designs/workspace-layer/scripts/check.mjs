@@ -18,6 +18,7 @@
  *     loads;
  *   - every word a page says, read back from the page itself (its text, its tips and labels), is one the data declares: a workspace's sources, its
  *     situation, decisions, signals and charts, or the layer's own words (docs/testing.md rule 8);
+ *   - in a workspace that declares signals, every input reaches a signal and a tile (the impact of the situation shows at every level);
  *   - a workspace that draws a page of the app's at parity draws the same markup, figures aside, as the app's own view does now.
  *
  * Another design built on this layer (designs/sre-dashboard) is checked the same way, with its folder as the root: its own block types, workspaces and
@@ -246,6 +247,21 @@ export async function check(root = DESIGN) {
     }
   }
   report('words', [...new Set(wordFindings)], `${said} words read back from the pages, each one the data declares`);
+
+  // The impact: in a workspace that declares signals, every input reaches the telemetry and the experience (a signal follows from it and a tile
+  // draws what follows), at the defaults, from the declarations alone (scripts/impact.mjs).
+  const impactFindings = [];
+  let traced = 0;
+  for (const id of holding) {
+    if (!effective(L, L.workspaces[id]).ws.signals) continue;
+    const { impact } = renderWorkspace(L, id, { figures: F });
+    for (const r of impact.inputs) {
+      traced += 1;
+      if (!r.signals.length) impactFindings.push(`${id}: ${r.label} (${r.name}) reaches no signal`);
+      if (!r.views.length) impactFindings.push(`${id}: ${r.label} (${r.name}) reaches no tile`);
+    }
+  }
+  report('impact', impactFindings, `${traced} inputs, each reaching a signal and a tile through the configuration`);
 
   // Parity: a workspace that names a page of the app's draws the same markup as that page, as the app's own view draws it now, figures aside.
   const parityFindings = [];

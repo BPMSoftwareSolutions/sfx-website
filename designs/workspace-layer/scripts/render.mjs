@@ -12,10 +12,11 @@
  * the infographic layer's checks.
  *
  *   import { renderWorkspace, problems, inputsOf, effective } from './render.mjs';
- *   renderWorkspace(L, id, { theme, inputs, figures })  -> { top, html, panels, form, title, words, findings, figures, blocks, values, query }: the top
- *                                                          bar's blocks, the page's, the side panels', whether the page is a form, its title, every
- *                                                          word drawn, every finding, every figure placed (kind, reference, layout, overrides, size),
- *                                                          how many blocks were drawn, the inputs' values as set and the address members they came from
+ *   renderWorkspace(L, id, { theme, inputs, figures })  -> { top, html, panels, form, title, words, findings, figures, blocks, values, query, impact }:
+ *                                                          the top bar's blocks, the page's, the side panels', whether the page is a form, its title,
+ *                                                          every word drawn, every finding, every figure placed (kind, reference, layout, overrides,
+ *                                                          size), how many blocks were drawn, the inputs' values as set, the address members they
+ *                                                          came from, and the impact of each input at every level (scripts/impact.mjs)
  *   problems(L, id, { figures, inputs })                -> string[]: every way the workspace breaks its contract, names a block type, slot, glyph,
  *                                                          language, diagram, infographic or mark that is not there, draws a reference with nothing
  *                                                          behind it, or writes a formula or decision that cannot be read, in every theme
@@ -28,6 +29,7 @@ import { ROOT, contracts, said, readsOf, fill } from './layer.mjs';
 import { evaluate, truthy } from './math.mjs';
 import { signalsOf, statOf } from './signals.mjs';
 import { chart } from './charts.mjs';
+import { impactOf } from './impact.mjs';
 
 const { escapeHtml: esc } = await import(pathToFileURL(path.join(ROOT, 'src/lib/html.js')).href);
 const { icon, iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
@@ -498,7 +500,9 @@ function derive(ws, values, ctx, given) {
   let signals = {};
   /** @type {Record<string, number>} */
   const derived = {};
-  const at = (/** @type {string} */ name) => (name in values ? values[name] : name in math ? math[name] : name in picks ? picks[name] : name in derived ? derived[name] : statOf(signals, name));
+  /** A decision's own value, named {<decision>-<member>} (a sampling step the telemetry decision carries). @param {string} name */
+  const extra = (name) => { for (const d of Object.keys(decisions)) if (name.startsWith(`${d}-`)) { const v = decisions[d][name.slice(d.length + 1)]; if (['number', 'string', 'boolean'].includes(typeof v)) return v; } return undefined; };
+  const at = (/** @type {string} */ name) => (name in values ? values[name] : name in math ? math[name] : name in picks ? picks[name] : name in derived ? derived[name] : statOf(signals, name) ?? extra(name));
   for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) {
     try {
       const v = evaluate(m.is, at);
@@ -536,7 +540,24 @@ function derive(ws, values, ctx, given) {
       candidates: candidates.map((id) => record({ id, selected: id === override })), ...words,
     });
   }
-  signals = signalsOf(ws.signals ?? {}, at, (f) => ctx.finding(f));
+  // A signal emitted by a decision exists only while that decision's pick emits it, as the catalogs of choices the workspace reads declare
+  // (each candidate's signals); the catalog's words stand under the signal's own. One no candidate emits could never exist: a finding.
+  const choiceDirs = /** @type {string[]} */ ([].concat(ctx.L.layer.choices ?? []));
+  const catalogs = Object.values(/** @type {Record<string, any>} */ (ws.reads ?? {})).filter((r) => choiceDirs.some((dir) => r.file?.startsWith(`${dir}/`))).map((r) => ctx.L.choices[path.basename(r.file, '.json')]).filter(Boolean);
+  const candidateOf = (/** @type {string} */ id) => catalogs.map((c) => c.candidates[id]).find(Boolean);
+  /** @type {Record<string, any>} */
+  const decl = {};
+  for (const [name, s] of Object.entries(/** @type {Record<string, any>} */ (ws.signals ?? {}))) {
+    const by = s['emitted-by'];
+    if (!by) { decl[name] = s; continue; }
+    const d = ws.decisions?.[by];
+    if (!d) { ctx.finding(`signal ${name}: emitted by ${by}, which is no decision of the workspace`); decl[name] = { absent: true }; continue; }
+    const all = /** @type {string[]} */ (d.candidates ?? [...new Set(d.options.map((/** @type {any} */ o) => o.pick))]);
+    if (!all.some((id) => candidateOf(id)?.signals?.[name])) { ctx.finding(`signal ${name}: no candidate of ${by} (${all.join(', ')}) emits it`); decl[name] = { absent: true }; continue; }
+    const emitted = candidateOf(picks[by])?.signals?.[name];
+    decl[name] = emitted ? { ...emitted, ...s } : { absent: true };
+  }
+  signals = signalsOf(decl, at, (f) => ctx.finding(f));
   for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) {
     try {
       const v = evaluate(m.is, at);
@@ -547,7 +568,7 @@ function derive(ws, values, ctx, given) {
   const facts = {};
   for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) facts[name] = record({ name, value: math[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, words: format(math[name], m.digits ?? 0) });
   for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) facts[name] = record({ name, value: derived[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, words: format(derived[name], m.digits ?? 0) });
-  return { math, decisions, signals, derived, facts };
+  return { math, decisions, signals, derived, facts, decl };
 }
 
 /**
@@ -596,11 +617,11 @@ export function renderWorkspace(L, id, options = {}) {
     if (names.has(k)) ctx.finding(`vars ${k}: a read is already named ${k}`);
     names.set(k, v);
   }
-  for (const k of ['app', 'inputs', 'controls', 'control', 'math', 'decisions', 'signals', 'derived', 'facts']) if (names.has(k)) ctx.finding(`${k} is the layer's own name; a read or var may not take it`);
+  for (const k of ['app', 'inputs', 'controls', 'control', 'math', 'decisions', 'signals', 'derived', 'facts', 'impact']) if (names.has(k)) ctx.finding(`${k} is the layer's own name; a read or var may not take it`);
   names.set('app', L.layer.app);
   const { values, controls, control } = inputsOf(ws.inputs ?? {}, options.inputs ?? {});
   for (const [k, v] of Object.entries(values)) if (options.inputs?.[k] !== undefined) ctx.query[k] = String(v);
-  const { math, decisions, signals, derived, facts } = derive(ws, values, ctx, options.inputs ?? {});
+  const { math, decisions, signals, derived, facts, decl } = derive(ws, values, ctx, options.inputs ?? {});
   names.set('inputs', record(values));
   names.set('controls', controls);
   names.set('control', record(control));
@@ -610,6 +631,12 @@ export function renderWorkspace(L, id, options = {}) {
   names.set('derived', record(derived));
   names.set('facts', record(facts));
   const scope = new Scope(names, null, false);
+  // The impact of the situation (@impact): what each input reaches at every level, from the declarations, in this situation (scripts/impact.mjs).
+  const impact = impactOf(ws, decl, signals, {
+    titleOf: (inst) => { const t = resolve(inst.title, scope, ctx); return t === undefined ? String(inst.block) : wordsOf(t); },
+    drawn: (inst) => (inst.when === undefined || has(resolve(inst.when, scope, ctx))) && (inst.unless === undefined || !has(resolve(inst.unless, scope, ctx))),
+  });
+  names.set('impact', impact);
   const t = ws.title === undefined ? id : resolve(ws.title, scope, ctx);
   const title = t === undefined ? id : wordsOf(t);
   ctx.say(title);
@@ -626,7 +653,7 @@ export function renderWorkspace(L, id, options = {}) {
   }
   // The page is a form when there is anything to set: an input, or a decision with more than one candidate.
   const form = Object.keys(ws.inputs ?? {}).length > 0 || Object.values(decisions).some((d) => d.configurable);
-  return { top, html, panels, form, title, words: ctx.words, findings: ctx.findings, figures: ctx.figures, blocks: ctx.blocks, values, query: ctx.query };
+  return { top, html, panels, form, title, words: ctx.words, findings: ctx.findings, figures: ctx.figures, blocks: ctx.blocks, values, query: ctx.query, impact };
 }
 
 /**

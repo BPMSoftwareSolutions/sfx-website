@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/designs/workspace-layer/choices.draft.json",
   "title": "A catalog of choices (designs/workspace-layer, draft)",
-  "description": "The candidates a workspace's decisions pick among, each with its kind (a cloud service, a dependency, a vendor's application, a design choice), its mark (an artwork asset of the infographic layer's catalogs) or a glyph, its role in a sentence and the qualification it must meet. A workspace reads a catalog like any file and binds a decision's pick to a candidate by id (@platform/candidates/{@decisions/store/pick}/title).",
+  "description": "The candidates a workspace's decisions pick among, each with its kind (a cloud service, a dependency, a vendor's application, a design choice), its mark (an artwork asset of the infographic layer's catalogs) or a glyph, its role in a sentence and the qualification it must meet. A workspace reads a catalog like any file and binds a decision's pick to a candidate by id (@platform/candidates/{@decisions/store/pick}/title). A candidate also declares the signals it emits, so the telemetry a dashboard shows follows the configuration.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -77,6 +77,36 @@
           "qualification": {
             "$ref": "#/$defs/words",
             "description": "What it must meet to be picked."
+          },
+          "signals": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/name"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "unit": {
+                  "$ref": "#/$defs/words"
+                },
+                "digits": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "about": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "description": "The signals this candidate emits while it is in the design, by name, each with its words: what a dashboard may read of it. A workspace's signal emitted by a decision (emitted-by) exists only while that decision's pick emits a signal of its name, and takes these words under its own."
           }
         },
         "anyOf": [
