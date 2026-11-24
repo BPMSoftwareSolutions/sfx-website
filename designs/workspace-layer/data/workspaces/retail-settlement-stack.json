@@ -424,6 +424,64 @@
           "step": 1
         }
       ]
+    },
+    "calls": {
+      "label": "Partner calls",
+      "about": "How admission waits on the partner: the topology between the claim and the partner.",
+      "candidates": [
+        "direct-calls",
+        "queued-calls"
+      ],
+      "options": [
+        {
+          "when": "{in-flight} >= 100 or {timeout} >= 60",
+          "pick": "queued-calls",
+          "because": "{in-flight} batches in flight at peak at a {timeout} s timeout would hold too many requests: a queue carries the call."
+        },
+        {
+          "pick": "direct-calls",
+          "because": "{in-flight} batches in flight at peak can wait on the partner within the request."
+        }
+      ]
+    },
+    "scaling": {
+      "label": "Pod headroom",
+      "about": "How many pods beyond the sized count: the topology of the compute.",
+      "candidates": [
+        "sized-pods",
+        "pods-plus-half",
+        "pods-double"
+      ],
+      "options": [
+        {
+          "when": "{peak} >= 80",
+          "pick": "pods-plus-half",
+          "because": "{peak} % of the day in the busiest hour: half as many pods again absorb the spike."
+        },
+        {
+          "pick": "sized-pods",
+          "because": "A pod for every 25 requests a second with a third of headroom fits {requests} requests a second at peak."
+        }
+      ]
+    },
+    "retries": {
+      "label": "Partner retries",
+      "about": "Whether a failed partner call is tried again.",
+      "candidates": [
+        "no-retry",
+        "retry-backoff"
+      ],
+      "options": [
+        {
+          "when": "{timeout} >= 30",
+          "pick": "retry-backoff",
+          "because": "A {timeout} s timeout leaves room to retry a failed call twice with backoff."
+        },
+        {
+          "pick": "no-retry",
+          "because": "A {timeout} s timeout leaves no room for a retry."
+        }
+      ]
     }
   },
   "panels": {

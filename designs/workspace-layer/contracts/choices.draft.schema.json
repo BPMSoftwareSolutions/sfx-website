@@ -117,6 +117,20 @@
             "minLength": 1,
             "maxLength": 16,
             "description": "Its short name, for a tight place (a diagram node's line, a chip): GKE, Spanner. Absent: the title."
+          },
+          "values": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/name"
+            },
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string",
+                "boolean"
+              ]
+            },
+            "description": "The candidate's own values (a scaling factor, the share of calls that fail), which stand in a formula as {<decision>-<name>} through the decision that picks it, over an option's own; so a topology the person chooses changes the math and the signals, not only the words."
           }
         },
         "anyOf": [

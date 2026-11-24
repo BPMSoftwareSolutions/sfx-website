@@ -516,12 +516,14 @@ function derive(ws, values, ctx, given) {
   /** A decision's own value, named {<decision>-<member>} (a sampling step the telemetry decision carries). @param {string} name */
   const extra = (name) => { for (const d of Object.keys(decisions)) if (name.startsWith(`${d}-`)) { const v = decisions[d][name.slice(d.length + 1)]; if (['number', 'string', 'boolean'].includes(typeof v)) return v; } return undefined; };
   const at = (/** @type {string} */ name) => (name in values ? values[name] : name in math ? math[name] : name in picks ? picks[name] : name in derived ? derived[name] : statOf(signals, name) ?? extra(name));
-  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) {
+  const candidateOf = candidateFinder(ws, ctx.L);
+  /** A result: its formula over what is ready. @param {string} name @param {any} m */
+  const evalMath = (name, m) => {
     try {
       const v = evaluate(m.is, at);
       if (typeof v !== 'number' || !Number.isFinite(v)) { ctx.finding(`math ${name}: ${m.is} comes to ${JSON.stringify(v)}, not a number`); math[name] = 0; } else math[name] = v;
     } catch (e) { ctx.finding(`math ${name}: ${/** @type {Error} */ (e).message}`); math[name] = 0; }
-  }
+  };
   /** A decision's words, with the numbers that decided it: {name} says an input's or a result's value as the page writes it. @param {string} t */
   const fillNames = (t) => t.replace(/\{([a-z][a-z0-9-]*)\}/g, (m, n) => {
     if (n in values) { const d = ws.inputs[n], v = values[n]; return typeof v === 'number' ? format(v, (String(d.step ?? 1).split('.')[1] ?? '').length) : typeof v === 'boolean' ? (v ? d.on : d.off) : String(d.options.find((/** @type {any} */ o) => o.id === v)?.label ?? v); }
@@ -535,14 +537,15 @@ function derive(ws, values, ctx, given) {
     ctx.finding(`{${n}}: nothing is named ${n} among the inputs, the math, the decisions, the derived values and the signals`);
     return m;
   });
-  for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) {
+  /** A decision: the first of its options whose condition holds, the pick, the person's choice, its words and the pick's values. @param {string} name @param {any} d */
+  const evalDecision = (name, d) => {
     /** @type {any} */
     let chosen = null;
     for (const o of d.options) {
       if (o.when === undefined) { chosen = o; break; }
       try { if (truthy(evaluate(o.when, at))) { chosen = o; break; } } catch (e) { ctx.finding(`decision ${name}: ${/** @type {Error} */ (e).message}`); }
     }
-    if (!chosen) { ctx.finding(`decision ${name}: no option holds, and none is the last word (an option without when)`); continue; }
+    if (!chosen) { ctx.finding(`decision ${name}: no option holds, and none is the last word (an option without when)`); return; }
     const { when, pick: suggested, ...rest } = chosen;
     /** @type {string[]} */
     const candidates = d.candidates ?? [...new Set(d.options.map((/** @type {any} */ o) => o.pick))];
@@ -553,14 +556,32 @@ function derive(ws, values, ctx, given) {
     /** @type {Record<string, any>} */
     const words = {};
     for (const [k, v] of Object.entries(rest)) words[k] = typeof v === 'string' ? fillNames(v) : v;
+    // The picked candidate's own values (the catalog's) stand in formulas as {<decision>-<name>}, over the option's, so a candidate the person chose
+    // changes the math and the signals as the suggested one would.
+    const own = candidateOf(pick)?.values ?? {};
     decisions[name] = record({
       name, label: d.label, about: d.about, pick, suggested, chosen: Boolean(override), configurable: candidates.length > 1,
-      candidates: candidates.map((id) => record({ id, selected: id === override })), ...words,
+      candidates: candidates.map((id) => record({ id, selected: id === override })), ...words, ...own,
     });
+  };
+  // The math and the decisions, each evaluated once everything its formulas name is ready, whatever order they are written in: a result may read a
+  // decision's value ({scaling-factor}) and a decision may read a result ({requests}). What names each other round and round is a finding, and is
+  // evaluated as written.
+  const mathNames = Object.keys(ws.math ?? {}), decisionNames = Object.keys(ws.decisions ?? {});
+  const needs = (/** @type {string} */ f) => [...String(f).matchAll(/\{([a-z][a-z0-9-]*)\}/g)].map((m) => m[1]).map((n) => (mathNames.includes(n) ? `math:${n}` : decisionNames.includes(n) ? `decision:${n}` : decisionNames.find((d) => n.startsWith(`${d}-`)) ? `decision:${decisionNames.find((d) => n.startsWith(`${d}-`))}` : null)).filter((x) => x !== null);
+  const pending = [
+    ...mathNames.map((name) => ({ key: `math:${name}`, name, deps: needs(ws.math[name].is), run: () => evalMath(name, ws.math[name]) })),
+    ...decisionNames.map((name) => ({ key: `decision:${name}`, name, deps: ws.decisions[name].options.flatMap((/** @type {any} */ o) => (o.when === undefined ? [] : needs(o.when))), run: () => evalDecision(name, ws.decisions[name]) })),
+  ];
+  const done = new Set();
+  while (pending.length) {
+    const i = pending.findIndex((p) => p.deps.every((k) => k === p.key || done.has(k)));
+    const next = i >= 0 ? pending.splice(i, 1)[0] : pending.shift();
+    if (i < 0 && next) ctx.finding(`${next.key.replace(':', ' ')}: it and what it names name each other round and round; evaluated as written`);
+    if (next) { next.run(); done.add(next.key); }
   }
   // A signal emitted by a decision exists only while that decision's pick emits it, as the catalogs of choices the workspace reads declare
   // (each candidate's signals); the catalog's words stand under the signal's own. One no candidate emits could never exist: a finding.
-  const candidateOf = candidateFinder(ws, ctx.L);
   /** @type {Record<string, any>} */
   const decl = {};
   for (const [name, s] of Object.entries(/** @type {Record<string, any>} */ (ws.signals ?? {}))) {

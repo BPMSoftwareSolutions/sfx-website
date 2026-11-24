@@ -279,6 +279,100 @@
         }
       },
       "short": "OpenTelemetry"
+    },
+    "direct-calls": {
+      "title": "Direct partner calls",
+      "short": "Direct calls",
+      "kind": "design",
+      "glyph": "arrow-right",
+      "role": "Admission calls the partner within the request and waits for the reply.",
+      "qualification": "Fine while the batches in flight stay few and the timeout short.",
+      "values": {
+        "fail-share": 1,
+        "lag-factor": 1,
+        "memory-share": 1
+      }
+    },
+    "queued-calls": {
+      "title": "Queued partner calls",
+      "short": "Queued calls",
+      "kind": "design",
+      "glyph": "rows",
+      "role": "Admission answers on the claim; a queue holds the batch and carries the partner call, and the reconciliation closes it: a request no longer waits on a partner, and a pod no longer holds the batch.",
+      "qualification": "Needs the claim as the authoritative state while the partner answers.",
+      "values": {
+        "fail-share": 0.05,
+        "lag-factor": 1.5,
+        "memory-share": 0.2
+      },
+      "signals": {
+        "queue": {
+          "label": "Queue depth",
+          "unit": "batches",
+          "digits": 0,
+          "glyph": "hourglass",
+          "about": "Batches waiting in the queue for a partner."
+        }
+      }
+    },
+    "sized-pods": {
+      "title": "Pods sized to the peak",
+      "short": "Sized",
+      "kind": "design",
+      "glyph": "cube",
+      "role": "A pod for every 25 requests a second at peak, with a third of headroom.",
+      "qualification": "Holds while the peak hour holds the share the situation says.",
+      "values": {
+        "factor": 1
+      }
+    },
+    "pods-plus-half": {
+      "title": "Half as many pods again",
+      "short": "Pods +50 %",
+      "kind": "design",
+      "glyph": "plus",
+      "role": "The sized pods and half as many again: headroom for a spike.",
+      "qualification": "Costs half as much again in compute.",
+      "values": {
+        "factor": 1.5
+      }
+    },
+    "pods-double": {
+      "title": "Twice the pods",
+      "short": "Pods ×2",
+      "kind": "design",
+      "glyph": "layers",
+      "role": "Twice the sized pods: headroom for a region's worth of load.",
+      "qualification": "Costs twice as much in compute.",
+      "values": {
+        "factor": 2
+      }
+    },
+    "no-retry": {
+      "title": "No retry",
+      "short": "No retry",
+      "kind": "design",
+      "glyph": "x",
+      "role": "A partner call that fails is reported as it is.",
+      "qualification": "Fine while the partners answer within the timeout.",
+      "values": {
+        "fail-share": 1,
+        "latency-factor": 1,
+        "call-factor": 1
+      }
+    },
+    "retry-backoff": {
+      "title": "Retry with backoff",
+      "short": "Retry",
+      "kind": "design",
+      "glyph": "refresh",
+      "role": "A failed partner call is retried twice with backoff, within the timeout.",
+      "qualification": "Needs a timeout long enough for three tries.",
+      "values": {
+        "fail-share": 0.5,
+        "latency-factor": 1.2,
+        "call-factor": 1.3
+      }
     }
   }
 }
