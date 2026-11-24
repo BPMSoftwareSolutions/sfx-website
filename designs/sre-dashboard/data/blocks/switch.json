@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "switch",
+  "label": "Switch",
+  "meaning": "One switch input of the situation drawn as a toggle: its glyph and word, a track with a knob that slides when on, and the state in a word; a checkbox over a hidden off, in the page's form, so a flip draws the page again.",
+  "slots": {
+    "control": {
+      "kind": "data",
+      "required": true,
+      "about": "The control record of a switch input (@control/<name>)."
+    }
+  },
+  "parts": [
+    {
+      "tag": "label",
+      "class": "sd-switch",
+      "children": [
+        {
+          "icon": "@control/glyph",
+          "size": "xs",
+          "when": "@control/glyph"
+        },
+        {
+          "tag": "span",
+          "class": "sd-switch-label",
+          "text": "@control/label"
+        },
+        {
+          "tag": "input",
+          "attrs": {
+            "type": "hidden",
+            "name": "@control/name",
+            "value": "off"
+          }
+        },
+        {
+          "tag": "input",
+          "class": "sd-switch-input",
+          "attrs": {
+            "type": "checkbox",
+            "name": "@control/name",
+            "value": "on",
+            "checked": "@control/value",
+            "data-ws-input": true,
+            "aria-label": "@control/label"
+          }
+        },
+        {
+          "tag": "span",
+          "class": "sd-switch-track",
+          "children": [
+            {
+              "tag": "span",
+              "class": "sd-switch-knob"
+            }
+          ]
+        },
+        {
+          "tag": "span",
+          "class": "sd-switch-state",
+          "text": "@control/state"
+        }
+      ]
+    }
+  ]
+}

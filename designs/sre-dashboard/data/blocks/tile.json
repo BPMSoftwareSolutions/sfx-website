@@ -32,12 +32,16 @@
     "id": {
       "kind": "text",
       "about": "Its id on the page, the anchor an icon on the map links to (tile-cpu)."
+    },
+    "wrap": {
+      "kind": "flag",
+      "about": "Whether the title may wrap to more lines (a scenario's)."
     }
   },
   "parts": [
     {
       "tag": "section",
-      "class": "sd-tile sd-w-{@span}",
+      "class": "sd-tile sd-w-{@span} sd-tile-wrap-{@wrap}",
       "children": [
         {
           "tag": "header",

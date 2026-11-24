@@ -2,7 +2,7 @@
   "$schema": "../../../workspace-layer/contracts/workspace.draft.schema.json",
   "id": "retail-settlement-sre",
   "title": "{@case/title} · SRE",
-  "about": "The SRE dashboard of the settlement platform the situation sizes: the stores, batches, peak, partners, regions and objective a person sets on the left, the math and the architecture choices on the right, and from them the signals the platform would show over a range the person picks, each emitted by what the configuration picked, as clean charts: the SLO and its budget against the objective, submissions against capacity, failed requests, saturation gauges, partner replies by partner, pods or instances, the gateway, the partners, the queue, the lag, the claims kept, the evidence events; and at the foot the map from every control to every level.",
+  "about": "The SRE dashboard of the settlement platform the situation sizes: the controls on the left, the architecture on the right, and from them the signals the platform would show over a range, each emitted by what the configuration picked, as clean charts: the SLO against the objective, submissions against capacity, failed requests, saturation gauges, partners, pods or instances, the gateway, the queue, the lag, the claims, the evidence; a Reveal flow switch that shows one batch through the configuration and every scenario it serves, Flat or Spatial, bound to the same picks and numbers; and at the foot the map from every control to every level.",
   "source": {
     "description": "The settlement stack workspace (designs/workspace-layer/data/workspaces/retail-settlement-stack.json), whose situation, math and decisions this dashboard takes as its own. The signals are generated from that situation by the engine (designs/workspace-layer/scripts/signals.mjs): a design of what the dashboard would show, which the build replaces with the estate's own telemetry under the same contract. No system is measured.",
     "from": "designs/workspace-layer/data/workspaces/retail-settlement-stack.json"
@@ -78,7 +78,11 @@
     "steps-title": "Suggested next steps",
     "report-word": "Report",
     "report-html": "HTML",
-    "report-md": "Markdown"
+    "report-md": "Markdown",
+    "flow-batch-title": "One batch through the configuration",
+    "flow-scenarios-title": "The scenarios it serves",
+    "flow-note": "Flat or Spatial, in the figure's own bar",
+    "scenario-tag": "scenario"
   },
   "inputs": {
     "range": {
@@ -104,6 +108,15 @@
         }
       ],
       "glyph": "clock"
+    },
+    "flow": {
+      "label": "Reveal flow",
+      "kind": "switch",
+      "default": false,
+      "on": "On",
+      "off": "Off",
+      "about": "Show one batch through the configuration and the partner interface, and every scenario it serves, Flat or Spatial.",
+      "glyph": "route"
     }
   },
   "math": {
@@ -611,6 +624,10 @@
           "note": "{@inputs/stores} stores · {@facts/batches-a-day/words} batches a day · regions {@inputs/regions} · partners {@inputs/partners} · {@platform/candidates/{@decisions/compute/pick}/title} on {@platform/candidates/{@decisions/store/pick}/title} · until 19:00",
           "tools": [
             {
+              "block": "switch",
+              "control": "@control/flow"
+            },
+            {
               "block": "health",
               "id": "health",
               "glyph": "shield",
@@ -870,6 +887,261 @@
           "drivers-word": "@drivers-word",
           "glyph": "siren",
           "id": "kpi-burn"
+        },
+        {
+          "block": "tile",
+          "id": "flow-batch",
+          "glyph": "route",
+          "title": "@flow-batch-title",
+          "note": "@flow-note",
+          "span": 12,
+          "when": "@inputs/flow",
+          "drivers-word": "@drivers-word",
+          "body": [
+            {
+              "block": "figure",
+              "id": "batch",
+              "infographic": "retail-settlement-batch",
+              "flows": "all",
+              "play": true,
+              "things": {
+                "data": [
+                  {
+                    "id": "gateway",
+                    "label": "@platform/candidates/{@decisions/gateway/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/gateway/pick}/mark"
+                      }
+                    },
+                    "faces": {
+                      "detail": "{@facts/requests/words} requests a second at peak · {@inputs/partners} partners"
+                    }
+                  },
+                  {
+                    "id": "admission",
+                    "faces": {
+                      "detail": "On {@platform/candidates/{@decisions/compute/pick}/title}: a valid, authorized batch"
+                    },
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/compute/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "claim",
+                    "label": "@platform/candidates/{@decisions/store/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/store/pick}/mark"
+                      }
+                    },
+                    "faces": {
+                      "detail": "{@facts/claims-gb/words} GB kept {@inputs/retention} years"
+                    }
+                  },
+                  {
+                    "id": "artifacts",
+                    "label": "@platform/candidates/{@decisions/artifacts/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/artifacts/pick}/mark"
+                      }
+                    },
+                    "faces": {
+                      "detail": "{@inputs/size} KB a batch"
+                    }
+                  },
+                  {
+                    "id": "partner",
+                    "label": "@platform/candidates/{@decisions/partner/pick}/title",
+                    "glyph": "@platform/candidates/{@decisions/partner/pick}/glyph",
+                    "faces": {
+                      "detail": "{@inputs/partners} partners · {@inputs/timeout} s timeout"
+                    }
+                  },
+                  {
+                    "id": "cache",
+                    "label": "@platform/candidates/{@decisions/cache/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/cache/pick}/mark"
+                      }
+                    },
+                    "faces": {
+                      "detail": "{@facts/peak-reads/words} status reads a second at peak"
+                    }
+                  },
+                  {
+                    "id": "provisioning",
+                    "label": "@platform/candidates/{@decisions/provisioning/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/provisioning/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "build",
+                    "label": "@platform/candidates/{@decisions/build/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/build/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "release",
+                    "label": "@platform/candidates/{@decisions/release/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/release/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "telemetry",
+                    "label": "@platform/candidates/{@decisions/telemetry/pick}/title",
+                    "faces": {
+                      "detail": "@decisions/telemetry/detail"
+                    },
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/telemetry/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "store",
+                    "faces": {
+                      "detail": "{@inputs/stores} stores · {@facts/batches-a-day/words} batches a day"
+                    }
+                  }
+                ]
+              },
+              "title": "@flow-batch-title"
+            }
+          ]
+        },
+        {
+          "block": "tile",
+          "id": "flow-scenarios",
+          "glyph": "checklist",
+          "title": "@flow-scenarios-title",
+          "note": "@flow-note",
+          "span": 12,
+          "when": "@inputs/flow",
+          "drivers-word": "@drivers-word",
+          "body": [
+            {
+              "block": "figure",
+              "id": "scenarios",
+              "infographic": "case-scenarios--studio",
+              "flows": "all",
+              "play": true,
+              "title": "@flow-scenarios-title",
+              "things": {
+                "data": [
+                  {
+                    "id": "operator",
+                    "lines": [
+                      "Store operator",
+                      "{@inputs/stores} stores"
+                    ],
+                    "label": "Store operator · {@inputs/stores} stores"
+                  },
+                  {
+                    "id": "admission",
+                    "lines": [
+                      "Admission",
+                      "@platform/candidates/{@decisions/compute/pick}/short"
+                    ],
+                    "label": "Admission · {@platform/candidates/{@decisions/compute/pick}/title}",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/compute/pick}/mark?"
+                      }
+                    }
+                  },
+                  {
+                    "id": "claim",
+                    "lines": [
+                      "Durable claim",
+                      "@platform/candidates/{@decisions/store/pick}/short"
+                    ],
+                    "label": "Durable claim · {@platform/candidates/{@decisions/store/pick}/title}",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/store/pick}/mark?"
+                      }
+                    }
+                  },
+                  {
+                    "id": "partner",
+                    "lines": [
+                      "Settlement partner",
+                      "@platform/candidates/{@decisions/partner/pick}/short"
+                    ],
+                    "label": "@platform/candidates/{@decisions/partner/pick}/title",
+                    "glyph": "@platform/candidates/{@decisions/partner/pick}/glyph?",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/partner/pick}/mark?"
+                      }
+                    }
+                  },
+                  {
+                    "id": "cache",
+                    "lines": [
+                      "Status reads",
+                      "@platform/candidates/{@decisions/cache/pick}/short"
+                    ],
+                    "label": "Status reads · {@platform/candidates/{@decisions/cache/pick}/title}",
+                    "glyph": "@platform/candidates/{@decisions/cache/pick}/glyph?",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/cache/pick}/mark?"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "each": "@case/scenarios",
+          "as": "s",
+          "blocks": [
+            {
+              "block": "tile",
+              "id": "scenario-{@s/tag}",
+              "glyph": "flask",
+              "title": "@s/title",
+              "span": 4,
+              "when": "@inputs/flow",
+              "body": [
+                {
+                  "block": "gherkin-steps",
+                  "steps": {
+                    "each": "@s/steps",
+                    "as": "step",
+                    "fields": {
+                      "keyword": "@step/keyword",
+                      "text": "@step/text"
+                    }
+                  }
+                },
+                {
+                  "block": "meta",
+                  "code": true,
+                  "text": "{@scenario-tag}: {@s/tag}"
+                }
+              ],
+              "wrap": true
+            }
+          ]
         },
         {
           "block": "tile",

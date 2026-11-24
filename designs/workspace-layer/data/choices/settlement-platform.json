@@ -24,7 +24,8 @@
           "about": "Every request the gateway admits or refuses, per partner policy.",
           "glyph": "route"
         }
-      }
+      },
+      "short": "Apigee"
     },
     "api-gateway": {
       "title": "Cloud API Gateway",
@@ -40,7 +41,8 @@
           "about": "Every request the gateway admits or refuses.",
           "glyph": "route"
         }
-      }
+      },
+      "short": "API Gateway"
     },
     "gke": {
       "title": "Google Kubernetes Engine",
@@ -70,7 +72,8 @@
           "about": "Of what runs the service, at the moment.",
           "glyph": "layers"
         }
-      }
+      },
+      "short": "GKE"
     },
     "cloud-run": {
       "title": "Cloud Run",
@@ -100,7 +103,8 @@
           "about": "Of what runs the service, at the moment.",
           "glyph": "layers"
         }
-      }
+      },
+      "short": "Cloud Run"
     },
     "spanner": {
       "title": "Cloud Spanner",
@@ -116,7 +120,8 @@
           "about": "Sessions the service holds open to the store.",
           "glyph": "connect"
         }
-      }
+      },
+      "short": "Spanner"
     },
     "cloud-sql": {
       "title": "Cloud SQL for PostgreSQL",
@@ -132,7 +137,8 @@
           "about": "Connections open to the store, of its pool.",
           "glyph": "connect"
         }
-      }
+      },
+      "short": "Cloud SQL"
     },
     "memorystore": {
       "title": "Memorystore for Redis",
@@ -148,7 +154,8 @@
           "about": "The share of status reads the cache answers.",
           "glyph": "bolt"
         }
-      }
+      },
+      "short": "Memorystore"
     },
     "read-the-store": {
       "title": "Read the store",
@@ -156,14 +163,16 @@
       "glyph": "database",
       "role": "Status reads go to the authoritative store, with the freshness each answer states.",
       "qualification": "Serves status; it never decides reconciliation.",
-      "mark": "mark-google-cloud"
+      "mark": "mark-google-cloud",
+      "short": "The store"
     },
     "cloud-storage": {
       "title": "Cloud Storage",
       "kind": "cloud",
       "mark": "mark-google-cloud-storage",
       "role": "Immutable, versioned batch artifacts and partner files, referenced by the claim.",
-      "qualification": "Keeps every artifact the evidence refers to, unchanged."
+      "qualification": "Keeps every artifact the evidence refers to, unchanged.",
+      "short": "Cloud Storage"
     },
     "keep-in-store": {
       "title": "Keep artifacts in the store",
@@ -171,7 +180,8 @@
       "glyph": "file",
       "role": "Batch artifacts stay beside their claim while they are few and small.",
       "qualification": "Keeps every artifact the evidence refers to, unchanged.",
-      "mark": "mark-google-cloud"
+      "mark": "mark-google-cloud",
+      "short": "In the store"
     },
     "partner-api": {
       "title": "Settlement partner API",
@@ -194,7 +204,8 @@
           "about": "Calls made to the partners, retries counted.",
           "glyph": "handover"
         }
-      }
+      },
+      "short": "Partner API"
     },
     "file-drop": {
       "title": "Partner file drop",
@@ -217,35 +228,40 @@
           "about": "Files dropped to and picked up from the partners.",
           "glyph": "file"
         }
-      }
+      },
+      "short": "File drop"
     },
     "terraform": {
       "title": "Terraform",
       "kind": "dependency",
       "mark": "mark-terraform",
       "role": "Every environment declared, reviewed and applied the same way.",
-      "qualification": "Provisions what the design names, and nothing by hand."
+      "qualification": "Provisions what the design names, and nothing by hand.",
+      "short": "Terraform"
     },
     "helm": {
       "title": "Helm",
       "kind": "dependency",
       "mark": "mark-helm",
       "role": "The service's release as a chart: a version to roll out, inspect and roll back.",
-      "qualification": "A release can be stopped or rolled back without pretending the partner's effects are."
+      "qualification": "A release can be stopped or rolled back without pretending the partner's effects are.",
+      "short": "Helm"
     },
     "cloud-deploy": {
       "title": "Cloud Deploy",
       "kind": "cloud",
       "mark": "mark-google-cloud",
       "role": "Promotion of a release through stages, with approval where the design asks for it.",
-      "qualification": "A release can be stopped or rolled back without pretending the partner's effects are."
+      "qualification": "A release can be stopped or rolled back without pretending the partner's effects are.",
+      "short": "Cloud Deploy"
     },
     "cloud-build": {
       "title": "Cloud Build",
       "kind": "cloud",
       "mark": "mark-google-cloud",
       "role": "Builds and verifies every release from the same source.",
-      "qualification": "A release is built once and promoted, never rebuilt per stage."
+      "qualification": "A release is built once and promoted, never rebuilt per stage.",
+      "short": "Cloud Build"
     },
     "opentelemetry": {
       "title": "OpenTelemetry",
@@ -261,7 +277,8 @@
           "about": "Events written to the evidence store.",
           "glyph": "statement"
         }
-      }
+      },
+      "short": "OpenTelemetry"
     }
   }
 }

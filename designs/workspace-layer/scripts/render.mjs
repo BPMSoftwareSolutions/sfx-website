@@ -185,7 +185,8 @@ function resolveData(value, scope, ctx) {
   /** @type {Record<string, any>} */
   const out = {};
   for (const [k, v] of Object.entries(value)) { const r = resolveData(v, scope, ctx); if (r !== undefined) out[k] = r; }
-  return out;
+  // A member that loses everything it held (an artwork whose asset the pick has not) is nothing, so the document is not left with an empty shell.
+  return Object.keys(out).length === 0 && Object.keys(value).length > 0 ? undefined : out;
 }
 
 /** One record: each field resolved in its scope, by the field's kind; what it declares, so an absent field is nothing without a finding. @param {Record<string, any>} fields @param {Scope} scope @param {Ctx} ctx @param {Record<string, string>} [kinds] */
@@ -426,13 +427,15 @@ function drawFigure(fig, scope, ctx) {
   if (things !== undefined && !(Array.isArray(things) && things.every((t) => t && typeof t === 'object' && typeof t.id === 'string'))) { ctx.finding('figure: its things are not a list of things, each with an id'); return ''; }
   const G = ctx.F?.G;
   if (kind === 'diagram' && !ctx.L.diagrams.has(ref)) { ctx.finding(`figure: no diagram is named ${ref} in ${ctx.L.layer.diagrams}`); return ''; }
-  if (kind === 'infographic' && G && !G.infographics[ref]) { ctx.finding(`figure: the infographic layer has no infographic ${ref}`); return ''; }
+  const info = kind === 'infographic' && ctx.F ? ctx.F.infographicOf(ref) : null;
+  if (kind === 'infographic' && ctx.F && !info) { ctx.finding(`figure: the infographic layer has no infographic ${ref}, and no Reveal flow is laid out under that name (<diagram>--<layout>)`); return ''; }
   if (kind === 'sheet' && G && !G.sheets[ref]) { ctx.finding(`figure: the infographic layer has no sheet ${ref}`); return ''; }
   if (things !== undefined && kind !== 'infographic') { ctx.finding(`figure ${ref}: only an infographic's things can be overridden`); return ''; }
   if (flows !== undefined && flows !== 'all' && flows !== 'one') { ctx.finding(`figure ${ref}: flows is all or one, not ${JSON.stringify(flows)}`); return ''; }
   const id = typeof named === 'string' ? named : `figure-${ctx.figures.length + 1}`;
   if (ctx.figures.some((f) => f.id === id)) ctx.finding(`figure ${id}: two figures of the page are named ${id}`);
-  const title = given !== undefined ? wordsOf(given) : kind === 'diagram' ? diagramTitle(ctx, ref) : String(G?.[kind === 'sheet' ? 'sheets' : 'infographics'][ref]?.title ?? ref);
+  const flowOf = kind === 'infographic' ? /^(.+)--[a-z0-9-]+$/.exec(ref) : null;
+  const title = given !== undefined ? wordsOf(given) : kind === 'diagram' ? diagramTitle(ctx, ref) : kind === 'sheet' ? String(G?.sheets[ref]?.title ?? ref) : String(info?.doc.title ?? (flowOf && ctx.L.diagrams.has(flowOf[1]) ? diagramTitle(ctx, flowOf[1]) : ref));
   ctx.say(title);
   const size = ctx.F ? ctx.F.sizeOf({ kind, ref, layout }) : null;
   const params = new URLSearchParams();
@@ -452,22 +455,25 @@ function drawFigure(fig, scope, ctx) {
 }
 
 /**
- * The situation as set: each input's value from the page's address (a number clamped to its range and rounded to its step, a choice among its options),
- * else its default; the controls, one record per input with its value, which the controls block draws (@controls); and the same records by the
+ * The situation as set: each input's value from the page's address (a number clamped to its range and rounded to its step, a choice among its options,
+ * a switch on or off), else its default; the controls, one record per input with its value, which the controls block draws (@controls); and the same records by the
  * input's name (@control/<name>), for a block that draws one control of its own.
  * @param {Record<string, any>} decl @param {Record<string, string>} given
  */
 export function inputsOf(decl, given) {
-  /** @type {Record<string, number | string>} */
+  /** @type {Record<string, number | string | boolean>} */
   const values = {};
   /** @type {any[]} */
   const controls = [];
   /** @type {Record<string, any>} */
   const control = {};
   for (const [name, d] of Object.entries(decl)) {
-    /** @type {number | string} */
+    /** @type {number | string | boolean} */
     let v;
-    if (d.kind === 'number') {
+    if (d.kind === 'switch') {
+      // The address carries on or off (a hidden off under the checkbox's on, so unchecked is said too); absent: the default.
+      v = given[name] === undefined || given[name] === '' ? Boolean(d.default) : given[name] === 'on';
+    } else if (d.kind === 'number') {
       const n = Number(given[name]);
       let x = given[name] !== undefined && given[name] !== '' && Number.isFinite(n) ? n : Number(d.default);
       x = Math.min(d.max, Math.max(d.min, x));
@@ -478,7 +484,8 @@ export function inputsOf(decl, given) {
     }
     values[name] = v;
     control[name] = record({
-      name, label: d.label, kind: d.kind, number: d.kind === 'number', choice: d.kind === 'choice', value: v, min: d.min, max: d.max, step: d.step ?? 1, unit: d.unit, about: d.about, glyph: d.glyph, picture: d.picture,
+      name, label: d.label, kind: d.kind, number: d.kind === 'number', choice: d.kind === 'choice', switch: d.kind === 'switch', value: v, min: d.min, max: d.max, step: d.step ?? 1, unit: d.unit, about: d.about, glyph: d.glyph, picture: d.picture,
+      on: d.on, off: d.off, state: d.kind === 'switch' ? (v ? d.on : d.off) : undefined,
       options: d.kind === 'choice' ? d.options.map((/** @type {any} */ o) => record({ id: o.id, label: o.label, selected: o.id === v })) : undefined,
     });
     controls.push(control[name]);
@@ -493,7 +500,7 @@ export function inputsOf(decl, given) {
  * signal generated from its level and shape (scripts/signals.mjs), its statistics named in a formula as {<signal>-now}, -min, -max, -mean, -p95, -sum,
  * -change and -change-share; and each derived value a formula over all of it. Every number the math and the derived values come to stands in @facts
  * too, a record with its label, unit, digits and the words it is written with.
- * @param {any} ws @param {Record<string, number | string>} values @param {Ctx} ctx @param {Record<string, string>} given
+ * @param {any} ws @param {Record<string, number | string | boolean>} values @param {Ctx} ctx @param {Record<string, string>} given
  */
 function derive(ws, values, ctx, given) {
   /** @type {Record<string, number>} */
@@ -517,7 +524,7 @@ function derive(ws, values, ctx, given) {
   }
   /** A decision's words, with the numbers that decided it: {name} says an input's or a result's value as the page writes it. @param {string} t */
   const fillNames = (t) => t.replace(/\{([a-z][a-z0-9-]*)\}/g, (m, n) => {
-    if (n in values) { const d = ws.inputs[n]; return typeof values[n] === 'number' ? format(/** @type {number} */ (values[n]), (String(d.step ?? 1).split('.')[1] ?? '').length) : String(d.options.find((/** @type {any} */ o) => o.id === values[n])?.label ?? values[n]); }
+    if (n in values) { const d = ws.inputs[n], v = values[n]; return typeof v === 'number' ? format(v, (String(d.step ?? 1).split('.')[1] ?? '').length) : typeof v === 'boolean' ? (v ? d.on : d.off) : String(d.options.find((/** @type {any} */ o) => o.id === v)?.label ?? v); }
     if (n in math) return format(math[n], ws.math[n].digits ?? 0);
     if (n in picks) return picks[n];
     if (n in derived) return format(derived[n], ws.derived[n].digits ?? 0);
@@ -641,7 +648,7 @@ export function renderWorkspace(L, id, options = {}) {
   for (const k of ['app', 'inputs', 'controls', 'control', 'math', 'decisions', 'signals', 'derived', 'facts', 'impact', 'remedies', 'query', 'workspace']) if (names.has(k)) ctx.finding(`${k} is the layer's own name; a read or var may not take it`);
   names.set('app', L.layer.app);
   const { values, controls, control } = inputsOf(ws.inputs ?? {}, options.inputs ?? {});
-  for (const [k, v] of Object.entries(values)) if (options.inputs?.[k] !== undefined) ctx.query[k] = String(v);
+  for (const [k, v] of Object.entries(values)) if (options.inputs?.[k] !== undefined) ctx.query[k] = typeof v === 'boolean' ? (v ? 'on' : 'off') : String(v);
   const { math, decisions, signals, derived, facts, decl, remedies } = derive(ws, values, ctx, options.inputs ?? {});
   names.set('inputs', record(values));
   names.set('controls', controls);
@@ -684,7 +691,7 @@ export function renderWorkspace(L, id, options = {}) {
       const said = (/** @type {any} */ v) => (v === undefined || v === null ? undefined : wordsOf(v));
       if (kind === 'input') {
         const d = ws.inputs[key], v = values[key];
-        return { value: typeof v === 'number' ? format(v, (String(d.step ?? 1).split('.')[1] ?? '').length) : String(d.options?.find((/** @type {any} */ o) => o.id === v)?.label ?? v), unit: typeof v === 'number' ? d.unit : undefined, about: d.about };
+        return { value: typeof v === 'number' ? format(v, (String(d.step ?? 1).split('.')[1] ?? '').length) : typeof v === 'boolean' ? (v ? d.on : d.off) : String(d.options?.find((/** @type {any} */ o) => o.id === v)?.label ?? v), unit: typeof v === 'number' ? d.unit : undefined, about: d.about };
       }
       if (kind === 'math' || kind === 'derived') { const d = (kind === 'math' ? ws.math : ws.derived)[key]; return { value: facts[key]?.words, unit: d.unit, about: d.about, formula: d.is }; }
       if (kind === 'decision') {

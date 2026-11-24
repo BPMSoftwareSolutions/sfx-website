@@ -9,6 +9,7 @@
  *   import { figuresOf } from './figures.mjs';
  *   const F = figuresOf();             // the infographic layer read now
  *   F.flowsOf(diagram)                 // -> { G, list } that layer with the diagram laid out in every layout, and the layouts offered
+ *   F.infographicOf(id)                // -> { G, doc } an infographic the layer has, a Reveal flow's in a layout (<diagram>--<layout>), or a derived one
  *   F.sizeOf(figure)                   // -> [W, H] of the figure's canvas, or null
  *   F.markOf(asset)                    // -> the retained PNG's address, or null when no catalog the layer reads has it
  *   F.derive(ws, figure, overrides)    // -> { G, id } the infographic with the overrides laid over its things, under a derived id, in a layer that holds it
@@ -31,7 +32,7 @@ export const ARTWORK_PATH = ig.layer.ARTWORK_PATH;
 export const INFOGRAPHIC_BASE = ig.layer.BASE;
 const DRAFT = { infographic: '../../contracts/infographic.draft.schema.json', sheet: '../../contracts/sheet.draft.schema.json' };
 
-/** Derived figures by id, while the server runs: a derived figure's own page links back to it by id alone. @type {Map<string, any>} */
+/** Derived figures by id, while the server runs, each with the layer its base came from: a derived figure's own page links back to it by id alone. @type {Map<string, { doc: any, G: any }>} */
 const held = new Map();
 
 /** @typedef {{ kind: 'diagram' | 'infographic' | 'sheet', ref: string, layout?: string, things?: any[] }} Figure */
@@ -60,6 +61,17 @@ export function figuresOf() {
       laid.set(diagram, out);
       return out;
     },
+    /**
+     * An infographic with the layer that holds it: the layer's own, a Reveal flow's in a layout (<diagram>--<layout>, laid out by the layer's own
+     * layouts, so a workspace binds a diagram's nodes as it binds a poster's things), or a derived one while it is kept. @param {string} id
+     */
+    infographicOf(id) {
+      if (Object.hasOwn(G.infographics, id)) return { G, doc: G.infographics[id] };
+      const m = /^(.+)--([a-z0-9-]+)$/.exec(id);
+      if (m && G.diagrams.has(m[1])) { const { G: G2 } = F.flowsOf(m[1]); if (Object.hasOwn(G2.infographics, id)) return { G: G2, doc: G2.infographics[id] }; }
+      const kept = held.get(id);
+      return kept ? { G: kept.G, doc: kept.doc } : null;
+    },
     /** The figure's canvas, laid out: [W, H], or null when the figure is not there. @param {Figure} figure */
     sizeOf(figure) {
       const key = `${figure.kind}:${figure.ref}:${figure.layout ?? ''}`;
@@ -72,9 +84,9 @@ export function figuresOf() {
           if (y) { const X = y.kind === 'sheet' ? ig.sheet.sheetOf(G2, y.id).X : ig.engine.expand(G2, y.id); size = [X.W, X.H]; }
         } else if (figure.kind === 'sheet') {
           if (G.sheets[figure.ref]) { const { X } = ig.sheet.sheetOf(G, figure.ref); size = [X.W, X.H]; }
-        } else if (G.infographics[figure.ref]) {
-          const X = ig.engine.expand(G, figure.ref);
-          size = [X.W, X.H];
+        } else {
+          const x = F.infographicOf(figure.ref);
+          if (x) { const X = ig.engine.expand(x.G, figure.ref); size = [X.W, X.H]; }
         }
       } catch { size = null; }
       sizes.set(key, size);
@@ -92,8 +104,9 @@ export function figuresOf() {
      * @param {string} ws @param {string} figureId @param {string} base @param {any[]} overrides
      */
     derive(ws, figureId, base, overrides) {
-      const doc = G.infographics[base];
-      if (!doc) return null;
+      const x = F.infographicOf(base);
+      if (!x) return null;
+      const doc = x.doc;
       const digest = createHash('sha256').update(JSON.stringify(overrides)).digest('hex').slice(0, 10);
       const id = `ws-${ws}-${figureId}-${digest}`.slice(0, 64).replace(/-+$/, '');
       const things = (doc.things ?? []).map((/** @type {any} */ t) => ({ ...t }));
@@ -102,13 +115,13 @@ export function figuresOf() {
         if (i < 0) things.push(structuredClone(o)); else things[i] = ig.engine.merge(things[i], o);
       }
       const derived = { ...doc, id, things, source: { ...doc.source, description: `${doc.source?.description ?? ''} Drawn by the workspace ${ws} (designs/workspace-layer), its words, marks and tones bound to what the workspace reads and decides.`.trim() } };
-      held.set(id, derived);
+      held.set(id, { doc: derived, G: x.G });
       return { G: F.held(id), id };
     },
-    /** The layer that holds a derived figure, by id. @param {string} id */
+    /** The layer that holds a derived figure, by id: the layer its base came from (a Reveal flow's carries its layouts), with the derived one in it. @param {string} id */
     held(id) {
-      const doc = held.get(id);
-      return doc ? { ...G, infographics: { ...G.infographics, [id]: doc } } : null;
+      const kept = held.get(id);
+      return kept ? { ...kept.G, infographics: { ...kept.G.infographics, [id]: kept.doc } } : null;
     },
     /** The infographic layer's own findings for a figure. @param {any} G2 @param {'infographic' | 'sheet'} kind @param {string} id */
     problemsOf(G2, kind, id) {

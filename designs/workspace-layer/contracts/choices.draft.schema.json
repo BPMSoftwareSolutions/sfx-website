@@ -111,6 +111,12 @@
               }
             },
             "description": "The signals this candidate emits while it is in the design, by name, each with its words: what a dashboard may read of it. A workspace's signal emitted by a decision (emitted-by) exists only while that decision's pick emits a signal of its name, and takes these words under its own."
+          },
+          "short": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16,
+            "description": "Its short name, for a tight place (a diagram node's line, a chip): GKE, Spanner. Absent: the title."
           }
         },
         "anyOf": [

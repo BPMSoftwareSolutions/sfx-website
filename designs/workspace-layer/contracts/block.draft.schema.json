@@ -478,7 +478,7 @@
             },
             "infographic": {
               "$ref": "#/$defs/value",
-              "description": "An infographic of the infographic layer, by id (a poster, a card)."
+              "description": "An infographic of the infographic layer, by id (a poster, a card), or a Reveal flow's infographic in a layout (<diagram>--<layout>: case-scenarios--studio), whose things (the diagram's nodes) a workspace binds like a poster's."
             },
             "sheet": {
               "$ref": "#/$defs/value",

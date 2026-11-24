@@ -17,7 +17,9 @@
  *   --inputs   the situation to open the page at, as its address carries it (stores=5000&regions=3)
  *   --drag     drags a panel's splitter by so many pixels before the screenshot (left:-120, right:80), and prints the panel's width before and after
  *   --design   another design built on this layer, by its folder under designs/ (sre-dashboard): its workspaces, its review
- *   --click    clicks the first element the selector finds (an icon on the map), waits for what it lands on to light, and prints where it landed
+ *   --click    clicks the first element the selector finds, in the page or inside an embedded figure (an icon on the map, a figure's Spatial:
+ *              "#flow-scenarios >> [data-ig-view=spatial]" looks inside that tile's figure), waits up to ten seconds for something to light, and
+ *              prints where it landed
  *   --focus    focuses the first element the selector finds (a tile), so what shows on focus shows (its tooltip of key drivers)
  *   --change   changes a control (stores=3000, protocol=files, choose-store=spanner) as a person would, waits for the page to redraw and for what
  *              the control reaches to light, and prints what lit
@@ -72,7 +74,7 @@ if (change) {
   console.log(`  changed ${done}\n  lit ${litNow}`);
 }
 if (click) {
-  const clicked = await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(click)}); if (!el) return 'nothing'; el.click(); return el.getAttribute('href') || el.tagName; })()`);
+  const clicked = await page.evaluate(`(() => { const [outer, inner] = ${JSON.stringify(click)}.split('>>').map((x) => x.trim()); const frames = inner ? [...document.querySelectorAll(outer)].flatMap((o) => (o.tagName === 'IFRAME' ? [o] : [...o.querySelectorAll('iframe')])) : [...document.querySelectorAll('iframe')]; const sel = inner || outer; const el = (inner ? null : document.querySelector(sel)) || frames.map((f) => { try { return f.contentDocument && f.contentDocument.querySelector(sel); } catch { return null; } }).find(Boolean); if (!el) return 'nothing'; el.click(); return el.getAttribute('href') || el.textContent.trim().slice(0, 30) || el.tagName; })()`);
   await page.until(`!!document.querySelector('.is-lit')`, 10000).catch(() => null);
   const landed = await page.evaluate(`JSON.stringify({ hash: location.hash, lit: [...document.querySelectorAll('.is-lit')].map((el) => el.id || el.className) })`);
   console.log(`  clicked ${clicked}\n  landed ${landed}`);

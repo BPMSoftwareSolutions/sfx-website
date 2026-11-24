@@ -101,7 +101,7 @@
       "additionalProperties": {
         "$ref": "#/$defs/input"
       },
-      "description": "The situation the person sets: each a number in a range or a choice among options, with a default. The page's address carries the values (?stores=120), a block of the controls type draws them as a form, and the blocks read them as @inputs/<name>. The controls stand in the scope as @controls, one record per input with its value."
+      "description": "The situation the person sets: each a number in a range, a choice among options or a switch (on or off), with a default. The page's address carries the values (?stores=120), a block of the controls type draws them as a form, and the blocks read them as @inputs/<name>. The controls stand in the scope as @controls, one record per input with its value."
     },
     "math": {
       "type": "object",
@@ -345,6 +345,46 @@
             }
           },
           "description": "One of a few options, set with a select."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "kind",
+            "default",
+            "on",
+            "off"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "kind": {
+              "const": "switch"
+            },
+            "default": {
+              "type": "boolean"
+            },
+            "on": {
+              "$ref": "#/$defs/words",
+              "description": "The word for on."
+            },
+            "off": {
+              "$ref": "#/$defs/words",
+              "description": "The word for off."
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "glyph": {
+              "$ref": "#/$defs/name"
+            },
+            "picture": {
+              "$ref": "#/$defs/name"
+            }
+          },
+          "description": "On or off, set with a switch; the address carries on or off, the value is true or false (@inputs/<name> guards a block; {name} holds in a formula)."
         }
       ]
     },

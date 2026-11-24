@@ -116,9 +116,9 @@ async function answer(req, res, origin, root) {
   // A derived figure's own links (a trace, a view, the theme, the flows) come back to it by id.
   if (p.startsWith(`${INFOGRAPHIC_BASE}infographics/`)) {
     const id = p.slice(`${INFOGRAPHIC_BASE}infographics/`.length);
-    if (isDerived(id)) {
-      const F = figuresOf(), G = F.held(id), { theme } = themeFor(L0, url, req, G?.looks[G.infographics[id].look]?.theme, 'ig-theme');
-      if (!G) return send(res, 404, TEXT, 'not found');
+    const F = figuresOf(), x = isDerived(id) ? { G: F.held(id) } : /--/.test(id) ? F.infographicOf(id) : null;
+    if (x?.G) {
+      const G = x.G, { theme } = themeFor(L0, url, req, G.looks[G.infographics[id].look]?.theme, 'ig-theme');
       return send(res, 200, HTML, figurePage(G, id, url, theme));
     }
   }

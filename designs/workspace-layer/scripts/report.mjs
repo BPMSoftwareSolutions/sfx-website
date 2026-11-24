@@ -31,7 +31,7 @@ export function reportOf(L, id, options = {}) {
   const candidates = Object.assign({}, ...Object.values(L.choices).map((/** @type {any} */ c) => c.candidates));
   /** @type {{ heading: string, columns?: string[], rows?: string[][], lines?: string[] }[]} */
   const sections = [];
-  const value = (/** @type {any} */ c) => c.number ? `${say(c.value)}${c.unit ? ` ${c.unit}` : ''}` : String(c.options?.find((/** @type {any} */ o) => o.id === c.value)?.label ?? c.value);
+  const value = (/** @type {any} */ c) => c.switch ? String(c.state) : c.number ? `${say(c.value)}${c.unit ? ` ${c.unit}` : ''}` : String(c.options?.find((/** @type {any} */ o) => o.id === c.value)?.label ?? c.value);
   sections.push({ heading: W.situation, columns: [W.control, W.value, W.purpose], rows: controls.map((/** @type {any} */ c) => [c.label, value(c), say(c.about)]) });
   sections.push({ heading: W.observability, columns: [W.result, W.value, W.assumption], rows: derivedNames.map((/** @type {string} */ n) => [facts[n].label, `${facts[n].words}${facts[n].unit ? ` ${facts[n].unit}` : ''}`, say(facts[n].about)]) });
   sections.push({

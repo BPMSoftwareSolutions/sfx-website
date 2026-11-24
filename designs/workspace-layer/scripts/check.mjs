@@ -18,7 +18,8 @@
  *     loads;
  *   - every word a page says, read back from the page itself (its text, its tips and labels), is one the data declares: a workspace's sources, its
  *     situation, decisions, signals and charts, or the layer's own words (docs/testing.md rule 8);
- *   - in a workspace that declares signals, every input reaches a signal and a tile (the impact of the situation shows at every level), and
+ *   - in a workspace that declares signals, every input reaches a signal and a tile (the impact of the situation shows at every level; a switch,
+ *     a view's option, reaches a tile on or off), and
  *     everything the map draws carries its icon (icons are the guides);
  *   - every workspace's report (scripts/report.mjs) builds at the defaults as HTML and as Markdown, with no script in the HTML;
  *   - a workspace that draws a page of the app's at parity draws the same markup, figures aside, as the app's own view does now.
@@ -83,6 +84,7 @@ export async function check(root = DESIGN) {
     const extremes = {};
     for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.inputs ?? {}))) {
       if (d.kind === 'number') { extremes[`${name} at its least`] = { [name]: String(d.min) }; extremes[`${name} at its most`] = { [name]: String(d.max) }; }
+      else if (d.kind === 'switch') { extremes[`${name} on`] = { [name]: 'on' }; extremes[`${name} off`] = { [name]: 'off' }; }
       else for (const o of d.options) extremes[`${name} as ${o.id}`] = { [name]: o.id };
     }
     for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) for (const c of d.candidates ?? []) extremes[`${name} chosen as ${c}`] = { [`choose-${name}`]: c };
@@ -121,8 +123,17 @@ export async function check(root = DESIGN) {
   let figuresChecked = 0, derived = 0;
   for (const id of holding) {
     const ws = effective(L, L.workspaces[id]).ws;
+    const seenFlows = new Set();
     for (const [what, inputs] of Object.entries(extremesOf(ws))) {
       for (const f of renderWorkspace(L, id, { figures: F, inputs }).figures) {
+        if (f.kind === 'diagram') {
+          if (seenFlows.has(`${f.ref}/${f.layout}`)) continue;
+          seenFlows.add(`${f.ref}/${f.layout}`);
+          const { G, list } = F.flowsOf(f.ref), y = list.find((/** @type {any} */ x) => x.layout === f.layout);
+          if (!y) { figureFindings.push(`${id}, figure ${f.id} (${what}): ${f.ref} is offered no layout ${f.layout}`); continue; }
+          figureFindings.push(...F.problemsOf(G, y.kind, y.id).map((/** @type {string} */ x) => `${id}, figure ${f.ref} in ${f.layout} (${what}): ${x}`));
+          continue;
+        }
         if (!f.things) continue;
         const d = F.derive(id, f.id, f.ref, f.things);
         if (d) figureFindings.push(...F.problemsOf(d.G, 'infographic', d.id).map((/** @type {string} */ x) => `${id}, figure ${f.id} (${what}): ${x}`));
@@ -145,9 +156,10 @@ export async function check(root = DESIGN) {
         if (!p.length) pages.push(igPages.pageOf(d.G, d.id, { embed: true }));
         derived += 1;
       } else {
-        const p = F.problemsOf(F.G, f.kind, f.ref);
+        const GX = f.kind === 'infographic' ? (F.infographicOf(f.ref)?.G ?? F.G) : F.G;
+        const p = F.problemsOf(GX, f.kind, f.ref);
         figureFindings.push(...p.map((/** @type {string} */ x) => `${id}, figure ${f.ref}: ${x}`));
-        if (!p.length) (f.kind === 'sheet' ? igPages.sheetPageOf : igPages.pageOf)(F.G, f.ref, { embed: true });
+        if (!p.length) (f.kind === 'sheet' ? igPages.sheetPageOf : igPages.pageOf)(GX, f.ref, { embed: true });
       }
       if (!f.size) figureFindings.push(`${id}, figure ${f.id}: its canvas could not be laid out, so its frame has no shape of its own`);
       figuresChecked += 1;
@@ -256,10 +268,17 @@ export async function check(root = DESIGN) {
   const impactFindings = [];
   let traced = 0;
   for (const id of holding) {
-    if (!effective(L, L.workspaces[id]).ws.signals) continue;
+    const ws = effective(L, L.workspaces[id]).ws;
+    if (!ws.signals) continue;
     const { impact } = renderWorkspace(L, id, { figures: F });
     for (const r of impact.inputs) {
       traced += 1;
+      // A switch is a view's option (a Reveal flow), not data flowing through the platform: it must reach a tile when on or off, and no signal.
+      if (ws.inputs[r.name]?.kind === 'switch') {
+        const on = renderWorkspace(L, id, { figures: F, inputs: { [r.name]: 'on' } }).impact.inputs.find((/** @type {any} */ x) => x.name === r.name);
+        if (!r.views.length && !on?.views.length) impactFindings.push(`${id}: ${r.label} (${r.name}) reaches no tile, on or off`);
+        continue;
+      }
       if (!r.signals.length) impactFindings.push(`${id}: ${r.label} (${r.name}) reaches no signal`);
       if (!r.views.length) impactFindings.push(`${id}: ${r.label} (${r.name}) reaches no tile`);
       // Icons are the guides: everything the map draws for the row carries its icon (AGENTS.md rule 6).

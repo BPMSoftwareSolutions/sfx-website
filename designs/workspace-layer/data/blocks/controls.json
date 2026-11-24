@@ -2,7 +2,7 @@
   "$schema": "../../contracts/block.draft.schema.json",
   "id": "controls",
   "label": "Situation controls",
-  "meaning": "The situation's controls: for each number a range with its readout, for each choice a select, each beside its painted tile or its glyph, and the form's own button, so the page works with no script; with the runtime, a change draws the page again beside the panel.",
+  "meaning": "The situation's controls: for each number a range with its readout, for each choice a select, each beside its painted tile or its glyph, and the form's own button, so the page works with no script; with the runtime, a change draws the page again beside the panel; a switch is a checkbox over a hidden off, so unchecked is said too.",
   "slots": {
     "label": {
       "kind": "text",
@@ -25,7 +25,11 @@
         "about": "text",
         "glyph": "value",
         "picture": "value",
-        "options": "data"
+        "options": "data",
+        "switch": "flag",
+        "state": "text",
+        "on": "text",
+        "off": "text"
       }
     },
     "submit": {
@@ -121,6 +125,38 @@
                         "selected": "@o/selected"
                       },
                       "text": "@o/label"
+                    }
+                  ]
+                },
+                {
+                  "tag": "input",
+                  "attrs": {
+                    "type": "hidden",
+                    "name": "@f/name",
+                    "value": "off"
+                  },
+                  "when": "@f/switch"
+                },
+                {
+                  "tag": "label",
+                  "when": "@f/switch",
+                  "children": [
+                    {
+                      "tag": "input",
+                      "attrs": {
+                        "type": "checkbox",
+                        "name": "@f/name",
+                        "value": "on",
+                        "checked": "@f/value",
+                        "data-ws-input": true
+                      }
+                    },
+                    {
+                      "text": " "
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@f/state"
                     }
                   ]
                 },
