@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "situation-icon-stores",
+  "description": "A shopfront with a striped awning, a door, and a display window.",
+  "document": {"width": 128, "height": 128, "background": "transparent"},
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[22,55],[22,106],[106,106],[106,55]]},{"closed":false,"knots":[[13,55],[115,55],[101,28],[27,28],[13,55]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Storefront"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[39,105],[39,73],[58,73],[58,105]]},{"closed":false,"knots":[[74,74],[92,74],[92,88],[74,88],[74,74]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Door and display window"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[47,29],[42,54]]},{"closed":false,"knots":[[81,29],[86,54]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Awning stripes"}]
+  ]
+}

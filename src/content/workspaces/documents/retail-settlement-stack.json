@@ -74,7 +74,7 @@
       "unit": "stores",
       "about": "Stores that settle at closing.",
       "glyph": "company",
-      "picture": "sketch-tile-stores"
+      "picture": "situation-icon-stores"
     },
     "batches": {
       "label": "Batches a store sends",
@@ -85,7 +85,7 @@
       "step": 1,
       "unit": "a day",
       "glyph": "ledger",
-      "picture": "sketch-tile-batch"
+      "picture": "situation-icon-batch"
     },
     "peak": {
       "label": "Share of batches in the busiest hour",
@@ -96,7 +96,7 @@
       "step": 5,
       "unit": "%",
       "glyph": "stopwatch",
-      "picture": "sketch-tile-peak"
+      "picture": "situation-icon-peak"
     },
     "reads": {
       "label": "Status reads per batch",
@@ -107,7 +107,7 @@
       "step": 1,
       "unit": "reads",
       "glyph": "eye",
-      "picture": "sketch-tile-reads"
+      "picture": "situation-icon-reads"
     },
     "timeout": {
       "label": "Partner reply timeout",
@@ -118,7 +118,7 @@
       "step": 1,
       "unit": "s",
       "glyph": "hourglass",
-      "picture": "sketch-tile-timeout"
+      "picture": "situation-icon-timeout"
     },
     "size": {
       "label": "Batch size",
@@ -129,7 +129,7 @@
       "step": 10,
       "unit": "KB",
       "glyph": "measure",
-      "picture": "sketch-tile-size"
+      "picture": "situation-icon-size"
     },
     "retention": {
       "label": "Years of evidence kept",
@@ -140,7 +140,7 @@
       "step": 1,
       "unit": "years",
       "glyph": "calendar",
-      "picture": "sketch-tile-retention"
+      "picture": "situation-icon-retention"
     },
     "regions": {
       "label": "Regions",
@@ -151,7 +151,7 @@
       "step": 1,
       "unit": "regions",
       "glyph": "globe",
-      "picture": "sketch-tile-regions"
+      "picture": "situation-icon-regions"
     },
     "partners": {
       "label": "Settlement partners",
@@ -162,7 +162,7 @@
       "step": 1,
       "unit": "partners",
       "glyph": "handover",
-      "picture": "sketch-tile-partners"
+      "picture": "situation-icon-partners"
     },
     "protocol": {
       "label": "Partner interface",
@@ -180,7 +180,7 @@
       ],
       "about": "How the partner takes a batch and returns its confirmation.",
       "glyph": "protocol",
-      "picture": "sketch-tile-interface"
+      "picture": "situation-icon-interface"
     },
     "objective": {
       "label": "Availability objective",

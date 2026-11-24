@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "situation-icon-retention",
+  "description": "An archive drawer with a clock represents how long evidence is kept.",
+  "document": {"width": 128, "height": 128, "background": "transparent"},
+  "ops": [
+    ["shape.create",{"kind":"roundedRect","rect":[15,23,98,21],"radii":5,"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Archive lid"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[23,44],[23,98],[56,98]]},{"closed":false,"knots":[[105,44],[105,59]]},{"closed":false,"knots":[[48,60],[66,60]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Archive drawer"}],
+    ["shape.create",{"kind":"ellipse","rect":[66,65,45,45],"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Retention clock"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[88,77],[88,88],[99,88]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Retention clock hands"}]
+  ]
+}

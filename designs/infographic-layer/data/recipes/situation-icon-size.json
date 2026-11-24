@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "situation-icon-size",
+  "description": "A folded carton with a dimension arrow represents batch size.",
+  "document": {"width": 128, "height": 128, "background": "transparent"},
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[19,43],[64,20],[109,43],[109,77],[64,97],[19,77],[19,43],[64,65],[109,43]]},{"closed":false,"knots":[[64,65],[64,97]]},{"closed":false,"knots":[[42,32],[86,54]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Carton"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[21,99],[13,107],[21,115]]},{"closed":false,"knots":[[13,107],[115,107]]},{"closed":false,"knots":[[107,99],[115,107],[107,115]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Width measure"}]
+  ]
+}

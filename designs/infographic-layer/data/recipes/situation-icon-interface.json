@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "situation-icon-interface",
+  "description": "An upright plug and connection pins represent the partner interface.",
+  "document": {"width": 128, "height": 128, "background": "transparent"},
+  "ops": [
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[49,17],[49,38]]},{"closed":false,"knots":[[79,17],[79,38]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Connection pins"}],
+    ["shape.create",{"kind":"roundedRect","rect":[34,38,60,44],"radii":13,"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Connector shell"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[49,57],[79,57]]},{"closed":false,"knots":[[64,83],[64,110]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Connector grip and lead"}]
+  ]
+}
