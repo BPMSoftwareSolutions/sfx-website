@@ -1,0 +1,520 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "sketch-tile-reads",
+ "description": "A screen on a stand on warm paper, a status line in cobalt across it and the dots of its readers: the status reads each batch gets.",
+ "document": {
+  "width": 320,
+  "height": 320,
+  "background": "#F3EBDD"
+ },
+ "ops": [
+  {
+   "motif": "paint-paper",
+   "with": {
+    "seed": 24
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         40,
+         56
+        ],
+        [
+         280,
+         50
+        ],
+        [
+         284,
+         214
+        ],
+        [
+         44,
+         220
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#2B3444",
+    "seed": 151,
+    "rough": 12
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         56,
+         70
+        ],
+        [
+         264,
+         64
+        ],
+        [
+         268,
+         200
+        ],
+        [
+         60,
+         206
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#F4F1E6",
+    "seed": 152,
+    "rough": 6,
+    "drag": 3,
+    "opacity": 1
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         146,
+         220
+        ],
+        [
+         174,
+         220
+        ],
+        [
+         184,
+         262
+        ],
+        [
+         136,
+         262
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         100,
+         262
+        ],
+        [
+         220,
+         262
+        ],
+        [
+         226,
+         276
+        ],
+        [
+         94,
+         276
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#5B6B86",
+    "seed": 153
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        {
+         "anchor": [
+          96,
+          96
+         ],
+         "in": [
+          89.4,
+          96
+         ],
+         "out": [
+          102.6,
+          96
+         ]
+        },
+        {
+         "anchor": [
+          108,
+          108
+         ],
+         "in": [
+          108,
+          101.4
+         ],
+         "out": [
+          108,
+          114.6
+         ]
+        },
+        {
+         "anchor": [
+          96,
+          120
+         ],
+         "in": [
+          102.6,
+          120
+         ],
+         "out": [
+          89.4,
+          120
+         ]
+        },
+        {
+         "anchor": [
+          84,
+          108
+         ],
+         "in": [
+          84,
+          114.6
+         ],
+         "out": [
+          84,
+          101.4
+         ]
+        }
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        {
+         "anchor": [
+          138,
+          96
+         ],
+         "in": [
+          131.4,
+          96
+         ],
+         "out": [
+          144.6,
+          96
+         ]
+        },
+        {
+         "anchor": [
+          150,
+          108
+         ],
+         "in": [
+          150,
+          101.4
+         ],
+         "out": [
+          150,
+          114.6
+         ]
+        },
+        {
+         "anchor": [
+          138,
+          120
+         ],
+         "in": [
+          144.6,
+          120
+         ],
+         "out": [
+          131.4,
+          120
+         ]
+        },
+        {
+         "anchor": [
+          126,
+          108
+         ],
+         "in": [
+          126,
+          114.6
+         ],
+         "out": [
+          126,
+          101.4
+         ]
+        }
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        {
+         "anchor": [
+          180,
+          96
+         ],
+         "in": [
+          173.4,
+          96
+         ],
+         "out": [
+          186.6,
+          96
+         ]
+        },
+        {
+         "anchor": [
+          192,
+          108
+         ],
+         "in": [
+          192,
+          101.4
+         ],
+         "out": [
+          192,
+          114.6
+         ]
+        },
+        {
+         "anchor": [
+          180,
+          120
+         ],
+         "in": [
+          186.6,
+          120
+         ],
+         "out": [
+          173.4,
+          120
+         ]
+        },
+        {
+         "anchor": [
+          168,
+          108
+         ],
+         "in": [
+          168,
+          114.6
+         ],
+         "out": [
+          168,
+          101.4
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "color": "#3E7B5A",
+    "seed": 154,
+    "rough": 6
+   }
+  },
+  {
+   "motif": "paint-graphite",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         40,
+         56
+        ],
+        [
+         280,
+         50
+        ],
+        [
+         284,
+         214
+        ],
+        [
+         44,
+         220
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         56,
+         70
+        ],
+        [
+         264,
+         64
+        ],
+        [
+         268,
+         200
+        ],
+        [
+         60,
+         206
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         146,
+         220
+        ],
+        [
+         174,
+         220
+        ],
+        [
+         184,
+         262
+        ],
+        [
+         136,
+         262
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         94,
+         276
+        ],
+        [
+         226,
+         276
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         80,
+         146
+        ],
+        [
+         240,
+         142
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         80,
+         170
+        ],
+        [
+         200,
+         167
+        ]
+       ]
+      }
+     ]
+    },
+    "seed": 155,
+    "width": 2
+   }
+  },
+  {
+   "motif": "paint-pastel",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        {
+         "anchor": [
+          70,
+          186
+         ],
+         "in": [
+          58,
+          188
+         ],
+         "out": [
+          82,
+          184
+         ]
+        },
+        {
+         "anchor": [
+          140,
+          176
+         ],
+         "in": [
+          117,
+          176
+         ],
+         "out": [
+          163,
+          176
+         ]
+        },
+        {
+         "anchor": [
+          210,
+          184
+         ],
+         "in": [
+          190,
+          184
+         ],
+         "out": [
+          230,
+          184
+         ]
+        },
+        {
+         "anchor": [
+          262,
+          178
+         ],
+         "in": [
+          253,
+          179
+         ],
+         "out": [
+          271,
+          177
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "color": "#2D5BD7",
+    "seed": 156,
+    "width": 14
+   }
+  }
+ ]
+}

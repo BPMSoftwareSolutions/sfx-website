@@ -1,0 +1,444 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "sketch-tile-retention",
+ "description": "Archive boxes on a shelf on warm paper, the years marked, a cobalt stroke along the shelf: how long the evidence is kept.",
+ "document": {
+  "width": 320,
+  "height": 320,
+  "background": "#F3EBDD"
+ },
+ "ops": [
+  {
+   "motif": "paint-paper",
+   "with": {
+    "seed": 27
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         30,
+         250
+        ],
+        [
+         290,
+         250
+        ],
+        [
+         290,
+         266
+        ],
+        [
+         30,
+         266
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#8C6A4E",
+    "seed": 181
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         40,
+         170
+        ],
+        [
+         118,
+         170
+        ],
+        [
+         118,
+         250
+        ],
+        [
+         40,
+         250
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         200,
+         170
+        ],
+        [
+         278,
+         170
+        ],
+        [
+         278,
+         250
+        ],
+        [
+         200,
+         250
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#C8894A",
+    "seed": 182,
+    "streak": 90
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         122,
+         170
+        ],
+        [
+         196,
+         170
+        ],
+        [
+         196,
+         250
+        ],
+        [
+         122,
+         250
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         80,
+         90
+        ],
+        [
+         160,
+         90
+        ],
+        [
+         160,
+         170
+        ],
+        [
+         80,
+         170
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#D7C6A8",
+    "seed": 183,
+    "streak": 90
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         52,
+         190
+        ],
+        [
+         106,
+         190
+        ],
+        [
+         106,
+         206
+        ],
+        [
+         52,
+         206
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         134,
+         190
+        ],
+        [
+         184,
+         190
+        ],
+        [
+         184,
+         206
+        ],
+        [
+         134,
+         206
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         212,
+         190
+        ],
+        [
+         266,
+         190
+        ],
+        [
+         266,
+         206
+        ],
+        [
+         212,
+         206
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         92,
+         110
+        ],
+        [
+         148,
+         110
+        ],
+        [
+         148,
+         126
+        ],
+        [
+         92,
+         126
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#FBF7EE",
+    "seed": 184,
+    "opacity": 1,
+    "rough": 6
+   }
+  },
+  {
+   "motif": "paint-graphite",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         40,
+         170
+        ],
+        [
+         118,
+         170
+        ],
+        [
+         118,
+         250
+        ],
+        [
+         40,
+         250
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         122,
+         170
+        ],
+        [
+         196,
+         170
+        ],
+        [
+         196,
+         250
+        ],
+        [
+         122,
+         250
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         200,
+         170
+        ],
+        [
+         278,
+         170
+        ],
+        [
+         278,
+         250
+        ],
+        [
+         200,
+         250
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         80,
+         90
+        ],
+        [
+         160,
+         90
+        ],
+        [
+         160,
+         170
+        ],
+        [
+         80,
+         170
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         30,
+         250
+        ],
+        [
+         290,
+         250
+        ],
+        [
+         290,
+         266
+        ],
+        [
+         30,
+         266
+        ]
+       ]
+      }
+     ]
+    },
+    "seed": 185,
+    "width": 2
+   }
+  },
+  {
+   "motif": "paint-pastel",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        {
+         "anchor": [
+          20,
+          280
+         ],
+         "in": [
+          3,
+          281
+         ],
+         "out": [
+          37,
+          279
+         ]
+        },
+        {
+         "anchor": [
+          120,
+          276
+         ],
+         "in": [
+          87,
+          276
+         ],
+         "out": [
+          153,
+          276
+         ]
+        },
+        {
+         "anchor": [
+          220,
+          282
+         ],
+         "in": [
+          190,
+          282
+         ],
+         "out": [
+          250,
+          282
+         ]
+        },
+        {
+         "anchor": [
+          300,
+          278
+         ],
+         "in": [
+          287,
+          279
+         ],
+         "out": [
+          313,
+          277
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "color": "#2D5BD7",
+    "seed": 186,
+    "width": 12
+   }
+  }
+ ]
+}

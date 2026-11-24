@@ -2,9 +2,41 @@
   "$schema": "../../contracts/block.draft.schema.json",
   "id": "choices",
   "label": "Choices",
-  "meaning": "What the situation decided: one row per decision, with the candidate picked (its mark or glyph, its title, its kind) and why, in the decision's own words with the numbers that decided it.",
+  "meaning": "The architecture the situation suggests, one card per decision: the candidate in use (its mark or glyph, its title, its kind, its role), why the situation suggests what it suggests, and, where there is a choice, a select to use another candidate instead, the suggestion still named.",
   "slots": {
-    "items": { "kind": "list", "required": true, "fields": { "label": "text", "title": "text", "kind": "text", "mark": "value", "glyph": "value", "because": "text", "role": "text" } }
+    "items": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "name": "value",
+        "label": "text",
+        "title": "text",
+        "kind": "text",
+        "mark": "value",
+        "glyph": "value",
+        "role": "text",
+        "because": "text",
+        "suggested": "text",
+        "chosen": "flag",
+        "configurable": "flag",
+        "candidates": "list"
+      }
+    },
+    "use": {
+      "kind": "text",
+      "required": true,
+      "about": "The select's label (Use)."
+    },
+    "suggested": {
+      "kind": "text",
+      "required": true,
+      "about": "The word for the suggestion (Suggested)."
+    },
+    "chosen": {
+      "kind": "text",
+      "required": true,
+      "about": "The words for a candidate the person picked instead (Chosen by you)."
+    }
   },
   "parts": [
     {
@@ -17,23 +49,124 @@
           "as": "c",
           "class": "ws-choice",
           "children": [
-            { "tag": "span", "class": "ws-choice-mark", "children": [{ "mark": "@c/mark" }], "when": "@c/mark" },
-            { "tag": "span", "class": "ws-choice-mark ws-choice-glyph", "children": [{ "icon": "@c/glyph" }], "unless": "@c/mark" },
+            {
+              "tag": "span",
+              "class": "ws-choice-mark",
+              "children": [
+                {
+                  "mark": "@c/mark"
+                }
+              ],
+              "when": "@c/mark"
+            },
+            {
+              "tag": "span",
+              "class": "ws-choice-mark ws-choice-glyph",
+              "children": [
+                {
+                  "icon": "@c/glyph"
+                }
+              ],
+              "unless": "@c/mark"
+            },
             {
               "tag": "div",
               "class": "ws-choice-body",
               "children": [
-                { "tag": "span", "class": "wb-ls-meta", "text": "@c/label" },
+                {
+                  "tag": "span",
+                  "class": "wb-ls-meta",
+                  "text": "@c/label"
+                },
                 {
                   "tag": "div",
                   "class": "ws-choice-head",
                   "children": [
-                    { "tag": "b", "text": "@c/title" },
-                    { "tag": "span", "class": "wb-tag wb-tag-muted", "text": "@c/kind" }
+                    {
+                      "tag": "b",
+                      "text": "@c/title"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "wb-tag wb-tag-muted",
+                      "text": "@c/kind"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "wb-tag wb-tag-gold",
+                      "text": "@chosen",
+                      "when": "@c/chosen"
+                    }
                   ]
                 },
-                { "tag": "p", "class": "ws-choice-role", "text": "@c/role", "when": "@c/role" },
-                { "tag": "p", "class": "ws-choice-why", "text": "@c/because" }
+                {
+                  "tag": "p",
+                  "class": "ws-choice-role",
+                  "text": "@c/role",
+                  "when": "@c/role"
+                },
+                {
+                  "tag": "p",
+                  "class": "ws-choice-why",
+                  "children": [
+                    {
+                      "tag": "b",
+                      "text": "{@suggested}: {@c/suggested}. ",
+                      "when": "@c/chosen"
+                    },
+                    {
+                      "text": "@c/because"
+                    }
+                  ]
+                },
+                {
+                  "tag": "label",
+                  "class": "ws-choice-use",
+                  "when": "@c/configurable",
+                  "children": [
+                    {
+                      "tag": "span",
+                      "text": "@use"
+                    },
+                    {
+                      "tag": "select",
+                      "class": "ws-control-select",
+                      "attrs": {
+                        "name": "choose-{@c/name}",
+                        "data-ws-input": true
+                      },
+                      "children": [
+                        {
+                          "tag": "option",
+                          "attrs": {
+                            "value": "",
+                            "selected": true
+                          },
+                          "text": "{@suggested} · {@c/suggested}",
+                          "unless": "@c/chosen"
+                        },
+                        {
+                          "tag": "option",
+                          "attrs": {
+                            "value": ""
+                          },
+                          "text": "{@suggested} · {@c/suggested}",
+                          "when": "@c/chosen"
+                        },
+                        {
+                          "tag": "option",
+                          "each": "@c/candidates",
+                          "as": "o",
+                          "attrs": {
+                            "value": "@o/id",
+                            "selected": "@o/selected"
+                          },
+                          "text": "@o/title"
+                        }
+                      ]
+                    }
+                  ]
+                }
               ]
             }
           ]

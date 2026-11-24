@@ -19,7 +19,10 @@
     "batch-title": "One batch end to end",
     "batch-note": "On the services the situation picks",
     "stack-title": "How the settlement stack works",
-    "choices-note": "Picked by the situation and the math"
+    "architecture-title": "The architecture",
+    "use": "Use",
+    "suggested": "Suggested",
+    "chosen": "Chosen by you"
   },
   "theme": "light",
   "reads": {
@@ -69,7 +72,9 @@
       "max": 5000,
       "step": 1,
       "unit": "stores",
-      "about": "Stores that settle at closing."
+      "about": "Stores that settle at closing.",
+      "glyph": "company",
+      "picture": "sketch-tile-stores"
     },
     "batches": {
       "label": "Batches a store sends",
@@ -78,7 +83,9 @@
       "min": 1,
       "max": 12,
       "step": 1,
-      "unit": "a day"
+      "unit": "a day",
+      "glyph": "ledger",
+      "picture": "sketch-tile-batch"
     },
     "peak": {
       "label": "Share of batches in the busiest hour",
@@ -87,7 +94,9 @@
       "min": 10,
       "max": 100,
       "step": 5,
-      "unit": "%"
+      "unit": "%",
+      "glyph": "stopwatch",
+      "picture": "sketch-tile-peak"
     },
     "reads": {
       "label": "Status reads per batch",
@@ -96,7 +105,9 @@
       "min": 1,
       "max": 200,
       "step": 1,
-      "unit": "reads"
+      "unit": "reads",
+      "glyph": "eye",
+      "picture": "sketch-tile-reads"
     },
     "timeout": {
       "label": "Partner reply timeout",
@@ -105,7 +116,9 @@
       "min": 1,
       "max": 120,
       "step": 1,
-      "unit": "s"
+      "unit": "s",
+      "glyph": "hourglass",
+      "picture": "sketch-tile-timeout"
     },
     "size": {
       "label": "Batch size",
@@ -114,7 +127,9 @@
       "min": 20,
       "max": 5000,
       "step": 10,
-      "unit": "KB"
+      "unit": "KB",
+      "glyph": "measure",
+      "picture": "sketch-tile-size"
     },
     "retention": {
       "label": "Years of evidence kept",
@@ -123,7 +138,9 @@
       "min": 1,
       "max": 10,
       "step": 1,
-      "unit": "years"
+      "unit": "years",
+      "glyph": "calendar",
+      "picture": "sketch-tile-retention"
     },
     "regions": {
       "label": "Regions",
@@ -132,7 +149,9 @@
       "min": 1,
       "max": 3,
       "step": 1,
-      "unit": "regions"
+      "unit": "regions",
+      "glyph": "globe",
+      "picture": "sketch-tile-regions"
     },
     "partners": {
       "label": "Settlement partners",
@@ -141,7 +160,9 @@
       "min": 1,
       "max": 6,
       "step": 1,
-      "unit": "partners"
+      "unit": "partners",
+      "glyph": "handover",
+      "picture": "sketch-tile-partners"
     },
     "protocol": {
       "label": "Partner interface",
@@ -157,7 +178,9 @@
           "label": "File drop"
         }
       ],
-      "about": "How the partner takes a batch and returns its confirmation."
+      "about": "How the partner takes a batch and returns its confirmation.",
+      "glyph": "protocol",
+      "picture": "sketch-tile-interface"
     }
   },
   "math": {
@@ -217,6 +240,10 @@
           "pick": "api-gateway",
           "because": "One partner in one region needs a managed gateway and the identity policy, nothing more."
         }
+      ],
+      "candidates": [
+        "api-gateway",
+        "apigee"
       ]
     },
     "compute": {
@@ -231,6 +258,10 @@
           "pick": "cloud-run",
           "because": "{requests} requests a second at peak fits a request-scaled runtime that scales to zero between closings."
         }
+      ],
+      "candidates": [
+        "cloud-run",
+        "gke"
       ]
     },
     "store": {
@@ -245,6 +276,10 @@
           "pick": "cloud-sql",
           "because": "{peak-submissions} submissions a second in one region: a regional relational store holds every claim."
         }
+      ],
+      "candidates": [
+        "cloud-sql",
+        "spanner"
       ]
     },
     "cache": {
@@ -259,6 +294,10 @@
           "pick": "read-the-store",
           "because": "{peak-reads} status reads a second at peak: the store answers them, with the freshness each answer states."
         }
+      ],
+      "candidates": [
+        "read-the-store",
+        "memorystore"
       ]
     },
     "artifacts": {
@@ -273,6 +312,10 @@
           "pick": "keep-in-store",
           "because": "{claims-gb} GB over {retention} years stays beside the claims that refer to it."
         }
+      ],
+      "candidates": [
+        "keep-in-store",
+        "cloud-storage"
       ]
     },
     "partner": {
@@ -287,6 +330,10 @@
           "pick": "partner-api",
           "because": "A request, an acknowledgment, and a confirmation later; the acknowledgment is never taken for the confirmation."
         }
+      ],
+      "candidates": [
+        "partner-api",
+        "file-drop"
       ]
     },
     "provisioning": {
@@ -319,6 +366,10 @@
           "pick": "cloud-deploy",
           "because": "A request-scaled runtime takes a release through its stages, with approval where the design asks for it."
         }
+      ],
+      "candidates": [
+        "cloud-deploy",
+        "helm"
       ]
     },
     "telemetry": {
@@ -334,6 +385,67 @@
           "pick": "opentelemetry",
           "because": "{events-a-day} evidence events a day: keep every trace and every event.",
           "detail": "Every trace and event kept"
+        }
+      ]
+    }
+  },
+  "panels": {
+    "left": {
+      "title": "@situation-title",
+      "blocks": [
+        {
+          "block": "paragraph",
+          "text": "@situation-note"
+        },
+        {
+          "block": "controls",
+          "label": "@controls-label",
+          "fields": "@controls",
+          "submit": "@recalculate"
+        }
+      ]
+    },
+    "right": {
+      "title": "@architecture-title",
+      "blocks": [
+        {
+          "block": "paragraph",
+          "text": {
+            "text": "@case/question",
+            "spans": "code"
+          }
+        },
+        {
+          "block": "choices",
+          "use": "@use",
+          "suggested": "@suggested",
+          "chosen": "@chosen",
+          "items": {
+            "each": "@decisions",
+            "as": "d",
+            "fields": {
+              "name": "@d/name",
+              "label": "@d/label",
+              "title": "@platform/candidates/{@d/pick}/title",
+              "kind": "@platform/kinds/{@platform/candidates/{@d/pick}/kind}",
+              "mark": "@platform/candidates/{@d/pick}/mark?",
+              "glyph": "@platform/candidates/{@d/pick}/glyph?",
+              "role": "@platform/candidates/{@d/pick}/role",
+              "because": "@d/because",
+              "suggested": "@platform/candidates/{@d/suggested}/title",
+              "chosen": "@d/chosen",
+              "configurable": "@d/configurable",
+              "candidates": {
+                "each": "@d/candidates",
+                "as": "o",
+                "fields": {
+                  "id": "@o/id",
+                  "title": "@platform/candidates/{@o/id}/title",
+                  "selected": "@o/selected"
+                }
+              }
+            }
+          }
         }
       ]
     }
@@ -383,20 +495,6 @@
             "text": "@case/note",
             "spans": "code"
           }
-        }
-      ]
-    },
-    {
-      "block": "section",
-      "title": "@situation-title",
-      "note": "@situation-note",
-      "id": "situation",
-      "body": [
-        {
-          "block": "controls",
-          "label": "@controls-label",
-          "fields": "@controls",
-          "submit": "@recalculate"
         }
       ]
     },
@@ -764,38 +862,6 @@
                 }
               }
             ]
-          }
-        }
-      ]
-    },
-    {
-      "block": "section",
-      "title": "@words/case/providers",
-      "note": "@choices-note",
-      "id": "choices",
-      "body": [
-        {
-          "block": "paragraph",
-          "class": "wb-ls-instruction",
-          "text": {
-            "text": "@case/question",
-            "spans": "code"
-          }
-        },
-        {
-          "block": "choices",
-          "items": {
-            "each": "@decisions",
-            "as": "d",
-            "fields": {
-              "label": "@d/label",
-              "title": "@platform/candidates/{@d/pick}/title",
-              "kind": "@platform/kinds/{@platform/candidates/{@d/pick}/kind}",
-              "mark": "@platform/candidates/{@d/pick}/mark?",
-              "glyph": "@platform/candidates/{@d/pick}/glyph?",
-              "role": "@platform/candidates/{@d/pick}/role",
-              "because": "@d/because"
-            }
           }
         }
       ]

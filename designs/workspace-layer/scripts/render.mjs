@@ -10,9 +10,10 @@
  * from the page and holds each figure to the infographic layer's checks.
  *
  *   import { renderWorkspace, problems, inputsOf } from './render.mjs';
- *   renderWorkspace(L, id, { theme, inputs, figures })  -> { top, html, title, words, findings, figures, blocks, values }: the top bar's blocks, the
- *                                                          page's, its title, every word drawn, every finding, every figure placed (kind, reference,
- *                                                          layout, overrides, size), how many blocks were drawn, and the inputs' values as set
+ *   renderWorkspace(L, id, { theme, inputs, figures })  -> { top, html, panels, form, title, words, findings, figures, blocks, values, query }: the top
+ *                                                          bar's blocks, the page's, the side panels', whether the page is a form, its title, every
+ *                                                          word drawn, every finding, every figure placed (kind, reference, layout, overrides, size),
+ *                                                          how many blocks were drawn, the inputs' values as set and the address members they came from
  *   problems(L, id, { figures, inputs })                -> string[]: every way the workspace breaks its contract, names a block type, slot, glyph,
  *                                                          language, diagram, infographic or mark that is not there, draws a reference with nothing
  *                                                          behind it, or writes a formula or decision that cannot be read, in every theme
@@ -322,13 +323,13 @@ function drawIcon(part, scope, ctx) {
   return String(icon(name, size || undefined));
 }
 
-/** A product's mark: the retained tile of an artwork asset the infographic layer's catalogs hold. @param {any} part @param {Scope} scope @param {Ctx} ctx */
+/** A product's mark or a painted tile: the retained PNG of an artwork asset the infographic layer's catalogs hold. @param {any} part @param {Scope} scope @param {Ctx} ctx */
 function drawMark(part, scope, ctx) {
   const asset = resolve(part.mark, scope, ctx);
   if (asset === undefined) return '';
   const src = ctx.F ? ctx.F.markOf(String(asset)) : null;
   if (!src) { ctx.finding(`mark ${String(asset)}: no artwork catalog the infographic layer reads has it`); return ''; }
-  return `<img class="ws-mark" src="${esc(src)}" alt="" loading="lazy">`;
+  return `<img class="${part.size === 'tile' ? 'ws-tile' : 'ws-mark'}" src="${esc(src)}" alt="" loading="lazy">`;
 }
 
 /**
@@ -446,7 +447,7 @@ export function inputsOf(decl, given) {
     }
     values[name] = v;
     controls.push(record({
-      name, label: d.label, kind: d.kind, number: d.kind === 'number', choice: d.kind === 'choice', value: v, min: d.min, max: d.max, step: d.step ?? 1, unit: d.unit, about: d.about,
+      name, label: d.label, kind: d.kind, number: d.kind === 'number', choice: d.kind === 'choice', value: v, min: d.min, max: d.max, step: d.step ?? 1, unit: d.unit, about: d.about, glyph: d.glyph, picture: d.picture,
       options: d.kind === 'choice' ? d.options.map((/** @type {any} */ o) => record({ id: o.id, label: o.label, selected: o.id === v })) : undefined,
     }));
   }
@@ -455,10 +456,11 @@ export function inputsOf(decl, given) {
 
 /**
  * The math and the decisions, from the situation: each formula evaluated over the inputs and what came before it (scripts/math.mjs), each decision the
- * first of its options whose condition holds, its words with the numbers that decided it.
- * @param {any} ws @param {Record<string, number | string>} values @param {Ctx} ctx
+ * first of its options whose condition holds (the suggestion), its words with the numbers that decided it, and, where the person picked another of its
+ * candidates (choose-<decision> on the page's address), that pick in use beside the suggestion.
+ * @param {any} ws @param {Record<string, number | string>} values @param {Ctx} ctx @param {Record<string, string>} given
  */
-function derive(ws, values, ctx) {
+function derive(ws, values, ctx, given) {
   /** @type {Record<string, number>} */
   const math = {};
   /** @type {Record<string, string>} */
@@ -488,12 +490,20 @@ function derive(ws, values, ctx) {
       try { if (truthy(evaluate(o.when, at))) { chosen = o; break; } } catch (e) { ctx.finding(`decision ${name}: ${/** @type {Error} */ (e).message}`); }
     }
     if (!chosen) { ctx.finding(`decision ${name}: no option holds, and none is the last word (an option without when)`); continue; }
-    picks[name] = chosen.pick;
-    const { when, pick, ...rest } = chosen;
+    const { when, pick: suggested, ...rest } = chosen;
+    /** @type {string[]} */
+    const candidates = d.candidates ?? [...new Set(d.options.map((/** @type {any} */ o) => o.pick))];
+    const asked = given[`choose-${name}`], override = asked !== undefined && asked !== '' && candidates.includes(asked) ? asked : undefined;
+    const pick = override ?? suggested;
+    picks[name] = pick;
+    if (override) ctx.query[`choose-${name}`] = override;
     /** @type {Record<string, any>} */
     const words = {};
     for (const [k, v] of Object.entries(rest)) words[k] = typeof v === 'string' ? fillNames(v) : v;
-    decisions[name] = record({ label: d.label, about: d.about, pick, ...words });
+    decisions[name] = record({
+      name, label: d.label, about: d.about, pick, suggested, chosen: Boolean(override), configurable: candidates.length > 1,
+      candidates: candidates.map((id) => record({ id, selected: id === override })), ...words,
+    });
   }
   return { math, decisions };
 }
@@ -522,7 +532,7 @@ export function renderWorkspace(L, id, options = {}) {
   names.set('app', L.layer.app);
   const { values, controls } = inputsOf(ws.inputs ?? {}, options.inputs ?? {});
   for (const [k, v] of Object.entries(values)) if (options.inputs?.[k] !== undefined) ctx.query[k] = String(v);
-  const { math, decisions } = derive(ws, values, ctx);
+  const { math, decisions } = derive(ws, values, ctx, options.inputs ?? {});
   names.set('inputs', record(values));
   names.set('controls', controls);
   names.set('math', record(math));
@@ -533,7 +543,17 @@ export function renderWorkspace(L, id, options = {}) {
   ctx.say(title);
   const top = drawContent(new Content((ws.top ?? []).map((/** @type {any} */ b) => new BlockRef(b, scope))), scope, ctx);
   const html = drawContent(new Content(ws.blocks.map((/** @type {any} */ b) => new BlockRef(b, scope))), scope, ctx);
-  return { top, html, title, words: ctx.words, findings: ctx.findings, figures: ctx.figures, blocks: ctx.blocks, values };
+  // The side panels: each its title, how it opens, and its blocks drawn in the same scope.
+  /** @type {Record<string, { title: string, open: boolean, html: string }>} */
+  const panels = {};
+  for (const [side, p] of Object.entries(/** @type {Record<string, any>} */ (ws.panels ?? {}))) {
+    const pt = resolve(p.title, scope, ctx), panelTitle = pt === undefined ? side : wordsOf(pt);
+    ctx.say(panelTitle);
+    panels[side] = { title: panelTitle, open: p.open ?? true, html: drawContent(new Content(p.blocks.map((/** @type {any} */ b) => new BlockRef(b, scope))), scope, ctx) };
+  }
+  // The page is a form when there is anything to set: an input, or a decision with more than one candidate.
+  const form = Object.keys(ws.inputs ?? {}).length > 0 || Object.values(decisions).some((d) => d.configurable);
+  return { top, html, panels, form, title, words: ctx.words, findings: ctx.findings, figures: ctx.figures, blocks: ctx.blocks, values, query: ctx.query };
 }
 
 /**

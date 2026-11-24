@@ -1,0 +1,297 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "sketch-tile-size",
+ "description": "A parcel on warm paper with a cobalt measure under it: how large a batch is.",
+ "document": {
+  "width": 320,
+  "height": 320,
+  "background": "#F3EBDD"
+ },
+ "ops": [
+  {
+   "motif": "paint-paper",
+   "with": {
+    "seed": 26
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         70,
+         120
+        ],
+        [
+         210,
+         120
+        ],
+        [
+         210,
+         240
+        ],
+        [
+         70,
+         240
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#C8894A",
+    "seed": 171,
+    "streak": 90
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         70,
+         120
+        ],
+        [
+         210,
+         120
+        ],
+        [
+         250,
+         84
+        ],
+        [
+         110,
+         84
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#E2B479",
+    "seed": 172
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         210,
+         120
+        ],
+        [
+         250,
+         84
+        ],
+        [
+         250,
+         204
+        ],
+        [
+         210,
+         240
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#8C6A4E",
+    "seed": 173,
+    "streak": 90
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         132,
+         84
+        ],
+        [
+         150,
+         84
+        ],
+        [
+         150,
+         240
+        ],
+        [
+         132,
+         240
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#F8ECCB",
+    "seed": 174,
+    "opacity": 0.7,
+    "rough": 6
+   }
+  },
+  {
+   "motif": "paint-graphite",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         70,
+         120
+        ],
+        [
+         210,
+         120
+        ],
+        [
+         210,
+         240
+        ],
+        [
+         70,
+         240
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         70,
+         120
+        ],
+        [
+         110,
+         84
+        ],
+        [
+         250,
+         84
+        ],
+        [
+         210,
+         120
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         210,
+         240
+        ],
+        [
+         250,
+         204
+        ],
+        [
+         250,
+         84
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         132,
+         84
+        ],
+        [
+         132,
+         240
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         150,
+         84
+        ],
+        [
+         150,
+         240
+        ]
+       ]
+      }
+     ]
+    },
+    "seed": 175,
+    "width": 2.2
+   }
+  },
+  {
+   "motif": "paint-pastel",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        [
+         64,
+         272
+        ],
+        [
+         256,
+         272
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         64,
+         258
+        ],
+        [
+         64,
+         286
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         256,
+         258
+        ],
+        [
+         256,
+         286
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#2D5BD7",
+    "seed": 176,
+    "width": 10
+   }
+  }
+ ]
+}

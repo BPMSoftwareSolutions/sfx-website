@@ -169,10 +169,158 @@ const scenes = [
   }
 ];
 
+/**
+ * The tiles a situation's controls stand beside (designs/workspace-layer: each input of the retail settlement workspace has one): the same sketchbook,
+ * square, one object each, the cobalt stroke saying what the control moves. Painted at 320 × 320 and shown at 64, so each is one shape the eye reads.
+ * @type {{ id: string, description: string, ops: any[] }[]}
+ */
+const T = 320;
+const tiles = [
+  {
+    id: 'sketch-tile-stores',
+    description: 'Three shop fronts on warm paper, awnings in three colors, a cobalt stroke along the street: the stores that settle at closing.',
+    ops: [
+      paper(21),
+      gouache(P(poly([[24, 128], [110, 128], [110, 262], [24, 262]]), poly([[118, 128], [204, 128], [204, 262], [118, 262]]), poly([[212, 128], [298, 128], [298, 262], [212, 262]])), '#D7C6A8', 121, { streak: 90 }),
+      gouache(P(poly([[18, 104], [116, 104], [110, 134], [24, 134]])), '#B5523B', 122, { rough: 10 }),
+      gouache(P(poly([[112, 104], [210, 104], [204, 134], [118, 134]])), '#3E7B5A', 123, { rough: 10 }),
+      gouache(P(poly([[206, 104], [304, 104], [298, 134], [212, 134]])), '#2F5E9E', 124, { rough: 10 }),
+      gouache(P(poly([[36, 150], [96, 150], [96, 200], [36, 200]]), poly([[130, 150], [190, 150], [190, 200], [130, 200]]), poly([[224, 150], [284, 150], [284, 200], [224, 200]])), '#F8ECCB', 125, { opacity: 0.9, rough: 8 }),
+      gouache(P(poly([[54, 214], [78, 214], [78, 262], [54, 262]]), poly([[148, 214], [172, 214], [172, 262], [148, 262]]), poly([[242, 214], [266, 214], [266, 262], [242, 262]])), '#8C6A4E', 126),
+      graphite(P(poly([[24, 128], [110, 128], [110, 262], [24, 262]]), poly([[118, 128], [204, 128], [204, 262], [118, 262]]), poly([[212, 128], [298, 128], [298, 262], [212, 262]]),
+        poly([[18, 104], [116, 104], [110, 134], [24, 134]]), poly([[112, 104], [210, 104], [204, 134], [118, 134]]), poly([[206, 104], [304, 104], [298, 134], [212, 134]]),
+        poly([[36, 150], [96, 150], [96, 200], [36, 200]]), poly([[130, 150], [190, 150], [190, 200], [130, 200]]), poly([[224, 150], [284, 150], [284, 200], [224, 200]]),
+        poly([[54, 214], [78, 214], [78, 262], [54, 262]]), poly([[148, 214], [172, 214], [172, 262], [148, 262]]), poly([[242, 214], [266, 214], [266, 262], [242, 262]])), 127, { width: 2 }),
+      pastel(P(curve([[10, 286], [100, 280], [200, 290], [312, 284]])), COBALT, 128, { width: 14 })
+    ]
+  },
+  {
+    id: 'sketch-tile-batch',
+    description: 'A stack of settlement sheets on warm paper, their lines in graphite, a cobalt tick across the top one: the batches a store sends.',
+    ops: [
+      paper(22),
+      gouache(P(poly([[70, 90], [250, 84], [258, 274], [78, 280]])), '#E8DEC8', 131, { opacity: 0.8, rough: 10 }),
+      gouache(P(poly([[56, 72], [236, 66], [244, 256], [64, 262]])), '#F2EADA', 132, { opacity: 0.9, rough: 10 }),
+      gouache(P(poly([[42, 54], [222, 48], [230, 238], [50, 244]])), '#FBF7EE', 133, { opacity: 1, rough: 8, drag: 3 }),
+      graphite(P(poly([[42, 54], [222, 48], [230, 238], [50, 244]]), poly([[56, 72], [236, 66], [244, 256], [64, 262]], false), poly([[70, 90], [250, 84], [258, 274], [78, 280]], false),
+        poly([[66, 92], [196, 88]], false), poly([[68, 118], [204, 114]], false), poly([[70, 144], [184, 140]], false), poly([[72, 170], [200, 166]], false), poly([[74, 196], [170, 192]], false)), 134, { width: 2 }),
+      pastel(P(curve([[90, 206], [128, 232], [220, 150]])), COBALT, 135, { width: 16 })
+    ]
+  },
+  {
+    id: 'sketch-tile-peak',
+    description: 'A clock face on warm paper, the busiest hour a cobalt wedge at its rim: the share of batches that arrive at once.',
+    ops: [
+      paper(23),
+      gouache(P(oval(160, 160, 116, 116)), '#F8ECCB', 141, { opacity: 0.95, rough: 8 }),
+      gouache(P(poly([[160, 160], [164, 160], [164, 72], [160, 72]]), poly([[160, 158], [222, 128], [224, 134], [162, 164]])), '#2B3444', 142, { rough: 6 }),
+      graphite(P(oval(160, 160, 116, 116), oval(160, 160, 6, 6), poly([[160, 48], [160, 62]], false), poly([[160, 258], [160, 272]], false), poly([[48, 160], [62, 160]], false), poly([[258, 160], [272, 160]], false)), 143, { width: 2.2 }),
+      pastel(P({ closed: false, knots: [{ anchor: [160, 44], out: [220, 44] }, { anchor: [262, 102], in: [250, 70] }, { anchor: [276, 160], in: [276, 130] }] }), COBALT, 144, { width: 16 })
+    ]
+  },
+  {
+    id: 'sketch-tile-reads',
+    description: 'A screen on a stand on warm paper, a status line in cobalt across it and the dots of its readers: the status reads each batch gets.',
+    ops: [
+      paper(24),
+      gouache(P(poly([[40, 56], [280, 50], [284, 214], [44, 220]])), '#2B3444', 151, { rough: 12 }),
+      gouache(P(poly([[56, 70], [264, 64], [268, 200], [60, 206]])), '#F4F1E6', 152, { rough: 6, drag: 3, opacity: 1 }),
+      gouache(P(poly([[146, 220], [174, 220], [184, 262], [136, 262]]), poly([[100, 262], [220, 262], [226, 276], [94, 276]])), '#5B6B86', 153),
+      gouache(P(oval(96, 108, 12, 12), oval(138, 108, 12, 12), oval(180, 108, 12, 12)), '#3E7B5A', 154, { rough: 6 }),
+      graphite(P(poly([[40, 56], [280, 50], [284, 214], [44, 220]]), poly([[56, 70], [264, 64], [268, 200], [60, 206]]), poly([[146, 220], [174, 220], [184, 262], [136, 262]], false), poly([[94, 276], [226, 276]], false),
+        poly([[80, 146], [240, 142]], false), poly([[80, 170], [200, 167]], false)), 155, { width: 2 }),
+      pastel(P(curve([[70, 186], [140, 176], [210, 184], [262, 178]])), COBALT, 156, { width: 14 })
+    ]
+  },
+  {
+    id: 'sketch-tile-timeout',
+    description: 'An hourglass on warm paper, sand running in cobalt: how long a partner\'s reply is waited for.',
+    ops: [
+      paper(25),
+      gouache(P(poly([[92, 54], [228, 54], [166, 158], [154, 158]]), poly([[154, 162], [166, 162], [228, 266], [92, 266]])), '#F8ECCB', 161, { opacity: 0.95, rough: 8 }),
+      gouache(P(poly([[112, 60], [208, 60], [160, 128]])), '#E2B479', 162, { rough: 10 }),
+      gouache(P(poly([[106, 266], [214, 266], [160, 236]])), '#E2B479', 163, { rough: 10 }),
+      gouache(P(poly([[80, 40], [240, 40], [240, 56], [80, 56]]), poly([[80, 264], [240, 264], [240, 280], [80, 280]])), '#8C6A4E', 164),
+      graphite(P(poly([[92, 54], [228, 54], [166, 158], [154, 158]]), poly([[154, 162], [166, 162], [228, 266], [92, 266]]), poly([[80, 40], [240, 40], [240, 56], [80, 56]]), poly([[80, 264], [240, 264], [240, 280], [80, 280]])), 165, { width: 2.2 }),
+      pastel(P(poly([[160, 150], [160, 236]], false)), COBALT, 166, { width: 10 })
+    ]
+  },
+  {
+    id: 'sketch-tile-size',
+    description: 'A parcel on warm paper with a cobalt measure under it: how large a batch is.',
+    ops: [
+      paper(26),
+      gouache(P(poly([[70, 120], [210, 120], [210, 240], [70, 240]])), '#C8894A', 171, { streak: 90 }),
+      gouache(P(poly([[70, 120], [210, 120], [250, 84], [110, 84]])), '#E2B479', 172),
+      gouache(P(poly([[210, 120], [250, 84], [250, 204], [210, 240]])), '#8C6A4E', 173, { streak: 90 }),
+      gouache(P(poly([[132, 84], [150, 84], [150, 240], [132, 240]])), '#F8ECCB', 174, { opacity: 0.7, rough: 6 }),
+      graphite(P(poly([[70, 120], [210, 120], [210, 240], [70, 240]]), poly([[70, 120], [110, 84], [250, 84], [210, 120]], false), poly([[210, 240], [250, 204], [250, 84]], false), poly([[132, 84], [132, 240]], false), poly([[150, 84], [150, 240]], false)), 175, { width: 2.2 }),
+      pastel(P(poly([[64, 272], [256, 272]], false), poly([[64, 258], [64, 286]], false), poly([[256, 258], [256, 286]], false)), COBALT, 176, { width: 10 })
+    ]
+  },
+  {
+    id: 'sketch-tile-retention',
+    description: 'Archive boxes on a shelf on warm paper, the years marked, a cobalt stroke along the shelf: how long the evidence is kept.',
+    ops: [
+      paper(27),
+      gouache(P(poly([[30, 250], [290, 250], [290, 266], [30, 266]])), '#8C6A4E', 181),
+      gouache(P(poly([[40, 170], [118, 170], [118, 250], [40, 250]]), poly([[200, 170], [278, 170], [278, 250], [200, 250]])), '#C8894A', 182, { streak: 90 }),
+      gouache(P(poly([[122, 170], [196, 170], [196, 250], [122, 250]]), poly([[80, 90], [160, 90], [160, 170], [80, 170]])), '#D7C6A8', 183, { streak: 90 }),
+      gouache(P(poly([[52, 190], [106, 190], [106, 206], [52, 206]]), poly([[134, 190], [184, 190], [184, 206], [134, 206]]), poly([[212, 190], [266, 190], [266, 206], [212, 206]]), poly([[92, 110], [148, 110], [148, 126], [92, 126]])), '#FBF7EE', 184, { opacity: 1, rough: 6 }),
+      graphite(P(poly([[40, 170], [118, 170], [118, 250], [40, 250]]), poly([[122, 170], [196, 170], [196, 250], [122, 250]]), poly([[200, 170], [278, 170], [278, 250], [200, 250]]), poly([[80, 90], [160, 90], [160, 170], [80, 170]]), poly([[30, 250], [290, 250], [290, 266], [30, 266]])), 185, { width: 2 }),
+      pastel(P(curve([[20, 280], [120, 276], [220, 282], [300, 278]])), COBALT, 186, { width: 12 })
+    ]
+  },
+  {
+    id: 'sketch-tile-regions',
+    description: 'A globe on warm paper, its meridians in graphite, a cobalt arc across it: the regions the system spans.',
+    ops: [
+      paper(28),
+      gouache(P(oval(160, 160, 118, 118)), '#D7E3EE', 191, { opacity: 0.95, rough: 10 }),
+      gouache(P(oval(120, 128, 34, 26), oval(196, 182, 40, 28), oval(156, 226, 26, 18)), '#9DB89C', 192, { rough: 14 }),
+      graphite(P(oval(160, 160, 118, 118), oval(160, 160, 60, 118), oval(160, 160, 118, 44), poly([[42, 160], [278, 160]], false), poly([[160, 42], [160, 278]], false)), 193, { width: 2 }),
+      pastel(P({ closed: false, knots: [{ anchor: [56, 118], out: [120, 60] }, { anchor: [160, 70], in: [130, 60], out: [200, 80] }, { anchor: [270, 130], in: [240, 90] }] }), COBALT, 194, { width: 14 })
+    ]
+  },
+  {
+    id: 'sketch-tile-partners',
+    description: 'A store and a bank on warm paper, a cobalt stroke running between them: the settlement partners a batch goes to.',
+    ops: [
+      paper(29),
+      gouache(P(poly([[30, 150], [126, 150], [126, 262], [30, 262]])), '#D7C6A8', 201, { streak: 90 }),
+      gouache(P(poly([[24, 128], [132, 128], [126, 156], [30, 156]])), '#B5523B', 202, { rough: 10 }),
+      gouache(P(poly([[180, 112], [296, 112], [296, 262], [180, 262]])), '#E8DEC8', 203, { streak: 90 }),
+      gouache(P(poly([[172, 112], [304, 112], [238, 70]])), '#8C6A4E', 204, { rough: 8 }),
+      gouache(P(poly([[194, 130], [206, 130], [206, 262], [194, 262]]), poly([[232, 130], [244, 130], [244, 262], [232, 262]]), poly([[270, 130], [282, 130], [282, 262], [270, 262]])), '#FBF7EE', 205, { opacity: 1, rough: 6 }),
+      gouache(P(poly([[66, 212], [90, 212], [90, 262], [66, 262]])), '#8C6A4E', 206),
+      graphite(P(poly([[30, 150], [126, 150], [126, 262], [30, 262]]), poly([[24, 128], [132, 128], [126, 156], [30, 156]]), poly([[66, 212], [90, 212], [90, 262], [66, 262]]), poly([[180, 112], [296, 112], [296, 262], [180, 262]]), poly([[172, 112], [238, 70], [304, 112]], false),
+        poly([[194, 130], [206, 130], [206, 262], [194, 262]]), poly([[232, 130], [244, 130], [244, 262], [232, 262]]), poly([[270, 130], [282, 130], [282, 262], [270, 262]])), 207, { width: 2 }),
+      pastel(P(curve([[126, 200], [152, 186], [180, 200]])), COBALT, 208, { width: 14 })
+    ]
+  },
+  {
+    id: 'sketch-tile-interface',
+    description: 'A batch file and a partner\'s machine on warm paper, a cobalt stroke out and back: how the partner takes a batch and returns its confirmation.',
+    ops: [
+      paper(30),
+      gouache(P(poly([[36, 80], [128, 80], [150, 102], [150, 240], [36, 240]])), '#FBF7EE', 211, { opacity: 1, rough: 6, drag: 3 }),
+      gouache(P(poly([[128, 80], [150, 102], [128, 102]])), '#E8DEC8', 212, { rough: 6 }),
+      gouache(P(poly([[196, 70], [288, 70], [288, 250], [196, 250]])), '#5B6B86', 213, { streak: 90 }),
+      gouache(P(poly([[208, 84], [276, 84], [276, 112], [208, 112]]), poly([[208, 124], [276, 124], [276, 152], [208, 152]]), poly([[208, 164], [276, 164], [276, 192], [208, 192]])), '#2B3444', 214, { rough: 6 }),
+      gouache(P(oval(264, 98, 5, 5), oval(264, 138, 5, 5), oval(264, 178, 5, 5)), '#6FD0C9', 215, { rough: 4 }),
+      graphite(P(poly([[36, 80], [128, 80], [150, 102], [150, 240], [36, 240]]), poly([[128, 80], [128, 102], [150, 102]], false), poly([[54, 130], [132, 130]], false), poly([[54, 156], [120, 156]], false), poly([[54, 182], [128, 182]], false),
+        poly([[196, 70], [288, 70], [288, 250], [196, 250]]), poly([[208, 84], [276, 84], [276, 112], [208, 112]]), poly([[208, 124], [276, 124], [276, 152], [208, 152]]), poly([[208, 164], [276, 164], [276, 192], [208, 192]])), 216, { width: 2 }),
+      pastel(P(curve([[152, 150], [174, 136], [196, 150]]), curve([[196, 200], [174, 214], [152, 200]])), COBALT, 217, { width: 12 })
+    ]
+  }
+];
+
 const out = process.argv[2] ? path.resolve(process.argv[2]) : path.join(DESIGN, 'data/recipes');
 fs.mkdirSync(out, { recursive: true });
-for (const s of scenes) {
-  const recipe = { $schema: '../../contracts/recipe.draft.schema.json', id: s.id, description: s.description, document: { width: W, height: H, background: GROUND }, ops: s.ops };
-  fs.writeFileSync(path.join(out, `${s.id}.json`), `${JSON.stringify(recipe, null, 1)}\n`);
-  console.log(`${path.join(out, `${s.id}.json`)}: ${s.ops.length} strokes`);
+for (const [list, width, height] of /** @type {[typeof scenes, number, number][]} */ ([[scenes, W, H], [tiles, T, T]])) {
+  for (const s of list) {
+    const recipe = { $schema: '../../contracts/recipe.draft.schema.json', id: s.id, description: s.description, document: { width, height, background: GROUND }, ops: s.ops };
+    fs.writeFileSync(path.join(out, `${s.id}.json`), `${JSON.stringify(recipe, null, 1)}\n`);
+    console.log(`${path.join(out, `${s.id}.json`)}: ${s.ops.length} strokes`);
+  }
 }

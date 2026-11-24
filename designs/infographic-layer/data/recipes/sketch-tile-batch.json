@@ -1,0 +1,319 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "sketch-tile-batch",
+ "description": "A stack of settlement sheets on warm paper, their lines in graphite, a cobalt tick across the top one: the batches a store sends.",
+ "document": {
+  "width": 320,
+  "height": 320,
+  "background": "#F3EBDD"
+ },
+ "ops": [
+  {
+   "motif": "paint-paper",
+   "with": {
+    "seed": 22
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         70,
+         90
+        ],
+        [
+         250,
+         84
+        ],
+        [
+         258,
+         274
+        ],
+        [
+         78,
+         280
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#E8DEC8",
+    "seed": 131,
+    "opacity": 0.8,
+    "rough": 10
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         56,
+         72
+        ],
+        [
+         236,
+         66
+        ],
+        [
+         244,
+         256
+        ],
+        [
+         64,
+         262
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#F2EADA",
+    "seed": 132,
+    "opacity": 0.9,
+    "rough": 10
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         42,
+         54
+        ],
+        [
+         222,
+         48
+        ],
+        [
+         230,
+         238
+        ],
+        [
+         50,
+         244
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#FBF7EE",
+    "seed": 133,
+    "opacity": 1,
+    "rough": 8,
+    "drag": 3
+   }
+  },
+  {
+   "motif": "paint-graphite",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         42,
+         54
+        ],
+        [
+         222,
+         48
+        ],
+        [
+         230,
+         238
+        ],
+        [
+         50,
+         244
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         56,
+         72
+        ],
+        [
+         236,
+         66
+        ],
+        [
+         244,
+         256
+        ],
+        [
+         64,
+         262
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         70,
+         90
+        ],
+        [
+         250,
+         84
+        ],
+        [
+         258,
+         274
+        ],
+        [
+         78,
+         280
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         66,
+         92
+        ],
+        [
+         196,
+         88
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         68,
+         118
+        ],
+        [
+         204,
+         114
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         70,
+         144
+        ],
+        [
+         184,
+         140
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         72,
+         170
+        ],
+        [
+         200,
+         166
+        ]
+       ]
+      },
+      {
+       "closed": false,
+       "knots": [
+        [
+         74,
+         196
+        ],
+        [
+         170,
+         192
+        ]
+       ]
+      }
+     ]
+    },
+    "seed": 134,
+    "width": 2
+   }
+  },
+  {
+   "motif": "paint-pastel",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        {
+         "anchor": [
+          90,
+          206
+         ],
+         "in": [
+          84,
+          202
+         ],
+         "out": [
+          96,
+          210
+         ]
+        },
+        {
+         "anchor": [
+          128,
+          232
+         ],
+         "in": [
+          106,
+          241
+         ],
+         "out": [
+          150,
+          223
+         ]
+        },
+        {
+         "anchor": [
+          220,
+          150
+         ],
+         "in": [
+          205,
+          164
+         ],
+         "out": [
+          235,
+          136
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "color": "#2D5BD7",
+    "seed": 135,
+    "width": 16
+   }
+  }
+ ]
+}

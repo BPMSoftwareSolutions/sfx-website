@@ -1,0 +1,304 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "id": "sketch-tile-timeout",
+ "description": "An hourglass on warm paper, sand running in cobalt: how long a partner's reply is waited for.",
+ "document": {
+  "width": 320,
+  "height": 320,
+  "background": "#F3EBDD"
+ },
+ "ops": [
+  {
+   "motif": "paint-paper",
+   "with": {
+    "seed": 25
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         92,
+         54
+        ],
+        [
+         228,
+         54
+        ],
+        [
+         166,
+         158
+        ],
+        [
+         154,
+         158
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         154,
+         162
+        ],
+        [
+         166,
+         162
+        ],
+        [
+         228,
+         266
+        ],
+        [
+         92,
+         266
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#F8ECCB",
+    "seed": 161,
+    "opacity": 0.95,
+    "rough": 8
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         112,
+         60
+        ],
+        [
+         208,
+         60
+        ],
+        [
+         160,
+         128
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#E2B479",
+    "seed": 162,
+    "rough": 10
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         106,
+         266
+        ],
+        [
+         214,
+         266
+        ],
+        [
+         160,
+         236
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#E2B479",
+    "seed": 163,
+    "rough": 10
+   }
+  },
+  {
+   "motif": "paint-gouache",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         80,
+         40
+        ],
+        [
+         240,
+         40
+        ],
+        [
+         240,
+         56
+        ],
+        [
+         80,
+         56
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         80,
+         264
+        ],
+        [
+         240,
+         264
+        ],
+        [
+         240,
+         280
+        ],
+        [
+         80,
+         280
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#8C6A4E",
+    "seed": 164
+   }
+  },
+  {
+   "motif": "paint-graphite",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": true,
+       "knots": [
+        [
+         92,
+         54
+        ],
+        [
+         228,
+         54
+        ],
+        [
+         166,
+         158
+        ],
+        [
+         154,
+         158
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         154,
+         162
+        ],
+        [
+         166,
+         162
+        ],
+        [
+         228,
+         266
+        ],
+        [
+         92,
+         266
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         80,
+         40
+        ],
+        [
+         240,
+         40
+        ],
+        [
+         240,
+         56
+        ],
+        [
+         80,
+         56
+        ]
+       ]
+      },
+      {
+       "closed": true,
+       "knots": [
+        [
+         80,
+         264
+        ],
+        [
+         240,
+         264
+        ],
+        [
+         240,
+         280
+        ],
+        [
+         80,
+         280
+        ]
+       ]
+      }
+     ]
+    },
+    "seed": 165,
+    "width": 2.2
+   }
+  },
+  {
+   "motif": "paint-pastel",
+   "with": {
+    "path": {
+     "subpaths": [
+      {
+       "closed": false,
+       "knots": [
+        [
+         160,
+         150
+        ],
+        [
+         160,
+         236
+        ]
+       ]
+      }
+     ]
+    },
+    "color": "#2D5BD7",
+    "seed": 166,
+    "width": 10
+   }
+  }
+ ]
+}

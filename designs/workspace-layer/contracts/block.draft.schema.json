@@ -35,7 +35,7 @@
         "fields": {
           "type": "object",
           "propertyNames": { "$ref": "#/$defs/name" },
-          "additionalProperties": { "enum": ["text", "content", "value", "flag", "data"] },
+          "additionalProperties": { "enum": ["text", "content", "value", "flag", "data", "list"] },
           "minProperties": 1,
           "description": "A list slot's record: each field's kind."
         }
@@ -73,7 +73,8 @@
       "additionalProperties": false,
       "required": ["mark"],
       "properties": {
-        "mark": { "$ref": "#/$defs/value", "description": "A product's mark: an artwork asset of the infographic layer's catalogs, by id (mark-terraform), drawn as its retained tile." },
+        "mark": { "$ref": "#/$defs/value", "description": "A product's mark or a piece of artwork: an artwork asset of the infographic layer's catalogs, by id (mark-terraform, sketch-tile-stores), drawn as its retained PNG." },
+        "size": { "enum": ["mark", "tile"], "description": "mark: a product's mark at its small size; tile: a painted tile beside a control. Absent: mark." },
         "when": { "$ref": "#/$defs/value" },
         "unless": { "$ref": "#/$defs/value" }
       }

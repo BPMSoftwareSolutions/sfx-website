@@ -2,27 +2,35 @@
   "$schema": "../../contracts/block.draft.schema.json",
   "id": "controls",
   "label": "Situation controls",
-  "meaning": "The situation's controls as a form the page draws again from: a range with its readout for each number, a select for each choice, and the form's own button, so it works with no script; with the runtime, a change submits it.",
+  "meaning": "The situation's controls: for each number a range with its readout, for each choice a select, each beside its painted tile or its glyph, and the form's own button, so the page works with no script; with the runtime, a change draws the page again beside the panel.",
   "slots": {
-    "label": { "kind": "text", "required": true, "about": "What the form is, for a reader who cannot see it." },
-    "fields": { "kind": "list", "required": true, "fields": { "name": "value", "label": "text", "number": "flag", "choice": "flag", "value": "value", "min": "value", "max": "value", "step": "value", "unit": "text", "about": "text", "options": "data" } },
+    "label": { "kind": "text", "required": true, "about": "What the group of controls is, for a reader who cannot see it." },
+    "fields": { "kind": "list", "required": true, "fields": { "name": "value", "label": "text", "number": "flag", "choice": "flag", "value": "value", "min": "value", "max": "value", "step": "value", "unit": "text", "about": "text", "glyph": "value", "picture": "value", "options": "data" } },
     "submit": { "kind": "text", "required": true, "about": "The button's words." }
   },
   "parts": [
     {
-      "tag": "form",
-      "class": "ws-controls-form",
-      "attrs": { "method": "get", "action": "", "aria-label": "@label", "data-ws-inputs": true },
+      "tag": "div",
+      "class": "ws-controls",
+      "attrs": { "role": "group", "aria-label": "@label" },
       "children": [
         {
-          "tag": "div",
-          "class": "ws-controls",
+          "tag": "label",
+          "each": "@fields",
+          "as": "f",
+          "class": "ws-control",
           "children": [
             {
-              "tag": "label",
-              "each": "@fields",
-              "as": "f",
-              "class": "ws-control",
+              "tag": "span",
+              "class": "ws-control-art",
+              "children": [
+                { "mark": "@f/picture", "size": "tile", "when": "@f/picture" },
+                { "icon": "@f/glyph", "size": "sm", "when": "@f/glyph", "unless": "@f/picture" }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "ws-control-main",
               "children": [
                 {
                   "tag": "span",
@@ -44,9 +52,9 @@
               ]
             }
           ]
-        },
-        { "tag": "button", "class": "wb-btn wb-btn-primary ws-controls-go", "attrs": { "type": "submit", "data-ws-go": true }, "text": "@submit" }
+        }
       ]
-    }
+    },
+    { "tag": "button", "class": "wb-btn wb-btn-primary ws-controls-go", "attrs": { "type": "submit", "data-ws-go": true }, "text": "@submit" }
   ]
 }

@@ -390,6 +390,106 @@
         1380,
         480
       ]
+    },
+    "sketch-tile-stores": {
+      "sha256": "fb442bafdf476a23bd715a51c5259ee3017721dcd36daca34a56d522d6a57d8b",
+      "description": "Three shop fronts on warm paper, awnings in three colors, a cobalt stroke along the street: the stores that settle at closing.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-stores",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "sketch-tile-batch": {
+      "sha256": "2a7bf1e937e684367579d1a67bc5b08ecb9f7a1f54c3fe323791078ba143bfdc",
+      "description": "A stack of settlement sheets on warm paper, their lines in graphite, a cobalt tick across the top one: the batches a store sends.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-batch",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "sketch-tile-peak": {
+      "sha256": "2a8c4e27224d77b8aaa771a4edc331fc145db0b29df26f3f849ebbb1b95027be",
+      "description": "A clock face on warm paper, the busiest hour a cobalt wedge at its rim: the share of batches that arrive at once.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-peak",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "sketch-tile-reads": {
+      "sha256": "619a45751d8bc3d4dfbb9184035dfa9d51bd5adafc7b6a84758d81dfe54c0921",
+      "description": "A screen on a stand on warm paper, a status line in cobalt across it and the dots of its readers: the status reads each batch gets.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-reads",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "sketch-tile-timeout": {
+      "sha256": "7b9d279d1f6e91abf28031cbcbf1da1cf2fee6a89f8d6df0cd221366f1516a42",
+      "description": "An hourglass on warm paper, sand running in cobalt: how long a partner's reply is waited for.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-timeout",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "sketch-tile-size": {
+      "sha256": "e487e936681c31140811e5a9f361ebcfd40fdd0f8f027b96ef4593198bbf9fa8",
+      "description": "A parcel on warm paper with a cobalt measure under it: how large a batch is.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-size",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "sketch-tile-retention": {
+      "sha256": "4e2ee15d9798393d518e25b0827f6451f5fd27538be0f7c1bbc1424a398f1d70",
+      "description": "Archive boxes on a shelf on warm paper, the years marked, a cobalt stroke along the shelf: how long the evidence is kept.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-retention",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "sketch-tile-regions": {
+      "sha256": "8bb1f00dc79028b1357356f836b00efbdcb828dd4667beadee5f24d2e5dd85c1",
+      "description": "A globe on warm paper, its meridians in graphite, a cobalt arc across it: the regions the system spans.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-regions",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "sketch-tile-partners": {
+      "sha256": "08fccc17f59b948ddc943b4df9409f0228cb76a8324dd1a1a55a748d0fc7a2df",
+      "description": "A store and a bank on warm paper, a cobalt stroke running between them: the settlement partners a batch goes to.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-partners",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "sketch-tile-interface": {
+      "sha256": "423c122e784bc224a68cd27856a6fdadb3781ec72ec2349845e1326ff22fe345",
+      "description": "A batch file and a partner's machine on warm paper, a cobalt stroke out and back: how the partner takes a batch and returns its confirmation.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-tile-interface",
+      "size": [
+        320,
+        320
+      ]
     }
   }
 }

@@ -71,6 +71,13 @@ for (const id of Object.keys(L.workspaces)) {
     if (d.kind === 'number') { extremes[`${name} at its least`] = { [name]: String(d.min) }; extremes[`${name} at its most`] = { [name]: String(d.max) }; }
     else for (const o of d.options) extremes[`${name} as ${o.id}`] = { [name]: o.id };
   }
+  // Every candidate a person may pick instead of a suggestion is a situation too, and every pick and candidate is in a catalog the workspace reads.
+  const catalogs = Object.values(/** @type {Record<string, any>} */ (ws.reads)).filter((r) => r.file?.startsWith(`${L.layer.choices}/`)).map((r) => L.choices[path.basename(r.file, '.json')]).filter(Boolean);
+  const known = new Set(catalogs.flatMap((c) => Object.keys(c.candidates)));
+  for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) {
+    for (const o of d.options) if (!known.has(o.pick)) p.push(`${L.layer.workspaces}/${id}.json decision ${name}: picks ${o.pick}, which no catalog of choices the workspace reads has`);
+    for (const c of d.candidates ?? []) { if (!known.has(c)) p.push(`${L.layer.workspaces}/${id}.json decision ${name}: its candidate ${c} is in no catalog of choices the workspace reads`); extremes[`${name} chosen as ${c}`] = { [`choose-${name}`]: c }; }
+  }
   for (const [what, inputs] of Object.entries(extremes)) for (const f of problems(L, id, { figures: F, inputs })) if (!p.includes(f)) p.push(`${f} (${what})`);
   if (p.length) { report(id, p, ''); continue; }
   holding.add(id);
@@ -100,6 +107,7 @@ for (const id of holding) {
     if (d.kind === 'number') situations.push([` (${name} at its least)`, { [name]: String(d.min) }], [` (${name} at its most)`, { [name]: String(d.max) }]);
     else for (const o of d.options) situations.push([` (${name} as ${o.id})`, { [name]: o.id }]);
   }
+  for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) for (const c of d.candidates ?? []) situations.push([` (${name} chosen as ${c})`, { [`choose-${name}`]: c }]);
   for (const [what, inputs] of situations.slice(1)) {
     for (const f of renderWorkspace(L, id, { figures: F, inputs }).figures) {
       if (!f.things) continue;

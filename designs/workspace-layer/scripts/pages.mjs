@@ -38,8 +38,8 @@ const head = (L, title, theme) => `<!doctype html>
 ${L.layer.styles.map((/** @type {string} */ href) => `<link rel="stylesheet" href="${esc(href)}">`).join('\n')}
 </head>`;
 
-/** The theme switch: a link per theme to this page drawn in it, so it works with no script; the server remembers the pick. @param {import('./layer.mjs').Layer} L @param {string} here @param {string} theme */
-const themes = (L, here, theme) => `<nav class="ws-themes" aria-label="${esc(L.words.theme)}">${L.layer.themes.list.map((/** @type {any} */ t) => `<a class="ws-theme" href="${withParam(here, 'theme', t.id)}"${t.id === theme ? ' aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}</nav>`;
+/** The theme switch: a link per theme to this page drawn in it, so it works with no script; the server remembers the pick, and the links carry the situation. @param {import('./layer.mjs').Layer} L @param {string} here @param {string} theme */
+const themes = (L, here, theme) => `<nav class="ws-themes" aria-label="${esc(L.words.theme)}" data-ws-themes>${L.layer.themes.list.map((/** @type {any} */ t) => `<a class="ws-theme" href="${withParam(here, 'theme', t.id)}"${t.id === theme ? ' aria-current="page"' : ''}>${esc(t.label)}</a>`).join('')}</nav>`;
 
 /** The design's header over a workspace's page: the badge, the way back, the theme switch. @param {import('./layer.mjs').Layer} L @param {string} here @param {string} theme */
 const designHead = (L, here, theme) => `<header class="ws-head">
@@ -48,19 +48,32 @@ ${themes(L, here, theme)}
 </header>`;
 
 /**
- * A page of the workbench's page language around a body: the design's header, the top bar the workspace declares (its breadcrumb), then the page, then
- * the layer's runtime.
- * @param {import('./layer.mjs').Layer} L @param {string} title @param {string} here @param {string} theme @param {string} top @param {string} body
+ * A side panel: a disclosure the person can collapse, in a frame the person can resize, that stays in view while the page scrolls; its body is what the
+ * runtime puts in place again when the situation changes (the right one, which follows from it).
+ * @param {string} side @param {{ title: string, open: boolean, html: string }} p
  */
-const shell = (L, title, here, theme, top, body) => `${head(L, title, theme)}
+const panel = (side, p) => `<details class="ws-panel ws-panel-${side}" data-ws-panel="${side}"${p.open ? ' open' : ''}>
+<summary class="ws-panel-title">${esc(p.title)}</summary>
+<div class="ws-panel-body" data-ws-panel-body="${side}">${p.html}</div>
+</details>`;
+
+/**
+ * A page of the workbench's page language around what a workspace drew: the design's header; then, side by side, the left panel, the view (the top
+ * bar the workspace declares, then the page) and the right panel, as one form when there is anything to set; then the layer's runtime.
+ * @param {import('./layer.mjs').Layer} L @param {string} title @param {string} here @param {string} theme
+ * @param {{ top: string, html: string, panels: Record<string, { title: string, open: boolean, html: string }>, form: boolean }} drawn
+ */
+const shell = (L, title, here, theme, drawn) => `${head(L, title, theme)}
 <body class="wb-body ws-body">
 ${String(iconSprite())}
 ${designHead(L, here, theme)}
-<main class="ws-main">
-${top ? `<div class="ws-top">${top}</div>\n` : ''}<div class="wb-page wb-ls-page">
-${body}
+${drawn.form ? `<form class="ws-split" method="get" action="" aria-label="${esc(title)}" data-ws-inputs>` : '<div class="ws-split">'}
+${drawn.panels.left ? `${panel('left', drawn.panels.left)}\n` : ''}<div class="ws-view" data-ws-view>
+${drawn.top ? `<div class="ws-top">${drawn.top}</div>\n` : ''}<div class="wb-page wb-ls-page">
+${drawn.html}
 </div>
-</main>
+</div>
+${drawn.panels.right ? `${panel('right', drawn.panels.right)}\n` : ''}${drawn.form ? '</form>' : '</div>'}
 ${L.layer.scripts.map((/** @type {string} */ src) => `<script src="${esc(src)}"></script>`).join('\n')}
 </body>
 </html>
@@ -73,15 +86,15 @@ ${L.layer.scripts.map((/** @type {string} */ src) => `<script src="${esc(src)}">
 export function workspacePageOf(L, id, options = {}) {
   const theme = options.theme ?? L.workspaces[id]?.theme ?? L.layer.themes.default;
   const drawn = renderWorkspace(L, id, { theme, inputs: options.inputs, figures: options.figures });
-  const query = new URLSearchParams(Object.entries(options.inputs ?? {}).filter(([k]) => drawn.values[k] !== undefined).map(([k]) => [k, String(drawn.values[k])]));
+  const query = new URLSearchParams(drawn.query);
   const here = query.size ? `${workspaceUrl(id)}?${query}` : workspaceUrl(id);
-  return { html: shell(L, drawn.title, here, theme, drawn.top, drawn.html), drawn };
+  return { html: shell(L, drawn.title, here, theme, drawn), drawn };
 }
 
 /** The app's own page body in this layer's shell, for the review's parity pane. @param {import('./layer.mjs').Layer} L @param {string} id @param {string} body @param {{ theme?: string }} [options] */
 export function todayPageOf(L, id, body, options = {}) {
   const theme = options.theme ?? L.layer.themes.default;
-  return shell(L, L.words.today, todayUrl(id), theme, '', body);
+  return shell(L, L.words.today, todayUrl(id), theme, { top: '', html: body, panels: {}, form: false });
 }
 
 /** The page of a workspace that breaks its checks: what was found, and no drawing. @param {import('./layer.mjs').Layer} L @param {string} id @param {string[]} found @param {{ theme?: string }} [options] */

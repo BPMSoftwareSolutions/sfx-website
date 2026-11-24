@@ -12,6 +12,23 @@
 .ws-main .wb-page{max-width:none;padding:12px 8px 80px}
 .ws-top{padding:12px 8px 0}
 
+/* The panels and the view, side by side: a panel is a disclosure the person can collapse and a frame the person can resize (the browser's own
+ * handle), and it stays in view while the page scrolls; the view takes the rest. The right panel's handle stands at its left foot. */
+.ws-split{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;margin:0}
+.ws-view{min-width:0;padding:0 24px 48px;box-sizing:border-box}
+.ws-view .wb-page{max-width:none;padding:12px 8px 80px}
+.ws-panel{position:sticky;top:0;box-sizing:border-box;width:340px;max-height:100vh;overflow:auto;resize:horizontal;min-width:200px;max-width:48vw;border:1px solid var(--line);border-radius:14px;background:var(--panel);scrollbar-width:thin}
+.ws-panel-left{margin:0 0 0 16px}
+.ws-panel-right{margin:0 16px 0 0;direction:rtl}
+.ws-panel-right > *{direction:ltr}
+.ws-panel:not([open]){width:auto;min-width:0;resize:none}
+.ws-panel-title{padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+.ws-panel-title::-webkit-details-marker{display:none}
+.ws-panel-title::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px 0;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .2s}
+.ws-panel[open] > .ws-panel-title::before{transform:rotate(45deg)}
+.ws-panel-body{display:grid;gap:14px;padding:4px 16px 16px}
+.ws-split[aria-busy="true"] .ws-view{opacity:.6;transition:opacity .2s}
+
 /* The design's header: the badge, the way back and the theme switch, at the top right where the infographic layer keeps its own. */
 .ws-head{position:relative;padding:16px 32px 0;box-sizing:border-box}
 .ws-head h1{margin:0;font-size:22px;font-weight:600}
@@ -34,28 +51,34 @@
 .ws-figure-embed{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:var(--bg)}
 .ws-figure-extra{display:grid;gap:8px;margin-top:12px}
 
-/* The situation's controls: a range with its readout, or a select, in columns that fill the width, and the form's own button. */
-.ws-controls-form{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.ws-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px}
-.ws-control{display:grid;gap:6px;min-width:0;font-size:13px}
+/* The situation's controls, one under the other in a panel: each beside its painted tile or glyph, a range with its readout or a select, and the form's
+ * own button. */
+.ws-controls{display:grid;gap:12px}
+.ws-control{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;min-width:0;font-size:13px}
+.ws-control-art{display:grid;place-items:center;width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--bg-2);border:1px solid var(--line)}
+.ws-control-art .wb-i{width:26px;height:26px;color:var(--accent-light)}
+.ws-control-main{display:grid;gap:6px;min-width:0}
 .ws-control-label{display:flex;justify-content:space-between;gap:10px;color:var(--muted)}
 .ws-control-value{color:var(--text);font-weight:600;white-space:nowrap}
 .ws-control input[type="range"]{width:100%;margin:0;accent-color:var(--accent-2)}
-.ws-control-select{min-height:32px;padding:4px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--text);font:inherit;font-size:13px}
+.ws-control-select{min-height:32px;max-width:100%;padding:4px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--text);font:inherit;font-size:13px}
 .ws-control-about{color:var(--muted-2);font-size:12px;line-height:1.4}
 .ws-controls-go{justify-self:start}
 .ws-controls-go[hidden]{display:none}
 
-/* What the situation decided: one row per decision, its mark or glyph, its title and kind, its role and why. */
-.ws-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}
-.ws-choice{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.ws-choice-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line)}
-.ws-choice-glyph .wb-i{width:26px;height:26px;color:var(--accent-light)}
+/* The architecture the situation suggests, one card per decision in a panel: its mark or glyph, its title, kind and role, why, and the select to use
+ * another candidate, the suggestion still named. */
+.ws-choices{display:grid;gap:10px}
+.ws-choice{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2)}
+.ws-choice-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.ws-choice-glyph .wb-i{width:22px;height:22px;color:var(--accent-light)}
 .ws-choice-body{display:grid;gap:4px;min-width:0}
 .ws-choice-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ws-choice-role,.ws-choice-why{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.ws-choice-role,.ws-choice-why{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
 .ws-choice-why{color:var(--text)}
-.ws-mark{display:block;width:40px;height:40px;object-fit:contain}
+.ws-choice-use{display:grid;gap:4px;margin-top:4px;font-size:12px;color:var(--muted)}
+.ws-mark{display:block;width:34px;height:34px;object-fit:contain}
+.ws-tile{display:block;width:64px;height:64px;object-fit:cover}
 
 /* The review page. */
 .ws-review{max-width:1100px;margin:0 auto}
@@ -85,6 +108,9 @@
 @media (max-width:800px){
   .ws-panes{grid-template-columns:minmax(0,1fr)}
   .ws-themes{position:static;margin-bottom:8px}
-  .ws-main{padding:0 12px 40px}
+  .ws-main,.ws-view{padding:0 12px 40px}
   .ws-head{padding:16px 12px 0}
+  /* On a phone the panels stand over and under the page, each as wide as it. */
+  .ws-split{grid-template-columns:minmax(0,1fr)}
+  .ws-panel{position:static;max-height:none;width:auto;max-width:none;resize:none;margin:0 12px}
 }

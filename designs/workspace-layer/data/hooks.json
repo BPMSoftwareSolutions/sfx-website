@@ -2,10 +2,13 @@
   "$schema": "../contracts/hooks.draft.schema.json",
   "script": "designs/workspace-layer/scripts/workspace.js",
   "selectors": [
-    { "selector": "[data-ws-inputs]", "purpose": "The situation's form: a change to any of its controls submits it, so the page draws again from the new values." },
-    { "selector": "[data-ws-input]", "purpose": "A control of the situation: a range, or a select." },
+    { "selector": "[data-ws-inputs]", "purpose": "The page as a form: the situation's and the architecture's controls, whose change draws the page again beside the panels." },
+    { "selector": "[data-ws-input]", "purpose": "A control: a range, or a select." },
     { "selector": "[data-ws-value-for]", "purpose": "The readout beside a range, which says its value as it moves." },
-    { "selector": "[data-ws-go]", "purpose": "The form's own button, for a page with no script; put away once a change submits the form itself." }
+    { "selector": "[data-ws-go]", "purpose": "The form's own button, for a page with no script; put away once a change draws the page itself." },
+    { "selector": "[data-ws-view]", "purpose": "The page between the panels, put in place again from the new situation." },
+    { "selector": "[data-ws-panel-body=\"right\"]", "purpose": "The right panel's body (the architecture that follows from the situation), put in place again." },
+    { "selector": "[data-ws-themes]", "purpose": "The theme links, which carry the situation, put in place again." }
   ],
   "toggledClasses": [],
   "checkedClasses": [],
@@ -15,7 +18,8 @@
     { "attribute": "name", "purpose": "Which input a control sets." }
   ],
   "setAttributes": [
-    { "attribute": "hidden", "purpose": "The form's own button, put away." }
+    { "attribute": "hidden", "purpose": "The form's own button, put away." },
+    { "attribute": "aria-busy", "purpose": "The form, while the page at the new situation is on its way." }
   ],
   "customProperties": []
 }

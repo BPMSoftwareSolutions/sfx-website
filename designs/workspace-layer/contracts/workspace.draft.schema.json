@@ -63,6 +63,15 @@
       },
       "description": "The app's page this workspace draws at parity: scripts/check.mjs renders both and compares their markup, the figures (drawn by the infographic layer either way) left aside."
     },
+    "panels": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "left": { "$ref": "#/$defs/panel" },
+        "right": { "$ref": "#/$defs/panel" }
+      },
+      "description": "The side panels beside the page: the left one for what a person sets (the situation), the right one for what follows (the architecture). Each is a disclosure the person can collapse and a frame the person can resize, and stays in view while the page scrolls; a change to a control in either draws the page again beside it."
+    },
     "top": { "$ref": "#/$defs/blocks", "description": "What stands in the top bar over the page (the breadcrumb and the page's title), as the workbench's shell holds them, apart from the page itself." },
     "blocks": { "$ref": "#/$defs/blocks", "description": "What stands on the page, in order." }
   },
@@ -72,6 +81,16 @@
     "words": { "type": "string", "minLength": 1, "maxLength": 700, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" },
     "path": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[A-Za-z0-9_./-]+$", "description": "A path from the repository's root." },
     "formula": { "type": "string", "minLength": 1, "maxLength": 400, "description": "Arithmetic over names in braces ({stores} * {batches} / 3600), comparisons, and, or, not, min, max, round, ceil, floor, abs, sqrt, log10, ln, and string literals (\"files\"); nothing else (scripts/math.mjs)." },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "blocks"],
+      "properties": {
+        "title": { "$ref": "#/$defs/value", "description": "The panel's title, its disclosure's summary." },
+        "open": { "type": "boolean", "description": "Whether it opens open. Absent: open. The person collapses it by its title and resizes it by its handle." },
+        "blocks": { "$ref": "#/$defs/blocks" }
+      }
+    },
     "input": {
       "oneOf": [
         {
@@ -86,7 +105,9 @@
             "max": { "type": "number" },
             "step": { "type": "number", "exclusiveMinimum": 0 },
             "unit": { "$ref": "#/$defs/words" },
-            "about": { "$ref": "#/$defs/words" }
+            "about": { "$ref": "#/$defs/words" },
+            "glyph": { "$ref": "#/$defs/name", "description": "One of the app's glyphs, drawn beside the control." },
+            "picture": { "$ref": "#/$defs/name", "description": "An artwork asset the infographic layer's catalogs hold (a PhotoCraft tile), drawn beside the control; it stands in for the glyph." }
           },
           "description": "A number in a range, set with a range control."
         },
@@ -99,7 +120,9 @@
             "kind": { "const": "choice" },
             "default": { "$ref": "#/$defs/name" },
             "options": { "type": "array", "minItems": 2, "maxItems": 12, "items": { "type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": { "id": { "$ref": "#/$defs/name" }, "label": { "$ref": "#/$defs/words" } } } },
-            "about": { "$ref": "#/$defs/words" }
+            "about": { "$ref": "#/$defs/words" },
+            "glyph": { "$ref": "#/$defs/name" },
+            "picture": { "$ref": "#/$defs/name" }
           },
           "description": "One of a few options, set with a select."
         }
@@ -124,6 +147,7 @@
       "properties": {
         "label": { "$ref": "#/$defs/words" },
         "about": { "$ref": "#/$defs/words" },
+        "candidates": { "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true, "items": { "$ref": "#/$defs/name" }, "description": "The candidates a person may pick instead of the suggestion, by id in a catalog the workspace reads; the address carries a pick as choose-<decision>=<candidate>, and the decision then holds the pick beside the suggestion and its reason. Absent: the options' picks, and nothing to choose." },
         "options": {
           "type": "array",
           "minItems": 1,
