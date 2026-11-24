@@ -143,6 +143,14 @@
       },
       "description": "What follows from the signals (an availability, an error budget, a headroom), each a formula over the inputs, the math, the decisions, the signals' statistics and the derived values before it, read as @derived/<name>; @facts/<name> holds each number of the math and the derived values with its label, unit, digits and words."
     },
+    "remedies": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/remedy"
+      },
+      "description": "Suggested next steps: each a step whose condition holds now, in words with the numbers that decided it ({budget}, {latency-p95}); a step without a condition is the last word, said only when no other holds. Read as @remedies (n, step, because, glyph), and written into the report."
+    },
     "parity": {
       "type": "object",
       "additionalProperties": false,
@@ -918,6 +926,31 @@
           ]
         }
       ]
+    },
+    "remedy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step"
+      ],
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/formula",
+          "description": "The condition under which the step is suggested. Absent: the last word."
+        },
+        "step": {
+          "$ref": "#/$defs/words",
+          "description": "What to do, in a sentence; {name} says a value."
+        },
+        "because": {
+          "$ref": "#/$defs/words",
+          "description": "Why, in a sentence; {name} says a value."
+        },
+        "glyph": {
+          "$ref": "#/$defs/name",
+          "description": "One of the app's glyphs, the step's icon."
+        }
+      }
     }
   },
   "anyOf": [

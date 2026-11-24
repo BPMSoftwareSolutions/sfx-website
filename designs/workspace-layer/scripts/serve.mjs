@@ -12,6 +12,8 @@
  * id while the server runs so its own trace, view and theme links find it. Nothing needs a restart: data is read on every request, and --watch restarts
  * the server when the layer's own code changes. Ctrl+C stops both.
  *
+ * A workspace's report (workspaces/<id>/report.html or .md, with the situation on the address) is the page's own data written as a file to download.
+ *
  * Another design built on this layer (its own data/layer.json, block types and workspaces; designs/sre-dashboard) is served by the same server with its
  * folder as the root: its pages under its own served path, the stylesheets and runtime of any design under /designs/<design>/styles and /scripts.
  *
@@ -28,6 +30,7 @@ import { DESIGN, ROOT, loadLayer } from './layer.mjs';
 import { problems, renderWorkspace } from './render.mjs';
 import { workspacePageOf, todayPageOf, reviewOf, refusedOf } from './pages.mjs';
 import { todayOf } from './today.mjs';
+import { reportOf, reportHtml, reportMarkdown } from './report.mjs';
 import { figuresOf, isDerived, INFOGRAPHIC_BASE } from './figures.mjs';
 
 const IG = path.join(ROOT, 'designs/infographic-layer/scripts');
@@ -79,7 +82,14 @@ async function answer(req, res, origin, root) {
   // A workspace's page at the situation its address carries, after every check; the app's own page of the one it draws at parity, for the review.
   for (const [prefix, kind] of [[`${BASE}workspaces/`, 'page'], [`${BASE}today/`, 'today']]) {
     if (!p.startsWith(prefix)) continue;
-    const L = L0, id = p.slice(prefix.length), ws = L.workspaces[id], { theme, remember } = themeFor(L, url, req, ws?.theme);
+    const L = L0, rest = p.slice(prefix.length), asReport = /^(.+)\/report\.(html|md)$/.exec(rest), id = asReport ? asReport[1] : rest, ws = L.workspaces[id], { theme, remember } = themeFor(L, url, req, ws?.theme);
+    // The report of the page at this situation, as a file to download (HTML, printable; or Markdown), after the same checks.
+    if (asReport && kind === 'page' && ws) {
+      const F = figuresOf(), inputs = inputsOf(url), found = [...L.found, ...problems(L, id, { figures: F, inputs })];
+      if (found.length) return send(res, 422, HTML, refusedOf(L, id, found, { theme }), remember);
+      const r = reportOf(L, id, { inputs, figures: F }), md = asReport[2] === 'md';
+      return send(res, 200, md ? 'text/markdown; charset=utf-8' : HTML, md ? reportMarkdown(L, r) : reportHtml(L, r), { 'content-disposition': `attachment; filename="${id}-report.${asReport[2]}"` });
+    }
     if (!ws) return send(res, 404, HTML, refusedOf(L, id, [L.words.noWorkspace.replace('{id}', id)], { theme }), remember);
     if (kind === 'today') {
       if (!ws.parity) return send(res, 404, TEXT, L.words.parityNone);

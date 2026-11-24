@@ -333,7 +333,7 @@
           "type": "object",
           "propertyNames": {
             "type": "string",
-            "pattern": "^(id|name|open|hidden|href|title|lang|rel|target|role|tabindex|type|for|value|min|max|step|selected|checked|disabled|placeholder|method|action|datetime|cite|aria-[a-z]+(?:-[a-z]+)*|data-[a-z]+(?:-[a-z]+)*)$"
+            "pattern": "^(id|name|open|hidden|href|title|lang|rel|target|role|tabindex|type|for|value|min|max|step|selected|checked|disabled|placeholder|method|action|download|datetime|cite|aria-[a-z]+(?:-[a-z]+)*|data-[a-z]+(?:-[a-z]+)*)$"
           },
           "additionalProperties": {
             "$ref": "#/$defs/value"

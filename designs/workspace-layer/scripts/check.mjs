@@ -20,6 +20,7 @@
  *     situation, decisions, signals and charts, or the layer's own words (docs/testing.md rule 8);
  *   - in a workspace that declares signals, every input reaches a signal and a tile (the impact of the situation shows at every level), and
  *     everything the map draws carries its icon (icons are the guides);
+ *   - every workspace's report (scripts/report.mjs) builds at the defaults as HTML and as Markdown, with no script in the HTML;
  *   - a workspace that draws a page of the app's at parity draws the same markup, figures aside, as the app's own view does now.
  *
  * Another design built on this layer (designs/sre-dashboard) is checked the same way, with its folder as the root: its own block types, workspaces and
@@ -37,6 +38,7 @@ import { problems, renderWorkspace, effective } from './render.mjs';
 import { workspacePageOf, reviewOf, refusedOf, todayPageOf } from './pages.mjs';
 import { todayOf, comparable, compare } from './today.mjs';
 import { figuresOf } from './figures.mjs';
+import { reportOf, reportHtml, reportMarkdown } from './report.mjs';
 
 const { renderedClasses, scriptHooks, selectorParts, renderedHookTargets } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
 const IG = path.join(ROOT, 'designs/infographic-layer/scripts');
@@ -265,6 +267,20 @@ export async function check(root = DESIGN) {
     }
   }
   report('impact', impactFindings, `${traced} inputs, each reaching a signal and a tile through the configuration, everything on the map with its icon`);
+
+  // The reports: each workspace's report builds at the defaults, as HTML and as Markdown, every section with its heading, and the HTML carries no script.
+  const reportFindings = [];
+  let reports = 0;
+  for (const id of holding) {
+    try {
+      const r = reportOf(L, id, { figures: F }), html = reportHtml(L, r), md = reportMarkdown(L, r);
+      if (/<script[\s>]/.test(html)) reportFindings.push(`${id}: its report carries a script`);
+      for (const s of r.sections) if (!s.heading) reportFindings.push(`${id}: a section of its report has no heading`);
+      if (!md.startsWith('# ')) reportFindings.push(`${id}: its Markdown report has no title`);
+      reports += 1;
+    } catch (e) { reportFindings.push(`${id}: its report does not build: ${/** @type {Error} */ (e).message}`); }
+  }
+  report('reports', reportFindings, `${reports} reports, each built as HTML and Markdown at the defaults`);
 
   // Parity: a workspace that names a page of the app's draws the same markup as that page, as the app's own view draws it now, figures aside.
   const parityFindings = [];

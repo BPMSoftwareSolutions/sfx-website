@@ -11,6 +11,17 @@
 .sd-title{margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.2}
 .sd-note{margin:6px 0 0;font-size:13px;color:var(--sd-muted);line-height:1.5}
 .sd-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* The downloads: the page's report, as HTML or Markdown. */
+.sd-dl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sd-muted)}
+.sd-dl-label{font-weight:500}
+.sd-dl-link{color:var(--sd-accent);text-decoration:none;padding:3px 8px;border:1px solid var(--sd-line);border-radius:999px}
+.sd-dl-link:hover{background:color-mix(in srgb,var(--sd-accent) 14%,transparent)}
+/* The next steps: the remedies whose conditions hold, each with its icon, what to do and why. */
+.sd-steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px 24px}
+.sd-step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.sd-step-glyph{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;color:var(--sd-accent);background:color-mix(in srgb,var(--sd-accent) 14%,transparent)}
+.sd-step-main{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.45}
+.sd-step-why{font-size:12px;color:var(--sd-muted)}
 /* The health score: a small gauge in the tone of its band, the band's word, the parts on hover or focus. */
 .sd-health{position:relative;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border:1px solid var(--sd-line);border-radius:14px;background:var(--sd-tile);transition:box-shadow .6s,border-color .6s}
 .sd-health .ch-gauge{width:72px;margin:0}

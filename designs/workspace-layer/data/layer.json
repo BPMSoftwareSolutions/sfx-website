@@ -23,17 +23,29 @@
     "/designs/infographic-layer/styles/infographic.css",
     "/designs/workspace-layer/styles/workspace.css"
   ],
-  "scripts": ["/designs/workspace-layer/scripts/workspace.js"],
+  "scripts": [
+    "/designs/workspace-layer/scripts/workspace.js"
+  ],
   "themes": {
     "default": "dark",
     "cookie": "ws-theme",
     "list": [
-      { "id": "dark", "label": "Dark" },
-      { "id": "light", "label": "Light" }
+      {
+        "id": "dark",
+        "label": "Dark"
+      },
+      {
+        "id": "light",
+        "label": "Light"
+      }
     ]
   },
   "icons": {
-    "sizes": { "xs": "wb-i-xs", "sm": "wb-i-sm", "md": "" }
+    "sizes": {
+      "xs": "wb-i-xs",
+      "sm": "wb-i-sm",
+      "md": ""
+    }
   },
   "code": {
     "line": "wb-ls-line",
@@ -97,7 +109,47 @@
           "The situation is data a person sets: inputs with a range or options, carried by the page's address; the math that follows and the decisions it makes are formulas and rules in the same document, and every block and figure is bound to their results.",
           "A figure is bound to the situation: a workspace lays its own words, marks and tones over a poster's things by reference, and the infographic layer draws the derived figure under its own checks.",
           "Every interaction is native and works with no script: disclosures open in place, chips and crumbs are links, the situation is a form, the theme is two links the server remembers; a figure's runtime is its own, and the layer's one script only submits the form as a control changes."
-        ]
+        ],
+        "report": {
+          "title": "{title}: the report",
+          "built": "Built {when} from the situation as set; every number is the page's.",
+          "download": "Report",
+          "situation": "The situation",
+          "configuration": "The configuration",
+          "telemetry": "The telemetry",
+          "observability": "The observability: health and what is derived",
+          "drivers": "Key drivers: what each control reaches",
+          "experience": "The experience: what each tile answers to",
+          "results": "The results",
+          "remediation": "Suggested next steps",
+          "control": "Control",
+          "value": "Value",
+          "purpose": "Purpose",
+          "decision": "Decision",
+          "pick": "In use",
+          "kind": "Kind",
+          "reason": "Reason",
+          "chosenBy": "chosen over {suggested}",
+          "signal": "Signal",
+          "now": "Now",
+          "p95": "p95",
+          "mean": "Mean",
+          "peak": "Peak",
+          "emittedBy": "Emitted by",
+          "tile": "Tile",
+          "result": "Result",
+          "formula": "Formula",
+          "assumption": "Assumption",
+          "step": "Step",
+          "because": "Because",
+          "none": "No remediation: hold the configuration.",
+          "levels": {
+            "configuration": "Configuration",
+            "telemetry": "Telemetry",
+            "observability": "Observability",
+            "experience": "Tiles"
+          }
+        }
       }
     }
   ]

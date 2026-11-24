@@ -12,7 +12,7 @@
  * the infographic layer's checks.
  *
  *   import { renderWorkspace, problems, inputsOf, effective } from './render.mjs';
- *   renderWorkspace(L, id, { theme, inputs, figures })  -> { top, html, panels, form, title, words, findings, figures, blocks, values, query, impact }:
+ *   renderWorkspace(L, id, { theme, inputs, figures })  -> { top, html, panels, form, title, words, findings, figures, blocks, values, query, impact, data }:
  *                                                          the top bar's blocks, the page's, the side panels', whether the page is a form, its title,
  *                                                          every word drawn, every finding, every figure placed (kind, reference, layout, overrides,
  *                                                          size), how many blocks were drawn, the inputs' values as set, the address members they
@@ -520,7 +520,12 @@ function derive(ws, values, ctx, given) {
     if (n in values) { const d = ws.inputs[n]; return typeof values[n] === 'number' ? format(/** @type {number} */ (values[n]), (String(d.step ?? 1).split('.')[1] ?? '').length) : String(d.options.find((/** @type {any} */ o) => o.id === values[n])?.label ?? values[n]); }
     if (n in math) return format(math[n], ws.math[n].digits ?? 0);
     if (n in picks) return picks[n];
-    ctx.finding(`{${n}}: nothing is named ${n} among the inputs, the math and the decisions`);
+    if (n in derived) return format(derived[n], ws.derived[n].digits ?? 0);
+    const stat = statOf(signals, n);
+    if (stat !== undefined) return format(stat, signals[n.replace(/-(now|min|max|mean|p95|sum|change|change-share)$/, '')]?.digits ?? 1);
+    const x = extra(n);
+    if (x !== undefined) return String(x);
+    ctx.finding(`{${n}}: nothing is named ${n} among the inputs, the math, the decisions, the derived values and the signals`);
     return m;
   });
   for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) {
@@ -568,11 +573,16 @@ function derive(ws, values, ctx, given) {
       if (typeof v !== 'number' || !Number.isFinite(v)) { ctx.finding(`derived ${name}: ${m.is} comes to ${JSON.stringify(v)}, not a number`); derived[name] = 0; } else derived[name] = v;
     } catch (e) { ctx.finding(`derived ${name}: ${/** @type {Error} */ (e).message}`); derived[name] = 0; }
   }
+  // The remedies: each step whose condition holds, its words with the numbers that decided it; a step without a condition is the last word,
+  // said only when no other holds.
+  const all = /** @type {any[]} */ (ws.remedies ?? []), held = [];
+  for (const r of all.filter((x) => x.when !== undefined)) { try { if (truthy(evaluate(r.when, at))) held.push(r); } catch (e) { ctx.finding(`remedy "${String(r.step).slice(0, 40)}": ${/** @type {Error} */ (e).message}`); } }
+  const remedies = (held.length ? held : all.filter((x) => x.when === undefined)).map((r, i) => record({ n: i + 1, step: fillNames(r.step), because: r.because === undefined ? undefined : fillNames(r.because), glyph: r.glyph }));
   /** @type {Record<string, any>} */
   const facts = {};
-  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) facts[name] = record({ name, value: math[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, words: format(math[name], m.digits ?? 0) });
-  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) facts[name] = record({ name, value: derived[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, words: format(derived[name], m.digits ?? 0) });
-  return { math, decisions, signals, derived, facts, decl };
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) facts[name] = record({ name, value: math[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, formula: m.is, words: format(math[name], m.digits ?? 0) });
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) facts[name] = record({ name, value: derived[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, formula: m.is, words: format(derived[name], m.digits ?? 0) });
+  return { math, decisions, signals, derived, facts, decl, remedies };
 }
 
 /** The candidates of the catalogs of choices a workspace reads, by id. @param {any} ws @param {import('./layer.mjs').Layer} L */
@@ -628,11 +638,11 @@ export function renderWorkspace(L, id, options = {}) {
     if (names.has(k)) ctx.finding(`vars ${k}: a read is already named ${k}`);
     names.set(k, v);
   }
-  for (const k of ['app', 'inputs', 'controls', 'control', 'math', 'decisions', 'signals', 'derived', 'facts', 'impact']) if (names.has(k)) ctx.finding(`${k} is the layer's own name; a read or var may not take it`);
+  for (const k of ['app', 'inputs', 'controls', 'control', 'math', 'decisions', 'signals', 'derived', 'facts', 'impact', 'remedies', 'query', 'workspace']) if (names.has(k)) ctx.finding(`${k} is the layer's own name; a read or var may not take it`);
   names.set('app', L.layer.app);
   const { values, controls, control } = inputsOf(ws.inputs ?? {}, options.inputs ?? {});
   for (const [k, v] of Object.entries(values)) if (options.inputs?.[k] !== undefined) ctx.query[k] = String(v);
-  const { math, decisions, signals, derived, facts, decl } = derive(ws, values, ctx, options.inputs ?? {});
+  const { math, decisions, signals, derived, facts, decl, remedies } = derive(ws, values, ctx, options.inputs ?? {});
   names.set('inputs', record(values));
   names.set('controls', controls);
   names.set('control', record(control));
@@ -641,6 +651,11 @@ export function renderWorkspace(L, id, options = {}) {
   names.set('signals', record(signals));
   names.set('derived', record(derived));
   names.set('facts', record(facts));
+  // The remedies whose conditions hold (@remedies), the workspace's id (@workspace) and the situation as the address carries it (@query: ?stores=…
+  // or nothing), so a block links to the page's own report at this situation.
+  names.set('remedies', remedies);
+  names.set('workspace', id);
+  names.set('query', Object.keys(ctx.query).length ? `?${new URLSearchParams(ctx.query)}` : '');
   const scope = new Scope(names, null, false);
   // The impact of the situation (@impact): what each input reaches at every level, from the declarations, in this situation (scripts/impact.mjs).
   // A view is a block whose type carries the impact (data-ws-impact among its parts): a tile, a poster.
@@ -702,7 +717,11 @@ export function renderWorkspace(L, id, options = {}) {
   }
   // The page is a form when there is anything to set: an input, or a decision with more than one candidate.
   const form = Object.keys(ws.inputs ?? {}).length > 0 || Object.values(decisions).some((d) => d.configurable);
-  return { top, html, panels, form, title, words: ctx.words, findings: ctx.findings, figures: ctx.figures, blocks: ctx.blocks, values, query: ctx.query, impact };
+  return {
+    top, html, panels, form, title, words: ctx.words, findings: ctx.findings, figures: ctx.figures, blocks: ctx.blocks, values, query: ctx.query, impact,
+    // The data behind the page, for the report (scripts/report.mjs): the same records the blocks drew.
+    data: { controls, decisions, facts, signals, derived, decl, remedies, impact, mathNames: Object.keys(ws.math ?? {}), derivedNames: Object.keys(ws.derived ?? {}) },
+  };
 }
 
 /**
