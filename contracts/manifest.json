@@ -46,7 +46,7 @@
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/hooks.json",
       "description": "DOM hooks public/js/site.js depends on (selectors, classes, attributes, custom properties); the suite proves the script uses exactly these"
     },
@@ -409,7 +409,7 @@
       "description": "Copy for the workbench outcome view editor, network Views tab and revision history."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/workbench-views-hooks.json",
       "description": "DOM hooks shared by the workbench view editor and its client script."
     },
@@ -434,12 +434,12 @@
       "description": "The programs a workbench project runs as a board (docs/gcp-integration-plan.md GD7); source of the generated enum workbench-program-ids."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/workbench-hooks.json",
       "description": "What public/js/workbench.js relies on in the workbench's markup and styles."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/workbench-door-hooks.json",
       "description": "What public/js/workbench-door.js relies on in the public workbench page's markup and styles."
     },
@@ -550,7 +550,7 @@
       "description": "The Capability Composer's own words (src/content/workbench.js composeCopy; docs/capability-composer-plan.md 6.6): the frame's and each region's, every empty state and the ask's template. The frame's words only (CC14)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/workbench-compose-hooks.json",
       "description": "What public/js/workbench-compose.js relies on in the Capability Composer's markup and styles (CC16)."
     },
@@ -560,42 +560,42 @@
       "description": "The incident operations' own words (src/content/workbench.js operationsCopy; docs/incident-operations-plan.md 6.6): the frame's (the network's tabs, the absence states of 6.4, the three facts, cohorts, signal kinds, whose read it is) and each region's (health, rehearsals, incident, runs, person, views), every empty state. The frame's words only (RI12)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/workbench-operations-hooks.json",
       "description": "What public/js/workbench-operations.js relies on in the incident operations' markup and styles: the frame's and each track's section."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/spatial-engine-hooks.json",
       "description": "What public/js/spatial-engine.js relies on in the page: nothing. It is the shared 3D layer (SFXSpatialEngine) that the Learning Studio’s Spatial view and later scene scripts draw through; it reads no selector and sets no attribute, class or custom property."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/workbench-estate-hooks.json",
       "description": "Every hook public/js/workbench-estate.js uses: the Capability Composer’s Spatial view (designs/3d-estate-engineering), which draws a composition as a scene from the server’s markup and data (the stage, its labels, leaders and tags, the tools and the player) and builds none."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/scene-timeline-hooks.json",
       "description": "What public/js/scene-timeline.js relies on in the page: nothing. It is the scene layer's clock (SFXTimeline), which the scene and infographic runtimes play by; it reads no selector and sets no attribute, class or custom property."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/scene-hooks.json",
       "description": "Every hook public/js/scene.js uses: the scene layer's figure (designs/scene-layer), an infographic's Spatial view in a Reveal flow, drawn from the server's markup and the data it carries and told what to show by the figure around it (sl-show, sl-hide, sl-end)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/infographic-hooks.json",
       "description": "Every hook public/js/infographic.js uses: a Reveal flow's figure in a layout (designs/infographic-layer), played on the scene layer's clock from the data it carries, its Layout drop-down and theme switch swapping the figure in place, and the studio's own figure's Layout drop-down."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/learning-world-player-hooks.json",
       "description": "The server-drawn story and training controls, record, captions, inspector and diagram targets the Learning Studio episode player uses."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/learning-world-stage-hooks.json",
       "description": "The Learning Studio episode stage's shot labels and pointer exclusions."
     },
@@ -634,12 +634,12 @@
       "description": "The logo library's and Insert a logo's own words (src/content/workbench.js libraryCopy; designs/marks): navigation, each set's title, the search, categories, counts and empty states, a logo's detail and the picker. The chrome's words only: every mark's title, source and terms are data (cms/mark)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/workbench-library-hooks.json",
       "description": "What public/js/workbench-library.js relies on in the logo library's markup (designs/marks)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/logo-picker-hooks.json",
       "description": "What public/js/logo-picker.js relies on in Insert a logo's markup and in the library's answer it reads (designs/marks)."
     },
@@ -2189,7 +2189,7 @@
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/workspace-hooks.json",
       "description": "The declarative workspace client and its DOM hooks."
     },
@@ -3757,11 +3757,7 @@
     }
   ],
   "closedDirectories": [
-    "docs/records",
-    "src/content/workspaces/blocks",
-    "src/content/workspaces/choices",
-    "src/content/workspaces/documents",
-    "src/content/workspaces/placements"
+    "docs/records"
   ],
   "published": [
     "https://www.sidefx.io/contracts/method/observation-record/v1.json"

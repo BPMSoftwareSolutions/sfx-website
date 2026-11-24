@@ -33,7 +33,7 @@
  */
 import assert from 'node:assert/strict';
 import { escapeHtml } from '../../src/lib/html.js';
-import { effective } from '../../src/lib/workspace/render.js';
+import { effective, renderWorkspace } from '../../src/lib/workspace/render.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
@@ -800,8 +800,8 @@ export function spatialFacts(p, h) {
  * clock and runtime and the infographic layer's (each once, deferred, in that order, after the workbench's own) and their two stylesheets; when it
  * draws none, none of them. No page loads the retired Spatial view of the studio's own figure. @param {string} html the page
  */
-export function loadsHold(html) {
-  const drawn = /<(?:figure|a) [^>]*\bdata-ig-(?:figure|src)\b/.test(html);
+export function loadsHold(html, interactiveFigures = false) {
+  const drawn = interactiveFigures || /<(?:figure|a) [^>]*\bdata-ig-(?:figure|src)\b/.test(html);
   const scripts = tagsOf(html, /<script[^>]*\ssrc="[^"]*"[^>]*>/g).map((s) => ({ src: s.attrs.src.split('?')[0], defer: 'defer' in s.attrs, at: s.at }));
   const sheets = hrefs(html).map((x) => x.split('?')[0]);
   const base = scripts.find((s) => s.src === '/js/workbench.js');
@@ -826,6 +826,30 @@ export function fontAndRulesHold(html) {
     && files.every((x) => x !== undefined && fs.existsSync(path.join(PUBLIC_DIR, x)))
     && diagramKit.theme.font.family.startsWith(diagramKit.metrics.family) && families.every((f) => f.startsWith(diagramKit.metrics.family))
     && figureCss.includes('@media (prefers-reduced-motion:reduce){.ig-motion{display:none}') && figureCss.includes('.ig-figure.is-still .ig-motion{display:none}') && figureCss.includes('.ig-part.is-off{opacity:var(--ig-dim');
+}
+
+/**
+ * Measure a workspace's open figures against its bound declarations. The figure runtime
+ * is available from the first render so the form can reveal figures in place.
+ * @param {any} entry @param {string} at @param {string} markup
+ */
+export function workspacePageHolds({ route, placement, provenance }, at, markup) {
+  const href = paths.learningWorkspace(placement.project, route);
+  const url = new URL(at, 'http://localhost');
+  const workspace = workspaceLayer.workspaces[placement.workspace];
+  const theme = url.searchParams.get('theme') ?? workspace.theme ?? workspaceLayer.layer.themes.default;
+  const inputs = Object.fromEntries(url.searchParams);
+  const { figures: placed } = renderWorkspace(workspaceLayer, placement.workspace, { inputs, theme });
+  const body = whole(markup, /<div class="wb-view"/, 'div');
+  const top = whole(markup, /<header class="wb-top"/, 'header');
+  const figures = figuresOf(body);
+  const addresses = figures.map((figure) => rootOf(figure.html)['data-ig-href']?.split('?')[0]);
+  return textOf(markup).includes(provenance) && markup.includes(`<html lang="en" data-theme="${theme}">`) &&
+    body.includes('data-ws-view') && (!placement.caseStudy || hrefs(top).includes(paths.learningCaseStudy(placement.project, placement.caseStudy))) &&
+    same(addresses, placed.map((figure) => `${href}/figures/${figure.id}`)) &&
+    (body.match(/ data-ig-figure\b/g) ?? []).length === placed.length &&
+    figures.every(({ html }) => html.includes('data-ig-view="flat"') && html.includes('data-ig-view="spatial"') && html.includes('data-sl-figure')) &&
+    loadsHold(markup, true);
 }
 
 /**
@@ -1163,18 +1187,21 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // last part of its open diagram's text version, every provider with the modules that teach it, six scenarios and the
   // feature file revealed as a teaching example, and the evidence legend with every kind.
   const caseWalk = await get('the case study', CASE);
+  const workspacePages = new Set();
   for (const placement of WORKSPACES) {
     const href = paths.learningWorkspace(P, placement.route);
     const page = await get(placement.title, href);
     frame(page.text, `workspace:${placement.route}`);
-    const { theme } = workspaceLayer.workspaces[placement.placement.workspace];
-    const body = element(page.text, /<div class="wb-view"/, 'div');
+    workspacePages.add(href);
     const caseStudy = placement.placement.caseStudy;
     fact('workspacePlacement', catalogLinks.includes(href) && (!caseStudy || hrefs(caseWalk.text).includes(href)) &&
-      textOf(page.text).includes(placement.provenance) && page.text.includes(`data-theme="${theme ?? workspaceLayer.layer.themes.default}"`) &&
-      body.includes('data-ws-view') && (!caseStudy || hrefs(page.text).includes(paths.learningCaseStudy(P, caseStudy))));
+      workspacePageHolds(placement, href, page.text));
     const revealed = workspaceFigurePage(placement);
-    if (revealed) await get(`${placement.title} with figures revealed`, revealed);
+    if (revealed) {
+      workspacePages.add(revealed);
+      const { text } = await get(`${placement.title} with figures revealed`, revealed);
+      fact('workspacePlacement', workspacePageHolds(placement, revealed, text));
+    }
   }
   frame(caseWalk.text, 'catalog', true);
   const cs = caseWalk.text;
@@ -1867,6 +1894,7 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   /** @param {Map<string, Set<string>>} map @param {string} id @param {string} section */
   const add = (map, id, section) => map.set(id, new Set([...(map.get(id) ?? []), section]));
   for (const [at, markup] of pages) {
+    if (workspacePages.has(at)) continue; // Workspace figures were measured against their own placements above.
     const { facts: held, red } = figurePageFacts(at, markup);
     for (const [k, ok] of Object.entries(held)) fact(k, ok);
     if (process.env.LDEBUG) for (const r of red) console.error('RED', r);

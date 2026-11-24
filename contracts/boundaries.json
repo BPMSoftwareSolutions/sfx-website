@@ -1608,7 +1608,7 @@
       "carries": "The classes and DOM hooks shared by server-rendered markup, stylesheets and client scripts",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+          "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"

@@ -13,6 +13,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
+import { workbenchPaths } from '../../src/lib/workbench-paths.js';
+import { endpoints } from '../../src/policy/endpoints.js';
 import { infographicLayer, layoutsOf } from '../../src/policy/infographic.js';
 import { learningDiagrams } from '../../src/policy/learning-diagram.js';
 import { sceneLayer } from '../../src/policy/scene-figure.js';
@@ -25,11 +27,12 @@ import { assertContract, contractId } from '../helpers/contracts.js';
 import { assertClientHooks, renderedHookTargets } from '../helpers/markup.js';
 import { bootIdentity, signIn } from '../helpers/identity.js';
 import { startApp } from '../helpers/server-harness.js';
-import { figureAddresses, figurePageFacts, figurePages, layoutsObserved, learningViews, workspaceFigurePage } from '../helpers/workbench-learning.js';
+import { figureAddresses, figurePageFacts, figurePages, layoutsObserved, learningViews, workspaceFigurePage, workspacePageHolds } from '../helpers/workbench-learning.js';
 
 const pageContext = contractId('page-context.schema.json');
 const layoutsView = contractId('workbench/learning-flow-layouts.schema.json');
 const layoutsSeen = contractId('observed/learning-flow-layouts.schema.json');
+const paths = workbenchPaths(endpoints.adminWorkbench);
 
 test('every placement draws the one figure, as the observation tests hold it', async (t) => {
   /** @type {{ key: string, ctx: any }[]} */
@@ -86,8 +89,12 @@ test('every placement draws the one figure, as the observation tests hold it', a
   }
   // Workspaces declare their own figure placements and may expose them with a switch.
   for (const placement of learningWorkspacePlacements.values()) {
-    const revealed = workspaceFigurePage(placement);
-    if (revealed) markup.push(await get(revealed));
+    const href = paths.learningWorkspace(placement.placement.project, placement.route);
+    for (const at of [href, workspaceFigurePage(placement)].filter(Boolean)) {
+      const page = await get(at);
+      assert.ok(workspacePageHolds(placement, at, page), `${at}: the workspace draws and loads its declared figures`);
+      markup.push(page);
+    }
   }
   // Every Layout drop-down is held to its observed contract and every page context to page-context.
   const pickers = markup.flatMap((html) => layoutsObserved(html));
