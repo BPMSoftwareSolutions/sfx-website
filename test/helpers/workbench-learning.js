@@ -33,11 +33,13 @@
  */
 import assert from 'node:assert/strict';
 import { escapeHtml } from '../../src/lib/html.js';
+import { effective } from '../../src/lib/workspace/render.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT_DIR } from '../../src/config.js';
 import { defaultViewLoader } from '../../src/app.js';
 import { endpoints } from '../../src/policy/endpoints.js';
+import { learningWorkspacePlacements, workspaceLayer } from '../../src/policy/workspace.js';
 import { learningSourcePolicy } from '../../src/policy/learning-source.js';
 import { diagramKit, learningDiagrams } from '../../src/policy/learning-diagram.js';
 import { sceneOf, figurePrefix, SPATIAL_ENGINE } from '../../src/policy/learning-spatial.js';
@@ -60,6 +62,13 @@ const C = learningCopy;
 /** @type {any} */
 const K = learningCatalog;
 const P = C.project;
+const WORKSPACES = [...learningWorkspacePlacements.values()].filter((p) => p.placement.project === P);
+/** The address that opens switch-controlled figures in a declared workspace. @param {any} entry */
+export function workspaceFigurePage({ route, placement }) {
+  const { ws } = effective(workspaceLayer, workspaceLayer.workspaces[placement.workspace]);
+  const switches = Object.entries(ws.inputs ?? {}).filter(([, input]) => /** @type {any} */ (input).kind === 'switch');
+  return switches.length ? paths.withQuery(paths.learningWorkspace(placement.project, route), Object.fromEntries(switches.map(([name]) => [name, 'on']))) : null;
+}
 /** The interactive-lesson course (Spring Bootcamp) and the courses of lesson briefs. */
 /** The shared case study (content/workbench-learning-case-study). @type {any} */
 const Q = learningCaseStudy;
@@ -75,7 +84,8 @@ const plain = (t) => t.replaceAll('`', '');
 const entryHrefs = {
   catalog: paths.learning(P),
   inside: [paths.learningPath(P, K.path.id), ...K.courses.map((/** @type {any} */ c) => paths.learningCourse(P, c.id))],
-  practice: [paths.learningCases(P), paths.learningLab(P, K.lab.id), paths.learningReview(P, K.review.id), paths.learningSceneBuilder(P)],
+  practice: [paths.learningCases(P), paths.learningLab(P, K.lab.id), paths.learningReview(P, K.review.id), paths.learningSceneBuilder(P),
+    ...WORKSPACES.map((p) => paths.learningWorkspace(P, p.route))],
 };
 const LESSON = paths.learningLesson(P, R.id, L.id);
 /** The case study's address, and the briefs course each brief and module it names belongs to. */
@@ -85,7 +95,7 @@ const courseOfBrief = (id) => BRIEFS.find((/** @type {any} */ c) => briefsOf(c).
 /** @param {string} id */
 const courseOfModule = (id) => BRIEFS.find((/** @type {any} */ c) => c.modules.some((/** @type {any} */ m) => m.id === id));
 const TABS = ['explore', 'predict', 'compare', 'explain', 'check'];
-const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source', 'workbench-learning-analysis', 'workbench-learning-reference', 'workbench-learning-case-study', 'workbench-learning-worked-lab', 'workbench-learning-module', 'workbench-learning-laboratory'];
+const STUDIO_KEYS = ['workbench-learning', 'workbench-learning-path', 'workbench-learning-course', 'workbench-learning-lesson', 'workbench-learning-cases', 'workbench-learning-lab', 'workbench-learning-review', 'workbench-learning-source', 'workbench-learning-analysis', 'workbench-learning-reference', 'workbench-learning-case-study', 'workbench-learning-worked-lab', 'workbench-learning-module', 'workbench-learning-laboratory', 'workbench-learning-workspace'];
 const ROLES = ['keyword', 'branch', 'type', 'function', 'annotation', 'string', 'comment'];
 /** Analyze code's views, in the order its words name them (content/workbench-learning analysis.lens). */
 const LENSES = Object.keys(C.analysis.lens);
@@ -963,7 +973,8 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
     fact('entryFromProject', rows.length === all.length);
     const current = rows.filter((r) => /aria-current=/.test(r[2]));
     const own = entry === 'catalog' ? entryHrefs.catalog : entry === 'path' ? entryHrefs.inside[0] : entry === 'course' ? paths.learningCourse(P, R.id) : entry.startsWith('course:') ? paths.learningCourse(P, entry.slice('course:'.length))
-      : { cases: entryHrefs.practice[0], lab: entryHrefs.practice[1], review: entryHrefs.practice[2] }[entry];
+      : entry.startsWith('workspace:') ? paths.learningWorkspace(P, entry.slice('workspace:'.length))
+        : { cases: entryHrefs.practice[0], lab: entryHrefs.practice[1], review: entryHrefs.practice[2] }[entry];
     // The catalog first, then the path and every course inside it, then the practice entries.
     const group = element(side, /<div class="wb-ls-side-group" role="group"/, 'div');
     fact('coursesInSidebar', rows.length > 0 && decode(rows[0][1]) === entryHrefs.catalog && side.indexOf(group) > side.indexOf(rows[0][0]) && JSON.stringify(hrefs(group).filter((h) => h.startsWith('/'))) === JSON.stringify(entryHrefs.inside)
@@ -1152,6 +1163,19 @@ async function drive({ t, boot, bootOpts, fetchFor }) {
   // last part of its open diagram's text version, every provider with the modules that teach it, six scenarios and the
   // feature file revealed as a teaching example, and the evidence legend with every kind.
   const caseWalk = await get('the case study', CASE);
+  for (const placement of WORKSPACES) {
+    const href = paths.learningWorkspace(P, placement.route);
+    const page = await get(placement.title, href);
+    frame(page.text, `workspace:${placement.route}`);
+    const { theme } = workspaceLayer.workspaces[placement.placement.workspace];
+    const body = element(page.text, /<div class="wb-view"/, 'div');
+    const caseStudy = placement.placement.caseStudy;
+    fact('workspacePlacement', catalogLinks.includes(href) && (!caseStudy || hrefs(caseWalk.text).includes(href)) &&
+      textOf(page.text).includes(placement.provenance) && page.text.includes(`data-theme="${theme ?? workspaceLayer.layer.themes.default}"`) &&
+      body.includes('data-ws-view') && (!caseStudy || hrefs(page.text).includes(paths.learningCaseStudy(P, caseStudy))));
+    const revealed = workspaceFigurePage(placement);
+    if (revealed) await get(`${placement.title} with figures revealed`, revealed);
+  }
   frame(caseWalk.text, 'catalog', true);
   const cs = caseWalk.text;
   const caseSaid = textOf(cs);

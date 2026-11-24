@@ -16,6 +16,7 @@ import { ROOT_DIR } from '../../src/config.js';
 import { infographicLayer, layoutsOf } from '../../src/policy/infographic.js';
 import { learningDiagrams } from '../../src/policy/learning-diagram.js';
 import { sceneLayer } from '../../src/policy/scene-figure.js';
+import { learningWorkspacePlacements } from '../../src/policy/workspace.js';
 import { expand, timeOf } from '../../src/lib/infographic/engine.js';
 import { sheetOf } from '../../src/lib/infographic/sheet.js';
 import { sceneOf } from '../../src/lib/infographic/spatial.js';
@@ -24,7 +25,7 @@ import { assertContract, contractId } from '../helpers/contracts.js';
 import { assertClientHooks, renderedHookTargets } from '../helpers/markup.js';
 import { bootIdentity, signIn } from '../helpers/identity.js';
 import { startApp } from '../helpers/server-harness.js';
-import { figureAddresses, figurePageFacts, figurePages, layoutsObserved, learningViews } from '../helpers/workbench-learning.js';
+import { figureAddresses, figurePageFacts, figurePages, layoutsObserved, learningViews, workspaceFigurePage } from '../helpers/workbench-learning.js';
 
 const pageContext = contractId('page-context.schema.json');
 const layoutsView = contractId('workbench/learning-flow-layouts.schema.json');
@@ -83,14 +84,19 @@ test('every placement draws the one figure, as the observation tests hold it', a
       });
     }
   }
-  // Every figure drawn carries the Layout drop-down, held to its observed contract; every page context to page-context.
+  // Workspaces declare their own figure placements and may expose them with a switch.
+  for (const placement of learningWorkspacePlacements.values()) {
+    const revealed = workspaceFigurePage(placement);
+    if (revealed) markup.push(await get(revealed));
+  }
+  // Every Layout drop-down is held to its observed contract and every page context to page-context.
   const pickers = markup.flatMap((html) => layoutsObserved(html));
   assert.ok(pickers.length > 0, 'the figures drawn carry the Layout drop-down');
   for (const [k, picker] of pickers.entries()) assertContract(layoutsSeen, picker, `Layout drop-down ${k + 1}`);
   for (const { key, ctx } of seen) assertContract(pageContext, ctx, `ctx for view "${key}" at ${ctx.path}`);
   // The markup drawn provides what the figure's scripts declare.
   const targets = renderedHookTargets(markup.join('\n'));
-  for (const file of ['infographic-hooks.json', 'scene-hooks.json', 'scene-timeline-hooks.json']) assertClientHooks(file, targets);
+  for (const file of ['infographic-hooks.json', 'scene-hooks.json', 'scene-timeline-hooks.json', 'workspace-hooks.json']) assertClientHooks(file, targets);
 });
 
 test('every Learning Studio diagram stands in every layout and both themes', () => {

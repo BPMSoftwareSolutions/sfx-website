@@ -184,11 +184,21 @@ export function learningFigure(placement, state = {}) {
     const X = expand(Z, y.id, { flows: D.offered, ...(trace ? { trace } : {}), ...(theme ? { theme } : {}), ...(placement.focus ? { focus: placement.focus } : {}) });
     laid = { X, time: timeOf(Z, X) };
   }
-  const { X, time } = laid;
+  return renderInfographicFigure({
+    layer: Z, ...laid, state, trace, sheet, id: D.id, partId: D.part,
+    href: D.href, section: placement.section, note: placement.note, y, list,
+    details: html`${textVersion(D, new Set(placement.focus ?? []), placement.extra)}${legend(D.spec, laid.X.look)}`,
+  });
+}
+
+/** The controls and rendering shared by every infographic placement. @param {any} input */
+export function renderInfographicFigure(input) {
+  const { layer: Z, X, time, state, trace, sheet, id, partId, href, section, note, y, list = [], details, flowScopes } = input;
   const shownTheme = X.look.theme;
-  const part = state.part ?? D.part;
+  const part = state.part ?? partId;
   // The figure's own address in this layout and theme; the trace chips, the views and the themes are links to it with one member more.
-  const here = withMembers(D.href, { layout: y.layout, theme: shownTheme });
+  const layout = y ? { layout: y.layout } : {};
+  const here = withMembers(href, { ...layout, theme: shownTheme });
   const step = state.step ? Number(state.step) : undefined;
   const at = state.t ? Number(state.t) : undefined;
   const start = {
@@ -219,24 +229,25 @@ export function learningFigure(placement, state = {}) {
     ? html`<div class="ig-spatial" data-ig-spatial hidden><p class="ig-note">${W.spatialRefused}</p><ul class="ig-found">${sp.found.map((x) => html`<li>${x}</li>`)}</ul></div>`
     : html`<div class="ig-spatial" data-ig-spatial hidden>${raw(sp.figure)}${sp.flatOnly.length ? html`<p class="ig-note">${fill(W.flatOnly, { art: sp.flatOnly.join(', ') })}</p>` : ''}</div>`;
   // The form carries the figure's own members (its part, the flows it offers, the edges in focus) and the state it stands at, so it works with no script.
-  const own = Object.entries({ ...Object.fromEntries(new URLSearchParams(D.href.split('?')[1] ?? '')), ...(X.flows.some((/** @type {any} */ f) => f.id === trace) ? { trace } : {}), theme: shownTheme });
-  const form = D.href.split('?')[0];
-  return html`<figure class="ig-figure${sheet ? ' is-sheet' : ''}" data-ig-figure data-evidence="teaching-example" data-diagram="${D.id}" data-section="${placement.section}" data-theme="${shownTheme}" data-ig-part="${part}" data-ig-href="${D.href}" data-ig-data='${raw(jsonAttribute(data))}'>
+  const own = Object.entries({ ...Object.fromEntries(new URLSearchParams(href.split('?')[1] ?? '')), ...(X.flows.some((/** @type {any} */ f) => f.id === trace) ? { trace } : {}), theme: shownTheme });
+  const form = href.split('?')[0];
+  return html`<figure class="ig-figure${sheet ? ' is-sheet' : ''}" data-ig-figure data-evidence="teaching-example" data-diagram="${id}" data-section="${section}" data-theme="${shownTheme}" data-ig-part="${part}" data-ig-href="${href}" data-ig-data='${raw(jsonAttribute(data))}'>
     <figcaption class="ig-cap">
       ${X.tag ? html`<span class="ig-tag">${W.tag}</span>` : ''}<span class="ig-title">${X.title}</span>
       ${X.flows.length ? html`<span class="ig-meta">${sheet ? fill(W.panels, { n: X.flows.length }) : W.animated}</span>` : ''}
-      <form class="ig-layout" method="get" action="${form}">
+      ${y && list.length > 1 ? html`<form class="ig-layout" method="get" action="${form}">
         <label class="ig-layout-label"><span>${W.layout}</span><select name="layout" data-ig-layout>${list.map((x) => html`<option value="${x.layout}" title="${x.about}"${x.layout === y.layout ? raw(' selected') : ''}>${x.label}</option>`)}</select></label>
         ${own.map(([k, v]) => html`<input type="hidden" name="${k}" value="${v}">`)}
         <button type="submit" class="wb-btn wb-btn-ghost wb-btn-sm ig-layout-go" data-ig-layout-go>${W.layoutGo}</button>
-      </form>
+      </form>` : ''}
+      ${flowScopes}
       <nav class="ig-views" aria-label="${W.views}">
         <a class="ig-view" href="${here}" data-ig-view="flat" aria-current="page">${W.spatial.flat}</a>
         <a class="ig-view" href="${withMembers(here, { view: 'spatial' })}" data-ig-view="spatial">${W.spatial.spatial}</a>
       </nav>
-      <nav class="ig-views ig-themes" aria-label="${W.theme}">${L.layer.themes.list.map((/** @type {any} */ t) => html`<a class="ig-view" href="${withMembers(D.href, { layout: y.layout, theme: t.id })}" data-ig-theme="${t.id}"${t.id === shownTheme ? raw(' aria-current="page"') : ''}>${t.label}</a>`)}</nav>
+      <nav class="ig-views ig-themes" aria-label="${W.theme}">${L.layer.themes.list.map((/** @type {any} */ t) => html`<a class="ig-view" href="${withMembers(href, { ...layout, theme: t.id })}" data-ig-theme="${t.id}"${t.id === shownTheme ? raw(' aria-current="page"') : ''}>${t.label}</a>`)}</nav>
     </figcaption>
-    ${placement.note ? html`<p class="ig-note-place" data-ig-own="note">${placement.note}</p>` : html`<span data-ig-slot="note" hidden></span>`}
+    ${note ? html`<p class="ig-note-place" data-ig-own="note">${note}</p>` : html`<span data-ig-slot="note" hidden></span>`}
     ${traces}
     <div class="ig-frame" data-ig-frame tabindex="0" role="region" aria-label="${X.title}">
       ${raw(svg)}
@@ -246,8 +257,7 @@ export function learningFigure(placement, state = {}) {
     </div>
     ${spatial}
     <div class="ig-tools" data-ig-tools><label class="ig-still"><input type="checkbox" data-ig-still> ${W.stop}</label><span class="ig-hint">${W.hint}</span></div>
-    ${textVersion(D, new Set(placement.focus ?? []), placement.extra)}
-    ${legend(D.spec, X.look)}
+    ${details}
   </figure>`;
 }
 

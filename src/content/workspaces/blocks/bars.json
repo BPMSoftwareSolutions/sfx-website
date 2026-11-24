@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "bars",
+  "label": "Bars",
+  "meaning": "Bars over the range, one per hour (or per category when labels are given), rounded, in one tone, with a y axis of round ticks.",
+  "slots": {
+    "values": {
+      "kind": "data",
+      "required": true
+    },
+    "labels": {
+      "kind": "data",
+      "about": "A word per bar. Absent: the hours."
+    },
+    "unit": {
+      "kind": "text"
+    },
+    "tone": {
+      "kind": "value",
+      "about": "accent, good, fair, poor, violet or teal. Absent: accent."
+    },
+    "digits": {
+      "kind": "value"
+    },
+    "max": {
+      "kind": "value"
+    },
+    "span": {
+      "kind": "value"
+    },
+    "end": {
+      "kind": "value"
+    },
+    "label": {
+      "kind": "text",
+      "about": "What the chart is, for a reader who cannot see it."
+    },
+    "width": {
+      "kind": "value",
+      "about": "The chart's width in its own units, about the tile's width in pixels: 560 for a tile 8 wide, 400 for 6, 260 for 4, 190 for 3. Absent: 400."
+    }
+  },
+  "parts": [
+    {
+      "chart": {
+        "kind": "bars",
+        "values": "@values",
+        "labels": "@labels",
+        "unit": "@unit",
+        "tone": "@tone",
+        "digits": "@digits",
+        "max": "@max",
+        "span": "@span",
+        "end": "@end",
+        "label": "@label",
+        "width": "@width"
+      }
+    }
+  ]
+}

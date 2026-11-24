@@ -1,0 +1,143 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "health",
+  "label": "Health score",
+  "meaning": "The overall health of the platform in the current situation and configuration: a score out of a hundred on a small gauge in the tone of its band, its band's word beside it, and on hover or focus the parts it is made of, each with its icon and value. A view: it lights when a change reaches it, and it stands at its id.",
+  "slots": {
+    "id": {
+      "kind": "text"
+    },
+    "glyph": {
+      "kind": "value",
+      "about": "One of the app's glyphs, its icon on the map and before its label."
+    },
+    "label": {
+      "kind": "text",
+      "required": true
+    },
+    "value": {
+      "kind": "value",
+      "required": true,
+      "about": "The score, 0 to 100."
+    },
+    "bands": {
+      "kind": "data",
+      "required": true,
+      "about": "The bands of the gauge, each { to, tone }."
+    },
+    "band": {
+      "kind": "value",
+      "required": true,
+      "about": "The band the score is in, 1 to 3, which picks the band's word."
+    },
+    "band-1": {
+      "kind": "text",
+      "required": true
+    },
+    "band-2": {
+      "kind": "text",
+      "required": true
+    },
+    "band-3": {
+      "kind": "text",
+      "required": true
+    },
+    "parts-word": {
+      "kind": "text",
+      "required": true,
+      "about": "The word that opens the parts (How it is made)."
+    },
+    "parts": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "glyph": "value",
+        "label": "text",
+        "value": "text"
+      },
+      "about": "The parts of the score, each a fact: its glyph, its label and its words."
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "sd-health",
+      "attrs": {
+        "id": "@id",
+        "data-ws-impact": "@reached-by",
+        "tabindex": 0
+      },
+      "children": [
+        {
+          "chart": {
+            "kind": "gauge",
+            "value": "@value",
+            "max": 100,
+            "digits": 0,
+            "bands": "@bands"
+          }
+        },
+        {
+          "tag": "div",
+          "class": "sd-health-main",
+          "children": [
+            {
+              "tag": "span",
+              "class": "sd-health-label",
+              "children": [
+                {
+                  "icon": "@glyph",
+                  "size": "xs",
+                  "when": "@glyph"
+                },
+                {
+                  "text": "@label"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-health-word",
+              "text": "@band-{@band}"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "sd-health-parts",
+          "attrs": {
+            "role": "tooltip"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "class": "sd-drivers-word",
+              "text": "@parts-word"
+            },
+            {
+              "tag": "span",
+              "class": "sd-health-part",
+              "each": "@parts",
+              "as": "p",
+              "children": [
+                {
+                  "icon": "@p/glyph",
+                  "size": "xs",
+                  "when": "@p/glyph"
+                },
+                {
+                  "tag": "span",
+                  "text": "@p/label"
+                },
+                {
+                  "tag": "b",
+                  "text": "@p/value"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

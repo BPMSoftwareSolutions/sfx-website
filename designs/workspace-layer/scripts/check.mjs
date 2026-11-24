@@ -12,7 +12,7 @@
  *   - every catalog of choices: each candidate's kind is the catalog's, and its mark is an asset the infographic layer's catalogs hold;
  *   - nothing exists for a workspace but its data: no page, page data or other generated file sits in the design;
  *   - the pages hold no inline style and no inline script (the app's CSP is style-src and script-src 'self');
- *   - the runtime (scripts/workspace.js) uses exactly the hooks data/hooks.json declares, read from its own text the way the app reads its scripts', and
+ *   - the runtime (public/js/workspace.js) uses exactly the hooks data/hooks.json declares, read from its own text the way the app reads its scripts', and
  *     every selector it declares is found in the pages the layer builds;
  *   - every class the design's own stylesheets style is drawn by a page, and every class a page draws is styled by them or by the stylesheets the page
  *     loads;

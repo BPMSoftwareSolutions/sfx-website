@@ -46,6 +46,7 @@ import { sfxApiPolicy } from './policy/sfx-api.js';
 import { accessPolicy } from './policy/access.js';
 import { estateReadingsPolicy } from './policy/estate-readings.js';
 import { workbenchPolicy } from './policy/workbench.js';
+import { learningWorkspacePlacements, workspaceLayer } from './policy/workspace.js';
 import { estateDatabasePolicy } from './policy/estate-database.js';
 import { createEstateDatabase } from './server/workbench/estate-database.js';
 import { estateAuthoringPolicy } from './policy/estate-authoring.js';
@@ -458,6 +459,8 @@ export function createApp(opts) {
     learningModules,
     learningDiagrams,
     learningFenceLanguage: fenceLanguage,
+    learningWorkspacePlacements,
+    workspaceLayer,
     projects: workbenchProjects,
     services: workbenchServices,
     providers: workbenchProviders,

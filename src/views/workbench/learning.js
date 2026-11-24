@@ -62,7 +62,7 @@ import { TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, 
 import { learningFigure, lazyFigure, stepWords } from './infographic-figure.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { LOGO_PICKER_SCRIPT, LOGO_PICKER_STYLES, logoPicker } from './logo-picker.js';
-import { studioEntries, interactiveCourse, referenceLabel, sceneBuilderCopy } from './learning-nav.js';
+import { studioEntries, interactiveCourse, referenceLabel, sceneBuilderCopy, workspacesFor } from './learning-nav.js';
 import { icon } from './icons.js';
 import { ui, fill, fillHtml } from './copy.js';
 
@@ -513,6 +513,7 @@ export function catalogPage(ctx) {
     ${section(C.catalog.courses, html`<div class="wb-proj-cards wb-ls-course-cards">${K.courses.map((/** @type {any} */ c) => courseCard(p.id, c, color))}</div>`, fill(C.catalog.coursesNote, { courses: String(K.courses.length), briefs: String(briefTotal), labs: String(learningLabs.length) }))}
     ${section(C.catalog.caseStudy, html`<div class="wb-proj-cards">${caseCard(p.id, color)}</div>`, C.catalog.caseStudyNote)}
     ${section(C.catalog.practice, html`<div class="wb-proj-cards">
+      ${workspacesFor(p.id).map((w) => card(paths.learningWorkspace(p.id, w.route), w.icon, w.title, w.summary, color))}
       ${card(paths.learningSceneBuilder(p.id), 'cube', sceneBuilderCopy.title, sceneBuilderCopy.card, color)}
       ${card(paths.learningCases(p.id), 'advisory', K.clinic.title, K.clinic.card, color)}
       ${card(paths.learningLab(p.id, K.lab.id), 'release', K.lab.title, K.lab.card, color)}
@@ -1066,6 +1067,7 @@ export function caseStudyPage(ctx) {
       </div></details>`;
   const body = html`
     ${head('ledger', C.kickers.caseStudy, Q.title, Q.lede)}
+    ${workspacesFor(p.id).filter((w) => w.placement.caseStudy === Q.id).map((w) => html`<div class="wb-ls-primary">${button(paths.learningWorkspace(p.id, w.route), w.open, true)}</div>`)}
     <div class="wb-ls-primary">${html`<p class="wb-note wb-note-quiet">${icon('info', 'wb-i-sm')}<span>${codeText(Q.note)}</span></p>`}</div>
     ${section(W.people, html`<div class="wb-ls-panel">${pairs(Q.people.map((/** @type {any} */ x) => [x.role, codeText(x.need)]))}${flowReveal({ diagram: Q.diagrams.people }, 'case:people', W.people)}</div>`)}
     ${section(W.invariants, html`<div class="wb-ls-stack">${Q.invariants.map((/** @type {any} */ v, /** @type {number} */ i) => disclosure(v.title, pairs([

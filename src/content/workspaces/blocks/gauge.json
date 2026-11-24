@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "gauge",
+  "label": "Gauge",
+  "meaning": "A gauge: a half arc from its least to its most, its bands behind, the arc filled to the value in the tone of the band the value falls in, the value large in the middle.",
+  "slots": {
+    "value": {
+      "kind": "value",
+      "required": true
+    },
+    "min": {
+      "kind": "value",
+      "about": "Absent: 0."
+    },
+    "max": {
+      "kind": "value",
+      "about": "Absent: 100."
+    },
+    "unit": {
+      "kind": "text"
+    },
+    "digits": {
+      "kind": "value"
+    },
+    "bands": {
+      "kind": "data",
+      "about": "Bands of the scale, each { to, tone }, the last without to."
+    }
+  },
+  "parts": [
+    {
+      "chart": {
+        "kind": "gauge",
+        "value": "@value",
+        "min": "@min",
+        "max": "@max",
+        "unit": "@unit",
+        "digits": "@digits",
+        "bands": "@bands"
+      }
+    }
+  ]
+}

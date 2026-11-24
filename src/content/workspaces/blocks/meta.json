@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "meta",
+  "label": "Meta line",
+  "meaning": "A small line of meta words, as words or as code (a scenario's tag).",
+  "slots": {
+    "text": {
+      "kind": "text",
+      "required": true
+    },
+    "code": {
+      "kind": "flag",
+      "about": "The words are code."
+    }
+  },
+  "parts": [
+    {
+      "tag": "p",
+      "class": "wb-ls-meta",
+      "children": [
+        {
+          "tag": "code",
+          "text": "@text",
+          "when": "@code"
+        },
+        {
+          "text": "@text",
+          "unless": "@code"
+        }
+      ]
+    }
+  ]
+}

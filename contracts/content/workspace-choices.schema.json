@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/workspace-choices/v1.json",
+  "title": "A catalog of choices",
+  "description": "The candidates a workspace's decisions pick among, each with its kind (a cloud service, a dependency, a vendor's application, a design choice), its mark (an artwork asset of the infographic layer's catalogs) or a glyph, its role in a sentence and the qualification it must meet. A workspace reads a catalog like any file and binds a decision's pick to a candidate by id (@platform/candidates/{@decisions/store/pick}/title). A candidate also declares the signals it emits, so the telemetry a dashboard shows follows the configuration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "title",
+    "about",
+    "kinds",
+    "candidates"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(\\.\\./)+contracts/editor/content/workspace-choices\\.schema\\.json$"
+    },
+    "id": {
+      "$ref": "#/$defs/name",
+      "description": "Its name: the file's own (data/choices/<id>.json)."
+    },
+    "title": {
+      "$ref": "#/$defs/words"
+    },
+    "about": {
+      "$ref": "#/$defs/words"
+    },
+    "kinds": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/words"
+      },
+      "description": "The kinds of candidate, each with its name as the page says it (cloud: Cloud service)."
+    },
+    "candidates": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "kind",
+          "role"
+        ],
+        "properties": {
+          "title": {
+            "$ref": "#/$defs/words"
+          },
+          "kind": {
+            "$ref": "#/$defs/name",
+            "description": "One of the catalog's kinds."
+          },
+          "mark": {
+            "$ref": "#/$defs/name",
+            "description": "Its product's mark: an artwork asset the infographic layer's catalogs hold (mark-terraform)."
+          },
+          "glyph": {
+            "$ref": "#/$defs/name",
+            "description": "One of the app's glyphs, where it has no mark of its own (a vendor's interface, a design choice)."
+          },
+          "role": {
+            "$ref": "#/$defs/words",
+            "description": "What it does in the design, in a sentence."
+          },
+          "qualification": {
+            "$ref": "#/$defs/words",
+            "description": "What it must meet to be picked."
+          },
+          "signals": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/name"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "unit": {
+                  "$ref": "#/$defs/words"
+                },
+                "digits": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "about": {
+                  "$ref": "#/$defs/words"
+                },
+                "glyph": {
+                  "$ref": "#/$defs/name",
+                  "description": "One of the app's glyphs, the signal's icon."
+                }
+              }
+            },
+            "description": "The signals this candidate emits while it is in the design, by name, each with its words: what a dashboard may read of it. A workspace's signal emitted by a decision (emitted-by) exists only while that decision's pick emits a signal of its name, and takes these words under its own."
+          },
+          "short": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16,
+            "description": "Its short name, for a tight place (a diagram node's line, a chip): GKE, Spanner. Absent: the title."
+          },
+          "values": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/name"
+            },
+            "additionalProperties": {
+              "allOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
+              ]
+            },
+            "description": "The candidate's own values (a scaling factor, the share of calls that fail), which stand in a formula as {<decision>-<name>} through the decision that picks it, over an option's own; so a topology the person chooses changes the math and the signals, not only the words."
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "mark"
+            ]
+          },
+          {
+            "required": [
+              "glyph"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    }
+  }
+}

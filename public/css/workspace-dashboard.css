@@ -1,0 +1,180 @@
+/* The SRE dashboard (designs/sre-dashboard): the clean finance look over the workspace layer's shell. Airy rounded tiles on a twelve-column grid, one
+ * accent, large tabular numbers with their change in green or red, thin lines over soft gradients, a dotted reference, pill tabs for the range, small
+ * muted labels. Every color is a token here, set for Dark and again for Light; a chart's tone (ch-t-*) sets currentColor, and the chart's strokes,
+ * fills and gradient stops take it. scripts/check.mjs holds that every class here is drawn and every class drawn is styled. */
+.sd{container-type:inline-size;--sd-tile:#1b1c1e;--sd-line:#2b2d30;--sd-text:#e8eaed;--sd-muted:#9aa0a6;--sd-accent:#8ab4f8;--sd-on-accent:#0b1a33;--sd-good:#81c995;--sd-fair:#fdd663;--sd-poor:#f28b82;--sd-violet:#c58af9;--sd-teal:#78d9ec;--sd-track:#2b2d30;--sd-heat-0:#1f2633;--sd-heat-1:#273f5f;--sd-heat-2:#2f598a;--sd-heat-3:#3b75b7;--sd-heat-4:#5e96db;--sd-heat-5:#8ab4f8;color:var(--sd-text);padding:4px 0 24px}
+[data-theme="light"] .sd{--sd-tile:#fff;--sd-line:#dadce0;--sd-text:#202124;--sd-muted:#5f6368;--sd-accent:#1a73e8;--sd-on-accent:#fff;--sd-good:#137333;--sd-fair:#b06000;--sd-poor:#c5221f;--sd-violet:#8430ce;--sd-teal:#007b83;--sd-track:#e8eaed;--sd-heat-0:#e8f0fe;--sd-heat-1:#c6dafc;--sd-heat-2:#a1c2fa;--sd-heat-3:#7baaf7;--sd-heat-4:#4d8df4;--sd-heat-5:#1a73e8}
+
+/* The head: the title and the situation in a line at the left, the range pills at the right. */
+.sd-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 18px}
+.sd-head-main{min-width:0}
+.sd-title{margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.2}
+.sd-note{margin:6px 0 0;font-size:13px;color:var(--sd-muted);line-height:1.5}
+.sd-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* The switch: a toggle over a checkbox, the track in the accent when on. */
+.sd-switch{position:relative;display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border:1px solid var(--sd-line);border-radius:999px;background:var(--sd-tile);font-size:12.5px;color:var(--sd-text);cursor:pointer}
+.sd-switch-label{font-weight:500}
+.sd-switch-input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.sd-switch-track{position:relative;width:34px;height:18px;border-radius:999px;background:var(--sd-line);transition:background .2s}
+.sd-switch-knob{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--sd-muted);transition:transform .2s,background .2s}
+.sd-switch-input:checked~.sd-switch-track{background:var(--sd-accent)}
+.sd-switch-input:checked~.sd-switch-track .sd-switch-knob{transform:translateX(16px);background:var(--sd-on-accent)}
+.sd-switch-input:focus-visible~.sd-switch-track{outline:2px solid var(--sd-accent);outline-offset:2px}
+.sd-switch-state{min-width:22px;color:var(--sd-muted)}
+.sd-tile .ws-figure{margin:0}
+/* The downloads: the page's report, as HTML or Markdown. */
+.sd-dl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sd-muted)}
+.sd-dl-label{font-weight:500}
+.sd-dl-link{color:var(--sd-accent);text-decoration:none;padding:3px 8px;border:1px solid var(--sd-line);border-radius:999px}
+.sd-dl-link:hover{background:color-mix(in srgb,var(--sd-accent) 14%,transparent)}
+/* The next steps: the remedies whose conditions hold, each with its icon, what to do and why. */
+.sd-steps{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px 24px}
+.sd-step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.sd-step-glyph{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;color:var(--sd-accent);background:color-mix(in srgb,var(--sd-accent) 14%,transparent)}
+.sd-step-main{display:flex;flex-direction:column;gap:2px;font-size:13px;line-height:1.45}
+.sd-step-why{font-size:12px;color:var(--sd-muted)}
+/* The health score: a small gauge in the tone of its band, the band's word, the parts on hover or focus. */
+.sd-health{position:relative;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border:1px solid var(--sd-line);border-radius:14px;background:var(--sd-tile);transition:box-shadow .6s,border-color .6s}
+.sd-health .ch-gauge{width:72px;margin:0}
+.sd-health:focus-visible{outline:2px solid var(--sd-accent);outline-offset:2px}
+.sd-health.is-lit{border-color:var(--sd-accent);box-shadow:0 0 0 1px var(--sd-accent),0 0 28px color-mix(in srgb,var(--sd-accent) 45%,transparent)}
+.sd-health-main{display:flex;flex-direction:column;line-height:1.2}
+.sd-health-label{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-health-word{font-size:15px;font-weight:500}
+.sd-health-parts{position:absolute;top:calc(100% + 6px);right:0;z-index:6;display:flex;flex-direction:column;gap:5px;min-width:280px;padding:10px 12px;border:1px solid var(--sd-line);border-radius:12px;background:var(--sd-tile);box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:12px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .25s,visibility .15s .25s}
+.sd-health:hover .sd-health-parts,.sd-health:focus-within .sd-health-parts{opacity:1;visibility:visible}
+.sd-health-part{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:8px;color:var(--sd-muted)}
+.sd-health-part b{color:var(--sd-text);font-variant-numeric:tabular-nums}
+.sd-pills{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--sd-line);border-radius:999px;background:var(--sd-tile)}
+.sd-pill{position:relative;display:inline-flex}
+.sd-pill input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.sd-pill span{display:inline-block;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--sd-muted);line-height:1.2;transition:background .15s,color .15s}
+.sd-pill input:checked+span{background:var(--sd-accent);color:var(--sd-on-accent)}
+.sd-pill input:focus-visible+span{outline:2px solid var(--sd-accent);outline-offset:2px}
+.sd-pill:hover input:not(:checked)+span{color:var(--sd-text)}
+
+/* The grid of tiles. */
+.sd-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.sd-tile{grid-column:span 12;min-width:0;box-sizing:border-box;padding:14px 16px 12px;border:1px solid var(--sd-line);border-radius:16px;background:var(--sd-tile);transition:box-shadow .6s,border-color .6s}
+.sd-tile{position:relative}
+.sd-tile:focus-visible{outline:2px solid var(--sd-accent);outline-offset:2px}
+/* The key drivers of a tile, on hover or focus: the situation's controls and the configuration's decisions that reach it, the most direct first. */
+.sd-tile-drivers{position:absolute;left:10px;right:10px;top:40px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px 10px;border:1px solid var(--sd-line);border-radius:12px;background:var(--sd-tile);box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:11.5px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .3s,visibility .15s .3s}
+/* It opens from the title, or from keyboard focus on the tile itself, never from the body: a figure keeps its own bar clear. */
+.sd-tile:has(> .sd-tile-head:hover) .sd-tile-drivers,.sd-tile:focus-visible .sd-tile-drivers{opacity:1;visibility:visible}
+.sd-tile-head{cursor:help}
+.sd-drivers-word{margin-right:4px;font-weight:500;color:var(--sd-muted)}
+.sd-chip-situation{background:color-mix(in srgb,var(--sd-accent) 24%,transparent)}
+.sd-chip-configuration{background:color-mix(in srgb,var(--sd-violet) 26%,transparent)}
+/* Lit: a tile a changed control reaches, for five seconds, so the eye goes to it. */
+.sd-tile.is-lit{border-color:var(--sd-accent);box-shadow:0 0 0 1px var(--sd-accent),0 0 32px color-mix(in srgb,var(--sd-accent) 45%,transparent)}
+.sd-w-2{grid-column:span 2}
+.sd-w-3{grid-column:span 3}
+.sd-w-4{grid-column:span 4}
+.sd-w-6{grid-column:span 6}
+.sd-w-8{grid-column:span 8}
+.sd-w-12{grid-column:span 12}
+.sd-tile-head{display:flex;align-items:center;gap:0;margin:0 0 8px}
+.sd-tile-title{flex:1 1 auto;min-width:45%;margin:0;font-size:13px;font-weight:500;color:var(--sd-muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd-tile-note{flex:0 1 auto;min-width:0;margin-left:8px;font-size:11.5px;color:var(--sd-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.sd-tile-body{min-width:0}
+.sd-tile-wrap-true .sd-tile-title{white-space:normal;line-height:1.3}
+
+/* The charts: inline SVG scaled to the tile; the tone sets currentColor. */
+.ch{display:block;width:100%;height:auto;overflow:visible}
+.ch text{font-family:inherit}
+.ch-t-accent{color:var(--sd-accent)}
+.ch-t-good{color:var(--sd-good)}
+.ch-t-fair{color:var(--sd-fair)}
+.ch-t-poor{color:var(--sd-poor)}
+.ch-t-violet{color:var(--sd-violet)}
+.ch-t-teal{color:var(--sd-teal)}
+.ch-value{fill:var(--sd-text);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ch-unit{fill:var(--sd-muted)}
+.ch-tick{fill:var(--sd-muted);font-size:9px;font-variant-numeric:tabular-nums}
+.ch-legend{fill:var(--sd-muted);font-size:9.5px}
+.ch-swatch{fill:currentColor}
+.ch-axis{stroke:var(--sd-line);stroke-width:1}
+.ch-line{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ch-dot{fill:currentColor}
+.ch-stop-a{stop-color:currentColor;stop-opacity:.3}
+.ch-stop-b{stop-color:currentColor;stop-opacity:0}
+.ch-area{stroke:none}
+.ch-reference{stroke:var(--sd-muted);stroke-width:1;stroke-dasharray:3 3}
+.ch-reference-label{fill:var(--sd-muted)}
+.ch-bar{fill:currentColor;opacity:.85}
+.ch-gauge-track{fill:none;stroke:var(--sd-track);stroke-linecap:round}
+.ch-gauge-band{fill:none;stroke:currentColor;opacity:.22}
+.ch-gauge-value{fill:none;stroke:currentColor;stroke-linecap:round}
+.ch-stat{padding-top:2px}
+.ch-stat-value{margin:0;font-size:26px;font-weight:500;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--sd-text)}
+.ch-stat-value .ch-unit{margin-left:5px;font-size:12px;font-weight:400;letter-spacing:0;color:var(--sd-muted)}
+.ch-spark{display:block;width:100%;height:40px;margin-top:8px}
+.ch-gauge{max-width:230px;margin:0 auto}
+.ch-series,.ch-bars{margin-top:2px}
+.ch-heatmap{margin-top:6px}
+.ch-delta{margin:5px 0 0;font-size:12px;font-weight:500;line-height:1.3;color:var(--sd-muted)}
+.ch-delta.ch-t-good{color:var(--sd-good)}
+.ch-delta.ch-t-poor{color:var(--sd-poor)}
+.ch-delta-label{font-weight:400;color:var(--sd-muted)}
+.ch-heat-0{fill:var(--sd-heat-0)}
+.ch-heat-1{fill:var(--sd-heat-1)}
+.ch-heat-2{fill:var(--sd-heat-2)}
+.ch-heat-3{fill:var(--sd-heat-3)}
+.ch-heat-4{fill:var(--sd-heat-4)}
+.ch-heat-5{fill:var(--sd-heat-5)}
+
+/* The map from the situation to the tiles: a row per control, a chip per thing it reaches, in the kind's tone. */
+.sd-flow{display:grid;grid-template-columns:1.4fr 2.2fr 2fr 1.2fr 2.2fr;margin:14px 0 0;border:1px solid var(--sd-line);border-radius:16px;background:var(--sd-tile);font-size:12.5px}
+.sd-flow-head,.sd-flow-row{display:contents}
+.sd-flow-cell{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;min-width:0;padding:10px 12px;border-bottom:1px solid var(--sd-line)}
+.sd-flow-row:last-child .sd-flow-cell{border-bottom:0}
+.sd-flow-level{align-items:center;gap:6px;white-space:nowrap;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-flow-input{align-items:center;gap:8px;font-weight:500}
+.sd-flow-art{position:relative;display:inline-flex;flex:none;border-radius:8px}
+.sd-flow-art:focus-visible{outline:2px solid var(--sd-accent);outline-offset:2px}
+.sd-flow .ws-tile{width:40px;height:40px;border-radius:8px}
+.sd-flow-ok{display:inline-flex;color:var(--sd-good)}
+/* An icon as the guide: the thing's glyph or product mark in a soft square, in its kind's tone, its name on hover. */
+.sd-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;color:var(--sd-text);background:color-mix(in srgb,var(--sd-text) 7%,transparent);text-decoration:none;cursor:pointer}
+.sd-ic:hover{background:color-mix(in srgb,var(--sd-text) 14%,transparent)}
+.sd-flow-art{text-decoration:none;cursor:pointer}
+.sd-ic:focus-visible{outline:2px solid var(--sd-accent);outline-offset:1px}
+/* An icon's popup: what it indicates at full fidelity, on hover or focus; it opens below, above in the last rows, and to the left at the right edge. */
+.sd-ic-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:6;display:flex;flex-direction:column;gap:3px;width:max-content;min-width:200px;max-width:300px;padding:10px 12px;border:1px solid var(--sd-line);border-radius:12px;background:var(--sd-tile);box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:12px;font-weight:400;line-height:1.4;color:var(--sd-text);text-align:left;white-space:normal;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .25s,visibility .15s .25s}
+.sd-ic:hover .sd-ic-pop,.sd-ic:focus-within .sd-ic-pop,.sd-flow-art:hover .sd-ic-pop,.sd-flow-art:focus-within .sd-ic-pop{opacity:1;visibility:visible}
+.sd-flow-cell:nth-last-child(-n+2) .sd-ic-pop{left:auto;right:0}
+.sd-flow-row:nth-last-child(-n+2) .sd-ic-pop{top:auto;bottom:calc(100% + 6px)}
+.sd-pop-title{font-size:13px;font-weight:500}
+.sd-pop-kind{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-pop-value{font-size:20px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sd-pop-value small,.sd-pop-pick small{margin-left:5px;font-size:11px;font-weight:400;letter-spacing:0;color:var(--sd-muted)}
+.sd-pop-pick{font-weight:500}
+.sd-pop-line{color:var(--sd-muted)}
+.sd-pop-line small{margin-right:4px;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.sd-pop-stats{display:flex;gap:14px;font-variant-numeric:tabular-nums}
+.sd-pop-stats small{display:block;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-pop-formula{display:block;padding:4px 6px;border-radius:6px;background:color-mix(in srgb,var(--sd-text) 6%,transparent);font-size:11px;color:var(--sd-muted);word-break:break-word}
+.sd-ic-math{color:var(--sd-accent)}
+.sd-ic-decision{background:color-mix(in srgb,var(--sd-violet) 18%,transparent)}
+.sd-ic-signal{color:var(--sd-teal)}
+.sd-ic-derived{color:var(--sd-good)}
+.sd-ic-view{color:var(--sd-muted);border:1px solid var(--sd-line);background:transparent}
+.sd-ic .ws-mark{width:18px;height:18px}
+.sd-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;line-height:1.4;color:var(--sd-text);background:color-mix(in srgb,var(--sd-accent) 24%,transparent)}
+.sd-chip .ws-mark{width:14px;height:14px}
+.sd-head-glyph{display:inline-flex;margin-right:8px;color:var(--sd-accent);vertical-align:-2px}
+.sd .wb-section-h h2{display:flex;align-items:center;gap:8px}
+.sd-tile-glyph{display:inline-flex;flex:none;margin-right:6px;color:var(--sd-muted)}
+.sd-flow-sum{margin:10px 0 0;font-size:12.5px;color:var(--sd-muted)}
+.sd .wb-section-h{margin-top:22px}
+
+/* The grid answers to the view it stands in (the panels narrow it): the KPI tiles go three to a row, then two; the wide tiles take the row. */
+@container (max-width:1100px){
+  .sd-w-2{grid-column:span 4}
+}
+@container (max-width:700px){
+  .sd-w-2,.sd-w-3,.sd-w-4{grid-column:span 6}
+  .sd-w-6,.sd-w-8{grid-column:span 12}
+  .sd-head{align-items:flex-start}
+}

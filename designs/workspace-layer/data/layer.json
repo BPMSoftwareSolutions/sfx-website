@@ -24,7 +24,7 @@
     "/designs/workspace-layer/styles/workspace.css"
   ],
   "scripts": [
-    "/designs/workspace-layer/scripts/workspace.js"
+    "/public/js/workspace.js"
   ],
   "themes": {
     "default": "dark",

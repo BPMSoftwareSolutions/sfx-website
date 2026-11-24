@@ -1,0 +1,79 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "reveal-flow",
+  "label": "Reveal flow",
+  "meaning": "A closed Reveal flow: a disclosure named for what it is for, which opens the infographic layer's figure of a diagram in place; nothing is loaded for one nobody opens.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true,
+      "about": "Its name (Reveal flow)."
+    },
+    "for": {
+      "kind": "text",
+      "required": true,
+      "about": "What it is for, read by a reader of the page by its headings."
+    },
+    "section": {
+      "kind": "text",
+      "about": "Its stable name on the page."
+    },
+    "diagram": {
+      "kind": "value",
+      "required": true
+    },
+    "layout": {
+      "kind": "value"
+    },
+    "trace": {
+      "kind": "value"
+    }
+  },
+  "parts": [
+    {
+      "tag": "details",
+      "class": "dg-reveal",
+      "attrs": {
+        "data-flow-reveal": true,
+        "data-section": "@section"
+      },
+      "children": [
+        {
+          "tag": "summary",
+          "children": [
+            {
+              "icon": "chev-right",
+              "size": "xs"
+            },
+            {
+              "tag": "span",
+              "children": [
+                {
+                  "text": "@label"
+                },
+                {
+                  "tag": "span",
+                  "class": "visually-hidden",
+                  "text": " {@for}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "dg-reveal-body",
+          "children": [
+            {
+              "figure": {
+                "diagram": "@diagram",
+                "layout": "@layout",
+                "trace": "@trace"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

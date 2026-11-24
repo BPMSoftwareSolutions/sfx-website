@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "The workspace layer's hooks (designs/workspace-layer, draft)",
-  "description": "Every selector, class, attribute and custom property the layer's runtime (scripts/workspace.js) uses, declared as the app declares its scripts' (contracts/ui/*-hooks.json, held by contracts/editor/ui/hooks.schema.json, whose definitions this reuses). scripts/check.mjs compares the declaration with the runtime's own text, both ways, and finds each selector in the pages the layer builds. Draft: a design never ships.",
+  "description": "Every selector, class, attribute and custom property the layer's runtime (public/js/workspace.js) uses, declared as the app declares its scripts' (contracts/ui/*-hooks.json, held by contracts/editor/ui/hooks.schema.json, whose definitions this reuses). scripts/check.mjs compares the declaration with the runtime's own text, both ways, and finds each selector in the pages the layer builds. Draft: a design never ships.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "script", "selectors", "toggledClasses", "checkedClasses", "readAttributes", "setAttributes", "customProperties"],
   "properties": {
     "$schema": { "const": "../contracts/hooks.draft.schema.json" },
-    "script": { "const": "designs/workspace-layer/scripts/workspace.js" },
+    "script": { "const": "public/js/workspace.js" },
     "selectors": { "type": "array", "items": { "$ref": "hooks#/$defs/selector" } },
     "toggledClasses": {
       "type": "array",

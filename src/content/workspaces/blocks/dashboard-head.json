@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "dashboard-head",
+  "label": "Dashboard head",
+  "meaning": "The head of a dashboard: its title, a line on the situation it shows, and its tools (the range) at the right.",
+  "slots": {
+    "title": {
+      "kind": "text",
+      "required": true
+    },
+    "note": {
+      "kind": "text",
+      "about": "The situation in a line."
+    },
+    "tools": {
+      "kind": "content",
+      "about": "What stands at the right: range pills."
+    },
+    "glyph": {
+      "kind": "value",
+      "about": "One of the app's glyphs, before the title."
+    }
+  },
+  "parts": [
+    {
+      "tag": "header",
+      "class": "sd-head",
+      "children": [
+        {
+          "tag": "div",
+          "class": "sd-head-main",
+          "children": [
+            {
+              "tag": "h2",
+              "class": "sd-title",
+              "children": [
+                {
+                  "tag": "span",
+                  "class": "sd-head-glyph",
+                  "when": "@glyph",
+                  "children": [
+                    {
+                      "icon": "@glyph",
+                      "size": "md"
+                    }
+                  ]
+                },
+                {
+                  "text": "@title"
+                }
+              ]
+            },
+            {
+              "tag": "p",
+              "class": "sd-note",
+              "text": "@note",
+              "when": "@note"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "sd-tools",
+          "slot": "@tools",
+          "when": "@tools"
+        }
+      ]
+    }
+  ]
+}

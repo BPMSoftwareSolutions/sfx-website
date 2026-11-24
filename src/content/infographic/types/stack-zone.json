@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic-type.schema.json",
+  "id": "stack-zone",
+  "kind": "mark",
+  "label": "Stack zone",
+  "meaning": "Where part of a flow on a company's stack runs (a service, a stage, the platform): a pale field with a dashed edge in its tone, named in capitals at its top left, readable at a poster's scale. Its components stand in it.",
+  "layer": "outlines",
+  "vars": {
+    "tone": "feature.tones"
+  },
+  "defaults": {
+    "tone": "navy"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "field",
+      "rect": {
+        "r": 16
+      },
+      "fill": "$feature.white",
+      "fillOpacity": 0.72,
+      "stroke": "$feature.tones.{tone}.edge",
+      "width": 1.8,
+      "dash": [
+        8,
+        6
+      ]
+    },
+    {
+      "id": "label",
+      "text": {
+        "face": "label",
+        "at": [
+          16,
+          26
+        ],
+        "size": 19,
+        "weight": 800,
+        "color": "$feature.tones.{tone}.ink",
+        "upper": true,
+        "tracking": 1.2
+      }
+    },
+    {
+      "id": "edge-light",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {
+        "r": 16
+      },
+      "fill": "none",
+      "stroke": "$feature.tones.{tone}.edge",
+      "width": 3.5
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Highlight the zone",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "light": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

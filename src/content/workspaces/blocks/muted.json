@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "muted",
+  "label": "Muted words",
+  "meaning": "A few words in the muted ink: an absence, an aside.",
+  "slots": {
+    "text": {
+      "kind": "text",
+      "required": true
+    }
+  },
+  "parts": [
+    {
+      "tag": "span",
+      "class": "wb-muted",
+      "text": "@text"
+    }
+  ]
+}

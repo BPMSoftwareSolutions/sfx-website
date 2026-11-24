@@ -15,6 +15,7 @@
     "workbench",
     "workbench-author",
     "workbench-learning",
-    "workbench-library"
+    "workbench-library",
+    "workbench-workspace"
   ]
 }

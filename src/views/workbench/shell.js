@@ -348,6 +348,7 @@ function palette(d) {
  *   conversationPath?: string,
  *   compositionPath?: string,
  *   styles?: string[],
+ *   theme?: string,
  *   scripts?: string[],
  *   panel?: unknown,
  *   sideClosed?: boolean,
@@ -377,6 +378,7 @@ export function workbenchPage(ctx, p) {
   return layout(ctx, {
     title: p.title,
     bodyClass: 'wb-body',
+    theme: p.theme,
     bare: true,
     noindex: true,
     styles: ['/css/workbench.css', '/css/workbench-operations.css', ...(p.styles ?? [])],

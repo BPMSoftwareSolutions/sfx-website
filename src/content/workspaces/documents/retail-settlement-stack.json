@@ -1,0 +1,1096 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace.schema.json",
+  "id": "retail-settlement-stack",
+  "title": "{@case/title} · on its stack",
+  "about": "The case study as a workspace that fills the view and is as rich as a poster: a person sets the scale of the retailer, the math follows, the platform choices follow from both, and every figure on the page is bound to them: painted scenes of the work that must keep running, the numbers that decide, one batch end to end on the services picked, the settlement stack as rings, the people on their ledger, every scenario at once.",
+  "source": {
+    "description": "The Learning Studio's shared case study (src/content/workbench-learning-case-study.json), composed of the infographic layer's posters (retail-settlement-situation, -numbers, -invariants, -batch, -stack), the Reveal flows of its diagrams, and the content read where it lives. The situation, the math and the decisions are illustrative sizing for a teaching proposal: no store, partner or cloud system is connected.",
+    "from": "designs/infographic-layer/data/infographics/retail-settlement-batch.json"
+  },
+  "vars": {
+    "project": "learning-studio",
+    "where-label": "Where you are",
+    "situation-title": "The situation",
+    "situation-note": "Set the scale; the math and the choices follow",
+    "controls-label": "The situation",
+    "recalculate": "Recalculate",
+    "work-title": "The work that must keep running",
+    "numbers-title": "The numbers that decide it",
+    "batch-title": "One batch end to end",
+    "batch-note": "On the services the situation picks",
+    "stack-title": "How the settlement stack works",
+    "architecture-title": "The architecture",
+    "use": "Use",
+    "suggested": "Suggested",
+    "chosen": "Chosen by you"
+  },
+  "theme": "light",
+  "reads": {
+    "case": {
+      "file": "src/content/workbench-learning-case-study.json"
+    },
+    "words": {
+      "file": "src/content/workbench-learning.json"
+    },
+    "workbench": {
+      "file": "src/content/workbench.json"
+    },
+    "projects-file": {
+      "file": "src/content/workbench-projects.json"
+    },
+    "catalog": {
+      "file": "src/content/workbench-learning-catalog.json"
+    },
+    "platform": {
+      "file": "src/content/workspaces/choices/settlement-platform.json"
+    },
+    "projects": {
+      "index": "@projects-file/projects/*",
+      "key": "id"
+    },
+    "briefs": {
+      "index": "@catalog/courses/*/modules/*/briefs/*",
+      "key": "id",
+      "carry": {
+        "course": "@catalog/courses/*"
+      }
+    },
+    "modules": {
+      "index": "@catalog/courses/*/modules/*",
+      "key": "id",
+      "carry": {
+        "course": "@catalog/courses/*"
+      }
+    }
+  },
+  "inputs": {
+    "stores": {
+      "label": "Stores",
+      "kind": "number",
+      "default": 120,
+      "min": 1,
+      "max": 5000,
+      "step": 1,
+      "unit": "stores",
+      "about": "Stores that settle at closing.",
+      "glyph": "company",
+      "picture": "sketch-tile-stores"
+    },
+    "batches": {
+      "label": "Batches a store sends",
+      "kind": "number",
+      "default": 2,
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "unit": "a day",
+      "glyph": "ledger",
+      "picture": "sketch-tile-batch"
+    },
+    "peak": {
+      "label": "Share of batches in the busiest hour",
+      "kind": "number",
+      "default": 60,
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "glyph": "stopwatch",
+      "picture": "sketch-tile-peak"
+    },
+    "reads": {
+      "label": "Status reads per batch",
+      "kind": "number",
+      "default": 20,
+      "min": 1,
+      "max": 200,
+      "step": 1,
+      "unit": "reads",
+      "glyph": "eye",
+      "picture": "sketch-tile-reads"
+    },
+    "timeout": {
+      "label": "Partner reply timeout",
+      "kind": "number",
+      "default": 30,
+      "min": 1,
+      "max": 120,
+      "step": 1,
+      "unit": "s",
+      "glyph": "hourglass",
+      "picture": "sketch-tile-timeout"
+    },
+    "size": {
+      "label": "Batch size",
+      "kind": "number",
+      "default": 250,
+      "min": 20,
+      "max": 5000,
+      "step": 10,
+      "unit": "KB",
+      "glyph": "measure",
+      "picture": "sketch-tile-size"
+    },
+    "retention": {
+      "label": "Years of evidence kept",
+      "kind": "number",
+      "default": 7,
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "years",
+      "glyph": "calendar",
+      "picture": "sketch-tile-retention"
+    },
+    "regions": {
+      "label": "Regions",
+      "kind": "number",
+      "default": 1,
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "unit": "regions",
+      "glyph": "globe",
+      "picture": "sketch-tile-regions"
+    },
+    "partners": {
+      "label": "Settlement partners",
+      "kind": "number",
+      "default": 1,
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "unit": "partners",
+      "glyph": "handover",
+      "picture": "sketch-tile-partners"
+    },
+    "protocol": {
+      "label": "Partner interface",
+      "kind": "choice",
+      "default": "api",
+      "options": [
+        {
+          "id": "api",
+          "label": "Partner API"
+        },
+        {
+          "id": "files",
+          "label": "File drop"
+        }
+      ],
+      "about": "How the partner takes a batch and returns its confirmation.",
+      "glyph": "protocol",
+      "picture": "sketch-tile-interface"
+    },
+    "objective": {
+      "label": "Availability objective",
+      "kind": "choice",
+      "default": "three-nines",
+      "options": [
+        {
+          "id": "three-nines",
+          "label": "99.9 %"
+        },
+        {
+          "id": "three-nines-five",
+          "label": "99.95 %"
+        },
+        {
+          "id": "four-nines",
+          "label": "99.99 %"
+        }
+      ],
+      "about": "What the retailer is promised: the share of requests admission answers.",
+      "glyph": "check-circle"
+    }
+  },
+  "math": {
+    "batches-a-day": {
+      "is": "{stores} * {batches}",
+      "label": "Batches a day",
+      "unit": "batches",
+      "digits": 0,
+      "glyph": "ledger"
+    },
+    "peak-submissions": {
+      "is": "{batches-a-day} * {peak} / 100 / 3600",
+      "label": "Peak submissions",
+      "unit": "a second",
+      "digits": 2,
+      "glyph": "trend"
+    },
+    "peak-reads": {
+      "is": "{peak-submissions} * {reads}",
+      "label": "Peak status reads",
+      "unit": "a second",
+      "digits": 1,
+      "glyph": "eye"
+    },
+    "requests": {
+      "is": "{peak-submissions} + {peak-reads}",
+      "label": "Peak requests",
+      "unit": "a second",
+      "digits": 1,
+      "glyph": "route"
+    },
+    "in-flight": {
+      "is": "{peak-submissions} * {timeout}",
+      "label": "Batches in flight at peak",
+      "unit": "batches",
+      "digits": 1,
+      "glyph": "hourglass"
+    },
+    "claims-gb": {
+      "is": "{batches-a-day} * 365 * {retention} * {size} / 1048576",
+      "label": "Claims kept",
+      "unit": "GB",
+      "digits": 1,
+      "glyph": "database"
+    },
+    "events-a-day": {
+      "is": "{batches-a-day} * (6 + {reads})",
+      "label": "Evidence events a day",
+      "unit": "events",
+      "digits": 0,
+      "glyph": "statement"
+    },
+    "objective-value": {
+      "is": "if({objective} == \"four-nines\", 99.99, if({objective} == \"three-nines-five\", 99.95, 99.9))",
+      "label": "Availability objective",
+      "unit": "%",
+      "digits": 2,
+      "glyph": "target"
+    }
+  },
+  "decisions": {
+    "gateway": {
+      "label": "API gateway",
+      "options": [
+        {
+          "when": "{partners} >= 2 or {regions} >= 2",
+          "pick": "apigee",
+          "because": "{partners} partners across {regions} regions need policy, quotas, keys and analytics per partner."
+        },
+        {
+          "pick": "api-gateway",
+          "because": "One partner in one region needs a managed gateway and the identity policy, nothing more."
+        }
+      ],
+      "candidates": [
+        "api-gateway",
+        "apigee"
+      ]
+    },
+    "compute": {
+      "label": "Compute runtime",
+      "options": [
+        {
+          "when": "{requests} >= 25 or {regions} >= 2",
+          "pick": "gke",
+          "because": "{requests} requests a second at peak, or more than one region, need a cluster you schedule, roll out to and roll back."
+        },
+        {
+          "pick": "cloud-run",
+          "because": "{requests} requests a second at peak fits a request-scaled runtime that scales to zero between closings."
+        }
+      ],
+      "candidates": [
+        "cloud-run",
+        "gke"
+      ]
+    },
+    "store": {
+      "label": "Authoritative store",
+      "options": [
+        {
+          "when": "{regions} >= 2 or {peak-submissions} >= 1 or {objective-value} >= 99.99",
+          "pick": "spanner",
+          "because": "{peak-submissions} submissions a second across {regions} regions, at {objective-value} % promised, need one consistent claim everywhere, surviving a region."
+        },
+        {
+          "pick": "cloud-sql",
+          "because": "{peak-submissions} submissions a second in one region: a regional relational store holds every claim."
+        }
+      ],
+      "candidates": [
+        "cloud-sql",
+        "spanner"
+      ]
+    },
+    "cache": {
+      "label": "Status reads",
+      "options": [
+        {
+          "when": "{peak-reads} >= 10",
+          "pick": "memorystore",
+          "because": "{peak-reads} status reads a second at peak: a derived cache serves them, and never decides reconciliation."
+        },
+        {
+          "pick": "read-the-store",
+          "because": "{peak-reads} status reads a second at peak: the store answers them, with the freshness each answer states."
+        }
+      ],
+      "candidates": [
+        "read-the-store",
+        "memorystore"
+      ]
+    },
+    "artifacts": {
+      "label": "Batch artifacts",
+      "options": [
+        {
+          "when": "{claims-gb} >= 50 or {protocol} == \"files\"",
+          "pick": "cloud-storage",
+          "because": "{claims-gb} GB over {retention} years, or files exchanged with the partner: immutable, versioned objects the claim refers to."
+        },
+        {
+          "pick": "keep-in-store",
+          "because": "{claims-gb} GB over {retention} years stays beside the claims that refer to it."
+        }
+      ],
+      "candidates": [
+        "keep-in-store",
+        "cloud-storage"
+      ]
+    },
+    "partner": {
+      "label": "Partner interface",
+      "options": [
+        {
+          "when": "{protocol} == \"files\"",
+          "pick": "file-drop",
+          "because": "A batch file out and a confirmation file back, each kept as an artifact; the receipt of a file is never its confirmation."
+        },
+        {
+          "pick": "partner-api",
+          "because": "A request, an acknowledgment, and a confirmation later; the acknowledgment is never taken for the confirmation."
+        }
+      ],
+      "candidates": [
+        "partner-api",
+        "file-drop"
+      ]
+    },
+    "provisioning": {
+      "label": "Provisioning",
+      "options": [
+        {
+          "pick": "terraform",
+          "because": "Every environment declared, reviewed and applied the same way, whatever the scale."
+        }
+      ]
+    },
+    "build": {
+      "label": "Build",
+      "options": [
+        {
+          "pick": "cloud-build",
+          "because": "A release is built once from the same source and verified before it is promoted."
+        }
+      ]
+    },
+    "release": {
+      "label": "Release",
+      "options": [
+        {
+          "when": "{compute} == \"gke\"",
+          "pick": "helm",
+          "because": "A cluster takes the service as a chart: a version to roll out, inspect and roll back."
+        },
+        {
+          "pick": "cloud-deploy",
+          "because": "A request-scaled runtime takes a release through its stages, with approval where the design asks for it."
+        }
+      ],
+      "candidates": [
+        "cloud-deploy",
+        "helm"
+      ]
+    },
+    "telemetry": {
+      "label": "Signals",
+      "options": [
+        {
+          "when": "{events-a-day} >= 1000000",
+          "pick": "opentelemetry",
+          "because": "{events-a-day} evidence events a day: sample traces at 10%, and keep every batch's evidence events.",
+          "detail": "10% of traces, every event kept, a point every 5 minutes",
+          "step": 5
+        },
+        {
+          "pick": "opentelemetry",
+          "because": "{events-a-day} evidence events a day: keep every trace and every event.",
+          "detail": "Every trace and event kept, a point every minute",
+          "step": 1
+        }
+      ]
+    },
+    "calls": {
+      "label": "Partner calls",
+      "about": "How admission waits on the partner: the topology between the claim and the partner.",
+      "candidates": [
+        "direct-calls",
+        "queued-calls"
+      ],
+      "options": [
+        {
+          "when": "{in-flight} >= 100 or {timeout} >= 60",
+          "pick": "queued-calls",
+          "because": "{in-flight} batches in flight at peak at a {timeout} s timeout would hold too many requests: a queue carries the call."
+        },
+        {
+          "pick": "direct-calls",
+          "because": "{in-flight} batches in flight at peak can wait on the partner within the request."
+        }
+      ]
+    },
+    "scaling": {
+      "label": "Pod headroom",
+      "about": "How many pods beyond the sized count: the topology of the compute.",
+      "candidates": [
+        "sized-pods",
+        "pods-plus-half",
+        "pods-double"
+      ],
+      "options": [
+        {
+          "when": "{peak} >= 80",
+          "pick": "pods-plus-half",
+          "because": "{peak} % of the day in the busiest hour: half as many pods again absorb the spike."
+        },
+        {
+          "pick": "sized-pods",
+          "because": "A pod for every 25 requests a second with a third of headroom fits {requests} requests a second at peak."
+        }
+      ]
+    },
+    "retries": {
+      "label": "Partner retries",
+      "about": "Whether a failed partner call is tried again.",
+      "candidates": [
+        "no-retry",
+        "retry-backoff"
+      ],
+      "options": [
+        {
+          "when": "{timeout} >= 30",
+          "pick": "retry-backoff",
+          "because": "A {timeout} s timeout leaves room to retry a failed call twice with backoff."
+        },
+        {
+          "pick": "no-retry",
+          "because": "A {timeout} s timeout leaves no room for a retry."
+        }
+      ]
+    }
+  },
+  "panels": {
+    "left": {
+      "title": "@situation-title",
+      "blocks": [
+        {
+          "block": "paragraph",
+          "text": "@situation-note"
+        },
+        {
+          "block": "controls",
+          "label": "@controls-label",
+          "fields": "@controls",
+          "submit": "@recalculate"
+        }
+      ]
+    },
+    "right": {
+      "title": "@architecture-title",
+      "blocks": [
+        {
+          "block": "paragraph",
+          "text": {
+            "text": "@case/question",
+            "spans": "code"
+          }
+        },
+        {
+          "block": "choices",
+          "use": "@use",
+          "suggested": "@suggested",
+          "chosen": "@chosen",
+          "items": {
+            "each": "@decisions",
+            "as": "d",
+            "fields": {
+              "name": "@d/name",
+              "label": "@d/label",
+              "title": "@platform/candidates/{@d/pick}/title",
+              "kind": "@platform/kinds/{@platform/candidates/{@d/pick}/kind}",
+              "mark": "@platform/candidates/{@d/pick}/mark?",
+              "glyph": "@platform/candidates/{@d/pick}/glyph?",
+              "role": "@platform/candidates/{@d/pick}/role",
+              "because": "@d/because",
+              "suggested": "@platform/candidates/{@d/suggested}/title",
+              "chosen": "@d/chosen",
+              "configurable": "@d/configurable",
+              "candidates": {
+                "each": "@d/candidates",
+                "as": "o",
+                "fields": {
+                  "id": "@o/id",
+                  "title": "@platform/candidates/{@o/id}/title",
+                  "selected": "@o/selected"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "top": [
+    {
+      "block": "crumbs",
+      "label": "@where-label",
+      "links": [
+        {
+          "href": "{@app}/projects",
+          "glyph": "folders",
+          "label": "@workbench/ui/side/projects"
+        },
+        {
+          "href": "{@app}/p/{@project}",
+          "glyph": "folder",
+          "label": "@projects/{@project}/item/name",
+          "class": "wb-pc-{@projects/{@project}/item/color}"
+        },
+        {
+          "href": "{@app}/p/{@project}/learning",
+          "glyph": "catalog",
+          "label": "@words/nav/catalog"
+        }
+      ],
+      "glyph": "ledger",
+      "title": "@case/title"
+    }
+  ],
+  "blocks": [
+    {
+      "block": "page-head",
+      "glyph": "ledger",
+      "kicker": "@words/kickers/caseStudy",
+      "title": "@case/title",
+      "lede": "@case/lede"
+    },
+    {
+      "block": "primary",
+      "body": [
+        {
+          "block": "note",
+          "tone": "quiet",
+          "glyph": "info",
+          "text": {
+            "text": "@case/note",
+            "spans": "code"
+          }
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@numbers-title",
+      "id": "numbers",
+      "body": [
+        {
+          "block": "figure",
+          "id": "numbers",
+          "infographic": "retail-settlement-numbers",
+          "play": true,
+          "things": {
+            "data": [
+              {
+                "id": "m-batches",
+                "faces": {
+                  "value": {
+                    "text": "@math/batches-a-day",
+                    "digits": 0
+                  },
+                  "caption": [
+                    "{@inputs/stores} stores × {@inputs/batches} batches each, at closing,",
+                    "every day the stores trade."
+                  ]
+                }
+              },
+              {
+                "id": "m-peak",
+                "faces": {
+                  "value": {
+                    "text": "@math/requests",
+                    "digits": 1
+                  },
+                  "caption": [
+                    "{@inputs/peak}% of the day's batches arrive in one hour,",
+                    "and each batch is read {@inputs/reads} times."
+                  ]
+                }
+              },
+              {
+                "id": "m-claims",
+                "faces": {
+                  "value": {
+                    "text": "@math/claims-gb",
+                    "digits": 1
+                  },
+                  "caption": [
+                    "{@inputs/retention} years of evidence at {@inputs/size} KB a batch;",
+                    "the claim rows themselves stay small beside it."
+                  ]
+                }
+              },
+              {
+                "id": "f-inflight",
+                "label": "{@math/in-flight} batches await a partner reply at once, each behind its idempotency key."
+              },
+              {
+                "id": "f-events",
+                "label": "{@math/events-a-day} a day: receipt, claim, effect, confirmation, status, and every read."
+              },
+              {
+                "id": "f-span",
+                "label": "Regions: {@inputs/regions} · partners: {@inputs/partners}. What the gateway and the store must span."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@work-title",
+      "id": "work",
+      "body": [
+        {
+          "block": "figure",
+          "id": "situation",
+          "infographic": "retail-settlement-situation",
+          "play": true,
+          "things": {
+            "data": [
+              {
+                "id": "obligation",
+                "label": "{@inputs/stores} stores learn what happened to each batch they sent."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/people",
+      "body": [
+        {
+          "block": "figure",
+          "diagram": "@case/diagrams/people",
+          "layout": "ledger",
+          "play": true
+        },
+        {
+          "block": "panel",
+          "body": [
+            {
+              "block": "pairs",
+              "items": {
+                "each": "@case/people",
+                "as": "person",
+                "fields": {
+                  "term": "@person/role",
+                  "detail": {
+                    "text": "@person/need",
+                    "spans": "code"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/invariants",
+      "note": "@words/case/briefs",
+      "body": [
+        {
+          "block": "figure",
+          "id": "invariants",
+          "infographic": "retail-settlement-invariants",
+          "play": true
+        },
+        {
+          "block": "cards",
+          "cards": {
+            "each": "@case/invariants",
+            "as": "v",
+            "fields": {
+              "href": {
+                "fill": "{@app}/p/{@project}/learning/courses/{@briefs/{@v/briefs/0}/course/id}#brief-{anchor}",
+                "with": {
+                  "anchor": {
+                    "text": "@v/briefs/0",
+                    "replace": {
+                      ".": "-"
+                    }
+                  }
+                }
+              },
+              "glyph": "@briefs/{@v/briefs/0}/course/icon",
+              "title": "@v/title",
+              "text": {
+                "text": "@v/question",
+                "spans": "code"
+              },
+              "color": "indigo"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@batch-title",
+      "note": "@batch-note",
+      "id": "batch",
+      "body": [
+        {
+          "block": "figure",
+          "id": "batch",
+          "infographic": "retail-settlement-batch",
+          "flows": "all",
+          "play": true,
+          "things": {
+            "data": [
+              {
+                "id": "gateway",
+                "label": "@platform/candidates/{@decisions/gateway/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/gateway/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "admission",
+                "faces": {
+                  "detail": "On {@platform/candidates/{@decisions/compute/pick}/title}: a valid, authorized batch"
+                },
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/compute/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "claim",
+                "label": "@platform/candidates/{@decisions/store/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/store/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "artifacts",
+                "label": "@platform/candidates/{@decisions/artifacts/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/artifacts/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "partner",
+                "label": "@platform/candidates/{@decisions/partner/pick}/title",
+                "glyph": "@platform/candidates/{@decisions/partner/pick}/glyph"
+              },
+              {
+                "id": "cache",
+                "label": "@platform/candidates/{@decisions/cache/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/cache/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "provisioning",
+                "label": "@platform/candidates/{@decisions/provisioning/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/provisioning/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "build",
+                "label": "@platform/candidates/{@decisions/build/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/build/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "release",
+                "label": "@platform/candidates/{@decisions/release/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/release/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "telemetry",
+                "label": "@platform/candidates/{@decisions/telemetry/pick}/title",
+                "faces": {
+                  "detail": "@decisions/telemetry/detail"
+                },
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/telemetry/pick}/mark"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@stack-title",
+      "id": "stack",
+      "body": [
+        {
+          "block": "figure",
+          "id": "stack",
+          "infographic": "retail-settlement-stack",
+          "play": true,
+          "things": {
+            "data": [
+              {
+                "id": "l-gateway",
+                "label": "@platform/candidates/{@decisions/gateway/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/gateway/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "l-compute",
+                "label": "@platform/candidates/{@decisions/compute/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/compute/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "l-claim",
+                "label": "@platform/candidates/{@decisions/store/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/store/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "l-artifacts",
+                "label": "@platform/candidates/{@decisions/artifacts/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/artifacts/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "l-cache",
+                "label": "@platform/candidates/{@decisions/cache/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/cache/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "l-provisioning",
+                "label": "@platform/candidates/{@decisions/provisioning/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/provisioning/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "l-build",
+                "label": "@platform/candidates/{@decisions/build/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/build/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "l-release",
+                "label": "@platform/candidates/{@decisions/release/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/release/pick}/mark"
+                  }
+                }
+              },
+              {
+                "id": "l-telemetry",
+                "label": "@platform/candidates/{@decisions/telemetry/pick}/title",
+                "artwork": {
+                  "logo": {
+                    "asset": "@platform/candidates/{@decisions/telemetry/pick}/mark"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/scenarios",
+      "note": "@words/case/scenariosNote",
+      "id": "scenarios",
+      "body": [
+        {
+          "block": "paragraph",
+          "text": "@words/case/scenariosText"
+        },
+        {
+          "block": "figure",
+          "diagram": "@case/diagrams/scenarios",
+          "layout": "windows",
+          "play": true
+        },
+        {
+          "block": "columns",
+          "body": {
+            "each": "@case/scenarios",
+            "as": "s",
+            "blocks": [
+              {
+                "block": "panel",
+                "stack": true,
+                "body": [
+                  {
+                    "block": "heading",
+                    "text": "@s/title"
+                  },
+                  {
+                    "block": "gherkin-steps",
+                    "steps": {
+                      "each": "@s/steps",
+                      "as": "step",
+                      "fields": {
+                        "keyword": "@step/keyword",
+                        "text": "@step/text"
+                      }
+                    }
+                  },
+                  {
+                    "block": "meta",
+                    "code": true,
+                    "text": "@scenario:{@s/tag}"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "block": "evidence-figure",
+          "kind": "teaching-example",
+          "tag": [
+            {
+              "block": "evidence-tag",
+              "kind": "teaching-example",
+              "tone": {
+                "text": "@words/evidence/teaching-example/tone",
+                "except": [
+                  "green"
+                ]
+              },
+              "glyph": "@words/evidence/teaching-example/icon",
+              "label": "@words/evidence/teaching-example/label",
+              "title": "@words/evidence/teaching-example/proves"
+            }
+          ],
+          "file": "@case/feature/file",
+          "language": "@words/reader/languages/gherkin",
+          "body": [
+            {
+              "block": "editor",
+              "label": "@case/feature/file",
+              "language": "gherkin",
+              "text": "@case/feature/text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/evidence",
+      "note": "@words/case/evidenceNote",
+      "body": [
+        {
+          "block": "panel",
+          "body": [
+            {
+              "block": "pairs",
+              "class": "wb-ls-legend",
+              "items": {
+                "each": "@words/evidence",
+                "as": "e",
+                "fields": {
+                  "term": [
+                    {
+                      "block": "evidence-tag",
+                      "kind": "@key",
+                      "tone": {
+                        "text": "@e/tone",
+                        "except": [
+                          "green"
+                        ]
+                      },
+                      "glyph": "@e/icon",
+                      "label": "@e/label",
+                      "title": "@e/proves"
+                    }
+                  ],
+                  "detail": "@e/proves"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "block": "actions",
+      "label": "@words/lesson/continue",
+      "links": [
+        {
+          "href": "{@app}/p/{@project}/learning",
+          "text": "@words/case/back",
+          "kind": "ghost"
+        }
+      ]
+    }
+  ]
+}

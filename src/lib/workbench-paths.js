@@ -62,6 +62,7 @@ export const SOURCE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
  *   | {kind: 'learning-reference', id: string, reference: string}
  *   | {kind: 'learning-case-study', id: string, study: string}
  *   | {kind: 'learning-flow', id: string, diagram: string}
+ *   | {kind: 'learning-workspace', id: string, workspace: string, report?: 'html'|'md', figure?: string}
  *   | {kind: 'projects'}
  *   | {kind: 'capabilities'}
  *   | {kind: 'network'}
@@ -112,6 +113,8 @@ export function workbenchPaths(base) {
     learning: (id) => `${base}/p/${id}/learning`,
     /** @param {string} id @param {string} [conversation] @param {string} [scene] */
     learningSceneBuilder: (id, conversation, scene) => `${base}/p/${id}/learning/scene-builder${conversation ? `/${conversation}${scene ? `/${scene}` : ''}` : ''}`,
+    /** @param {string} id @param {string} workspace */
+    learningWorkspace: (id, workspace) => `${base}/p/${id}/learning/${workspace}`,
     /** A learning path. @param {string} id @param {string} path */
     learningPath: (id, path) => `${base}/p/${id}/learning/paths/${path}`,
     /** A course. @param {string} id @param {string} course */
@@ -286,7 +289,16 @@ function learningRoute(id, rest) {
     if (rest.length === 3 && TURN_ID.test(sub)) return { kind: 'learning-scene-builder', id, conversation: slug, scene: sub };
     return null;
   }
-  if (rest.length === 1) return what === 'cases' ? { kind: 'learning-cases', id } : null;
+  if (rest.length === 1 && what === 'cases') return { kind: 'learning-cases', id };
+  if (LEARNING_ID.test(what)) {
+    if (rest.length === 1) return { kind: 'learning-workspace', id, workspace: what };
+    if (rest.length === 2 && (slug === 'report.html' || slug === 'report.md')) {
+      return { kind: 'learning-workspace', id, workspace: what, report: slug === 'report.html' ? 'html' : 'md' };
+    }
+    if (rest.length === 3 && slug === 'figures' && LEARNING_ID.test(sub)) {
+      return { kind: 'learning-workspace', id, workspace: what, figure: sub };
+    }
+  }
   if (!LEARNING_ID.test(slug)) return null;
   if (rest.length === 2) {
     if (what === 'paths') return { kind: 'learning-path', id, path: slug };

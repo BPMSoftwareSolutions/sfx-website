@@ -1,0 +1,198 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic-type.schema.json",
+  "id": "stack-node",
+  "kind": "mark",
+  "label": "Stack component",
+  "meaning": "One component of a flow on a company's stack: a white box edged in its tone, the product's mark (or a glyph on a disc, for a person, agent or result) at its left, its name and role beside it. It lights and springs as the flow arrives.",
+  "layer": "things",
+  "vars": {
+    "tone": "feature.tones"
+  },
+  "defaults": {
+    "tone": "navy"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "detail",
+      "holds": "words"
+    },
+    {
+      "id": "logo",
+      "holds": "artwork"
+    },
+    {
+      "id": "glyph",
+      "holds": "glyph"
+    }
+  ],
+  "parts": [
+    {
+      "id": "shadow",
+      "rect": {
+        "r": 14
+      },
+      "fill": "$feature.white",
+      "filter": "drop"
+    },
+    {
+      "id": "body",
+      "rect": {
+        "r": 14
+      },
+      "fill": "$feature.white",
+      "stroke": "$feature.tones.{tone}.edge",
+      "width": 2
+    },
+    {
+      "id": "logo",
+      "when": "logo",
+      "joint": "spring",
+      "image": {
+        "face": "logo",
+        "fit": "contain",
+        "grow": [
+          -11,
+          -11,
+          "h - w - 11",
+          -11
+        ]
+      }
+    },
+    {
+      "id": "disc",
+      "when": "glyph",
+      "joint": "spring",
+      "circle": {
+        "at": [
+          "h / 2",
+          "h / 2"
+        ],
+        "r": "h / 2 - 12"
+      },
+      "fill": "$feature.tones.{tone}.halo"
+    },
+    {
+      "id": "symbol",
+      "when": "glyph",
+      "joint": "spring",
+      "glyph": {
+        "face": "glyph",
+        "at": [
+          "h / 2 - 17",
+          "h / 2 - 17"
+        ],
+        "size": 34,
+        "color": "$feature.tones.{tone}.icon",
+        "stroke": 1.9
+      }
+    },
+    {
+      "id": "name",
+      "text": {
+        "face": "label",
+        "at": [
+          "h + 1",
+          "h / 2 - 4"
+        ],
+        "size": 24,
+        "weight": 700,
+        "color": "$feature.text"
+      }
+    },
+    {
+      "id": "detail",
+      "when": "detail",
+      "text": {
+        "face": "detail",
+        "at": [
+          "h + 1",
+          "h / 2 + 22"
+        ],
+        "size": 19,
+        "weight": 500,
+        "color": "$feature.wire"
+      }
+    },
+    {
+      "id": "edge-light",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {
+        "r": 14
+      },
+      "fill": "none",
+      "stroke": "$feature.tones.{tone}.edge",
+      "width": 4.5
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Highlight",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      },
+      {
+        "id": "spring",
+        "label": "Mark spring",
+        "type": "scale",
+        "at": [
+          "h / 2",
+          "h / 2"
+        ],
+        "min": 0.9,
+        "max": 1.35,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Lights and springs its mark as the flow arrives",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0,
+              "spring": 1
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "light": 0.9,
+              "spring": 1.22
+            }
+          },
+          {
+            "at": 0.42,
+            "joints": {
+              "spring": 0.95
+            }
+          },
+          {
+            "at": 0.6,
+            "joints": {
+              "spring": 1.04
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0,
+              "spring": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

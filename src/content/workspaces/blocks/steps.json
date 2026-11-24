@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "steps",
+  "label": "Next steps",
+  "meaning": "The suggested next steps, the remedies whose conditions hold now: each with its icon, what to do and why, in words with the numbers that decided it.",
+  "slots": {
+    "items": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "n": "value",
+        "step": "text",
+        "because": "text",
+        "glyph": "value"
+      },
+      "about": "The remedies (@remedies)."
+    }
+  },
+  "parts": [
+    {
+      "tag": "ol",
+      "class": "sd-steps",
+      "children": [
+        {
+          "tag": "li",
+          "class": "sd-step",
+          "each": "@items",
+          "as": "s",
+          "children": [
+            {
+              "tag": "span",
+              "class": "sd-step-glyph",
+              "children": [
+                {
+                  "icon": "@s/glyph",
+                  "size": "sm",
+                  "when": "@s/glyph"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-step-main",
+              "children": [
+                {
+                  "tag": "b",
+                  "text": "@s/step"
+                },
+                {
+                  "tag": "span",
+                  "class": "sd-step-why",
+                  "text": "@s/because",
+                  "when": "@s/because"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

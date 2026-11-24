@@ -82,29 +82,9 @@ function themed(markup, theme) {
   return insert(themedMeta, '</head>', html`<link rel="stylesheet" href="${themeStyles}"><link rel="stylesheet" href="${stylesPath}"></head>`);
 }
 
-function studioNav(markup, current) {
-  const sidebar = cut(markup, /<nav class="wb-ls-side"/, 'nav');
-  const row = html`<a class="wb-ls-side-row" href="${dashboardPath}"${current ? raw(' aria-current="page"') : ''}>${icon(copy.icon, 'wb-i-xs')}<span>${copy.title}</span></a>`;
-  const palette = html`<a class="wb-pal-item" href="${dashboardPath}" role="option" id="wb-pal-sre" tabindex="-1" aria-selected="false" data-wb-pal="${`${copy.title} ${studioLabel}`.toLowerCase()}">${icon(copy.icon, 'wb-i-sm')}<span class="wb-pal-t">${copy.title}</span><span class="wb-pal-hint">${studioLabel}</span></a>`;
-  const paletteGroup = new RegExp(`<div class="wb-pal-grp" role="group" aria-label="${studioLabel}">`);
-  const group = cut(markup, paletteGroup, 'div');
-  return insert(insert(markup, sidebar, sidebar?.replace('</nav>', () => `${row}</nav>`)),
-    group, group?.slice(0, -6) + palette + '</div>');
-}
-
 async function renderStudio(req, res, url, _viewer, kind, page, data) {
   const view = await loadView(`workbench-${kind}`);
-  let markup = String(view.default(ctx(url, data, page)));
-  if (kind === 'learning') {
-    const builder = String(html`<a class="wb-proj-card wb-pc-${project.color}" href="${paths.learningSceneBuilder(project.id)}">`);
-    const card = html`<a class="wb-proj-card wb-pc-${project.color}" href="${dashboardPath}"><span class="wb-pc-ico">${icon(copy.icon)}</span><div><b>${copy.title}</b><span>${copy.summary}</span></div>${icon('arrow-right', 'wb-i-sm')}</a>`;
-    markup = insert(markup, builder, `${card}${builder}`);
-  }
-  if (kind === 'learning-case-study') {
-    const head = cut(markup, /<div class="wb-page-head">/, 'div');
-    markup = insert(markup, head, html`${raw(head)}<div class="ls-sre-case-action">${link(dashboardPath, copy.icon, copy.open, 'wb-btn-primary')}</div>`);
-  }
-  send(res, 200, themed(studioNav(markup, false), themeOf(req)));
+  send(res, 200, themed(String(view.default(ctx(url, data, page))), themeOf(req)));
 }
 
 const learning = createLearningAdmin({
@@ -129,7 +109,7 @@ function review(req, res, url) {
     title: copy.review.title, where: { kind: 'project', id: project.id, entry: 'catalog', inside: true },
     top: html`${studioCrumb()}${pageTitle(copy.icon, copy.review.title)}`, body,
   });
-  send(res, 200, themed(studioNav(String(page), false), themeOf(req)));
+  send(res, 200, themed(String(page), themeOf(req)));
 }
 
 async function dashboard(req, res, url) {
@@ -148,7 +128,7 @@ async function dashboard(req, res, url) {
   const bar = html`<div class="ls-sre-toolbar"><h1 class="visually-hidden">${copy.title}</h1><span class="wb-tag wb-tag-muted">${icon('info', 'wb-i-xs')}${copy.provenance}</span>${raw(themes.replaceAll(sourcePath, dashboardPath))}</div>`;
   const page = workbenchPage(ctx(url, { ...base, project }), {
     title: copy.title,
-    where: { kind: 'project', id: project.id, entry: copy.route },
+    where: { kind: 'project', id: project.id, entry: `workspace:${copy.route}` },
     top: html`${crumb(paths.projects(), 'folders', ui.side.projects)}${studioCrumb()}${crumb(casePath, 'ledger', learningCaseStudy.title)}${pageTitle(copy.icon, copy.title)}`,
     bar, sideClosed: true, mainClass: 'ls-sre-main',
     styles: layer.layer.styles.filter((href) => href !== themeStyles)
@@ -157,7 +137,7 @@ async function dashboard(req, res, url) {
     body: html`<div class="ws-body">${raw(body)}</div>`,
   });
   const cookies = source.headers.getSetCookie();
-  return send(res, 200, themed(studioNav(String(page), true), theme), cookies.length ? { 'set-cookie': cookies } : {});
+  return send(res, 200, themed(String(page), theme), cookies.length ? { 'set-cookie': cookies } : {});
 }
 
 const port = Number(process.argv[2] ?? 4184);
@@ -185,13 +165,13 @@ async function answer(req, res) {
   if (pathname === dashboardPath) return dashboard(req, res, url);
 
   const route = paths.parse(pathname);
-  if (route && isLearningRoute(route) && route.kind !== 'learning-scene-builder') {
+  if (route && route.kind !== 'learning-workspace' && isLearningRoute(route) && route.kind !== 'learning-scene-builder') {
     return learning({ req, res, url, route, project, base });
   }
   if (route?.kind === 'projects' || (route?.kind === 'project' && route.id === project.id)) {
     const view = await loadView(`workbench-${route.kind}`);
     const data = { ...base, project, conversations: [] };
-    return send(res, 200, themed(studioNav(String(view.default(ctx(url, data, pageCopy[route.kind]))), false), themeOf(req)));
+    return send(res, 200, themed(String(view.default(ctx(url, data, pageCopy[route.kind]))), themeOf(req)));
   }
 
   const report = pathname === `${dashboardPath}/report.html` || pathname === `${dashboardPath}/report.md`;

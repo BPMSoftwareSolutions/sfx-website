@@ -1,0 +1,1767 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace.schema.json",
+  "id": "retail-settlement-sre",
+  "title": "{@case/title} · SRE",
+  "about": "The SRE dashboard of the settlement platform the situation sizes: the controls on the left, the architecture on the right, and from them the signals the platform would show over a range, each emitted by what the configuration picked, as clean charts: the SLO against the objective, submissions against capacity, failed requests, saturation gauges, partners, pods or instances, the gateway, the queue, the lag, the claims, the evidence; a Reveal flow switch that shows one batch through the configuration and every scenario it serves, Flat or Spatial, bound to the same picks and numbers; and at the foot the map from every control to every level.",
+  "source": {
+    "description": "The settlement stack workspace (designs/workspace-layer/data/workspaces/retail-settlement-stack.json), whose situation, math and decisions this dashboard takes as its own. The signals are generated from that situation by the engine (designs/workspace-layer/scripts/signals.mjs): a design of what the dashboard would show, which the build replaces with the estate's own telemetry under the same contract. No system is measured.",
+    "from": "designs/workspace-layer/data/workspaces/retail-settlement-stack.json"
+  },
+  "situation": {
+    "file": "src/content/workspaces/documents/retail-settlement-stack.json"
+  },
+  "theme": "dark",
+  "vars": {
+    "head-title": "Settlement platform health",
+    "kpi-availability": "Availability",
+    "kpi-budget": "Error budget left",
+    "kpi-submissions": "Submissions now",
+    "kpi-latency": "Partner reply p95",
+    "kpi-burn": "Burn rate",
+    "over-range": "over the range",
+    "of-budget": "of the range's budget",
+    "capacity-label": "Capacity",
+    "tile-submissions": "Submissions a minute",
+    "tile-errors": "Failed requests",
+    "tile-reads": "Status reads a minute",
+    "tile-queue": "Queue depth",
+    "tile-cpu": "CPU",
+    "tile-memory": "Memory",
+    "tile-connections": "DB connections",
+    "tile-cache": "Cache hits",
+    "tile-latency": "Partner reply by partner",
+    "tile-pods": "Pods by hour",
+    "tile-lag": "Reconciliation lag",
+    "tile-claims": "Claims kept",
+    "tile-events": "Evidence events an hour",
+    "note-against-capacity": "against capacity",
+    "note-against-slo": "against the objective",
+    "note-of-pool": "of the pool",
+    "note-ms": "ms, p95 of each partner",
+    "note-growing": "growing with every batch",
+    "kpi-headroom": "Headroom at peak",
+    "tile-instances": "Instances by hour",
+    "tile-sessions": "Spanner sessions",
+    "tile-gateway": "Gateway requests a minute",
+    "tile-partner-calls": "Partner calls a minute",
+    "tile-files": "Files exchanged an hour",
+    "map-title": "From the situation to the tiles",
+    "map-note": "Every level, from the declarations",
+    "level-situation": "Situation",
+    "level-configuration": "Configuration",
+    "level-telemetry": "Telemetry",
+    "level-observability": "Observability",
+    "level-experience": "User experience",
+    "reaches-every": "Reaches a signal and a tile",
+    "drivers-word": "Key drivers",
+    "map-glyph": "route",
+    "glyph-situation": "sliders",
+    "glyph-configuration": "assembly",
+    "glyph-telemetry": "signal",
+    "glyph-observability": "inspector",
+    "glyph-experience": "desktop",
+    "word-input": "Control",
+    "word-math": "Result",
+    "word-decision": "Decision",
+    "word-signal": "Signal",
+    "word-derived": "Derived",
+    "word-view": "Tile",
+    "word-p95": "p95",
+    "word-mean": "mean",
+    "word-max": "peak",
+    "word-emitted": "Emitted by",
+    "health-label": "Health",
+    "health-good": "Good",
+    "health-fair": "Fair",
+    "health-poor": "Poor",
+    "health-parts-word": "How it is made",
+    "steps-title": "Suggested next steps",
+    "report-word": "Report",
+    "report-html": "HTML",
+    "report-md": "Markdown",
+    "flow-batch-title": "One batch through the configuration",
+    "flow-scenarios-title": "The scenarios it serves",
+    "flow-note": "Flat or Spatial, in the figure's own bar",
+    "scenario-tag": "scenario",
+    "tile-headroom": "Headroom at peak"
+  },
+  "inputs": {
+    "range": {
+      "label": "Time range",
+      "kind": "choice",
+      "default": "h24",
+      "options": [
+        {
+          "id": "h6",
+          "label": "6H"
+        },
+        {
+          "id": "h24",
+          "label": "1D"
+        },
+        {
+          "id": "d3",
+          "label": "3D"
+        },
+        {
+          "id": "d7",
+          "label": "1W"
+        }
+      ],
+      "glyph": "clock",
+      "placement": "inline"
+    },
+    "flow": {
+      "label": "Reveal flow",
+      "kind": "switch",
+      "default": false,
+      "on": "On",
+      "off": "Off",
+      "about": "Show one batch through the configuration and the partner interface, and every scenario it serves, Flat or Spatial.",
+      "glyph": "route",
+      "placement": "inline"
+    }
+  },
+  "math": {
+    "span": {
+      "is": "if({range} == \"h6\", 6, if({range} == \"h24\", 24, if({range} == \"d3\", 72, 168)))",
+      "label": "Hours shown",
+      "unit": "h",
+      "digits": 0,
+      "glyph": "clock"
+    },
+    "submissions-a-minute": {
+      "is": "{peak-submissions} * 60",
+      "label": "Peak submissions",
+      "unit": "a minute",
+      "digits": 1,
+      "glyph": "trend"
+    },
+    "reads-a-minute": {
+      "is": "{peak-reads} * 60",
+      "label": "Peak status reads",
+      "unit": "a minute",
+      "digits": 0,
+      "glyph": "eye"
+    },
+    "pods": {
+      "is": "max(2, ceil({requests} * 1.3 * {scaling-factor} / 25))",
+      "label": "Pods at peak",
+      "unit": "pods",
+      "digits": 0,
+      "glyph": "cube",
+      "about": "One pod serves 25 requests a second, with a third of headroom and the pod headroom chosen; never fewer than two."
+    },
+    "capacity-a-minute": {
+      "is": "{pods} * 25 * 60 / (1 + {reads})",
+      "label": "Submission capacity",
+      "unit": "a minute",
+      "digits": 0,
+      "about": "What the pods can take a minute, the status reads that come with each batch counted.",
+      "glyph": "gauge"
+    },
+    "connection-limit": {
+      "is": "{pods} * 10",
+      "label": "Connection pool",
+      "unit": "connections",
+      "digits": 0,
+      "about": "Ten pooled connections a pod.",
+      "glyph": "connect"
+    },
+    "connection-warn": {
+      "is": "{connection-limit} * 0.7",
+      "label": "Pool, comfortable to",
+      "unit": "connections",
+      "digits": 0,
+      "glyph": "connect"
+    },
+    "connection-high": {
+      "is": "{connection-limit} * 0.9",
+      "label": "Pool, tight from",
+      "unit": "connections",
+      "digits": 0,
+      "glyph": "alert"
+    },
+    "error-objective": {
+      "is": "100 - {objective-value}",
+      "label": "Failed requests allowed",
+      "unit": "%",
+      "digits": 2,
+      "about": "What the objective leaves: the share of requests that may fail.",
+      "glyph": "target"
+    }
+  },
+  "signals": {
+    "submissions": {
+      "label": "Submissions",
+      "unit": "a minute",
+      "digits": 1,
+      "level": "{submissions-a-minute}",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "noise": 0.1,
+      "span": "{span}",
+      "about": "Batches arriving, by the minute; the busiest hour holds the share of the day the situation says.",
+      "end": 19,
+      "step": "{telemetry-step}",
+      "glyph": "trend"
+    },
+    "reads": {
+      "label": "Status reads",
+      "unit": "a minute",
+      "digits": 0,
+      "level": "{reads-a-minute}",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "noise": 0.12,
+      "span": "{span}",
+      "about": "Stores asking after their batches, as many a batch as the situation says.",
+      "end": 19,
+      "step": "{telemetry-step}",
+      "glyph": "eye"
+    },
+    "latency": {
+      "emitted-by": "partner",
+      "level": "min(420 + {in-flight} * 2, {timeout} * 600) * {retries-latency-factor}",
+      "shape": "walk",
+      "drift": 0.05,
+      "noise": 0.08,
+      "spikes": "ceil({span} / 24)",
+      "spike-to": "{timeout} * 1000",
+      "rows": "{partners}",
+      "row-label": "Partner {n}",
+      "span": "{span}",
+      "about": "How long a settlement partner takes to answer; a spike reaches the timeout.",
+      "end": 19,
+      "step": "{telemetry-step}"
+    },
+    "errors": {
+      "label": "Failed requests",
+      "unit": "%",
+      "digits": 2,
+      "level": "(0.02 + {in-flight} / 4000) * {calls-fail-share} * {retries-fail-share}",
+      "shape": "walk",
+      "drift": 0.08,
+      "noise": 0.25,
+      "spikes": "ceil({span} / 24)",
+      "spike-to": "min(4, 0.2 + {timeout} / 60) * {calls-fail-share}",
+      "span": "{span}",
+      "about": "The share of requests that fail: more batches held in flight at the timeout, more of them; a queue or a retry takes most away.",
+      "end": 19,
+      "step": "{telemetry-step}",
+      "glyph": "siren"
+    },
+    "cpu": {
+      "emitted-by": "compute",
+      "level": "min(96, 12 + 85 * {requests} / ({pods} * 25))",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "base": 0.3,
+      "noise": 0.06,
+      "span": "{span}",
+      "about": "Of the pods, at peak: the requests over what the pods can serve.",
+      "end": 19,
+      "step": "{telemetry-step}"
+    },
+    "memory": {
+      "emitted-by": "compute",
+      "level": "min(92, 38 + {in-flight} / 40 * {calls-memory-share})",
+      "shape": "walk",
+      "drift": 0.01,
+      "noise": 0.02,
+      "span": "{span}",
+      "about": "Of the pods: a floor for the service, then the batches held in flight, unless a queue holds them.",
+      "end": 19,
+      "step": "{telemetry-step}"
+    },
+    "pods": {
+      "emitted-by": "compute",
+      "level": "{pods}",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "base": 0.5,
+      "noise": 0.02,
+      "floor": 2,
+      "span": "{span}",
+      "about": "How many pods run, scaled with the day's curve, never fewer than two.",
+      "end": 19,
+      "step": "{telemetry-step}"
+    },
+    "connections": {
+      "emitted-by": "store",
+      "level": "{pods} * 7",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "base": 0.3,
+      "noise": 0.08,
+      "span": "{span}",
+      "about": "Open connections to the store, seven a pod at peak of a pool of ten.",
+      "end": 19,
+      "step": "{telemetry-step}"
+    },
+    "cache": {
+      "emitted-by": "cache",
+      "level": "min(99, 80 + {reads} / 12)",
+      "shape": "walk",
+      "drift": 0.01,
+      "noise": 0.01,
+      "span": "{span}",
+      "about": "The share of status reads the cache answers; only when the design has a cache.",
+      "end": 19,
+      "step": "{telemetry-step}"
+    },
+    "queue": {
+      "emitted-by": "calls",
+      "level": "{in-flight}",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "noise": 0.2,
+      "spikes": "ceil({span} / 48)",
+      "span": "{span}",
+      "end": 19,
+      "step": "{telemetry-step}",
+      "about": "Batches waiting in the queue for a partner: the batches in flight at peak."
+    },
+    "lag": {
+      "label": "Reconciliation lag",
+      "unit": "s",
+      "digits": 0,
+      "level": "({timeout} / 2 + {in-flight} / 20) * {calls-lag-factor}",
+      "shape": "walk",
+      "drift": 0.06,
+      "noise": 0.1,
+      "spikes": "ceil({span} / 48)",
+      "spike-to": "{timeout} * 2",
+      "span": "{span}",
+      "about": "How far the ledger runs behind the partners' answers.",
+      "end": 19,
+      "step": "{telemetry-step}",
+      "glyph": "reconcile"
+    },
+    "claims": {
+      "label": "Claims kept",
+      "unit": "GB",
+      "digits": 1,
+      "level": "{claims-gb}",
+      "shape": "growth",
+      "growth": "{span} / (24 * 365 * {retention})",
+      "noise": 0.002,
+      "span": "{span}",
+      "about": "The evidence store, growing by the range's share of what is kept.",
+      "end": 19,
+      "step": "{telemetry-step}",
+      "glyph": "database"
+    },
+    "events": {
+      "emitted-by": "telemetry",
+      "level": "{events-a-day} * {peak} / 100",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "noise": 0.1,
+      "span": "{span}",
+      "about": "Events written an hour, the busiest hour holding the day's share the situation says.",
+      "end": 19,
+      "step": "{telemetry-step}"
+    },
+    "instances": {
+      "emitted-by": "compute",
+      "level": "{pods}",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "base": 0.15,
+      "noise": 0.05,
+      "floor": 0,
+      "span": "{span}",
+      "end": 19,
+      "about": "Instances serving, scaled with the day, to nearly none between closings.",
+      "step": "{telemetry-step}"
+    },
+    "sessions": {
+      "emitted-by": "store",
+      "level": "{pods} * 7",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "base": 0.3,
+      "noise": 0.08,
+      "span": "{span}",
+      "end": 19,
+      "about": "Sessions open to Spanner, seven a pod at peak.",
+      "step": "{telemetry-step}"
+    },
+    "gateway-requests": {
+      "emitted-by": "gateway",
+      "level": "{requests} * 60",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "noise": 0.1,
+      "span": "{span}",
+      "end": 19,
+      "about": "Every request at the gateway: submissions and status reads.",
+      "step": "{telemetry-step}"
+    },
+    "partner-calls": {
+      "emitted-by": "partner",
+      "level": "{submissions-a-minute} * {retries-call-factor}",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "noise": 0.12,
+      "span": "{span}",
+      "end": 19,
+      "about": "A call a batch, and the retries the topology makes.",
+      "step": "{telemetry-step}"
+    },
+    "files-exchanged": {
+      "emitted-by": "partner",
+      "level": "{batches-a-day} * {peak} / 100",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "noise": 0.1,
+      "span": "{span}",
+      "end": 19,
+      "about": "Files dropped and picked up an hour, the busiest hour holding the share the situation says.",
+      "step": "{telemetry-step}"
+    }
+  },
+  "derived": {
+    "availability": {
+      "is": "100 - {errors-mean}",
+      "label": "Availability",
+      "unit": "%",
+      "digits": 3,
+      "about": "The share of requests that did not fail, over the range.",
+      "glyph": "verified"
+    },
+    "slo-gap": {
+      "is": "{availability} - {objective-value}",
+      "label": "Above the objective",
+      "unit": "pp",
+      "digits": 3,
+      "glyph": "target"
+    },
+    "budget": {
+      "is": "max(0, 100 * ({error-objective} - (100 - {availability})) / {error-objective})",
+      "label": "Error budget left",
+      "unit": "%",
+      "digits": 0,
+      "about": "Against the objective, over the range shown.",
+      "glyph": "gap"
+    },
+    "burn": {
+      "is": "(100 - {availability}) / {error-objective}",
+      "label": "Burn rate",
+      "digits": 2,
+      "about": "1.00 spends the budget exactly over the range.",
+      "glyph": "siren"
+    },
+    "headroom": {
+      "is": "max(0, 100 - 100 * {submissions-max} / {capacity-a-minute})",
+      "label": "Headroom at peak",
+      "unit": "%",
+      "digits": 0,
+      "glyph": "expand"
+    },
+    "health-availability": {
+      "is": "max(0, min(100, {budget}))",
+      "label": "Availability: budget left",
+      "unit": "%",
+      "digits": 0,
+      "glyph": "verified",
+      "about": "The error budget left against the objective over the range."
+    },
+    "health-capacity": {
+      "is": "{headroom}",
+      "label": "Capacity: headroom at peak",
+      "unit": "%",
+      "digits": 0,
+      "glyph": "expand",
+      "about": "How far the peak minute stays under what the pods can take."
+    },
+    "health-saturation": {
+      "is": "max(0, 100 - max({cpu-p95}, {memory-p95}))",
+      "label": "Saturation: room left at p95",
+      "unit": "%",
+      "digits": 0,
+      "glyph": "gauge",
+      "about": "What CPU or memory, whichever is fuller at p95, leaves free."
+    },
+    "health-latency": {
+      "is": "max(0, 100 - 100 * {latency-p95} / ({timeout} * 1000))",
+      "label": "Partners: reply within the timeout",
+      "unit": "%",
+      "digits": 0,
+      "glyph": "stopwatch",
+      "about": "How far the p95 partner reply stays under the timeout."
+    },
+    "health-fit": {
+      "is": "100 - 15 * (if({gateway-chosen}, 1, 0) + if({compute-chosen}, 1, 0) + if({store-chosen}, 1, 0) + if({cache-chosen}, 1, 0) + if({artifacts-chosen}, 1, 0) + if({partner-chosen}, 1, 0) + if({release-chosen}, 1, 0))",
+      "label": "Fit: the architecture the situation suggests",
+      "unit": "%",
+      "digits": 0,
+      "glyph": "assembly",
+      "about": "A hundred when every choice is the suggested one; fifteen less for each candidate chosen over the suggestion."
+    },
+    "health": {
+      "is": "round(0.35 * {health-availability} + 0.2 * {health-capacity} + 0.15 * {health-saturation} + 0.15 * {health-latency} + 0.15 * {health-fit})",
+      "label": "Health",
+      "digits": 0,
+      "glyph": "shield",
+      "about": "The weighted sum: availability 35 %, capacity 20 %, saturation 15 %, partners 15 %, fit 15 %."
+    },
+    "health-band": {
+      "is": "if({health} >= 80, 3, if({health} >= 60, 2, 1))",
+      "label": "Health band",
+      "digits": 0,
+      "glyph": "shield",
+      "about": "Good from 80, fair from 60, poor under."
+    }
+  },
+  "panels": {
+    "left": {
+      "title": "@situation-title",
+      "blocks": [
+        {
+          "block": "paragraph",
+          "text": "@situation-note"
+        },
+        {
+          "block": "controls",
+          "label": "@controls-label",
+          "fields": "@controls",
+          "submit": "@recalculate"
+        }
+      ]
+    },
+    "right": {
+      "title": "@architecture-title",
+      "blocks": [
+        {
+          "block": "paragraph",
+          "text": {
+            "text": "@case/question",
+            "spans": "code"
+          }
+        },
+        {
+          "block": "choices",
+          "use": "@use",
+          "suggested": "@suggested",
+          "chosen": "@chosen",
+          "items": {
+            "each": "@decisions",
+            "as": "d",
+            "fields": {
+              "name": "@d/name",
+              "label": "@d/label",
+              "title": "@platform/candidates/{@d/pick}/title",
+              "kind": "@platform/kinds/{@platform/candidates/{@d/pick}/kind}",
+              "mark": "@platform/candidates/{@d/pick}/mark?",
+              "glyph": "@platform/candidates/{@d/pick}/glyph?",
+              "role": "@platform/candidates/{@d/pick}/role",
+              "because": "@d/because",
+              "suggested": "@platform/candidates/{@d/suggested}/title",
+              "chosen": "@d/chosen",
+              "configurable": "@d/configurable",
+              "candidates": {
+                "each": "@d/candidates",
+                "as": "o",
+                "fields": {
+                  "id": "@o/id",
+                  "title": "@platform/candidates/{@o/id}/title",
+                  "selected": "@o/selected"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "blocks": [
+    {
+      "block": "dashboard",
+      "head": [
+        {
+          "block": "dashboard-head",
+          "title": "@head-title",
+          "note": "{@inputs/stores} stores · {@facts/batches-a-day/words} batches a day · regions {@inputs/regions} · partners {@inputs/partners} · {@platform/candidates/{@decisions/compute/pick}/title} on {@platform/candidates/{@decisions/store/pick}/title} · until 19:00",
+          "tools": [
+            {
+              "block": "switch",
+              "control": "@control/flow"
+            },
+            {
+              "block": "health",
+              "id": "health",
+              "glyph": "shield",
+              "label": "@health-label",
+              "value": "@derived/health",
+              "band": "@derived/health-band",
+              "bands": {
+                "data": [
+                  {
+                    "to": 60,
+                    "tone": "poor"
+                  },
+                  {
+                    "to": 80,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "good"
+                  }
+                ]
+              },
+              "band-1": "@health-poor",
+              "band-2": "@health-fair",
+              "band-3": "@health-good",
+              "parts-word": "@health-parts-word",
+              "parts": [
+                {
+                  "glyph": "@facts/health-availability/glyph",
+                  "label": "@facts/health-availability/label",
+                  "value": "@facts/health-availability/words"
+                },
+                {
+                  "glyph": "@facts/health-capacity/glyph",
+                  "label": "@facts/health-capacity/label",
+                  "value": "@facts/health-capacity/words"
+                },
+                {
+                  "glyph": "@facts/health-saturation/glyph",
+                  "label": "@facts/health-saturation/label",
+                  "value": "@facts/health-saturation/words"
+                },
+                {
+                  "glyph": "@facts/health-latency/glyph",
+                  "label": "@facts/health-latency/label",
+                  "value": "@facts/health-latency/words"
+                },
+                {
+                  "glyph": "@facts/health-fit/glyph",
+                  "label": "@facts/health-fit/label",
+                  "value": "@facts/health-fit/words"
+                }
+              ]
+            },
+            {
+              "block": "range-pills",
+              "control": "@control/range"
+            },
+            {
+              "block": "downloads",
+              "label": "@report-word",
+              "links": [
+                {
+                  "href": "{@workspace}/report.html{@query}",
+                  "label": "@report-html"
+                },
+                {
+                  "href": "{@workspace}/report.md{@query}",
+                  "label": "@report-md"
+                }
+              ]
+            }
+          ],
+          "glyph": "gauge"
+        }
+      ],
+      "tiles": [
+        {
+          "block": "tile",
+          "title": "@kpi-availability",
+          "span": 2,
+          "body": [
+            {
+              "block": "stat",
+              "value": "@derived/availability",
+              "unit": "%",
+              "digits": 3,
+              "delta": "@derived/slo-gap",
+              "delta-unit": " pp",
+              "delta-digits": 3,
+              "delta-label": "vs {@facts/objective-value/words} % objective",
+              "bands": {
+                "data": [
+                  {
+                    "to": 99.9,
+                    "tone": "poor"
+                  },
+                  {
+                    "tone": "good"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "verified",
+          "id": "kpi-availability"
+        },
+        {
+          "block": "tile",
+          "title": "@kpi-budget",
+          "span": 2,
+          "body": [
+            {
+              "block": "stat",
+              "value": "@derived/budget",
+              "unit": "%",
+              "digits": 0,
+              "delta-label": "@of-budget",
+              "bands": {
+                "data": [
+                  {
+                    "to": 25,
+                    "tone": "poor"
+                  },
+                  {
+                    "to": 60,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "good"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "gap",
+          "id": "kpi-budget"
+        },
+        {
+          "block": "tile",
+          "title": "@kpi-submissions",
+          "span": 2,
+          "body": [
+            {
+              "block": "stat",
+              "value": "@signals/submissions/now",
+              "unit": "@signals/submissions/unit",
+              "digits": 1,
+              "delta": "@signals/submissions/change-share",
+              "delta-unit": "%",
+              "delta-digits": 1,
+              "delta-label": "@over-range",
+              "series": "@signals/submissions/hours"
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "trend",
+          "id": "kpi-submissions"
+        },
+        {
+          "block": "tile",
+          "title": "@kpi-latency",
+          "span": 2,
+          "body": [
+            {
+              "block": "stat",
+              "value": "@signals/latency/p95",
+              "unit": "@signals/latency/unit",
+              "digits": 0,
+              "delta": "@signals/latency/change-share",
+              "delta-unit": "%",
+              "delta-digits": 1,
+              "delta-label": "@over-range",
+              "better": "down",
+              "series": "@signals/latency/hours",
+              "bands": {
+                "data": [
+                  {
+                    "to": 1000,
+                    "tone": "good"
+                  },
+                  {
+                    "to": 2500,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "poor"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "stopwatch",
+          "id": "kpi-latency"
+        },
+        {
+          "block": "tile",
+          "title": "@kpi-headroom",
+          "span": 2,
+          "body": [
+            {
+              "block": "stat",
+              "value": "@derived/headroom",
+              "unit": "%",
+              "digits": 0,
+              "delta-label": "@note-against-capacity",
+              "bands": {
+                "data": [
+                  {
+                    "to": 10,
+                    "tone": "poor"
+                  },
+                  {
+                    "to": 30,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "good"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "expand",
+          "id": "kpi-headroom"
+        },
+        {
+          "block": "tile",
+          "title": "@kpi-burn",
+          "span": 2,
+          "body": [
+            {
+              "block": "stat",
+              "value": "@derived/burn",
+              "digits": 2,
+              "series": "@signals/errors/hours",
+              "bands": {
+                "data": [
+                  {
+                    "to": 1,
+                    "tone": "good"
+                  },
+                  {
+                    "to": 2,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "poor"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "siren",
+          "id": "kpi-burn"
+        },
+        {
+          "block": "tile",
+          "id": "flow-batch",
+          "glyph": "route",
+          "title": "@flow-batch-title",
+          "note": "@flow-note",
+          "span": 12,
+          "when": "@inputs/flow",
+          "drivers-word": "@drivers-word",
+          "body": [
+            {
+              "block": "figure",
+              "id": "batch",
+              "infographic": "retail-settlement-batch",
+              "flows": "all",
+              "play": true,
+              "things": {
+                "data": [
+                  {
+                    "id": "gateway",
+                    "label": "@platform/candidates/{@decisions/gateway/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/gateway/pick}/mark"
+                      }
+                    },
+                    "faces": {
+                      "detail": "{@facts/requests/words} requests a second at peak · {@inputs/partners} partners"
+                    }
+                  },
+                  {
+                    "id": "admission",
+                    "faces": {
+                      "detail": "On {@platform/candidates/{@decisions/compute/pick}/title}: a valid, authorized batch"
+                    },
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/compute/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "claim",
+                    "label": "@platform/candidates/{@decisions/store/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/store/pick}/mark"
+                      }
+                    },
+                    "faces": {
+                      "detail": "{@facts/claims-gb/words} GB kept {@inputs/retention} years"
+                    }
+                  },
+                  {
+                    "id": "artifacts",
+                    "label": "@platform/candidates/{@decisions/artifacts/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/artifacts/pick}/mark"
+                      }
+                    },
+                    "faces": {
+                      "detail": "{@inputs/size} KB a batch"
+                    }
+                  },
+                  {
+                    "id": "partner",
+                    "label": "@platform/candidates/{@decisions/partner/pick}/title",
+                    "glyph": "@platform/candidates/{@decisions/partner/pick}/glyph",
+                    "faces": {
+                      "detail": "{@inputs/partners} partners · {@inputs/timeout} s timeout"
+                    }
+                  },
+                  {
+                    "id": "cache",
+                    "label": "@platform/candidates/{@decisions/cache/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/cache/pick}/mark"
+                      }
+                    },
+                    "faces": {
+                      "detail": "{@facts/peak-reads/words} status reads a second at peak"
+                    }
+                  },
+                  {
+                    "id": "provisioning",
+                    "label": "@platform/candidates/{@decisions/provisioning/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/provisioning/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "build",
+                    "label": "@platform/candidates/{@decisions/build/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/build/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "release",
+                    "label": "@platform/candidates/{@decisions/release/pick}/title",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/release/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "telemetry",
+                    "label": "@platform/candidates/{@decisions/telemetry/pick}/title",
+                    "faces": {
+                      "detail": "@decisions/telemetry/detail"
+                    },
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/telemetry/pick}/mark"
+                      }
+                    }
+                  },
+                  {
+                    "id": "store",
+                    "faces": {
+                      "detail": "{@inputs/stores} stores · {@facts/batches-a-day/words} batches a day"
+                    }
+                  }
+                ]
+              },
+              "title": "@flow-batch-title"
+            }
+          ]
+        },
+        {
+          "block": "tile",
+          "id": "flow-scenarios",
+          "glyph": "checklist",
+          "title": "@flow-scenarios-title",
+          "note": "@flow-note",
+          "span": 12,
+          "when": "@inputs/flow",
+          "drivers-word": "@drivers-word",
+          "body": [
+            {
+              "block": "figure",
+              "id": "scenarios",
+              "infographic": "case-scenarios--studio",
+              "flows": "all",
+              "play": true,
+              "title": "@flow-scenarios-title",
+              "things": {
+                "data": [
+                  {
+                    "id": "operator",
+                    "lines": [
+                      "Store operator",
+                      "{@inputs/stores} stores"
+                    ],
+                    "label": "Store operator · {@inputs/stores} stores"
+                  },
+                  {
+                    "id": "admission",
+                    "lines": [
+                      "Admission",
+                      "@platform/candidates/{@decisions/compute/pick}/short"
+                    ],
+                    "label": "Admission · {@platform/candidates/{@decisions/compute/pick}/title}",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/compute/pick}/mark?"
+                      }
+                    }
+                  },
+                  {
+                    "id": "claim",
+                    "lines": [
+                      "Durable claim",
+                      "@platform/candidates/{@decisions/store/pick}/short"
+                    ],
+                    "label": "Durable claim · {@platform/candidates/{@decisions/store/pick}/title}",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/store/pick}/mark?"
+                      }
+                    }
+                  },
+                  {
+                    "id": "partner",
+                    "lines": [
+                      "Settlement partner",
+                      "@platform/candidates/{@decisions/partner/pick}/short"
+                    ],
+                    "label": "@platform/candidates/{@decisions/partner/pick}/title",
+                    "glyph": "@platform/candidates/{@decisions/partner/pick}/glyph?",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/partner/pick}/mark?"
+                      }
+                    }
+                  },
+                  {
+                    "id": "cache",
+                    "lines": [
+                      "Status reads",
+                      "@platform/candidates/{@decisions/cache/pick}/short"
+                    ],
+                    "label": "Status reads · {@platform/candidates/{@decisions/cache/pick}/title}",
+                    "glyph": "@platform/candidates/{@decisions/cache/pick}/glyph?",
+                    "artwork": {
+                      "logo": {
+                        "asset": "@platform/candidates/{@decisions/cache/pick}/mark?"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "each": "@case/scenarios",
+          "as": "s",
+          "blocks": [
+            {
+              "block": "tile",
+              "id": "scenario-{@s/tag}",
+              "glyph": "flask",
+              "title": "@s/title",
+              "span": 4,
+              "when": "@inputs/flow",
+              "body": [
+                {
+                  "block": "gherkin-steps",
+                  "steps": {
+                    "each": "@s/steps",
+                    "as": "step",
+                    "fields": {
+                      "keyword": "@step/keyword",
+                      "text": "@step/text"
+                    }
+                  }
+                },
+                {
+                  "block": "meta",
+                  "code": true,
+                  "text": "{@scenario-tag}: {@s/tag}"
+                }
+              ],
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "block": "tile",
+          "id": "next-steps",
+          "glyph": "remedy",
+          "title": "@steps-title",
+          "span": 12,
+          "drivers-word": "@drivers-word",
+          "body": [
+            {
+              "block": "steps",
+              "items": "@remedies"
+            }
+          ]
+        },
+        {
+          "block": "tile",
+          "title": "@tile-submissions",
+          "span": 8,
+          "note": "@note-against-capacity",
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/submissions/label",
+                    "values": "@signals/submissions/series",
+                    "tone": "accent"
+                  }
+                ]
+              },
+              "unit": "@signals/submissions/unit",
+              "span": "@math/span",
+              "end": "@signals/submissions/end",
+              "digits": 0,
+              "reference": "@math/capacity-a-minute",
+              "reference-label": "@capacity-label",
+              "width": 560
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "trend",
+          "id": "tile-submissions"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-errors",
+          "span": 4,
+          "note": "@note-against-slo",
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/errors/label",
+                    "values": "@signals/errors/series",
+                    "tone": "poor"
+                  }
+                ]
+              },
+              "unit": "@signals/errors/unit",
+              "span": "@math/span",
+              "end": "@signals/errors/end",
+              "digits": 2,
+              "reference": "@math/error-objective",
+              "reference-label": "SLO {@facts/error-objective/words} %",
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "siren",
+          "id": "tile-errors"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-cpu",
+          "span": 3,
+          "body": [
+            {
+              "block": "gauge",
+              "value": "@signals/cpu/now",
+              "max": 100,
+              "unit": "@signals/cpu/unit",
+              "digits": 0,
+              "bands": {
+                "data": [
+                  {
+                    "to": 60,
+                    "tone": "good"
+                  },
+                  {
+                    "to": 85,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "poor"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "gauge",
+          "id": "tile-cpu"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-memory",
+          "span": 3,
+          "body": [
+            {
+              "block": "gauge",
+              "value": "@signals/memory/now",
+              "max": 100,
+              "unit": "@signals/memory/unit",
+              "digits": 0,
+              "bands": {
+                "data": [
+                  {
+                    "to": 70,
+                    "tone": "good"
+                  },
+                  {
+                    "to": 85,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "poor"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "layers",
+          "id": "tile-memory"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-connections",
+          "span": 3,
+          "note": "@note-of-pool",
+          "when": "@signals/connections",
+          "body": [
+            {
+              "block": "gauge",
+              "value": "@signals/connections/now",
+              "max": "@math/connection-limit",
+              "unit": "@signals/connections/unit",
+              "digits": 0,
+              "bands": {
+                "data": [
+                  {
+                    "to": "@math/connection-warn",
+                    "tone": "good"
+                  },
+                  {
+                    "to": "@math/connection-high",
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "poor"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "connect",
+          "id": "tile-connections"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-sessions",
+          "span": 3,
+          "note": "@note-of-pool",
+          "when": "@signals/sessions",
+          "body": [
+            {
+              "block": "gauge",
+              "value": "@signals/sessions/now",
+              "max": "@math/connection-limit",
+              "unit": "@signals/sessions/unit",
+              "digits": 0,
+              "bands": {
+                "data": [
+                  {
+                    "to": "@math/connection-warn",
+                    "tone": "good"
+                  },
+                  {
+                    "to": "@math/connection-high",
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "poor"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "connect",
+          "id": "tile-sessions"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-cache",
+          "span": 3,
+          "when": "@signals/cache",
+          "body": [
+            {
+              "block": "gauge",
+              "value": "@signals/cache/now",
+              "max": 100,
+              "unit": "@signals/cache/unit",
+              "digits": 1,
+              "bands": {
+                "data": [
+                  {
+                    "to": 70,
+                    "tone": "poor"
+                  },
+                  {
+                    "to": 90,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "good"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "bolt",
+          "id": "tile-cache"
+        },
+        {
+          "block": "tile",
+          "id": "tile-headroom",
+          "glyph": "expand",
+          "title": "@tile-headroom",
+          "note": "@note-against-capacity",
+          "span": 3,
+          "unless": "@signals/cache",
+          "drivers-word": "@drivers-word",
+          "body": [
+            {
+              "block": "gauge",
+              "value": "@derived/headroom",
+              "max": 100,
+              "unit": "%",
+              "digits": 0,
+              "bands": {
+                "data": [
+                  {
+                    "to": 10,
+                    "tone": "poor"
+                  },
+                  {
+                    "to": 30,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "good"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "block": "tile",
+          "title": "@tile-latency",
+          "span": 6,
+          "note": "@note-ms",
+          "body": [
+            {
+              "block": "heatmap",
+              "rows": "@signals/latency/rows",
+              "labels": "@signals/latency/names",
+              "unit": "@signals/latency/unit",
+              "span": "@math/span",
+              "end": "@signals/latency/end",
+              "label": "@tile-latency",
+              "width": 400
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "stopwatch",
+          "id": "tile-latency"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-reads",
+          "span": 6,
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/reads/label",
+                    "values": "@signals/reads/series",
+                    "tone": "teal"
+                  }
+                ]
+              },
+              "unit": "@signals/reads/unit",
+              "span": "@math/span",
+              "end": "@signals/reads/end",
+              "digits": 0,
+              "width": 400
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "eye",
+          "id": "tile-reads"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-pods",
+          "span": 4,
+          "when": "@signals/pods",
+          "body": [
+            {
+              "block": "bars",
+              "values": "@signals/pods/hours",
+              "unit": "@signals/pods/unit",
+              "tone": "accent",
+              "span": "@math/span",
+              "end": "@signals/pods/end",
+              "digits": 0,
+              "label": "@tile-pods",
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "cube",
+          "id": "tile-pods"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-instances",
+          "span": 4,
+          "when": "@signals/instances",
+          "body": [
+            {
+              "block": "bars",
+              "values": "@signals/instances/hours",
+              "unit": "@signals/instances/unit",
+              "tone": "accent",
+              "span": "@math/span",
+              "end": "@signals/instances/end",
+              "digits": 0,
+              "label": "@tile-instances",
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "cloud",
+          "id": "tile-instances"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-lag",
+          "span": 4,
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/lag/label",
+                    "values": "@signals/lag/series",
+                    "tone": "fair"
+                  }
+                ]
+              },
+              "unit": "@signals/lag/unit",
+              "span": "@math/span",
+              "end": "@signals/lag/end",
+              "digits": 0,
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "reconcile",
+          "id": "tile-lag"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-events",
+          "span": 4,
+          "body": [
+            {
+              "block": "bars",
+              "values": "@signals/events/hours",
+              "unit": "@signals/events/unit",
+              "tone": "teal",
+              "span": "@math/span",
+              "end": "@signals/events/end",
+              "digits": 0,
+              "label": "@tile-events",
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "statement",
+          "id": "tile-events"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-gateway",
+          "span": 4,
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/gateway-requests/label",
+                    "values": "@signals/gateway-requests/series",
+                    "tone": "accent"
+                  }
+                ]
+              },
+              "unit": "@signals/gateway-requests/unit",
+              "span": "@math/span",
+              "end": "@signals/gateway-requests/end",
+              "digits": 0,
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "route",
+          "id": "tile-gateway"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-partner-calls",
+          "span": 4,
+          "when": "@signals/partner-calls",
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/partner-calls/label",
+                    "values": "@signals/partner-calls/series",
+                    "tone": "violet"
+                  }
+                ]
+              },
+              "unit": "@signals/partner-calls/unit",
+              "span": "@math/span",
+              "end": "@signals/partner-calls/end",
+              "digits": 1,
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "handover",
+          "id": "tile-partner-calls"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-files",
+          "span": 4,
+          "when": "@signals/files-exchanged",
+          "body": [
+            {
+              "block": "bars",
+              "values": "@signals/files-exchanged/hours",
+              "unit": "@signals/files-exchanged/unit",
+              "tone": "violet",
+              "span": "@math/span",
+              "end": "@signals/files-exchanged/end",
+              "digits": 0,
+              "label": "@tile-files",
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "file",
+          "id": "tile-files"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-claims",
+          "span": 4,
+          "note": "@note-growing",
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/claims/label",
+                    "values": "@signals/claims/series",
+                    "tone": "violet"
+                  }
+                ]
+              },
+              "unit": "@signals/claims/unit",
+              "span": "@math/span",
+              "end": "@signals/claims/end",
+              "digits": 1,
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "database",
+          "id": "tile-claims"
+        },
+        {
+          "block": "tile",
+          "id": "tile-queue",
+          "glyph": "hourglass",
+          "title": "@tile-queue",
+          "span": 12,
+          "when": "@signals/queue",
+          "drivers-word": "@drivers-word",
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/queue/label",
+                    "values": "@signals/queue/series",
+                    "tone": "violet"
+                  }
+                ]
+              },
+              "unit": "@signals/queue/unit",
+              "span": "@math/span",
+              "end": "@signals/queue/end",
+              "digits": 0,
+              "width": 860
+            }
+          ]
+        }
+      ],
+      "foot": [
+        {
+          "block": "section",
+          "title": "@map-title",
+          "note": "@map-note",
+          "id": "impact",
+          "body": [
+            {
+              "block": "impact-map",
+              "rows": "@impact/inputs",
+              "situation": "@level-situation",
+              "configuration": "@level-configuration",
+              "telemetry": "@level-telemetry",
+              "observability": "@level-observability",
+              "experience": "@level-experience",
+              "reaches": "@reaches-every",
+              "situation-glyph": "@glyph-situation",
+              "configuration-glyph": "@glyph-configuration",
+              "telemetry-glyph": "@glyph-telemetry",
+              "observability-glyph": "@glyph-observability",
+              "experience-glyph": "@glyph-experience",
+              "word-input": "@word-input",
+              "word-math": "@word-math",
+              "word-decision": "@word-decision",
+              "word-signal": "@word-signal",
+              "word-derived": "@word-derived",
+              "word-view": "@word-view",
+              "word-p95": "@word-p95",
+              "word-mean": "@word-mean",
+              "word-max": "@word-max",
+              "word-emitted": "@word-emitted",
+              "word-chosen": "@chosen",
+              "word-suggested": "@suggested"
+            },
+            {
+              "block": "paragraph",
+              "class": "sd-flow-sum",
+              "text": "{@impact/counts/reaching} of {@impact/counts/inputs} controls reach a signal and a tile · {@impact/counts/math} results · {@impact/counts/decisions} decisions · {@impact/counts/signals} signals now · {@impact/counts/derived} derived · {@impact/counts/views} tiles"
+            }
+          ],
+          "glyph": "@map-glyph"
+        }
+      ]
+    }
+  ],
+  "remedies": [
+    {
+      "when": "{health-availability} < 60 and {calls} == \"direct-calls\"",
+      "glyph": "rows",
+      "step": "Put a queue between admission and the partners (Partner calls, on the right): answer on the claim and let the queue hold the batch; failed requests fall to a twentieth and the pods stop holding batches.",
+      "because": "Failed requests run at {errors-mean} % against the {error-objective} % allowed, and {in-flight} batches wait in flight at peak."
+    },
+    {
+      "when": "{health-latency} < 50 and {retries} == \"no-retry\"",
+      "glyph": "refresh",
+      "step": "Retry failed partner calls with backoff (Partner retries, on the right): half the failures, at a fifth more reply time.",
+      "because": "Partner reply p95 is {latency-p95} ms against a {timeout} s timeout."
+    },
+    {
+      "when": "{health-capacity} < 30 and {scaling} == \"sized-pods\"",
+      "glyph": "plus",
+      "step": "Give the pods headroom (Pod headroom, on the right): half as many again, or twice.",
+      "because": "Headroom at peak is {headroom} %: {submissions-max} submissions a minute against {capacity-a-minute}."
+    },
+    {
+      "when": "{health-saturation} < 40 and {scaling} != \"pods-double\"",
+      "glyph": "layers",
+      "step": "Scale the pods up (Pod headroom, on the right): CPU runs at {cpu-p95} % and memory at {memory-p95} % at p95.",
+      "because": "Saturation leaves {health-saturation} % free."
+    },
+    {
+      "when": "{budget} < 25",
+      "glyph": "siren",
+      "step": "Freeze releases until the error budget recovers: {budget} % is left and the burn rate is {burn}.",
+      "because": "Failed requests run at {errors-mean} % against the {error-objective} % the objective allows."
+    },
+    {
+      "when": "{health-availability} < 60",
+      "glyph": "stopwatch",
+      "step": "Cut the partner timeout below {timeout} s, or add a region: {in-flight} batches held in flight at peak drive the failures.",
+      "because": "The failed-request rate follows the batches held at the timeout."
+    },
+    {
+      "when": "{health-latency} < 50",
+      "glyph": "handover",
+      "step": "Take the reply time up with the partners: p95 is {latency-p95} ms against a {timeout} s timeout.",
+      "because": "A reply near the timeout holds batches in flight and fails requests."
+    },
+    {
+      "when": "{health-fit} < 100",
+      "glyph": "assembly",
+      "step": "Return to the suggested architecture, or record why each choice over the suggestion stands.",
+      "because": "Fit is {health-fit} %: fifteen off for each candidate chosen over the suggestion."
+    },
+    {
+      "glyph": "check-circle",
+      "step": "No remediation: hold the configuration and watch the burn rate ({burn}) and the headroom ({headroom} %).",
+      "because": "Health is {health}: every part is within its band."
+    }
+  ]
+}

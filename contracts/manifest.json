@@ -1299,7 +1299,7 @@
       "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot and camera, held at load (src/policy/learning-spatial.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/infographic/v2.json",
+      "schema": "https://www.sidefx.io/contracts/policy/infographic/v3.json",
       "file": "src/policy/infographic.json",
       "description": "The infographic layer's house settings (designs/infographic-layer): where its types, looks, artwork and the Learning Studio's diagrams are read, the layers parts are drawn in, the channels a tween moves, how a flow becomes time, the opening, direction, pacing and camera, the controls, the words, how an infographic is projected as a scene for its Spatial view, the layouts a Reveal flow offers, the themes and the sheet."
     },
@@ -1754,67 +1754,67 @@
       "description": "The infographic layer's catalog of PNG artwork, each retained once under its SHA-256 digest in public/img/infographic, with the recipe it is made from."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/arrow.json",
       "description": "The 2D type arrow of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/canvas.json",
       "description": "The 2D type canvas of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/card-lift.json",
       "description": "The 2D type card-lift of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/card-portrait.json",
       "description": "The 2D type card-portrait of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/card-sealed.json",
       "description": "The 2D type card-sealed of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/card.json",
       "description": "The 2D type card of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/dot.json",
       "description": "The 2D type dot of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/frame.json",
       "description": "The 2D type frame of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/note.json",
       "description": "The 2D type note of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/pill.json",
       "description": "The 2D type pill of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/sheet-caption.json",
       "description": "The 2D type sheet-caption of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/sheet-panel.json",
       "description": "The 2D type sheet-panel of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
       "file": "src/content/infographic/types/title-block.json",
       "description": "The 2D type title-block of the infographic layer: what a kind of thing looks like and how it moves, drawn flat, its parts, faces, variants and rig (src/policy/infographic.json reads every file of src/content/infographic/types)."
     },
@@ -1839,22 +1839,22 @@
       "description": "The look studio of the infographic layer: every color, size, face and paint an infographic is drawn with (src/policy/infographic.json reads every file of src/content/infographic/looks)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
       "file": "src/content/infographic/infographics/case-who-depends.json",
       "description": "The infographic case-who-depends: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
       "file": "src/content/infographic/infographics/jdbc-distributed-effects.json",
       "description": "The infographic jdbc-distributed-effects: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
       "file": "src/content/infographic/infographics/spring-module-04.json",
       "description": "The infographic spring-module-04: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
       "file": "src/content/infographic/infographics/who-depends-on-settlement.json",
       "description": "The infographic who-depends-on-settlement: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
@@ -1957,6 +1957,286 @@
       "schema": "https://www.sidefx.io/contracts/policy/learning-scene-pattern/v2.json",
       "file": "src/policy/learning-scene-patterns/retry.json",
       "description": "Scene Builder learning scene pattern"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/workspace/v1.json",
+      "file": "src/policy/workspace.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/stack.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/evidence-tag.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/controls.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/gherkin-steps.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/paragraph.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/pairs.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/crumbs.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/reveal-code.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/section.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/panel.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/evidence-figure.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/primary.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/muted.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/chips.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/cards.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/page-head.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/note.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/columns.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/reveal-flow.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/editor.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/inline-links.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/heading.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/figure.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/actions.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/disclosure.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/choices.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/meta.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/switch.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/heatmap.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/health.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/bars.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/impact-map.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/downloads.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/dashboard.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/steps.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/dashboard-head.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/stat.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/gauge.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/tile.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/series.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v1.json",
+      "file": "src/content/workspaces/blocks/range-pills.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace/v1.json",
+      "file": "src/content/workspaces/documents/retail-settlement-stack.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace/v1.json",
+      "file": "src/content/workspaces/documents/retail-settlement-sre.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-choices/v1.json",
+      "file": "src/content/workspaces/choices/settlement-platform.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/learning-workspace-placement/v1.json",
+      "file": "src/content/workspaces/placements/sre-dashboard.json",
+      "description": "Contracted declarative workspace data loaded by the application."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/ui/hooks/v11.json",
+      "file": "contracts/ui/workspace-hooks.json",
+      "description": "The declarative workspace client and its DOM hooks."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
+      "file": "src/content/infographic/infographics/retail-settlement-batch.json",
+      "description": "The settlement workspace references this figure, its appearance, or its measured text."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
+      "file": "src/content/infographic/types/stack-node.json",
+      "description": "The settlement workspace references this figure, its appearance, or its measured text."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
+      "file": "src/content/infographic/types/stack-panel.json",
+      "description": "The settlement workspace references this figure, its appearance, or its measured text."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
+      "file": "src/content/infographic/types/stack-zone.json",
+      "description": "The settlement workspace references this figure, its appearance, or its measured text."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-look/v1.json",
+      "file": "src/content/infographic/looks/poster-icons.json",
+      "description": "The settlement workspace references this figure, its appearance, or its measured text."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-look/v1.json",
+      "file": "src/content/infographic/looks/poster.json",
+      "description": "The settlement workspace references this figure, its appearance, or its measured text."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-look/v1.json",
+      "file": "src/content/infographic/looks/stack-poster.json",
+      "description": "The settlement workspace references this figure, its appearance, or its measured text."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/infographic-font-metrics/v1.json",
+      "file": "src/policy/workspace-poster-metrics.json",
+      "description": "The settlement workspace references this figure, its appearance, or its measured text."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic-type/v2.json",
+      "file": "src/content/infographic/types/flow-arrow.json",
+      "description": "The stack poster follows its declared links using the shared flow-arrow type."
     }
   ],
   "enums": [
@@ -2574,6 +2854,14 @@
       "schema": "https://www.sidefx.io/contracts/content/scene/v2.json",
       "out": "src/generated/validators/scene.js",
       "description": "A scene built at runtime from an infographic (its things, links, flows, tracks and camera) is validated before the page carries it."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/query/workbench-workspace/v1.json",
+      "out": "src/generated/validators/query-workbench-workspace.js"
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/workspace-view/v1.json",
+      "out": "src/generated/validators/workbench-workspace-view.js"
     }
   ],
   "observed": [
@@ -2594,7 +2882,7 @@
       "description": "Consumer Stability C05/C09 target: actual program progression and assessment claims carry estate decision receipts; initially red. Structural provenance is necessary but does not itself prove estate origin."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v11.json",
+      "schema": "https://www.sidefx.io/contracts/observed/learning-studio/v12.json",
       "description": "The Learning Studio's screen facts (designs/learning-studio): measured by the learning observation tests (test/helpers/workbench-learning.js) through the rendered pages, links and GET forms only"
     },
     {
@@ -2622,7 +2910,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v48.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v49.json",
       "description": "Every ctx the server passes to a view while the observation tests request every route of the site: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {
@@ -3469,7 +3757,11 @@
     }
   ],
   "closedDirectories": [
-    "docs/records"
+    "docs/records",
+    "src/content/workspaces/blocks",
+    "src/content/workspaces/choices",
+    "src/content/workspaces/documents",
+    "src/content/workspaces/placements"
   ],
   "published": [
     "https://www.sidefx.io/contracts/method/observation-record/v1.json"

@@ -1,0 +1,109 @@
+{
+  "$schema": "../editor/ui/hooks.schema.json",
+  "script": "public/js/workspace.js",
+  "selectors": [
+    {
+      "selector": "[data-ws-split]",
+      "purpose": "The panels and the view side by side; marked live once the runtime has the splitters, so the browser's own handles step aside."
+    },
+    {
+      "selector": "[data-ws-panel]",
+      "purpose": "A side panel, whose width a splitter sets."
+    },
+    {
+      "selector": "[data-ws-splitter]",
+      "purpose": "The splitter beside a panel: dragged, or moved by the arrow keys, it resizes the panel."
+    },
+    {
+      "selector": "[data-ws-inputs]",
+      "purpose": "The page as a form: the situation's and the architecture's controls, whose change draws the page again beside the panels."
+    },
+    {
+      "selector": "[data-ws-input]",
+      "purpose": "A control: a range, or a select."
+    },
+    {
+      "selector": "[data-ws-value-for]",
+      "purpose": "The readout beside a range, which says its value as it moves."
+    },
+    {
+      "selector": "[data-ws-go]",
+      "purpose": "The form's own button, for a page with no script; put away once a change draws the page itself."
+    },
+    {
+      "selector": "[data-ws-view]",
+      "purpose": "The page between the panels, put in place again from the new situation."
+    },
+    {
+      "selector": "[data-ws-panel-body=\"right\"]",
+      "purpose": "The right panel's body (the architecture that follows from the situation), put in place again."
+    },
+    {
+      "selector": "[data-ws-themes]",
+      "purpose": "The theme links, which carry the situation, put in place again."
+    },
+    {
+      "selector": "[data-ws-impact]",
+      "purpose": "A block that carries the controls reaching it (a tile, a poster): lit for five seconds when one of them changes."
+    }
+  ],
+  "toggledClasses": [
+    {
+      "class": "is-live",
+      "styledIn": "/css/workbench-workspace.css",
+      "purpose": "The runtime has the splitters: they show, and the browser's own resize handles step aside."
+    },
+    {
+      "class": "is-lit",
+      "styledIn": "/css/workbench-workspace.css",
+      "purpose": "Lit: what a change reaches, for five seconds after the page redraws, so the eye goes to the telemetry the control impacts (the SRE dashboard's styles/dashboard.css styles its tiles)."
+    }
+  ],
+  "checkedClasses": [],
+  "readAttributes": [
+    {
+      "attribute": "data-ws-splitter",
+      "purpose": "Which panel a splitter resizes."
+    },
+    {
+      "attribute": "data-ws-panel",
+      "purpose": "Which side a panel stands on."
+    },
+    {
+      "attribute": "data-ws-value-for",
+      "purpose": "Which control a readout shows."
+    },
+    {
+      "attribute": "data-ws-unit",
+      "purpose": "The unit a readout says after its value."
+    },
+    {
+      "attribute": "name",
+      "purpose": "Which input a control sets."
+    },
+    {
+      "attribute": "data-ws-impact",
+      "purpose": "The controls that reach a block, by name (an input, choose-<decision>)."
+    },
+    {
+      "attribute": "data-ws-lit",
+      "purpose": "How long what a change reaches stays lit, in milliseconds: the layer's policy, carried by the page."
+    }
+  ],
+  "setAttributes": [
+    {
+      "attribute": "hidden",
+      "purpose": "The form's own button, put away."
+    },
+    {
+      "attribute": "aria-busy",
+      "purpose": "The form, while the page at the new situation is on its way."
+    }
+  ],
+  "customProperties": [
+    {
+      "name": "--ws-panel-width",
+      "purpose": "A panel's width, as its splitter set it."
+    }
+  ]
+}

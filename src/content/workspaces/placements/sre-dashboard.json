@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../contracts/editor/content/learning-workspace-placement.schema.json",
+  "placement": {
+    "workspace": "retail-settlement-sre",
+    "caseStudy": "retail-settlement",
+    "project": "learning-studio"
+  },
+  "route": "sre-dashboard",
+  "icon": "signal",
+  "title": "SRE Dashboard",
+  "summary": "Change the Retail Settlement workload and architecture, then use the resulting signals to explain what moved the service-level objective and health score.",
+  "provenance": "Simulated telemetry",
+  "open": "Open SRE Dashboard"
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "gherkin-steps",
+  "label": "Scenario steps",
+  "meaning": "A scenario's steps, each its keyword in bold and its words.",
+  "slots": {
+    "steps": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "keyword": "text",
+        "text": "text"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "ul",
+      "class": "wb-ls-gherkin",
+      "children": [
+        {
+          "tag": "li",
+          "each": "@steps",
+          "as": "step",
+          "children": [
+            {
+              "tag": "b",
+              "text": "@step/keyword"
+            },
+            {
+              "text": " "
+            },
+            {
+              "text": "@step/text"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -465,6 +465,13 @@ function play(figure) {
 		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		try { const u = standing(true); u.searchParams.set('theme', a.getAttribute('data-ig-theme')); e.preventDefault(); swap(figure, u.href); } catch { /* the link as it stands */ }
 	});
+	for (const a of figure.querySelectorAll('[data-ig-flow-scope]')) a.addEventListener('click', (e) => {
+		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+		const u = standing(true);
+		u.searchParams.set('flows', a.getAttribute('data-ig-flow-scope'));
+		e.preventDefault();
+		swap(figure, u.href);
+	});
 	/* The Layout drop-down: this figure in the layout picked, on the same trace and step, in the same view, theme, Expand and Autoplay, playing if it is.
 	 * With no script its form's button shows the layout picked at its start. */
 	if (layoutGo) layoutGo.hidden = true;
@@ -589,7 +596,7 @@ function play(figure) {
 }
 
 /* ------------------------------------------------------------------ every figure on the page */
-window.SFXInfographic = { play };
+window.SFXInfographic = { play, mount: (root) => root.querySelectorAll('figure[data-ig-figure]').forEach(begin) };
 // A disclosure that opens brings in the figures it holds (toggle does not bubble, so it is heard in the capture phase).
 document.addEventListener('toggle', (e) => { const d = e.target; if (d.matches && d.matches('details') && d.open) opened(d); }, true);
 const start = () => {

@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "downloads",
+  "label": "Downloads",
+  "meaning": "Links that download the page's own report at the situation as set, one per form (HTML to print, Markdown to paste), with the download glyph.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true
+    },
+    "links": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "href": "value",
+        "label": "text"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "span",
+      "class": "sd-dl",
+      "children": [
+        {
+          "icon": "download",
+          "size": "xs"
+        },
+        {
+          "tag": "span",
+          "class": "sd-dl-label",
+          "text": "@label"
+        },
+        {
+          "tag": "a",
+          "class": "sd-dl-link",
+          "each": "@links",
+          "as": "l",
+          "attrs": {
+            "href": "@l/href",
+            "download": true
+          },
+          "text": "@l/label"
+        }
+      ]
+    }
+  ]
+}

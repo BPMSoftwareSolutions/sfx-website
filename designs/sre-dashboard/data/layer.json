@@ -21,7 +21,7 @@
     "/designs/sre-dashboard/styles/dashboard.css"
   ],
   "scripts": [
-    "/designs/workspace-layer/scripts/workspace.js"
+    "/public/js/workspace.js"
   ],
   "words": [
     {

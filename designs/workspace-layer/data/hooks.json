@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/hooks.draft.schema.json",
-  "script": "designs/workspace-layer/scripts/workspace.js",
+  "script": "public/js/workspace.js",
   "selectors": [
     {
       "selector": "[data-ws-split]",

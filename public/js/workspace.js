@@ -1,4 +1,4 @@
-// The workspace layer's runtime (designs/workspace-layer, a design that never ships). It does four things. The splitter beside each side panel
+// The workspace layer's runtime. The splitter beside each side panel
 // resizes it: dragged by pointer, or moved by the arrow keys when focused, the width kept in this browser for the panel. While a range moves, the
 // readout beside it says the value. When a control of the situation or the architecture changes, it asks the server for the page at the new
 // situation and puts the new page in place beside the panels: the view, the right panel's body and the theme links, so the panels stay where the
@@ -6,7 +6,7 @@
 // (data-ws-impact, from the workspace's own impact map: a tile, a poster) and brings the first into view, so the eye goes to the telemetry the
 // control impacts. A link that lands on a component (an icon on the map, to a control, a choice card or a tile) lights it the same way.
 // Everything works without it: the browser's own handle resizes a panel, the page is a form with its own button, and a submit draws
-// the page again whole. What it uses is declared in data/hooks.json, and scripts/check.mjs holds the two to each other.
+// the page again whole. What it uses is declared in contracts/ui/workspace-hooks.json.
 (() => {
   const split = document.querySelector('[data-ws-split]');
   if (!split) return;
@@ -76,17 +76,22 @@
   window.addEventListener('hashchange', landed);
   landed();
   form.addEventListener('change', async (e) => {
-    const control = e.target instanceof Element ? e.target.closest('[data-ws-input]') : null, name = control ? control.getAttribute('name') : null;
+    const control = e.target instanceof Element ? e.target.closest('[data-ws-input]') : null;
+    if (!control) return;
+    const name = control.getAttribute('name');
     const url = new URL(location.href);
     url.search = new URLSearchParams(new FormData(form)).toString();
     const mine = ++turn;
     form.setAttribute('aria-busy', 'true');
     try {
       const answer = await fetch(url.href, { headers: { accept: 'text/html' } });
+      if (!answer.ok) throw new Error('Workspace update failed');
       const next = new DOMParser().parseFromString(await answer.text(), 'text/html');
       if (mine !== turn) return;
       const view = document.querySelector('[data-ws-view]'), nextView = next.querySelector('[data-ws-view]');
-      if (view && nextView) view.replaceChildren(...nextView.childNodes);
+      if (!view || !nextView) throw new Error('Workspace view is unavailable');
+      view.replaceChildren(...nextView.childNodes);
+      window.SFXInfographic?.mount(view);
       const right = document.querySelector('[data-ws-panel-body="right"]'), nextRight = next.querySelector('[data-ws-panel-body="right"]');
       if (right && nextRight) right.replaceChildren(...nextRight.childNodes);
       const themes = document.querySelector('[data-ws-themes]'), nextThemes = next.querySelector('[data-ws-themes]');

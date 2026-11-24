@@ -1,0 +1,194 @@
+/* The workspace layer's stylesheet (designs/workspace-layer, a design that never ships). It styles only what the workbench's own stylesheets have no
+ * piece for: the design's header around a page (the badge, the way back, the theme switch), the page's frame outside the workbench's shell (a
+ * workspace fills the view it stands in), the breadcrumb row, a figure's frame and embed, the situation's controls, the choices, a mark, and the
+ * review page. Everything else a workspace's blocks draw is styled by the app's own stylesheets (site.css, workbench.css, workbench-machinery.css,
+ * workbench-learning.css), which the page loads, so a block at parity with an app part looks the same. The Light theme's tokens are the infographic
+ * layer's (its infographic.css, loaded for them). scripts/check.mjs holds that every class styled here is drawn by a page, and every class a page
+ * draws is styled here or in a stylesheet the page loads. */
+
+/* The page outside the workbench's shell: the body scrolls (the shell's body does not), and the page fills the view it stands in. */
+.ws-body{height:auto;min-height:100vh;overflow:visible;margin:0;background:var(--bg);color:var(--text)}
+.ws-main{width:100%;margin:0;padding:0 24px 48px;box-sizing:border-box}
+.ws-main .wb-page{max-width:none;padding:12px 8px 80px}
+.ws-top{padding:12px 8px 0}
+
+/* The panels and the view, side by side: a panel is a disclosure the person can collapse, and it stays in view while the page scrolls; the view takes
+ * the rest. Between a panel and the view stands its splitter, which the runtime drags to resize the panel (its width in --ws-panel-width); without
+ * the runtime the splitter is out of sight and the browser's own handle at the panel's foot resizes it (the right panel's at its left foot). */
+.ws-split{display:flex;align-items:flex-start;margin:0}
+.ws-view{flex:1 1 0;min-width:0;padding:0 24px 48px;box-sizing:border-box}
+.ws-view .wb-page{max-width:none;padding:12px 8px 80px}
+.ws-panel{position:sticky;top:0;flex:none;box-sizing:border-box;width:var(--ws-panel-width,340px);max-height:100vh;overflow:auto;resize:horizontal;min-width:200px;max-width:60vw;border:1px solid var(--line);border-radius:14px;background:var(--panel);scrollbar-width:thin}
+.ws-panel-left{margin:0 0 0 16px}
+.ws-panel-right{margin:0 16px 0 0}
+.ws-panel:not([open]){width:auto;min-width:0;resize:none}
+.ws-split.is-live .ws-panel{resize:none}
+.ws-splitter{position:sticky;top:0;flex:none;width:14px;height:100vh;visibility:hidden;cursor:col-resize;touch-action:none;border-radius:7px}
+.ws-splitter::before{content:"";position:absolute;top:50%;left:5px;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--line-2)}
+.ws-splitter:hover::before,.ws-splitter:focus-visible::before{background:var(--accent-2)}
+.ws-splitter:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ws-split.is-live .ws-splitter{visibility:visible}
+.ws-panel-title{padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+.ws-panel-title::-webkit-details-marker{display:none}
+.ws-panel-title::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px 0;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .2s}
+.ws-panel[open] > .ws-panel-title::before{transform:rotate(45deg)}
+.ws-panel-body{display:grid;gap:14px;min-width:0;padding:4px 16px 16px}
+.ws-panel-body > *{min-width:0}
+.ws-split[aria-busy="true"] .ws-view{opacity:.6;transition:opacity .2s}
+
+/* The design's header: the badge, the way back and the theme switch, at the top right where the infographic layer keeps its own. */
+.ws-head{position:relative;padding:16px 32px 0;box-sizing:border-box}
+.ws-head h1{margin:0;font-size:22px;font-weight:600}
+.ws-badge{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 6px;color:var(--accent-2);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.ws-back{color:var(--accent-light)}
+.ws-about,.ws-note{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55;max-width:90ch}
+.ws-themes{position:absolute;top:16px;right:32px;display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.ws-theme{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;color:var(--muted);font-size:12.5px;text-decoration:none}
+.ws-theme:hover{color:var(--text)}
+.ws-theme[aria-current="page"]{background:var(--panel-2);color:var(--text)}
+
+/* The breadcrumb row a workspace draws (the workbench's crumbs and page title, which the shell's top bar holds in the app). */
+.ws-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+
+/* A figure: the infographic layer's own page of it, embedded in a frame of the figure's own shape (the spacer keeps the canvas's proportions, the
+ * bar's share added), so the whole drawing shows at the page's width; what the page adds stands under it. */
+.ws-figure{margin:0;min-width:0;border-radius:14px;transition:box-shadow .6s}
+/* Lit: what a change reaches, for five seconds (the runtime toggles is-lit on a block that carries data-ws-impact). */
+.ws-body{--ws-lit:#8ab4f8}
+[data-theme="light"] .ws-body{--ws-lit:#1a73e8}
+.ws-figure.is-lit{box-shadow:0 0 0 2px var(--ws-lit),0 0 28px color-mix(in srgb,var(--ws-lit) 40%,transparent)}
+.ws-control,.ws-choice{transition:box-shadow .6s}
+.ws-control.is-lit,.ws-choice.is-lit{border-radius:14px;box-shadow:0 0 0 2px var(--ws-lit),0 0 20px color-mix(in srgb,var(--ws-lit) 35%,transparent)}
+.ws-figure-frame{position:relative;min-width:0;border-radius:14px;overflow:hidden;background:var(--bg)}
+.ws-figure-space{display:block;width:100%;height:auto}
+.ws-figure-embed{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:var(--bg)}
+.ws-figure-extra{display:grid;gap:8px;margin-top:12px}
+
+/* The situation's controls, one under the other in a panel: each beside its painted tile or glyph, a range with its readout or a select, and the form's
+ * own button. */
+.ws-controls{display:grid;gap:12px}
+.ws-control{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;min-width:0;font-size:13px}
+.ws-control-art{display:grid;place-items:center;width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--bg-2);border:1px solid var(--line)}
+.ws-control-art .wb-i{width:26px;height:26px;color:var(--accent-light)}
+.ws-control-main{display:grid;gap:6px;min-width:0}
+.ws-control-label{display:flex;justify-content:space-between;gap:10px;color:var(--muted)}
+.ws-control-value{color:var(--text);font-weight:600;white-space:nowrap}
+.ws-control input[type="range"]{width:100%;margin:0;accent-color:var(--accent-2)}
+.ws-control-select{min-height:32px;max-width:100%;padding:4px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--text);font:inherit;font-size:13px}
+.ws-control-about{color:var(--muted-2);font-size:12px;line-height:1.4}
+.ws-controls-go{justify-self:start}
+.ws-controls-go[hidden]{display:none}
+
+/* The architecture the situation suggests, one card per decision in a panel: its mark or glyph, its title, kind and role, why, and the select to use
+ * another candidate, the suggestion still named. */
+.ws-choices{display:grid;gap:10px}
+.ws-choice{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2)}
+.ws-choice-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.ws-choice-glyph .wb-i{width:22px;height:22px;color:var(--accent-light)}
+.ws-choice-body{display:grid;gap:4px;min-width:0}
+.ws-choice-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ws-choice-role,.ws-choice-why{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.ws-choice-why{color:var(--text)}
+.ws-choice-use{display:grid;gap:4px;min-width:0;margin-top:4px;font-size:12px;color:var(--muted)}
+.ws-choice-use .ws-control-select{width:100%}
+.ws-mark{display:block;width:34px;height:34px;object-fit:contain}
+.ws-tile{display:block;width:64px;height:64px;object-fit:cover}
+
+/* The review page. */
+.ws-review{max-width:1100px;margin:0 auto}
+.ws-review .ws-head{padding-left:0;padding-right:0}
+.ws-review .ws-themes{right:0}
+.ws-review h2{margin:24px 0 0;font-size:17px;font-weight:600}
+.ws-review h3{margin:14px 0 0;font-size:15px;font-weight:600}
+.ws-proves{margin:14px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.ws-entries,.ws-list,.ws-reads{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+.ws-entry{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.ws-entry h3{margin:0}
+.ws-entry p{margin:4px 0 0;font-size:13.5px;line-height:1.5}
+.ws-facts{color:var(--muted);font-size:12.5px}
+.ws-list > li{display:grid;gap:3px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13.5px;line-height:1.5}
+.ws-list > li > span{color:var(--muted)}
+.ws-list code{color:var(--accent-light)}
+.ws-slots{font-size:12.5px}
+.ws-reads{margin-top:6px;gap:4px}
+.ws-reads li{padding:4px 10px;border-left:2px solid var(--line-2);color:var(--muted);font-size:12.5px}
+.ws-parity{margin-top:10px}
+.ws-verdict{margin:6px 0 0;font-size:13.5px;line-height:1.5}
+.ws-panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.ws-pane{min-width:0}
+.ws-pane-label{margin:0 0 6px;color:var(--muted);font-size:12.5px}
+.ws-pane-frame{display:block;width:100%;height:min(900px,80vh);border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.ws-found{margin:12px 0 0;padding-left:20px;display:grid;gap:4px;color:var(--danger);font-size:13.5px}
+@media (max-width:800px){
+  .ws-panes{grid-template-columns:minmax(0,1fr)}
+  .ws-themes{position:static;margin-bottom:8px}
+  .ws-main,.ws-view{padding:0 12px 40px}
+  .ws-head{padding:16px 12px 0}
+  /* On a phone the panels stand over and under the page, each as wide as it, and there is nothing to split. */
+  .ws-split{flex-direction:column;align-items:stretch}
+  .ws-panel{position:static;max-height:none;width:auto;max-width:none;resize:none;margin:0 12px}
+  .ws-split.is-live .ws-splitter{display:none}
+}
+
+.wb-ws-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 10px 24px;
+}
+
+.wb-ws-toolbar .ws-themes { position: static; }
+.wb-ws-case-action { margin-top: 12px; }
+
+.wb-ws-main .ws-body {
+  height: auto;
+  min-height: 0;
+  background: transparent;
+}
+
+.wb-ws-main .ws-panel[open] {
+  width: var(--ws-panel-width, min(280px, 21vw));
+  max-height: calc(100dvh - var(--top-h) - 58px);
+}
+
+.wb-ws-main .ws-splitter { height: calc(100dvh - var(--top-h) - 58px); }
+.wb-ws-main .ws-view { padding-inline: 8px; }
+.wb-ws-main .sd-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+
+@container (max-width: 520px) {
+  .wb-ws-main .sd-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  .wb-ws-main .sd-flow-row {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .wb-ws-main .sd-flow-cell { padding-inline: 4px; overflow-wrap: anywhere; }
+  .wb-ws-main .sd-flow-level { white-space: normal; }
+  .wb-ws-main .sd-flow-art,
+  .wb-ws-main .sd-flow .sd-ic { position: static; }
+
+  .wb-ws-main .sd-flow .sd-ic-pop {
+    inset-inline: 4px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .wb-ws-main .sd-tools { position: relative; }
+  .wb-ws-main .sd-health { position: static; }
+  .wb-ws-main .sd-health-parts { inset-inline: 0; min-width: 0; }
+}
+
+@media (max-width: 800px) {
+  .wb-ws-toolbar { padding-inline: 12px; }
+  .wb-ws-main .ws-panel[open] { width: auto; max-height: none; }
+}
+
+@font-face{font-family:'Roboto Condensed';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/roboto-condensed-latin-wght-normal.woff2') format('woff2')}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f6fa;--bg-rgb:244,246,250;--bg-2:#ffffff;--panel:rgba(15,23,42,.035);--panel-2:rgba(15,23,42,.07);--line:rgba(15,23,42,.12);--line-2:rgba(15,23,42,.2);--text:#151b28;--muted:#566176;--muted-2:#6f7889;--accent:#4b53c4;--accent-rgb:75,83,196;--accent-2:#4b53c4;--accent-2-rgb:75,83,196;--accent-3:#5a62d6;--accent-light:#3a42b0;--accent-dark:#e6e7fa;--glow:rgba(75,83,196,.18);--gold:#8a6100;--gold-rgb:138,97,0;--green:#0f7a58;--green-rgb:15,122,88;--orchid:#8a3fa8;--orchid-rgb:138,63,168;--danger:#b4312a;--rail:#e9edf4;--side:#eef1f6;--raise:#ffffff;--raise-2:#f7f8fb;--focus:#4b53c4;--ig-shadow:rgba(15,23,42,.12)}

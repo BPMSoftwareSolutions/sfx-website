@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "inline-links",
+  "label": "Inline links",
+  "meaning": "Links in a row of text, each with an optional code before its words (a brief's id before its title).",
+  "slots": {
+    "links": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "href": "text",
+        "code": "text",
+        "text": "text"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "span",
+      "class": "wb-ls-inline-links",
+      "children": [
+        {
+          "tag": "a",
+          "each": "@links",
+          "as": "link",
+          "attrs": {
+            "href": "@link/href"
+          },
+          "children": [
+            {
+              "tag": "code",
+              "text": "@link/code",
+              "when": "@link/code"
+            },
+            {
+              "text": " ",
+              "when": "@link/code"
+            },
+            {
+              "text": "@link/text"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

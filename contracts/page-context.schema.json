@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/page-context/v48.json",
+  "$id": "https://www.sidefx.io/contracts/page-context/v49.json",
   "title": "Page context passed to views",
   "description": "What src/app.js hands every view's render(ctx) (PageContext in src/views/layout.js). Enforced on the contexts the real server produces while the observation tests request every route of the site (test/contracts/observed.test.js).",
   "type": "object",
@@ -1456,7 +1456,8 @@
                         "workbench-learning-analysis",
                         "workbench-learning-reference",
                         "workbench-learning-case-study",
-                        "workbench-learning-flow"
+                        "workbench-learning-flow",
+                        "workbench-learning-workspace"
                       ]
                     }
                   }
@@ -2255,6 +2256,38 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "page"
+        ],
+        "properties": {
+          "page": {
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "const": "workbench-learning-workspace"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "then": {
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "https://www.sidefx.io/contracts/workbench/workspace-view/v1.json"
+          }
+        },
+        "type": "object"
+      }
     }
   ],
   "$defs": {
@@ -2853,7 +2886,8 @@
             "workbench-learning-analysis",
             "workbench-learning-reference",
             "workbench-learning-case-study",
-            "workbench-learning-flow"
+            "workbench-learning-flow",
+            "workbench-learning-workspace"
           ]
         },
         "title": {

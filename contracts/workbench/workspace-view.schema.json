@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/workspace-view/v1.json",
+  "title": "Learning Studio workspace view",
+  "type": "object",
+  "required": [
+    "project",
+    "workspace",
+    "inputs",
+    "nav",
+    "network"
+  ],
+  "properties": {
+    "project": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/learning-view/v12.json#/$defs/project"
+    },
+    "workspace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "figure": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "inputs": {
+      "$ref": "https://www.sidefx.io/contracts/query/workbench-workspace/v1.json"
+    },
+    "nav": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/nav"
+    },
+    "network": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState"
+    }
+  }
+}

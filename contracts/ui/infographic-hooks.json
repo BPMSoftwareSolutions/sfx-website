@@ -137,6 +137,10 @@
     {
       "selector": "[data-ig-slot=\"extra\"]",
       "purpose": "Where the new figure takes the placement's extra words"
+    },
+    {
+      "selector": "[data-ig-flow-scope]",
+      "purpose": "A declared flow scope swaps an infographic in place."
     }
   ],
   "toggledClasses": [
@@ -258,6 +262,10 @@
     {
       "attribute": "data-ig-theme",
       "purpose": "A theme link's theme, which the swap asks for"
+    },
+    {
+      "attribute": "data-ig-flow-scope",
+      "purpose": "The scope the figure shows, one flow or all flows."
     }
   ],
   "setAttributes": [

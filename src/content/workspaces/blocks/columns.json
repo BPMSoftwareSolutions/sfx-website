@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "columns",
+  "label": "Two columns",
+  "meaning": "What it holds, in two columns on a wide page and one on a narrow one.",
+  "slots": {
+    "body": {
+      "kind": "content",
+      "required": true
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "wb-ls-two",
+      "slot": "@body"
+    }
+  ]
+}

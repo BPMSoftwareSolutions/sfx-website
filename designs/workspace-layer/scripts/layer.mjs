@@ -13,6 +13,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { icon, iconNames } from '../../../src/views/workbench/icons.js';
+import { languageById } from '../../../src/policy/learning-source.js';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '..', '..');
@@ -51,10 +53,10 @@ export function merge(a, b) {
 }
 
 /** The words as `{name}` templates are filled, as the app fills its own. @param {string} template @param {Record<string, unknown>} values */
-export const fill = (template, values) => template.replace(/\{([a-z][a-zA-Z0-9-]*)\}/g, (m, k) => (values[k] === undefined ? m : String(values[k])));
+export { fill, readsOf } from '../../../src/lib/workspace/bindings.js';
 
 /**
- * @typedef {{ root: string, base: string, layer: any, words: any, blocks: Record<string, any>, workspaces: Record<string, any>, choices: Record<string, any>, hooks: any, diagrams: Set<string>, found: string[] }} Layer
+ * @typedef {import('../../../src/lib/workspace/bindings.js').Layer & { root: string, base: string, layer: any, words: any, blocks: Record<string, any>, workspaces: Record<string, any>, choices: Record<string, any>, hooks: any, diagrams: Set<string>, found: string[] }} Layer
  */
 
 /**
@@ -110,76 +112,12 @@ export function loadLayer(root = DESIGN) {
   const hooks = json(path.join(DESIGN, 'data/hooks.json'));
   if (!validators.hooks(hooks)) found.push(...said('data/hooks.json', validators.hooks.errors));
   const diagrams = new Set(fs.readdirSync(path.join(ROOT, layer.diagrams)).filter((n) => n.endsWith('.json')).map((n) => path.basename(n, '.json')));
-  return { root, base: layer.served ?? BASE, layer, words, blocks, workspaces, choices, hooks, diagrams, found };
-}
-
-/**
- * What a workspace reads, read where it lives: a file as it is, a folder as one object by file name, and an index built over another read (every value
- * at a path with * for each member, keyed by one of its members, carrying the holders on its path it asks for).
- * @param {Layer} L @param {any} ws @returns {{ sources: Record<string, any>, found: string[] }}
- */
-export function readsOf(L, ws) {
-  /** @type {string[]} */
-  const found = [];
-  /** @type {Record<string, any>} */
-  const sources = {};
-  for (const [name, r] of Object.entries(/** @type {Record<string, any>} */ (ws.reads))) {
-    if (r.file) {
-      const p = path.join(ROOT, r.file);
-      if (!fs.existsSync(p)) { found.push(`reads ${name}: there is no file ${r.file}`); continue; }
-      sources[name] = json(p);
-    } else if (r.folder) {
-      const p = path.join(ROOT, r.folder);
-      if (!fs.existsSync(p) || !fs.statSync(p).isDirectory()) { found.push(`reads ${name}: there is no folder ${r.folder}`); continue; }
-      sources[name] = folder(p);
-    }
-  }
-  for (const [name, r] of Object.entries(/** @type {Record<string, any>} */ (ws.reads))) {
-    if (!r.index) continue;
-    const built = indexOf(sources, name, r, found);
-    if (built) sources[name] = built;
-  }
-  return { sources, found };
-}
-
-/**
- * An index: every value at the read's path (a * for each member of a list or object), keyed by one of its members, each entry {item, ...carried}.
- * @param {Record<string, any>} sources @param {string} name @param {any} r @param {string[]} found
- */
-function indexOf(sources, name, r, found) {
-  const [src, ...segs] = /** @type {string} */ (r.index).slice(1).split('/');
-  const root = sources[src];
-  if (root === undefined) { found.push(`reads ${name}: its index reads @${src}, which is no file or folder the workspace reads`); return null; }
-  /** @type {[string, number][]} */
-  const carries = [];
-  for (const [k, v] of Object.entries(/** @type {Record<string, string>} */ (r.carry ?? {}))) {
-    const [csrc, ...csegs] = v.slice(1).split('/');
-    if (csrc !== src || csegs.length >= segs.length || csegs.some((s, i) => s !== segs[i])) { found.push(`reads ${name}: carry ${k} (${v}) is no shorter path of its index ${r.index}`); continue; }
-    carries.push([k, csegs.length]);
-  }
-  /** @type {Record<string, any>} */
-  const out = {};
-  /** @param {any} value @param {number} i @param {any[]} holders */
-  const walk = (value, i, holders) => {
-    if (value === undefined || value === null) return;
-    if (i === segs.length) {
-      const key = typeof value === 'object' ? value[r.key] : undefined;
-      if (key === undefined) { found.push(`reads ${name}: a value at ${r.index} has no ${r.key}`); return; }
-      if (Object.hasOwn(out, key)) { found.push(`reads ${name}: ${r.key} ${key} is found twice at ${r.index}`); return; }
-      /** @type {Record<string, any>} */
-      const entry = { item: value };
-      for (const [k, depth] of carries) entry[k] = holders[depth];
-      out[key] = entry;
-      return;
-    }
-    const seg = segs[i];
-    if (seg === '*') {
-      const members = Array.isArray(value) ? value : typeof value === 'object' ? Object.values(value) : [];
-      for (const m of members) walk(m, i + 1, [...holders, m]);
-    } else if (typeof value === 'object') {
-      walk(value[seg], i + 1, [...holders, value[seg]]);
-    }
+  return {
+    root, base: layer.served ?? BASE, layer, words, blocks, workspaces, choices, hooks, diagrams, found,
+    read: (file) => json(path.join(ROOT, file)),
+    readFolder: (dir) => folder(path.join(ROOT, dir)),
+    checkWorkspace: (ws, file) => validators.workspace(ws) ? [] : said(file, validators.workspace.errors),
+    icon, iconNames, languageById,
+    reportStyle: () => fs.readFileSync(path.join(ROOT, layer.report.style), 'utf8'),
   };
-  walk(root, 0, [root]);
-  return out;
 }

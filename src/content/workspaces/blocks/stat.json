@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "stat",
+  "label": "Stat",
+  "meaning": "A number as a finance tile says it: large, with its unit, its change since the start of the range up or down in green or red, and a sparkline under it.",
+  "slots": {
+    "value": {
+      "kind": "value",
+      "required": true
+    },
+    "unit": {
+      "kind": "text"
+    },
+    "digits": {
+      "kind": "value",
+      "about": "How many decimals. Absent: none."
+    },
+    "delta": {
+      "kind": "value",
+      "about": "The change, with its sign."
+    },
+    "delta-unit": {
+      "kind": "text",
+      "about": "What follows the change (%, pp)."
+    },
+    "delta-digits": {
+      "kind": "value"
+    },
+    "delta-label": {
+      "kind": "text",
+      "about": "What the change is against (vs SLO, over the range)."
+    },
+    "better": {
+      "kind": "value",
+      "about": "down: a fall is good (errors, latency). Absent: a rise is good."
+    },
+    "series": {
+      "kind": "data",
+      "about": "The sparkline's values."
+    },
+    "bands": {
+      "kind": "data",
+      "about": "Bands of the value, each { to, tone }; the value takes the tone of the band it falls in."
+    }
+  },
+  "parts": [
+    {
+      "chart": {
+        "kind": "stat",
+        "value": "@value",
+        "unit": "@unit",
+        "digits": "@digits",
+        "delta": "@delta",
+        "delta-unit": "@delta-unit",
+        "delta-digits": "@delta-digits",
+        "delta-label": "@delta-label",
+        "better": "@better",
+        "series": "@series",
+        "bands": "@bands"
+      }
+    }
+  ]
+}

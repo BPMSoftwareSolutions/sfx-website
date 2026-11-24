@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "pairs",
+  "label": "Pairs",
+  "meaning": "Labels and values side by side on one baseline, as the incident view's lists; each value is words or more blocks.",
+  "slots": {
+    "items": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "term": "content",
+        "detail": "content"
+      }
+    },
+    "class": {
+      "kind": "text",
+      "about": "A class beside the list's own (the evidence legend's)."
+    }
+  },
+  "parts": [
+    {
+      "tag": "dl",
+      "class": [
+        "wb-ls-pairs",
+        "{@class}"
+      ],
+      "children": [
+        {
+          "tag": "div",
+          "each": "@items",
+          "as": "pair",
+          "children": [
+            {
+              "tag": "dt",
+              "slot": "@pair/term"
+            },
+            {
+              "tag": "dd",
+              "slot": "@pair/detail"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

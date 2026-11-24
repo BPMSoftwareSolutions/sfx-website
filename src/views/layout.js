@@ -64,6 +64,7 @@ function footerFeature(f) {
  * @property {string[]} [styles]             extra stylesheets in /public, e.g. ['/css/product.css']
  * @property {string[]} [scripts]            extra deferred scripts in /public, after site.js, e.g. ['/js/workbench.js']
  * @property {boolean} [noindex]
+ * @property {string} [theme] the contracted theme of a workspace
  * @property {boolean} [bare]                omit nav + footer (used by admin)
  * @property {SocialMeta} [social]           Open Graph / article metadata of a content page (articles)
  * @property {unknown[]} [jsonLd]            structured data (schema.org), each rendered as an application/ld+json block
@@ -113,7 +114,7 @@ export function layout(ctx, opts) {
   const styles = [endpoints.stylesheet, ...(opts.styles ?? [])];
 
   return html`<!DOCTYPE html>
-<html lang="en">
+<html lang="en"${opts.theme ? html` data-theme="${opts.theme}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -122,7 +123,7 @@ export function layout(ctx, opts) {
 ${noindex ? html`<meta name="robots" content="noindex, nofollow">` : html`<link rel="canonical" href="${canonical}">`}
 <meta name="theme-color" content="${site.themeColor}">
 ${site.verification?.google ? html`<meta name="google-site-verification" content="${site.verification.google}">` : ''}
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="${opts.theme ?? 'dark'}">
 <meta property="og:type" content="${social?.type ?? 'website'}">
 <meta property="og:site_name" content="${site.name}">
 <meta property="og:title" content="${fullTitle}">

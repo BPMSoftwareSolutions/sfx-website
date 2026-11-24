@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "heading",
+  "label": "Heading",
+  "meaning": "A heading inside a panel or a column.",
+  "slots": {
+    "text": {
+      "kind": "text",
+      "required": true
+    }
+  },
+  "parts": [
+    {
+      "tag": "h3",
+      "text": "@text"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "disclosure",
+  "label": "Disclosure",
+  "meaning": "A native disclosure: its title opens its body in place with no script; disclosures of one group open one at a time; with an id, a link to it lands on it.",
+  "slots": {
+    "title": {
+      "kind": "text",
+      "required": true
+    },
+    "body": {
+      "kind": "content",
+      "required": true
+    },
+    "id": {
+      "kind": "text"
+    },
+    "group": {
+      "kind": "text",
+      "about": "Disclosures of one group open one at a time (the details element's name)."
+    },
+    "open": {
+      "kind": "flag"
+    },
+    "meta": {
+      "kind": "text",
+      "about": "A few words at the right of the title."
+    },
+    "heading": {
+      "kind": "flag",
+      "about": "The title is a heading of the page."
+    }
+  },
+  "parts": [
+    {
+      "tag": "details",
+      "class": "wb-ls-details",
+      "attrs": {
+        "id": "@id",
+        "name": "@group",
+        "open": "@open"
+      },
+      "children": [
+        {
+          "tag": "summary",
+          "children": [
+            {
+              "icon": "chev-right",
+              "size": "xs"
+            },
+            {
+              "tag": "h3",
+              "class": "wb-ls-summary-h",
+              "text": "@title",
+              "when": "@heading"
+            },
+            {
+              "tag": "span",
+              "text": "@title",
+              "unless": "@heading"
+            },
+            {
+              "tag": "small",
+              "text": "@meta",
+              "when": "@meta"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "wb-ls-detail",
+          "slot": "@body"
+        }
+      ]
+    }
+  ]
+}

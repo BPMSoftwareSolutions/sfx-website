@@ -9,6 +9,7 @@
 import { html, raw } from '../../lib/html.js';
 import { learningCopy, learningCatalog, learningReferences, learningCaseStudy, learningLabs } from '../../content/workbench.js';
 import { loadData } from '../../lib/data.js';
+import { learningWorkspacePlacements } from '../../policy/workspace.js';
 import { icon } from './icons.js';
 import { paths } from './menus.js';
 import { fill } from './copy.js';
@@ -36,7 +37,7 @@ export const learningProject = C.project;
 /**
  * An entry's key: the page's own (a course of lesson briefs is course:<id>); course is the interactive course, the
  * location of its lesson, its source reader and Analyze code.
- * @typedef {'catalog'|'path'|'course'|`course:${string}`|'cases'|'lab'|'review'|'scene-builder'} Entry
+ * @typedef {'catalog'|'path'|'course'|`course:${string}`|'cases'|'lab'|'review'|'scene-builder'|`workspace:${string}`} Entry
  */
 
 /** The one interactive-lesson course (its lesson is in the palette; its entry is the course's location pages'). @type {any} */
@@ -57,7 +58,11 @@ export const studioEntries = (id) => [
   { entry: 'lab', title: K.lab.title, full: K.lab.title, icon: 'release', href: paths.learningLab(id, K.lab.id), inCatalog: false },
   { entry: 'review', title: K.review.title, full: K.review.title, icon: 'checklist', href: paths.learningReview(id, K.review.id), inCatalog: false },
   { entry: 'scene-builder', title: sceneBuilderCopy.title, full: sceneBuilderCopy.title, icon: 'cube', href: paths.learningSceneBuilder(id), inCatalog: false },
+  ...workspacesFor(id).map((p) => ({ entry: /** @type {`workspace:${string}`} */ (`workspace:${p.route}`), title: p.title, full: p.title, icon: p.icon, href: paths.learningWorkspace(id, p.route), inCatalog: false })),
 ];
+
+/** Workspaces the published navigation places in this project. @param {string} id */
+export const workspacesFor = (id) => [...learningWorkspacePlacements.values()].filter((p) => p.placement.project === id);
 
 /** The hosting project's fold says what it holds. @param {string} name */
 export const studioFoldLabel = (name) => fill(C.nav.fold, { project: name });

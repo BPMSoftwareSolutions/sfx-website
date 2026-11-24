@@ -1,0 +1,894 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic.schema.json",
+  "id": "retail-settlement-batch",
+  "title": "One settlement batch end to end · Retail settlement",
+  "about": "One batch from a store's closing to a status a person can trust, on the services a situation picks: admitted once at the gateway, a durable claim and its artifact kept, the partner acknowledging and later confirming, reconciliation settling it from that confirmation alone, a read-only view naming its source. Under it, the platform. Each product's node is bound to the situation's choice.",
+  "source": {
+    "description": "The Learning Studio's shared case study (src/content/workbench-learning-case-study.json): one batch's path and the candidate providers. The products drawn are the choices for the case's default situation; the workspace lays the situation's own choices over them.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {
+    "size": [
+      2700,
+      700
+    ]
+  },
+  "opening": false,
+  "things": [
+    {
+      "id": "card",
+      "role": "group",
+      "object": "stack-panel",
+      "box": [
+        0,
+        0,
+        2700,
+        700
+      ],
+      "label": "Build It on This Stack: One Settlement Batch End to End",
+      "faces": {
+        "definition": "What runs from a store's closing to a status a person can trust, on the services the situation picks."
+      },
+      "vars": {
+        "tone": "teal"
+      }
+    },
+    {
+      "id": "z-submit",
+      "role": "group",
+      "object": "stack-zone",
+      "box": [
+        24,
+        160,
+        560,
+        308
+      ],
+      "label": "1 · Submit",
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "z-admit",
+      "role": "group",
+      "object": "stack-zone",
+      "box": [
+        612,
+        160,
+        620,
+        308
+      ],
+      "label": "2 · Admit, once",
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "z-effect",
+      "role": "group",
+      "object": "stack-zone",
+      "box": [
+        1260,
+        160,
+        440,
+        308
+      ],
+      "label": "3 · Effect, bounded",
+      "vars": {
+        "tone": "orange"
+      }
+    },
+    {
+      "id": "z-reconcile",
+      "role": "group",
+      "object": "stack-zone",
+      "box": [
+        1728,
+        160,
+        500,
+        308
+      ],
+      "label": "4 · Reconcile",
+      "vars": {
+        "tone": "teal"
+      }
+    },
+    {
+      "id": "z-read",
+      "role": "group",
+      "object": "stack-zone",
+      "box": [
+        2256,
+        160,
+        420,
+        308
+      ],
+      "label": "5 · Read",
+      "vars": {
+        "tone": "navy"
+      }
+    },
+    {
+      "id": "z-ship",
+      "role": "group",
+      "object": "stack-zone",
+      "box": [
+        24,
+        504,
+        2652,
+        172
+      ],
+      "label": "Ship and guard it: the platform under every batch",
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "store",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        48,
+        214,
+        512,
+        64
+      ],
+      "label": "Store at closing",
+      "faces": {
+        "detail": "Sends the day's batch"
+      },
+      "glyph": "user",
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "gateway",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        48,
+        352,
+        512,
+        64
+      ],
+      "label": "Cloud API Gateway",
+      "faces": {
+        "detail": "Identity and scope, before admission"
+      },
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud"
+        }
+      },
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "admission",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        636,
+        196,
+        572,
+        60
+      ],
+      "label": "Admission",
+      "faces": {
+        "detail": "On Cloud Run: a valid, authorized batch"
+      },
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud"
+        }
+      },
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "claim",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        636,
+        264,
+        572,
+        60
+      ],
+      "label": "Cloud SQL for PostgreSQL",
+      "faces": {
+        "detail": "One durable claim: the idempotency boundary"
+      },
+      "artwork": {
+        "logo": {
+          "asset": "mark-postgresql"
+        }
+      },
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "artifacts",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        636,
+        332,
+        572,
+        60
+      ],
+      "label": "Cloud Storage",
+      "faces": {
+        "detail": "The batch artifact, immutable and versioned"
+      },
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud-storage"
+        }
+      },
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "receipt",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        636,
+        400,
+        572,
+        60
+      ],
+      "label": "Receipt",
+      "faces": {
+        "detail": "Inspectable, and not a settlement"
+      },
+      "glyph": "document",
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "partner",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1284,
+        230,
+        392,
+        64
+      ],
+      "label": "Settlement partner API",
+      "faces": {
+        "detail": "Acknowledges now; confirms later"
+      },
+      "glyph": "globe",
+      "vars": {
+        "tone": "orange"
+      }
+    },
+    {
+      "id": "uncertain",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1284,
+        352,
+        392,
+        64
+      ],
+      "label": "A lost reply",
+      "faces": {
+        "detail": "Leaves the outcome UNCERTAIN, not failed"
+      },
+      "glyph": "alert",
+      "vars": {
+        "tone": "orange"
+      }
+    },
+    {
+      "id": "confirmation",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1752,
+        214,
+        452,
+        64
+      ],
+      "label": "Partner confirmation",
+      "faces": {
+        "detail": "The authoritative record, admitted as evidence"
+      },
+      "glyph": "check-circle",
+      "vars": {
+        "tone": "teal"
+      }
+    },
+    {
+      "id": "reconciliation",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1752,
+        352,
+        452,
+        64
+      ],
+      "label": "Reconciliation",
+      "faces": {
+        "detail": "Settled from that evidence alone"
+      },
+      "glyph": "refresh",
+      "vars": {
+        "tone": "teal"
+      }
+    },
+    {
+      "id": "cache",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        2280,
+        214,
+        372,
+        64
+      ],
+      "label": "Read the store",
+      "faces": {
+        "detail": "Status, with its freshness stated"
+      },
+      "glyph": "database",
+      "vars": {
+        "tone": "navy"
+      }
+    },
+    {
+      "id": "status",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        2280,
+        352,
+        372,
+        64
+      ],
+      "label": "Status and evidence view",
+      "faces": {
+        "detail": "Read-only; names its source"
+      },
+      "glyph": "eye",
+      "vars": {
+        "tone": "navy"
+      }
+    },
+    {
+      "id": "provisioning",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        48,
+        548,
+        300,
+        64
+      ],
+      "label": "Terraform",
+      "faces": {
+        "detail": "Every environment declared"
+      },
+      "artwork": {
+        "logo": {
+          "asset": "mark-terraform"
+        }
+      },
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "build",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        384,
+        548,
+        300,
+        64
+      ],
+      "label": "Cloud Build",
+      "faces": {
+        "detail": "Built once, verified"
+      },
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud"
+        }
+      },
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "release",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        720,
+        548,
+        340,
+        64
+      ],
+      "label": "Cloud Deploy",
+      "faces": {
+        "detail": "Promoted, stoppable, reversible"
+      },
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud"
+        }
+      },
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "telemetry",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1096,
+        548,
+        460,
+        64
+      ],
+      "label": "OpenTelemetry",
+      "faces": {
+        "detail": "Every trace and event kept"
+      },
+      "artwork": {
+        "logo": {
+          "asset": "mark-opentelemetry"
+        }
+      },
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "evidence",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1592,
+        548,
+        368,
+        64
+      ],
+      "label": "Evidence per batch",
+      "faces": {
+        "detail": "Receipt, claim, confirmation, status"
+      },
+      "glyph": "file",
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "team",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1996,
+        548,
+        292,
+        64
+      ],
+      "label": "Operations team",
+      "faces": {
+        "detail": "Sees source and freshness"
+      },
+      "glyph": "users",
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "developer",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        2324,
+        548,
+        332,
+        64
+      ],
+      "label": "Integration developer",
+      "faces": {
+        "detail": "Swaps transports, keeps meaning"
+      },
+      "glyph": "terminal",
+      "vars": {
+        "tone": "slate"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "store--gateway",
+      "object": "flow-arrow",
+      "from": "store",
+      "to": "gateway",
+      "route": [
+        [
+          304,
+          278
+        ],
+        [
+          304,
+          352
+        ]
+      ]
+    },
+    {
+      "id": "gateway--admission",
+      "object": "flow-arrow",
+      "from": "gateway",
+      "to": "admission",
+      "route": [
+        [
+          560,
+          384
+        ],
+        [
+          588,
+          384
+        ],
+        [
+          588,
+          226
+        ],
+        [
+          636,
+          226
+        ]
+      ]
+    },
+    {
+      "id": "admission--claim",
+      "object": "flow-arrow",
+      "from": "admission",
+      "to": "claim",
+      "route": [
+        [
+          922,
+          256
+        ],
+        [
+          922,
+          264
+        ]
+      ]
+    },
+    {
+      "id": "claim--artifacts",
+      "object": "flow-arrow",
+      "from": "claim",
+      "to": "artifacts",
+      "route": [
+        [
+          780,
+          324
+        ],
+        [
+          780,
+          332
+        ]
+      ]
+    },
+    {
+      "id": "claim--receipt",
+      "object": "flow-arrow",
+      "from": "claim",
+      "to": "receipt",
+      "route": [
+        [
+          1064,
+          324
+        ],
+        [
+          1064,
+          400
+        ]
+      ]
+    },
+    {
+      "id": "claim--partner",
+      "object": "flow-arrow",
+      "from": "claim",
+      "to": "partner",
+      "route": [
+        [
+          1208,
+          294
+        ],
+        [
+          1236,
+          294
+        ],
+        [
+          1236,
+          262
+        ],
+        [
+          1284,
+          262
+        ]
+      ]
+    },
+    {
+      "id": "partner--uncertain",
+      "object": "flow-arrow",
+      "from": "partner",
+      "to": "uncertain",
+      "route": [
+        [
+          1480,
+          294
+        ],
+        [
+          1480,
+          352
+        ]
+      ]
+    },
+    {
+      "id": "partner--confirmation",
+      "object": "flow-arrow",
+      "from": "partner",
+      "to": "confirmation",
+      "route": [
+        [
+          1676,
+          262
+        ],
+        [
+          1704,
+          262
+        ],
+        [
+          1704,
+          246
+        ],
+        [
+          1752,
+          246
+        ]
+      ]
+    },
+    {
+      "id": "confirmation--reconciliation",
+      "object": "flow-arrow",
+      "from": "confirmation",
+      "to": "reconciliation",
+      "route": [
+        [
+          1978,
+          278
+        ],
+        [
+          1978,
+          352
+        ]
+      ]
+    },
+    {
+      "id": "reconciliation--cache",
+      "object": "flow-arrow",
+      "from": "reconciliation",
+      "to": "cache",
+      "route": [
+        [
+          2204,
+          384
+        ],
+        [
+          2232,
+          384
+        ],
+        [
+          2232,
+          246
+        ],
+        [
+          2280,
+          246
+        ]
+      ]
+    },
+    {
+      "id": "cache--status",
+      "object": "flow-arrow",
+      "from": "cache",
+      "to": "status",
+      "route": [
+        [
+          2466,
+          278
+        ],
+        [
+          2466,
+          352
+        ]
+      ]
+    },
+    {
+      "id": "provisioning--build",
+      "object": "flow-arrow",
+      "from": "provisioning",
+      "to": "build",
+      "route": [
+        [
+          348,
+          580
+        ],
+        [
+          384,
+          580
+        ]
+      ]
+    },
+    {
+      "id": "build--release",
+      "object": "flow-arrow",
+      "from": "build",
+      "to": "release",
+      "route": [
+        [
+          684,
+          580
+        ],
+        [
+          720,
+          580
+        ]
+      ]
+    },
+    {
+      "id": "release--telemetry",
+      "object": "flow-arrow",
+      "from": "release",
+      "to": "telemetry",
+      "route": [
+        [
+          1060,
+          580
+        ],
+        [
+          1096,
+          580
+        ]
+      ]
+    },
+    {
+      "id": "telemetry--evidence",
+      "object": "flow-arrow",
+      "from": "telemetry",
+      "to": "evidence",
+      "route": [
+        [
+          1556,
+          580
+        ],
+        [
+          1592,
+          580
+        ]
+      ]
+    },
+    {
+      "id": "evidence--team",
+      "object": "flow-arrow",
+      "from": "evidence",
+      "to": "team",
+      "route": [
+        [
+          1960,
+          580
+        ],
+        [
+          1996,
+          580
+        ]
+      ]
+    },
+    {
+      "id": "team--developer",
+      "object": "flow-arrow",
+      "from": "team",
+      "to": "developer",
+      "route": [
+        [
+          2288,
+          580
+        ],
+        [
+          2324,
+          580
+        ]
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "batch",
+      "label": "One settlement batch, from closing to a trusted status",
+      "rest": 1.8,
+      "steps": [
+        [
+          "store--gateway"
+        ],
+        [
+          "gateway--admission"
+        ],
+        [
+          "admission--claim"
+        ],
+        [
+          "claim--artifacts",
+          "claim--receipt",
+          "claim--partner"
+        ],
+        [
+          "partner--uncertain",
+          "partner--confirmation"
+        ],
+        [
+          "confirmation--reconciliation"
+        ],
+        [
+          "reconciliation--cache"
+        ],
+        [
+          "cache--status"
+        ]
+      ]
+    },
+    {
+      "id": "ship",
+      "label": "Ship and guard it: the platform under every batch",
+      "rest": 2.4,
+      "steps": [
+        [
+          "provisioning--build"
+        ],
+        [
+          "build--release"
+        ],
+        [
+          "release--telemetry"
+        ],
+        [
+          "telemetry--evidence"
+        ],
+        [
+          "evidence--team"
+        ],
+        [
+          "team--developer"
+        ]
+      ]
+    }
+  ],
+  "time": {
+    "autoplay": true,
+    "loop": true,
+    "captions": true,
+    "together": true
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-choices.schema.json",
+  "id": "settlement-platform",
+  "title": "Platform choices for a settlement system",
+  "about": "The candidates a retail settlement design picks among once the situation is set: Google Cloud services, open dependencies, the partner's own interfaces and design choices. Candidates, not requirements: the case study is a teaching proposal, and no store, partner or cloud system is connected.",
+  "kinds": {
+    "cloud": "Cloud service",
+    "dependency": "Dependency",
+    "vendor": "Vendor",
+    "design": "Design choice"
+  },
+  "candidates": {
+    "apigee": {
+      "title": "Apigee",
+      "kind": "cloud",
+      "mark": "mark-google-cloud",
+      "role": "API management in front of admission: per-partner policy, quotas, keys and analytics.",
+      "qualification": "Enforces identity and scope before any batch reaches admission.",
+      "signals": {
+        "gateway-requests": {
+          "label": "Gateway requests",
+          "unit": "a minute",
+          "digits": 0,
+          "about": "Every request the gateway admits or refuses, per partner policy.",
+          "glyph": "route"
+        }
+      },
+      "short": "Apigee"
+    },
+    "api-gateway": {
+      "title": "Cloud API Gateway",
+      "kind": "cloud",
+      "mark": "mark-google-cloud",
+      "role": "A managed gateway for one API: the contract and the identity policy, nothing more.",
+      "qualification": "Enforces identity and scope before any batch reaches admission.",
+      "signals": {
+        "gateway-requests": {
+          "label": "Gateway requests",
+          "unit": "a minute",
+          "digits": 0,
+          "about": "Every request the gateway admits or refuses.",
+          "glyph": "route"
+        }
+      },
+      "short": "API Gateway"
+    },
+    "gke": {
+      "title": "Google Kubernetes Engine",
+      "kind": "cloud",
+      "mark": "mark-kubernetes",
+      "role": "A cluster you schedule, roll out to and roll back, across regions.",
+      "qualification": "Runs the service; it never defines what admission means.",
+      "signals": {
+        "pods": {
+          "label": "Pods",
+          "unit": "pods",
+          "digits": 0,
+          "about": "Pods running, as the cluster schedules them.",
+          "glyph": "cube"
+        },
+        "cpu": {
+          "label": "CPU",
+          "unit": "%",
+          "digits": 0,
+          "about": "Of what runs the service, at the moment.",
+          "glyph": "gauge"
+        },
+        "memory": {
+          "label": "Memory",
+          "unit": "%",
+          "digits": 0,
+          "about": "Of what runs the service, at the moment.",
+          "glyph": "layers"
+        }
+      },
+      "short": "GKE"
+    },
+    "cloud-run": {
+      "title": "Cloud Run",
+      "kind": "cloud",
+      "mark": "mark-google-cloud",
+      "role": "A request-scaled runtime that scales to zero between closings.",
+      "qualification": "Runs the service; it never defines what admission means.",
+      "signals": {
+        "instances": {
+          "label": "Instances",
+          "unit": "instances",
+          "digits": 0,
+          "about": "Instances serving, scaled by requests, to zero between closings.",
+          "glyph": "cloud"
+        },
+        "cpu": {
+          "label": "CPU",
+          "unit": "%",
+          "digits": 0,
+          "about": "Of what runs the service, at the moment.",
+          "glyph": "gauge"
+        },
+        "memory": {
+          "label": "Memory",
+          "unit": "%",
+          "digits": 0,
+          "about": "Of what runs the service, at the moment.",
+          "glyph": "layers"
+        }
+      },
+      "short": "Cloud Run"
+    },
+    "spanner": {
+      "title": "Cloud Spanner",
+      "kind": "cloud",
+      "mark": "mark-google-cloud-spanner",
+      "role": "The authoritative store: one durable claim per admitted batch, consistent across regions.",
+      "qualification": "Holds the durable claim and the idempotency boundary.",
+      "signals": {
+        "sessions": {
+          "label": "Spanner sessions",
+          "unit": "sessions",
+          "digits": 0,
+          "about": "Sessions the service holds open to the store.",
+          "glyph": "connect"
+        }
+      },
+      "short": "Spanner"
+    },
+    "cloud-sql": {
+      "title": "Cloud SQL for PostgreSQL",
+      "kind": "cloud",
+      "mark": "mark-postgresql",
+      "role": "The authoritative store in one region: one durable claim per admitted batch.",
+      "qualification": "Holds the durable claim and the idempotency boundary.",
+      "signals": {
+        "connections": {
+          "label": "Database connections",
+          "unit": "connections",
+          "digits": 0,
+          "about": "Connections open to the store, of its pool.",
+          "glyph": "connect"
+        }
+      },
+      "short": "Cloud SQL"
+    },
+    "memorystore": {
+      "title": "Memorystore for Redis",
+      "kind": "cloud",
+      "mark": "mark-redis",
+      "role": "A derived cache for status reads, with the freshness each answer states.",
+      "qualification": "Serves status fast; it never decides reconciliation.",
+      "signals": {
+        "cache": {
+          "label": "Cache hits",
+          "unit": "%",
+          "digits": 1,
+          "about": "The share of status reads the cache answers.",
+          "glyph": "bolt"
+        }
+      },
+      "short": "Memorystore"
+    },
+    "read-the-store": {
+      "title": "Read the store",
+      "kind": "design",
+      "glyph": "database",
+      "role": "Status reads go to the authoritative store, with the freshness each answer states.",
+      "qualification": "Serves status; it never decides reconciliation.",
+      "mark": "mark-google-cloud",
+      "short": "The store"
+    },
+    "cloud-storage": {
+      "title": "Cloud Storage",
+      "kind": "cloud",
+      "mark": "mark-google-cloud-storage",
+      "role": "Immutable, versioned batch artifacts and partner files, referenced by the claim.",
+      "qualification": "Keeps every artifact the evidence refers to, unchanged.",
+      "short": "Cloud Storage"
+    },
+    "keep-in-store": {
+      "title": "Keep artifacts in the store",
+      "kind": "design",
+      "glyph": "file",
+      "role": "Batch artifacts stay beside their claim while they are few and small.",
+      "qualification": "Keeps every artifact the evidence refers to, unchanged.",
+      "mark": "mark-google-cloud",
+      "short": "In the store"
+    },
+    "partner-api": {
+      "title": "Settlement partner API",
+      "kind": "vendor",
+      "glyph": "globe",
+      "role": "The partner's own interface: a request, an acknowledgment, and later a confirmation.",
+      "qualification": "Its acknowledgment is never taken for its confirmation.",
+      "signals": {
+        "latency": {
+          "label": "Partner reply",
+          "unit": "ms",
+          "digits": 0,
+          "about": "How long a settlement partner takes to answer a call.",
+          "glyph": "stopwatch"
+        },
+        "partner-calls": {
+          "label": "Partner calls",
+          "unit": "a minute",
+          "digits": 1,
+          "about": "Calls made to the partners, retries counted.",
+          "glyph": "handover"
+        }
+      },
+      "short": "Partner API"
+    },
+    "file-drop": {
+      "title": "Partner file drop",
+      "kind": "vendor",
+      "glyph": "file",
+      "role": "The partner's file exchange: a batch file out, a confirmation file back, each kept as an artifact.",
+      "qualification": "Its receipt is never taken for its confirmation.",
+      "signals": {
+        "latency": {
+          "label": "Partner reply",
+          "unit": "ms",
+          "digits": 0,
+          "about": "How long a settlement partner takes to confirm a file.",
+          "glyph": "stopwatch"
+        },
+        "files-exchanged": {
+          "label": "Files exchanged",
+          "unit": "an hour",
+          "digits": 0,
+          "about": "Files dropped to and picked up from the partners.",
+          "glyph": "file"
+        }
+      },
+      "short": "File drop"
+    },
+    "terraform": {
+      "title": "Terraform",
+      "kind": "dependency",
+      "mark": "mark-terraform",
+      "role": "Every environment declared, reviewed and applied the same way.",
+      "qualification": "Provisions what the design names, and nothing by hand.",
+      "short": "Terraform"
+    },
+    "helm": {
+      "title": "Helm",
+      "kind": "dependency",
+      "mark": "mark-helm",
+      "role": "The service's release as a chart: a version to roll out, inspect and roll back.",
+      "qualification": "A release can be stopped or rolled back without pretending the partner's effects are.",
+      "short": "Helm"
+    },
+    "cloud-deploy": {
+      "title": "Cloud Deploy",
+      "kind": "cloud",
+      "mark": "mark-google-cloud",
+      "role": "Promotion of a release through stages, with approval where the design asks for it.",
+      "qualification": "A release can be stopped or rolled back without pretending the partner's effects are.",
+      "short": "Cloud Deploy"
+    },
+    "cloud-build": {
+      "title": "Cloud Build",
+      "kind": "cloud",
+      "mark": "mark-google-cloud",
+      "role": "Builds and verifies every release from the same source.",
+      "qualification": "A release is built once and promoted, never rebuilt per stage.",
+      "short": "Cloud Build"
+    },
+    "opentelemetry": {
+      "title": "OpenTelemetry",
+      "kind": "dependency",
+      "mark": "mark-opentelemetry",
+      "role": "Correlated signals for every batch: the trace, the events and the measures that make its evidence.",
+      "qualification": "No batch detail reaches general-purpose telemetry.",
+      "signals": {
+        "events": {
+          "label": "Evidence events",
+          "unit": "an hour",
+          "digits": 0,
+          "about": "Events written to the evidence store.",
+          "glyph": "statement"
+        }
+      },
+      "short": "OpenTelemetry"
+    },
+    "direct-calls": {
+      "title": "Direct partner calls",
+      "short": "Direct calls",
+      "kind": "design",
+      "glyph": "arrow-right",
+      "role": "Admission calls the partner within the request and waits for the reply.",
+      "qualification": "Fine while the batches in flight stay few and the timeout short.",
+      "values": {
+        "fail-share": 1,
+        "lag-factor": 1,
+        "memory-share": 1
+      }
+    },
+    "queued-calls": {
+      "title": "Queued partner calls",
+      "short": "Queued calls",
+      "kind": "design",
+      "glyph": "rows",
+      "role": "Admission answers on the claim; a queue holds the batch and carries the partner call, and the reconciliation closes it: a request no longer waits on a partner, and a pod no longer holds the batch.",
+      "qualification": "Needs the claim as the authoritative state while the partner answers.",
+      "values": {
+        "fail-share": 0.05,
+        "lag-factor": 1.5,
+        "memory-share": 0.2
+      },
+      "signals": {
+        "queue": {
+          "label": "Queue depth",
+          "unit": "batches",
+          "digits": 0,
+          "glyph": "hourglass",
+          "about": "Batches waiting in the queue for a partner."
+        }
+      }
+    },
+    "sized-pods": {
+      "title": "Pods sized to the peak",
+      "short": "Sized",
+      "kind": "design",
+      "glyph": "cube",
+      "role": "A pod for every 25 requests a second at peak, with a third of headroom.",
+      "qualification": "Holds while the peak hour holds the share the situation says.",
+      "values": {
+        "factor": 1
+      }
+    },
+    "pods-plus-half": {
+      "title": "Half as many pods again",
+      "short": "Pods +50 %",
+      "kind": "design",
+      "glyph": "plus",
+      "role": "The sized pods and half as many again: headroom for a spike.",
+      "qualification": "Costs half as much again in compute.",
+      "values": {
+        "factor": 1.5
+      }
+    },
+    "pods-double": {
+      "title": "Twice the pods",
+      "short": "Pods ×2",
+      "kind": "design",
+      "glyph": "layers",
+      "role": "Twice the sized pods: headroom for a region's worth of load.",
+      "qualification": "Costs twice as much in compute.",
+      "values": {
+        "factor": 2
+      }
+    },
+    "no-retry": {
+      "title": "No retry",
+      "short": "No retry",
+      "kind": "design",
+      "glyph": "x",
+      "role": "A partner call that fails is reported as it is.",
+      "qualification": "Fine while the partners answer within the timeout.",
+      "values": {
+        "fail-share": 1,
+        "latency-factor": 1,
+        "call-factor": 1
+      }
+    },
+    "retry-backoff": {
+      "title": "Retry with backoff",
+      "short": "Retry",
+      "kind": "design",
+      "glyph": "refresh",
+      "role": "A failed partner call is retried twice with backoff, within the timeout.",
+      "qualification": "Needs a timeout long enough for three tries.",
+      "values": {
+        "fail-share": 0.5,
+        "latency-factor": 1.2,
+        "call-factor": 1.3
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
+  "id": "cards",
+  "label": "Cards",
+  "meaning": "The workbench's project cards in a grid: each a link with its glyph, its title, its words and, under them, a line of meta.",
+  "slots": {
+    "cards": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "href": "text",
+        "glyph": "value",
+        "title": "text",
+        "text": "content",
+        "color": "value",
+        "meta": "content"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "wb-proj-cards",
+      "children": [
+        {
+          "tag": "a",
+          "each": "@cards",
+          "as": "card",
+          "class": [
+            "wb-proj-card",
+            "wb-pc-{@card/color}"
+          ],
+          "attrs": {
+            "href": "@card/href"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "class": "wb-pc-ico",
+              "children": [
+                {
+                  "icon": "@card/glyph"
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "children": [
+                {
+                  "tag": "b",
+                  "text": "@card/title"
+                },
+                {
+                  "tag": "span",
+                  "slot": "@card/text"
+                },
+                {
+                  "tag": "span",
+                  "class": "wb-ls-card-meta",
+                  "slot": "@card/meta",
+                  "when": "@card/meta"
+                }
+              ]
+            },
+            {
+              "icon": "arrow-right",
+              "size": "sm"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

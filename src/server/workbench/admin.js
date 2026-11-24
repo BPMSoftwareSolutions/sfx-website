@@ -74,6 +74,9 @@ import { DECLARE_INTENTS, DECLARE_TYPED, createDeclareAdmin, isDeclareRoute } fr
 import { createLibraryAdmin, isLibraryRoute } from './library-admin.js';
 import { createLearningAdmin, isLearningRoute } from './learning-admin.js';
 import { createSceneBuilder } from './scene-builder.js';
+import { reportOf, reportHtml, reportMarkdown } from '../../lib/workspace/report.js';
+import { validate as workspaceQuery } from '../../generated/validators/query-workbench-workspace.js';
+import { validate as workspaceView } from '../../generated/validators/workbench-workspace-view.js';
 import { sceneAdmissionsSince } from './scene-compositions.js';
 import { createSceneArtifacts } from './scene-artifacts.js';
 import { validate as validateIncidentState } from '../../generated/validators/workbench-incident-state.js';
@@ -122,7 +125,7 @@ import { createCaptures } from './captures.js';
  */
 /** A file name a download may carry: the run's id. */
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
-/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|'learning-scene-builder'|'library-logos'|import('./learning-admin.js').LearningKind} PageKind */
+/** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|'learning-scene-builder'|'learning-workspace'|'library-logos'|import('./learning-admin.js').LearningKind} PageKind */
 
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
@@ -201,6 +204,8 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   learningLabs: readonly any[],
  *   learningModules: readonly any[],
  *   learningDiagrams: ReadonlyMap<string, unknown>,
+ *   learningWorkspacePlacements: ReadonlyMap<string, any>,
+ *   workspaceLayer: import('../../lib/workspace/bindings.js').Layer,
  *   learningFenceLanguage: (fence: string) => {classify: (text: string) => import('../../lib/source-syntax.js').SyntaxToken[][]},
  *   projects: readonly WorkbenchProject[],
  *   services: readonly import('../../content/workbench.js').WorkbenchService[],
@@ -1243,6 +1248,28 @@ export function createWorkbenchAdmin(deps) {
         const principal = principalOf(viewer);
         const base = await baseOf(viewer, await docsOf(viewer), undefined);
         return sceneBuilder({ req, res, url, viewer, route, project: { id: project.id, name: project.name, color: project.color }, base, principal, token: principal ? bearer(req) : null, post });
+      }
+      if (route.kind === 'learning-workspace') {
+        const project = projectFor(route.id, viewer);
+        const placement = deps.learningWorkspacePlacements.get(route.workspace);
+        if (!project || placement?.placement.project !== project.id) return renderer.notFound(req, res, url);
+        const inputs = Object.fromEntries(url.searchParams);
+        if (!workspaceQuery(inputs)) return respond.sendSimple(req, res, 400, protocol.badRequest.title, protocol.badRequest.text);
+        if (route.report) {
+          const report = reportOf(deps.workspaceLayer, placement.placement.workspace, { inputs, provenance: placement.provenance });
+          const html = route.report === 'html';
+          return http.send(req, res, {
+            body: html ? reportHtml(deps.workspaceLayer, report) : reportMarkdown(deps.workspaceLayer, report),
+            contentType: html ? 'text/html; charset=utf-8' : 'text/markdown; charset=utf-8',
+            headers: { ...privateHeaders(), 'Content-Disposition': `attachment; filename="${placement.placement.workspace}-report.${route.report}"` },
+          });
+        }
+        const data = { ...await baseOf(viewer, await docsOf(viewer), undefined),
+          project: { id: project.id, name: project.name, color: project.color }, workspace: placement.route, inputs,
+          ...(route.figure ? { figure: route.figure } : {}),
+        };
+        if (!workspaceView(data)) throw new Error('Learning workspace view does not satisfy its contract');
+        return render(req, res, url, viewer, 'learning-workspace', data, { page: { title: placement.title, description: placement.summary } });
       }
       if (isLearningRoute(route)) {
         // GET and HEAD only (no intents). A project this viewer can't see answers 404, as its own page does (GD15).
