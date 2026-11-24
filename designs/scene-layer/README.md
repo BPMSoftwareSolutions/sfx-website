@@ -262,6 +262,8 @@ Everything in a chapter (moves, actions, lines, flows) plays at its rate, and th
 
 **Viewers** have Speed beside Play: the layer's speeds in turn (1×, 1.5×, 2×, 0.5×).
 
+**The person's camera holds.** The owner, 2026-11-24: “I need to have full control of the camera in 3D spatial mode. It should not be auto-driving the camera, otherwise it conflicts with my ability to move the camera”. The camera follows the play until the person moves it; from then on it is theirs, and nothing asks it to follow again but their own camera tools (Top, Tilted, Fit, Follow): not a jump to a chapter, not Restart, not a page telling the scene its moment (`sl-show`, which once re-armed the following on every tick), not a redraw. The choice is kept in the browser like captions (`follow`), so a scene shown again opens with the camera still theirs. The workspace layer's look walks it (`--swipe` across the scene, then `--read` of the camera tools, which stay unpressed).
+
 **The camera frames clear of the panels:** the toolbar and chapter at the top, the caption and clock at the bottom, and, on a wide canvas, the readout beside it (`data/layer.json` layout clear).
 
 **Zoom is the layer's own.** The camera is held to `data/layer.json` camera.limits, not the app diagrams' limits: it comes up to 40 times closer than the scene's whole view (the diagrams stop at 3), close enough for a face. A scene borrows no limit set for another kind of thing (AGENTS.md rule 13); the warehouse used to stop at 3.

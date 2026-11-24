@@ -20,6 +20,9 @@
  *   --click    clicks the first element the selector finds, in the page or inside an embedded figure (an icon on the map, a figure's Spatial:
  *              "#flow-scenarios >> [data-ig-view=spatial]" looks inside that tile's figure), waits up to ten seconds for something to light, and
  *              prints where it landed
+ *   --swipe    drags by pointer across the first element the selector finds, in the page or inside a figure ("#flow-scenarios >> canvas"), 120 px to
+ *              the right: a person moving a scene's camera
+ *   --read     prints the elements the selector finds (page or figures): their pressed state and words, so a walk sees what a control says
  *   --focus    focuses the first element the selector finds (a tile), so what shows on focus shows (its tooltip of key drivers)
  *   --change   changes a control (stores=3000, protocol=files, choose-store=spanner) as a person would, waits for the page to redraw and for what
  *              the control reaches to light, and prints what lit
@@ -34,7 +37,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 const args = process.argv.slice(2), root = rootOf(args);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 option('--design');
-const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag'), change = option('--change'), focus = option('--focus'), click = option('--click');
+const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag'), change = option('--change'), focus = option('--focus'), click = option('--click'), swipe = option('--swipe'), read = option('--read');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const [id, out] = args;
 if (!id || !out) { console.error('usage: look.mjs <workspace-id | review> <out-dir> [--theme dark|light] [--at <id>] [--open <id>,...] [--settle <ms>]'); process.exit(2); }
@@ -79,6 +82,12 @@ if (click) {
   const landed = await page.evaluate(`JSON.stringify({ hash: location.hash, lit: [...document.querySelectorAll('.is-lit')].map((el) => el.id || el.className) })`);
   console.log(`  clicked ${clicked}\n  landed ${landed}`);
 }
+/** The elements a selector finds, in the page or inside its figures ("frame >> inner" looks inside one). */
+const FIND = (/** @type {string} */ sel) => `((() => { const [outer, inner] = ${JSON.stringify(sel)}.split('>>').map((x) => x.trim()); const frames = inner ? [...document.querySelectorAll(outer)].flatMap((o) => (o.tagName === 'IFRAME' ? [o] : [...o.querySelectorAll('iframe')])) : [...document.querySelectorAll('iframe')]; const s = inner || outer; const own = inner ? [] : [...document.querySelectorAll(s)]; return own.length ? own : frames.flatMap((f) => { try { return f.contentDocument ? [...f.contentDocument.querySelectorAll(s)] : []; } catch { return []; } }); })())`;
+if (swipe) {
+  const swiped = await page.evaluate(`(() => { const el = ${FIND(swipe)}[0]; if (!el) return 'nothing'; const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; const at = (type, cx) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: cx, clientY: y, pointerId: 1, isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1 })); at('pointerdown', x); at('pointermove', x + 40); at('pointermove', x + 120); at('pointerup', x + 120); return el.tagName + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); })()`);
+  console.log(`  swiped ${swiped}`);
+}
 if (focus) {
   const focused = await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(focus)}); if (!el) return 'nothing'; el.focus(); const tip = el.querySelector('[role="tooltip"]'); return tip ? tip.textContent.trim().slice(0, 160) : 'focused, no tooltip'; })()`);
   console.log(`  focused ${focused}`);
@@ -97,6 +106,7 @@ if (drag) {
   console.log(`  dragged ${dragged}`);
 }
 await sleep(settle);
+if (read) console.log(`  read ${await page.evaluate(`JSON.stringify(${FIND(read)}.map((el) => ({ pressed: el.getAttribute('aria-pressed'), words: (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40) })))`)}`);
 const file = path.join(out, `${id}${theme ? `-${theme}` : ''}${at ? `-${at.replace(/[^a-z0-9-]+/gi, '_')}` : ''}${drag ? `-drag-${drag.replace(/[^a-z0-9-]+/gi, '_')}` : ''}${change ? `-change-${change.replace(/[^a-z0-9-]+/gi, '_')}` : ''}-${width}.png`);
 await page.screenshot(file);
 console.log(`${file}\n  ${await page.evaluate(STATE)}`);

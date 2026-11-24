@@ -587,7 +587,10 @@ const soundFrame = () => {
 };
 try {
 	const artwork = await loadImages(D.artwork);
-	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { press(); showFollow(); }, onPick: (id) => pickThing(id) });
+	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { keep('follow', false); press(); showFollow(); }, onPick: (id) => pickThing(id) });
+	// The person who moved the camera keeps it: their choice, kept in this browser, holds from the start of every showing until they ask the camera back
+	// with a camera tool (Top, Tilted, Fit, Follow). Nothing else asks it back: not a jump in time, not the page telling the scene its moment, not a redraw.
+	scene.following = chosen('follow', true);
 } catch (err) { figure.setAttribute('data-sl-failed', ''); throw err; }
 
 const press = () => { for (const b of tools) if (b.hasAttribute('aria-pressed') && b.getAttribute('data-sl-tool') !== 'expand') b.setAttribute('aria-pressed', String(scene.following && (scene.chosen || scene.opens) === b.getAttribute('data-sl-tool'))); };
@@ -684,7 +687,7 @@ for (const b of $$('[data-sl-card-close]')) b.addEventListener('click', () => pi
 for (const b of $$('[data-sl-follow]')) b.addEventListener('click', () => {
 	const id = b.getAttribute('data-sl-follow');
 	scene.followId = scene.followId === id ? null : id;
-	scene.following = true; scene.settled = false;
+	scene.following = true; scene.settled = false; keep('follow', true);
 	showFollow(); press(); wake();
 });
 
@@ -695,19 +698,20 @@ for (const b of tools) b.addEventListener('click', () => {
 	if (id === 'expand') { const on = !figure.classList.contains('is-expanded'); figure.classList.toggle('is-expanded', on); b.setAttribute('aria-pressed', String(on)); return; }
 	if (id === 'zoom-in' || id === 'zoom-out') { scene.following = false; scene.zoomAt(id === 'zoom-in' ? SP.controls.zoomTool : 1 / SP.controls.zoomTool, 0, 0); press(); return; }
 	if (id === 'top' || id === 'tilted') scene.chosen = id;
-	scene.following = true;
+	scene.following = true; keep('follow', true);
 	scene.retarget(ms());
 	press(); wake();
 });
-const jump = (p) => { scene.at(p); for (const s of scene.path.stops) if (s.at > p + 1e-6) answered.delete(s.choice.id); scene.following = true; press(); show(); wake(); };
+/* The scene at a moment: the time moves, the choices after it are open again, and the camera stays as the person has it (following or not). */
+const seek = (p) => { scene.at(p); for (const s of scene.path.stops) if (s.at > p + 1e-6) answered.delete(s.choice.id); press(); show(); wake(); };
 const restartBtn = $('[data-sl-time="restart"]'), nextBtn = $('[data-sl-time="next"]'), previousBtn = $('[data-sl-time="previous"]'), speedBtn = $('[data-sl-time="speed"]');
 /* Speed: the layer's speeds in turn, the scene's time played that many times as fast; the button says which. */
 const showSpeed = () => { const word = speedBtn && $('[data-sl-word]', speedBtn); if (word) word.textContent = fill(W.speed, { speed: rate }); };
 if (speedBtn) speedBtn.addEventListener('click', () => { const list = LY.time.speeds; rate = list[(list.indexOf(rate) + 1) % list.length]; showSpeed(); });
 if (playBtn) playBtn.addEventListener('click', () => { if (waiting) return; if (!playing && effectsOn) mixer.unlock(); setPlaying(!playing); });
-if (restartBtn) restartBtn.addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; startOver(); scene.following = true; press(); setPlaying(true); });
-if (nextBtn) nextBtn.addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 1e-3); if (c) jump(c.start); });
-if (previousBtn) previousBtn.addEventListener('click', () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - LY.time.backWithin); jump(back.length ? back[back.length - 1].start : 0); });
+if (restartBtn) restartBtn.addEventListener('click', () => { for (const panel of panels.values()) panel.hidden = true; waiting = null; startOver(); press(); setPlaying(true); });
+if (nextBtn) nextBtn.addEventListener('click', () => { const c = scene.path.chapters.find((x) => x.start > scene.p + 1e-3); if (c) seek(c.start); });
+if (previousBtn) previousBtn.addEventListener('click', () => { const back = scene.path.chapters.filter((x) => x.start < scene.p - LY.time.backWithin); seek(back.length ? back[back.length - 1].start : 0); });
 /* Voice and Captions: each turns on and off, and the viewer's choice is kept. */
 const voiceBtn = $('[data-sl-time="voice"]'), captionsBtn = $('[data-sl-time="captions"]');
 const showVoice = () => { if (voiceBtn) setLabel(voiceBtn, voiceOn); if (captionsBtn) setLabel(captionsBtn, captionsOn); };
@@ -749,7 +753,7 @@ figure.addEventListener('sl-show', (e) => {
 	if (typeof d.captions === 'boolean') { captionsOn = d.captions; showVoice(); show(); scene.request(); }
 	for (const [c, o] of Object.entries(d.choose || {})) if (TIME.choices.some((x) => x.id === c && x.options.some((y) => y.id === o))) { scene.choose(c, o); answered.add(c); given[c] = o; }
 	for (const s of scene.path.stops) if (s.at <= (d.at || 0) + 1e-6) answered.add(s.choice.id);
-	if (typeof d.at === 'number') jump(clamp(d.at, 0, scene.path.seconds));
+	if (typeof d.at === 'number') seek(clamp(d.at, 0, scene.path.seconds));
 	setPlaying(Boolean(d.play) && !calm());
 });
 figure.addEventListener('sl-hide', (e) => {
