@@ -21,7 +21,17 @@
 
 /* The grid of tiles. */
 .sd-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
-.sd-tile{grid-column:span 12;min-width:0;box-sizing:border-box;padding:14px 16px 12px;border:1px solid var(--sd-line);border-radius:16px;background:var(--sd-tile)}
+.sd-tile{grid-column:span 12;min-width:0;box-sizing:border-box;padding:14px 16px 12px;border:1px solid var(--sd-line);border-radius:16px;background:var(--sd-tile);transition:box-shadow .6s,border-color .6s}
+.sd-tile{position:relative}
+.sd-tile:focus-visible{outline:2px solid var(--sd-accent);outline-offset:2px}
+/* The key drivers of a tile, on hover or focus: the situation's controls and the configuration's decisions that reach it, the most direct first. */
+.sd-tile-drivers{position:absolute;left:10px;right:10px;top:40px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:8px 10px;border:1px solid var(--sd-line);border-radius:12px;background:var(--sd-tile);box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:11.5px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .3s,visibility .15s .3s}
+.sd-tile:hover .sd-tile-drivers,.sd-tile:focus-within .sd-tile-drivers{opacity:1;visibility:visible}
+.sd-drivers-word{margin-right:4px;font-weight:500;color:var(--sd-muted)}
+.sd-chip-situation{background:color-mix(in srgb,var(--sd-accent) 24%,transparent)}
+.sd-chip-configuration{background:color-mix(in srgb,var(--sd-violet) 26%,transparent)}
+/* Lit: a tile a changed control reaches, for five seconds, so the eye goes to it. */
+.sd-tile.is-lit{border-color:var(--sd-accent);box-shadow:0 0 0 1px var(--sd-accent),0 0 32px color-mix(in srgb,var(--sd-accent) 45%,transparent)}
 .sd-w-2{grid-column:span 2}
 .sd-w-3{grid-column:span 3}
 .sd-w-4{grid-column:span 4}

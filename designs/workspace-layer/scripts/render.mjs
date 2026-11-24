@@ -58,7 +58,7 @@ class Scope {
 }
 
 /** @typedef {{ id: string, kind: 'diagram' | 'infographic' | 'sheet', ref: string, layout?: string, trace?: string, flows?: string, play: boolean, things?: any[], title: string, size: number[] | null }} PlacedFigure */
-/** @typedef {{ L: import('./layer.mjs').Layer, id: string, theme: string, F: any, query: Record<string, string>, words: Set<string>, findings: string[], figures: PlacedFigure[], blocks: number, titles: Map<string, string>, say: (s: unknown) => void, finding: (f: string) => void }} Ctx */
+/** @typedef {{ L: import('./layer.mjs').Layer, id: string, theme: string, F: any, query: Record<string, string>, words: Set<string>, findings: string[], figures: PlacedFigure[], blocks: number, titles: Map<string, string>, reachedBy: Map<any, { tokens: string[], drivers: any[] }>, say: (s: unknown) => void, finding: (f: string) => void }} Ctx */
 
 /** A record built by the layer, every field declared (an absent one is nothing without a finding). @param {Record<string, any>} fields */
 const record = (fields) => { const r = { ...fields }; Object.defineProperty(r, '__fields', { value: new Set(Object.keys(fields)), enumerable: false }); return r; };
@@ -258,6 +258,12 @@ function drawBlock(ref, ctx) {
     slots.set(name, resolveSlot(inst[name], def, ref.scope, ctx, `block ${inst.block}, slot ${name}`));
   }
   for (const name of Object.keys(inst)) if (name !== 'block' && name !== 'when' && name !== 'unless' && !type.slots[name]) ctx.finding(`block ${inst.block}: no slot is named ${name}`);
+  // The layer's own names in every block's scope: the controls that reach a view (@reached-by: an input's name, choose-<decision>, as the impact
+  // found them, so a type carries them as data-ws-impact and the runtime lights what a change reaches), and its drivers (@drivers: the same with
+  // their labels and kinds, the most direct first, for a tooltip). Absent where the block is no view or nothing reaches it.
+  const reached = ctx.reachedBy.get(inst);
+  slots.set('reached-by', reached?.tokens.join(' '));
+  slots.set('drivers', reached?.drivers);
   ctx.blocks += 1;
   return drawParts(type.parts, new Scope(slots, null, true), ctx);
 }
@@ -604,7 +610,7 @@ export function renderWorkspace(L, id, options = {}) {
   const theme = options.theme ?? L.layer.themes.default;
   /** @type {Ctx} */
   const ctx = {
-    L, id, theme, F: options.figures ?? null, query: {}, words: new Set(), findings: [], figures: [], blocks: 0, titles: new Map(),
+    L, id, theme, F: options.figures ?? null, query: {}, words: new Set(), findings: [], figures: [], blocks: 0, titles: new Map(), reachedBy: new Map(),
     say(s) { if (s !== undefined && s !== null && String(s) !== '') this.words.add(String(s)); },
     finding(f) { if (!this.findings.includes(f)) this.findings.push(f); },
   };
@@ -632,10 +638,14 @@ export function renderWorkspace(L, id, options = {}) {
   names.set('facts', record(facts));
   const scope = new Scope(names, null, false);
   // The impact of the situation (@impact): what each input reaches at every level, from the declarations, in this situation (scripts/impact.mjs).
-  const impact = impactOf(ws, decl, signals, {
-    titleOf: (inst) => { const t = resolve(inst.title, scope, ctx); return t === undefined ? String(inst.block) : wordsOf(t); },
+  // A view is a block whose type carries the impact (data-ws-impact among its parts): a tile, a poster.
+  const viewTypes = new Set(Object.values(L.blocks).filter((/** @type {any} */ b) => JSON.stringify(b.parts).includes('"data-ws-impact"')).map((/** @type {any} */ b) => b.id));
+  const { impact, reachedBy } = impactOf(ws, decl, signals, {
+    titleOf: (inst) => { const t = resolve(inst.title ?? inst.id, scope, ctx); return t === undefined ? String(L.blocks[inst.block]?.label ?? inst.block) : wordsOf(t); },
     drawn: (inst) => (inst.when === undefined || has(resolve(inst.when, scope, ctx))) && (inst.unless === undefined || !has(resolve(inst.unless, scope, ctx))),
+    isView: (inst) => viewTypes.has(inst.block),
   });
+  ctx.reachedBy = reachedBy;
   names.set('impact', impact);
   const t = ws.title === undefined ? id : resolve(ws.title, scope, ctx);
   const title = t === undefined ? id : wordsOf(t);

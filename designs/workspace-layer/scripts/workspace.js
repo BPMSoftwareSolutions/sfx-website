@@ -1,9 +1,11 @@
-// The workspace layer's runtime (designs/workspace-layer, a design that never ships). It does three things. The splitter beside each side panel
+// The workspace layer's runtime (designs/workspace-layer, a design that never ships). It does four things. The splitter beside each side panel
 // resizes it: dragged by pointer, or moved by the arrow keys when focused, the width kept in this browser for the panel. While a range moves, the
 // readout beside it says the value. When a control of the situation or the architecture changes, it asks the server for the page at the new
 // situation and puts the new page in place beside the panels: the view, the right panel's body and the theme links, so the panels stay where the
-// person left them and the page follows. Everything works without it: the browser's own handle resizes a panel, the page is a form with its own
-// button, and a submit draws the page again whole. What it uses is declared in data/hooks.json, and scripts/check.mjs holds the two to each other.
+// person left them and the page follows. Then it lights, for five seconds, every block that carries the changed control among what reaches it
+// (data-ws-impact, from the workspace's own impact map: a tile, a poster) and brings the first into view, so the eye goes to the telemetry the
+// control impacts. Everything works without it: the browser's own handle resizes a panel, the page is a form with its own button, and a submit draws
+// the page again whole. What it uses is declared in data/hooks.json, and scripts/check.mjs holds the two to each other.
 (() => {
   const split = document.querySelector('[data-ws-split]');
   if (!split) return;
@@ -49,7 +51,23 @@
   const go = form.querySelector('[data-ws-go]');
   if (go) go.setAttribute('hidden', '');
   let turn = 0;
-  form.addEventListener('change', async () => {
+  /** @type {Element[]} */
+  let lit = [];
+  let litTimer = 0;
+  /** Light what a control reaches, for five seconds from the last change, and bring the first of it into view. @param {string | null} name */
+  const light = (name) => {
+    for (const el of lit) el.classList.remove('is-lit');
+    lit = name ? [...document.querySelectorAll('[data-ws-impact]')].filter((el) => (el.getAttribute('data-ws-impact') || '').split(/\s+/).includes(name)) : [];
+    for (const el of lit) el.classList.add('is-lit');
+    clearTimeout(litTimer);
+    litTimer = setTimeout(() => { for (const el of lit) el.classList.remove('is-lit'); lit = []; }, 5000);
+    const first = lit[0];
+    if (!first) return;
+    const r = first.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  form.addEventListener('change', async (e) => {
+    const control = e.target instanceof Element ? e.target.closest('[data-ws-input]') : null, name = control ? control.getAttribute('name') : null;
     const url = new URL(location.href);
     url.search = new URLSearchParams(new FormData(form)).toString();
     const mine = ++turn;
@@ -65,6 +83,7 @@
       const themes = document.querySelector('[data-ws-themes]'), nextThemes = next.querySelector('[data-ws-themes]');
       if (themes && nextThemes) themes.replaceChildren(...nextThemes.childNodes);
       history.replaceState(null, '', url.href);
+      light(name);
     } catch {
       form.submit();
     } finally {

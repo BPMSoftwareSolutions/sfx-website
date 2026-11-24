@@ -1,7 +1,10 @@
 {
   "$schema": "../../workspace-layer/contracts/layer.draft.schema.json",
   "served": "/designs/sre-dashboard/",
-  "blocks": ["designs/workspace-layer/data/blocks", "designs/sre-dashboard/data/blocks"],
+  "blocks": [
+    "designs/workspace-layer/data/blocks",
+    "designs/sre-dashboard/data/blocks"
+  ],
   "workspaces": "designs/sre-dashboard/data/workspaces",
   "choices": "designs/workspace-layer/data/choices",
   "diagrams": "src/content/workbench-learning-diagrams",
@@ -24,17 +27,29 @@
     "/designs/workspace-layer/styles/workspace.css",
     "/designs/sre-dashboard/styles/dashboard.css"
   ],
-  "scripts": ["/designs/workspace-layer/scripts/workspace.js"],
+  "scripts": [
+    "/designs/workspace-layer/scripts/workspace.js"
+  ],
   "themes": {
     "default": "dark",
     "cookie": "ws-theme",
     "list": [
-      { "id": "dark", "label": "Dark" },
-      { "id": "light", "label": "Light" }
+      {
+        "id": "dark",
+        "label": "Dark"
+      },
+      {
+        "id": "light",
+        "label": "Light"
+      }
     ]
   },
   "icons": {
-    "sizes": { "xs": "wb-i-xs", "sm": "wb-i-sm", "md": "" }
+    "sizes": {
+      "xs": "wb-i-xs",
+      "sm": "wb-i-sm",
+      "md": ""
+    }
   },
   "code": {
     "line": "wb-ls-line",
@@ -48,7 +63,10 @@
     "breakAfter": ".(,"
   },
   "words": [
-    { "from": "designs/workspace-layer/data/layer.json", "at": "/words/0/set" },
+    {
+      "from": "designs/workspace-layer/data/layer.json",
+      "at": "/words/0/set"
+    },
     {
       "set": {
         "title": "The SRE dashboard",
@@ -62,7 +80,9 @@
           "Five chart kinds serve every tile (a gauge, a stat with its change and sparkline, a series with its reference, bars, a heatmap), each drawn as inline SVG from values, every color a class of the stylesheet, every word it says recorded and read back by the check.",
           "The SLO is arithmetic over the signals: availability, error budget left, burn rate and headroom are derived values, and their tiles color by declared bands.",
           "The look is the clean finance look: airy rounded tiles, one accent, large numbers with their change in green or red, thin lines over soft gradients, a dotted reference, pill tabs for the range, small muted labels, in Dark and Light.",
-          "Everything is native and cheap: the range is a radio group, the situation is a form, the page is a few kilobytes of JSON built in milliseconds, and no page or page data is written for it."
+          "Everything is native and cheap: the range is a radio group, the situation is a form, the page is a few kilobytes of JSON built in milliseconds, and no page or page data is written for it.",
+          "A change lights what it reaches: every tile carries the controls that reach it, from the same impact map, and a change on either panel lights those tiles for five seconds and brings the first into view, so the eye goes to the telemetry the control impacts.",
+          "A tile tells its key drivers: on hover or focus, the situation's controls and the configuration's decisions that reach it, the most direct first, from the same impact map, with no script."
         ]
       }
     }

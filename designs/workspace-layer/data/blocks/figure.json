@@ -2,7 +2,7 @@
   "$schema": "../../contracts/block.draft.schema.json",
   "id": "figure",
   "label": "Figure",
-  "meaning": "A figure of the infographic layer at the page's full width: a Reveal flow in a layout, an infographic or a sheet, embedded whole in a frame of its own shape with its controls, views and themes; bound to the page's situation where the workspace lays its words, marks and tones over its things; and, under it, what the page adds.",
+  "meaning": "A figure of the infographic layer at the page's full width: a Reveal flow in a layout, an infographic or a sheet, embedded whole in a frame of its own shape with its controls, views and themes; bound to the page's situation where the workspace lays its words, marks and tones over its things; and, under it, what the page adds. It carries the controls that reach it, so a change lights it.",
   "slots": {
     "diagram": {
       "kind": "value",
@@ -74,7 +74,10 @@
           "slot": "@extra",
           "when": "@extra"
         }
-      ]
+      ],
+      "attrs": {
+        "data-ws-impact": "@reached-by"
+      }
     }
   ]
 }

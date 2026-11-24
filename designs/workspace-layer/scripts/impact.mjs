@@ -8,9 +8,14 @@
  * reflected on all levels.” A signal the configuration does not emit now, and a block not drawn now, are left out, so the map is of this situation.
  *
  *   import { impactOf } from './impact.mjs';
- *   impactOf(ws, decl, signals, { titleOf, drawn })
- *     -> { inputs: [{ name, label, configuration, signals, derived, views, reaches }], counts: { inputs, math, decisions, signals, derived, views, reaching } }
- *        each list a record per item ({ name, label, kind }); reaches: the input reaches a signal and a view
+ *   impactOf(ws, decl, signals, { titleOf, drawn, isView })
+ *     -> { impact: { inputs: [{ name, label, configuration, signals, derived, views, reaches }], decisions: [{ name, label, signals, derived, views,
+ *                    reaches }], counts: { inputs, math, decisions, signals, derived, views, reaching } },
+ *          reachedBy: Map<block instance, { tokens: string[], drivers: { name, label, kind, depth }[] }> }
+ *        each list a record per item ({ name, label, kind }); reaches: the input reaches a signal and a view. A view is a block drawn now whose type
+ *        says so (isView: its parts carry data-ws-impact); reachedBy gives each view the controls that reach it (tokens: an input's name, or
+ *        choose-<decision>, which the block carries as data so the runtime lights what a change reaches) and its drivers (the same, with their labels
+ *        and kinds, the most direct first: a tooltip's key situations and configurations)
  */
 const NAME = /\{([a-z][a-z0-9-]*)\}/g;
 const REF = /@(inputs|control|math|facts|decisions|signals|derived)\/([a-z][a-z0-9-]*)/g;
@@ -22,7 +27,7 @@ const record = (fields) => { const r = { ...fields }; Object.defineProperty(r, '
  * @param {any} ws the workspace, its situation laid under it
  * @param {Record<string, any>} decl the signals as declared, the catalog's words laid under each (scripts/render.mjs)
  * @param {Record<string, any>} signals the signals as generated; one the configuration does not emit is undefined
- * @param {{ titleOf: (inst: any) => string, drawn: (inst: any) => boolean }} o a titled block's title in words, and whether it is drawn now
+ * @param {{ titleOf: (inst: any) => string, drawn: (inst: any) => boolean, isView: (inst: any) => boolean }} o a view's title in words, whether a block is drawn now, whether its type is a view
  */
 export function impactOf(ws, decl, signals, o) {
   const inputs = ws.inputs ?? {}, math = ws.math ?? {}, decisions = ws.decisions ?? {}, derived = ws.derived ?? {};
@@ -49,10 +54,12 @@ export function impactOf(ws, decl, signals, o) {
     if (s['emitted-by']) edge(`decision:${s['emitted-by']}`, `signal:${n}`);
   }
   for (const [n, m] of Object.entries(/** @type {Record<string, any>} */ (derived))) formulas(`derived:${n}`, m.is);
-  // The views: every titled block drawn on the page now, with every reference inside it that is not a titled block's of its own. A repeated
+  // The views: every block drawn on the page now whose type is a view, with every reference inside it that is not a view's of its own. A repeated
   // document (each) is left out: its references are relative to each member.
   /** @type {string[]} */
   const views = [];
+  /** @type {any[]} */
+  const insts = [];
   const refNode = (/** @type {string} */ kind, /** @type {string} */ name) => kind === 'inputs' || kind === 'control' ? `input:${name}` : kind === 'facts' ? (name in derived ? `derived:${name}` : `math:${name}`) : `${kind.replace(/s$/, '')}:${name}`;
   const walk = (/** @type {any} */ inst, /** @type {string | null} */ owner) => {
     if (!inst || typeof inst !== 'object') return;
@@ -61,7 +68,7 @@ export function impactOf(ws, decl, signals, o) {
     let mine = owner;
     if (typeof inst.block === 'string') {
       if (!o.drawn(inst)) return;
-      if (inst.title !== undefined) { mine = `view:${views.length}`; views.push(o.titleOf(inst)); }
+      if (o.isView(inst)) { mine = `view:${views.length}`; views.push(o.titleOf(inst)); insts.push(inst); }
     }
     for (const v of Object.values(inst)) {
       if (typeof v === 'string') { if (mine) for (const m of v.matchAll(REF)) edge(refNode(m[1], m[2]), mine); } else walk(v, mine);
@@ -77,13 +84,39 @@ export function impactOf(ws, decl, signals, o) {
     if (kind === 'derived') return derived[name]?.label ?? name;
     return views[Number(name)] ?? name;
   };
+  /** @type {Map<any, { tokens: string[], drivers: any[] }>} */
+  const reachedBy = new Map();
+  /**
+   * Everything a node reaches, by kind; on every view it reaches, the control's token and the control as a driver, with how many steps away it is.
+   * @param {string} from @param {string} token @param {string} kind @param {string} label
+   */
+  const reach = (from, token, kind, label) => {
+    /** @type {Map<string, number>} */
+    const seen = new Map([[from, 0]]);
+    const queue = [from];
+    while (queue.length) { const n = /** @type {string} */ (queue.shift()), d = /** @type {number} */ (seen.get(n)); for (const to of out.get(n) ?? []) if (!seen.has(to)) { seen.set(to, d + 1); queue.push(to); } }
+    seen.delete(from);
+    const of = (/** @type {string} */ k) => [...seen.keys()].filter((n) => n.startsWith(`${k}:`)).map((n) => record({ name: n.split(':')[1], label: labelOf(n), kind: k }));
+    for (const v of of('view')) {
+      const inst = insts[Number(v.name)];
+      if (!reachedBy.has(inst)) reachedBy.set(inst, { tokens: [], drivers: [] });
+      const r = /** @type {{ tokens: string[], drivers: any[] }} */ (reachedBy.get(inst));
+      r.tokens.push(token);
+      r.drivers.push(record({ name: token, label, kind, depth: seen.get(`view:${v.name}`) ?? 0 }));
+    }
+    return of;
+  };
   const rows = Object.keys(inputs).map((name) => {
-    const seen = new Set(), queue = [`input:${name}`];
-    while (queue.length) { const n = /** @type {string} */ (queue.shift()); for (const to of out.get(n) ?? []) if (!seen.has(to)) { seen.add(to); queue.push(to); } }
-    const of = (/** @type {string} */ kind) => [...seen].filter((n) => n.startsWith(`${kind}:`)).map((n) => record({ name: n.split(':')[1], label: labelOf(n), kind }));
+    const of = reach(`input:${name}`, name, 'situation', inputs[name].label);
     const configuration = [...of('math'), ...of('decision')], sig = of('signal'), der = of('derived'), v = of('view');
     return record({ name, label: inputs[name].label, configuration, signals: sig, derived: der, views: v, reaches: sig.length > 0 && v.length > 0 });
   });
+  const drows = Object.keys(decisions).map((name) => {
+    const of = reach(`decision:${name}`, `choose-${name}`, 'configuration', decisions[name].label);
+    const sig = of('signal'), der = of('derived'), v = of('view');
+    return record({ name, label: decisions[name].label, signals: sig, derived: der, views: v, reaches: sig.length > 0 && v.length > 0 });
+  });
+  for (const r of reachedBy.values()) r.drivers.sort((a, b) => a.depth - b.depth || a.label.localeCompare(b.label));
   const counts = record({ inputs: rows.length, math: Object.keys(math).length, decisions: Object.keys(decisions).length, signals: Object.keys(decl).filter(live).length, derived: Object.keys(derived).length, views: views.length, reaching: rows.filter((r) => r.reaches).length });
-  return record({ inputs: rows, counts });
+  return { impact: record({ inputs: rows, decisions: drows, counts }), reachedBy };
 }

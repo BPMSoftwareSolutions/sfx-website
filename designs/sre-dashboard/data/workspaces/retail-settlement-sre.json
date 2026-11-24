@@ -53,7 +53,8 @@
     "level-observability": "Observability",
     "level-experience": "User experience",
     "reaches-every": "Reaches a signal and a tile",
-    "none": "nothing"
+    "none": "nothing",
+    "drivers-word": "Key drivers"
   },
   "inputs": {
     "range": {
@@ -545,7 +546,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -574,7 +576,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -592,7 +595,8 @@
               "delta-label": "@over-range",
               "series": "@signals/submissions/hours"
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -626,7 +630,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -655,7 +660,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -683,7 +689,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -710,7 +717,8 @@
               "reference-label": "@capacity-label",
               "width": 560
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -737,7 +745,8 @@
               "reference-label": "SLO {@facts/error-objective/words} %",
               "width": 260
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -766,7 +775,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -795,7 +805,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -826,7 +837,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -857,7 +869,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -887,7 +900,8 @@
                 ]
               }
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -912,7 +926,8 @@
               "digits": 0,
               "width": 190
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -930,7 +945,8 @@
               "label": "@tile-latency",
               "width": 400
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -954,7 +970,8 @@
               "digits": 0,
               "width": 400
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -973,7 +990,8 @@
               "label": "@tile-pods",
               "width": 260
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -992,7 +1010,8 @@
               "label": "@tile-instances",
               "width": 260
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -1016,7 +1035,8 @@
               "digits": 0,
               "width": 260
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -1034,7 +1054,8 @@
               "label": "@tile-events",
               "width": 260
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -1058,7 +1079,8 @@
               "digits": 0,
               "width": 260
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -1083,7 +1105,8 @@
               "digits": 1,
               "width": 260
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -1102,7 +1125,8 @@
               "label": "@tile-files",
               "width": 260
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -1127,7 +1151,8 @@
               "digits": 1,
               "width": 260
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         },
         {
           "block": "tile",
@@ -1152,7 +1177,8 @@
               "digits": 0,
               "width": 860
             }
-          ]
+          ],
+          "drivers-word": "@drivers-word"
         }
       ]
     },

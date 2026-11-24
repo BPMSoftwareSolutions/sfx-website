@@ -17,6 +17,9 @@
  *   --inputs   the situation to open the page at, as its address carries it (stores=5000&regions=3)
  *   --drag     drags a panel's splitter by so many pixels before the screenshot (left:-120, right:80), and prints the panel's width before and after
  *   --design   another design built on this layer, by its folder under designs/ (sre-dashboard): its workspaces, its review
+ *   --focus    focuses the first element the selector finds (a tile), so what shows on focus shows (its tooltip of key drivers)
+ *   --change   changes a control (stores=3000, protocol=files, choose-store=spanner) as a person would, waits for the page to redraw and for what
+ *              the control reaches to light, and prints what lit
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +31,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 const args = process.argv.slice(2), root = rootOf(args);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 option('--design');
-const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag');
+const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag'), change = option('--change'), focus = option('--focus');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const [id, out] = args;
 if (!id || !out) { console.error('usage: look.mjs <workspace-id | review> <out-dir> [--theme dark|light] [--at <id>] [--open <id>,...] [--settle <ms>]'); process.exit(2); }
@@ -53,6 +56,24 @@ if (at) {
   await page.evaluate(`(() => { const el = ${find}; if (el) el.scrollIntoView({ block: 'start' }); return !!el; })()`);
   await page.until(`(() => { const el = ${find}; const f = el && el.querySelector('iframe'); if (!f) return true; try { return !!(f.contentDocument && f.contentDocument.querySelector('[data-ig-figure][data-ig-ready]')); } catch { return false; } })()`, 20000).catch(() => null);
 }
+if (change) {
+  const [name, value] = change.split('=');
+  const done = await page.evaluate(`(() => {
+    const c = [...document.querySelectorAll('[data-ws-input]')].find((i) => i.getAttribute('name') === ${JSON.stringify(name)} && (i.type !== 'radio' || i.value === ${JSON.stringify(value)}));
+    if (!c) return JSON.stringify({ name: ${JSON.stringify(name)}, found: false });
+    if (c.type === 'radio') c.checked = true; else c.value = ${JSON.stringify(value)};
+    c.dispatchEvent(new Event('input', { bubbles: true }));
+    c.dispatchEvent(new Event('change', { bubbles: true }));
+    return JSON.stringify({ name: ${JSON.stringify(name)}, value: c.value, found: true });
+  })()`);
+  await page.until(`(() => { const s = document.querySelector('[data-ws-split]'); return !!s && s.getAttribute('aria-busy') !== 'true' && !!document.querySelector('[data-ws-impact].is-lit'); })()`, 20000).catch(() => null);
+  const litNow = await page.evaluate(`JSON.stringify([...document.querySelectorAll('[data-ws-impact].is-lit')].map((el) => ((el.querySelector('h3, h2, figcaption') || el).textContent || '').trim().slice(0, 40)))`);
+  console.log(`  changed ${done}\n  lit ${litNow}`);
+}
+if (focus) {
+  const focused = await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(focus)}); if (!el) return 'nothing'; el.focus(); const tip = el.querySelector('[role="tooltip"]'); return tip ? tip.textContent.trim().slice(0, 160) : 'focused, no tooltip'; })()`);
+  console.log(`  focused ${focused}`);
+}
 if (drag) {
   const [side, px] = drag.split(':');
   const dragged = await page.evaluate(`(() => {
@@ -67,7 +88,7 @@ if (drag) {
   console.log(`  dragged ${dragged}`);
 }
 await sleep(settle);
-const file = path.join(out, `${id}${theme ? `-${theme}` : ''}${at ? `-${at.replace(/[^a-z0-9-]+/gi, '_')}` : ''}${drag ? `-drag-${drag.replace(/[^a-z0-9-]+/gi, '_')}` : ''}-${width}.png`);
+const file = path.join(out, `${id}${theme ? `-${theme}` : ''}${at ? `-${at.replace(/[^a-z0-9-]+/gi, '_')}` : ''}${drag ? `-drag-${drag.replace(/[^a-z0-9-]+/gi, '_')}` : ''}${change ? `-change-${change.replace(/[^a-z0-9-]+/gi, '_')}` : ''}-${width}.png`);
 await page.screenshot(file);
 console.log(`${file}\n  ${await page.evaluate(STATE)}`);
 const failed = page.errors.length > 0;
