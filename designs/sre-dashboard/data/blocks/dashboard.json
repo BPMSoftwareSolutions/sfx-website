@@ -2,18 +2,39 @@
   "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
   "id": "dashboard",
   "label": "Dashboard",
-  "meaning": "A dashboard: its head, then its tiles on a grid of twelve columns, each tile as wide as it says.",
+  "meaning": "A dashboard: its head, then its tiles on a grid of twelve columns, each tile as wide as it says, then its foot (the map).",
   "slots": {
-    "head": { "kind": "content", "about": "What stands over the grid: a dashboard head." },
-    "tiles": { "kind": "content", "required": true, "about": "The tiles, in order." }
+    "head": {
+      "kind": "content",
+      "about": "What stands over the grid: a dashboard head."
+    },
+    "tiles": {
+      "kind": "content",
+      "required": true,
+      "about": "The tiles, in order."
+    },
+    "foot": {
+      "kind": "content",
+      "about": "What stands under the grid: the map from the situation to the tiles."
+    }
   },
   "parts": [
     {
       "tag": "div",
       "class": "sd",
       "children": [
-        { "slot": "@head" },
-        { "tag": "div", "class": "sd-grid", "slot": "@tiles" }
+        {
+          "slot": "@head"
+        },
+        {
+          "tag": "div",
+          "class": "sd-grid",
+          "slot": "@tiles"
+        },
+        {
+          "slot": "@foot",
+          "when": "@foot"
+        }
       ]
     }
   ]

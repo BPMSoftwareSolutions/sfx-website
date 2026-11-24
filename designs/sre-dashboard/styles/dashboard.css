@@ -10,7 +10,19 @@
 .sd-head-main{min-width:0}
 .sd-title{margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.2}
 .sd-note{margin:6px 0 0;font-size:13px;color:var(--sd-muted);line-height:1.5}
-.sd-tools{display:flex;align-items:center;gap:10px}
+.sd-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+/* The health score: a small gauge in the tone of its band, the band's word, the parts on hover or focus. */
+.sd-health{position:relative;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border:1px solid var(--sd-line);border-radius:14px;background:var(--sd-tile);transition:box-shadow .6s,border-color .6s}
+.sd-health .ch-gauge{width:72px;margin:0}
+.sd-health:focus-visible{outline:2px solid var(--sd-accent);outline-offset:2px}
+.sd-health.is-lit{border-color:var(--sd-accent);box-shadow:0 0 0 1px var(--sd-accent),0 0 28px color-mix(in srgb,var(--sd-accent) 45%,transparent)}
+.sd-health-main{display:flex;flex-direction:column;line-height:1.2}
+.sd-health-label{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-health-word{font-size:15px;font-weight:500}
+.sd-health-parts{position:absolute;top:calc(100% + 6px);right:0;z-index:6;display:flex;flex-direction:column;gap:5px;min-width:280px;padding:10px 12px;border:1px solid var(--sd-line);border-radius:12px;background:var(--sd-tile);box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:12px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .25s,visibility .15s .25s}
+.sd-health:hover .sd-health-parts,.sd-health:focus-within .sd-health-parts{opacity:1;visibility:visible}
+.sd-health-part{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;gap:8px;color:var(--sd-muted)}
+.sd-health-part b{color:var(--sd-text);font-variant-numeric:tabular-nums}
 .sd-pills{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--sd-line);border-radius:999px;background:var(--sd-tile)}
 .sd-pill{position:relative;display:inline-flex}
 .sd-pill input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
@@ -38,8 +50,8 @@
 .sd-w-6{grid-column:span 6}
 .sd-w-8{grid-column:span 8}
 .sd-w-12{grid-column:span 12}
-.sd-tile-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
-.sd-tile-title{margin:0;font-size:13px;font-weight:500;color:var(--sd-muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd-tile-head{display:flex;align-items:center;gap:0;margin:0 0 8px}
+.sd-tile-title{flex:1 1 auto;margin:0;font-size:13px;font-weight:500;color:var(--sd-muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sd-tile-note{font-size:11.5px;color:var(--sd-muted);white-space:nowrap;opacity:.8}
 .sd-tile-body{min-width:0}
 
@@ -88,20 +100,47 @@
 .ch-heat-5{fill:var(--sd-heat-5)}
 
 /* The map from the situation to the tiles: a row per control, a chip per thing it reaches, in the kind's tone. */
-.sd-flow{display:grid;grid-template-columns:1.1fr 2fr 2fr 1.3fr 2.2fr;margin:14px 0 0;border:1px solid var(--sd-line);border-radius:16px;background:var(--sd-tile);overflow:hidden;font-size:12.5px}
+.sd-flow{display:grid;grid-template-columns:1.4fr 2.2fr 2fr 1.2fr 2.2fr;margin:14px 0 0;border:1px solid var(--sd-line);border-radius:16px;background:var(--sd-tile);font-size:12.5px}
 .sd-flow-head,.sd-flow-row{display:contents}
 .sd-flow-cell{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px;min-width:0;padding:10px 12px;border-bottom:1px solid var(--sd-line)}
 .sd-flow-row:last-child .sd-flow-cell{border-bottom:0}
-.sd-flow-level{font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--sd-muted)}
-.sd-flow-input{align-items:center;gap:6px;font-weight:500}
+.sd-flow-level{align-items:center;gap:6px;white-space:nowrap;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-flow-input{align-items:center;gap:8px;font-weight:500}
+.sd-flow-art{position:relative;display:inline-flex;flex:none;border-radius:8px}
+.sd-flow-art:focus-visible{outline:2px solid var(--sd-accent);outline-offset:2px}
+.sd-flow .ws-tile{width:40px;height:40px;border-radius:8px}
 .sd-flow-ok{display:inline-flex;color:var(--sd-good)}
-.sd-chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;line-height:1.4;color:var(--sd-text);background:color-mix(in srgb,var(--sd-accent) 24%,transparent)}
-.sd-chip-math{background:color-mix(in srgb,var(--sd-accent) 24%,transparent)}
-.sd-chip-decision{background:color-mix(in srgb,var(--sd-violet) 26%,transparent)}
-.sd-chip-signal{background:color-mix(in srgb,var(--sd-teal) 26%,transparent)}
-.sd-chip-derived{background:color-mix(in srgb,var(--sd-good) 26%,transparent)}
-.sd-chip-view{background:transparent;border:1px solid var(--sd-line)}
-.sd-flow-none{color:var(--sd-muted);font-style:italic}
+/* An icon as the guide: the thing's glyph or product mark in a soft square, in its kind's tone, its name on hover. */
+.sd-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;color:var(--sd-text);background:color-mix(in srgb,var(--sd-text) 7%,transparent);text-decoration:none;cursor:pointer}
+.sd-ic:hover{background:color-mix(in srgb,var(--sd-text) 14%,transparent)}
+.sd-flow-art{text-decoration:none;cursor:pointer}
+.sd-ic:focus-visible{outline:2px solid var(--sd-accent);outline-offset:1px}
+/* An icon's popup: what it indicates at full fidelity, on hover or focus; it opens below, above in the last rows, and to the left at the right edge. */
+.sd-ic-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:6;display:flex;flex-direction:column;gap:3px;width:max-content;min-width:200px;max-width:300px;padding:10px 12px;border:1px solid var(--sd-line);border-radius:12px;background:var(--sd-tile);box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:12px;font-weight:400;line-height:1.4;color:var(--sd-text);text-align:left;white-space:normal;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .25s,visibility .15s .25s}
+.sd-ic:hover .sd-ic-pop,.sd-ic:focus-within .sd-ic-pop,.sd-flow-art:hover .sd-ic-pop,.sd-flow-art:focus-within .sd-ic-pop{opacity:1;visibility:visible}
+.sd-flow-cell:nth-last-child(-n+2) .sd-ic-pop{left:auto;right:0}
+.sd-flow-row:nth-last-child(-n+2) .sd-ic-pop{top:auto;bottom:calc(100% + 6px)}
+.sd-pop-title{font-size:13px;font-weight:500}
+.sd-pop-kind{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-pop-value{font-size:20px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sd-pop-value small,.sd-pop-pick small{margin-left:5px;font-size:11px;font-weight:400;letter-spacing:0;color:var(--sd-muted)}
+.sd-pop-pick{font-weight:500}
+.sd-pop-line{color:var(--sd-muted)}
+.sd-pop-line small{margin-right:4px;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.sd-pop-stats{display:flex;gap:14px;font-variant-numeric:tabular-nums}
+.sd-pop-stats small{display:block;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-pop-formula{display:block;padding:4px 6px;border-radius:6px;background:color-mix(in srgb,var(--sd-text) 6%,transparent);font-size:11px;color:var(--sd-muted);word-break:break-word}
+.sd-ic-math{color:var(--sd-accent)}
+.sd-ic-decision{background:color-mix(in srgb,var(--sd-violet) 18%,transparent)}
+.sd-ic-signal{color:var(--sd-teal)}
+.sd-ic-derived{color:var(--sd-good)}
+.sd-ic-view{color:var(--sd-muted);border:1px solid var(--sd-line);background:transparent}
+.sd-ic .ws-mark{width:18px;height:18px}
+.sd-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;line-height:1.4;color:var(--sd-text);background:color-mix(in srgb,var(--sd-accent) 24%,transparent)}
+.sd-chip .ws-mark{width:14px;height:14px}
+.sd-head-glyph{display:inline-flex;margin-right:8px;color:var(--sd-accent);vertical-align:-2px}
+.sd .wb-section-h h2{display:flex;align-items:center;gap:8px}
+.sd-tile-glyph{display:inline-flex;flex:none;margin-right:6px;color:var(--sd-muted)}
 .sd-flow-sum{margin:10px 0 0;font-size:12.5px;color:var(--sd-muted)}
 .sd .wb-section-h{margin-top:22px}
 

@@ -21,7 +21,8 @@
           "label": "Gateway requests",
           "unit": "a minute",
           "digits": 0,
-          "about": "Every request the gateway admits or refuses, per partner policy."
+          "about": "Every request the gateway admits or refuses, per partner policy.",
+          "glyph": "route"
         }
       }
     },
@@ -36,7 +37,8 @@
           "label": "Gateway requests",
           "unit": "a minute",
           "digits": 0,
-          "about": "Every request the gateway admits or refuses."
+          "about": "Every request the gateway admits or refuses.",
+          "glyph": "route"
         }
       }
     },
@@ -51,19 +53,22 @@
           "label": "Pods",
           "unit": "pods",
           "digits": 0,
-          "about": "Pods running, as the cluster schedules them."
+          "about": "Pods running, as the cluster schedules them.",
+          "glyph": "cube"
         },
         "cpu": {
           "label": "CPU",
           "unit": "%",
           "digits": 0,
-          "about": "Of what runs the service, at the moment."
+          "about": "Of what runs the service, at the moment.",
+          "glyph": "gauge"
         },
         "memory": {
           "label": "Memory",
           "unit": "%",
           "digits": 0,
-          "about": "Of what runs the service, at the moment."
+          "about": "Of what runs the service, at the moment.",
+          "glyph": "layers"
         }
       }
     },
@@ -78,19 +83,22 @@
           "label": "Instances",
           "unit": "instances",
           "digits": 0,
-          "about": "Instances serving, scaled by requests, to zero between closings."
+          "about": "Instances serving, scaled by requests, to zero between closings.",
+          "glyph": "cloud"
         },
         "cpu": {
           "label": "CPU",
           "unit": "%",
           "digits": 0,
-          "about": "Of what runs the service, at the moment."
+          "about": "Of what runs the service, at the moment.",
+          "glyph": "gauge"
         },
         "memory": {
           "label": "Memory",
           "unit": "%",
           "digits": 0,
-          "about": "Of what runs the service, at the moment."
+          "about": "Of what runs the service, at the moment.",
+          "glyph": "layers"
         }
       }
     },
@@ -105,7 +113,8 @@
           "label": "Spanner sessions",
           "unit": "sessions",
           "digits": 0,
-          "about": "Sessions the service holds open to the store."
+          "about": "Sessions the service holds open to the store.",
+          "glyph": "connect"
         }
       }
     },
@@ -120,7 +129,8 @@
           "label": "Database connections",
           "unit": "connections",
           "digits": 0,
-          "about": "Connections open to the store, of its pool."
+          "about": "Connections open to the store, of its pool.",
+          "glyph": "connect"
         }
       }
     },
@@ -135,7 +145,8 @@
           "label": "Cache hits",
           "unit": "%",
           "digits": 1,
-          "about": "The share of status reads the cache answers."
+          "about": "The share of status reads the cache answers.",
+          "glyph": "bolt"
         }
       }
     },
@@ -173,13 +184,15 @@
           "label": "Partner reply",
           "unit": "ms",
           "digits": 0,
-          "about": "How long a settlement partner takes to answer a call."
+          "about": "How long a settlement partner takes to answer a call.",
+          "glyph": "stopwatch"
         },
         "partner-calls": {
           "label": "Partner calls",
           "unit": "a minute",
           "digits": 1,
-          "about": "Calls made to the partners, retries counted."
+          "about": "Calls made to the partners, retries counted.",
+          "glyph": "handover"
         }
       }
     },
@@ -194,13 +207,15 @@
           "label": "Partner reply",
           "unit": "ms",
           "digits": 0,
-          "about": "How long a settlement partner takes to confirm a file."
+          "about": "How long a settlement partner takes to confirm a file.",
+          "glyph": "stopwatch"
         },
         "files-exchanged": {
           "label": "Files exchanged",
           "unit": "an hour",
           "digits": 0,
-          "about": "Files dropped to and picked up from the partners."
+          "about": "Files dropped to and picked up from the partners.",
+          "glyph": "file"
         }
       }
     },
@@ -243,7 +258,8 @@
           "label": "Evidence events",
           "unit": "an hour",
           "digits": 0,
-          "about": "Events written to the evidence store."
+          "about": "Events written to the evidence store.",
+          "glyph": "statement"
         }
       }
     }

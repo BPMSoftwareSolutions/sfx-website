@@ -103,6 +103,10 @@
                 },
                 "about": {
                   "$ref": "#/$defs/words"
+                },
+                "glyph": {
+                  "$ref": "#/$defs/name",
+                  "description": "One of the app's glyphs, the signal's icon."
                 }
               }
             },

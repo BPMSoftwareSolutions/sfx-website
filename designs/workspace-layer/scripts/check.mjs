@@ -18,7 +18,8 @@
  *     loads;
  *   - every word a page says, read back from the page itself (its text, its tips and labels), is one the data declares: a workspace's sources, its
  *     situation, decisions, signals and charts, or the layer's own words (docs/testing.md rule 8);
- *   - in a workspace that declares signals, every input reaches a signal and a tile (the impact of the situation shows at every level);
+ *   - in a workspace that declares signals, every input reaches a signal and a tile (the impact of the situation shows at every level), and
+ *     everything the map draws carries its icon (icons are the guides);
  *   - a workspace that draws a page of the app's at parity draws the same markup, figures aside, as the app's own view does now.
  *
  * Another design built on this layer (designs/sre-dashboard) is checked the same way, with its folder as the root: its own block types, workspaces and
@@ -259,9 +260,11 @@ export async function check(root = DESIGN) {
       traced += 1;
       if (!r.signals.length) impactFindings.push(`${id}: ${r.label} (${r.name}) reaches no signal`);
       if (!r.views.length) impactFindings.push(`${id}: ${r.label} (${r.name}) reaches no tile`);
+      // Icons are the guides: everything the map draws for the row carries its icon (AGENTS.md rule 6).
+      for (const x of [r, ...r.configuration, ...r.signals, ...r.derived, ...r.views]) if (!x.glyph && !x.mark && !x.picture) impactFindings.push(`${id}: ${x.label} (${x.kind ?? 'input'} ${x.name}) is drawn as a guide without an icon`);
     }
   }
-  report('impact', impactFindings, `${traced} inputs, each reaching a signal and a tile through the configuration`);
+  report('impact', impactFindings, `${traced} inputs, each reaching a signal and a tile through the configuration, everything on the map with its icon`);
 
   // Parity: a workspace that names a page of the app's draws the same markup as that page, as the app's own view draws it now, figures aside.
   const parityFindings = [];

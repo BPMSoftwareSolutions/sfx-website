@@ -548,9 +548,7 @@ function derive(ws, values, ctx, given) {
   }
   // A signal emitted by a decision exists only while that decision's pick emits it, as the catalogs of choices the workspace reads declare
   // (each candidate's signals); the catalog's words stand under the signal's own. One no candidate emits could never exist: a finding.
-  const choiceDirs = /** @type {string[]} */ ([].concat(ctx.L.layer.choices ?? []));
-  const catalogs = Object.values(/** @type {Record<string, any>} */ (ws.reads ?? {})).filter((r) => choiceDirs.some((dir) => r.file?.startsWith(`${dir}/`))).map((r) => ctx.L.choices[path.basename(r.file, '.json')]).filter(Boolean);
-  const candidateOf = (/** @type {string} */ id) => catalogs.map((c) => c.candidates[id]).find(Boolean);
+  const candidateOf = candidateFinder(ws, ctx.L);
   /** @type {Record<string, any>} */
   const decl = {};
   for (const [name, s] of Object.entries(/** @type {Record<string, any>} */ (ws.signals ?? {}))) {
@@ -572,9 +570,16 @@ function derive(ws, values, ctx, given) {
   }
   /** @type {Record<string, any>} */
   const facts = {};
-  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) facts[name] = record({ name, value: math[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, words: format(math[name], m.digits ?? 0) });
-  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) facts[name] = record({ name, value: derived[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, words: format(derived[name], m.digits ?? 0) });
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) facts[name] = record({ name, value: math[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, words: format(math[name], m.digits ?? 0) });
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) facts[name] = record({ name, value: derived[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, words: format(derived[name], m.digits ?? 0) });
   return { math, decisions, signals, derived, facts, decl };
+}
+
+/** The candidates of the catalogs of choices a workspace reads, by id. @param {any} ws @param {import('./layer.mjs').Layer} L */
+function candidateFinder(ws, L) {
+  const dirs = /** @type {string[]} */ ([].concat(L.layer.choices ?? []));
+  const catalogs = Object.values(/** @type {Record<string, any>} */ (ws.reads ?? {})).filter((r) => dirs.some((dir) => r.file?.startsWith(`${dir}/`))).map((r) => L.choices[path.basename(r.file, '.json')]).filter(Boolean);
+  return (/** @type {string} */ id) => catalogs.map((c) => c.candidates[id]).find(Boolean);
 }
 
 /**
@@ -640,10 +645,44 @@ export function renderWorkspace(L, id, options = {}) {
   // The impact of the situation (@impact): what each input reaches at every level, from the declarations, in this situation (scripts/impact.mjs).
   // A view is a block whose type carries the impact (data-ws-impact among its parts): a tile, a poster.
   const viewTypes = new Set(Object.values(L.blocks).filter((/** @type {any} */ b) => JSON.stringify(b.parts).includes('"data-ws-impact"')).map((/** @type {any} */ b) => b.id));
+  const candidateOf = candidateFinder(ws, L);
   const { impact, reachedBy } = impactOf(ws, decl, signals, {
     titleOf: (inst) => { const t = resolve(inst.title ?? inst.id, scope, ctx); return t === undefined ? String(L.blocks[inst.block]?.label ?? inst.block) : wordsOf(t); },
     drawn: (inst) => (inst.when === undefined || has(resolve(inst.when, scope, ctx))) && (inst.unless === undefined || !has(resolve(inst.unless, scope, ctx))),
     isView: (inst) => viewTypes.has(inst.block),
+    anchorOf: (inst) => { const a = inst.id === undefined ? undefined : resolve(inst.id, scope, ctx); return a === undefined ? undefined : wordsOf(a); },
+    // The icon of a thing, as its declaration carries it: an input's painted tile or glyph, a result's or derived value's glyph, the product mark or
+    // glyph of a decision's pick, a signal's glyph (the catalog's under its own), a view's glyph.
+    iconOf: (kind, key) => {
+      if (kind === 'input') return { glyph: ws.inputs?.[key]?.glyph, picture: ws.inputs?.[key]?.picture };
+      if (kind === 'math') return { glyph: ws.math?.[key]?.glyph };
+      if (kind === 'derived') return { glyph: ws.derived?.[key]?.glyph };
+      if (kind === 'decision') { const c = candidateOf(decisions[key]?.pick); return { mark: c?.mark, glyph: c?.glyph }; }
+      if (kind === 'signal') return { glyph: decl[key]?.glyph };
+      const g = key?.glyph === undefined ? undefined : resolve(key.glyph, scope, ctx);
+      return { glyph: g === undefined ? undefined : wordsOf(g) };
+    },
+    // What a thing indicates now, in words, for an icon's popup: a control's value and purpose; a result's or derived value's value, assumption and
+    // formula; a decision's pick with its kind, role and reason, and whether the person chose it; a signal's now, p95, mean and peak, what emits it,
+    // its assumption and its level's formula; a view's note.
+    detailsOf: (kind, key) => {
+      const said = (/** @type {any} */ v) => (v === undefined || v === null ? undefined : wordsOf(v));
+      if (kind === 'input') {
+        const d = ws.inputs[key], v = values[key];
+        return { value: typeof v === 'number' ? format(v, (String(d.step ?? 1).split('.')[1] ?? '').length) : String(d.options?.find((/** @type {any} */ o) => o.id === v)?.label ?? v), unit: typeof v === 'number' ? d.unit : undefined, about: d.about };
+      }
+      if (kind === 'math' || kind === 'derived') { const d = (kind === 'math' ? ws.math : ws.derived)[key]; return { value: facts[key]?.words, unit: d.unit, about: d.about, formula: d.is }; }
+      if (kind === 'decision') {
+        const d = decisions[key], c = candidateOf(d?.pick), kinds = Object.assign({}, ...Object.values(L.choices).map((/** @type {any} */ x) => x.kinds));
+        return { pick: c?.title, 'kind-word': c ? kinds[c.kind] : undefined, role: c?.role, because: d?.because, chosen: d?.chosen || undefined, suggested: d?.chosen ? candidateOf(d.suggested)?.title : undefined };
+      }
+      if (kind === 'signal') {
+        const s = signals[key], d = decl[key];
+        if (!s) return {};
+        return { value: format(s.now, s.digits), unit: s.unit, about: d.about, formula: said(d.level), p95: format(s.p95, s.digits), mean: format(s.mean, s.digits), max: format(s.max, s.digits), emitted: d['emitted-by'] ? ws.decisions?.[d['emitted-by']]?.label : undefined };
+      }
+      return { about: key?.note === undefined ? undefined : said(resolve(key.note, scope, ctx)) };
+    },
   });
   ctx.reachedBy = reachedBy;
   names.set('impact', impact);

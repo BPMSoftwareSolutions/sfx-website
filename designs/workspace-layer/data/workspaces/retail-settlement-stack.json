@@ -209,49 +209,57 @@
       "is": "{stores} * {batches}",
       "label": "Batches a day",
       "unit": "batches",
-      "digits": 0
+      "digits": 0,
+      "glyph": "ledger"
     },
     "peak-submissions": {
       "is": "{batches-a-day} * {peak} / 100 / 3600",
       "label": "Peak submissions",
       "unit": "a second",
-      "digits": 2
+      "digits": 2,
+      "glyph": "trend"
     },
     "peak-reads": {
       "is": "{peak-submissions} * {reads}",
       "label": "Peak status reads",
       "unit": "a second",
-      "digits": 1
+      "digits": 1,
+      "glyph": "eye"
     },
     "requests": {
       "is": "{peak-submissions} + {peak-reads}",
       "label": "Peak requests",
       "unit": "a second",
-      "digits": 1
+      "digits": 1,
+      "glyph": "route"
     },
     "in-flight": {
       "is": "{peak-submissions} * {timeout}",
       "label": "Batches in flight at peak",
       "unit": "batches",
-      "digits": 1
+      "digits": 1,
+      "glyph": "hourglass"
     },
     "claims-gb": {
       "is": "{batches-a-day} * 365 * {retention} * {size} / 1048576",
       "label": "Claims kept",
       "unit": "GB",
-      "digits": 1
+      "digits": 1,
+      "glyph": "database"
     },
     "events-a-day": {
       "is": "{batches-a-day} * (6 + {reads})",
       "label": "Evidence events a day",
       "unit": "events",
-      "digits": 0
+      "digits": 0,
+      "glyph": "statement"
     },
     "objective-value": {
       "is": "if({objective} == \"four-nines\", 99.99, if({objective} == \"three-nines-five\", 99.95, 99.9))",
       "label": "Availability objective",
       "unit": "%",
-      "digits": 2
+      "digits": 2,
+      "glyph": "target"
     }
   },
   "decisions": {

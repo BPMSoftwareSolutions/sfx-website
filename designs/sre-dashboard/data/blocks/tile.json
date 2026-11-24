@@ -24,6 +24,14 @@
     "drivers-word": {
       "kind": "text",
       "about": "The word that opens the tooltip of key drivers (Key drivers). Absent: no tooltip."
+    },
+    "glyph": {
+      "kind": "value",
+      "about": "One of the app's glyphs, before the title: the tile's guide, and its icon on the map."
+    },
+    "id": {
+      "kind": "text",
+      "about": "Its id on the page, the anchor an icon on the map links to (tile-cpu)."
     }
   },
   "parts": [
@@ -35,6 +43,17 @@
           "tag": "header",
           "class": "sd-tile-head",
           "children": [
+            {
+              "tag": "span",
+              "class": "sd-tile-glyph",
+              "when": "@glyph",
+              "children": [
+                {
+                  "icon": "@glyph",
+                  "size": "sm"
+                }
+              ]
+            },
             {
               "tag": "h3",
               "class": "sd-tile-title",
@@ -71,12 +90,28 @@
               "class": "sd-chip sd-chip-{@d/kind}",
               "each": "@drivers",
               "as": "d",
-              "text": "@d/label"
+              "children": [
+                {
+                  "mark": "@d/mark",
+                  "when": "@d/mark"
+                },
+                {
+                  "icon": "@d/glyph",
+                  "size": "xs",
+                  "when": "@d/glyph",
+                  "unless": "@d/mark"
+                },
+                {
+                  "tag": "span",
+                  "text": "@d/label"
+                }
+              ]
             }
           ]
         }
       ],
       "attrs": {
+        "id": "@id",
         "data-ws-impact": "@reached-by",
         "tabindex": 0
       }

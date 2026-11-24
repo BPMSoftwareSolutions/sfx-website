@@ -20,6 +20,8 @@
 const NAME = /\{([a-z][a-z0-9-]*)\}/g;
 const REF = /@(inputs|control|math|facts|decisions|signals|derived)\/([a-z][a-z0-9-]*)/g;
 const STATS = ['now', 'min', 'max', 'mean', 'p95', 'sum', 'change', 'change-share'];
+/** What a record says of its thing beside its icon, every field declared (absent is nothing). */
+const DETAILS = ['value', 'unit', 'about', 'formula', 'pick', 'kind-word', 'role', 'because', 'chosen', 'suggested', 'p95', 'mean', 'max', 'emitted'];
 /** A record built by the layer, every field declared. @param {Record<string, any>} fields */
 const record = (fields) => { const r = { ...fields }; Object.defineProperty(r, '__fields', { value: new Set(Object.keys(fields)), enumerable: false }); return r; };
 
@@ -27,7 +29,13 @@ const record = (fields) => { const r = { ...fields }; Object.defineProperty(r, '
  * @param {any} ws the workspace, its situation laid under it
  * @param {Record<string, any>} decl the signals as declared, the catalog's words laid under each (scripts/render.mjs)
  * @param {Record<string, any>} signals the signals as generated; one the configuration does not emit is undefined
- * @param {{ titleOf: (inst: any) => string, drawn: (inst: any) => boolean, isView: (inst: any) => boolean }} o a view's title in words, whether a block is drawn now, whether its type is a view
+ * @param {{ titleOf: (inst: any) => string, drawn: (inst: any) => boolean, isView: (inst: any) => boolean, iconOf: (kind: string, key: any) => { glyph?: string, mark?: string, picture?: string }, detailsOf: (kind: string, key: any) => Record<string, any>, anchorOf: (inst: any) => string | undefined }} o
+ *   a view's title in words, whether a block is drawn now, whether its type is a view, the icon of a thing (an input, a result, a decision's pick,
+ *   a signal, a derived value, a view's instance: its glyph, its product mark, its painted tile, so every record carries its icon as a guide), and
+ *   what the thing indicates now (its value and unit, its words, its formula, a decision's pick, kind, role and reason, a signal's p95, mean and peak
+ *   and what emits it), so an icon's popup says it at full fidelity; and a view's anchor on the page (its id), so an icon links to its component:
+ *   a control to control-<name>, a decision to choice-<name> (the layer's own blocks draw those ids), a view to its anchor, a result, a derived value
+ *   or a signal to the first view that draws it
  */
 export function impactOf(ws, decl, signals, o) {
   const inputs = ws.inputs ?? {}, math = ws.math ?? {}, decisions = ws.decisions ?? {}, derived = ws.derived ?? {};
@@ -84,6 +92,12 @@ export function impactOf(ws, decl, signals, o) {
     if (kind === 'derived') return derived[name]?.label ?? name;
     return views[Number(name)] ?? name;
   };
+  /** A thing's icon, every field declared (absent is nothing, without a finding). @param {string} kind @param {any} key */
+  /** The first view a node reaches, nearest first. @param {string} from */
+  const firstView = (from) => { const seen = new Set([from]), queue = [from]; while (queue.length) { const n = /** @type {string} */ (queue.shift()); if (n.startsWith('view:')) return insts[Number(n.slice(5))]; for (const to of out.get(n) ?? []) if (!seen.has(to)) { seen.add(to); queue.push(to); } } return undefined; };
+  /** Where a thing's component stands on the page. @param {string} kind @param {any} key */
+  const anchorOf = (kind, key) => { if (kind === 'input') return `control-${key}`; if (kind === 'decision') return `choice-${key}`; if (kind === 'view') return o.anchorOf(key); const v = firstView(`${kind}:${key}`); return v ? o.anchorOf(v) : undefined; };
+  const icons = (kind, key) => { const i = o.iconOf(kind, key) ?? {}, d = o.detailsOf(kind, key) ?? {}; return { glyph: i.glyph, mark: i.mark, picture: i.picture, anchor: anchorOf(kind, key), ...Object.fromEntries(DETAILS.map((k) => [k, d[k]])) }; };
   /** @type {Map<any, { tokens: string[], drivers: any[] }>} */
   const reachedBy = new Map();
   /**
@@ -96,25 +110,25 @@ export function impactOf(ws, decl, signals, o) {
     const queue = [from];
     while (queue.length) { const n = /** @type {string} */ (queue.shift()), d = /** @type {number} */ (seen.get(n)); for (const to of out.get(n) ?? []) if (!seen.has(to)) { seen.set(to, d + 1); queue.push(to); } }
     seen.delete(from);
-    const of = (/** @type {string} */ k) => [...seen.keys()].filter((n) => n.startsWith(`${k}:`)).map((n) => record({ name: n.split(':')[1], label: labelOf(n), kind: k }));
+    const of = (/** @type {string} */ k) => [...seen.keys()].filter((n) => n.startsWith(`${k}:`)).map((n) => { const name = n.split(':')[1]; return record({ name, label: labelOf(n), kind: k, ...icons(k, k === 'view' ? insts[Number(name)] : name) }); });
     for (const v of of('view')) {
       const inst = insts[Number(v.name)];
       if (!reachedBy.has(inst)) reachedBy.set(inst, { tokens: [], drivers: [] });
       const r = /** @type {{ tokens: string[], drivers: any[] }} */ (reachedBy.get(inst));
       r.tokens.push(token);
-      r.drivers.push(record({ name: token, label, kind, depth: seen.get(`view:${v.name}`) ?? 0 }));
+      r.drivers.push(record({ name: token, label, kind, depth: seen.get(`view:${v.name}`) ?? 0, ...icons(from.split(':')[0], from.split(':')[1]) }));
     }
     return of;
   };
   const rows = Object.keys(inputs).map((name) => {
     const of = reach(`input:${name}`, name, 'situation', inputs[name].label);
     const configuration = [...of('math'), ...of('decision')], sig = of('signal'), der = of('derived'), v = of('view');
-    return record({ name, label: inputs[name].label, configuration, signals: sig, derived: der, views: v, reaches: sig.length > 0 && v.length > 0 });
+    return record({ name, label: inputs[name].label, kind: 'input', ...icons('input', name), configuration, signals: sig, derived: der, views: v, reaches: sig.length > 0 && v.length > 0 });
   });
   const drows = Object.keys(decisions).map((name) => {
     const of = reach(`decision:${name}`, `choose-${name}`, 'configuration', decisions[name].label);
     const sig = of('signal'), der = of('derived'), v = of('view');
-    return record({ name, label: decisions[name].label, signals: sig, derived: der, views: v, reaches: sig.length > 0 && v.length > 0 });
+    return record({ name, label: decisions[name].label, kind: 'decision', ...icons('decision', name), signals: sig, derived: der, views: v, reaches: sig.length > 0 && v.length > 0 });
   });
   for (const r of reachedBy.values()) r.drivers.sort((a, b) => a.depth - b.depth || a.label.localeCompare(b.label));
   const counts = record({ inputs: rows.length, math: Object.keys(math).length, decisions: Object.keys(decisions).length, signals: Object.keys(decl).filter(live).length, derived: Object.keys(derived).length, views: views.length, reaching: rows.filter((r) => r.reaches).length });

@@ -4,7 +4,8 @@
 // situation and puts the new page in place beside the panels: the view, the right panel's body and the theme links, so the panels stay where the
 // person left them and the page follows. Then it lights, for five seconds, every block that carries the changed control among what reaches it
 // (data-ws-impact, from the workspace's own impact map: a tile, a poster) and brings the first into view, so the eye goes to the telemetry the
-// control impacts. Everything works without it: the browser's own handle resizes a panel, the page is a form with its own button, and a submit draws
+// control impacts. A link that lands on a component (an icon on the map, to a control, a choice card or a tile) lights it the same way.
+// Everything works without it: the browser's own handle resizes a panel, the page is a form with its own button, and a submit draws
 // the page again whole. What it uses is declared in data/hooks.json, and scripts/check.mjs holds the two to each other.
 (() => {
   const split = document.querySelector('[data-ws-split]');
@@ -54,10 +55,10 @@
   /** @type {Element[]} */
   let lit = [];
   let litTimer = 0;
-  /** Light what a control reaches, for five seconds from the last change, and bring the first of it into view. @param {string | null} name */
-  const light = (name) => {
+  /** Light some elements for five seconds from now, and bring the first into view. @param {Element[]} next */
+  const lightUp = (next) => {
     for (const el of lit) el.classList.remove('is-lit');
-    lit = name ? [...document.querySelectorAll('[data-ws-impact]')].filter((el) => (el.getAttribute('data-ws-impact') || '').split(/\s+/).includes(name)) : [];
+    lit = next;
     for (const el of lit) el.classList.add('is-lit');
     clearTimeout(litTimer);
     litTimer = setTimeout(() => { for (const el of lit) el.classList.remove('is-lit'); lit = []; }, 5000);
@@ -66,6 +67,12 @@
     const r = first.getBoundingClientRect();
     if (r.top < 0 || r.bottom > window.innerHeight) first.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
+  /** Light what a control reaches. @param {string | null} name */
+  const light = (name) => lightUp(name ? [...document.querySelectorAll('[data-ws-impact]')].filter((el) => (el.getAttribute('data-ws-impact') || '').split(/\s+/).includes(name)) : []);
+  // A link that lands on a component by its id (an icon on the map): the browser brings it into view, and it lights.
+  const landed = () => { const id = location.hash.length > 1 ? decodeURIComponent(location.hash.slice(1)) : ''; const el = id ? document.getElementById(id) : null; if (el) lightUp([el]); };
+  window.addEventListener('hashchange', landed);
+  landed();
   form.addEventListener('change', async (e) => {
     const control = e.target instanceof Element ? e.target.closest('[data-ws-input]') : null, name = control ? control.getAttribute('name') : null;
     const url = new URL(location.href);

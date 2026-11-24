@@ -2,33 +2,222 @@
   "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
   "id": "impact-map",
   "label": "Impact map",
-  "meaning": "The map from the situation to the tiles, one row per control: what it reaches in the configuration (the math and the decisions), the telemetry (the signals), the observability (the derived values) and the experience (the tiles that draw them), each a chip, from the workspace's own declarations.",
+  "meaning": "The map from the situation to the tiles, one row per control: its painted tile and name, then what it reaches at each level as icons (a result, a decision's product mark, a signal, a derived value, a tile). Each icon opens a popup on hover or focus with what it indicates at full fidelity, and links to the component it maps, which lights. No words stand where an icon guides.",
   "slots": {
-    "rows": { "kind": "list", "required": true, "fields": { "name": "value", "label": "text", "configuration": "list", "signals": "list", "derived": "list", "views": "list", "reaches": "flag" }, "about": "The impact's rows (@impact/inputs)." },
-    "situation": { "kind": "text", "required": true },
-    "configuration": { "kind": "text", "required": true },
-    "telemetry": { "kind": "text", "required": true },
-    "observability": { "kind": "text", "required": true },
-    "experience": { "kind": "text", "required": true },
-    "reaches": { "kind": "text", "required": true, "about": "Said of a control that reaches a signal and a tile." },
-    "none": { "kind": "text", "required": true, "about": "Said of a level a control does not reach." }
+    "rows": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "name": "value",
+        "label": "text",
+        "configuration": "list",
+        "signals": "list",
+        "derived": "list",
+        "views": "list",
+        "reaches": "flag"
+      },
+      "about": "The impact's rows (@impact/inputs)."
+    },
+    "situation": {
+      "kind": "text",
+      "required": true
+    },
+    "configuration": {
+      "kind": "text",
+      "required": true
+    },
+    "telemetry": {
+      "kind": "text",
+      "required": true
+    },
+    "observability": {
+      "kind": "text",
+      "required": true
+    },
+    "experience": {
+      "kind": "text",
+      "required": true
+    },
+    "reaches": {
+      "kind": "text",
+      "required": true,
+      "about": "Said of a control that reaches a signal and a tile."
+    },
+    "situation-glyph": {
+      "kind": "value",
+      "required": true,
+      "about": "The level's glyph, before its word."
+    },
+    "configuration-glyph": {
+      "kind": "value",
+      "required": true,
+      "about": "The level's glyph, before its word."
+    },
+    "telemetry-glyph": {
+      "kind": "value",
+      "required": true,
+      "about": "The level's glyph, before its word."
+    },
+    "observability-glyph": {
+      "kind": "value",
+      "required": true,
+      "about": "The level's glyph, before its word."
+    },
+    "experience-glyph": {
+      "kind": "value",
+      "required": true,
+      "about": "The level's glyph, before its word."
+    },
+    "word-input": {
+      "kind": "text",
+      "required": true,
+      "about": "What a control is called in a popup (Control)."
+    },
+    "word-math": {
+      "kind": "text",
+      "required": true
+    },
+    "word-decision": {
+      "kind": "text",
+      "required": true
+    },
+    "word-signal": {
+      "kind": "text",
+      "required": true
+    },
+    "word-derived": {
+      "kind": "text",
+      "required": true
+    },
+    "word-view": {
+      "kind": "text",
+      "required": true
+    },
+    "word-p95": {
+      "kind": "text",
+      "required": true
+    },
+    "word-mean": {
+      "kind": "text",
+      "required": true
+    },
+    "word-max": {
+      "kind": "text",
+      "required": true
+    },
+    "word-emitted": {
+      "kind": "text",
+      "required": true
+    },
+    "word-chosen": {
+      "kind": "text",
+      "required": true
+    },
+    "word-suggested": {
+      "kind": "text",
+      "required": true
+    }
   },
   "parts": [
     {
       "tag": "div",
       "class": "sd-flow",
-      "attrs": { "role": "table" },
+      "attrs": {
+        "role": "table"
+      },
       "children": [
         {
           "tag": "div",
           "class": "sd-flow-head",
-          "attrs": { "role": "row" },
+          "attrs": {
+            "role": "row"
+          },
           "children": [
-            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@situation" },
-            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@configuration" },
-            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@telemetry" },
-            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@observability" },
-            { "tag": "span", "class": "sd-flow-cell sd-flow-level", "attrs": { "role": "columnheader" }, "text": "@experience" }
+            {
+              "tag": "span",
+              "class": "sd-flow-cell sd-flow-level",
+              "attrs": {
+                "role": "columnheader"
+              },
+              "children": [
+                {
+                  "icon": "@situation-glyph",
+                  "size": "xs"
+                },
+                {
+                  "tag": "span",
+                  "text": "@situation"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-flow-cell sd-flow-level",
+              "attrs": {
+                "role": "columnheader"
+              },
+              "children": [
+                {
+                  "icon": "@configuration-glyph",
+                  "size": "xs"
+                },
+                {
+                  "tag": "span",
+                  "text": "@configuration"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-flow-cell sd-flow-level",
+              "attrs": {
+                "role": "columnheader"
+              },
+              "children": [
+                {
+                  "icon": "@telemetry-glyph",
+                  "size": "xs"
+                },
+                {
+                  "tag": "span",
+                  "text": "@telemetry"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-flow-cell sd-flow-level",
+              "attrs": {
+                "role": "columnheader"
+              },
+              "children": [
+                {
+                  "icon": "@observability-glyph",
+                  "size": "xs"
+                },
+                {
+                  "tag": "span",
+                  "text": "@observability"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "sd-flow-cell sd-flow-level",
+              "attrs": {
+                "role": "columnheader"
+              },
+              "children": [
+                {
+                  "icon": "@experience-glyph",
+                  "size": "xs"
+                },
+                {
+                  "tag": "span",
+                  "text": "@experience"
+                }
+              ]
+            }
           ]
         },
         {
@@ -36,51 +225,935 @@
           "each": "@rows",
           "as": "r",
           "class": "sd-flow-row",
-          "attrs": { "role": "row" },
+          "attrs": {
+            "role": "row"
+          },
           "children": [
             {
               "tag": "span",
               "class": "sd-flow-cell sd-flow-input",
-              "attrs": { "role": "cell" },
+              "attrs": {
+                "role": "cell"
+              },
               "children": [
-                { "tag": "b", "text": "@r/label" },
-                { "tag": "span", "class": "sd-flow-ok", "attrs": { "title": "@reaches" }, "when": "@r/reaches", "children": [{ "icon": "check-circle", "size": "xs" }] }
+                {
+                  "tag": "a",
+                  "class": "sd-flow-art",
+                  "children": [
+                    {
+                      "mark": "@r/picture",
+                      "size": "tile",
+                      "when": "@r/picture"
+                    },
+                    {
+                      "icon": "@r/glyph",
+                      "size": "sm",
+                      "when": "@r/glyph",
+                      "unless": "@r/picture"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "sd-ic-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "children": [
+                        {
+                          "tag": "b",
+                          "class": "sd-pop-title",
+                          "text": "@r/label"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-kind",
+                          "text": "@word-{@r/kind}"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-value",
+                          "when": "@r/value",
+                          "children": [
+                            {
+                              "text": "@r/value"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@r/unit",
+                              "when": "@r/unit"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-pick",
+                          "when": "@r/pick",
+                          "children": [
+                            {
+                              "text": "@r/pick"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@r/kind-word",
+                              "when": "@r/kind-word"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@r/pick",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-chosen",
+                              "when": "@r/chosen"
+                            },
+                            {
+                              "text": "@r/suggested",
+                              "when": "@r/chosen"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@word-suggested",
+                              "unless": "@r/chosen"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@r/because",
+                          "text": "@r/because"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@r/role",
+                          "text": "@r/role"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@r/about",
+                          "text": "@r/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-stats",
+                          "when": "@r/p95",
+                          "children": [
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-p95"
+                                },
+                                {
+                                  "text": "@r/p95"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-mean"
+                                },
+                                {
+                                  "text": "@r/mean"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-max"
+                                },
+                                {
+                                  "text": "@r/max"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@r/emitted",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-emitted"
+                            },
+                            {
+                              "text": "@r/emitted"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "code",
+                          "class": "sd-pop-formula",
+                          "when": "@r/formula",
+                          "text": "@r/formula"
+                        }
+                      ]
+                    }
+                  ],
+                  "attrs": {
+                    "href": "#{@r/anchor}",
+                    "aria-label": "@r/label"
+                  }
+                },
+                {
+                  "tag": "b",
+                  "text": "@r/label"
+                },
+                {
+                  "tag": "span",
+                  "class": "sd-flow-ok",
+                  "attrs": {
+                    "title": "@reaches"
+                  },
+                  "when": "@r/reaches",
+                  "children": [
+                    {
+                      "icon": "check-circle",
+                      "size": "xs"
+                    }
+                  ]
+                }
               ]
             },
             {
               "tag": "span",
               "class": "sd-flow-cell",
-              "attrs": { "role": "cell" },
+              "attrs": {
+                "role": "cell"
+              },
               "children": [
-                { "tag": "span", "class": "sd-chip sd-chip-{@x/kind}", "each": "@r/configuration", "as": "x", "text": "@x/label" },
-                { "tag": "span", "class": "sd-flow-none", "text": "@none", "unless": "@r/configuration" }
+                {
+                  "tag": "a",
+                  "class": "sd-ic sd-ic-{@x/kind}",
+                  "attrs": {
+                    "href": "#{@x/anchor}",
+                    "aria-label": "@x/label"
+                  },
+                  "each": "@r/configuration",
+                  "as": "x",
+                  "children": [
+                    {
+                      "mark": "@x/mark",
+                      "when": "@x/mark"
+                    },
+                    {
+                      "icon": "@x/glyph",
+                      "size": "sm",
+                      "when": "@x/glyph",
+                      "unless": "@x/mark"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "sd-ic-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "children": [
+                        {
+                          "tag": "b",
+                          "class": "sd-pop-title",
+                          "text": "@x/label"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-kind",
+                          "text": "@word-{@x/kind}"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-value",
+                          "when": "@x/value",
+                          "children": [
+                            {
+                              "text": "@x/value"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@x/unit",
+                              "when": "@x/unit"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-pick",
+                          "when": "@x/pick",
+                          "children": [
+                            {
+                              "text": "@x/pick"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@x/kind-word",
+                              "when": "@x/kind-word"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/pick",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-chosen",
+                              "when": "@x/chosen"
+                            },
+                            {
+                              "text": "@x/suggested",
+                              "when": "@x/chosen"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@word-suggested",
+                              "unless": "@x/chosen"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/because",
+                          "text": "@x/because"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/role",
+                          "text": "@x/role"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/about",
+                          "text": "@x/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-stats",
+                          "when": "@x/p95",
+                          "children": [
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-p95"
+                                },
+                                {
+                                  "text": "@x/p95"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-mean"
+                                },
+                                {
+                                  "text": "@x/mean"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-max"
+                                },
+                                {
+                                  "text": "@x/max"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/emitted",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-emitted"
+                            },
+                            {
+                              "text": "@x/emitted"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "code",
+                          "class": "sd-pop-formula",
+                          "when": "@x/formula",
+                          "text": "@x/formula"
+                        }
+                      ]
+                    }
+                  ]
+                }
               ]
             },
             {
               "tag": "span",
               "class": "sd-flow-cell",
-              "attrs": { "role": "cell" },
+              "attrs": {
+                "role": "cell"
+              },
               "children": [
-                { "tag": "span", "class": "sd-chip sd-chip-{@x/kind}", "each": "@r/signals", "as": "x", "text": "@x/label" },
-                { "tag": "span", "class": "sd-flow-none", "text": "@none", "unless": "@r/signals" }
+                {
+                  "tag": "a",
+                  "class": "sd-ic sd-ic-{@x/kind}",
+                  "attrs": {
+                    "href": "#{@x/anchor}",
+                    "aria-label": "@x/label"
+                  },
+                  "each": "@r/signals",
+                  "as": "x",
+                  "children": [
+                    {
+                      "mark": "@x/mark",
+                      "when": "@x/mark"
+                    },
+                    {
+                      "icon": "@x/glyph",
+                      "size": "sm",
+                      "when": "@x/glyph",
+                      "unless": "@x/mark"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "sd-ic-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "children": [
+                        {
+                          "tag": "b",
+                          "class": "sd-pop-title",
+                          "text": "@x/label"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-kind",
+                          "text": "@word-{@x/kind}"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-value",
+                          "when": "@x/value",
+                          "children": [
+                            {
+                              "text": "@x/value"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@x/unit",
+                              "when": "@x/unit"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-pick",
+                          "when": "@x/pick",
+                          "children": [
+                            {
+                              "text": "@x/pick"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@x/kind-word",
+                              "when": "@x/kind-word"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/pick",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-chosen",
+                              "when": "@x/chosen"
+                            },
+                            {
+                              "text": "@x/suggested",
+                              "when": "@x/chosen"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@word-suggested",
+                              "unless": "@x/chosen"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/because",
+                          "text": "@x/because"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/role",
+                          "text": "@x/role"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/about",
+                          "text": "@x/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-stats",
+                          "when": "@x/p95",
+                          "children": [
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-p95"
+                                },
+                                {
+                                  "text": "@x/p95"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-mean"
+                                },
+                                {
+                                  "text": "@x/mean"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-max"
+                                },
+                                {
+                                  "text": "@x/max"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/emitted",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-emitted"
+                            },
+                            {
+                              "text": "@x/emitted"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "code",
+                          "class": "sd-pop-formula",
+                          "when": "@x/formula",
+                          "text": "@x/formula"
+                        }
+                      ]
+                    }
+                  ]
+                }
               ]
             },
             {
               "tag": "span",
               "class": "sd-flow-cell",
-              "attrs": { "role": "cell" },
+              "attrs": {
+                "role": "cell"
+              },
               "children": [
-                { "tag": "span", "class": "sd-chip sd-chip-{@x/kind}", "each": "@r/derived", "as": "x", "text": "@x/label" },
-                { "tag": "span", "class": "sd-flow-none", "text": "@none", "unless": "@r/derived" }
+                {
+                  "tag": "a",
+                  "class": "sd-ic sd-ic-{@x/kind}",
+                  "attrs": {
+                    "href": "#{@x/anchor}",
+                    "aria-label": "@x/label"
+                  },
+                  "each": "@r/derived",
+                  "as": "x",
+                  "children": [
+                    {
+                      "mark": "@x/mark",
+                      "when": "@x/mark"
+                    },
+                    {
+                      "icon": "@x/glyph",
+                      "size": "sm",
+                      "when": "@x/glyph",
+                      "unless": "@x/mark"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "sd-ic-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "children": [
+                        {
+                          "tag": "b",
+                          "class": "sd-pop-title",
+                          "text": "@x/label"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-kind",
+                          "text": "@word-{@x/kind}"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-value",
+                          "when": "@x/value",
+                          "children": [
+                            {
+                              "text": "@x/value"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@x/unit",
+                              "when": "@x/unit"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-pick",
+                          "when": "@x/pick",
+                          "children": [
+                            {
+                              "text": "@x/pick"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@x/kind-word",
+                              "when": "@x/kind-word"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/pick",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-chosen",
+                              "when": "@x/chosen"
+                            },
+                            {
+                              "text": "@x/suggested",
+                              "when": "@x/chosen"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@word-suggested",
+                              "unless": "@x/chosen"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/because",
+                          "text": "@x/because"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/role",
+                          "text": "@x/role"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/about",
+                          "text": "@x/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-stats",
+                          "when": "@x/p95",
+                          "children": [
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-p95"
+                                },
+                                {
+                                  "text": "@x/p95"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-mean"
+                                },
+                                {
+                                  "text": "@x/mean"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-max"
+                                },
+                                {
+                                  "text": "@x/max"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/emitted",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-emitted"
+                            },
+                            {
+                              "text": "@x/emitted"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "code",
+                          "class": "sd-pop-formula",
+                          "when": "@x/formula",
+                          "text": "@x/formula"
+                        }
+                      ]
+                    }
+                  ]
+                }
               ]
             },
             {
               "tag": "span",
               "class": "sd-flow-cell",
-              "attrs": { "role": "cell" },
+              "attrs": {
+                "role": "cell"
+              },
               "children": [
-                { "tag": "span", "class": "sd-chip sd-chip-{@x/kind}", "each": "@r/views", "as": "x", "text": "@x/label" },
-                { "tag": "span", "class": "sd-flow-none", "text": "@none", "unless": "@r/views" }
+                {
+                  "tag": "a",
+                  "class": "sd-ic sd-ic-{@x/kind}",
+                  "attrs": {
+                    "href": "#{@x/anchor}",
+                    "aria-label": "@x/label"
+                  },
+                  "each": "@r/views",
+                  "as": "x",
+                  "children": [
+                    {
+                      "mark": "@x/mark",
+                      "when": "@x/mark"
+                    },
+                    {
+                      "icon": "@x/glyph",
+                      "size": "sm",
+                      "when": "@x/glyph",
+                      "unless": "@x/mark"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "sd-ic-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "children": [
+                        {
+                          "tag": "b",
+                          "class": "sd-pop-title",
+                          "text": "@x/label"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-kind",
+                          "text": "@word-{@x/kind}"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-value",
+                          "when": "@x/value",
+                          "children": [
+                            {
+                              "text": "@x/value"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@x/unit",
+                              "when": "@x/unit"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-pick",
+                          "when": "@x/pick",
+                          "children": [
+                            {
+                              "text": "@x/pick"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@x/kind-word",
+                              "when": "@x/kind-word"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/pick",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-chosen",
+                              "when": "@x/chosen"
+                            },
+                            {
+                              "text": "@x/suggested",
+                              "when": "@x/chosen"
+                            },
+                            {
+                              "tag": "small",
+                              "text": "@word-suggested",
+                              "unless": "@x/chosen"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/because",
+                          "text": "@x/because"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/role",
+                          "text": "@x/role"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/about",
+                          "text": "@x/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-stats",
+                          "when": "@x/p95",
+                          "children": [
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-p95"
+                                },
+                                {
+                                  "text": "@x/p95"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-mean"
+                                },
+                                {
+                                  "text": "@x/mean"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "children": [
+                                {
+                                  "tag": "small",
+                                  "text": "@word-max"
+                                },
+                                {
+                                  "text": "@x/max"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/emitted",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-emitted"
+                            },
+                            {
+                              "text": "@x/emitted"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "code",
+                          "class": "sd-pop-formula",
+                          "when": "@x/formula",
+                          "text": "@x/formula"
+                        }
+                      ]
+                    }
+                  ]
+                }
               ]
             }
           ]

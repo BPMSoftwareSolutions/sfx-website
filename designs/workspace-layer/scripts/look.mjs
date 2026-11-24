@@ -17,6 +17,7 @@
  *   --inputs   the situation to open the page at, as its address carries it (stores=5000&regions=3)
  *   --drag     drags a panel's splitter by so many pixels before the screenshot (left:-120, right:80), and prints the panel's width before and after
  *   --design   another design built on this layer, by its folder under designs/ (sre-dashboard): its workspaces, its review
+ *   --click    clicks the first element the selector finds (an icon on the map), waits for what it lands on to light, and prints where it landed
  *   --focus    focuses the first element the selector finds (a tile), so what shows on focus shows (its tooltip of key drivers)
  *   --change   changes a control (stores=3000, protocol=files, choose-store=spanner) as a person would, waits for the page to redraw and for what
  *              the control reaches to light, and prints what lit
@@ -31,7 +32,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 const args = process.argv.slice(2), root = rootOf(args);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 option('--design');
-const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag'), change = option('--change'), focus = option('--focus');
+const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag'), change = option('--change'), focus = option('--focus'), click = option('--click');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const [id, out] = args;
 if (!id || !out) { console.error('usage: look.mjs <workspace-id | review> <out-dir> [--theme dark|light] [--at <id>] [--open <id>,...] [--settle <ms>]'); process.exit(2); }
@@ -69,6 +70,12 @@ if (change) {
   await page.until(`(() => { const s = document.querySelector('[data-ws-split]'); return !!s && s.getAttribute('aria-busy') !== 'true' && !!document.querySelector('[data-ws-impact].is-lit'); })()`, 20000).catch(() => null);
   const litNow = await page.evaluate(`JSON.stringify([...document.querySelectorAll('[data-ws-impact].is-lit')].map((el) => ((el.querySelector('h3, h2, figcaption') || el).textContent || '').trim().slice(0, 40)))`);
   console.log(`  changed ${done}\n  lit ${litNow}`);
+}
+if (click) {
+  const clicked = await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(click)}); if (!el) return 'nothing'; el.click(); return el.getAttribute('href') || el.tagName; })()`);
+  await page.until(`!!document.querySelector('.is-lit')`, 10000).catch(() => null);
+  const landed = await page.evaluate(`JSON.stringify({ hash: location.hash, lit: [...document.querySelectorAll('.is-lit')].map((el) => el.id || el.className) })`);
+  console.log(`  clicked ${clicked}\n  landed ${landed}`);
 }
 if (focus) {
   const focused = await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(focus)}); if (!el) return 'nothing'; el.focus(); const tip = el.querySelector('[role="tooltip"]'); return tip ? tip.textContent.trim().slice(0, 160) : 'focused, no tooltip'; })()`);
