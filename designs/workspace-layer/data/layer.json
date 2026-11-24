@@ -70,6 +70,7 @@
         "situationLine": "{id}: {inputs} inputs, {math} results, {decisions} decisions",
         "situationNone": "{id}: no situation to set",
         "theme": "Theme",
+        "resize": "Resize the panel: {panel}",
         "back": "All workspaces",
         "open": "Open the workspace",
         "today": "Today: the app's own page (src/views/workbench/learning.js)",

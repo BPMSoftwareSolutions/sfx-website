@@ -12,21 +12,28 @@
 .ws-main .wb-page{max-width:none;padding:12px 8px 80px}
 .ws-top{padding:12px 8px 0}
 
-/* The panels and the view, side by side: a panel is a disclosure the person can collapse and a frame the person can resize (the browser's own
- * handle), and it stays in view while the page scrolls; the view takes the rest. The right panel's handle stands at its left foot. */
-.ws-split{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;margin:0}
-.ws-view{min-width:0;padding:0 24px 48px;box-sizing:border-box}
+/* The panels and the view, side by side: a panel is a disclosure the person can collapse, and it stays in view while the page scrolls; the view takes
+ * the rest. Between a panel and the view stands its splitter, which the runtime drags to resize the panel (its width in --ws-panel-width); without
+ * the runtime the splitter is out of sight and the browser's own handle at the panel's foot resizes it (the right panel's at its left foot). */
+.ws-split{display:flex;align-items:flex-start;margin:0}
+.ws-view{flex:1 1 0;min-width:0;padding:0 24px 48px;box-sizing:border-box}
 .ws-view .wb-page{max-width:none;padding:12px 8px 80px}
-.ws-panel{position:sticky;top:0;box-sizing:border-box;width:340px;max-height:100vh;overflow:auto;resize:horizontal;min-width:200px;max-width:48vw;border:1px solid var(--line);border-radius:14px;background:var(--panel);scrollbar-width:thin}
+.ws-panel{position:sticky;top:0;flex:none;box-sizing:border-box;width:var(--ws-panel-width,340px);max-height:100vh;overflow:auto;resize:horizontal;min-width:200px;max-width:60vw;border:1px solid var(--line);border-radius:14px;background:var(--panel);scrollbar-width:thin}
 .ws-panel-left{margin:0 0 0 16px}
-.ws-panel-right{margin:0 16px 0 0;direction:rtl}
-.ws-panel-right > *{direction:ltr}
+.ws-panel-right{margin:0 16px 0 0}
 .ws-panel:not([open]){width:auto;min-width:0;resize:none}
+.ws-split.is-live .ws-panel{resize:none}
+.ws-splitter{position:sticky;top:0;flex:none;width:14px;height:100vh;visibility:hidden;cursor:col-resize;touch-action:none;border-radius:7px}
+.ws-splitter::before{content:"";position:absolute;top:50%;left:5px;width:4px;height:44px;margin-top:-22px;border-radius:2px;background:var(--line-2)}
+.ws-splitter:hover::before,.ws-splitter:focus-visible::before{background:var(--accent-2)}
+.ws-splitter:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ws-split.is-live .ws-splitter{visibility:visible}
 .ws-panel-title{padding:12px 16px;font-size:14px;font-weight:600;cursor:pointer;list-style:none}
 .ws-panel-title::-webkit-details-marker{display:none}
 .ws-panel-title::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px 0;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .2s}
 .ws-panel[open] > .ws-panel-title::before{transform:rotate(45deg)}
-.ws-panel-body{display:grid;gap:14px;padding:4px 16px 16px}
+.ws-panel-body{display:grid;gap:14px;min-width:0;padding:4px 16px 16px}
+.ws-panel-body > *{min-width:0}
 .ws-split[aria-busy="true"] .ws-view{opacity:.6;transition:opacity .2s}
 
 /* The design's header: the badge, the way back and the theme switch, at the top right where the infographic layer keeps its own. */
@@ -76,7 +83,8 @@
 .ws-choice-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .ws-choice-role,.ws-choice-why{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
 .ws-choice-why{color:var(--text)}
-.ws-choice-use{display:grid;gap:4px;margin-top:4px;font-size:12px;color:var(--muted)}
+.ws-choice-use{display:grid;gap:4px;min-width:0;margin-top:4px;font-size:12px;color:var(--muted)}
+.ws-choice-use .ws-control-select{width:100%}
 .ws-mark{display:block;width:34px;height:34px;object-fit:contain}
 .ws-tile{display:block;width:64px;height:64px;object-fit:cover}
 
@@ -110,7 +118,8 @@
   .ws-themes{position:static;margin-bottom:8px}
   .ws-main,.ws-view{padding:0 12px 40px}
   .ws-head{padding:16px 12px 0}
-  /* On a phone the panels stand over and under the page, each as wide as it. */
-  .ws-split{grid-template-columns:minmax(0,1fr)}
+  /* On a phone the panels stand over and under the page, each as wide as it, and there is nothing to split. */
+  .ws-split{flex-direction:column;align-items:stretch}
   .ws-panel{position:static;max-height:none;width:auto;max-width:none;resize:none;margin:0 12px}
+  .ws-split.is-live .ws-splitter{display:none}
 }

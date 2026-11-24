@@ -48,14 +48,19 @@ ${themes(L, here, theme)}
 </header>`;
 
 /**
- * A side panel: a disclosure the person can collapse, in a frame the person can resize, that stays in view while the page scrolls; its body is what the
- * runtime puts in place again when the situation changes (the right one, which follows from it).
- * @param {string} side @param {{ title: string, open: boolean, html: string }} p
+ * A side panel: a disclosure the person can collapse, that stays in view while the page scrolls, with a splitter between it and the page that the
+ * runtime drags (or the arrow keys move) to resize it; its body is what the runtime puts in place again when the situation changes (the right one,
+ * which follows from it). Without the script, the browser's own handle at the panel's foot resizes it.
+ * @param {import('./layer.mjs').Layer} L @param {string} side @param {{ title: string, open: boolean, html: string }} p
  */
-const panel = (side, p) => `<details class="ws-panel ws-panel-${side}" data-ws-panel="${side}"${p.open ? ' open' : ''}>
+const panel = (L, side, p) => {
+  const box = `<details class="ws-panel ws-panel-${side}" data-ws-panel="${side}"${p.open ? ' open' : ''}>
 <summary class="ws-panel-title">${esc(p.title)}</summary>
 <div class="ws-panel-body" data-ws-panel-body="${side}">${p.html}</div>
 </details>`;
+  const bar = `<div class="ws-splitter" data-ws-splitter="${side}" role="separator" aria-orientation="vertical" aria-label="${esc(fill(L.words.resize, { panel: p.title }))}" tabindex="0"></div>`;
+  return side === 'left' ? `${box}\n${bar}` : `${bar}\n${box}`;
+};
 
 /**
  * A page of the workbench's page language around what a workspace drew: the design's header; then, side by side, the left panel, the view (the top
@@ -67,13 +72,13 @@ const shell = (L, title, here, theme, drawn) => `${head(L, title, theme)}
 <body class="wb-body ws-body">
 ${String(iconSprite())}
 ${designHead(L, here, theme)}
-${drawn.form ? `<form class="ws-split" method="get" action="" aria-label="${esc(title)}" data-ws-inputs>` : '<div class="ws-split">'}
-${drawn.panels.left ? `${panel('left', drawn.panels.left)}\n` : ''}<div class="ws-view" data-ws-view>
+${drawn.form ? `<form class="ws-split" method="get" action="" aria-label="${esc(title)}" data-ws-split data-ws-inputs>` : '<div class="ws-split" data-ws-split>'}
+${drawn.panels.left ? `${panel(L, 'left', drawn.panels.left)}\n` : ''}<div class="ws-view" data-ws-view>
 ${drawn.top ? `<div class="ws-top">${drawn.top}</div>\n` : ''}<div class="wb-page wb-ls-page">
 ${drawn.html}
 </div>
 </div>
-${drawn.panels.right ? `${panel('right', drawn.panels.right)}\n` : ''}${drawn.form ? '</form>' : '</div>'}
+${drawn.panels.right ? `${panel(L, 'right', drawn.panels.right)}\n` : ''}${drawn.form ? '</form>' : '</div>'}
 ${L.layer.scripts.map((/** @type {string} */ src) => `<script src="${esc(src)}"></script>`).join('\n')}
 </body>
 </html>

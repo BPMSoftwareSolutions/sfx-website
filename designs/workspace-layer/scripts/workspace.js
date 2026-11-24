@@ -1,9 +1,40 @@
-// The workspace layer's runtime (designs/workspace-layer, a design that never ships). It does two things. While a range moves, the readout beside it
-// says the value. When a control of the situation or the architecture changes, it asks the server for the page at the new situation and puts the
-// new page in place beside the panels: the view, the right panel's body and the theme links, so the panels stay where the person left them and the
-// page follows. Everything works without it: the page is a form with its own button, and a submit draws the page again whole. What it uses is
-// declared in data/hooks.json, and scripts/check.mjs holds the two to each other.
+// The workspace layer's runtime (designs/workspace-layer, a design that never ships). It does three things. The splitter beside each side panel
+// resizes it: dragged by pointer, or moved by the arrow keys when focused, the width kept in this browser for the panel. While a range moves, the
+// readout beside it says the value. When a control of the situation or the architecture changes, it asks the server for the page at the new
+// situation and puts the new page in place beside the panels: the view, the right panel's body and the theme links, so the panels stay where the
+// person left them and the page follows. Everything works without it: the browser's own handle resizes a panel, the page is a form with its own
+// button, and a submit draws the page again whole. What it uses is declared in data/hooks.json, and scripts/check.mjs holds the two to each other.
 (() => {
+  const split = document.querySelector('[data-ws-split]');
+  if (!split) return;
+  split.classList.add('is-live');
+  const panels = [...document.querySelectorAll('[data-ws-panel]')];
+  for (const bar of document.querySelectorAll('[data-ws-splitter]')) {
+    const side = bar.getAttribute('data-ws-splitter');
+    const panel = panels.find((p) => p.getAttribute('data-ws-panel') === side);
+    if (!panel) continue;
+    const key = `ws-panel-${side}`;
+    const set = (/** @type {number} */ w) => {
+      const width = Math.round(Math.max(200, Math.min(window.innerWidth * 0.6, w)));
+      panel.style.setProperty('--ws-panel-width', `${width}px`);
+      try { localStorage.setItem(key, String(width)); } catch { /* a browser that keeps nothing */ }
+    };
+    try { const kept = Number(localStorage.getItem(key)); if (kept) set(kept); } catch { /* a browser that keeps nothing */ }
+    bar.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      bar.setPointerCapture(e.pointerId);
+      const from = e.clientX, was = panel.getBoundingClientRect().width;
+      const move = (/** @type {PointerEvent} */ ev) => set(was + (side === 'left' ? ev.clientX - from : from - ev.clientX));
+      bar.addEventListener('pointermove', move);
+      bar.addEventListener('pointerup', () => bar.removeEventListener('pointermove', move), { once: true });
+    });
+    bar.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowLeft' ? -24 : e.key === 'ArrowRight' ? 24 : 0;
+      if (!step) return;
+      e.preventDefault();
+      set(panel.getBoundingClientRect().width + (side === 'left' ? step : -step));
+    });
+  }
   const form = document.querySelector('[data-ws-inputs]');
   if (!form) return;
   form.addEventListener('input', (e) => {

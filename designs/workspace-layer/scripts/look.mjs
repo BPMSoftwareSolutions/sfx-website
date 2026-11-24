@@ -15,6 +15,7 @@
  *   --open     opens the disclosures with those ids, or the first each selector finds, first (invariant-admission, details.dg-reveal)
  *   --settle   milliseconds the page is left after loading, so the figures' runtimes take their figures (default 2500)
  *   --inputs   the situation to open the page at, as its address carries it (stores=5000&regions=3)
+ *   --drag     drags a panel's splitter by so many pixels before the screenshot (left:-120, right:80), and prints the panel's width before and after
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +26,7 @@ import { start } from './serve.mjs';
 const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-learning-studio-spatial-v05/scripts/chrome-pipe.mjs')).href);
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
-const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs');
+const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const [id, out] = args;
 if (!id || !out) { console.error('usage: look.mjs <workspace-id | review> <out-dir> [--theme dark|light] [--at <id>] [--open <id>,...] [--settle <ms>]'); process.exit(2); }
@@ -50,8 +51,21 @@ if (at) {
   await page.evaluate(`(() => { const el = ${find}; if (el) el.scrollIntoView({ block: 'start' }); return !!el; })()`);
   await page.until(`(() => { const el = ${find}; const f = el && el.querySelector('iframe'); if (!f) return true; try { return !!(f.contentDocument && f.contentDocument.querySelector('[data-ig-figure][data-ig-ready]')); } catch { return false; } })()`, 20000).catch(() => null);
 }
+if (drag) {
+  const [side, px] = drag.split(':');
+  const dragged = await page.evaluate(`(() => {
+    const bar = [...document.querySelectorAll('[data-ws-splitter]')].find((b) => b.getAttribute('data-ws-splitter') === ${JSON.stringify(side)});
+    const panel = [...document.querySelectorAll('[data-ws-panel]')].find((p) => p.getAttribute('data-ws-panel') === ${JSON.stringify(side)});
+    if (!bar || !panel) return JSON.stringify({ side: ${JSON.stringify(side)}, found: false });
+    const r = bar.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 200, before = panel.getBoundingClientRect().width;
+    const at = (type, cx) => bar.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: cx, clientY: y, pointerId: 1, isPrimary: true }));
+    at('pointerdown', x); at('pointermove', x + ${Number(px)}); at('pointerup', x + ${Number(px)});
+    return JSON.stringify({ side: ${JSON.stringify(side)}, before: Math.round(before), after: Math.round(panel.getBoundingClientRect().width), live: !!document.querySelector('[data-ws-split].is-live') });
+  })()`);
+  console.log(`  dragged ${dragged}`);
+}
 await sleep(settle);
-const file = path.join(out, `${id}${theme ? `-${theme}` : ''}${at ? `-${at.replace(/[^a-z0-9-]+/gi, '_')}` : ''}-${width}.png`);
+const file = path.join(out, `${id}${theme ? `-${theme}` : ''}${at ? `-${at.replace(/[^a-z0-9-]+/gi, '_')}` : ''}${drag ? `-drag-${drag.replace(/[^a-z0-9-]+/gi, '_')}` : ''}-${width}.png`);
 await page.screenshot(file);
 console.log(`${file}\n  ${await page.evaluate(STATE)}`);
 const failed = page.errors.length > 0;

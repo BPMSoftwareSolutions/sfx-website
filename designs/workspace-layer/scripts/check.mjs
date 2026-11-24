@@ -203,10 +203,11 @@ const cssClasses = (/** @type {string} */ css) => new Set([...css.replace(/\/\*[
 const ownCss = cssClasses(read(path.join(DESIGN, 'styles/workspace.css')));
 const loaded = new Set(L.layer.styles.filter((/** @type {string} */ s) => !s.startsWith('/designs/workspace-layer/')).flatMap((/** @type {string} */ s) => [...cssClasses(read(path.join(ROOT, s.replace(/^\/public\//, 'public/').replace(/^\//, ''))))]));
 const drawn = new Set([...own, ...others].flatMap((text) => [...renderedClasses(text)]));
+const toggled = new Set(L.hooks.toggledClasses.map((/** @type {any} */ t) => t.class));
 const styleFindings = [];
-for (const c of ownCss) if (!drawn.has(c)) styleFindings.push(`styles/workspace.css styles .${c}, which no page draws`);
+for (const c of ownCss) if (!drawn.has(c) && !toggled.has(c)) styleFindings.push(`styles/workspace.css styles .${c}, which no page draws and the runtime does not toggle`);
 for (const c of drawn) if (!ownCss.has(c) && !loaded.has(c)) styleFindings.push(`a page draws class ${c}, which no stylesheet it loads styles`);
-report('stylesheet', styleFindings, `${ownCss.size} classes, each drawn; every class drawn is styled`);
+report('stylesheet', styleFindings, `${ownCss.size} classes, each drawn or toggled; every class drawn is styled`);
 
 // The words: every text node, tip and label a workspace's page says is one the data declares (the workspace's sources, read where they live, its
 // situation and decisions, or the layer's own words), read back from the page itself.

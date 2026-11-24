@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, contracts, said, readsOf } from './layer.mjs';
+import { ROOT, contracts, said, readsOf, fill } from './layer.mjs';
 import { evaluate, truthy } from './math.mjs';
 
 const { escapeHtml: esc } = await import(pathToFileURL(path.join(ROOT, 'src/lib/html.js')).href);
@@ -549,6 +549,7 @@ export function renderWorkspace(L, id, options = {}) {
   for (const [side, p] of Object.entries(/** @type {Record<string, any>} */ (ws.panels ?? {}))) {
     const pt = resolve(p.title, scope, ctx), panelTitle = pt === undefined ? side : wordsOf(pt);
     ctx.say(panelTitle);
+    ctx.say(fill(L.words.resize, { panel: panelTitle }));
     panels[side] = { title: panelTitle, open: p.open ?? true, html: drawContent(new Content(p.blocks.map((/** @type {any} */ b) => new BlockRef(b, scope))), scope, ctx) };
   }
   // The page is a form when there is anything to set: an input, or a decision with more than one candidate.
