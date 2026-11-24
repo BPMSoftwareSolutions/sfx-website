@@ -1,5 +1,6 @@
 {
   "$schema": "../contracts/layer.draft.schema.json",
+  "served": "/designs/workspace-layer/",
   "blocks": "designs/workspace-layer/data/blocks",
   "workspaces": "designs/workspace-layer/data/workspaces",
   "choices": "designs/workspace-layer/data/choices",

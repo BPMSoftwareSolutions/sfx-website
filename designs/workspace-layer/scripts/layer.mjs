@@ -54,15 +54,20 @@ export function merge(a, b) {
 export const fill = (template, values) => template.replace(/\{([a-z][a-zA-Z0-9-]*)\}/g, (m, k) => (values[k] === undefined ? m : String(values[k])));
 
 /**
- * @typedef {{ layer: any, words: any, blocks: Record<string, any>, workspaces: Record<string, any>, choices: Record<string, any>, hooks: any, diagrams: Set<string>, found: string[] }} Layer
+ * @typedef {{ root: string, base: string, layer: any, words: any, blocks: Record<string, any>, workspaces: Record<string, any>, choices: Record<string, any>, hooks: any, diagrams: Set<string>, found: string[] }} Layer
  */
 
-/** The layer, read: its settings and words, every block type, catalog of choices and workspace held to its contract, its hooks, the diagrams a figure may name, and what was found. @returns {Layer} */
-export function loadLayer() {
+/**
+ * A layer, read: its settings and words, every block type (from each folder the layer names, in order), catalog of choices and workspace held to its
+ * contract, the engine's hooks, the diagrams a figure may name, and what was found. Another design holds a layer of its own (its data/layer.json and
+ * folders) and is served, checked and looked at by this engine with its root; the contracts and the runtime stay this design's.
+ * @param {string} [root] the design's folder (default: this one) @returns {Layer}
+ */
+export function loadLayer(root = DESIGN) {
   /** @type {string[]} */
   const found = [];
   const { validators } = contracts();
-  const layer = json(path.join(DESIGN, 'data/layer.json'));
+  const layer = json(path.join(root, 'data/layer.json'));
   if (!validators.layer(layer)) found.push(...said('data/layer.json', validators.layer.errors));
   /** @type {any} */
   let words = {};
@@ -71,25 +76,36 @@ export function loadLayer() {
     const at = /** @type {string} */ (w.at).split('/').filter(Boolean).reduce((/** @type {any} */ o, k) => o?.[k], json(path.join(ROOT, w.from)));
     if (at === undefined) found.push(`data/layer.json words: ${w.from} has nothing at ${w.at}`); else words = merge(words, at);
   }
-  const blocks = folder(path.join(ROOT, layer.blocks));
-  for (const [id, b] of Object.entries(blocks)) {
-    if (!validators.block(b)) found.push(...said(`${layer.blocks}/${id}.json`, validators.block.errors));
-    else if (b.id !== id) found.push(`${layer.blocks}/${id}.json: its id is ${b.id}, not its file's name`);
+  /** @type {Record<string, any>} */
+  const blocks = {};
+  for (const dir of /** @type {string[]} */ ([].concat(layer.blocks ?? []))) {
+    if (!fs.existsSync(path.join(ROOT, dir))) { found.push(`data/layer.json blocks: there is no folder ${dir}`); continue; }
+    for (const [id, b] of Object.entries(folder(path.join(ROOT, dir)))) {
+      if (!validators.block(b)) found.push(...said(`${dir}/${id}.json`, validators.block.errors));
+      else if (b.id !== id) found.push(`${dir}/${id}.json: its id is ${b.id}, not its file's name`);
+      if (blocks[id]) found.push(`${dir}/${id}.json: a block type is already named ${id}`);
+      blocks[id] = b;
+    }
   }
   const workspaces = folder(path.join(ROOT, layer.workspaces));
   for (const [id, w] of Object.entries(workspaces)) {
     if (!validators.workspace(w)) found.push(...said(`${layer.workspaces}/${id}.json`, validators.workspace.errors));
     else if (w.id !== id) found.push(`${layer.workspaces}/${id}.json: its id is ${w.id}, not its file's name`);
   }
-  const choices = fs.existsSync(path.join(ROOT, layer.choices)) ? folder(path.join(ROOT, layer.choices)) : {};
-  for (const [id, c] of Object.entries(choices)) {
-    if (!validators.choices(c)) found.push(...said(`${layer.choices}/${id}.json`, validators.choices.errors));
-    else if (c.id !== id) found.push(`${layer.choices}/${id}.json: its id is ${c.id}, not its file's name`);
+  /** @type {Record<string, any>} */
+  const choices = {};
+  for (const dir of /** @type {string[]} */ ([].concat(layer.choices ?? []))) {
+    if (!fs.existsSync(path.join(ROOT, dir))) continue;
+    for (const [id, c] of Object.entries(folder(path.join(ROOT, dir)))) {
+      if (!validators.choices(c)) found.push(...said(`${dir}/${id}.json`, validators.choices.errors));
+      else if (c.id !== id) found.push(`${dir}/${id}.json: its id is ${c.id}, not its file's name`);
+      choices[id] = c;
+    }
   }
   const hooks = json(path.join(DESIGN, 'data/hooks.json'));
   if (!validators.hooks(hooks)) found.push(...said('data/hooks.json', validators.hooks.errors));
   const diagrams = new Set(fs.readdirSync(path.join(ROOT, layer.diagrams)).filter((n) => n.endsWith('.json')).map((n) => path.basename(n, '.json')));
-  return { layer, words, blocks, workspaces, choices, hooks, diagrams, found };
+  return { root, base: layer.served ?? BASE, layer, words, blocks, workspaces, choices, hooks, diagrams, found };
 }
 
 /**

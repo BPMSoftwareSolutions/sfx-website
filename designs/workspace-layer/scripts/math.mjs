@@ -54,9 +54,20 @@ export function evaluate(formula, at) {
     if (!k) throw new Error('the formula ends too soon');
     if (k.kind === 'number' || k.kind === 'string') return k.value;
     if (k.kind === 'name') { const v = at(k.value); if (v === undefined) throw new Error(`{${k.value}}: nothing is named ${k.value}`); return v; }
+    if (k.kind === 'fn' && k.value === 'if') {
+      // if(condition, when it holds, when it does not): the one arithmetic choice a formula may make.
+      take();
+      const c = expr();
+      if (take()?.value !== ',') throw new Error('if( needs three parts: a condition, a value when it holds, a value when it does not');
+      const a = expr();
+      if (take()?.value !== ',') throw new Error('if( needs three parts: a condition, a value when it holds, a value when it does not');
+      const b = expr();
+      if (take()?.value !== ')') throw new Error('if( is not closed');
+      return truthy(c) ? a : b;
+    }
     if (k.kind === 'fn') {
       const f = FN[k.value];
-      if (!f) throw new Error(`${k.value} is not a function (${Object.keys(FN).join(', ')})`);
+      if (!f) throw new Error(`${k.value} is not a function (${Object.keys(FN).join(', ')}, if)`);
       take();
       /** @type {number[]} */
       const args = [];

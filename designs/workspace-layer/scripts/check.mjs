@@ -14,18 +14,24 @@
  *   - the pages hold no inline style and no inline script (the app's CSP is style-src and script-src 'self');
  *   - the runtime (scripts/workspace.js) uses exactly the hooks data/hooks.json declares, read from its own text the way the app reads its scripts', and
  *     every selector it declares is found in the pages the layer builds;
- *   - every class the stylesheet styles is drawn by a page, and every class a page draws is styled by it or by the stylesheets the page loads;
+ *   - every class the design's own stylesheets style is drawn by a page, and every class a page draws is styled by them or by the stylesheets the page
+ *     loads;
  *   - every word a page says, read back from the page itself (its text, its tips and labels), is one the data declares: a workspace's sources, its
- *     situation and decisions, or the layer's own words (docs/testing.md rule 8);
+ *     situation, decisions, signals and charts, or the layer's own words (docs/testing.md rule 8);
  *   - a workspace that draws a page of the app's at parity draws the same markup, figures aside, as the app's own view does now.
  *
- *   node designs/workspace-layer/scripts/check.mjs
+ * Another design built on this layer (designs/sre-dashboard) is checked the same way, with its folder as the root: its own block types, workspaces and
+ * stylesheets, with this layer's contracts, runtime and hooks.
+ *
+ *   node designs/workspace-layer/scripts/check.mjs [--design <folder under designs/>]
+ *
+ *   import { check } from './check.mjs';   const found = await check(root);   how many findings, each printed
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, loadLayer } from './layer.mjs';
-import { problems, renderWorkspace } from './render.mjs';
+import { problems, renderWorkspace, effective } from './render.mjs';
 import { workspacePageOf, reviewOf, refusedOf, todayPageOf } from './pages.mjs';
 import { todayOf, comparable, compare } from './today.mjs';
 import { figuresOf } from './figures.mjs';
@@ -33,222 +39,236 @@ import { figuresOf } from './figures.mjs';
 const { renderedClasses, scriptHooks, selectorParts, renderedHookTargets } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
 const IG = path.join(ROOT, 'designs/infographic-layer/scripts');
 const igPages = await import(pathToFileURL(path.join(IG, 'pages.mjs')).href);
-const started = Date.now();
-const L = loadLayer();
-const F = figuresOf();
-const read = (/** @type {string} */ p) => fs.readFileSync(p, 'utf8');
-let found = 0;
-const report = (/** @type {string} */ what, /** @type {string[]} */ list, /** @type {string} */ held) => { found += list.length; console.log(list.length ? `${what}: ${list.length} found\n  ${list.join('\n  ')}` : `${what}: holds (${held})`); };
-
-report('layer', L.found, `${Object.keys(L.blocks).length} block types, ${Object.keys(L.workspaces).length} workspaces, ${Object.keys(L.choices).length} catalogs of choices, ${L.diagrams.size} diagrams a figure may name`);
-
-// Every catalog of choices: each candidate's kind one of the catalog's, each mark an asset the infographic layer holds, each glyph one of the app's.
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
-const choiceFindings = [];
-let candidates = 0;
-for (const [id, c] of Object.entries(L.choices)) {
-  for (const [cid, x] of Object.entries(/** @type {Record<string, any>} */ (c.candidates))) {
-    candidates += 1;
-    if (!c.kinds[x.kind]) choiceFindings.push(`${L.layer.choices}/${id}.json ${cid}: its kind ${x.kind} is none of the catalog's`);
-    if (x.mark && !F.markOf(x.mark)) choiceFindings.push(`${L.layer.choices}/${id}.json ${cid}: no artwork catalog the infographic layer reads has ${x.mark}`);
-    if (x.glyph && !iconNames.includes(x.glyph)) choiceFindings.push(`${L.layer.choices}/${id}.json ${cid}: no glyph is named ${x.glyph}`);
-  }
-}
-report('choices', choiceFindings, `${candidates} candidates, each of a kind the catalog names, each mark retained, each glyph the app's`);
+const read = (/** @type {string} */ p) => fs.readFileSync(p, 'utf8');
 
-// Every workspace, in every theme, at its defaults and with each input at its least and its most: its checks, and its pages built for the checks below.
-/** @type {string[]} */
-const pages = [];
-/** @type {Map<string, Set<string>>} */
-const wordsOf = new Map();
-const holding = new Set();
-for (const id of Object.keys(L.workspaces)) {
-  const ws = L.workspaces[id];
-  const p = problems(L, id, { figures: F });
-  /** @type {Record<string, Record<string, string>>} */
-  const extremes = {};
-  for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.inputs ?? {}))) {
-    if (d.kind === 'number') { extremes[`${name} at its least`] = { [name]: String(d.min) }; extremes[`${name} at its most`] = { [name]: String(d.max) }; }
-    else for (const o of d.options) extremes[`${name} as ${o.id}`] = { [name]: o.id };
-  }
-  // Every candidate a person may pick instead of a suggestion is a situation too, and every pick and candidate is in a catalog the workspace reads.
-  const catalogs = Object.values(/** @type {Record<string, any>} */ (ws.reads)).filter((r) => r.file?.startsWith(`${L.layer.choices}/`)).map((r) => L.choices[path.basename(r.file, '.json')]).filter(Boolean);
-  const known = new Set(catalogs.flatMap((c) => Object.keys(c.candidates)));
-  for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) {
-    for (const o of d.options) if (!known.has(o.pick)) p.push(`${L.layer.workspaces}/${id}.json decision ${name}: picks ${o.pick}, which no catalog of choices the workspace reads has`);
-    for (const c of d.candidates ?? []) { if (!known.has(c)) p.push(`${L.layer.workspaces}/${id}.json decision ${name}: its candidate ${c} is in no catalog of choices the workspace reads`); extremes[`${name} chosen as ${c}`] = { [`choose-${name}`]: c }; }
-  }
-  for (const [what, inputs] of Object.entries(extremes)) for (const f of problems(L, id, { figures: F, inputs })) if (!p.includes(f)) p.push(`${f} (${what})`);
-  if (p.length) { report(id, p, ''); continue; }
-  holding.add(id);
-  const words = new Set();
-  let blocks = 0, figures = 0;
-  for (const t of L.layer.themes.list) {
-    const { html, drawn } = workspacePageOf(L, id, { theme: t.id, figures: F });
-    pages.push(html);
-    for (const w of drawn.words) words.add(w);
-    blocks = drawn.blocks; figures = drawn.figures.length;
-  }
-  for (const [, inputs] of Object.entries(extremes)) { const { html, drawn } = workspacePageOf(L, id, { inputs, figures: F }); pages.push(html); for (const w of drawn.words) words.add(w); }
-  wordsOf.set(id, words);
-  report(id, [], `${blocks} blocks, ${figures} figures, ${words.size} distinct words, in ${L.layer.themes.list.map((/** @type {any} */ t) => t.label).join(' and ')}${Object.keys(extremes).length ? `, and at ${Object.keys(extremes).length} extremes of its situation` : ''}`);
-}
+/** Every check, for a design's root (default: this one). @param {string} [root] @returns {Promise<number>} how many findings */
+export async function check(root = DESIGN) {
+  const started = Date.now();
+  const L = loadLayer(root);
+  const F = figuresOf();
+  const rel = path.relative(ROOT, root).split(path.sep).join('/');
+  let found = 0;
+  const report = (/** @type {string} */ what, /** @type {string[]} */ list, /** @type {string} */ held) => { found += list.length; console.log(list.length ? `${what}: ${list.length} found\n  ${list.join('\n  ')}` : `${what}: holds (${held})`); };
 
-// Every figure: the infographic layer offers its diagram that layout or has its infographic or sheet, and the figure's page (that layer's own, derived
-// with the workspace's overrides where it has them) holds that layer's checks and is built; a derived figure at every extreme of the situation too,
-// since its words change with it.
-const figureFindings = [];
-let figuresChecked = 0, derived = 0;
-for (const id of holding) {
-  const ws = L.workspaces[id];
-  /** @type {[string, Record<string, string>][]} */
-  const situations = [['', {}]];
-  for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.inputs ?? {}))) {
-    if (d.kind === 'number') situations.push([` (${name} at its least)`, { [name]: String(d.min) }], [` (${name} at its most)`, { [name]: String(d.max) }]);
-    else for (const o of d.options) situations.push([` (${name} as ${o.id})`, { [name]: o.id }]);
-  }
-  for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) for (const c of d.candidates ?? []) situations.push([` (${name} chosen as ${c})`, { [`choose-${name}`]: c }]);
-  for (const [what, inputs] of situations.slice(1)) {
-    for (const f of renderWorkspace(L, id, { figures: F, inputs }).figures) {
-      if (!f.things) continue;
-      const d = F.derive(id, f.id, f.ref, f.things);
-      if (d) figureFindings.push(...F.problemsOf(d.G, 'infographic', d.id).map((/** @type {string} */ x) => `${id}, figure ${f.id}${what}: ${x}`));
+  report('layer', L.found, `${Object.keys(L.blocks).length} block types, ${Object.keys(L.workspaces).length} workspaces, ${Object.keys(L.choices).length} catalogs of choices, ${L.diagrams.size} diagrams a figure may name`);
+
+  // Every catalog of choices: each candidate's kind one of the catalog's, each mark an asset the infographic layer holds, each glyph one of the app's.
+  const choiceFindings = [];
+  let candidates = 0;
+  for (const [id, c] of Object.entries(L.choices)) {
+    for (const [cid, x] of Object.entries(/** @type {Record<string, any>} */ (c.candidates))) {
+      candidates += 1;
+      if (!c.kinds[x.kind]) choiceFindings.push(`choices ${id}.json ${cid}: its kind ${x.kind} is none of the catalog's`);
+      if (x.mark && !F.markOf(x.mark)) choiceFindings.push(`choices ${id}.json ${cid}: no artwork catalog the infographic layer reads has ${x.mark}`);
+      if (x.glyph && !iconNames.includes(x.glyph)) choiceFindings.push(`choices ${id}.json ${cid}: no glyph is named ${x.glyph}`);
     }
   }
-  for (const f of renderWorkspace(L, id, { figures: F }).figures) {
-    if (f.kind === 'diagram') {
-      const { G, list } = F.flowsOf(f.ref);
-      if (!list.length) { figureFindings.push(`${id}: the infographic layer offers no Reveal flow ${f.ref}`); continue; }
-      const y = list.find((/** @type {any} */ x) => x.layout === f.layout);
-      if (!y) { figureFindings.push(`${id}: ${f.ref} is offered no layout ${f.layout} (${list.map((/** @type {any} */ x) => x.layout).join(', ')})`); continue; }
-      const p = F.problemsOf(G, y.kind, y.id);
-      figureFindings.push(...p.map((/** @type {string} */ x) => `${id}, figure ${f.ref} in ${f.layout}: ${x}`));
-      if (!p.length) igPages.flowPageOf(G, f.ref, f.layout, { embed: true, trace: f.trace });
-    } else if (f.things) {
-      const d = F.derive(id, f.id, f.ref, f.things);
-      if (!d) { figureFindings.push(`${id}, figure ${f.id}: the infographic layer has no infographic ${f.ref}`); continue; }
-      const p = F.problemsOf(d.G, 'infographic', d.id);
-      figureFindings.push(...p.map((/** @type {string} */ x) => `${id}, figure ${f.id} (${f.ref} with ${f.things?.length} things overridden): ${x}`));
-      if (!p.length) pages.push(igPages.pageOf(d.G, d.id, { embed: true }));
-      derived += 1;
-    } else {
-      const p = F.problemsOf(F.G, f.kind, f.ref);
-      figureFindings.push(...p.map((/** @type {string} */ x) => `${id}, figure ${f.ref}: ${x}`));
-      if (!p.length) (f.kind === 'sheet' ? igPages.sheetPageOf : igPages.pageOf)(F.G, f.ref, { embed: true });
+  report('choices', choiceFindings, `${candidates} candidates, each of a kind the catalog names, each mark retained, each glyph the app's`);
+
+  // Every workspace, in every theme, at its defaults and with each input at its least and its most: its checks, and its pages built for the checks below.
+  /** @type {string[]} */
+  const pages = [];
+  /** @type {Map<string, Set<string>>} */
+  const wordsOf = new Map();
+  const holding = new Set();
+  const choiceDirs = /** @type {string[]} */ ([].concat(L.layer.choices ?? []));
+  /** The situations a workspace is checked at beside its defaults: each input at its least and its most, each choice, each candidate chosen. @param {any} ws */
+  const extremesOf = (ws) => {
+    /** @type {Record<string, Record<string, string>>} */
+    const extremes = {};
+    for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.inputs ?? {}))) {
+      if (d.kind === 'number') { extremes[`${name} at its least`] = { [name]: String(d.min) }; extremes[`${name} at its most`] = { [name]: String(d.max) }; }
+      else for (const o of d.options) extremes[`${name} as ${o.id}`] = { [name]: o.id };
     }
-    if (!f.size) figureFindings.push(`${id}, figure ${f.id}: its canvas could not be laid out, so its frame has no shape of its own`);
-    figuresChecked += 1;
+    for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) for (const c of d.candidates ?? []) extremes[`${name} chosen as ${c}`] = { [`choose-${name}`]: c };
+    return extremes;
+  };
+  for (const id of Object.keys(L.workspaces)) {
+    const p = problems(L, id, { figures: F });
+    const ws = effective(L, L.workspaces[id]).ws, extremes = extremesOf(ws);
+    // Every pick and candidate is in a catalog the workspace reads.
+    const catalogs = Object.values(/** @type {Record<string, any>} */ (ws.reads ?? {})).filter((r) => choiceDirs.some((dir) => r.file?.startsWith(`${dir}/`))).map((r) => L.choices[path.basename(r.file, '.json')]).filter(Boolean);
+    const known = new Set(catalogs.flatMap((c) => Object.keys(c.candidates)));
+    for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) {
+      for (const o of d.options) if (!known.has(o.pick)) p.push(`${L.layer.workspaces}/${id}.json decision ${name}: picks ${o.pick}, which no catalog of choices the workspace reads has`);
+      for (const c of d.candidates ?? []) if (!known.has(c)) p.push(`${L.layer.workspaces}/${id}.json decision ${name}: its candidate ${c} is in no catalog of choices the workspace reads`);
+    }
+    for (const [what, inputs] of Object.entries(extremes)) for (const f of problems(L, id, { figures: F, inputs })) if (!p.includes(f)) p.push(`${f} (${what})`);
+    if (p.length) { report(id, p, ''); continue; }
+    holding.add(id);
+    const words = new Set();
+    let blocks = 0, figures = 0;
+    for (const t of L.layer.themes.list) {
+      const { html, drawn } = workspacePageOf(L, id, { theme: t.id, figures: F });
+      pages.push(html);
+      for (const w of drawn.words) words.add(w);
+      blocks = drawn.blocks; figures = drawn.figures.length;
+    }
+    for (const [, inputs] of Object.entries(extremes)) { const { html, drawn } = workspacePageOf(L, id, { inputs, figures: F }); pages.push(html); for (const w of drawn.words) words.add(w); }
+    wordsOf.set(id, words);
+    report(id, [], `${blocks} blocks, ${figures} figures, ${words.size} distinct words, in ${L.layer.themes.list.map((/** @type {any} */ t) => t.label).join(' and ')}${Object.keys(extremes).length ? `, and at ${Object.keys(extremes).length} extremes of its situation` : ''}`);
   }
-}
-report('figures', figureFindings, `${figuresChecked} figures (${derived} derived with a workspace's overrides), each the infographic layer's, each holding its checks, each page built`);
 
-// The review (which draws the parity live) and the refused page, in every theme, for the checks below.
-/** @type {string[]} */
-const others = [];
-for (const t of L.layer.themes.list) others.push(await reviewOf(L, { theme: t.id, figures: F }));
-others.push(refusedOf(L, Object.keys(L.workspaces)[0] ?? 'none', ['a finding']));
-
-// Nothing exists for a workspace but its data: the design holds its README, contracts, data, tools, runtime and stylesheet, and no page or page data.
-const kept = new Set(['README.md', 'contracts', 'data', 'scripts', 'styles']);
-const fileFindings = [];
-for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
-for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
-for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
-for (const name of fs.readdirSync(path.join(DESIGN, 'contracts'))) if (!/\.draft\.schema\.json$/.test(name)) fileFindings.push(`contracts/${name}: not a draft contract`);
-const dataKept = new Set([path.basename(L.layer.blocks), path.basename(L.layer.workspaces), path.basename(L.layer.choices), 'layer.json', 'hooks.json']);
-for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
-for (const dir of [L.layer.blocks, L.layer.workspaces, L.layer.choices]) for (const name of fs.readdirSync(path.join(ROOT, dir))) if (!name.endsWith('.json')) fileFindings.push(`${dir}/${name}: not a JSON document under its contract`);
-report('files', fileFindings, 'nothing for a workspace but its data');
-
-// The pages: no inline style and no inline script, as the app's CSP allows none.
-const cspFindings = [];
-for (const text of [...pages, ...others]) {
-  if (/\sstyle="/.test(text)) cspFindings.push('a page carries a style attribute');
-  if (/<style[\s>]/.test(text)) cspFindings.push('a page carries a style element');
-  for (const m of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) if (m[2].trim() && !/type="application\/json"/.test(m[1])) cspFindings.push('a page carries an inline script');
-  if (/\son[a-z]+="/.test(text)) cspFindings.push('a page carries an inline event handler');
-}
-report('pages', [...new Set(cspFindings)], `${pages.length + others.length} pages, no inline style or script`);
-
-// The runtime's hooks: exactly what it declares, every selector found in the pages.
-const hooks = L.hooks;
-const hookFindings = [];
-const used = scriptHooks(read(path.join(ROOT, hooks.script)));
-const declared = {
-  selectors: new Set(hooks.selectors.map((/** @type {any} */ s) => s.selector)),
-  toggled: new Set(hooks.toggledClasses.map((/** @type {any} */ t) => t.class)),
-  containsChecks: new Set(hooks.checkedClasses.map((/** @type {any} */ t) => t.class)),
-  readAttrs: new Set(hooks.readAttributes.map((/** @type {any} */ a) => a.attribute)),
-  setAttrs: new Set(hooks.setAttributes.map((/** @type {any} */ a) => a.attribute)),
-  setVars: new Set(hooks.customProperties.map((/** @type {any} */ p) => p.name)),
-};
-for (const key of /** @type {(keyof typeof declared)[]} */ (Object.keys(declared))) {
-  for (const v of used[key]) if (!declared[key].has(v)) hookFindings.push(`${hooks.script} uses ${key} ${v}, which data/hooks.json does not declare`);
-  for (const v of declared[key]) if (!used[key].has(v)) hookFindings.push(`data/hooks.json declares ${key} ${v}, which ${hooks.script} does not use`);
-}
-const targets = pages.map((text) => renderedHookTargets(text));
-const markup = { classes: new Set(targets.flatMap((m) => [...m.classes])), ids: new Set(targets.flatMap((m) => [...m.ids])), attrs: new Set(targets.flatMap((m) => [...m.attrs])), tags: new Set(targets.flatMap((m) => [...m.tags])) };
-for (const selector of declared.selectors) {
-  const p = selectorParts(selector);
-  const ok = p.classes.every((/** @type {string} */ c) => markup.classes.has(c) || declared.toggled.has(c)) && p.ids.every((/** @type {string} */ i) => markup.ids.has(i))
-    && p.attrs.every((/** @type {string} */ a) => markup.attrs.has(a) || declared.setAttrs.has(a)) && p.tags.every((/** @type {string} */ t) => markup.tags.has(t));
-  if (!ok) hookFindings.push(`${selector}: no page the layer builds has it`);
-}
-report('hooks', hookFindings, `${hooks.selectors.length} selectors, ${hooks.readAttributes.length} attributes read, ${hooks.setAttributes.length} set, each used and found`);
-
-// The stylesheet: every class it styles is drawn, and every class drawn is styled by it or by a stylesheet the page loads (the infographic layer's own
-// pages, built for derived figures, are its own stylesheet's and are left aside here).
-const own = pages.filter((text) => text.includes('<!-- built by designs/workspace-layer/'));
-const cssClasses = (/** @type {string} */ css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]));
-const ownCss = cssClasses(read(path.join(DESIGN, 'styles/workspace.css')));
-const loaded = new Set(L.layer.styles.filter((/** @type {string} */ s) => !s.startsWith('/designs/workspace-layer/')).flatMap((/** @type {string} */ s) => [...cssClasses(read(path.join(ROOT, s.replace(/^\/public\//, 'public/').replace(/^\//, ''))))]));
-const drawn = new Set([...own, ...others].flatMap((text) => [...renderedClasses(text)]));
-const toggled = new Set(L.hooks.toggledClasses.map((/** @type {any} */ t) => t.class));
-const styleFindings = [];
-for (const c of ownCss) if (!drawn.has(c) && !toggled.has(c)) styleFindings.push(`styles/workspace.css styles .${c}, which no page draws and the runtime does not toggle`);
-for (const c of drawn) if (!ownCss.has(c) && !loaded.has(c)) styleFindings.push(`a page draws class ${c}, which no stylesheet it loads styles`);
-report('stylesheet', styleFindings, `${ownCss.size} classes, each drawn or toggled; every class drawn is styled`);
-
-// The words: every text node, tip and label a workspace's page says is one the data declares (the workspace's sources, read where they live, its
-// situation and decisions, or the layer's own words), read back from the page itself.
-const decode = (/** @type {string} */ s) => s.replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'");
-const saidOn = (/** @type {string} */ html) => {
-  const body = html.replace(/<svg class="wb-sprite"[\s\S]*?<\/svg>/, '').replace(/<head>[\s\S]*?<\/head>/, '');
-  const texts = body.replace(/<[^>]+>/g, '\u0000').split('\u0000').map((t) => decode(t).trim()).filter(Boolean);
-  const attrs = [...body.matchAll(/\s(?:title|aria-label)="([^"]*)"/g)].map((m) => decode(m[1]).trim()).filter(Boolean);
-  return [...texts, ...attrs];
-};
-const layerWords = new Set();
-const gather = (/** @type {any} */ v) => { if (typeof v === 'string') layerWords.add(v); else if (v && typeof v === 'object') Object.values(v).forEach(gather); };
-gather(L.words);
-const wordFindings = [];
-let said = 0;
-for (const id of holding) {
-  const declared = [...wordsOf.get(id) ?? [], ...layerWords];
-  for (const t of L.layer.themes.list) {
-    for (const node of saidOn(workspacePageOf(L, id, { theme: t.id, figures: F }).html)) {
-      said += 1;
-      if (!declared.some((w) => w.includes(node))) wordFindings.push(`${id} (${t.id}) says “${node.slice(0, 60)}”, which no data declares`);
+  // Every figure: the infographic layer offers its diagram that layout or has its infographic or sheet, and the figure's page (that layer's own, derived
+  // with the workspace's overrides where it has them) holds that layer's checks and is built; a derived figure at every extreme of the situation too,
+  // since its words change with it.
+  const figureFindings = [];
+  let figuresChecked = 0, derived = 0;
+  for (const id of holding) {
+    const ws = effective(L, L.workspaces[id]).ws;
+    for (const [what, inputs] of Object.entries(extremesOf(ws))) {
+      for (const f of renderWorkspace(L, id, { figures: F, inputs }).figures) {
+        if (!f.things) continue;
+        const d = F.derive(id, f.id, f.ref, f.things);
+        if (d) figureFindings.push(...F.problemsOf(d.G, 'infographic', d.id).map((/** @type {string} */ x) => `${id}, figure ${f.id} (${what}): ${x}`));
+      }
+    }
+    for (const f of renderWorkspace(L, id, { figures: F }).figures) {
+      if (f.kind === 'diagram') {
+        const { G, list } = F.flowsOf(f.ref);
+        if (!list.length) { figureFindings.push(`${id}: the infographic layer offers no Reveal flow ${f.ref}`); continue; }
+        const y = list.find((/** @type {any} */ x) => x.layout === f.layout);
+        if (!y) { figureFindings.push(`${id}: ${f.ref} is offered no layout ${f.layout} (${list.map((/** @type {any} */ x) => x.layout).join(', ')})`); continue; }
+        const p = F.problemsOf(G, y.kind, y.id);
+        figureFindings.push(...p.map((/** @type {string} */ x) => `${id}, figure ${f.ref} in ${f.layout}: ${x}`));
+        if (!p.length) igPages.flowPageOf(G, f.ref, f.layout, { embed: true, trace: f.trace });
+      } else if (f.things) {
+        const d = F.derive(id, f.id, f.ref, f.things);
+        if (!d) { figureFindings.push(`${id}, figure ${f.id}: the infographic layer has no infographic ${f.ref}`); continue; }
+        const p = F.problemsOf(d.G, 'infographic', d.id);
+        figureFindings.push(...p.map((/** @type {string} */ x) => `${id}, figure ${f.id} (${f.ref} with ${f.things?.length} things overridden): ${x}`));
+        if (!p.length) pages.push(igPages.pageOf(d.G, d.id, { embed: true }));
+        derived += 1;
+      } else {
+        const p = F.problemsOf(F.G, f.kind, f.ref);
+        figureFindings.push(...p.map((/** @type {string} */ x) => `${id}, figure ${f.ref}: ${x}`));
+        if (!p.length) (f.kind === 'sheet' ? igPages.sheetPageOf : igPages.pageOf)(F.G, f.ref, { embed: true });
+      }
+      if (!f.size) figureFindings.push(`${id}, figure ${f.id}: its canvas could not be laid out, so its frame has no shape of its own`);
+      figuresChecked += 1;
     }
   }
-}
-report('words', [...new Set(wordFindings)], `${said} words read back from the pages, each one the data declares`);
+  report('figures', figureFindings, `${figuresChecked} figures (${derived} derived with a workspace's overrides), each the infographic layer's, each holding its checks, each page built`);
 
-// Parity: a workspace that names a page of the app's draws the same markup as that page, as the app's own view draws it now, figures aside.
-const parityFindings = [];
-let compared = 0;
-for (const id of holding) {
-  const ws = L.workspaces[id];
-  if (!ws.parity) continue;
-  const today = await todayOf(L, ws);
-  if (!today.body) { parityFindings.push(`${id}: the app's ${ws.parity.view} drew no .wb-page body`); continue; }
-  const a = comparable(today.body, ''), b = comparable(`<div class="wb-page wb-ls-page">${renderWorkspace(L, id, { theme: 'dark', figures: F }).html}</div>`, new URL(L.layer.app).origin);
-  const diff = compare(a, b);
-  if (diff) parityFindings.push(`${id}: differs from the app's ${ws.parity.view} at character ${diff.at}\n    today: ${diff.today}\n    here:  ${diff.here}`);
-  compared += 1;
-  others.push(todayPageOf(L, id, today.body));
-}
-report('parity', parityFindings, `${compared} workspaces draw the app's own page, the same markup figures aside`);
+  // The review (which draws the parity live) and the refused page, in every theme, for the checks below.
+  /** @type {string[]} */
+  const others = [];
+  for (const t of L.layer.themes.list) others.push(await reviewOf(L, { theme: t.id, figures: F }));
+  others.push(refusedOf(L, Object.keys(L.workspaces)[0] ?? 'none', ['a finding']));
 
-console.log(`${found ? `${found} found` : 'everything holds'} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
-process.exit(found ? 1 : 0);
+  // Nothing exists for a workspace but its data: the design holds its README, contracts (this layer's), data, tools, runtime and stylesheets, and no
+  // page or page data.
+  const kept = new Set(['README.md', 'contracts', 'data', 'scripts', 'styles']);
+  const fileFindings = [];
+  for (const name of fs.readdirSync(root)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
+  for (const name of fs.readdirSync(path.join(root, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
+  for (const name of fs.readdirSync(path.join(root, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
+  if (fs.existsSync(path.join(root, 'contracts'))) for (const name of fs.readdirSync(path.join(root, 'contracts'))) if (!/\.draft\.schema\.json$/.test(name)) fileFindings.push(`contracts/${name}: not a draft contract`);
+  const dirs = /** @type {string[]} */ ([].concat(L.layer.blocks, L.layer.workspaces, L.layer.choices));
+  const dataKept = new Set([...dirs.filter((d) => d.startsWith(`${rel}/data/`)).map((d) => path.basename(d)), 'layer.json', ...(root === DESIGN ? ['hooks.json'] : [])]);
+  for (const name of fs.readdirSync(path.join(root, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
+  for (const dir of dirs) if (fs.existsSync(path.join(ROOT, dir))) for (const name of fs.readdirSync(path.join(ROOT, dir))) if (!name.endsWith('.json')) fileFindings.push(`${dir}/${name}: not a JSON document under its contract`);
+  report('files', fileFindings, 'nothing for a workspace but its data');
+
+  // The pages: no inline style and no inline script, as the app's CSP allows none.
+  const cspFindings = [];
+  for (const text of [...pages, ...others]) {
+    if (/\sstyle="/.test(text)) cspFindings.push('a page carries a style attribute');
+    if (/<style[\s>]/.test(text)) cspFindings.push('a page carries a style element');
+    for (const m of text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) if (m[2].trim() && !/type="application\/json"/.test(m[1])) cspFindings.push('a page carries an inline script');
+    if (/\son[a-z]+="/.test(text)) cspFindings.push('a page carries an inline event handler');
+  }
+  report('pages', [...new Set(cspFindings)], `${pages.length + others.length} pages, no inline style or script`);
+
+  // The runtime's hooks: exactly what it declares, every selector found in the pages.
+  const hooks = L.hooks;
+  const hookFindings = [];
+  const used = scriptHooks(read(path.join(ROOT, hooks.script)));
+  const declared = {
+    selectors: new Set(hooks.selectors.map((/** @type {any} */ s) => s.selector)),
+    toggled: new Set(hooks.toggledClasses.map((/** @type {any} */ t) => t.class)),
+    containsChecks: new Set(hooks.checkedClasses.map((/** @type {any} */ t) => t.class)),
+    readAttrs: new Set(hooks.readAttributes.map((/** @type {any} */ a) => a.attribute)),
+    setAttrs: new Set(hooks.setAttributes.map((/** @type {any} */ a) => a.attribute)),
+    setVars: new Set(hooks.customProperties.map((/** @type {any} */ p) => p.name)),
+  };
+  for (const key of /** @type {(keyof typeof declared)[]} */ (Object.keys(declared))) {
+    for (const v of used[key]) if (!declared[key].has(v)) hookFindings.push(`${hooks.script} uses ${key} ${v}, which data/hooks.json does not declare`);
+    for (const v of declared[key]) if (!used[key].has(v)) hookFindings.push(`data/hooks.json declares ${key} ${v}, which ${hooks.script} does not use`);
+  }
+  const targets = pages.map((text) => renderedHookTargets(text));
+  const markup = { classes: new Set(targets.flatMap((m) => [...m.classes])), ids: new Set(targets.flatMap((m) => [...m.ids])), attrs: new Set(targets.flatMap((m) => [...m.attrs])), tags: new Set(targets.flatMap((m) => [...m.tags])) };
+  for (const selector of declared.selectors) {
+    const p = selectorParts(selector);
+    const ok = p.classes.every((/** @type {string} */ c) => markup.classes.has(c) || declared.toggled.has(c)) && p.ids.every((/** @type {string} */ i) => markup.ids.has(i))
+      && p.attrs.every((/** @type {string} */ a) => markup.attrs.has(a) || declared.setAttrs.has(a)) && p.tags.every((/** @type {string} */ t) => markup.tags.has(t));
+    if (!ok) hookFindings.push(`${selector}: no page the layer builds has it`);
+  }
+  report('hooks', hookFindings, `${hooks.selectors.length} selectors, ${hooks.readAttributes.length} attributes read, ${hooks.setAttributes.length} set, each used and found`);
+
+  // The stylesheets: every class the design's own style is drawn, and every class drawn is styled by them or by a stylesheet the page loads (the
+  // infographic layer's own pages, built for derived figures, are its own stylesheet's and are left aside here).
+  const own = pages.filter((text) => text.includes('<!-- built by designs/workspace-layer/'));
+  const cssClasses = (/** @type {string} */ css) => new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)/g, '').matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+  const sheet = (/** @type {string} */ s) => read(path.join(ROOT, s.replace(/^\/public\//, 'public/').replace(/^\//, '')));
+  const ownSheets = /** @type {string[]} */ (L.layer.styles.filter((/** @type {string} */ s) => s.startsWith(L.base)));
+  const ownCss = new Set(ownSheets.flatMap((s) => [...cssClasses(sheet(s))]));
+  const loaded = new Set(L.layer.styles.filter((/** @type {string} */ s) => !s.startsWith(L.base)).flatMap((/** @type {string} */ s) => [...cssClasses(sheet(s))]));
+  const drawn = new Set([...own, ...others].flatMap((text) => [...renderedClasses(text)]));
+  const toggled = new Set(L.hooks.toggledClasses.map((/** @type {any} */ t) => t.class));
+  const styleFindings = [];
+  for (const c of ownCss) if (!drawn.has(c) && !toggled.has(c)) styleFindings.push(`${ownSheets.join(', ')} styles .${c}, which no page draws and the runtime does not toggle`);
+  for (const c of drawn) if (!ownCss.has(c) && !loaded.has(c)) styleFindings.push(`a page draws class ${c}, which no stylesheet it loads styles`);
+  report('stylesheet', styleFindings, `${ownCss.size} classes, each drawn or toggled; every class drawn is styled`);
+
+  // The words: every text node, tip and label a workspace's page says is one the data declares (the workspace's sources, read where they live, its
+  // situation and decisions, or the layer's own words), read back from the page itself.
+  const decode = (/** @type {string} */ s) => s.replaceAll('&amp;', '&').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'");
+  const saidOn = (/** @type {string} */ html) => {
+    const body = html.replace(/<svg class="wb-sprite"[\s\S]*?<\/svg>/, '').replace(/<head>[\s\S]*?<\/head>/, '');
+    const texts = body.replace(/<[^>]+>/g, '\u0000').split('\u0000').map((t) => decode(t).trim()).filter(Boolean);
+    const attrs = [...body.matchAll(/\s(?:title|aria-label)="([^"]*)"/g)].map((m) => decode(m[1]).trim()).filter(Boolean);
+    return [...texts, ...attrs];
+  };
+  const layerWords = new Set();
+  const gather = (/** @type {any} */ v) => { if (typeof v === 'string') layerWords.add(v); else if (v && typeof v === 'object') Object.values(v).forEach(gather); };
+  gather(L.words);
+  const wordFindings = [];
+  let said = 0;
+  for (const id of holding) {
+    const declared = [...wordsOf.get(id) ?? [], ...layerWords];
+    for (const t of L.layer.themes.list) {
+      for (const node of saidOn(workspacePageOf(L, id, { theme: t.id, figures: F }).html)) {
+        said += 1;
+        if (!declared.some((w) => w.includes(node))) wordFindings.push(`${id} (${t.id}) says “${node.slice(0, 60)}”, which no data declares`);
+      }
+    }
+  }
+  report('words', [...new Set(wordFindings)], `${said} words read back from the pages, each one the data declares`);
+
+  // Parity: a workspace that names a page of the app's draws the same markup as that page, as the app's own view draws it now, figures aside.
+  const parityFindings = [];
+  let compared = 0;
+  for (const id of holding) {
+    const ws = L.workspaces[id];
+    if (!ws.parity) continue;
+    const today = await todayOf(L, ws);
+    if (!today.body) { parityFindings.push(`${id}: the app's ${ws.parity.view} drew no .wb-page body`); continue; }
+    const a = comparable(today.body, ''), b = comparable(`<div class="wb-page wb-ls-page">${renderWorkspace(L, id, { theme: 'dark', figures: F }).html}</div>`, new URL(L.layer.app).origin);
+    const diff = compare(a, b);
+    if (diff) parityFindings.push(`${id}: differs from the app's ${ws.parity.view} at character ${diff.at}\n    today: ${diff.today}\n    here:  ${diff.here}`);
+    compared += 1;
+    others.push(todayPageOf(L, id, today.body));
+  }
+  report('parity', parityFindings, `${compared} workspaces draw the app's own page, the same markup figures aside`);
+
+  console.log(`${found ? `${found} found` : 'everything holds'} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  return found;
+}
+
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  const args = process.argv.slice(2), at = args.indexOf('--design');
+  const found = await check(at >= 0 ? path.join(ROOT, 'designs', args[at + 1]) : DESIGN);
+  process.exit(found ? 1 : 0);
+}

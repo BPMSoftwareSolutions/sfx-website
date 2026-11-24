@@ -1,0 +1,53 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "heatmap",
+  "label": "Heatmap",
+  "meaning": "Rows of cells over the range, one row per member (a partner, a pod), each cell in one of six levels, each level holding a sixth of the cells from the least value to the most, so a spike stands out and the ordinary variation still shows, the rows named at the left and the hours along the foot.",
+  "slots": {
+    "rows": {
+      "kind": "data",
+      "required": true,
+      "about": "A list of series, one per row."
+    },
+    "labels": {
+      "kind": "data",
+      "about": "A name per row. Absent: its number."
+    },
+    "levels": {
+      "kind": "value",
+      "about": "How many levels the scale has. Absent: 6."
+    },
+    "unit": {
+      "kind": "text"
+    },
+    "span": {
+      "kind": "value"
+    },
+    "end": {
+      "kind": "value"
+    },
+    "label": {
+      "kind": "text",
+      "about": "What the chart is, for a reader who cannot see it."
+    },
+    "width": {
+      "kind": "value",
+      "about": "The chart's width in its own units, about the tile's width in pixels: 560 for a tile 8 wide, 400 for 6, 260 for 4, 190 for 3. Absent: 400."
+    }
+  },
+  "parts": [
+    {
+      "chart": {
+        "kind": "heatmap",
+        "rows": "@rows",
+        "labels": "@labels",
+        "levels": "@levels",
+        "unit": "@unit",
+        "span": "@span",
+        "end": "@end",
+        "label": "@label",
+        "width": "@width"
+      }
+    }
+  ]
+}

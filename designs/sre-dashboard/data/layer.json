@@ -1,0 +1,70 @@
+{
+  "$schema": "../../workspace-layer/contracts/layer.draft.schema.json",
+  "served": "/designs/sre-dashboard/",
+  "blocks": ["designs/workspace-layer/data/blocks", "designs/sre-dashboard/data/blocks"],
+  "workspaces": "designs/sre-dashboard/data/workspaces",
+  "choices": "designs/workspace-layer/data/choices",
+  "diagrams": "src/content/workbench-learning-diagrams",
+  "app": "https://www.sidefx.io/admin/workbench",
+  "figures": {
+    "layer": "designs/infographic-layer",
+    "flows": "/designs/infographic-layer/flows/",
+    "infographics": "/designs/infographic-layer/infographics/",
+    "sheets": "/designs/infographic-layer/sheets/",
+    "derived": "/designs/sre-dashboard/figures/",
+    "default": "studio",
+    "bar": 0.07
+  },
+  "styles": [
+    "/public/css/site.css",
+    "/public/css/workbench.css",
+    "/public/css/workbench-machinery.css",
+    "/public/css/workbench-learning.css",
+    "/designs/infographic-layer/styles/infographic.css",
+    "/designs/workspace-layer/styles/workspace.css",
+    "/designs/sre-dashboard/styles/dashboard.css"
+  ],
+  "scripts": ["/designs/workspace-layer/scripts/workspace.js"],
+  "themes": {
+    "default": "dark",
+    "cookie": "ws-theme",
+    "list": [
+      { "id": "dark", "label": "Dark" },
+      { "id": "light", "label": "Light" }
+    ]
+  },
+  "icons": {
+    "sizes": { "xs": "wb-i-xs", "sm": "wb-i-sm", "md": "" }
+  },
+  "code": {
+    "line": "wb-ls-line",
+    "number": "wb-ls-num",
+    "text": "wb-ls-text",
+    "indent": "wb-ls-indent",
+    "role": "wb-ls-syn-{role}",
+    "indentWidth": "wb-ls-in-{n}",
+    "tab": "wb-ls-tab-{n}",
+    "maxIndent": 24,
+    "breakAfter": ".(,"
+  },
+  "words": [
+    { "from": "designs/workspace-layer/data/layer.json", "at": "/words/0/set" },
+    {
+      "set": {
+        "title": "The SRE dashboard",
+        "about": "An operations dashboard is a workspace: the same situation a person sets for the settlement platform (its stores, batches, peak, partners, regions), the same math and the same architecture choices, and from them the signals the platform would show, drawn as clean charts. Every tile is data under the block contract; every chart is one of five kinds the engine draws from values; nothing is measured here, and the build replaces the generated signals with the estate's own telemetry under the same contract.",
+        "back": "All dashboards",
+        "workspaces": "Dashboards",
+        "workspacesAbout": "Each is one JSON document under the workspace contract, taking its situation from the workspace it watches. Its page is built when it is asked for, after every check, and nothing else exists for it.",
+        "proves": [
+          "A dashboard is a workspace and nothing else: a JSON document that names the situation it watches (another workspace's file, read where it lives) and declares only what is its own: a time range, the signals, what is derived, and the tiles.",
+          "The situation drives the signals: each signal's level, peak share, rows, spikes and span are formulas over the inputs, the math and the decisions, so moving a control on the left moves every chart; the architecture on the right follows the same situation.",
+          "Five chart kinds serve every tile (a gauge, a stat with its change and sparkline, a series with its reference, bars, a heatmap), each drawn as inline SVG from values, every color a class of the stylesheet, every word it says recorded and read back by the check.",
+          "The SLO is arithmetic over the signals: availability, error budget left, burn rate and headroom are derived values, and their tiles color by declared bands.",
+          "The look is the clean finance look: airy rounded tiles, one accent, large numbers with their change in green or red, thin lines over soft gradients, a dotted reference, pill tabs for the range, small muted labels, in Dark and Light.",
+          "Everything is native and cheap: the range is a radio group, the situation is a form, the page is a few kilobytes of JSON built in milliseconds, and no page or page data is written for it."
+        ]
+      }
+    }
+  ]
+}

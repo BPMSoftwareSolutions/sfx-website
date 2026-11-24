@@ -16,23 +16,25 @@
  *   --settle   milliseconds the page is left after loading, so the figures' runtimes take their figures (default 2500)
  *   --inputs   the situation to open the page at, as its address carries it (stores=5000&regions=3)
  *   --drag     drags a panel's splitter by so many pixels before the screenshot (left:-120, right:80), and prints the panel's width before and after
+ *   --design   another design built on this layer, by its folder under designs/ (sre-dashboard): its workspaces, its review
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT } from './layer.mjs';
-import { start } from './serve.mjs';
+import { start, rootOf } from './serve.mjs';
 
 const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-learning-studio-spatial-v05/scripts/chrome-pipe.mjs')).href);
-const args = process.argv.slice(2);
+const args = process.argv.slice(2), root = rootOf(args);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
+option('--design');
 const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs'), drag = option('--drag');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const [id, out] = args;
 if (!id || !out) { console.error('usage: look.mjs <workspace-id | review> <out-dir> [--theme dark|light] [--at <id>] [--open <id>,...] [--settle <ms>]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
 
-const server = await start(0);
+const server = await start(0, root);
 const browser = await launch({ webgl: true });
 const page = await browser.page({ width, height });
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));

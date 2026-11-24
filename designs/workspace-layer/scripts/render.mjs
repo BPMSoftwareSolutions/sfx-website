@@ -4,12 +4,14 @@
  * read where it lives. One grammar of parts (contracts/block.draft.schema.json) draws every type, and one resolver binds every value: a reference
  * (@source/path), a template ({@source/path} among words), words with a treatment, the app's template filled, one record or one run of blocks for each
  * member of a list. The situation a person sets (the workspace's inputs, carried by the page's address), the math that follows from it and the
- * decisions it makes (scripts/math.mjs) stand in the same scope as what the workspace reads, so a block, a figure's words and a figure's marks are
- * bound to them alike. The renderer holds no word, class or markup of any workspace: what a block draws is its type's data, what it says is the
- * workspace's sources. It records every word it draws, every figure it places and every finding, so the check (scripts/check.mjs) reads the words back
- * from the page and holds each figure to the infographic layer's checks.
+ * decisions it makes (scripts/math.mjs), the signals the situation would show (scripts/signals.mjs) and what is derived from those, stand in the same
+ * scope as what the workspace reads, so a block, a chart, a figure's words and a figure's marks are bound to them alike. A workspace may take its
+ * situation from another (situation: { file }): that one's reads, inputs, math, decisions and signals first, its own laid over them. The renderer
+ * holds no word, class or markup of any workspace: what a block draws is its type's data, what it says is the workspace's sources. It records every
+ * word it draws, every figure it places and every finding, so the check (scripts/check.mjs) reads the words back from the page and holds each figure to
+ * the infographic layer's checks.
  *
- *   import { renderWorkspace, problems, inputsOf } from './render.mjs';
+ *   import { renderWorkspace, problems, inputsOf, effective } from './render.mjs';
  *   renderWorkspace(L, id, { theme, inputs, figures })  -> { top, html, panels, form, title, words, findings, figures, blocks, values, query }: the top
  *                                                          bar's blocks, the page's, the side panels', whether the page is a form, its title, every
  *                                                          word drawn, every finding, every figure placed (kind, reference, layout, overrides, size),
@@ -17,12 +19,15 @@
  *   problems(L, id, { figures, inputs })                -> string[]: every way the workspace breaks its contract, names a block type, slot, glyph,
  *                                                          language, diagram, infographic or mark that is not there, draws a reference with nothing
  *                                                          behind it, or writes a formula or decision that cannot be read, in every theme
+ *   effective(L, ws)                                    -> { ws, found }: the workspace with the situation it names laid under it
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, contracts, said, readsOf, fill } from './layer.mjs';
 import { evaluate, truthy } from './math.mjs';
+import { signalsOf, statOf } from './signals.mjs';
+import { chart } from './charts.mjs';
 
 const { escapeHtml: esc } = await import(pathToFileURL(path.join(ROOT, 'src/lib/html.js')).href);
 const { icon, iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
@@ -275,7 +280,22 @@ function drawPart(part, scope, ctx) {
   if ('code' in part) return drawCode(part.code, scope, ctx);
   if ('figure' in part) return drawFigure(part.figure, scope, ctx);
   if ('mark' in part) return drawMark(part, scope, ctx);
+  if ('chart' in part) return drawChart(part.chart, scope, ctx);
   return drawText(resolve(part.text, scope, ctx), scope, ctx);
+}
+
+/**
+ * A chart of the block grammar (scripts/charts.mjs): its kind and every field resolved where the block stands (a value, a signal's series, a document
+ * of lines or bands), drawn as inline SVG (a stat's number and change as words over its sparkline) whose every color is a class; every word it says
+ * (its value, its change, its ticks, its legend, its label for a reader who cannot see it) is recorded.
+ * @param {any} spec @param {Scope} scope @param {Ctx} ctx
+ */
+function drawChart(spec, scope, ctx) {
+  const data = resolveData(spec, scope, ctx);
+  const drawn = chart(data);
+  if (!drawn) { ctx.finding(`chart: no kind is named ${String(data.kind)}`); return ''; }
+  for (const w of drawn.words) ctx.say(w);
+  return drawn.html;
 }
 
 /** The class tokens a part draws: each a literal, a template or a reference; a token with nothing behind a reference is dropped. @param {any} cls @param {Scope} scope @param {Ctx} ctx */
@@ -425,7 +445,8 @@ function drawFigure(fig, scope, ctx) {
 
 /**
  * The situation as set: each input's value from the page's address (a number clamped to its range and rounded to its step, a choice among its options),
- * else its default; and the controls, one record per input with its value, which the controls block draws.
+ * else its default; the controls, one record per input with its value, which the controls block draws (@controls); and the same records by the
+ * input's name (@control/<name>), for a block that draws one control of its own.
  * @param {Record<string, any>} decl @param {Record<string, string>} given
  */
 export function inputsOf(decl, given) {
@@ -433,6 +454,8 @@ export function inputsOf(decl, given) {
   const values = {};
   /** @type {any[]} */
   const controls = [];
+  /** @type {Record<string, any>} */
+  const control = {};
   for (const [name, d] of Object.entries(decl)) {
     /** @type {number | string} */
     let v;
@@ -446,18 +469,22 @@ export function inputsOf(decl, given) {
       v = d.options.some((/** @type {any} */ o) => o.id === given[name]) ? given[name] : d.default;
     }
     values[name] = v;
-    controls.push(record({
+    control[name] = record({
       name, label: d.label, kind: d.kind, number: d.kind === 'number', choice: d.kind === 'choice', value: v, min: d.min, max: d.max, step: d.step ?? 1, unit: d.unit, about: d.about, glyph: d.glyph, picture: d.picture,
       options: d.kind === 'choice' ? d.options.map((/** @type {any} */ o) => record({ id: o.id, label: o.label, selected: o.id === v })) : undefined,
-    }));
+    });
+    controls.push(control[name]);
   }
-  return { values, controls };
+  return { values, controls, control };
 }
 
 /**
- * The math and the decisions, from the situation: each formula evaluated over the inputs and what came before it (scripts/math.mjs), each decision the
- * first of its options whose condition holds (the suggestion), its words with the numbers that decided it, and, where the person picked another of its
- * candidates (choose-<decision> on the page's address), that pick in use beside the suggestion.
+ * The math, the decisions, the signals and what is derived, from the situation, in that order: each formula evaluated over the inputs and what came
+ * before it (scripts/math.mjs); each decision the first of its options whose condition holds (the suggestion), its words with the numbers that decided
+ * it, and, where the person picked another of its candidates (choose-<decision> on the page's address), that pick in use beside the suggestion; each
+ * signal generated from its level and shape (scripts/signals.mjs), its statistics named in a formula as {<signal>-now}, -min, -max, -mean, -p95, -sum,
+ * -change and -change-share; and each derived value a formula over all of it. Every number the math and the derived values come to stands in @facts
+ * too, a record with its label, unit, digits and the words it is written with.
  * @param {any} ws @param {Record<string, number | string>} values @param {Ctx} ctx @param {Record<string, string>} given
  */
 function derive(ws, values, ctx, given) {
@@ -467,7 +494,11 @@ function derive(ws, values, ctx, given) {
   const picks = {};
   /** @type {Record<string, any>} */
   const decisions = {};
-  const at = (/** @type {string} */ name) => (name in values ? values[name] : name in math ? math[name] : name in picks ? picks[name] : undefined);
+  /** @type {Record<string, any>} */
+  let signals = {};
+  /** @type {Record<string, number>} */
+  const derived = {};
+  const at = (/** @type {string} */ name) => (name in values ? values[name] : name in math ? math[name] : name in picks ? picks[name] : name in derived ? derived[name] : statOf(signals, name));
   for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) {
     try {
       const v = evaluate(m.is, at);
@@ -505,22 +536,59 @@ function derive(ws, values, ctx, given) {
       candidates: candidates.map((id) => record({ id, selected: id === override })), ...words,
     });
   }
-  return { math, decisions };
+  signals = signalsOf(ws.signals ?? {}, at, (f) => ctx.finding(f));
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) {
+    try {
+      const v = evaluate(m.is, at);
+      if (typeof v !== 'number' || !Number.isFinite(v)) { ctx.finding(`derived ${name}: ${m.is} comes to ${JSON.stringify(v)}, not a number`); derived[name] = 0; } else derived[name] = v;
+    } catch (e) { ctx.finding(`derived ${name}: ${/** @type {Error} */ (e).message}`); derived[name] = 0; }
+  }
+  /** @type {Record<string, any>} */
+  const facts = {};
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) facts[name] = record({ name, value: math[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, words: format(math[name], m.digits ?? 0) });
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) facts[name] = record({ name, value: derived[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, words: format(derived[name], m.digits ?? 0) });
+  return { math, decisions, signals, derived, facts };
 }
 
 /**
- * A workspace drawn: its blocks, in order, in a scope of what it reads, its vars, @app (the workbench's address), the situation as set (@inputs, and
- * @controls for the controls block), the math (@math) and the decisions (@decisions).
+ * The workspace as it stands with the situation it names (situation: { file }, another workspace, read where it lives): that one's reads, vars, inputs,
+ * math, decisions, signals and derived values first, this one's laid over them by name. A dashboard so reads the same situation as the page it watches
+ * and declares only what is its own; nothing is copied, and the file is read each time the page is built.
+ * @param {import('./layer.mjs').Layer} L @param {any} ws @param {string[]} [seen] @returns {{ ws: any, found: string[] }}
+ */
+export function effective(L, ws, seen = []) {
+  if (!ws?.situation) return { ws, found: [] };
+  const file = ws.situation.file;
+  if (seen.includes(file)) return { ws, found: [`situation: ${file} names itself, through ${seen.join(', ')}`] };
+  if (!fs.existsSync(path.join(ROOT, file))) return { ws, found: [`situation: there is no file ${file}`] };
+  /** @type {any} */
+  let base;
+  try { base = JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8')); } catch (e) { return { ws, found: [`situation: ${file} cannot be read: ${/** @type {Error} */ (e).message}`] }; }
+  const { validators } = contracts();
+  if (!validators.workspace(base)) return { ws, found: said(`situation ${file}`, validators.workspace.errors) };
+  const inner = effective(L, base, [...seen, file]);
+  const over = (/** @type {string} */ k) => { const o = { ...(inner.ws[k] ?? {}), ...(ws[k] ?? {}) }; return Object.keys(o).length ? o : undefined; };
+  const merged = { ...ws };
+  for (const k of ['reads', 'vars', 'inputs', 'math', 'decisions', 'signals', 'derived']) { const o = over(k); if (o) merged[k] = o; else delete merged[k]; }
+  return { ws: merged, found: inner.found };
+}
+
+/**
+ * A workspace drawn: its blocks, in order, in a scope of what it reads, its vars, @app (the workbench's address), the situation as set (@inputs, with
+ * @controls for the controls block and @control/<name> for one control), the math (@math), the decisions (@decisions), the signals (@signals), the
+ * derived values (@derived) and the facts (@facts: each number of the math and the derived values with its label, unit and words).
  * @param {import('./layer.mjs').Layer} L @param {string} id @param {{ theme?: string, inputs?: Record<string, string>, figures?: any }} [options]
  */
 export function renderWorkspace(L, id, options = {}) {
-  const ws = L.workspaces[id], theme = options.theme ?? L.layer.themes.default;
+  const theme = options.theme ?? L.layer.themes.default;
   /** @type {Ctx} */
   const ctx = {
     L, id, theme, F: options.figures ?? null, query: {}, words: new Set(), findings: [], figures: [], blocks: 0, titles: new Map(),
     say(s) { if (s !== undefined && s !== null && String(s) !== '') this.words.add(String(s)); },
     finding(f) { if (!this.findings.includes(f)) this.findings.push(f); },
   };
+  const { ws, found: inherited } = effective(L, L.workspaces[id]);
+  for (const f of inherited) ctx.finding(f);
   const { sources, found } = readsOf(L, ws);
   for (const f of found) ctx.finding(f);
   const names = new Map(Object.entries(sources));
@@ -528,15 +596,19 @@ export function renderWorkspace(L, id, options = {}) {
     if (names.has(k)) ctx.finding(`vars ${k}: a read is already named ${k}`);
     names.set(k, v);
   }
-  for (const k of ['app', 'inputs', 'controls', 'math', 'decisions']) if (names.has(k)) ctx.finding(`${k} is the layer's own name; a read or var may not take it`);
+  for (const k of ['app', 'inputs', 'controls', 'control', 'math', 'decisions', 'signals', 'derived', 'facts']) if (names.has(k)) ctx.finding(`${k} is the layer's own name; a read or var may not take it`);
   names.set('app', L.layer.app);
-  const { values, controls } = inputsOf(ws.inputs ?? {}, options.inputs ?? {});
+  const { values, controls, control } = inputsOf(ws.inputs ?? {}, options.inputs ?? {});
   for (const [k, v] of Object.entries(values)) if (options.inputs?.[k] !== undefined) ctx.query[k] = String(v);
-  const { math, decisions } = derive(ws, values, ctx, options.inputs ?? {});
+  const { math, decisions, signals, derived, facts } = derive(ws, values, ctx, options.inputs ?? {});
   names.set('inputs', record(values));
   names.set('controls', controls);
+  names.set('control', record(control));
   names.set('math', record(math));
   names.set('decisions', decisions);
+  names.set('signals', record(signals));
+  names.set('derived', record(derived));
+  names.set('facts', record(facts));
   const scope = new Scope(names, null, false);
   const t = ws.title === undefined ? id : resolve(ws.title, scope, ctx);
   const title = t === undefined ? id : wordsOf(t);
@@ -568,7 +640,8 @@ export function problems(L, id, options = {}) {
   const { validators } = contracts();
   if (!validators.workspace(ws)) return said(`${L.layer.workspaces}/${id}.json`, validators.workspace.errors);
   /** @type {string[]} */
-  const found = [];
+  const found = [...effective(L, ws).found];
+  if (found.length) return found.map((f) => `${L.layer.workspaces}/${id}.json: ${f}`);
   if (ws.theme && !L.layer.themes.list.some((/** @type {any} */ t) => t.id === ws.theme)) found.push(`${id}: no theme is named ${ws.theme}`);
   for (const t of L.layer.themes.list) for (const f of renderWorkspace(L, id, { theme: t.id, inputs: options.inputs, figures: options.figures }).findings) if (!found.includes(f)) found.push(f);
   return found.map((f) => `${L.layer.workspaces}/${id}.json: ${f}`);

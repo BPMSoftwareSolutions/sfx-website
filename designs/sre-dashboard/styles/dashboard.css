@@ -1,0 +1,87 @@
+/* The SRE dashboard (designs/sre-dashboard): the clean finance look over the workspace layer's shell. Airy rounded tiles on a twelve-column grid, one
+ * accent, large tabular numbers with their change in green or red, thin lines over soft gradients, a dotted reference, pill tabs for the range, small
+ * muted labels. Every color is a token here, set for Dark and again for Light; a chart's tone (ch-t-*) sets currentColor, and the chart's strokes,
+ * fills and gradient stops take it. scripts/check.mjs holds that every class here is drawn and every class drawn is styled. */
+.sd{container-type:inline-size;--sd-tile:#1b1c1e;--sd-line:#2b2d30;--sd-text:#e8eaed;--sd-muted:#9aa0a6;--sd-accent:#8ab4f8;--sd-on-accent:#0b1a33;--sd-good:#81c995;--sd-fair:#fdd663;--sd-poor:#f28b82;--sd-violet:#c58af9;--sd-teal:#78d9ec;--sd-track:#2b2d30;--sd-heat-0:#1f2633;--sd-heat-1:#273f5f;--sd-heat-2:#2f598a;--sd-heat-3:#3b75b7;--sd-heat-4:#5e96db;--sd-heat-5:#8ab4f8;color:var(--sd-text);padding:4px 0 24px}
+[data-theme="light"] .sd{--sd-tile:#fff;--sd-line:#dadce0;--sd-text:#202124;--sd-muted:#5f6368;--sd-accent:#1a73e8;--sd-on-accent:#fff;--sd-good:#137333;--sd-fair:#b06000;--sd-poor:#c5221f;--sd-violet:#8430ce;--sd-teal:#007b83;--sd-track:#e8eaed;--sd-heat-0:#e8f0fe;--sd-heat-1:#c6dafc;--sd-heat-2:#a1c2fa;--sd-heat-3:#7baaf7;--sd-heat-4:#4d8df4;--sd-heat-5:#1a73e8}
+
+/* The head: the title and the situation in a line at the left, the range pills at the right. */
+.sd-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:8px 0 18px}
+.sd-head-main{min-width:0}
+.sd-title{margin:0;font-size:22px;font-weight:500;letter-spacing:-.01em;line-height:1.2}
+.sd-note{margin:6px 0 0;font-size:13px;color:var(--sd-muted);line-height:1.5}
+.sd-tools{display:flex;align-items:center;gap:10px}
+.sd-pills{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--sd-line);border-radius:999px;background:var(--sd-tile)}
+.sd-pill{position:relative;display:inline-flex}
+.sd-pill input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.sd-pill span{display:inline-block;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--sd-muted);line-height:1.2;transition:background .15s,color .15s}
+.sd-pill input:checked+span{background:var(--sd-accent);color:var(--sd-on-accent)}
+.sd-pill input:focus-visible+span{outline:2px solid var(--sd-accent);outline-offset:2px}
+.sd-pill:hover input:not(:checked)+span{color:var(--sd-text)}
+
+/* The grid of tiles. */
+.sd-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.sd-tile{grid-column:span 12;min-width:0;box-sizing:border-box;padding:14px 16px 12px;border:1px solid var(--sd-line);border-radius:16px;background:var(--sd-tile)}
+.sd-w-2{grid-column:span 2}
+.sd-w-3{grid-column:span 3}
+.sd-w-4{grid-column:span 4}
+.sd-w-6{grid-column:span 6}
+.sd-w-8{grid-column:span 8}
+.sd-tile-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
+.sd-tile-title{margin:0;font-size:13px;font-weight:500;color:var(--sd-muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd-tile-note{font-size:11.5px;color:var(--sd-muted);white-space:nowrap;opacity:.8}
+.sd-tile-body{min-width:0}
+
+/* The charts: inline SVG scaled to the tile; the tone sets currentColor. */
+.ch{display:block;width:100%;height:auto;overflow:visible}
+.ch text{font-family:inherit}
+.ch-t-accent{color:var(--sd-accent)}
+.ch-t-good{color:var(--sd-good)}
+.ch-t-fair{color:var(--sd-fair)}
+.ch-t-poor{color:var(--sd-poor)}
+.ch-t-violet{color:var(--sd-violet)}
+.ch-t-teal{color:var(--sd-teal)}
+.ch-value{fill:var(--sd-text);font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ch-unit{fill:var(--sd-muted)}
+.ch-tick{fill:var(--sd-muted);font-size:9px;font-variant-numeric:tabular-nums}
+.ch-legend{fill:var(--sd-muted);font-size:9.5px}
+.ch-swatch{fill:currentColor}
+.ch-axis{stroke:var(--sd-line);stroke-width:1}
+.ch-line{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ch-dot{fill:currentColor}
+.ch-stop-a{stop-color:currentColor;stop-opacity:.3}
+.ch-stop-b{stop-color:currentColor;stop-opacity:0}
+.ch-area{stroke:none}
+.ch-reference{stroke:var(--sd-muted);stroke-width:1;stroke-dasharray:3 3}
+.ch-reference-label{fill:var(--sd-muted)}
+.ch-bar{fill:currentColor;opacity:.85}
+.ch-gauge-track{fill:none;stroke:var(--sd-track);stroke-linecap:round}
+.ch-gauge-band{fill:none;stroke:currentColor;opacity:.22}
+.ch-gauge-value{fill:none;stroke:currentColor;stroke-linecap:round}
+.ch-stat{padding-top:2px}
+.ch-stat-value{margin:0;font-size:26px;font-weight:500;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--sd-text)}
+.ch-stat-value .ch-unit{margin-left:5px;font-size:12px;font-weight:400;letter-spacing:0;color:var(--sd-muted)}
+.ch-spark{display:block;width:100%;height:40px;margin-top:8px}
+.ch-gauge{max-width:230px;margin:0 auto}
+.ch-series,.ch-bars{margin-top:2px}
+.ch-heatmap{margin-top:6px}
+.ch-delta{margin:5px 0 0;font-size:12px;font-weight:500;line-height:1.3;color:var(--sd-muted)}
+.ch-delta.ch-t-good{color:var(--sd-good)}
+.ch-delta.ch-t-poor{color:var(--sd-poor)}
+.ch-delta-label{font-weight:400;color:var(--sd-muted)}
+.ch-heat-0{fill:var(--sd-heat-0)}
+.ch-heat-1{fill:var(--sd-heat-1)}
+.ch-heat-2{fill:var(--sd-heat-2)}
+.ch-heat-3{fill:var(--sd-heat-3)}
+.ch-heat-4{fill:var(--sd-heat-4)}
+.ch-heat-5{fill:var(--sd-heat-5)}
+
+/* The grid answers to the view it stands in (the panels narrow it): the KPI tiles go three to a row, then two; the wide tiles take the row. */
+@container (max-width:1100px){
+  .sd-w-2{grid-column:span 4}
+}
+@container (max-width:700px){
+  .sd-w-2,.sd-w-3,.sd-w-4{grid-column:span 6}
+  .sd-w-6,.sd-w-8{grid-column:span 12}
+  .sd-head{align-items:flex-start}
+}

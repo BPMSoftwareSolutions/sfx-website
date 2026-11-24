@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "tile",
+  "label": "Tile",
+  "meaning": "A tile of the dashboard's grid: its title and a note at the top, its body (a chart) below, as many of the twelve columns wide as it says.",
+  "slots": {
+    "title": { "kind": "text", "required": true },
+    "note": { "kind": "text", "about": "A small word beside the title: the unit, the objective, the capacity." },
+    "span": { "kind": "value", "required": true, "about": "How many of the grid's twelve columns it takes: 2, 3, 4, 6 or 8." },
+    "body": { "kind": "content", "required": true }
+  },
+  "parts": [
+    {
+      "tag": "section",
+      "class": "sd-tile sd-w-{@span}",
+      "children": [
+        {
+          "tag": "header",
+          "class": "sd-tile-head",
+          "children": [
+            { "tag": "h3", "class": "sd-tile-title", "text": "@title" },
+            { "tag": "span", "class": "sd-tile-note", "text": "@note", "when": "@note" }
+          ]
+        },
+        { "tag": "div", "class": "sd-tile-body", "slot": "@body" }
+      ]
+    }
+  ]
+}

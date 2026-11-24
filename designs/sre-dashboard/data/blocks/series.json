@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "series",
+  "label": "Series",
+  "meaning": "Lines over the range: a thin line per signal with a soft gradient under the first, a y axis of round ticks, the hours along the foot, a dotted reference (a capacity, an objective) with its word, and a legend.",
+  "slots": {
+    "lines": {
+      "kind": "data",
+      "required": true,
+      "about": "The lines, each { label, values, tone?, area? }."
+    },
+    "unit": {
+      "kind": "text"
+    },
+    "span": {
+      "kind": "value",
+      "about": "The hours the values cover. Absent: 24."
+    },
+    "end": {
+      "kind": "value",
+      "about": "The hour of the day they end at. Absent: 24."
+    },
+    "digits": {
+      "kind": "value"
+    },
+    "max": {
+      "kind": "value",
+      "about": "The top of the y axis. Absent: a round number over the highest value."
+    },
+    "reference": {
+      "kind": "value",
+      "about": "A value drawn as a dotted line across the plot."
+    },
+    "reference-label": {
+      "kind": "text"
+    },
+    "width": {
+      "kind": "value",
+      "about": "The chart's width in its own units, about the tile's width in pixels: 560 for a tile 8 wide, 400 for 6, 260 for 4, 190 for 3. Absent: 400."
+    }
+  },
+  "parts": [
+    {
+      "chart": {
+        "kind": "series",
+        "lines": "@lines",
+        "unit": "@unit",
+        "span": "@span",
+        "end": "@end",
+        "digits": "@digits",
+        "max": "@max",
+        "reference": "@reference",
+        "reference-label": "@reference-label",
+        "width": "@width"
+      }
+    }
+  ]
+}

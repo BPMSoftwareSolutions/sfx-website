@@ -5,41 +5,107 @@
   "description": "The candidates a workspace's decisions pick among, each with its kind (a cloud service, a dependency, a vendor's application, a design choice), its mark (an artwork asset of the infographic layer's catalogs) or a glyph, its role in a sentence and the qualification it must meet. A workspace reads a catalog like any file and binds a decision's pick to a candidate by id (@platform/candidates/{@decisions/store/pick}/title).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "title", "about", "kinds", "candidates"],
+  "required": [
+    "$schema",
+    "id",
+    "title",
+    "about",
+    "kinds",
+    "candidates"
+  ],
   "properties": {
-    "$schema": { "const": "../../contracts/choices.draft.schema.json" },
-    "id": { "$ref": "#/$defs/name", "description": "Its name: the file's own (data/choices/<id>.json)." },
-    "title": { "$ref": "#/$defs/words" },
-    "about": { "$ref": "#/$defs/words" },
+    "$schema": {
+      "type": "string",
+      "pattern": "^(../)+(workspace-layer/)?contracts/choices.draft.schema.json$",
+      "description": "This contract, by path from the file: ../../contracts/choices.draft.schema.json for the workspace layer's own data, through ../../../workspace-layer/ for another design's."
+    },
+    "id": {
+      "$ref": "#/$defs/name",
+      "description": "Its name: the file's own (data/choices/<id>.json)."
+    },
+    "title": {
+      "$ref": "#/$defs/words"
+    },
+    "about": {
+      "$ref": "#/$defs/words"
+    },
     "kinds": {
       "type": "object",
       "minProperties": 1,
-      "propertyNames": { "$ref": "#/$defs/name" },
-      "additionalProperties": { "$ref": "#/$defs/words" },
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/words"
+      },
       "description": "The kinds of candidate, each with its name as the page says it (cloud: Cloud service)."
     },
     "candidates": {
       "type": "object",
       "minProperties": 1,
-      "propertyNames": { "$ref": "#/$defs/name" },
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["title", "kind", "role"],
+        "required": [
+          "title",
+          "kind",
+          "role"
+        ],
         "properties": {
-          "title": { "$ref": "#/$defs/words" },
-          "kind": { "$ref": "#/$defs/name", "description": "One of the catalog's kinds." },
-          "mark": { "$ref": "#/$defs/name", "description": "Its product's mark: an artwork asset the infographic layer's catalogs hold (mark-terraform)." },
-          "glyph": { "$ref": "#/$defs/name", "description": "One of the app's glyphs, where it has no mark of its own (a vendor's interface, a design choice)." },
-          "role": { "$ref": "#/$defs/words", "description": "What it does in the design, in a sentence." },
-          "qualification": { "$ref": "#/$defs/words", "description": "What it must meet to be picked." }
+          "title": {
+            "$ref": "#/$defs/words"
+          },
+          "kind": {
+            "$ref": "#/$defs/name",
+            "description": "One of the catalog's kinds."
+          },
+          "mark": {
+            "$ref": "#/$defs/name",
+            "description": "Its product's mark: an artwork asset the infographic layer's catalogs hold (mark-terraform)."
+          },
+          "glyph": {
+            "$ref": "#/$defs/name",
+            "description": "One of the app's glyphs, where it has no mark of its own (a vendor's interface, a design choice)."
+          },
+          "role": {
+            "$ref": "#/$defs/words",
+            "description": "What it does in the design, in a sentence."
+          },
+          "qualification": {
+            "$ref": "#/$defs/words",
+            "description": "What it must meet to be picked."
+          }
         },
-        "anyOf": [{ "required": ["mark"] }, { "required": ["glyph"] }]
+        "anyOf": [
+          {
+            "required": [
+              "mark"
+            ]
+          },
+          {
+            "required": [
+              "glyph"
+            ]
+          }
+        ]
       }
     }
   },
   "$defs": {
-    "name": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z][a-z0-9-]*$" },
-    "words": { "type": "string", "minLength": 1, "maxLength": 400, "pattern": "^\\S(?:[\\s\\S]*\\S)?$" }
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    }
   }
 }

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "dashboard",
+  "label": "Dashboard",
+  "meaning": "A dashboard: its head, then its tiles on a grid of twelve columns, each tile as wide as it says.",
+  "slots": {
+    "head": { "kind": "content", "about": "What stands over the grid: a dashboard head." },
+    "tiles": { "kind": "content", "required": true, "about": "The tiles, in order." }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "sd",
+      "children": [
+        { "slot": "@head" },
+        { "tag": "div", "class": "sd-grid", "slot": "@tiles" }
+      ]
+    }
+  ]
+}

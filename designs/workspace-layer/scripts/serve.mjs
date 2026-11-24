@@ -12,16 +12,19 @@
  * id while the server runs so its own trace, view and theme links find it. Nothing needs a restart: data is read on every request, and --watch restarts
  * the server when the layer's own code changes. Ctrl+C stops both.
  *
- *   node --watch designs/workspace-layer/scripts/serve.mjs [--port <port>]   then open the address it prints
+ * Another design built on this layer (its own data/layer.json, block types and workspaces; designs/sre-dashboard) is served by the same server with its
+ * folder as the root: its pages under its own served path, the stylesheets and runtime of any design under /designs/<design>/styles and /scripts.
  *
- *   import { start } from './serve.mjs';          a server on a port of its own (0: any free one)
- *   const s = await start(0); s.url; await s.close();
+ *   node --watch designs/workspace-layer/scripts/serve.mjs [--port <port>] [--design <folder under designs/>]   then open the address it prints
+ *
+ *   import { start } from './serve.mjs';          a server on a port of its own (0: any free one), for a design's root (default: this one)
+ *   const s = await start(0, root); s.url; await s.close();
  */
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, BASE, loadLayer } from './layer.mjs';
+import { DESIGN, ROOT, loadLayer } from './layer.mjs';
 import { problems, renderWorkspace } from './render.mjs';
 import { workspacePageOf, todayPageOf, reviewOf, refusedOf } from './pages.mjs';
 import { todayOf } from './today.mjs';
@@ -61,20 +64,22 @@ function proxy(req, res, origin) {
 /** The infographic layer's page of a figure it holds, as its address asks (trace, flows, embed, theme). @param {any} G @param {string} id @param {URL} url @param {string} theme */
 const figurePage = (G, id, url, theme) => ig.pages.pageOf(G, id, { trace: url.searchParams.get('trace') ?? undefined, theme, together: ({ all: true, one: false })[url.searchParams.get('flows') ?? ''], embed: url.searchParams.has('embed') });
 
-/** @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} origin */
-async function answer(req, res, origin) {
+/** @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {string} origin @param {string} root the design's folder */
+async function answer(req, res, origin, root) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, TEXT, 'GET only');
   let url;
   try { url = new URL(req.url ?? '/', 'http://127.0.0.1'); } catch { return send(res, 400, TEXT, 'bad address'); }
   const p = decodeURIComponent(url.pathname);
+  const L0 = loadLayer(root), BASE = L0.base;
   if (p === '/' || p === BASE.slice(0, -1)) { res.writeHead(302, { location: BASE }); return res.end(); }
-  if (p === BASE) { const L = loadLayer(), { theme, remember } = themeFor(L, url, req); return send(res, 200, HTML, await reviewOf(L, { theme, figures: figuresOf() }), remember); }
-  if (p === `${BASE}styles/workspace.css`) return send(res, 200, CSS, fs.readFileSync(path.join(DESIGN, 'styles/workspace.css')));
-  if (p === `${BASE}scripts/workspace.js`) return send(res, 200, JS, fs.readFileSync(path.join(DESIGN, 'scripts/workspace.js')));
+  if (p === BASE) { const { theme, remember } = themeFor(L0, url, req); return send(res, 200, HTML, await reviewOf(L0, { theme, figures: figuresOf() }), remember); }
+  // Any design's stylesheets and runtime, read where they are kept.
+  const asset = /^\/designs\/([a-z0-9-]+)\/(styles\/[A-Za-z0-9_.-]+\.css|scripts\/[A-Za-z0-9_.-]+\.js)$/.exec(p);
+  if (asset && fs.existsSync(path.join(ROOT, 'designs', asset[1], asset[2]))) return send(res, 200, asset[2].endsWith('.css') ? CSS : JS, fs.readFileSync(path.join(ROOT, 'designs', asset[1], asset[2])));
   // A workspace's page at the situation its address carries, after every check; the app's own page of the one it draws at parity, for the review.
   for (const [prefix, kind] of [[`${BASE}workspaces/`, 'page'], [`${BASE}today/`, 'today']]) {
     if (!p.startsWith(prefix)) continue;
-    const L = loadLayer(), id = p.slice(prefix.length), ws = L.workspaces[id], { theme, remember } = themeFor(L, url, req, ws?.theme);
+    const L = L0, id = p.slice(prefix.length), ws = L.workspaces[id], { theme, remember } = themeFor(L, url, req, ws?.theme);
     if (!ws) return send(res, 404, HTML, refusedOf(L, id, [L.words.noWorkspace.replace('{id}', id)], { theme }), remember);
     if (kind === 'today') {
       if (!ws.parity) return send(res, 404, TEXT, L.words.parityNone);
@@ -85,7 +90,7 @@ async function answer(req, res, origin) {
   }
   // A figure derived from an infographic with a workspace's overrides, at the situation the address carries: built with the infographic layer's own
   // modules, held to its checks, and kept under its own id for the links its page makes to itself.
-  const L0 = loadLayer(), Fg = L0.layer.figures;
+  const Fg = L0.layer.figures;
   if (p.startsWith(Fg.derived)) {
     const [wsId, figureId] = p.slice(Fg.derived.length).split('/'), ws = L0.workspaces[wsId];
     if (!ws) return send(res, 404, TEXT, L0.words.noWorkspace.replace('{id}', wsId));
@@ -123,24 +128,30 @@ async function answer(req, res, origin) {
   return proxy(req, res, origin);
 }
 
-/** A server on this machine, on a port (0: any free one), with the infographic layer's beside it. @param {number} port @returns {Promise<{url: string, close: () => Promise<void>}>} */
-export async function start(port) {
+/**
+ * A server on this machine, on a port (0: any free one), with the infographic layer's beside it, for a design's root (default: this one).
+ * @param {number} port @param {string} [root] @returns {Promise<{url: string, close: () => Promise<void>}>}
+ */
+export async function start(port, root = DESIGN) {
   const figures = await ig.serve.start(0);
-  const origin = new URL(figures.url).origin;
+  const origin = new URL(figures.url).origin, base = loadLayer(root).base;
   return new Promise((resolve, reject) => {
-    const server = http.createServer((req, res) => { answer(req, res, origin).catch((e) => { console.error(e); if (!res.headersSent) send(res, 500, TEXT, String(e?.stack ?? e)); }); });
+    const server = http.createServer((req, res) => { answer(req, res, origin, root).catch((e) => { console.error(e); if (!res.headersSent) send(res, 500, TEXT, String(e?.stack ?? e)); }); });
     server.on('error', reject);
     server.listen(port, '127.0.0.1', () => {
       const address = /** @type {import('node:net').AddressInfo} */ (server.address());
-      resolve({ url: `http://127.0.0.1:${address.port}${BASE}`, close: async () => { await figures.close(); await new Promise((done) => { server.closeAllConnections(); server.close(() => done(undefined)); }); } });
+      resolve({ url: `http://127.0.0.1:${address.port}${base}`, close: async () => { await figures.close(); await new Promise((done) => { server.closeAllConnections(); server.close(() => done(undefined)); }); } });
     });
   });
 }
 
+/** The design's folder a command line names (--design <folder under designs/>), else this one. @param {string[]} args */
+export const rootOf = (args) => { const at = args.indexOf('--design'); return at >= 0 ? path.join(ROOT, 'designs', args[at + 1]) : DESIGN; };
+
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
-  const args = process.argv.slice(2), at = args.indexOf('--port');
-  const s = await start(at >= 0 ? Number(args[at + 1]) : 4182);
-  console.log(`The workspace layer: ${s.url} (Ctrl+C stops it)`);
-  const L = loadLayer();
+  const args = process.argv.slice(2), at = args.indexOf('--port'), root = rootOf(args);
+  const s = await start(at >= 0 ? Number(args[at + 1]) : 4182, root);
+  const L = loadLayer(root);
+  console.log(`${L.words.title}: ${s.url} (Ctrl+C stops it)`);
   for (const id of Object.keys(L.workspaces)) console.log(`  ${s.url}workspaces/${id}`);
 }

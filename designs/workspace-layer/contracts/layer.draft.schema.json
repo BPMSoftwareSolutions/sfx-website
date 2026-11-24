@@ -5,12 +5,13 @@
   "description": "What every workspace's page shares: where the block types, the workspaces and the diagrams are read; the address of the app the pages link into; where the infographic layer's figures are and how one is embedded; the stylesheets a page loads; the themes a viewer may pick; the classes an icon's size and a line of code take; and every word the pages say that no workspace says.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "blocks", "workspaces", "choices", "diagrams", "app", "figures", "styles", "scripts", "themes", "icons", "code", "words"],
+  "required": ["$schema", "served", "blocks", "workspaces", "choices", "diagrams", "app", "figures", "styles", "scripts", "themes", "icons", "code", "words"],
   "properties": {
-    "$schema": { "const": "../contracts/layer.draft.schema.json" },
-    "blocks": { "$ref": "#/$defs/path", "description": "The folder of block types." },
+    "$schema": { "type": "string", "pattern": "^(\\.\\./)+(workspace-layer/)?contracts/layer\\.draft\\.schema\\.json$", "description": "This contract, by path from the design's data folder: ../contracts/… for the workspace layer's own, ../../workspace-layer/contracts/… for another design's layer." },
+    "served": { "$ref": "#/$defs/served", "description": "Where this layer's pages are served (/designs/<design>/): the review page there, each workspace under workspaces/." },
+    "blocks": { "anyOf": [{ "$ref": "#/$defs/path" }, { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/path" } }], "description": "The folder of block types, or several in order (another design's layer reads the workspace layer's types and adds its own)." },
     "workspaces": { "$ref": "#/$defs/path", "description": "The folder of workspaces." },
-    "choices": { "$ref": "#/$defs/path", "description": "The folder of catalogs of choices (contracts/choices.draft.schema.json): the candidates a workspace's decisions pick among, each with its kind, its mark and its role." },
+    "choices": { "anyOf": [{ "$ref": "#/$defs/path" }, { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/path" } }], "description": "The folder of catalogs of choices (contracts/choices.draft.schema.json), or several: the candidates a workspace's decisions pick among, each with its kind, its mark and its role." },
     "diagrams": { "$ref": "#/$defs/path", "description": "Where the Learning Studio keeps its diagrams, which a figure names by id." },
     "app": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^https://[a-z0-9.-]+(?:/[A-Za-z0-9_-]+)*$", "description": "The workbench's address, which a workspace's links start from (@app)." },
     "figures": {

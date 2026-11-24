@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "dashboard-head",
+  "label": "Dashboard head",
+  "meaning": "The head of a dashboard: its title, a line on the situation it shows, and its tools (the range) at the right.",
+  "slots": {
+    "title": { "kind": "text", "required": true },
+    "note": { "kind": "text", "about": "The situation in a line." },
+    "tools": { "kind": "content", "about": "What stands at the right: range pills." }
+  },
+  "parts": [
+    {
+      "tag": "header",
+      "class": "sd-head",
+      "children": [
+        {
+          "tag": "div",
+          "class": "sd-head-main",
+          "children": [
+            { "tag": "h2", "class": "sd-title", "text": "@title" },
+            { "tag": "p", "class": "sd-note", "text": "@note", "when": "@note" }
+          ]
+        },
+        { "tag": "div", "class": "sd-tools", "slot": "@tools", "when": "@tools" }
+      ]
+    }
+  ]
+}
