@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/block.draft.schema.json",
+  "id": "evidence-tag",
+  "label": "Evidence label",
+  "meaning": "An evidence label: its glyph and its words, never its color alone; its tip says what the kind can show. Without a tone it stands in the tag's own green.",
+  "slots": {
+    "kind": { "kind": "value", "required": true },
+    "tone": { "kind": "value", "about": "Its tone's class suffix (indigo, gold, orchid, muted); none for green, the tag's own." },
+    "glyph": { "kind": "value", "required": true },
+    "label": { "kind": "text", "required": true },
+    "title": { "kind": "text", "required": true, "about": "What the kind proves, as its tip." }
+  },
+  "parts": [
+    {
+      "tag": "span",
+      "class": ["wb-tag", "wb-tag-{@tone}", "wb-ls-evidence-tag"],
+      "attrs": { "data-evidence": "@kind", "title": "@title" },
+      "children": [{ "icon": "@glyph", "size": "xs" }, { "text": "@label" }]
+    }
+  ]
+}

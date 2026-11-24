@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-terraform",
+  "description": "Terraform: its mark, for Terraform, drawn from its vector (jsDelivr).",
+  "original": "8ece287cd5f297f7c369e6c5216cdd81c2613798ffae73d625908bcaa1884042.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

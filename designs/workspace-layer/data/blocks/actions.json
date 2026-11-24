@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/block.draft.schema.json",
+  "id": "actions",
+  "label": "Actions",
+  "meaning": "The page's way onward: buttons in a row, ghost or primary, a primary one with its arrow.",
+  "slots": {
+    "label": { "kind": "text", "required": true, "about": "What the row is, for a reader who cannot see it." },
+    "links": { "kind": "list", "required": true, "fields": { "href": "text", "text": "text", "kind": "value", "arrow": "flag" } }
+  },
+  "parts": [
+    {
+      "tag": "nav",
+      "class": "wb-row wb-ls-actions",
+      "attrs": { "aria-label": "@label" },
+      "children": [
+        {
+          "tag": "a",
+          "each": "@links",
+          "as": "link",
+          "class": ["wb-btn", "wb-btn-{@link/kind}"],
+          "attrs": { "href": "@link/href" },
+          "children": [{ "text": "@link/text" }, { "icon": "arrow-right", "size": "sm", "when": "@link/arrow" }]
+        }
+      ]
+    }
+  ]
+}

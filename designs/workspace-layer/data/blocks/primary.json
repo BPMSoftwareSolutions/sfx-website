@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/block.draft.schema.json",
+  "id": "primary",
+  "label": "Primary",
+  "meaning": "The page's first content under its head, spaced as the Learning Studio spaces it.",
+  "slots": {
+    "body": { "kind": "content", "required": true }
+  },
+  "parts": [
+    { "tag": "div", "class": "wb-ls-primary", "slot": "@body" }
+  ]
+}

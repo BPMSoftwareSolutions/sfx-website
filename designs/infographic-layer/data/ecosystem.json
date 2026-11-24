@@ -1160,6 +1160,56 @@
         512,
         512
       ]
+    },
+    "mark-terraform": {
+      "sha256": "4ed53265a95cd867320a72bf79d15f936f974b56faa2baf00f927fbd745b84a6",
+      "description": "Terraform: its mark, for Terraform, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-terraform",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-helm": {
+      "sha256": "2279520d7318dc5c5191dfad0352df7ef4feebf2095d19e8eba97a95983370c5",
+      "description": "Helm: its mark, for Helm, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-helm",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-helm-white": {
+      "sha256": "e2b7f444238118872bed8cc3c5eed5eb6dc61b76e7e2ef832e1cffe774974dd0",
+      "description": "Helm: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-helm-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-cloud-spanner": {
+      "sha256": "68b74e3ba2506739cb32937e9b1b000427b8b6fe4fbb9b91857df1fd63b894f8",
+      "description": "Cloud Spanner: its mark, for Cloud Spanner, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-cloud-spanner",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-google-cloud-storage": {
+      "sha256": "13f6952cbd4617cd9314a51a535468482d7ef0145da125bf4d8f28e5d6ee1a6b",
+      "description": "Cloud Storage: its mark, for Cloud Storage, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-google-cloud-storage",
+      "size": [
+        512,
+        512
+      ]
     }
   }
 }

@@ -1,0 +1,21 @@
+{
+  "$schema": "../contracts/hooks.draft.schema.json",
+  "script": "designs/workspace-layer/scripts/workspace.js",
+  "selectors": [
+    { "selector": "[data-ws-inputs]", "purpose": "The situation's form: a change to any of its controls submits it, so the page draws again from the new values." },
+    { "selector": "[data-ws-input]", "purpose": "A control of the situation: a range, or a select." },
+    { "selector": "[data-ws-value-for]", "purpose": "The readout beside a range, which says its value as it moves." },
+    { "selector": "[data-ws-go]", "purpose": "The form's own button, for a page with no script; put away once a change submits the form itself." }
+  ],
+  "toggledClasses": [],
+  "checkedClasses": [],
+  "readAttributes": [
+    { "attribute": "data-ws-value-for", "purpose": "Which control a readout shows." },
+    { "attribute": "data-ws-unit", "purpose": "The unit a readout says after its value." },
+    { "attribute": "name", "purpose": "Which input a control sets." }
+  ],
+  "setAttributes": [
+    { "attribute": "hidden", "purpose": "The form's own button, put away." }
+  ],
+  "customProperties": []
+}

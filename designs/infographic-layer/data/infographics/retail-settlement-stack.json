@@ -1,0 +1,657 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "retail-settlement-stack",
+  "title": "How the settlement stack works · Retail settlement",
+  "about": "The settlement system as rings, each adding a guarantee to the one inside it: contract and identity, admission and the claim, reconciliation on the partner's evidence, the read-only status view, and the platform around them, each layer's product by its mark. Beside them, what each layer guarantees. Placed on the retail settlement workspace, its marks bound to the situation's choices.",
+  "source": {
+    "description": "The Learning Studio's shared case study (src/content/workbench-learning-case-study.json): the target-neutral topology a batch follows and the candidate providers. The marks drawn are the choices for the case's default situation.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {
+    "size": [
+      2700,
+      560
+    ]
+  },
+  "opening": false,
+  "things": [
+    {
+      "id": "panel",
+      "role": "group",
+      "object": "stack-panel",
+      "box": [
+        0,
+        0,
+        1600,
+        560
+      ],
+      "label": "How the Settlement Stack Works",
+      "vars": {
+        "tone": "navy"
+      }
+    },
+    {
+      "id": "platform",
+      "role": "group",
+      "object": "stack-layer",
+      "box": [
+        24,
+        96,
+        1552,
+        448
+      ],
+      "label": "Platform · ships, guards and observes every batch",
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "reading",
+      "role": "group",
+      "object": "stack-layer",
+      "box": [
+        48,
+        156,
+        1504,
+        372
+      ],
+      "label": "Reading · a status that names its source and freshness",
+      "vars": {
+        "tone": "navy"
+      }
+    },
+    {
+      "id": "reconciling",
+      "role": "group",
+      "object": "stack-layer",
+      "box": [
+        72,
+        216,
+        1456,
+        296
+      ],
+      "label": "Reconciliation · the partner's evidence decides",
+      "vars": {
+        "tone": "teal"
+      }
+    },
+    {
+      "id": "claiming",
+      "role": "group",
+      "object": "stack-layer",
+      "box": [
+        96,
+        276,
+        1408,
+        220
+      ],
+      "label": "Admission and claim · one durable claim per batch",
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "contract",
+      "role": "group",
+      "object": "stack-layer",
+      "box": [
+        120,
+        336,
+        1360,
+        144
+      ],
+      "label": "Contract and identity · the core every caller shares",
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "l-provisioning",
+      "role": "label",
+      "object": "stack-logo",
+      "box": [
+        1320,
+        104,
+        44,
+        44
+      ],
+      "label": "Terraform",
+      "artwork": {
+        "logo": {
+          "asset": "mark-terraform"
+        }
+      }
+    },
+    {
+      "id": "l-build",
+      "role": "label",
+      "object": "stack-logo",
+      "box": [
+        1372,
+        104,
+        44,
+        44
+      ],
+      "label": "Cloud Build",
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud"
+        }
+      }
+    },
+    {
+      "id": "l-release",
+      "role": "label",
+      "object": "stack-logo",
+      "box": [
+        1424,
+        104,
+        44,
+        44
+      ],
+      "label": "Cloud Deploy",
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud"
+        }
+      }
+    },
+    {
+      "id": "l-telemetry",
+      "role": "label",
+      "object": "stack-logo",
+      "box": [
+        1476,
+        104,
+        44,
+        44
+      ],
+      "label": "OpenTelemetry",
+      "artwork": {
+        "logo": {
+          "asset": "mark-opentelemetry"
+        }
+      }
+    },
+    {
+      "id": "l-cache",
+      "role": "label",
+      "object": "stack-logo",
+      "box": [
+        1452,
+        164,
+        44,
+        44
+      ],
+      "label": "Read the store",
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud"
+        }
+      }
+    },
+    {
+      "id": "l-claim",
+      "role": "label",
+      "object": "stack-logo",
+      "box": [
+        1376,
+        284,
+        44,
+        44
+      ],
+      "label": "Cloud SQL for PostgreSQL",
+      "artwork": {
+        "logo": {
+          "asset": "mark-postgresql"
+        }
+      }
+    },
+    {
+      "id": "l-artifacts",
+      "role": "label",
+      "object": "stack-logo",
+      "box": [
+        1428,
+        284,
+        44,
+        44
+      ],
+      "label": "Cloud Storage",
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud-storage"
+        }
+      }
+    },
+    {
+      "id": "l-compute",
+      "role": "label",
+      "object": "stack-logo",
+      "box": [
+        1324,
+        284,
+        44,
+        44
+      ],
+      "label": "Cloud Run",
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud"
+        }
+      }
+    },
+    {
+      "id": "l-gateway",
+      "role": "node",
+      "object": "stack-logo",
+      "box": [
+        1392,
+        344,
+        64,
+        64
+      ],
+      "label": "Cloud API Gateway",
+      "artwork": {
+        "logo": {
+          "asset": "mark-google-cloud"
+        }
+      }
+    },
+    {
+      "id": "inside",
+      "role": "note",
+      "object": "stack-text",
+      "box": [
+        144,
+        418,
+        900,
+        40
+      ],
+      "label": "Each layer adds a guarantee to the one inside it."
+    },
+    {
+      "id": "guarantees",
+      "role": "group",
+      "object": "stack-panel",
+      "box": [
+        1624,
+        0,
+        1076,
+        560
+      ],
+      "label": "What Each Layer Guarantees",
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "g-contract",
+      "role": "note",
+      "object": "stack-point",
+      "box": [
+        1656,
+        96,
+        1012,
+        71
+      ],
+      "label": "Contract: the same request means the same thing to every caller, and the caller's scope is explicit.",
+      "lines": [
+        "Contract: the same request means the same thing to every caller,",
+        "and the caller's scope is explicit."
+      ],
+      "glyph": "tick",
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "g-claim",
+      "role": "note",
+      "object": "stack-point",
+      "box": [
+        1656,
+        183,
+        1012,
+        71
+      ],
+      "label": "Claim: a batch is admitted once, with a receipt that is not a settlement.",
+      "lines": [
+        "Claim: a batch is admitted once, with a receipt",
+        "that is not a settlement."
+      ],
+      "glyph": "tick",
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "g-reconcile",
+      "role": "note",
+      "object": "stack-point",
+      "box": [
+        1656,
+        270,
+        1012,
+        71
+      ],
+      "label": "Reconciliation: settled means the partner's evidence says so, and a lost reply stays uncertain.",
+      "lines": [
+        "Reconciliation: settled means the partner's evidence says so,",
+        "and a lost reply stays uncertain."
+      ],
+      "glyph": "tick",
+      "vars": {
+        "tone": "teal"
+      }
+    },
+    {
+      "id": "g-reading",
+      "role": "note",
+      "object": "stack-point",
+      "box": [
+        1656,
+        357,
+        1012,
+        71
+      ],
+      "label": "Reading: a status names its source and its freshness, and never invents a settlement.",
+      "lines": [
+        "Reading: a status names its source and its freshness,",
+        "and never invents a settlement."
+      ],
+      "glyph": "tick",
+      "vars": {
+        "tone": "navy"
+      }
+    },
+    {
+      "id": "g-platform",
+      "role": "note",
+      "object": "stack-point",
+      "box": [
+        1656,
+        444,
+        1012,
+        71
+      ],
+      "label": "Platform: a release can be stopped or rolled back; the partner's effects cannot, and nobody pretends they can.",
+      "lines": [
+        "Platform: a release can be stopped or rolled back; the partner's",
+        "effects cannot, and nobody pretends they can."
+      ],
+      "glyph": "tick",
+      "vars": {
+        "tone": "slate"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "contract--claiming",
+      "object": "flow-path",
+      "from": "contract",
+      "to": "claiming",
+      "route": [
+        [
+          134,
+          350
+        ],
+        [
+          110,
+          290
+        ]
+      ]
+    },
+    {
+      "id": "claiming--reconciling",
+      "object": "flow-path",
+      "from": "claiming",
+      "to": "reconciling",
+      "route": [
+        [
+          110,
+          290
+        ],
+        [
+          86,
+          230
+        ]
+      ]
+    },
+    {
+      "id": "reconciling--reading",
+      "object": "flow-path",
+      "from": "reconciling",
+      "to": "reading",
+      "route": [
+        [
+          86,
+          230
+        ],
+        [
+          62,
+          170
+        ]
+      ]
+    },
+    {
+      "id": "reading--platform",
+      "object": "flow-path",
+      "from": "reading",
+      "to": "platform",
+      "route": [
+        [
+          62,
+          170
+        ],
+        [
+          38,
+          110
+        ]
+      ]
+    },
+    {
+      "id": "platform--g-contract",
+      "object": "flow-path",
+      "from": "platform",
+      "to": "g-contract",
+      "route": [
+        [
+          38,
+          110
+        ],
+        [
+          1600,
+          60
+        ],
+        [
+          1600,
+          116
+        ],
+        [
+          1656,
+          116
+        ]
+      ]
+    },
+    {
+      "id": "g-contract--g-claim",
+      "object": "flow-path",
+      "from": "g-contract",
+      "to": "g-claim",
+      "route": [
+        [
+          1676,
+          136
+        ],
+        [
+          1676,
+          203
+        ]
+      ]
+    },
+    {
+      "id": "g-claim--g-reconcile",
+      "object": "flow-path",
+      "from": "g-claim",
+      "to": "g-reconcile",
+      "route": [
+        [
+          1676,
+          223
+        ],
+        [
+          1676,
+          290
+        ]
+      ]
+    },
+    {
+      "id": "g-reconcile--g-reading",
+      "object": "flow-path",
+      "from": "g-reconcile",
+      "to": "g-reading",
+      "route": [
+        [
+          1676,
+          310
+        ],
+        [
+          1676,
+          377
+        ]
+      ]
+    },
+    {
+      "id": "g-reading--g-platform",
+      "object": "flow-path",
+      "from": "g-reading",
+      "to": "g-platform",
+      "route": [
+        [
+          1676,
+          397
+        ],
+        [
+          1676,
+          464
+        ]
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "layers",
+      "label": "How each layer wraps the one inside it, and what each guarantees",
+      "rest": 2.2,
+      "steps": [
+        [
+          "contract--claiming"
+        ],
+        [
+          "claiming--reconciling"
+        ],
+        [
+          "reconciling--reading"
+        ],
+        [
+          "reading--platform"
+        ],
+        [
+          "platform--g-contract"
+        ],
+        [
+          "g-contract--g-claim"
+        ],
+        [
+          "g-claim--g-reconcile"
+        ],
+        [
+          "g-reconcile--g-reading"
+        ],
+        [
+          "g-reading--g-platform"
+        ]
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "act": "l-gateway",
+      "action": "run",
+      "start": 0.2,
+      "repeat": "once",
+      "trace": "layers"
+    },
+    {
+      "act": "l-compute",
+      "action": "run",
+      "start": 0.9,
+      "repeat": "once",
+      "trace": "layers"
+    },
+    {
+      "act": "l-claim",
+      "action": "run",
+      "start": 1,
+      "repeat": "once",
+      "trace": "layers"
+    },
+    {
+      "act": "l-artifacts",
+      "action": "run",
+      "start": 1.1,
+      "repeat": "once",
+      "trace": "layers"
+    },
+    {
+      "act": "l-cache",
+      "action": "run",
+      "start": 2.4,
+      "repeat": "once",
+      "trace": "layers"
+    },
+    {
+      "act": "l-provisioning",
+      "action": "run",
+      "start": 3.1,
+      "repeat": "once",
+      "trace": "layers"
+    },
+    {
+      "act": "l-build",
+      "action": "run",
+      "start": 3.2,
+      "repeat": "once",
+      "trace": "layers"
+    },
+    {
+      "act": "l-release",
+      "action": "run",
+      "start": 3.3,
+      "repeat": "once",
+      "trace": "layers"
+    },
+    {
+      "act": "l-telemetry",
+      "action": "run",
+      "start": 3.4,
+      "repeat": "once",
+      "trace": "layers"
+    },
+    {
+      "act": "inside",
+      "action": "run",
+      "start": 3.7,
+      "repeat": "once",
+      "trace": "layers"
+    }
+  ],
+  "time": {
+    "autoplay": true,
+    "loop": true,
+    "captions": true
+  }
+}

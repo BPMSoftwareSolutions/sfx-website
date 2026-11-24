@@ -1,0 +1,90 @@
+/* The workspace layer's stylesheet (designs/workspace-layer, a design that never ships). It styles only what the workbench's own stylesheets have no
+ * piece for: the design's header around a page (the badge, the way back, the theme switch), the page's frame outside the workbench's shell (a
+ * workspace fills the view it stands in), the breadcrumb row, a figure's frame and embed, the situation's controls, the choices, a mark, and the
+ * review page. Everything else a workspace's blocks draw is styled by the app's own stylesheets (site.css, workbench.css, workbench-machinery.css,
+ * workbench-learning.css), which the page loads, so a block at parity with an app part looks the same. The Light theme's tokens are the infographic
+ * layer's (its infographic.css, loaded for them). scripts/check.mjs holds that every class styled here is drawn by a page, and every class a page
+ * draws is styled here or in a stylesheet the page loads. */
+
+/* The page outside the workbench's shell: the body scrolls (the shell's body does not), and the page fills the view it stands in. */
+.ws-body{height:auto;min-height:100vh;overflow:visible;margin:0;background:var(--bg);color:var(--text)}
+.ws-main{width:100%;margin:0;padding:0 24px 48px;box-sizing:border-box}
+.ws-main .wb-page{max-width:none;padding:12px 8px 80px}
+.ws-top{padding:12px 8px 0}
+
+/* The design's header: the badge, the way back and the theme switch, at the top right where the infographic layer keeps its own. */
+.ws-head{position:relative;padding:16px 32px 0;box-sizing:border-box}
+.ws-head h1{margin:0;font-size:22px;font-weight:600}
+.ws-badge{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 6px;color:var(--accent-2);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.ws-back{color:var(--accent-light)}
+.ws-about,.ws-note{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.55;max-width:90ch}
+.ws-themes{position:absolute;top:16px;right:32px;display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.ws-theme{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;color:var(--muted);font-size:12.5px;text-decoration:none}
+.ws-theme:hover{color:var(--text)}
+.ws-theme[aria-current="page"]{background:var(--panel-2);color:var(--text)}
+
+/* The breadcrumb row a workspace draws (the workbench's crumbs and page title, which the shell's top bar holds in the app). */
+.ws-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+
+/* A figure: the infographic layer's own page of it, embedded in a frame of the figure's own shape (the spacer keeps the canvas's proportions, the
+ * bar's share added), so the whole drawing shows at the page's width; what the page adds stands under it. */
+.ws-figure{margin:0;min-width:0}
+.ws-figure-frame{position:relative;min-width:0;border-radius:14px;overflow:hidden;background:var(--bg)}
+.ws-figure-space{display:block;width:100%;height:auto}
+.ws-figure-embed{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:var(--bg)}
+.ws-figure-extra{display:grid;gap:8px;margin-top:12px}
+
+/* The situation's controls: a range with its readout, or a select, in columns that fill the width, and the form's own button. */
+.ws-controls-form{display:grid;gap:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.ws-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 22px}
+.ws-control{display:grid;gap:6px;min-width:0;font-size:13px}
+.ws-control-label{display:flex;justify-content:space-between;gap:10px;color:var(--muted)}
+.ws-control-value{color:var(--text);font-weight:600;white-space:nowrap}
+.ws-control input[type="range"]{width:100%;margin:0;accent-color:var(--accent-2)}
+.ws-control-select{min-height:32px;padding:4px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--text);font:inherit;font-size:13px}
+.ws-control-about{color:var(--muted-2);font-size:12px;line-height:1.4}
+.ws-controls-go{justify-self:start}
+.ws-controls-go[hidden]{display:none}
+
+/* What the situation decided: one row per decision, its mark or glyph, its title and kind, its role and why. */
+.ws-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}
+.ws-choice{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.ws-choice-mark{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--bg-2);border:1px solid var(--line)}
+.ws-choice-glyph .wb-i{width:26px;height:26px;color:var(--accent-light)}
+.ws-choice-body{display:grid;gap:4px;min-width:0}
+.ws-choice-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ws-choice-role,.ws-choice-why{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.ws-choice-why{color:var(--text)}
+.ws-mark{display:block;width:40px;height:40px;object-fit:contain}
+
+/* The review page. */
+.ws-review{max-width:1100px;margin:0 auto}
+.ws-review .ws-head{padding-left:0;padding-right:0}
+.ws-review .ws-themes{right:0}
+.ws-review h2{margin:24px 0 0;font-size:17px;font-weight:600}
+.ws-review h3{margin:14px 0 0;font-size:15px;font-weight:600}
+.ws-proves{margin:14px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--muted);font-size:13.5px;line-height:1.5}
+.ws-entries,.ws-list,.ws-reads{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+.ws-entry{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.ws-entry h3{margin:0}
+.ws-entry p{margin:4px 0 0;font-size:13.5px;line-height:1.5}
+.ws-facts{color:var(--muted);font-size:12.5px}
+.ws-list > li{display:grid;gap:3px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13.5px;line-height:1.5}
+.ws-list > li > span{color:var(--muted)}
+.ws-list code{color:var(--accent-light)}
+.ws-slots{font-size:12.5px}
+.ws-reads{margin-top:6px;gap:4px}
+.ws-reads li{padding:4px 10px;border-left:2px solid var(--line-2);color:var(--muted);font-size:12.5px}
+.ws-parity{margin-top:10px}
+.ws-verdict{margin:6px 0 0;font-size:13.5px;line-height:1.5}
+.ws-panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.ws-pane{min-width:0}
+.ws-pane-label{margin:0 0 6px;color:var(--muted);font-size:12.5px}
+.ws-pane-frame{display:block;width:100%;height:min(900px,80vh);border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.ws-found{margin:12px 0 0;padding-left:20px;display:grid;gap:4px;color:var(--danger);font-size:13.5px}
+@media (max-width:800px){
+  .ws-panes{grid-template-columns:minmax(0,1fr)}
+  .ws-themes{position:static;margin-bottom:8px}
+  .ws-main{padding:0 12px 40px}
+  .ws-head{padding:16px 12px 0}
+}

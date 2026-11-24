@@ -380,6 +380,16 @@
         1380,
         480
       ]
+    },
+    "sketch-store-closing": {
+      "sha256": "ca008eb06eecfcbac18f39d73e4dad71850ef2607bf18cc65992b5d85e883367",
+      "description": "A store at closing painted on warm paper: a clerk at the counter sends the day's settlement batch from the terminal while the last customer leaves by the lit door; a cobalt pastel stroke carries the batch on.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "sketch-store-closing",
+      "size": [
+        1380,
+        480
+      ]
     }
   }
 }

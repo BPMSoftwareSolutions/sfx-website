@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-google-cloud-spanner",
+  "description": "Cloud Spanner: its mark, for Cloud Spanner, drawn from its vector (jsDelivr).",
+  "original": "62adc38a57bda2c9229840ba86134259b1a30cab07ed12df294a81a17668b231.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

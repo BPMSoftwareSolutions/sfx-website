@@ -97,20 +97,22 @@ function pageData(L, X, time) {
 
 /**
  * The page of an infographic that holds every check, in a theme, its flows one at a time or all at once (together; absent, as its time says).
- * @param {import('./layer.mjs').Layer} L @param {string} id @param {{ trace?: string, theme?: string, together?: boolean }} [options]
+ * @param {import('./layer.mjs').Layer} L @param {string} id @param {{ trace?: string, theme?: string, together?: boolean, embed?: boolean }} [options]
  */
 export function pageOf(L, id, options = {}) {
   const X = expand(L, id, options), opens = Boolean(L.infographics[id]?.time?.together);
-  // The flows as the viewer asked, where that is not how the infographic opens, stay on its address, so the theme and the view keep them.
+  // The flows as the viewer asked, where that is not how the infographic opens, stay on its address, so the theme and the view keep them; embedded
+  // (as a workspace holds it, designs/workspace-layer), the page is the figure alone and its addresses keep that too.
   const asked = options.together === undefined || options.together === opens ? null : options.together ? 'all' : 'one';
-  const flat = asked ? withParam(pageUrl(id), 'flows', asked) : pageUrl(id);
-  return figurePage(L, X, timeOf(L, X), { prefix: `ig-${id}`, flat, spatial: asked ? withParam(flat, 'view', 'spatial') : spatialUrl(id), sheet: false, flows: { base: pageUrl(id), opens } });
+  const base = options.embed ? withParam(pageUrl(id), 'embed', '') : pageUrl(id);
+  const flat = asked ? withParam(base, 'flows', asked) : base;
+  return figurePage(L, X, timeOf(L, X), { prefix: `ig-${id}`, flat, spatial: withParam(flat, 'view', 'spatial'), sheet: false, embed: Boolean(options.embed), flows: { base, opens } });
 }
 
-/** The page of a sheet that holds every check, in a theme: its panels, every trace at once, in both views. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ theme?: string }} [options] */
+/** The page of a sheet that holds every check, in a theme: its panels, every trace at once, in both views; embedded, the figure alone. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ theme?: string, embed?: boolean }} [options] */
 export function sheetPageOf(L, id, options = {}) {
-  const { X, time } = sheetOf(L, id, options);
-  return figurePage(L, /** @type {any} */ (X), time, { prefix: `sheet-${id}`, flat: sheetUrl(id), spatial: `${sheetUrl(id)}?view=spatial`, sheet: true });
+  const { X, time } = sheetOf(L, id, options), flat = options.embed ? withParam(sheetUrl(id), 'embed', '') : sheetUrl(id);
+  return figurePage(L, /** @type {any} */ (X), time, { prefix: `sheet-${id}`, flat, spatial: withParam(flat, 'view', 'spatial'), sheet: true, embed: Boolean(options.embed) });
 }
 
 /**

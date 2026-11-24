@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-helm-white",
+  "description": "Helm: its mark drawn white, for a dark ground.",
+  "original": "180e050be03106a16e6b2bd7d9ee475fbafa67e53b092122ae4addb304e529cc.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

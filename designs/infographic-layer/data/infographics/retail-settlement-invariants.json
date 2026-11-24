@@ -1,0 +1,391 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "retail-settlement-invariants",
+  "title": "What must stay true · Retail settlement",
+  "about": "The eight invariants of the settlement case, each a titled statement with its glyph: four that hold before the partner is involved (identity, admission, duplicate effects, local vs remote truth) and four after (reconciliation, data protection, deployability, portability). One trace visits them in order. Placed on the retail settlement workspace.",
+  "source": {
+    "description": "The Learning Studio's shared case study (src/content/workbench-learning-case-study.json): its eight invariants, each said here in a line or two.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {
+    "size": [
+      2700,
+      560
+    ]
+  },
+  "opening": false,
+  "things": [
+    {
+      "id": "before",
+      "role": "group",
+      "object": "stack-panel",
+      "box": [
+        0,
+        0,
+        1338,
+        560
+      ],
+      "label": "Before the Partner",
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "identity",
+      "role": "node",
+      "object": "stack-fact",
+      "box": [
+        24,
+        96,
+        1290,
+        95
+      ],
+      "label": "The same batch keeps one business identity, and the caller's scope is explicit.",
+      "lines": [
+        "The same batch keeps one business identity,",
+        "and the caller's scope is explicit."
+      ],
+      "faces": {
+        "title": "Identity"
+      },
+      "glyph": "key",
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "admission",
+      "role": "node",
+      "object": "stack-fact",
+      "box": [
+        24,
+        206,
+        1290,
+        95
+      ],
+      "label": "Only a valid, authorized batch is accepted, and accepting is not settling.",
+      "lines": [
+        "Only a valid, authorized batch is accepted,",
+        "and accepting is not settling."
+      ],
+      "faces": {
+        "title": "Admission"
+      },
+      "glyph": "shield-check",
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "duplicates",
+      "role": "node",
+      "object": "stack-fact",
+      "box": [
+        24,
+        316,
+        1290,
+        95
+      ],
+      "label": "Two callers, one admitted claim: the partner never receives a batch twice.",
+      "lines": [
+        "Two callers, one admitted claim:",
+        "the partner never receives a batch twice."
+      ],
+      "faces": {
+        "title": "Duplicate effects"
+      },
+      "glyph": "users",
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "truth",
+      "role": "node",
+      "object": "stack-fact",
+      "box": [
+        24,
+        426,
+        1290,
+        95
+      ],
+      "label": "A local commit cannot undo a remote effect; a lost reply leaves the outcome UNCERTAIN.",
+      "lines": [
+        "A local commit cannot undo a remote effect;",
+        "a lost reply leaves the outcome UNCERTAIN."
+      ],
+      "faces": {
+        "title": "Local vs remote truth"
+      },
+      "glyph": "alert",
+      "vars": {
+        "tone": "orange"
+      }
+    },
+    {
+      "id": "after",
+      "role": "group",
+      "object": "stack-panel",
+      "box": [
+        1362,
+        0,
+        1338,
+        560
+      ],
+      "label": "After the Partner",
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "reconciliation",
+      "role": "node",
+      "object": "stack-fact",
+      "box": [
+        1386,
+        96,
+        1290,
+        95
+      ],
+      "label": "Settled or reconciled only on the partner's evidence, never on a cached or inferred value.",
+      "lines": [
+        "Settled or reconciled only on the partner's evidence,",
+        "never on a cached or inferred value."
+      ],
+      "faces": {
+        "title": "Reconciliation"
+      },
+      "glyph": "check-circle",
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "protection",
+      "role": "node",
+      "object": "stack-fact",
+      "box": [
+        1386,
+        206,
+        1290,
+        95
+      ],
+      "label": "No batch detail leaks into a log, a trace or a heap dump; only authorized clients read it.",
+      "lines": [
+        "No batch detail leaks into a log, a trace or a heap dump;",
+        "only authorized clients read it."
+      ],
+      "faces": {
+        "title": "Data protection"
+      },
+      "glyph": "lock",
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "deployability",
+      "role": "node",
+      "object": "stack-fact",
+      "box": [
+        1386,
+        316,
+        1290,
+        95
+      ],
+      "label": "A release can be stopped or rolled back; the partner's effects are never pretended undone.",
+      "lines": [
+        "A release can be stopped or rolled back;",
+        "the partner's effects are never pretended undone."
+      ],
+      "faces": {
+        "title": "Deployability"
+      },
+      "glyph": "undo",
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "portability",
+      "role": "node",
+      "object": "stack-fact",
+      "box": [
+        1386,
+        426,
+        1290,
+        95
+      ],
+      "label": "Swap the database, the gateway or the language: admission and reconciliation keep their meaning.",
+      "lines": [
+        "Swap the database, the gateway or the language:",
+        "admission and reconciliation keep their meaning."
+      ],
+      "faces": {
+        "title": "Portability"
+      },
+      "glyph": "globe",
+      "vars": {
+        "tone": "purple"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "identity--admission",
+      "object": "flow-path",
+      "from": "identity",
+      "to": "admission",
+      "route": [
+        [
+          43,
+          152
+        ],
+        [
+          43,
+          209
+        ]
+      ]
+    },
+    {
+      "id": "admission--duplicates",
+      "object": "flow-path",
+      "from": "admission",
+      "to": "duplicates",
+      "route": [
+        [
+          43,
+          262
+        ],
+        [
+          43,
+          319
+        ]
+      ]
+    },
+    {
+      "id": "duplicates--truth",
+      "object": "flow-path",
+      "from": "duplicates",
+      "to": "truth",
+      "route": [
+        [
+          43,
+          372
+        ],
+        [
+          43,
+          429
+        ]
+      ]
+    },
+    {
+      "id": "truth--reconciliation",
+      "object": "flow-path",
+      "from": "truth",
+      "to": "reconciliation",
+      "route": [
+        [
+          1314,
+          473
+        ],
+        [
+          1350,
+          473
+        ],
+        [
+          1350,
+          118
+        ],
+        [
+          1386,
+          118
+        ]
+      ]
+    },
+    {
+      "id": "reconciliation--protection",
+      "object": "flow-path",
+      "from": "reconciliation",
+      "to": "protection",
+      "route": [
+        [
+          1405,
+          152
+        ],
+        [
+          1405,
+          209
+        ]
+      ]
+    },
+    {
+      "id": "protection--deployability",
+      "object": "flow-path",
+      "from": "protection",
+      "to": "deployability",
+      "route": [
+        [
+          1405,
+          262
+        ],
+        [
+          1405,
+          319
+        ]
+      ]
+    },
+    {
+      "id": "deployability--portability",
+      "object": "flow-path",
+      "from": "deployability",
+      "to": "portability",
+      "route": [
+        [
+          1405,
+          372
+        ],
+        [
+          1405,
+          429
+        ]
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "invariants",
+      "label": "What must stay true, before and after the partner",
+      "rest": 1.8,
+      "steps": [
+        [
+          "identity--admission"
+        ],
+        [
+          "admission--duplicates"
+        ],
+        [
+          "duplicates--truth"
+        ],
+        [
+          "truth--reconciliation"
+        ],
+        [
+          "reconciliation--protection"
+        ],
+        [
+          "protection--deployability"
+        ],
+        [
+          "deployability--portability"
+        ]
+      ]
+    }
+  ],
+  "time": {
+    "autoplay": true,
+    "loop": true,
+    "captions": true
+  }
+}

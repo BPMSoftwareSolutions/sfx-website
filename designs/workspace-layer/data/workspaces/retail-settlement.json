@@ -1,0 +1,473 @@
+{
+  "$schema": "../../contracts/workspace.draft.schema.json",
+  "id": "retail-settlement",
+  "title": "@case/title",
+  "about": "The Learning Studio's shared case study as the app draws it today, from data alone: every word read where the app keeps it, every figure the infographic layer's, every block a declared type.",
+  "source": {
+    "description": "The case study page of the Learning Studio (src/views/workbench/learning.js caseStudyPage; designs/sidefx-learning-studio-enterprise-v04), drawn at parity: who depends on it, the invariants, one batch's path with its topology, the candidate providers, the scenarios with the feature file under Reveal code, and the evidence legend.",
+    "from": "src/views/workbench/learning.js"
+  },
+  "vars": {
+    "project": "learning-studio",
+    "where-label": "Where you are"
+  },
+  "reads": {
+    "case": {
+      "file": "src/content/workbench-learning-case-study.json"
+    },
+    "words": {
+      "file": "src/content/workbench-learning.json"
+    },
+    "workbench": {
+      "file": "src/content/workbench.json"
+    },
+    "projects-file": {
+      "file": "src/content/workbench-projects.json"
+    },
+    "catalog": {
+      "file": "src/content/workbench-learning-catalog.json"
+    },
+    "labs": {
+      "folder": "src/content/workbench-learning-labs"
+    },
+    "projects": {
+      "index": "@projects-file/projects/*",
+      "key": "id"
+    },
+    "briefs": {
+      "index": "@catalog/courses/*/modules/*/briefs/*",
+      "key": "id",
+      "carry": {
+        "course": "@catalog/courses/*"
+      }
+    },
+    "modules": {
+      "index": "@catalog/courses/*/modules/*",
+      "key": "id",
+      "carry": {
+        "course": "@catalog/courses/*"
+      }
+    }
+  },
+  "parity": {
+    "view": "workbench-learning-case-study",
+    "data": {
+      "project": {
+        "id": "learning-studio",
+        "name": "Learning Studio",
+        "color": "indigo"
+      },
+      "study": "retail-settlement"
+    }
+  },
+  "top": [
+    {
+      "block": "crumbs",
+      "label": "@where-label",
+      "links": [
+        {
+          "href": "{@app}/projects",
+          "glyph": "folders",
+          "label": "@workbench/ui/side/projects"
+        },
+        {
+          "href": "{@app}/p/{@project}",
+          "glyph": "folder",
+          "label": "@projects/{@project}/item/name",
+          "class": "wb-pc-{@projects/{@project}/item/color}"
+        },
+        {
+          "href": "{@app}/p/{@project}/learning",
+          "glyph": "catalog",
+          "label": "@words/nav/catalog"
+        }
+      ],
+      "glyph": "ledger",
+      "title": "@case/title"
+    }
+  ],
+  "blocks": [
+    {
+      "block": "page-head",
+      "glyph": "ledger",
+      "kicker": "@words/kickers/caseStudy",
+      "title": "@case/title",
+      "lede": "@case/lede"
+    },
+    {
+      "block": "primary",
+      "body": [
+        {
+          "block": "note",
+          "tone": "quiet",
+          "glyph": "info",
+          "text": {
+            "text": "@case/note",
+            "spans": "code"
+          }
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/people",
+      "body": [
+        {
+          "block": "panel",
+          "body": [
+            {
+              "block": "pairs",
+              "items": {
+                "each": "@case/people",
+                "as": "person",
+                "fields": {
+                  "term": "@person/role",
+                  "detail": {
+                    "text": "@person/need",
+                    "spans": "code"
+                  }
+                }
+              }
+            },
+            {
+              "block": "reveal-flow",
+              "label": "@words/diagram/reveal",
+              "for": {
+                "fill": "@words/diagram/revealFor",
+                "with": {
+                  "context": "@words/case/people"
+                }
+              },
+              "section": "case:people",
+              "diagram": "@case/diagrams/people"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/invariants",
+      "body": [
+        {
+          "block": "stack",
+          "body": {
+            "each": "@case/invariants",
+            "as": "v",
+            "blocks": [
+              {
+                "block": "disclosure",
+                "id": "invariant-{@v/id}",
+                "group": "invariant",
+                "open": "@first",
+                "title": "@v/title",
+                "body": [
+                  {
+                    "block": "pairs",
+                    "items": [
+                      {
+                        "term": "@words/case/rule",
+                        "detail": {
+                          "text": "@v/rule",
+                          "spans": "code"
+                        }
+                      },
+                      {
+                        "term": "@words/case/question",
+                        "detail": {
+                          "text": "@v/question",
+                          "spans": "code"
+                        }
+                      },
+                      {
+                        "term": "@words/case/briefs",
+                        "detail": [
+                          {
+                            "block": "inline-links",
+                            "links": {
+                              "each": "@v/briefs",
+                              "as": "b",
+                              "fields": {
+                                "href": {
+                                  "fill": "{@app}/p/{@project}/learning/courses/{@briefs/{@b}/course/id}#brief-{anchor}",
+                                  "with": {
+                                    "anchor": {
+                                      "text": "@b",
+                                      "replace": {
+                                        ".": "-"
+                                      }
+                                    }
+                                  }
+                                },
+                                "code": "@b",
+                                "text": "@briefs/{@b}/item/title"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "term": "@words/case/labs",
+                        "detail": [
+                          {
+                            "block": "inline-links",
+                            "when": "@v/labs",
+                            "links": {
+                              "each": "@v/labs",
+                              "as": "l",
+                              "fields": {
+                                "href": "{@app}/p/{@project}/learning/courses/{@labs/{@l}/course}/lessons/{@l}",
+                                "text": {
+                                  "fill": "@words/nav/lab",
+                                  "with": {
+                                    "nn": "@labs/{@l}/number",
+                                    "title": "@labs/{@l}/title"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "block": "muted",
+                            "unless": "@v/labs",
+                            "text": "@words/case/noLabs"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/follow",
+      "note": "@words/case/followNote",
+      "id": "follow-one-batch",
+      "body": [
+        {
+          "block": "figure",
+          "diagram": "@case/diagrams/follow",
+          "extra": [
+            {
+              "block": "meta",
+              "text": "@words/diagram/topology"
+            },
+            {
+              "block": "editor",
+              "label": "@words/case/follow",
+              "language": "plain",
+              "text": "@case/follow/topology"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/providers",
+      "note": "@words/case/providersNote",
+      "body": [
+        {
+          "block": "panel",
+          "stack": true,
+          "body": [
+            {
+              "block": "paragraph",
+              "class": "wb-ls-instruction",
+              "text": {
+                "text": "@case/question",
+                "spans": "code"
+              }
+            },
+            {
+              "block": "pairs",
+              "items": {
+                "each": "@case/providers",
+                "as": "p",
+                "fields": {
+                  "term": "@p/name",
+                  "detail": [
+                    {
+                      "text": "@p/role",
+                      "spans": "code"
+                    },
+                    {
+                      "block": "chips",
+                      "chips": {
+                        "each": "@p/modules",
+                        "as": "m",
+                        "fields": {
+                          "href": "{@app}/p/{@project}/learning/courses/{@modules/{@m}/course/id}#module-{@m}",
+                          "text": "@m",
+                          "title": "@modules/{@m}/item/title"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/scenarios",
+      "note": "@words/case/scenariosNote",
+      "body": [
+        {
+          "block": "panel",
+          "stack": true,
+          "body": [
+            {
+              "block": "paragraph",
+              "text": "@words/case/scenariosText"
+            },
+            {
+              "block": "stack",
+              "body": {
+                "each": "@case/scenarios",
+                "as": "s",
+                "blocks": [
+                  {
+                    "block": "disclosure",
+                    "id": "scenario-{@s/tag}",
+                    "group": "scenario",
+                    "open": "@first",
+                    "title": "@s/title",
+                    "body": [
+                      {
+                        "block": "gherkin-steps",
+                        "steps": {
+                          "each": "@s/steps",
+                          "as": "step",
+                          "fields": {
+                            "keyword": "@step/keyword",
+                            "text": "@step/text"
+                          }
+                        }
+                      },
+                      {
+                        "block": "meta",
+                        "code": true,
+                        "text": "@scenario:{@s/tag}"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "block": "reveal-code",
+              "label": "@words/reveal/label",
+              "for": {
+                "fill": "@words/reveal/for",
+                "with": {
+                  "context": "@case/feature/file"
+                }
+              },
+              "body": [
+                {
+                  "block": "evidence-figure",
+                  "kind": "teaching-example",
+                  "tag": [
+                    {
+                      "block": "evidence-tag",
+                      "kind": "teaching-example",
+                      "tone": {
+                        "text": "@words/evidence/teaching-example/tone",
+                        "except": [
+                          "green"
+                        ]
+                      },
+                      "glyph": "@words/evidence/teaching-example/icon",
+                      "label": "@words/evidence/teaching-example/label",
+                      "title": "@words/evidence/teaching-example/proves"
+                    }
+                  ],
+                  "file": "@case/feature/file",
+                  "language": "@words/reader/languages/gherkin",
+                  "body": [
+                    {
+                      "block": "editor",
+                      "label": "@case/feature/file",
+                      "language": "gherkin",
+                      "text": "@case/feature/text"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "block": "reveal-flow",
+              "label": "@words/diagram/reveal",
+              "for": {
+                "fill": "@words/diagram/revealFor",
+                "with": {
+                  "context": "@words/case/scenarios"
+                }
+              },
+              "section": "case:scenarios",
+              "diagram": "@case/diagrams/scenarios"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "block": "section",
+      "title": "@words/case/evidence",
+      "note": "@words/case/evidenceNote",
+      "body": [
+        {
+          "block": "panel",
+          "body": [
+            {
+              "block": "pairs",
+              "class": "wb-ls-legend",
+              "items": {
+                "each": "@words/evidence",
+                "as": "e",
+                "fields": {
+                  "term": [
+                    {
+                      "block": "evidence-tag",
+                      "kind": "@key",
+                      "tone": {
+                        "text": "@e/tone",
+                        "except": [
+                          "green"
+                        ]
+                      },
+                      "glyph": "@e/icon",
+                      "label": "@e/label",
+                      "title": "@e/proves"
+                    }
+                  ],
+                  "detail": "@e/proves"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "block": "actions",
+      "label": "@words/lesson/continue",
+      "links": [
+        {
+          "href": "{@app}/p/{@project}/learning",
+          "text": "@words/case/back",
+          "kind": "ghost"
+        }
+      ]
+    }
+  ]
+}

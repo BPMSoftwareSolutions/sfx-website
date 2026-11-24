@@ -622,3 +622,13 @@ The correct trace then regenerates the evidence and takes the cells live in wave
 | Nine new marks (Semgrep, Argo, OpenTelemetry, PHP, Kubernetes, Google Cloud, .NET, OpenJDK, AWS CodeDeploy) | 130 KB |
 
 There are no estate reads or runs.
+
+## Retail settlement posters, bound by a workspace
+
+The owner, 2026-11-23, on the workspace layer's first proof ([designs/workspace-layer](../workspace-layer/README.md)): “We need it to be rich with icons, creative/illustrative artwork, UX, and spatial stacking.” And: “imagine the user having the ability to control the scale of the situation and we use math to determine the right design/architectural solution … those mathematical and situational inputs can drive the display of provider choices … and it all dynamically renders.”
+
+Five posters in the stack kit, data only, for the Learning Studio's retail settlement case: `retail-settlement-situation` (three painted scenes and the situation brief), `retail-settlement-numbers` (three measures and three facts), `retail-settlement-invariants` (eight titled facts in two panels), `retail-settlement-batch` (one batch end to end in five zones and the platform strip, both flows at once) and `retail-settlement-stack` (the layers as rings with each layer's product, and what each guarantees). Each stands alone here with the words and marks of the case's default situation; placed by the workspace, its words, marks and tones are laid over by reference from the situation a person sets (a derived figure: the infographic as this layer flattened it, each override merged into the thing it names, held to this layer's checks).
+
+- **A fourth painted scene**, `sketch-store-closing` (`scripts/sketches.mjs`): a clerk at the counter sends the day's batch from the terminal while the last customer leaves by the lit door; the cobalt stroke carries the batch on. 863 KB by digest.
+- **Four marks** join the company-stacks set: Terraform, Helm, Cloud Spanner and Cloud Storage, from Simple Icons 16.37.0 (the marks tool owns a set whole, and the layer reads at most four sets, so a fifth set was not the way).
+- **An infographic's or a sheet's page embedded as the figure alone** (`?embed`), as a Reveal flow in a layout already was, so a workspace frames any figure of this layer.

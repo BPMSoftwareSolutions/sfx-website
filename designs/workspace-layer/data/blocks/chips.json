@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/block.draft.schema.json",
+  "id": "chips",
+  "label": "Chips",
+  "meaning": "Small tagged links in a row, each saying its title to a reader who cannot see its tip.",
+  "slots": {
+    "chips": { "kind": "list", "required": true, "fields": { "href": "text", "text": "text", "title": "text" } }
+  },
+  "parts": [
+    {
+      "tag": "span",
+      "class": "wb-ls-chips",
+      "children": [
+        {
+          "tag": "a",
+          "each": "@chips",
+          "as": "chip",
+          "class": "wb-tag wb-tag-muted wb-ls-chip",
+          "attrs": { "href": "@chip/href", "title": "@chip/title" },
+          "children": [
+            { "text": "@chip/text" },
+            { "tag": "span", "class": "visually-hidden", "text": " {@chip/title}" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/block.draft.schema.json",
+  "id": "evidence-figure",
+  "label": "Evidence figure",
+  "meaning": "A figure that carries exactly one evidence label: the label, the file it shows and its language above, the code below.",
+  "slots": {
+    "kind": { "kind": "value", "required": true, "about": "The kind of evidence it carries (content/workbench-learning evidence)." },
+    "tag": { "kind": "content", "required": true, "about": "The evidence label." },
+    "file": { "kind": "text", "required": true },
+    "language": { "kind": "text", "required": true, "about": "The language's name as the reader says it." },
+    "body": { "kind": "content", "required": true }
+  },
+  "parts": [
+    {
+      "tag": "figure",
+      "class": "wb-ls-evidence",
+      "attrs": { "data-evidence": "@kind" },
+      "children": [
+        {
+          "tag": "figcaption",
+          "class": "wb-ls-evidence-meta",
+          "children": [
+            { "slot": "@tag" },
+            { "tag": "b", "text": "@file" },
+            { "tag": "span", "class": "wb-ls-meta", "text": "@language" }
+          ]
+        },
+        { "slot": "@body" }
+      ]
+    }
+  ]
+}

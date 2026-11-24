@@ -1,0 +1,602 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "retail-settlement-situation",
+  "title": "The work that must keep running · Retail settlement",
+  "about": "What must keep running while a settlement system is designed: a store at closing, the operations desk and the integration bench, each a painted scene with the outcome its people need and the conditions under it; and the situation brief, its obligation bound to the situation the retail settlement workspace sets.",
+  "source": {
+    "description": "The Learning Studio's shared case study (src/content/workbench-learning-case-study.json): who depends on settlement and what the case must hold. The scenes are illustrative; no store, partner or cloud system is connected.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {
+    "size": [
+      2700,
+      560
+    ]
+  },
+  "opening": false,
+  "things": [
+    {
+      "id": "world",
+      "role": "group",
+      "object": "stack-panel",
+      "box": [
+        0,
+        0,
+        1900,
+        560
+      ],
+      "label": "The Work That Must Keep Running",
+      "vars": {
+        "tone": "navy"
+      }
+    },
+    {
+      "id": "sector-store",
+      "role": "node",
+      "object": "stack-sector",
+      "box": [
+        24,
+        96,
+        600,
+        278
+      ],
+      "label": "Store at closing",
+      "faces": {
+        "detail": [
+          "A clerk closes the registers and sends the day's",
+          "batch while the last customer leaves."
+        ]
+      },
+      "artwork": {
+        "picture": {
+          "asset": "sketch-store-closing"
+        }
+      },
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "outcome-store",
+      "role": "label",
+      "object": "stack-outcome",
+      "box": [
+        24,
+        386,
+        420,
+        42
+      ],
+      "label": "Batch received and tracked"
+    },
+    {
+      "id": "i-store-receipt",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        24,
+        440,
+        288,
+        28
+      ],
+      "label": "Receipt",
+      "faces": {
+        "value": "Issued"
+      }
+    },
+    {
+      "id": "i-store-settled",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        336,
+        440,
+        288,
+        28
+      ],
+      "label": "Settled",
+      "faces": {
+        "value": "Not yet"
+      },
+      "vars": {
+        "level": "fair"
+      }
+    },
+    {
+      "id": "i-store-partner",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        24,
+        476,
+        288,
+        28
+      ],
+      "label": "Partner",
+      "faces": {
+        "value": "Acknowledged"
+      }
+    },
+    {
+      "id": "i-store-evidence",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        336,
+        476,
+        288,
+        28
+      ],
+      "label": "Evidence",
+      "faces": {
+        "value": "Linked"
+      }
+    },
+    {
+      "id": "sector-operations",
+      "role": "node",
+      "object": "stack-sector",
+      "box": [
+        650,
+        96,
+        600,
+        278
+      ],
+      "label": "Operations desk",
+      "faces": {
+        "detail": [
+          "The team sees what the partner said and what",
+          "the evidence says about every batch."
+        ]
+      },
+      "artwork": {
+        "picture": {
+          "asset": "sketch-workplace"
+        }
+      },
+      "vars": {
+        "tone": "teal"
+      }
+    },
+    {
+      "id": "outcome-operations",
+      "role": "label",
+      "object": "stack-outcome",
+      "box": [
+        650,
+        386,
+        420,
+        42
+      ],
+      "label": "Status backed by evidence"
+    },
+    {
+      "id": "i-ops-source",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        650,
+        440,
+        288,
+        28
+      ],
+      "label": "Source",
+      "faces": {
+        "value": "Named"
+      }
+    },
+    {
+      "id": "i-ops-fresh",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        962,
+        440,
+        288,
+        28
+      ],
+      "label": "Freshness",
+      "faces": {
+        "value": "Stated"
+      }
+    },
+    {
+      "id": "i-ops-uncertain",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        650,
+        476,
+        288,
+        28
+      ],
+      "label": "Uncertain",
+      "faces": {
+        "value": "Shown as such"
+      }
+    },
+    {
+      "id": "i-ops-trace",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        962,
+        476,
+        288,
+        28
+      ],
+      "label": "Trace",
+      "faces": {
+        "value": "Correlated"
+      }
+    },
+    {
+      "id": "sector-integration",
+      "role": "node",
+      "object": "stack-sector",
+      "box": [
+        1276,
+        96,
+        600,
+        278
+      ],
+      "label": "Integration bench",
+      "faces": {
+        "detail": [
+          "A developer swaps the transport while admission",
+          "and reconciliation keep their meaning."
+        ]
+      },
+      "artwork": {
+        "picture": {
+          "asset": "sketch-operations-room"
+        }
+      },
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "outcome-integration",
+      "role": "label",
+      "object": "stack-outcome",
+      "box": [
+        1276,
+        386,
+        420,
+        42
+      ],
+      "label": "Meaning kept across a swap"
+    },
+    {
+      "id": "i-int-transport",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        1276,
+        440,
+        288,
+        28
+      ],
+      "label": "Transport",
+      "faces": {
+        "value": "Swapped"
+      }
+    },
+    {
+      "id": "i-int-contracts",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        1588,
+        440,
+        288,
+        28
+      ],
+      "label": "Contracts",
+      "faces": {
+        "value": "Unchanged"
+      }
+    },
+    {
+      "id": "i-int-rollback",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        1276,
+        476,
+        288,
+        28
+      ],
+      "label": "Rollback",
+      "faces": {
+        "value": "Ready"
+      }
+    },
+    {
+      "id": "i-int-effects",
+      "role": "label",
+      "object": "stack-indicator",
+      "box": [
+        1588,
+        476,
+        288,
+        28
+      ],
+      "label": "Partner effects",
+      "faces": {
+        "value": "Not undone"
+      },
+      "vars": {
+        "level": "fair"
+      }
+    },
+    {
+      "id": "brief",
+      "role": "group",
+      "object": "stack-panel",
+      "box": [
+        1924,
+        0,
+        776,
+        560
+      ],
+      "label": "The Situation",
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "obligation",
+      "role": "note",
+      "object": "stack-fact",
+      "box": [
+        1952,
+        96,
+        720,
+        66
+      ],
+      "label": "Every store learns what happened to each batch it sent.",
+      "faces": {
+        "title": "Business obligation"
+      },
+      "glyph": "target",
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "exposure",
+      "role": "note",
+      "object": "stack-fact",
+      "box": [
+        1952,
+        180,
+        720,
+        66
+      ],
+      "label": "An acknowledgment is not a confirmation; a lost reply is not a failure.",
+      "faces": {
+        "title": "Exposure"
+      },
+      "glyph": "alert",
+      "vars": {
+        "tone": "orange"
+      }
+    },
+    {
+      "id": "environment",
+      "role": "note",
+      "object": "stack-fact",
+      "box": [
+        1952,
+        264,
+        720,
+        66
+      ],
+      "label": "Stores, a settlement partner, and cloud providers still to be chosen.",
+      "faces": {
+        "title": "Existing environment"
+      },
+      "glyph": "layers",
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "constraints",
+      "role": "note",
+      "object": "stack-fact",
+      "box": [
+        1952,
+        348,
+        720,
+        66
+      ],
+      "label": "No money moves here: a teaching proposal, and nothing runs.",
+      "faces": {
+        "title": "Constraints"
+      },
+      "glyph": "clock",
+      "vars": {
+        "tone": "slate"
+      }
+    },
+    {
+      "id": "uncertainty",
+      "role": "note",
+      "object": "stack-fact",
+      "box": [
+        1952,
+        432,
+        720,
+        66
+      ],
+      "label": "What is known about a batch whose reply never came?",
+      "faces": {
+        "title": "Uncertainty"
+      },
+      "glyph": "eye",
+      "vars": {
+        "tone": "slate"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "store--operations",
+      "object": "flow-path",
+      "from": "sector-store",
+      "to": "sector-operations",
+      "route": [
+        [
+          624,
+          235
+        ],
+        [
+          650,
+          235
+        ]
+      ]
+    },
+    {
+      "id": "operations--integration",
+      "object": "flow-path",
+      "from": "sector-operations",
+      "to": "sector-integration",
+      "route": [
+        [
+          1250,
+          235
+        ],
+        [
+          1276,
+          235
+        ]
+      ]
+    },
+    {
+      "id": "integration--obligation",
+      "object": "flow-path",
+      "from": "sector-integration",
+      "to": "obligation",
+      "route": [
+        [
+          1876,
+          235
+        ],
+        [
+          1912,
+          235
+        ],
+        [
+          1912,
+          118
+        ],
+        [
+          1952,
+          118
+        ]
+      ]
+    },
+    {
+      "id": "obligation--exposure",
+      "object": "flow-path",
+      "from": "obligation",
+      "to": "exposure",
+      "route": [
+        [
+          1971,
+          137
+        ],
+        [
+          1971,
+          183
+        ]
+      ]
+    },
+    {
+      "id": "exposure--environment",
+      "object": "flow-path",
+      "from": "exposure",
+      "to": "environment",
+      "route": [
+        [
+          1971,
+          221
+        ],
+        [
+          1971,
+          267
+        ]
+      ]
+    },
+    {
+      "id": "environment--constraints",
+      "object": "flow-path",
+      "from": "environment",
+      "to": "constraints",
+      "route": [
+        [
+          1971,
+          305
+        ],
+        [
+          1971,
+          351
+        ]
+      ]
+    },
+    {
+      "id": "constraints--uncertainty",
+      "object": "flow-path",
+      "from": "constraints",
+      "to": "uncertainty",
+      "route": [
+        [
+          1971,
+          389
+        ],
+        [
+          1971,
+          435
+        ]
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "situation",
+      "label": "Situation: what must hold, then what we know",
+      "rest": 1.6,
+      "steps": [
+        [
+          "store--operations"
+        ],
+        [
+          "operations--integration"
+        ],
+        [
+          "integration--obligation"
+        ],
+        [
+          "obligation--exposure"
+        ],
+        [
+          "exposure--environment"
+        ],
+        [
+          "environment--constraints"
+        ],
+        [
+          "constraints--uncertainty"
+        ]
+      ]
+    }
+  ],
+  "time": {
+    "autoplay": true,
+    "loop": true,
+    "captions": true
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "../contracts/layer.draft.schema.json",
+  "blocks": "designs/workspace-layer/data/blocks",
+  "workspaces": "designs/workspace-layer/data/workspaces",
+  "choices": "designs/workspace-layer/data/choices",
+  "diagrams": "src/content/workbench-learning-diagrams",
+  "app": "https://www.sidefx.io/admin/workbench",
+  "figures": {
+    "layer": "designs/infographic-layer",
+    "flows": "/designs/infographic-layer/flows/",
+    "infographics": "/designs/infographic-layer/infographics/",
+    "sheets": "/designs/infographic-layer/sheets/",
+    "derived": "/designs/workspace-layer/figures/",
+    "default": "studio",
+    "bar": 0.07
+  },
+  "styles": [
+    "/public/css/site.css",
+    "/public/css/workbench.css",
+    "/public/css/workbench-machinery.css",
+    "/public/css/workbench-learning.css",
+    "/designs/infographic-layer/styles/infographic.css",
+    "/designs/workspace-layer/styles/workspace.css"
+  ],
+  "scripts": ["/designs/workspace-layer/scripts/workspace.js"],
+  "themes": {
+    "default": "dark",
+    "cookie": "ws-theme",
+    "list": [
+      { "id": "dark", "label": "Dark" },
+      { "id": "light", "label": "Light" }
+    ]
+  },
+  "icons": {
+    "sizes": { "xs": "wb-i-xs", "sm": "wb-i-sm", "md": "" }
+  },
+  "code": {
+    "line": "wb-ls-line",
+    "number": "wb-ls-num",
+    "text": "wb-ls-text",
+    "indent": "wb-ls-indent",
+    "role": "wb-ls-syn-{role}",
+    "indentWidth": "wb-ls-in-{n}",
+    "tab": "wb-ls-tab-{n}",
+    "maxIndent": 24,
+    "breakAfter": ".(,"
+  },
+  "words": [
+    {
+      "set": {
+        "design": "Design · never ships",
+        "title": "The workspace layer",
+        "about": "A page of the workbench is its data: what it reads, by reference, where that lives; the situation a person sets, the math that follows and the decisions it makes; the blocks that stand on it, each of a declared type; the figures it places, from the infographic layer, bound to the same data. One renderer draws every workspace from one grammar of blocks, so building a workspace writes data only.",
+        "workspaces": "Workspaces",
+        "workspacesAbout": "Each is one JSON document under the workspace contract. Its page is built when it is asked for, after every check, and nothing else exists for it. It fills the view it stands in.",
+        "blocksHeading": "Block types: what a kind of UI part is",
+        "blocksAbout": "Each is data under the block contract: its slots, and its parts in one grammar of HTML elements, icons, code, figures, marks and words. A workspace binds a type's slots to what it reads; a type never names a source. A new kind of part is a new file here, and no code changes.",
+        "slots": "Slots",
+        "slot": "{name}: {kind}{required}",
+        "requiredMark": ", required",
+        "fields": " ({fields})",
+        "readsHeading": "What each workspace reads, where it lives",
+        "readsAbout": "Nothing is copied into a workspace. A file is read where the app keeps it, a folder as one object by file name, and an index is built over one when the page is built.",
+        "readFile": "{name}: the file {path}",
+        "readFolder": "{name}: the folder {path}",
+        "readIndex": "{name}: every {path}, by {key}{carry}",
+        "readCarry": ", carrying {names}",
+        "situationHeading": "The situation, the math and the decisions",
+        "situationAbout": "A workspace may declare the situation a person sets (inputs with a range or options), the math that follows (formulas over them), and the decisions they make (the first option whose condition holds, with its reason). The page's address carries the situation, every block and figure is bound to the results, and a change draws the whole page again.",
+        "situationLine": "{id}: {inputs} inputs, {math} results, {decisions} decisions",
+        "situationNone": "{id}: no situation to set",
+        "theme": "Theme",
+        "back": "All workspaces",
+        "open": "Open the workspace",
+        "today": "Today: the app's own page (src/views/workbench/learning.js)",
+        "layer": "This layer: the same page, read where it lives, drawn from data",
+        "parityHeading": "The same page, today and here",
+        "parityAbout": "The page below is drawn twice from the same content: by the app's own view, whose sections, disclosures, pairs and reveals are code, and by this layer, where the same page is a workspace's data bound to declared block types. Neither is a screenshot: both are drawn now. The check compares their markup, figures aside (the infographic layer draws those either way).",
+        "parityHolds": "Markup parity holds: {n} characters the same, figures aside.",
+        "parityDiffers": "Markup differs at character {at}. Today: “{today}”. Here: “{here}”.",
+        "parityNone": "This workspace draws no page of the app's at parity.",
+        "facts": "{bytes} bytes · {blocks} blocks of {types} types · {figures} figures · {reads} reads",
+        "refused": "This workspace breaks its contract, so it is not drawn. What was found:",
+        "noWorkspace": "No workspace is named {id}.",
+        "noFigure": "No figure of {workspace} is named {id}, or it has nothing of its own to draw.",
+        "costs": "What it costs",
+        "costsAbout": "A workspace is a few kilobytes of JSON; its page is built in milliseconds from the content the app already keeps, with no estate read and no run. Each figure is the infographic layer's own page of that figure, embedded, so it costs what that page costs and nothing is copied; a figure bound to the situation is derived when it is asked for and kept while the server runs.",
+        "costLine": "{id}: {bytes} bytes of JSON; its page {page} KB in Dark",
+        "proves": [
+          "A workspace is its JSON and nothing else: its page is built when asked for, after every check, and no page or page data is ever written for one.",
+          "Every word on the page is read where the app keeps it: the case study's content, the Learning Studio's words, the catalog that places each brief and module. The workspace holds bindings, never copies.",
+          "What the app draws in code (a page head, a section, a panel, pairs, a disclosure, chips, a Reveal code, a Reveal flow, the reader's lines of source) is data here: block types in one HTML grammar, each a file.",
+          "The same page, at parity: the app's own case study and this workspace draw the same markup from the same content, figures aside; the check compares them.",
+          "A workspace fills the view it stands in, and is as rich as a poster: every figure is the infographic layer's, by reference, embedded whole in a frame of its own shape, with its marks, artwork, flows, Flat | Spatial, Dark | Light and One at a time | All at once.",
+          "The situation is data a person sets: inputs with a range or options, carried by the page's address; the math that follows and the decisions it makes are formulas and rules in the same document, and every block and figure is bound to their results.",
+          "A figure is bound to the situation: a workspace lays its own words, marks and tones over a poster's things by reference, and the infographic layer draws the derived figure under its own checks.",
+          "Every interaction is native and works with no script: disclosures open in place, chips and crumbs are links, the situation is a form, the theme is two links the server remembers; a figure's runtime is its own, and the layer's one script only submits the form as a control changes."
+        ]
+      }
+    }
+  ]
+}

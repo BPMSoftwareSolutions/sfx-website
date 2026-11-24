@@ -1,0 +1,62 @@
+// @ts-check
+/**
+ * A look at a workspace as a person sees it: its page, built when asked for by a server of the look's own on a free port of this machine
+ * (scripts/serve.mjs, closed when the look ends), opened in Chrome, and a screenshot written to the folder named (throwaway images, never the design's)
+ * with what the page shows then printed beside it: its title and theme, how many sections, disclosures (and how many open) and figures it has, how many
+ * figures' runtimes are ready, where it is scrolled to, and anything the page threw. A walk, not a check: it shows the page drawing, and the owner's eye
+ * judges it. Exit 1 when the page throws.
+ *
+ *   node designs/workspace-layer/scripts/look.mjs <workspace-id | review> <out-dir> [--theme dark|light] [--at <id>] [--open <id>,...] [--settle <ms>]
+ *                                                  [--width <px>] [--height <px>]
+ *
+ *   --theme    opens the page in that theme (data/layer.json themes)
+ *   --at       scrolls to the element with that id (a section's), or the first the selector finds, before the screenshot, and waits for a figure
+ *              there to be ready
+ *   --open     opens the disclosures with those ids, or the first each selector finds, first (invariant-admission, details.dg-reveal)
+ *   --settle   milliseconds the page is left after loading, so the figures' runtimes take their figures (default 2500)
+ *   --inputs   the situation to open the page at, as its address carries it (stores=5000&regions=3)
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT } from './layer.mjs';
+import { start } from './serve.mjs';
+
+const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-learning-studio-spatial-v05/scripts/chrome-pipe.mjs')).href);
+const args = process.argv.slice(2);
+const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
+const theme = option('--theme'), at = option('--at'), open = option('--open'), settle = Number(option('--settle') ?? 2500), inputs = option('--inputs');
+const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
+const [id, out] = args;
+if (!id || !out) { console.error('usage: look.mjs <workspace-id | review> <out-dir> [--theme dark|light] [--at <id>] [--open <id>,...] [--settle <ms>]'); process.exit(2); }
+fs.mkdirSync(out, { recursive: true });
+
+const server = await start(0);
+const browser = await launch({ webgl: true });
+const page = await browser.page({ width, height });
+const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+/** What the page shows now. */
+const STATE = `(() => {
+  const sections = document.querySelectorAll('.wb-page section').length, details = [...document.querySelectorAll('.wb-page details')], frames = [...document.querySelectorAll('iframe.ws-figure-embed, iframe.ws-pane-frame')];
+  const ready = frames.filter((f) => { try { return !!(f.contentDocument && (f.contentDocument.querySelector('[data-ig-figure][data-ig-ready]') || f.contentDocument.querySelector('.wb-page'))); } catch { return false; } }).length;
+  return JSON.stringify({ title: document.title, theme: document.documentElement.getAttribute('data-theme'), sections, details: details.length, open: details.filter((d) => d.open).length, figures: frames.length, figuresReady: ready, scrollY: Math.round(scrollY) });
+})()`;
+const where = id === 'review' ? '' : `workspaces/${encodeURIComponent(id)}`;
+const query = [theme ? `theme=${encodeURIComponent(theme)}` : '', inputs ?? ''].filter(Boolean).join('&');
+await page.goto(`${server.url}${where}${query ? `?${query}` : ''}`);
+for (const d of open ? open.split(',') : []) await page.evaluate(`(() => { const d = document.getElementById(${JSON.stringify(d)}) || document.querySelector(${JSON.stringify(d)}); if (d) d.open = true; return !!d; })()`);
+if (at) {
+  const find = `(document.getElementById(${JSON.stringify(at)}) || document.querySelector(${JSON.stringify(at)}))`;
+  await page.evaluate(`(() => { const el = ${find}; if (el) el.scrollIntoView({ block: 'start' }); return !!el; })()`);
+  await page.until(`(() => { const el = ${find}; const f = el && el.querySelector('iframe'); if (!f) return true; try { return !!(f.contentDocument && f.contentDocument.querySelector('[data-ig-figure][data-ig-ready]')); } catch { return false; } })()`, 20000).catch(() => null);
+}
+await sleep(settle);
+const file = path.join(out, `${id}${theme ? `-${theme}` : ''}${at ? `-${at.replace(/[^a-z0-9-]+/gi, '_')}` : ''}-${width}.png`);
+await page.screenshot(file);
+console.log(`${file}\n  ${await page.evaluate(STATE)}`);
+const failed = page.errors.length > 0;
+if (failed) console.log(`  errors: ${page.errors.join(' | ')}`);
+await page.close();
+await browser.close();
+await server.close();
+process.exit(failed ? 1 : 0);

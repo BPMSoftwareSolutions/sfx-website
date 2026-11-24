@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-helm",
+  "description": "Helm: its mark, for Helm, drawn from its vector (jsDelivr).",
+  "original": "1243195c9f333b9a912fb71e0606e7d38092288ba170616059ae3cc831c637c8.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

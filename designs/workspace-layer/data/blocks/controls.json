@@ -1,0 +1,52 @@
+{
+  "$schema": "../../contracts/block.draft.schema.json",
+  "id": "controls",
+  "label": "Situation controls",
+  "meaning": "The situation's controls as a form the page draws again from: a range with its readout for each number, a select for each choice, and the form's own button, so it works with no script; with the runtime, a change submits it.",
+  "slots": {
+    "label": { "kind": "text", "required": true, "about": "What the form is, for a reader who cannot see it." },
+    "fields": { "kind": "list", "required": true, "fields": { "name": "value", "label": "text", "number": "flag", "choice": "flag", "value": "value", "min": "value", "max": "value", "step": "value", "unit": "text", "about": "text", "options": "data" } },
+    "submit": { "kind": "text", "required": true, "about": "The button's words." }
+  },
+  "parts": [
+    {
+      "tag": "form",
+      "class": "ws-controls-form",
+      "attrs": { "method": "get", "action": "", "aria-label": "@label", "data-ws-inputs": true },
+      "children": [
+        {
+          "tag": "div",
+          "class": "ws-controls",
+          "children": [
+            {
+              "tag": "label",
+              "each": "@fields",
+              "as": "f",
+              "class": "ws-control",
+              "children": [
+                {
+                  "tag": "span",
+                  "class": "ws-control-label",
+                  "children": [
+                    { "tag": "span", "text": "@f/label" },
+                    { "tag": "output", "class": "ws-control-value", "attrs": { "data-ws-value-for": "@f/name", "data-ws-unit": "@f/unit" }, "text": "{@f/value} {@f/unit}", "when": "@f/number" }
+                  ]
+                },
+                { "tag": "input", "attrs": { "type": "range", "name": "@f/name", "min": "@f/min", "max": "@f/max", "step": "@f/step", "value": "@f/value", "data-ws-input": true }, "when": "@f/number" },
+                {
+                  "tag": "select",
+                  "class": "ws-control-select",
+                  "attrs": { "name": "@f/name", "data-ws-input": true },
+                  "when": "@f/choice",
+                  "children": [{ "tag": "option", "each": "@f/options", "as": "o", "attrs": { "value": "@o/id", "selected": "@o/selected" }, "text": "@o/label" }]
+                },
+                { "tag": "span", "class": "ws-control-about", "text": "@f/about", "when": "@f/about" }
+              ]
+            }
+          ]
+        },
+        { "tag": "button", "class": "wb-btn wb-btn-primary ws-controls-go", "attrs": { "type": "submit", "data-ws-go": true }, "text": "@submit" }
+      ]
+    }
+  ]
+}

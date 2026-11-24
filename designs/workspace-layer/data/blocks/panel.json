@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/block.draft.schema.json",
+  "id": "panel",
+  "label": "Panel",
+  "meaning": "A bordered panel; stacked, what it holds stands in rows with a gap between.",
+  "slots": {
+    "body": { "kind": "content", "required": true },
+    "stack": { "kind": "flag" }
+  },
+  "parts": [
+    { "tag": "div", "class": "wb-ls-panel wb-ls-stack", "slot": "@body", "when": "@stack" },
+    { "tag": "div", "class": "wb-ls-panel", "slot": "@body", "unless": "@stack" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/block.draft.schema.json",
+  "id": "reveal-code",
+  "label": "Reveal code",
+  "meaning": "A closed Reveal code: a disclosure named for what its code is for, which opens the code in place with no script.",
+  "slots": {
+    "label": { "kind": "text", "required": true, "about": "Its name (Reveal code)." },
+    "for": { "kind": "text", "required": true, "about": "What it is for, read by a reader of the page by its headings." },
+    "body": { "kind": "content", "required": true, "about": "The code's figures." }
+  },
+  "parts": [
+    {
+      "tag": "details",
+      "class": "wb-ls-rationale wb-ls-reveal",
+      "children": [
+        {
+          "tag": "summary",
+          "children": [
+            { "icon": "chev-right", "size": "xs" },
+            { "tag": "span", "children": [{ "text": "@label" }, { "tag": "span", "class": "visually-hidden", "text": " {@for}" }] }
+          ]
+        },
+        { "tag": "div", "class": "wb-ls-reveal-body", "slot": "@body" }
+      ]
+    }
+  ]
+}

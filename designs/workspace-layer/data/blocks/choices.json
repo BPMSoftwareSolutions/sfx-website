@@ -1,0 +1,44 @@
+{
+  "$schema": "../../contracts/block.draft.schema.json",
+  "id": "choices",
+  "label": "Choices",
+  "meaning": "What the situation decided: one row per decision, with the candidate picked (its mark or glyph, its title, its kind) and why, in the decision's own words with the numbers that decided it.",
+  "slots": {
+    "items": { "kind": "list", "required": true, "fields": { "label": "text", "title": "text", "kind": "text", "mark": "value", "glyph": "value", "because": "text", "role": "text" } }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "ws-choices",
+      "children": [
+        {
+          "tag": "div",
+          "each": "@items",
+          "as": "c",
+          "class": "ws-choice",
+          "children": [
+            { "tag": "span", "class": "ws-choice-mark", "children": [{ "mark": "@c/mark" }], "when": "@c/mark" },
+            { "tag": "span", "class": "ws-choice-mark ws-choice-glyph", "children": [{ "icon": "@c/glyph" }], "unless": "@c/mark" },
+            {
+              "tag": "div",
+              "class": "ws-choice-body",
+              "children": [
+                { "tag": "span", "class": "wb-ls-meta", "text": "@c/label" },
+                {
+                  "tag": "div",
+                  "class": "ws-choice-head",
+                  "children": [
+                    { "tag": "b", "text": "@c/title" },
+                    { "tag": "span", "class": "wb-tag wb-tag-muted", "text": "@c/kind" }
+                  ]
+                },
+                { "tag": "p", "class": "ws-choice-role", "text": "@c/role", "when": "@c/role" },
+                { "tag": "p", "class": "ws-choice-why", "text": "@c/because" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

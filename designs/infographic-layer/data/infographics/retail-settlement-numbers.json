@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "retail-settlement-numbers",
+  "title": "The numbers that decide it · Retail settlement",
+  "about": "The numbers a settlement design turns on, each with its formula and the assumptions it rests on: the batches a day, the peak load, the claims kept over the retention, the batches in flight at a partner's timeout, the evidence events a day, and the regions and partners the gateway and the store must span. Placed on the retail settlement workspace, every value bound to the situation set there.",
+  "source": {
+    "description": "Illustrative sizing for the Learning Studio's shared case study; the values drawn are the case's default situation, and the workspace lays the situation's own over them. No number is a universal default.",
+    "from": "designs/infographic-layer/Agentic AI Stack.png"
+  },
+  "look": "stack-poster",
+  "canvas": {"size": [2700, 580]},
+  "opening": false,
+  "things": [
+    {"id": "panel", "role": "group", "object": "stack-panel", "box": [0, 0, 2700, 580], "label": "The Numbers That Decide It", "faces": {"definition": "Illustrative sizing from the situation set above. Each number qualifies a choice for this case; none is a universal default."}, "vars": {"tone": "navy"}},
+    {"id": "m-batches", "role": "node", "object": "stack-measure", "box": [24, 160, 868, 300], "label": "Batches a day", "faces": {"value": "240", "unit": "settlement batches, every trading day", "formula": "stores × batches a store sends at closing", "caption": ["120 stores × 2 batches each, at closing,", "every day the stores trade."]}, "vars": {"tone": "blue"}},
+    {"id": "m-peak", "role": "node", "object": "stack-measure", "box": [916, 160, 868, 300], "label": "Peak load", "faces": {"value": "0.8", "unit": "requests a second in the busiest hour", "formula": "(submissions + status reads) × peak share ÷ 3,600", "caption": ["60% of the day's batches arrive in one hour,", "and each batch is read 20 times."]}, "vars": {"tone": "teal"}},
+    {"id": "m-claims", "role": "node", "object": "stack-measure", "box": [1808, 160, 868, 300], "label": "Claims kept", "faces": {"value": "146.2", "unit": "GB of batch artifacts over the retention", "formula": "batches a day × 365 × years kept × batch size", "caption": ["7 years of evidence at 250 KB a batch;", "the claim rows themselves stay small beside it."]}, "vars": {"tone": "purple"}},
+    {"id": "f-inflight", "role": "note", "object": "stack-fact", "box": [24, 484, 868, 66], "label": "1.2 batches await a partner reply at once, each behind its idempotency key.", "faces": {"title": "In flight at peak"}, "glyph": "alert", "vars": {"tone": "orange"}},
+    {"id": "f-events", "role": "note", "object": "stack-fact", "box": [916, 484, 868, 66], "label": "6,240 a day: receipt, claim, effect, confirmation, status, and every read.", "faces": {"title": "Evidence events"}, "glyph": "document", "vars": {"tone": "teal"}},
+    {"id": "f-span", "role": "note", "object": "stack-fact", "box": [1808, 484, 868, 66], "label": "1 region and 1 partner: what the gateway and the store must span.", "faces": {"title": "Regions and partners"}, "glyph": "globe", "vars": {"tone": "navy"}}
+  ],
+  "links": [
+    {"id": "batches--peak", "object": "flow-path", "from": "m-batches", "to": "m-peak", "route": [[892, 310], [916, 310]]},
+    {"id": "peak--claims", "object": "flow-path", "from": "m-peak", "to": "m-claims", "route": [[1784, 310], [1808, 310]]},
+    {"id": "claims--inflight", "object": "flow-path", "from": "m-claims", "to": "f-inflight", "route": [[2242, 460], [2242, 472], [43, 472], [43, 487]]},
+    {"id": "inflight--events", "object": "flow-path", "from": "f-inflight", "to": "f-events", "route": [[892, 517], [916, 517]]},
+    {"id": "events--span", "object": "flow-path", "from": "f-events", "to": "f-span", "route": [[1784, 517], [1808, 517]]}
+  ],
+  "flows": [
+    {"id": "numbers", "label": "The numbers, in the order they decide", "rest": 2.0, "steps": [
+      ["batches--peak"],
+      ["peak--claims"],
+      ["claims--inflight"],
+      ["inflight--events"],
+      ["events--span"]
+    ]}
+  ],
+  "time": {"autoplay": true, "loop": true, "captions": true}
+}

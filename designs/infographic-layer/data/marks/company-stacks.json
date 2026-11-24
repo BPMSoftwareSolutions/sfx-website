@@ -3,7 +3,7 @@
   "id": "company-stacks",
   "title": "Company tech stacks",
   "source": {
-    "description": "The owner's example for the company stack posters: the Agentic AI Stack (LLM vs RAG vs AI Agents vs Agentic AI) at 547 by 684 pixels. Each mark here names a product a company's job posting lists; a mark the AI ecosystem's set already holds (PostgreSQL, Redis) is used from there, not made again.",
+    "description": "The owner's example for the company stack posters: the Agentic AI Stack (LLM vs RAG vs AI Agents vs Agentic AI) at 547 by 684 pixels. Each mark here names a product a company's job posting lists; a mark the AI ecosystem's set already holds (PostgreSQL, Redis) is used from there, not made again. Four more name the platform products the retail settlement workspace picks among.",
     "from": "Agentic AI Stack.png",
     "sha256": "19b8ec185f89a687f7ad9755c29466a1ea3bdc340548b49c650ff1392586782d"
   },
@@ -38,6 +38,10 @@
     {"id": "google-cloud", "title": "Google Cloud", "tiles": ["Google Cloud"], "groups": ["Change at scale"], "from": {"url": "https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/googlecloud.svg", "terms": "CC0-1.0 (Simple Icons 16.37.0); the mark is its owner's trademark.", "page": "https://simpleicons.org"}, "fill": "#4285F4"},
     {"id": "dotnet", "title": ".NET", "tiles": [".NET"], "groups": ["Change at scale"], "from": {"url": "https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/dotnet.svg", "terms": "CC0-1.0 (Simple Icons 16.37.0); the mark is its owner's trademark.", "page": "https://github.com/dotnet/brand"}, "fill": "#512BD4"},
     {"id": "openjdk", "title": "OpenJDK", "tiles": ["OpenJDK"], "groups": ["Change at scale"], "from": {"url": "https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/openjdk.svg", "terms": "CC0-1.0 (Simple Icons 16.37.0); the mark is its owner's trademark.", "page": "https://openjdk.org"}, "fill": "#437291"},
-    {"id": "aws-codedeploy", "title": "AWS CodeDeploy", "tiles": ["AWS CodeDeploy"], "groups": ["Change at scale"], "from": {"url": "https://cdn.jsdelivr.net/npm/aws-icons@3.3.0/icons/architecture-service/AWSCodeDeploy.svg", "terms": "AWS Architecture Icons, which AWS permits in architecture diagrams (repackaged under MIT by aws-icons 3.3.0); the mark is Amazon's trademark.", "page": "https://aws.amazon.com/architecture/icons/"}}
+    {"id": "aws-codedeploy", "title": "AWS CodeDeploy", "tiles": ["AWS CodeDeploy"], "groups": ["Change at scale"], "from": {"url": "https://cdn.jsdelivr.net/npm/aws-icons@3.3.0/icons/architecture-service/AWSCodeDeploy.svg", "terms": "AWS Architecture Icons, which AWS permits in architecture diagrams (repackaged under MIT by aws-icons 3.3.0); the mark is Amazon's trademark.", "page": "https://aws.amazon.com/architecture/icons/"}},
+    {"id": "terraform", "title": "Terraform", "tiles": ["Terraform"], "groups": ["Platform"], "from": {"url": "https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/terraform.svg", "terms": "CC0-1.0 (Simple Icons 16.37.0); the mark is its owner's trademark.", "page": "https://simpleicons.org"}, "fill": "#844FBA"},
+    {"id": "helm", "title": "Helm", "tiles": ["Helm"], "groups": ["Platform"], "from": {"url": "https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/helm.svg", "terms": "CC0-1.0 (Simple Icons 16.37.0); the mark is its owner's trademark.", "page": "https://simpleicons.org"}, "fill": "#0F1689"},
+    {"id": "google-cloud-spanner", "title": "Cloud Spanner", "tiles": ["Cloud Spanner"], "groups": ["Store"], "from": {"url": "https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/googlecloudspanner.svg", "terms": "CC0-1.0 (Simple Icons 16.37.0); the mark is its owner's trademark.", "page": "https://simpleicons.org"}, "fill": "#4285F4"},
+    {"id": "google-cloud-storage", "title": "Cloud Storage", "tiles": ["Cloud Storage"], "groups": ["Store"], "from": {"url": "https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/googlecloudstorage.svg", "terms": "CC0-1.0 (Simple Icons 16.37.0); the mark is its owner's trademark.", "page": "https://simpleicons.org"}, "fill": "#AECBFA"}
   ]
 }

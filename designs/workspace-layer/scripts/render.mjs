@@ -1,0 +1,554 @@
+// @ts-check
+/**
+ * The workspace layer's renderer (designs/workspace-layer): a workspace's blocks drawn as HTML from its data and the block types it names, every word
+ * read where it lives. One grammar of parts (contracts/block.draft.schema.json) draws every type, and one resolver binds every value: a reference
+ * (@source/path), a template ({@source/path} among words), words with a treatment, the app's template filled, one record or one run of blocks for each
+ * member of a list. The situation a person sets (the workspace's inputs, carried by the page's address), the math that follows from it and the
+ * decisions it makes (scripts/math.mjs) stand in the same scope as what the workspace reads, so a block, a figure's words and a figure's marks are
+ * bound to them alike. The renderer holds no word, class or markup of any workspace: what a block draws is its type's data, what it says is the
+ * workspace's sources. It records every word it draws, every figure it places and every finding, so the check (scripts/check.mjs) reads the words back
+ * from the page and holds each figure to the infographic layer's checks.
+ *
+ *   import { renderWorkspace, problems, inputsOf } from './render.mjs';
+ *   renderWorkspace(L, id, { theme, inputs, figures })  -> { top, html, title, words, findings, figures, blocks, values }: the top bar's blocks, the
+ *                                                          page's, its title, every word drawn, every finding, every figure placed (kind, reference,
+ *                                                          layout, overrides, size), how many blocks were drawn, and the inputs' values as set
+ *   problems(L, id, { figures, inputs })                -> string[]: every way the workspace breaks its contract, names a block type, slot, glyph,
+ *                                                          language, diagram, infographic or mark that is not there, draws a reference with nothing
+ *                                                          behind it, or writes a formula or decision that cannot be read, in every theme
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT, contracts, said, readsOf } from './layer.mjs';
+import { evaluate, truthy } from './math.mjs';
+
+const { escapeHtml: esc } = await import(pathToFileURL(path.join(ROOT, 'src/lib/html.js')).href);
+const { icon, iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+const { languageById } = await import(pathToFileURL(path.join(ROOT, 'src/policy/learning-source.js')).href);
+
+/** Words with a treatment: their `spans` draw as code. */
+class Rich { /** @param {string} text @param {string} spans */ constructor(text, spans) { this.text = text; this.spans = spans; } }
+/** What a content slot holds: words and blocks, in order, each block with the scope it was written in. */
+class Content { /** @param {any[]} items */ constructor(items) { this.items = items; } }
+/** A block where it stands: its instance and the scope its values resolve in. */
+class BlockRef { /** @param {any} inst @param {Scope} scope */ constructor(inst, scope) { this.inst = inst; this.scope = scope; } }
+/** What a list slot holds: one record per item. */
+class Records { /** @param {any[]} records */ constructor(records) { this.records = records; } }
+
+/** Names a value may refer to: a workspace's reads, vars, inputs, math and decisions, a type's slots, a repeated member and its place. A declared name may hold nothing. */
+class Scope {
+  /** @param {Map<string, any>} names @param {Scope | null} parent @param {boolean} declared */
+  constructor(names, parent, declared) { this.names = names; this.parent = parent; this.declared = declared; }
+  /** @param {string} name @returns {{ value: any, declared: boolean } | null} */
+  find(name) {
+    if (this.names.has(name)) return { value: this.names.get(name), declared: this.declared };
+    return this.parent ? this.parent.find(name) : null;
+  }
+  /** @param {Record<string, any>} vars */
+  child(vars) { return new Scope(new Map(Object.entries(vars)), this, true); }
+}
+
+/** @typedef {{ id: string, kind: 'diagram' | 'infographic' | 'sheet', ref: string, layout?: string, trace?: string, flows?: string, play: boolean, things?: any[], title: string, size: number[] | null }} PlacedFigure */
+/** @typedef {{ L: import('./layer.mjs').Layer, id: string, theme: string, F: any, query: Record<string, string>, words: Set<string>, findings: string[], figures: PlacedFigure[], blocks: number, titles: Map<string, string>, say: (s: unknown) => void, finding: (f: string) => void }} Ctx */
+
+/** A record built by the layer, every field declared (an absent one is nothing without a finding). @param {Record<string, any>} fields */
+const record = (fields) => { const r = { ...fields }; Object.defineProperty(r, '__fields', { value: new Set(Object.keys(fields)), enumerable: false }); return r; };
+/** A number as the page writes it: thousands apart, so many decimals. @param {number} n @param {number} digits */
+const format = (n, digits) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+/** Whether a value holds: not nothing, not false, not empty. @param {any} v */
+const has = (v) => !(v === undefined || v === null || v === false || v === '' || (Array.isArray(v) && !v.length) || (v instanceof Content && !v.items.length) || (v instanceof Records && !v.records.length));
+/** A string that is a reference: @ and a name, then nothing or a path. @param {string} s */
+const isRef = (s) => /^@[a-z][a-z0-9-]*(?:\/|$)/.test(s);
+/** A list's members with their keys: an array by position, an object by member, records by position. @param {any} list @returns {[string, any][]} */
+const entriesOf = (list) => (list instanceof Records ? list.records.map((r, i) => [String(i), r]) : Array.isArray(list) ? list.map((v, i) => [String(i), v]) : list && typeof list === 'object' ? Object.entries(list) : []);
+/** Whether an object is words with a treatment, not a document with a member named text. @param {any} o */
+const isTreatment = (o) => o && typeof o === 'object' && !Array.isArray(o) && 'text' in o && Object.keys(o).every((k) => ['text', 'spans', 'replace', 'except', 'digits'].includes(k));
+
+/**
+ * What a reference names: the name in scope, then each segment of its path. A declared name that holds nothing, or a record's declared field that is
+ * absent, is nothing without a finding; a name nothing is called, or a path into data that has nothing there, is a finding.
+ * @param {string} ref @param {Scope} scope @param {Ctx} ctx @returns {{ value: any, absent: boolean }}
+ */
+function resolveRef(ref, scope, ctx) {
+  const m = /^@([a-z][a-z0-9-]*)(?:\/(.*))?$/s.exec(ref);
+  if (!m) { ctx.finding(`${ref}: not a reference`); return { value: undefined, absent: false }; }
+  const hit = scope.find(m[1]);
+  if (!hit) { ctx.finding(`${ref}: nothing is named ${m[1]} here`); return { value: undefined, absent: false }; }
+  let v = hit.value, absentOk = hit.declared;
+  const segs = m[2] === undefined ? [] : m[2].split('/');
+  for (const s of segs) {
+    // A segment ending in ? names a member the data may lack (a candidate without a mark): nothing there is nothing, without a finding.
+    const optional = s.endsWith('?'), seg = optional ? s.slice(0, -1) : s;
+    if (v === undefined || v === null) { if (!absentOk) ctx.finding(`${ref}: nothing at ${seg}`); return { value: undefined, absent: absentOk }; }
+    if (typeof v !== 'object') { ctx.finding(`${ref}: ${seg} is asked of a ${typeof v}`); return { value: undefined, absent: false }; }
+    const next = Array.isArray(v) ? v[Number(seg)] : v[seg];
+    if (next === undefined) {
+      const declared = optional || (v.__fields instanceof Set && v.__fields.has(seg));
+      if (!declared) ctx.finding(`${ref}: nothing at ${seg}`);
+      return { value: undefined, absent: declared };
+    }
+    absentOk = false;
+    v = next;
+  }
+  return { value: v, absent: v === undefined && absentOk };
+}
+
+/** A value's words: a number as the page writes it (thousands apart, at most two decimals), rich words as their text. @param {any} v */
+const wordsOf = (v) => (v instanceof Rich ? v.text : typeof v === 'number' ? v.toLocaleString('en-US', { maximumFractionDigits: 2 }) : String(v));
+
+/**
+ * A template's references filled, innermost first ({@briefs/{@b}/item/title}): whether one had nothing behind it (missing: a finding was made) or was
+ * a declared slot or field with nothing in it (absent: no finding; the words go on without it, and a class token is dropped).
+ * @param {string} s @param {Scope} scope @param {Ctx} ctx
+ */
+function fillTemplates(s, scope, ctx) {
+  let out = s, missing = false, absent = false, guard = 0;
+  while (guard++ < 12 && /\{@[^{}]*\}/.test(out)) {
+    out = out.replace(/\{@([^{}]*)\}/g, (_, inner) => {
+      const r = resolveRef(`@${inner}`, scope, ctx);
+      if (r.value === undefined || r.value === null) { if (r.absent) absent = true; else missing = true; return ''; }
+      return wordsOf(r.value);
+    });
+  }
+  return { text: out, missing, absent };
+}
+
+/**
+ * A value as the contract has it, resolved in a scope: a literal, a reference, a template, words with a treatment, the app's template filled, one
+ * record or one run of blocks per member, content, or records written out. kind: the slot's or field's kind, which decides what an array is.
+ * @param {any} value @param {Scope} scope @param {Ctx} ctx @param {{ kind?: string, fields?: Record<string, string> }} [kind]
+ * @returns {any}
+ */
+function resolve(value, scope, ctx, kind = {}) {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value === 'number' || typeof value === 'boolean') return value;
+  if (value && typeof value === 'object' && !Array.isArray(value) && 'data' in value && Object.keys(value).length === 1) return resolveData(value.data, scope, ctx);
+  if (kind.kind === 'data') return resolveData(value, scope, ctx);
+  if (typeof value === 'string') {
+    const { text, missing } = fillTemplates(value, scope, ctx);
+    if (missing) return undefined;
+    return isRef(text) ? resolveRef(text, scope, ctx).value : text;
+  }
+  if (Array.isArray(value)) {
+    if (kind.kind === 'list') return new Records(value.map((rec) => recordOf(rec, scope, ctx, kind.fields)));
+    return new Content(value.map((x) => (x && typeof x === 'object' && 'block' in x ? new BlockRef(x, scope) : resolve(x, scope, ctx))));
+  }
+  if (isTreatment(value)) {
+    let v = resolve(value.text, scope, ctx);
+    if (v instanceof Content || v instanceof Records) { ctx.finding(`text: ${JSON.stringify(value.text)} is blocks or records, not words`); return undefined; }
+    if (v === undefined) return undefined;
+    if (value.digits !== undefined && typeof v === 'number') v = format(v, value.digits);
+    v = wordsOf(v);
+    if (value.except?.some((/** @type {unknown} */ x) => String(x) === v)) return undefined;
+    for (const [from, to] of Object.entries(/** @type {Record<string, string>} */ (value.replace ?? {}))) v = v.replace(from, to);
+    return value.spans ? new Rich(v, value.spans) : v;
+  }
+  if ('fill' in value) {
+    const t = resolve(value.fill, scope, ctx);
+    if (typeof t !== 'string') { if (t !== undefined) ctx.finding(`fill: ${JSON.stringify(value.fill)} is no template`); return undefined; }
+    /** @type {Record<string, string | undefined>} */
+    const withs = {};
+    for (const [k, w] of Object.entries(/** @type {Record<string, any>} */ (value.with))) {
+      const x = resolve(w, scope, ctx);
+      withs[k] = x === undefined ? undefined : wordsOf(x);
+    }
+    return t.replace(/\{([a-z][a-zA-Z0-9-]*)\}/g, (m, k) => { if (withs[k] === undefined) { ctx.finding(`fill ${JSON.stringify(t)}: nothing for {${k}}`); return ''; } return /** @type {string} */ (withs[k]); });
+  }
+  if ('each' in value) {
+    const list = resolve(value.each, scope, ctx);
+    if (list === undefined) return undefined;
+    const members = entriesOf(list), as = value.as ?? 'item';
+    const scopes = members.map(([key, v], i) => scope.child({ [as]: v, key, index: i, n: i + 1, first: i === 0, last: i === members.length - 1 }));
+    if (value.fields) return new Records(scopes.map((s) => recordOf(value.fields, s, ctx, kind.fields)));
+    return new Content(scopes.flatMap((s) => /** @type {any[]} */ (value.blocks).map((b) => new BlockRef(b, s))));
+  }
+  if ('block' in value) { ctx.finding(`a block (${value.block}) stands where a value was asked for`); return undefined; }
+  ctx.finding(`a value of an unknown form: ${JSON.stringify(value).slice(0, 80)}`);
+  return undefined;
+}
+
+/** A document resolved whole: every string in it a value, its shape kept (a figure's overrides). @param {any} value @param {Scope} scope @param {Ctx} ctx @returns {any} */
+function resolveData(value, scope, ctx) {
+  if (value === undefined || value === null || typeof value === 'number' || typeof value === 'boolean') return value;
+  if (typeof value === 'string') { const v = resolve(value, scope, ctx); return v instanceof Rich ? v.text : v; }
+  if (Array.isArray(value)) return value.map((x) => resolveData(x, scope, ctx)).filter((x) => x !== undefined);
+  if (isTreatment(value)) { const v = resolve(value, scope, ctx); return v instanceof Rich ? v.text : v; }
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const [k, v] of Object.entries(value)) { const r = resolveData(v, scope, ctx); if (r !== undefined) out[k] = r; }
+  return out;
+}
+
+/** One record: each field resolved in its scope, by the field's kind; what it declares, so an absent field is nothing without a finding. @param {Record<string, any>} fields @param {Scope} scope @param {Ctx} ctx @param {Record<string, string>} [kinds] */
+function recordOf(fields, scope, ctx, kinds) {
+  /** @type {Record<string, any>} */
+  const rec = {};
+  for (const [k, v] of Object.entries(fields)) {
+    const r = resolve(v, scope, ctx, { kind: kinds?.[k] });
+    if (r !== undefined) rec[k] = r;
+  }
+  Object.defineProperty(rec, '__fields', { value: new Set([...Object.keys(kinds ?? {}), ...Object.keys(fields)]), enumerable: false });
+  return rec;
+}
+
+/** A slot's value, of its kind. @param {any} value @param {any} def @param {Scope} scope @param {Ctx} ctx @param {string} where */
+function resolveSlot(value, def, scope, ctx, where) {
+  const v = resolve(value, scope, ctx, def);
+  if (def.kind === 'flag') return has(v);
+  if (v === undefined) return undefined;
+  if (def.kind === 'data') return v;
+  if (def.kind === 'content') {
+    if (v instanceof Records) { ctx.finding(`${where}: content, not records`); return undefined; }
+    return v instanceof Content ? v : new Content([v]);
+  }
+  if (def.kind === 'list') {
+    if (v instanceof Records) return v;
+    if (Array.isArray(v) && v.every((x) => x && typeof x === 'object')) return new Records(v);
+    ctx.finding(`${where}: records (each with fields, written out, or read), not ${v instanceof Content ? 'content' : 'words'}`);
+    return undefined;
+  }
+  if (v instanceof Content || v instanceof Records) { ctx.finding(`${where}: ${def.kind === 'text' ? 'words' : 'a value'}, not ${v instanceof Content ? 'content' : 'records'}`); return undefined; }
+  return v;
+}
+
+/** Words drawn: escaped, their code spans as code, every word recorded. @param {any} v @param {Scope} scope @param {Ctx} ctx */
+function drawText(v, scope, ctx) {
+  if (v === undefined || v === null) return '';
+  if (v instanceof Content) return drawContent(v, scope, ctx);
+  if (v instanceof Records) { ctx.finding('records stand where words were asked for'); return ''; }
+  if (v instanceof Rich) {
+    ctx.say(v.text);
+    return v.spans === 'code' ? v.text.split('`').map((p, i) => (i % 2 ? `<code>${esc(p)}</code>` : esc(p))).join('') : esc(v.text);
+  }
+  const s = wordsOf(v);
+  ctx.say(s);
+  return esc(s);
+}
+
+/** Content drawn where its slot stands: its words, and each of its blocks in the scope it was written in. @param {any} v @param {Scope} scope @param {Ctx} ctx */
+function drawContent(v, scope, ctx) {
+  if (v === undefined || v === null) return '';
+  if (v instanceof Content) return v.items.map((it) => (it instanceof BlockRef ? drawBlock(it, ctx) : drawText(it, scope, ctx))).join('');
+  return drawText(v, scope, ctx);
+}
+
+/** A block drawn: its type's parts in a scope of its slots, each slot's value resolved where the block stands. @param {BlockRef} ref @param {Ctx} ctx */
+function drawBlock(ref, ctx) {
+  const inst = ref.inst, type = ctx.L.blocks[inst.block];
+  if (!type) { ctx.finding(`block ${inst.block}: no block type is named that`); return ''; }
+  if (inst.when !== undefined && !has(resolve(inst.when, ref.scope, ctx))) return '';
+  if (inst.unless !== undefined && has(resolve(inst.unless, ref.scope, ctx))) return '';
+  /** @type {Map<string, any>} */
+  const slots = new Map();
+  for (const [name, def] of Object.entries(/** @type {Record<string, any>} */ (type.slots))) {
+    if (inst[name] === undefined) {
+      if (def.required) ctx.finding(`block ${inst.block}: its slot ${name} is required`);
+      slots.set(name, undefined);
+      continue;
+    }
+    slots.set(name, resolveSlot(inst[name], def, ref.scope, ctx, `block ${inst.block}, slot ${name}`));
+  }
+  for (const name of Object.keys(inst)) if (name !== 'block' && name !== 'when' && name !== 'unless' && !type.slots[name]) ctx.finding(`block ${inst.block}: no slot is named ${name}`);
+  ctx.blocks += 1;
+  return drawParts(type.parts, new Scope(slots, null, true), ctx);
+}
+
+/** @param {any[]} parts @param {Scope} scope @param {Ctx} ctx */
+const drawParts = (parts, scope, ctx) => parts.map((p) => drawPart(p, scope, ctx)).join('');
+
+/** One part of a type, in its grammar: guarded, repeated, then an element, a group, a slot's content, an icon, code, a figure, a mark or words. @param {any} part @param {Scope} scope @param {Ctx} ctx */
+function drawPart(part, scope, ctx) {
+  if (part.when !== undefined && !has(resolve(part.when, scope, ctx))) return '';
+  if (part.unless !== undefined && has(resolve(part.unless, scope, ctx))) return '';
+  if (part.each !== undefined) {
+    const list = resolve(part.each, scope, ctx);
+    if (list === undefined) return '';
+    const members = entriesOf(list), { each, as, when, unless, ...rest } = part;
+    return members.map(([key, v], i) => drawPart(rest, scope.child({ [as ?? 'item']: v, key, index: i, n: i + 1, first: i === 0, last: i === members.length - 1 }), ctx)).join('');
+  }
+  if ('tag' in part) return drawElement(part, scope, ctx);
+  if ('children' in part) return drawParts(part.children, scope, ctx);
+  if ('slot' in part) return drawContent(resolve(part.slot, scope, ctx), scope, ctx);
+  if ('icon' in part) return drawIcon(part, scope, ctx);
+  if ('code' in part) return drawCode(part.code, scope, ctx);
+  if ('figure' in part) return drawFigure(part.figure, scope, ctx);
+  if ('mark' in part) return drawMark(part, scope, ctx);
+  return drawText(resolve(part.text, scope, ctx), scope, ctx);
+}
+
+/** The class tokens a part draws: each a literal, a template or a reference; a token with nothing behind a reference is dropped. @param {any} cls @param {Scope} scope @param {Ctx} ctx */
+function classOf(cls, scope, ctx) {
+  const tokens = Array.isArray(cls) ? cls : typeof cls === 'string' ? cls.split(/\s+/).filter(Boolean) : [];
+  /** @type {string[]} */
+  const out = [];
+  for (const token of tokens) {
+    if (isRef(token)) { const v = resolveRef(token, scope, ctx).value; if (v !== undefined && v !== null && v !== '') out.push(String(v)); continue; }
+    const { text, missing, absent } = fillTemplates(token, scope, ctx);
+    if (!missing && !absent && text) out.push(text);
+  }
+  return out.join(' ');
+}
+
+const VOID = new Set(['input', 'br', 'hr']);
+/** An element: its class, its attributes in their order (nothing or false leaves one out, true writes it bare), then its words, children or slot. @param {any} part @param {Scope} scope @param {Ctx} ctx */
+function drawElement(part, scope, ctx) {
+  /** @type {string[]} */
+  const attrs = [];
+  const cls = classOf(part.class, scope, ctx);
+  if (cls) attrs.push(` class="${esc(cls)}"`);
+  for (const [name, v] of Object.entries(/** @type {Record<string, any>} */ (part.attrs ?? {}))) {
+    const r = resolve(v, scope, ctx);
+    if (r === undefined || r === null || r === false) continue;
+    if (r === true) { attrs.push(` ${name}`); continue; }
+    if (r instanceof Content || r instanceof Records) { ctx.finding(`attribute ${name}: words, not ${r instanceof Content ? 'content' : 'records'}`); continue; }
+    const s = r instanceof Rich ? r.text : typeof r === 'number' ? String(r) : String(r);
+    if (name === 'title' || name.startsWith('aria-')) ctx.say(s);
+    attrs.push(` ${name}="${esc(s)}"`);
+  }
+  if (VOID.has(part.tag)) return `<${part.tag}${attrs.join('')}>`;
+  const inner = part.text !== undefined ? drawText(resolve(part.text, scope, ctx), scope, ctx)
+    : part.children ? drawParts(part.children, scope, ctx)
+      : part.slot !== undefined ? drawContent(resolve(part.slot, scope, ctx), scope, ctx) : '';
+  return `<${part.tag}${attrs.join('')}>${inner}</${part.tag}>`;
+}
+
+/** One of the app's glyphs, by name, in its size class. @param {any} part @param {Scope} scope @param {Ctx} ctx */
+function drawIcon(part, scope, ctx) {
+  const name = resolve(part.icon, scope, ctx);
+  if (name === undefined) return '';
+  if (typeof name !== 'string' || !iconNames.includes(name)) { ctx.finding(`icon ${String(name)}: no glyph is named that`); return ''; }
+  const size = part.size ? ctx.L.layer.icons.sizes[part.size] : '';
+  return String(icon(name, size || undefined));
+}
+
+/** A product's mark: the retained tile of an artwork asset the infographic layer's catalogs hold. @param {any} part @param {Scope} scope @param {Ctx} ctx */
+function drawMark(part, scope, ctx) {
+  const asset = resolve(part.mark, scope, ctx);
+  if (asset === undefined) return '';
+  const src = ctx.F ? ctx.F.markOf(String(asset)) : null;
+  if (!src) { ctx.finding(`mark ${String(asset)}: no artwork catalog the infographic layer reads has it`); return ''; }
+  return `<img class="ws-mark" src="${esc(src)}" alt="" loading="lazy">`;
+}
+
+/**
+ * Lines of source as the Learning Studio's reader draws them (src/views/workbench/learning.js editor): numbered from the first, each token in its role's
+ * class, the indentation drawn with guides at the language's tab stops, a break opportunity after the punctuation a line may wrap at. The classes are the
+ * layer's (data/layer.json code); the grammar is the language's (policy/learning-source).
+ * @param {any} code @param {Scope} scope @param {Ctx} ctx
+ */
+function drawCode(code, scope, ctx) {
+  const text = resolve(code.text, scope, ctx), languageId = resolve(code.language, scope, ctx), label = resolve(code.label, scope, ctx), first = Number(resolve(code.first, scope, ctx) ?? 1);
+  if (text === undefined || languageId === undefined) return '';
+  const source = text instanceof Rich ? text.text : String(text);
+  /** @type {any} */
+  let language;
+  try { language = languageById(String(languageId)); } catch { language = undefined; }
+  if (!language) { ctx.finding(`code: no source language is named ${String(languageId)}`); return ''; }
+  const C = ctx.L.layer.code;
+  const className = (/** @type {string} */ t, /** @type {Record<string, unknown>} */ v) => t.replace(/\{(role|n)\}/g, (m, k) => String(v[k]));
+  /** @type {{ role: string, text: string }[][]} */
+  const lines = language.classify(source);
+  const drawn = lines.map((tokens, i) => {
+    const n = first + i, line = tokens.map((t) => t.text).join(''), indent = /^[ \t]*/.exec(line)?.[0] ?? '';
+    const width = Math.min(C.maxIndent, indent.length - (indent.length % 2));
+    ctx.say(String(n));
+    ctx.say(line);
+    let offset = 0;
+    const spans = tokens.map(({ role, text: t }) => {
+      const start = offset;
+      offset += t.length;
+      if (offset <= indent.length) return '';
+      const value = t.slice(Math.max(0, indent.length - start));
+      if (!role) return esc(value);
+      return `<span class="${className(C.role, { role })}">${esc(value)}</span>${role === 'punctuation' && value.length === 1 && C.breakAfter.includes(value) ? '<wbr>' : ''}`;
+    }).join('');
+    return `<span class="${C.line}"><span class="${C.number}" aria-hidden="true">${n}</span><span class="${C.text} ${className(C.indentWidth, { n: width })} ${className(C.tab, { n: language.tabWidth })}">${indent ? `<span class="${C.indent}">${indent}</span>` : ''}${spans}</span></span>`;
+  }).join('');
+  const aria = label === undefined ? '' : ` aria-label="${esc(wordsOf(label))}"`;
+  if (label !== undefined) ctx.say(wordsOf(label));
+  return `<pre tabindex="0"${aria} data-wb-ls-language="${esc(language.id)}"><code>${drawn}</code></pre>`;
+}
+
+/** A diagram's own title, read where it lives. @param {Ctx} ctx @param {string} id */
+function diagramTitle(ctx, id) {
+  if (!ctx.titles.has(id)) ctx.titles.set(id, JSON.parse(fs.readFileSync(path.join(ROOT, ctx.L.layer.diagrams, `${id}.json`), 'utf8')).title);
+  return /** @type {string} */ (ctx.titles.get(id));
+}
+
+/**
+ * A figure of the infographic layer, by reference: that layer's own page of a Reveal flow in a layout, of an infographic or of a sheet, embedded in a
+ * frame of the figure's own shape (a spacer in the canvas's proportions, the bar's share added), in this page's theme, on the trace and the flows
+ * asked for, playing when asked. With overrides, the figure is the workspace's own, derived from the infographic by reference (scripts/figures.mjs),
+ * and its address carries the page's inputs so it is drawn from the same situation. Nothing of the figure is copied here.
+ * @param {any} fig @param {Scope} scope @param {Ctx} ctx
+ */
+function drawFigure(fig, scope, ctx) {
+  const at = (/** @type {string} */ k) => resolve(fig[k], scope, ctx);
+  const diagram = at('diagram'), infographic = at('infographic'), sheet = at('sheet');
+  /** @type {'diagram' | 'infographic' | 'sheet' | null} */
+  const kind = diagram !== undefined ? 'diagram' : infographic !== undefined ? 'infographic' : sheet !== undefined ? 'sheet' : null;
+  if (!kind) { ctx.finding('figure: names no diagram, infographic or sheet'); return ''; }
+  const ref = kind === 'diagram' ? diagram : kind === 'infographic' ? infographic : sheet;
+  if (typeof ref !== 'string') { ctx.finding(`figure: ${JSON.stringify(ref)} is no ${kind}'s id`); return ''; }
+  const layout = kind === 'diagram' ? String(at('layout') ?? ctx.L.layer.figures.default) : undefined;
+  const trace = at('trace'), flows = at('flows'), play = has(at('play')), given = at('title'), named = at('id');
+  const things = fig.things === undefined ? undefined : resolveData(fig.things, scope, ctx);
+  if (things !== undefined && !(Array.isArray(things) && things.every((t) => t && typeof t === 'object' && typeof t.id === 'string'))) { ctx.finding('figure: its things are not a list of things, each with an id'); return ''; }
+  const G = ctx.F?.G;
+  if (kind === 'diagram' && !ctx.L.diagrams.has(ref)) { ctx.finding(`figure: no diagram is named ${ref} in ${ctx.L.layer.diagrams}`); return ''; }
+  if (kind === 'infographic' && G && !G.infographics[ref]) { ctx.finding(`figure: the infographic layer has no infographic ${ref}`); return ''; }
+  if (kind === 'sheet' && G && !G.sheets[ref]) { ctx.finding(`figure: the infographic layer has no sheet ${ref}`); return ''; }
+  if (things !== undefined && kind !== 'infographic') { ctx.finding(`figure ${ref}: only an infographic's things can be overridden`); return ''; }
+  if (flows !== undefined && flows !== 'all' && flows !== 'one') { ctx.finding(`figure ${ref}: flows is all or one, not ${JSON.stringify(flows)}`); return ''; }
+  const id = typeof named === 'string' ? named : `figure-${ctx.figures.length + 1}`;
+  if (ctx.figures.some((f) => f.id === id)) ctx.finding(`figure ${id}: two figures of the page are named ${id}`);
+  const title = given !== undefined ? wordsOf(given) : kind === 'diagram' ? diagramTitle(ctx, ref) : String(G?.[kind === 'sheet' ? 'sheets' : 'infographics'][ref]?.title ?? ref);
+  ctx.say(title);
+  const size = ctx.F ? ctx.F.sizeOf({ kind, ref, layout }) : null;
+  const params = new URLSearchParams();
+  if (kind === 'diagram') params.set('layout', /** @type {string} */ (layout));
+  if (trace !== undefined) params.set('trace', String(trace));
+  if (flows !== undefined) params.set('flows', String(flows));
+  if (play) { params.set('t', '0'); params.set('play', ''); }
+  params.set('theme', ctx.theme);
+  const Fg = ctx.L.layer.figures;
+  let src;
+  if (kind === 'diagram') src = `${Fg.flows}${encodeURIComponent(ref)}?${params}&embed`;
+  else if (things && things.length) { for (const [k, v] of Object.entries(ctx.query)) params.set(k, v); src = `${Fg.derived}${encodeURIComponent(ctx.id)}/${encodeURIComponent(id)}?${params}&embed`; }
+  else src = `${kind === 'sheet' ? Fg.sheets : Fg.infographics}${encodeURIComponent(ref)}?${params}&embed`;
+  ctx.figures.push({ id, kind, ref, ...(layout ? { layout } : {}), ...(trace !== undefined ? { trace: String(trace) } : {}), ...(flows !== undefined ? { flows: String(flows) } : {}), play, ...(things && things.length ? { things } : {}), title, size });
+  const [W, H] = size ?? [16, 9], h = Math.round(H + W * Fg.bar);
+  return `<div class="ws-figure-frame"><svg class="ws-figure-space" viewBox="0 0 ${W} ${h}" aria-hidden="true" focusable="false"></svg><iframe class="ws-figure-embed" src="${esc(src)}" title="${esc(title)}" loading="lazy"></iframe></div>`;
+}
+
+/**
+ * The situation as set: each input's value from the page's address (a number clamped to its range and rounded to its step, a choice among its options),
+ * else its default; and the controls, one record per input with its value, which the controls block draws.
+ * @param {Record<string, any>} decl @param {Record<string, string>} given
+ */
+export function inputsOf(decl, given) {
+  /** @type {Record<string, number | string>} */
+  const values = {};
+  /** @type {any[]} */
+  const controls = [];
+  for (const [name, d] of Object.entries(decl)) {
+    /** @type {number | string} */
+    let v;
+    if (d.kind === 'number') {
+      const n = Number(given[name]);
+      let x = given[name] !== undefined && given[name] !== '' && Number.isFinite(n) ? n : Number(d.default);
+      x = Math.min(d.max, Math.max(d.min, x));
+      if (d.step) { const decimals = (String(d.step).split('.')[1] ?? '').length; x = Number((Math.round(x / d.step) * d.step).toFixed(decimals)); }
+      v = x;
+    } else {
+      v = d.options.some((/** @type {any} */ o) => o.id === given[name]) ? given[name] : d.default;
+    }
+    values[name] = v;
+    controls.push(record({
+      name, label: d.label, kind: d.kind, number: d.kind === 'number', choice: d.kind === 'choice', value: v, min: d.min, max: d.max, step: d.step ?? 1, unit: d.unit, about: d.about,
+      options: d.kind === 'choice' ? d.options.map((/** @type {any} */ o) => record({ id: o.id, label: o.label, selected: o.id === v })) : undefined,
+    }));
+  }
+  return { values, controls };
+}
+
+/**
+ * The math and the decisions, from the situation: each formula evaluated over the inputs and what came before it (scripts/math.mjs), each decision the
+ * first of its options whose condition holds, its words with the numbers that decided it.
+ * @param {any} ws @param {Record<string, number | string>} values @param {Ctx} ctx
+ */
+function derive(ws, values, ctx) {
+  /** @type {Record<string, number>} */
+  const math = {};
+  /** @type {Record<string, string>} */
+  const picks = {};
+  /** @type {Record<string, any>} */
+  const decisions = {};
+  const at = (/** @type {string} */ name) => (name in values ? values[name] : name in math ? math[name] : name in picks ? picks[name] : undefined);
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) {
+    try {
+      const v = evaluate(m.is, at);
+      if (typeof v !== 'number' || !Number.isFinite(v)) { ctx.finding(`math ${name}: ${m.is} comes to ${JSON.stringify(v)}, not a number`); math[name] = 0; } else math[name] = v;
+    } catch (e) { ctx.finding(`math ${name}: ${/** @type {Error} */ (e).message}`); math[name] = 0; }
+  }
+  /** A decision's words, with the numbers that decided it: {name} says an input's or a result's value as the page writes it. @param {string} t */
+  const fillNames = (t) => t.replace(/\{([a-z][a-z0-9-]*)\}/g, (m, n) => {
+    if (n in values) { const d = ws.inputs[n]; return typeof values[n] === 'number' ? format(/** @type {number} */ (values[n]), (String(d.step ?? 1).split('.')[1] ?? '').length) : String(d.options.find((/** @type {any} */ o) => o.id === values[n])?.label ?? values[n]); }
+    if (n in math) return format(math[n], ws.math[n].digits ?? 0);
+    if (n in picks) return picks[n];
+    ctx.finding(`{${n}}: nothing is named ${n} among the inputs, the math and the decisions`);
+    return m;
+  });
+  for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) {
+    /** @type {any} */
+    let chosen = null;
+    for (const o of d.options) {
+      if (o.when === undefined) { chosen = o; break; }
+      try { if (truthy(evaluate(o.when, at))) { chosen = o; break; } } catch (e) { ctx.finding(`decision ${name}: ${/** @type {Error} */ (e).message}`); }
+    }
+    if (!chosen) { ctx.finding(`decision ${name}: no option holds, and none is the last word (an option without when)`); continue; }
+    picks[name] = chosen.pick;
+    const { when, pick, ...rest } = chosen;
+    /** @type {Record<string, any>} */
+    const words = {};
+    for (const [k, v] of Object.entries(rest)) words[k] = typeof v === 'string' ? fillNames(v) : v;
+    decisions[name] = record({ label: d.label, about: d.about, pick, ...words });
+  }
+  return { math, decisions };
+}
+
+/**
+ * A workspace drawn: its blocks, in order, in a scope of what it reads, its vars, @app (the workbench's address), the situation as set (@inputs, and
+ * @controls for the controls block), the math (@math) and the decisions (@decisions).
+ * @param {import('./layer.mjs').Layer} L @param {string} id @param {{ theme?: string, inputs?: Record<string, string>, figures?: any }} [options]
+ */
+export function renderWorkspace(L, id, options = {}) {
+  const ws = L.workspaces[id], theme = options.theme ?? L.layer.themes.default;
+  /** @type {Ctx} */
+  const ctx = {
+    L, id, theme, F: options.figures ?? null, query: {}, words: new Set(), findings: [], figures: [], blocks: 0, titles: new Map(),
+    say(s) { if (s !== undefined && s !== null && String(s) !== '') this.words.add(String(s)); },
+    finding(f) { if (!this.findings.includes(f)) this.findings.push(f); },
+  };
+  const { sources, found } = readsOf(L, ws);
+  for (const f of found) ctx.finding(f);
+  const names = new Map(Object.entries(sources));
+  for (const [k, v] of Object.entries(/** @type {Record<string, any>} */ (ws.vars ?? {}))) {
+    if (names.has(k)) ctx.finding(`vars ${k}: a read is already named ${k}`);
+    names.set(k, v);
+  }
+  for (const k of ['app', 'inputs', 'controls', 'math', 'decisions']) if (names.has(k)) ctx.finding(`${k} is the layer's own name; a read or var may not take it`);
+  names.set('app', L.layer.app);
+  const { values, controls } = inputsOf(ws.inputs ?? {}, options.inputs ?? {});
+  for (const [k, v] of Object.entries(values)) if (options.inputs?.[k] !== undefined) ctx.query[k] = String(v);
+  const { math, decisions } = derive(ws, values, ctx);
+  names.set('inputs', record(values));
+  names.set('controls', controls);
+  names.set('math', record(math));
+  names.set('decisions', decisions);
+  const scope = new Scope(names, null, false);
+  const t = ws.title === undefined ? id : resolve(ws.title, scope, ctx);
+  const title = t === undefined ? id : wordsOf(t);
+  ctx.say(title);
+  const top = drawContent(new Content((ws.top ?? []).map((/** @type {any} */ b) => new BlockRef(b, scope))), scope, ctx);
+  const html = drawContent(new Content(ws.blocks.map((/** @type {any} */ b) => new BlockRef(b, scope))), scope, ctx);
+  return { top, html, title, words: ctx.words, findings: ctx.findings, figures: ctx.figures, blocks: ctx.blocks, values };
+}
+
+/**
+ * Every way a workspace breaks its contract or draws what is not there, in every theme, at the situation given (default: its inputs' defaults): the
+ * checks an agent loop would hold a model's workspace to.
+ * @param {import('./layer.mjs').Layer} L @param {string} id @param {{ figures?: any, inputs?: Record<string, string> }} [options]
+ */
+export function problems(L, id, options = {}) {
+  const ws = L.workspaces[id];
+  if (!ws) return [`no workspace is named ${id}`];
+  const { validators } = contracts();
+  if (!validators.workspace(ws)) return said(`${L.layer.workspaces}/${id}.json`, validators.workspace.errors);
+  /** @type {string[]} */
+  const found = [];
+  if (ws.theme && !L.layer.themes.list.some((/** @type {any} */ t) => t.id === ws.theme)) found.push(`${id}: no theme is named ${ws.theme}`);
+  for (const t of L.layer.themes.list) for (const f of renderWorkspace(L, id, { theme: t.id, inputs: options.inputs, figures: options.figures }).findings) if (!found.includes(f)) found.push(f);
+  return found.map((f) => `${L.layer.workspaces}/${id}.json: ${f}`);
+}

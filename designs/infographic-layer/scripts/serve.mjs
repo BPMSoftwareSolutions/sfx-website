@@ -91,7 +91,7 @@ async function answer(req, res) {
     const L = loadLayer(), id = p.slice(prefix.length).replace(/\.svg$/, ''), { theme, remember } = themeFor(L, url, req, L.infographics[id]?.look);
     if (!Object.hasOwn(L.infographics, id)) return send(res, 404, TEXT, `no infographic ${id}`);
     const found = problems(L, id);
-    if (kind === 'page') return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, pageOf(L, id, { trace: url.searchParams.get('trace') ?? undefined, theme, together: ({ all: true, one: false })[url.searchParams.get('flows') ?? ''] }), remember);
+    if (kind === 'page') return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, pageOf(L, id, { trace: url.searchParams.get('trace') ?? undefined, theme, together: ({ all: true, one: false })[url.searchParams.get('flows') ?? ''], embed: url.searchParams.has('embed') }), remember);
     if (found.length) return send(res, 422, TEXT, found.join('\n'));
     if (kind === 'still') return send(res, 200, TYPES['.svg'], stillOf(L, id, { theme }));
     const today = todayOf(L, id);
@@ -103,7 +103,7 @@ async function answer(req, res) {
     if (!Object.hasOwn(L.sheets, id)) return send(res, 404, TEXT, `no sheet ${id}`);
     const found = sheetProblems(L, id);
     if (still) return found.length ? send(res, 422, TEXT, found.join('\n')) : send(res, 200, TYPES['.svg'], sheetStillOf(L, id, { theme }));
-    return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, sheetPageOf(L, id, { theme }), remember);
+    return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, sheetPageOf(L, id, { theme, embed: url.searchParams.has('embed') }), remember);
   }
   // A Reveal flow in one of its layouts (?layout=, ?embed for its figure alone, as the Learning Studio holds it), and the Learning Studio's Reveal
   // flows with their Layout drop-downs; each layout held to every check first.

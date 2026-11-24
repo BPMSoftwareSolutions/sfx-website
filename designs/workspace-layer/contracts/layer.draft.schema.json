@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/designs/workspace-layer/layer.draft.json",
+  "title": "The workspace layer's settings (designs/workspace-layer, draft)",
+  "description": "What every workspace's page shares: where the block types, the workspaces and the diagrams are read; the address of the app the pages link into; where the infographic layer's figures are and how one is embedded; the stylesheets a page loads; the themes a viewer may pick; the classes an icon's size and a line of code take; and every word the pages say that no workspace says.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "blocks", "workspaces", "choices", "diagrams", "app", "figures", "styles", "scripts", "themes", "icons", "code", "words"],
+  "properties": {
+    "$schema": { "const": "../contracts/layer.draft.schema.json" },
+    "blocks": { "$ref": "#/$defs/path", "description": "The folder of block types." },
+    "workspaces": { "$ref": "#/$defs/path", "description": "The folder of workspaces." },
+    "choices": { "$ref": "#/$defs/path", "description": "The folder of catalogs of choices (contracts/choices.draft.schema.json): the candidates a workspace's decisions pick among, each with its kind, its mark and its role." },
+    "diagrams": { "$ref": "#/$defs/path", "description": "Where the Learning Studio keeps its diagrams, which a figure names by id." },
+    "app": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "^https://[a-z0-9.-]+(?:/[A-Za-z0-9_-]+)*$", "description": "The workbench's address, which a workspace's links start from (@app)." },
+    "figures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "flows", "infographics", "sheets", "derived", "default", "bar"],
+      "properties": {
+        "layer": { "$ref": "#/$defs/path", "description": "The infographic layer's design folder, whose scripts build each figure where they live." },
+        "flows": { "$ref": "#/$defs/served", "description": "Where that layer serves a Reveal flow in a layout (its flows/<diagram> pages), which a figure embeds with ?layout=, ?embed and ?theme=." },
+        "infographics": { "$ref": "#/$defs/served", "description": "Where that layer serves an infographic's page (infographics/<id>), embedded with ?embed." },
+        "sheets": { "$ref": "#/$defs/served", "description": "Where that layer serves a sheet's page (sheets/<id>), embedded with ?embed." },
+        "derived": { "$ref": "#/$defs/served", "description": "Where this layer serves a figure derived from an infographic with a workspace's overrides (figures/<workspace>/<figure>), with the page's inputs." },
+        "default": { "$ref": "#/$defs/name", "description": "The layout a figure opens in when its block names none." },
+        "bar": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "The share of a figure's width its frame adds in height for the figure's bar (title, layout, views, themes, traces), so the drawing shows whole." }
+      }
+    },
+    "scripts": {
+      "type": "array",
+      "maxItems": 4,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^/[A-Za-z0-9_./-]+\\.js$" },
+      "description": "The scripts every page loads, after its content: this layer's runtime (data/hooks.json declares what it uses)."
+    },
+    "styles": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^/[A-Za-z0-9_./-]+\\.css$" },
+      "description": "The stylesheets every page loads, in order: the app's own, the infographic layer's (for the Light theme's tokens), then this layer's."
+    },
+    "themes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default", "cookie", "list"],
+      "properties": {
+        "default": { "$ref": "#/$defs/name" },
+        "cookie": { "type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-z][a-z0-9-]*$", "description": "The cookie the server remembers a viewer's pick in." },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label"],
+            "properties": { "id": { "$ref": "#/$defs/name" }, "label": { "type": "string", "minLength": 1, "maxLength": 24 } }
+          }
+        }
+      }
+    },
+    "icons": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sizes"],
+      "properties": {
+        "sizes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["xs", "sm", "md"],
+          "properties": { "xs": { "$ref": "#/$defs/className" }, "sm": { "$ref": "#/$defs/className" }, "md": { "type": "string", "maxLength": 48, "pattern": "^$|^-?[_a-zA-Z][\\w-]*$" } },
+          "description": "The class each icon size takes (the app's wb-i-xs, wb-i-sm; md none)."
+        }
+      }
+    },
+    "code": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["line", "number", "text", "indent", "role", "indentWidth", "tab", "maxIndent", "breakAfter"],
+      "properties": {
+        "line": { "$ref": "#/$defs/className", "description": "A line of code." },
+        "number": { "$ref": "#/$defs/className", "description": "Its number." },
+        "text": { "$ref": "#/$defs/className", "description": "Its text." },
+        "indent": { "$ref": "#/$defs/className", "description": "Its indentation, drawn with guides." },
+        "role": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^-?[_a-zA-Z][\\w-]*\\{role\\}$", "description": "A token's class, by its role in the language's grammar." },
+        "indentWidth": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^-?[_a-zA-Z][\\w-]*\\{n\\}$", "description": "The class that hangs a wrapped line's continuation under its indentation." },
+        "tab": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^-?[_a-zA-Z][\\w-]*\\{n\\}$", "description": "The class that sets the language's tab stops." },
+        "maxIndent": { "type": "integer", "minimum": 2, "maximum": 64, "description": "The widest indentation the stylesheet has a class for." },
+        "breakAfter": { "type": "string", "minLength": 1, "maxLength": 16, "description": "The punctuation a line may wrap after (a break opportunity follows each)." }
+      },
+      "description": "How a line of code is drawn, as the Learning Studio's reader draws it (public/css/workbench-learning.css)."
+    },
+    "words": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "at"],
+            "properties": { "from": { "$ref": "#/$defs/path" }, "at": { "type": "string", "pattern": "^/" } },
+            "description": "Words read where the app keeps them."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["set"],
+            "properties": { "set": { "type": "object" } },
+            "description": "The layer's own words."
+          }
+        ]
+      },
+      "description": "Every word the pages say beside a workspace's: read first where the app keeps the words, then the layer's own, each laid over the last."
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z][a-z0-9-]*$" },
+    "path": { "type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[A-Za-z0-9_./-]+$" },
+    "served": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^/[A-Za-z0-9_./-]+/$" },
+    "className": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^-?[_a-zA-Z][\\w-]*$" }
+  }
+}
