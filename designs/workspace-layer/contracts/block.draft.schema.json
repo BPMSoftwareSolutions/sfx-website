@@ -508,6 +508,14 @@
               "$ref": "#/$defs/value",
               "description": "The trace it opens on. Absent: the first."
             },
+            "without": {
+              "$ref": "#/$defs/value",
+              "description": "A data slot naming authored things or links to leave out of this infographic, along with their dependent flows."
+            },
+            "view": {
+              "$ref": "#/$defs/value",
+              "description": "The initial Flat or Spatial view of this placement."
+            },
             "flows": {
               "$ref": "#/$defs/value",
               "description": "all: every flow at once; one: one at a time. Absent: as the figure's own time opens."

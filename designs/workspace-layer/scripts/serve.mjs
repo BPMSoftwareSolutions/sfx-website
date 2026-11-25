@@ -106,8 +106,8 @@ async function answer(req, res, origin, root) {
     if (!ws) return send(res, 404, TEXT, L0.words.noWorkspace.replace('{id}', wsId));
     const F = figuresOf(), inputs = inputsOf(url), { theme } = themeFor(L0, url, req, ws.theme);
     const figure = renderWorkspace(L0, wsId, { theme, inputs, figures: F }).figures.find((f) => f.id === figureId);
-    if (!figure || figure.kind !== 'infographic' || !figure.things) return send(res, 404, TEXT, L0.words.noFigure.replace('{workspace}', wsId).replace('{id}', figureId ?? ''));
-    const d = F.derive(wsId, figureId, figure.ref, figure.things);
+    if (!figure || figure.kind !== 'infographic' || !(figure.things || figure.without)) return send(res, 404, TEXT, L0.words.noFigure.replace('{workspace}', wsId).replace('{id}', figureId ?? ''));
+    const d = F.derive(wsId, figureId, figure.ref, figure.things ?? [], figure.without);
     if (!d) return send(res, 404, TEXT, `${figure.ref}: the infographic layer has no such infographic`);
     const found = F.problemsOf(d.G, 'infographic', d.id);
     if (found.length) return send(res, 422, HTML, ig.pages.refusedOf(d.G, d.id, found, undefined, theme));

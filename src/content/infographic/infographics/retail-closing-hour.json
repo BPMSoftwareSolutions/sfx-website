@@ -1,0 +1,1453 @@
+{
+  "$schema": "../../../../contracts/editor/content/infographic.schema.json",
+  "id": "retail-closing-hour",
+  "title": "Retail closing hour",
+  "about": "Every store, region, service unit and settlement partner the situation counts stands as its own object, and every batch of the simulated closing day as its own token where it waits. Pick any of them to inspect its state and evidence. Flat traces the route a batch takes; Spatial plays the simulated day.",
+  "source": {
+    "description": "The retail settlement situation, its architecture choices and calculated values come from the SRE workspace. Acknowledgment, confirmation and reconciliation follow the Learning Studio retail settlement case.",
+    "from": "src/content/workspaces/documents/retail-settlement-sre.json"
+  },
+  "look": "stack-poster",
+  "canvas": {
+    "size": [
+      2280,
+      1040
+    ]
+  },
+  "opening": false,
+  "things": [
+    {
+      "id": "shop-area",
+      "role": "group",
+      "object": "stack-zone",
+      "box": [
+        12,
+        12,
+        728,
+        1016
+      ],
+      "label": "The closing store",
+      "vars": {
+        "tone": "teal"
+      }
+    },
+    {
+      "id": "work-area",
+      "role": "group",
+      "object": "stack-zone",
+      "box": [
+        776,
+        12,
+        728,
+        1016
+      ],
+      "label": "Admission and work",
+      "vars": {
+        "tone": "blue"
+      }
+    },
+    {
+      "id": "clearing-area",
+      "role": "group",
+      "object": "stack-zone",
+      "box": [
+        1540,
+        12,
+        728,
+        1016
+      ],
+      "label": "The partner and the evidence",
+      "vars": {
+        "tone": "purple"
+      }
+    },
+    {
+      "id": "stores",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        46,
+        67,
+        652,
+        74
+      ],
+      "label": "Stores",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-stores"
+        }
+      },
+      "vars": {
+        "tone": "teal"
+      },
+      "faces": {
+        "detail": "Every store the situation counts, each its own storefront"
+      },
+      "spatial": {
+        "object": "retail-storefront",
+        "at": [
+          -6.64,
+          0,
+          -1.8
+        ],
+        "factFaces": {
+          "detail": "Stores"
+        }
+      }
+    },
+    {
+      "id": "clerk",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        46,
+        183,
+        652,
+        74
+      ],
+      "label": "Closing clerk",
+      "glyph": "user",
+      "vars": {
+        "tone": "teal"
+      },
+      "faces": {
+        "detail": "Prepares the store's closing submission"
+      },
+      "spatial": {
+        "object": "retail-clerk",
+        "on": "stores",
+        "at": [
+          0.24,
+          0.11,
+          -0.77
+        ]
+      }
+    },
+    {
+      "id": "batches",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        46,
+        299,
+        652,
+        74
+      ],
+      "label": "Closing counter",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-batch"
+        }
+      },
+      "vars": {
+        "tone": "teal"
+      },
+      "faces": {
+        "detail": "Batches submitted per store each day"
+      },
+      "spatial": {
+        "object": "retail-checkout",
+        "at": [
+          -6.64,
+          0,
+          -1.8
+        ],
+        "factFaces": {
+          "detail": "Daily schedule"
+        }
+      }
+    },
+    {
+      "id": "peak",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        46,
+        415,
+        652,
+        74
+      ],
+      "label": "Closing-hour clock",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-peak"
+        }
+      },
+      "vars": {
+        "tone": "teal"
+      },
+      "faces": {
+        "detail": "Share of the day's arrivals in its busiest hour"
+      },
+      "spatial": {
+        "object": "retail-clock",
+        "at": [
+          -5,
+          0,
+          -2.9
+        ],
+        "factFaces": {
+          "detail": "Arrival concentration"
+        }
+      }
+    },
+    {
+      "id": "reads",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        46,
+        531,
+        652,
+        74
+      ],
+      "label": "Status inquiries",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-reads"
+        }
+      },
+      "vars": {
+        "tone": "teal"
+      },
+      "faces": {
+        "detail": "Lookups of an already submitted batch"
+      },
+      "spatial": {
+        "object": "status-kiosk",
+        "at": [
+          -8.1,
+          0,
+          2
+        ],
+        "facing": 12,
+        "factFaces": {
+          "detail": "Inquiry workload"
+        }
+      }
+    },
+    {
+      "id": "range",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        46,
+        647,
+        652,
+        74
+      ],
+      "label": "Observation window",
+      "glyph": "clock",
+      "vars": {
+        "tone": "slate"
+      },
+      "faces": {
+        "detail": "The time interval used for the dashboard's readings"
+      },
+      "spatial": {
+        "object": "observation-reel",
+        "at": [
+          -5.15,
+          0,
+          2.4
+        ],
+        "facing": -12,
+        "factFaces": {
+          "detail": "Lookback interval"
+        }
+      }
+    },
+    {
+      "id": "flow",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        46,
+        763,
+        652,
+        74
+      ],
+      "label": "A batch",
+      "glyph": "route",
+      "vars": {
+        "tone": "orange"
+      },
+      "faces": {
+        "detail": "The route one batch takes; in Spatial every batch of the run stands as its own"
+      },
+      "spatial": {
+        "object": "record",
+        "at": [
+          -3.99,
+          0,
+          0.08
+        ],
+        "factFaces": {
+          "detail": "Identity"
+        }
+      }
+    },
+    {
+      "id": "objective",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        812,
+        67,
+        652,
+        74
+      ],
+      "label": "Submission boundary",
+      "glyph": "check-circle",
+      "vars": {
+        "tone": "blue"
+      },
+      "faces": {
+        "detail": "The objective covers eligible submissions"
+      },
+      "spatial": {
+        "object": "gate",
+        "at": [
+          -1.77,
+          0,
+          -2.65
+        ],
+        "factFaces": {
+          "detail": "Availability objective"
+        }
+      }
+    },
+    {
+      "id": "claim",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        812,
+        183,
+        652,
+        74
+      ],
+      "label": "Durable claim",
+      "glyph": "database",
+      "vars": {
+        "tone": "blue"
+      },
+      "faces": {
+        "detail": "Admission records RC-01 once"
+      },
+      "spatial": {
+        "object": "database",
+        "at": [
+          0.03,
+          0,
+          -2.76
+        ],
+        "factFaces": {
+          "detail": "Claim"
+        }
+      }
+    },
+    {
+      "id": "size",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        812,
+        299,
+        652,
+        74
+      ],
+      "label": "Batch payload",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-size"
+        }
+      },
+      "vars": {
+        "tone": "blue"
+      },
+      "faces": {
+        "detail": "The declared size of one batch"
+      },
+      "spatial": {
+        "object": "batch-payload",
+        "at": [
+          1.98,
+          0,
+          -2.65
+        ],
+        "factFaces": {
+          "detail": "Payload"
+        }
+      }
+    },
+    {
+      "id": "dispatch",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        812,
+        415,
+        652,
+        74
+      ],
+      "label": "Partner dispatch",
+      "glyph": "route",
+      "vars": {
+        "tone": "purple"
+      },
+      "faces": {
+        "detail": "The configured handoff from claim to partner"
+      },
+      "spatial": {
+        "object": "connector",
+        "at": [
+          0,
+          0,
+          -0.2
+        ],
+        "factFaces": {
+          "detail": "Call topology"
+        }
+      }
+    },
+    {
+      "id": "worker",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        812,
+        531,
+        652,
+        74
+      ],
+      "label": "Queue worker",
+      "glyph": "refresh",
+      "vars": {
+        "tone": "purple"
+      },
+      "faces": {
+        "detail": "Dispatches waiting work on the queued path"
+      },
+      "spatial": {
+        "object": "worker",
+        "at": [
+          1.94,
+          0,
+          -0.2
+        ],
+        "factFaces": {
+          "detail": "Responsibility"
+        }
+      }
+    },
+    {
+      "id": "pod-floor",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        812,
+        647,
+        652,
+        74
+      ],
+      "label": "Service capacity",
+      "glyph": "layers",
+      "vars": {
+        "tone": "blue"
+      },
+      "faces": {
+        "detail": "Runtime choice and the fewest service units in a region"
+      },
+      "spatial": {
+        "object": "service",
+        "at": [
+          -1.77,
+          0,
+          -0.1
+        ],
+        "factFaces": {
+          "detail": "Logical capacity"
+        }
+      }
+    },
+    {
+      "id": "regions",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        812,
+        763,
+        652,
+        74
+      ],
+      "label": "Regions",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-regions"
+        }
+      },
+      "vars": {
+        "tone": "blue"
+      },
+      "faces": {
+        "detail": "Every deployment region, each its own boundary with its own service units"
+      },
+      "spatial": {
+        "object": "regional-boundary",
+        "at": [
+          -1.45,
+          0,
+          2.56
+        ],
+        "factFaces": {
+          "detail": "Regions"
+        }
+      }
+    },
+    {
+      "id": "timeout",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        812,
+        879,
+        652,
+        74
+      ],
+      "label": "Reply deadline",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-timeout"
+        }
+      },
+      "vars": {
+        "tone": "orange"
+      },
+      "faces": {
+        "detail": "How long the caller waits for an attempt"
+      },
+      "spatial": {
+        "object": "attempt-deadline",
+        "at": [
+          1.48,
+          0,
+          2.37
+        ],
+        "factFaces": {
+          "detail": "Attempt timeout"
+        }
+      }
+    },
+    {
+      "id": "protocol",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1576,
+        67,
+        652,
+        74
+      ],
+      "label": "Partner interface",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-interface"
+        }
+      },
+      "vars": {
+        "tone": "purple"
+      },
+      "faces": {
+        "detail": "API exchange or file deposit and pickup"
+      },
+      "spatial": {
+        "object": "connector",
+        "at": [
+          4.72,
+          0,
+          -0.22
+        ],
+        "factFaces": {
+          "detail": "Configured interface"
+        }
+      }
+    },
+    {
+      "id": "pickup",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1576,
+        183,
+        652,
+        74
+      ],
+      "label": "File pickup",
+      "glyph": "file",
+      "vars": {
+        "tone": "purple"
+      },
+      "faces": {
+        "detail": "The receiver collects a deposited batch file"
+      },
+      "spatial": {
+        "object": "job",
+        "at": [
+          7.85,
+          0,
+          -0.22
+        ],
+        "factFaces": {
+          "detail": "File path"
+        }
+      }
+    },
+    {
+      "id": "partners",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1576,
+        299,
+        652,
+        74
+      ],
+      "label": "Settlement partners",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-partners"
+        }
+      },
+      "vars": {
+        "tone": "purple"
+      },
+      "faces": {
+        "detail": "Every settlement partner, each its own clearing house with its own work"
+      },
+      "spatial": {
+        "object": "clearing-house",
+        "at": [
+          6.51,
+          0,
+          -2.6
+        ],
+        "factFaces": {
+          "detail": "Settlement partners"
+        }
+      }
+    },
+    {
+      "id": "ack",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1576,
+        415,
+        652,
+        74
+      ],
+      "label": "Acknowledgment",
+      "glyph": "document",
+      "vars": {
+        "tone": "purple"
+      },
+      "faces": {
+        "detail": "The partner has acknowledged receipt of RC-01"
+      },
+      "spatial": {
+        "object": "message",
+        "at": [
+          4.62,
+          0,
+          1.4
+        ],
+        "factFaces": {
+          "detail": "Receipt"
+        }
+      }
+    },
+    {
+      "id": "confirmation",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1576,
+        531,
+        652,
+        74
+      ],
+      "label": "Partner confirmation",
+      "glyph": "check-circle",
+      "vars": {
+        "tone": "purple"
+      },
+      "faces": {
+        "detail": "The partner supplies final evidence for RC-01"
+      },
+      "spatial": {
+        "object": "report",
+        "at": [
+          7.75,
+          0,
+          1.48
+        ],
+        "factFaces": {
+          "detail": "Final evidence"
+        }
+      }
+    },
+    {
+      "id": "reconcile",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1576,
+        647,
+        652,
+        74
+      ],
+      "label": "Reconciliation",
+      "glyph": "refresh",
+      "vars": {
+        "tone": "teal"
+      },
+      "faces": {
+        "detail": "Matches the final confirmation to the claim"
+      },
+      "spatial": {
+        "object": "check",
+        "at": [
+          7.7,
+          0,
+          3.16
+        ],
+        "factFaces": {
+          "detail": "Completion"
+        }
+      }
+    },
+    {
+      "id": "retention",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        1576,
+        763,
+        652,
+        74
+      ],
+      "label": "Historical archive",
+      "artwork": {
+        "logo": {
+          "asset": "situation-icon-retention"
+        }
+      },
+      "vars": {
+        "tone": "teal"
+      },
+      "faces": {
+        "detail": "Retention horizon and projected raw batch storage"
+      },
+      "spatial": {
+        "object": "evidence-archive",
+        "at": [
+          4.74,
+          0,
+          3.16
+        ],
+        "factFaces": {
+          "detail": "Historical evidence"
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "open",
+      "from": "stores",
+      "to": "clerk",
+      "object": "flow-arrow",
+      "means": "event"
+    },
+    {
+      "id": "prepare",
+      "from": "clerk",
+      "to": "batches",
+      "object": "flow-arrow",
+      "means": "invocation"
+    },
+    {
+      "id": "submit",
+      "from": "batches",
+      "to": "flow",
+      "object": "flow-arrow",
+      "means": "event"
+    },
+    {
+      "id": "admit",
+      "from": "flow",
+      "to": "objective",
+      "object": "flow-arrow",
+      "means": "invocation"
+    },
+    {
+      "id": "claim-once",
+      "from": "objective",
+      "to": "claim",
+      "object": "flow-arrow",
+      "means": "evidence"
+    },
+    {
+      "id": "keep-payload",
+      "from": "claim",
+      "to": "size",
+      "object": "flow-arrow",
+      "means": "evidence"
+    },
+    {
+      "id": "dispatch-work",
+      "from": "claim",
+      "to": "dispatch",
+      "object": "flow-arrow",
+      "means": "event"
+    },
+    {
+      "id": "direct",
+      "from": "dispatch",
+      "to": "protocol",
+      "object": "flow-arrow",
+      "means": "invocation"
+    },
+    {
+      "id": "dequeue",
+      "from": "dispatch",
+      "to": "worker",
+      "object": "flow-arrow",
+      "means": "event"
+    },
+    {
+      "id": "worker-call",
+      "from": "worker",
+      "to": "protocol",
+      "object": "flow-arrow",
+      "means": "invocation"
+    },
+    {
+      "id": "request",
+      "from": "protocol",
+      "to": "partners",
+      "object": "flow-arrow",
+      "means": "invocation"
+    },
+    {
+      "id": "deposit",
+      "from": "protocol",
+      "to": "pickup",
+      "object": "flow-arrow",
+      "means": "event"
+    },
+    {
+      "id": "collect",
+      "from": "pickup",
+      "to": "partners",
+      "object": "flow-arrow",
+      "means": "event"
+    },
+    {
+      "id": "acknowledge",
+      "from": "partners",
+      "to": "ack",
+      "object": "flow-arrow",
+      "means": "return"
+    },
+    {
+      "id": "confirm",
+      "from": "partners",
+      "to": "confirmation",
+      "object": "flow-arrow",
+      "means": "evidence"
+    },
+    {
+      "id": "match",
+      "from": "confirmation",
+      "to": "reconcile",
+      "object": "flow-arrow",
+      "means": "evidence"
+    },
+    {
+      "id": "archive",
+      "from": "reconcile",
+      "to": "retention",
+      "object": "flow-arrow",
+      "means": "evidence"
+    },
+    {
+      "id": "query",
+      "from": "reads",
+      "to": "claim",
+      "object": "flow-arrow",
+      "means": "invocation"
+    },
+    {
+      "id": "read-status",
+      "from": "claim",
+      "to": "reads",
+      "object": "flow-arrow",
+      "means": "return"
+    }
+  ],
+  "flows": [
+    {
+      "id": "direct-calls-partner-api",
+      "label": "Direct API",
+      "steps": [
+        [
+          "open"
+        ],
+        [
+          "prepare"
+        ],
+        [
+          "submit"
+        ],
+        [
+          "admit"
+        ],
+        [
+          "claim-once"
+        ],
+        [
+          "keep-payload",
+          "dispatch-work"
+        ],
+        [
+          "direct"
+        ],
+        [
+          "request"
+        ],
+        [
+          "acknowledge"
+        ],
+        [
+          "confirm"
+        ],
+        [
+          "match"
+        ],
+        [
+          "archive"
+        ]
+      ]
+    },
+    {
+      "id": "queued-calls-partner-api",
+      "label": "Queued API",
+      "steps": [
+        [
+          "open"
+        ],
+        [
+          "prepare"
+        ],
+        [
+          "submit"
+        ],
+        [
+          "admit"
+        ],
+        [
+          "claim-once"
+        ],
+        [
+          "keep-payload",
+          "dispatch-work"
+        ],
+        [
+          "dequeue"
+        ],
+        [
+          "worker-call"
+        ],
+        [
+          "request"
+        ],
+        [
+          "acknowledge"
+        ],
+        [
+          "confirm"
+        ],
+        [
+          "match"
+        ],
+        [
+          "archive"
+        ]
+      ]
+    },
+    {
+      "id": "direct-calls-file-drop",
+      "label": "Direct file exchange",
+      "steps": [
+        [
+          "open"
+        ],
+        [
+          "prepare"
+        ],
+        [
+          "submit"
+        ],
+        [
+          "admit"
+        ],
+        [
+          "claim-once"
+        ],
+        [
+          "keep-payload",
+          "dispatch-work"
+        ],
+        [
+          "direct"
+        ],
+        [
+          "deposit"
+        ],
+        [
+          "collect"
+        ],
+        [
+          "confirm"
+        ],
+        [
+          "match"
+        ],
+        [
+          "archive"
+        ]
+      ]
+    },
+    {
+      "id": "queued-calls-file-drop",
+      "label": "Queued file exchange",
+      "steps": [
+        [
+          "open"
+        ],
+        [
+          "prepare"
+        ],
+        [
+          "submit"
+        ],
+        [
+          "admit"
+        ],
+        [
+          "claim-once"
+        ],
+        [
+          "keep-payload",
+          "dispatch-work"
+        ],
+        [
+          "dequeue"
+        ],
+        [
+          "worker-call"
+        ],
+        [
+          "deposit"
+        ],
+        [
+          "collect"
+        ],
+        [
+          "confirm"
+        ],
+        [
+          "match"
+        ],
+        [
+          "archive"
+        ]
+      ]
+    },
+    {
+      "id": "status-inquiry",
+      "label": "Read a batch's status",
+      "steps": [
+        [
+          "query"
+        ],
+        [
+          "read-status"
+        ]
+      ]
+    }
+  ],
+  "world": {
+    "model": {
+      "file": "src/content/simulation/models/retail-closing-day.json",
+      "opens": 17.5,
+      "pace": 60,
+      "around": 4,
+      "stands": [
+        "flow"
+      ],
+      "words": {
+        "clock": "Simulated {time}",
+        "since": "since {time}",
+        "placement": "Placement",
+        "illustrative": "Illustrative, not a map",
+        "today": "Batches today",
+        "none": "None yet",
+        "unit": "No. {n} · {at}",
+        "unitState": "State",
+        "busy": "Requests held",
+        "count": "{n}",
+        "batch": "Batch",
+        "now": "Now",
+        "arrived": "Sent",
+        "attempt": "Attempt {n}",
+        "here": "Where it stands",
+        "history": "What happened",
+        "find": "Find a store or batch",
+        "findButton": "Find",
+        "notFound": "Nothing in this world is named {id}",
+        "unitStates": {
+          "starting": "Starting",
+          "ready": "Ready",
+          "busy": "Busy",
+          "draining": "Draining"
+        },
+        "outcomes": {
+          "open": "awaiting the reply",
+          "replied": "replied in time",
+          "expired": "past its deadline; the partner may still do the work"
+        }
+      }
+    },
+    "words": {
+      "units-label": "Service units",
+      "unit-object": "pod"
+    },
+    "populations": [
+      {
+        "id": "stores",
+        "label": "Store",
+        "object": "retail-storefront",
+        "count": {
+          "population": "stores"
+        },
+        "stands": [
+          "stores"
+        ],
+        "at": [
+          -10.4,
+          0,
+          -4.4
+        ],
+        "align": "end",
+        "scale": 0.22,
+        "columns": 10,
+        "spacing": [
+          1.15,
+          1
+        ],
+        "group": {
+          "size": 100,
+          "gap": [
+            1,
+            1
+          ]
+        },
+        "marker": {
+          "mesh": "box",
+          "at": [
+            0,
+            3.3,
+            0
+          ],
+          "size": [
+            1.6,
+            0.6,
+            1.6
+          ],
+          "glow": 0.55
+        },
+        "placement": "illustrative"
+      },
+      {
+        "id": "regions",
+        "label": "Region",
+        "object": "regional-boundary",
+        "count": {
+          "population": "regions"
+        },
+        "stands": [
+          "regions"
+        ],
+        "at": [
+          -1.6,
+          0,
+          0.4
+        ],
+        "columns": 1,
+        "spacing": [
+          4.6,
+          3.8
+        ],
+        "scale": 2,
+        "placement": "illustrative"
+      },
+      {
+        "id": "pods",
+        "label": "{units-label}",
+        "object": "{unit-object}",
+        "count": {
+          "units": "accept"
+        },
+        "stands": [
+          "pod-floor"
+        ],
+        "per": "regions",
+        "at": [
+          -1.2,
+          0.08,
+          -0.6
+        ],
+        "columns": 4,
+        "spacing": [
+          0.8,
+          0.8
+        ],
+        "scale": 0.5,
+        "tones": {
+          "starting": "gold",
+          "ready": "ok",
+          "busy": "teal",
+          "draining": "metal"
+        },
+        "placement": "illustrative"
+      },
+      {
+        "id": "partners",
+        "label": "Settlement partner",
+        "object": "clearing-house",
+        "count": {
+          "population": "partners"
+        },
+        "stands": [
+          "partners"
+        ],
+        "at": [
+          5,
+          0,
+          -3.6
+        ],
+        "align": "start",
+        "columns": 12,
+        "spacing": [
+          3.4,
+          3
+        ],
+        "placement": "illustrative"
+      }
+    ],
+    "piles": [
+      {
+        "object": "work-token",
+        "spacing": [
+          0.34,
+          0.26,
+          0.34
+        ],
+        "id": "admitting",
+        "label": "Being admitted",
+        "states": [
+          "admitting"
+        ],
+        "stage": "accept",
+        "at": [
+          -1.77,
+          0,
+          -1.75
+        ],
+        "columns": 6,
+        "rows": 3
+      },
+      {
+        "object": "work-token",
+        "spacing": [
+          0.34,
+          0.26,
+          0.34
+        ],
+        "id": "queued",
+        "label": "Waiting to be dispatched",
+        "states": [
+          "waiting-dispatch"
+        ],
+        "at": [
+          0.9,
+          0,
+          0.75
+        ],
+        "columns": 6,
+        "rows": 4
+      },
+      {
+        "object": "work-token",
+        "spacing": [
+          0.34,
+          0.26,
+          0.34
+        ],
+        "id": "files",
+        "label": "In a file: waiting for the next file, deposited, or with the partner",
+        "states": [
+          "waiting-file",
+          "deposited",
+          "processing"
+        ],
+        "at": [
+          9.6,
+          0,
+          0.6
+        ],
+        "columns": 8,
+        "rows": 6
+      },
+      {
+        "object": "work-token",
+        "spacing": [
+          0.34,
+          0.26,
+          0.34
+        ],
+        "id": "at-partner",
+        "label": "Waiting for the partner's reply",
+        "states": [
+          "awaiting-response",
+          "uncertain"
+        ],
+        "stage": "call",
+        "per": "partners",
+        "at": [
+          0,
+          0,
+          1.75
+        ],
+        "columns": 8,
+        "rows": 4
+      },
+      {
+        "object": "work-token",
+        "spacing": [
+          0.34,
+          0.26,
+          0.34
+        ],
+        "id": "acknowledged",
+        "label": "Acknowledged, awaiting confirmation",
+        "states": [
+          "acknowledged"
+        ],
+        "at": [
+          4.6,
+          0,
+          5.6
+        ],
+        "columns": 10,
+        "rows": 6
+      },
+      {
+        "object": "work-token",
+        "spacing": [
+          0.34,
+          0.26,
+          0.34
+        ],
+        "id": "confirmed",
+        "label": "Confirmed, awaiting reconciliation",
+        "states": [
+          "confirmed"
+        ],
+        "at": [
+          8.4,
+          0,
+          5.6
+        ],
+        "columns": 10,
+        "rows": 6
+      },
+      {
+        "object": "work-token",
+        "spacing": [
+          0.34,
+          0.26,
+          0.34
+        ],
+        "id": "reconciled",
+        "label": "Reconciled",
+        "states": [
+          "reconciled"
+        ],
+        "at": [
+          13.8,
+          0,
+          3
+        ],
+        "columns": 16,
+        "rows": 16
+      }
+    ],
+    "flows": [
+      {
+        "id": "submit",
+        "stage": "accept",
+        "from": {
+          "population": "stores"
+        },
+        "to": {
+          "thing": "objective"
+        },
+        "seconds": 2,
+        "tone": "blue"
+      },
+      {
+        "id": "call",
+        "stage": "call",
+        "from": {
+          "thing": "claim"
+        },
+        "to": {
+          "population": "partners"
+        },
+        "seconds": 1.5,
+        "tone": "teal"
+      },
+      {
+        "id": "reconcile",
+        "stage": "reconcile",
+        "from": {
+          "population": "partners"
+        },
+        "to": {
+          "thing": "reconcile"
+        },
+        "seconds": 1.5,
+        "tone": "ok"
+      }
+    ]
+  },
+  "time": {
+    "autoplay": false,
+    "loop": false,
+    "captions": true
+  }
+}

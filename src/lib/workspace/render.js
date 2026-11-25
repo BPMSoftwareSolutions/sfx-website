@@ -60,8 +60,9 @@ class Scope {
   child(vars) { return new Scope(new Map(Object.entries(vars)), this, true); }
 }
 
-/** @typedef {{ id: string, kind: 'diagram' | 'infographic' | 'sheet', ref: string, layout?: string, trace?: string, flows?: string, play: boolean, things?: any[], title: string, size: number[] | null }} PlacedFigure */
-/** @typedef {{ L: import('./bindings.js').Layer, id: string, theme: string, F: any, query: Record<string, string>, words: Set<string>, findings: string[], figures: PlacedFigure[], blocks: number, titles: Map<string, string>, reachedBy: Map<any, { tokens: string[], drivers: any[] }>, basesOf: (inst: any) => any[] | undefined, say: (s: unknown) => void, finding: (f: string) => void }} Ctx */
+/** @typedef {{ file: string, params: Record<string, number | string | boolean>, words: Record<string, string> }} Simulation */
+/** @typedef {{ id: string, kind: 'diagram' | 'infographic' | 'sheet', ref: string, layout?: string, trace?: string, flows?: string, view?: 'flat' | 'spatial', play: boolean, things?: any[], without?: string[], simulation?: Simulation, title: string, size: number[] | null }} PlacedFigure */
+/** @typedef {{ L: import('./bindings.js').Layer, id: string, theme: string, F: any, query: Record<string, string>, words: Set<string>, findings: string[], figures: PlacedFigure[], blocks: number, titles: Map<string, string>, reachedBy: Map<any, { tokens: string[], drivers: any[] }>, basesOf: (inst: any) => any[] | undefined, simulation?: Simulation | null, say: (s: unknown) => void, finding: (f: string) => void }} Ctx */
 
 /** A record built by the layer, every field declared (an absent one is nothing without a finding). @param {Record<string, any>} fields */
 const record = (fields) => { const r = { ...fields }; Object.defineProperty(r, '__fields', { value: new Set(Object.keys(fields)), enumerable: false }); return r; };
@@ -436,9 +437,11 @@ function drawFigure(fig, scope, ctx) {
   const ref = kind === 'diagram' ? diagram : kind === 'infographic' ? infographic : sheet;
   if (typeof ref !== 'string') { ctx.finding(`figure: ${JSON.stringify(ref)} is no ${kind}'s id`); return ''; }
   const layout = kind === 'diagram' ? String(at('layout') ?? ctx.L.layer.figures.default) : undefined;
-  const trace = at('trace'), flows = at('flows'), play = has(at('play')), given = at('title'), named = at('id');
+  const trace = at('trace'), flows = at('flows'), view = at('view'), play = has(at('play')), given = at('title'), named = at('id');
   const things = fig.things === undefined ? undefined : resolveData(fig.things, scope, ctx);
   if (things !== undefined && !(Array.isArray(things) && things.every((t) => t && typeof t === 'object' && typeof t.id === 'string'))) { ctx.finding('figure: its things are not a list of things, each with an id'); return ''; }
+  const without = resolveData(fig.without, scope, ctx);
+  if (without !== undefined && (kind !== 'infographic' || !Array.isArray(without) || !without.every((id) => typeof id === 'string'))) { ctx.finding('figure: without must name things or links of an infographic'); return ''; }
   const G = ctx.F?.G;
   if (kind === 'diagram' && !ctx.L.diagrams.has(ref)) { ctx.finding(`figure: no diagram is named ${ref} in ${ctx.L.layer.diagrams}`); return ''; }
   const info = kind === 'infographic' && ctx.F ? ctx.F.infographicOf(ref) : null;
@@ -446,6 +449,7 @@ function drawFigure(fig, scope, ctx) {
   if (kind === 'sheet' && G && !G.sheets[ref]) { ctx.finding(`figure: the infographic layer has no sheet ${ref}`); return ''; }
   if (things !== undefined && kind !== 'infographic') { ctx.finding(`figure ${ref}: only an infographic's things can be overridden`); return ''; }
   if (flows !== undefined && flows !== 'all' && flows !== 'one') { ctx.finding(`figure ${ref}: flows is all or one, not ${JSON.stringify(flows)}`); return ''; }
+  if (view !== undefined && view !== 'flat' && view !== 'spatial') { ctx.finding(`figure ${ref}: unknown view ${JSON.stringify(view)}`); return ''; }
   const id = typeof named === 'string' ? named : `figure-${ctx.figures.length + 1}`;
   if (ctx.figures.some((f) => f.id === id)) ctx.finding(`figure ${id}: two figures of the page are named ${id}`);
   const flowOf = kind === 'infographic' ? /^(.+)--[a-z0-9-]+$/.exec(ref) : null;
@@ -455,15 +459,17 @@ function drawFigure(fig, scope, ctx) {
   const params = new URLSearchParams();
   if (kind === 'diagram') params.set('layout', /** @type {string} */ (layout));
   if (trace !== undefined) params.set('trace', String(trace));
+  if (view) params.set('view', view);
   if (flows !== undefined) params.set('flows', String(flows));
   if (play) { params.set('t', '0'); params.set('play', ''); }
   params.set('theme', ctx.theme);
   const Fg = ctx.L.layer.figures;
   let src;
   if (kind === 'diagram') src = `${Fg.flows}${encodeURIComponent(ref)}?${params}&embed`;
-  else if (things && things.length) { for (const [k, v] of Object.entries(ctx.query)) params.set(k, v); src = `${Fg.derived}${encodeURIComponent(ctx.id)}/${encodeURIComponent(id)}?${params}&embed`; }
+  else if (things?.length || without?.length) { for (const [k, v] of Object.entries(ctx.query)) params.set(k, v); src = `${Fg.derived}${encodeURIComponent(ctx.id)}/${encodeURIComponent(id)}?${params}&embed`; }
   else src = `${kind === 'sheet' ? Fg.sheets : Fg.infographics}${encodeURIComponent(ref)}?${params}&embed`;
-  const placed = { id, kind, ref, ...(layout ? { layout } : {}), ...(trace !== undefined ? { trace: String(trace) } : {}), ...(flows !== undefined ? { flows: String(flows) } : {}), play, ...(things && things.length ? { things } : {}), title, size };
+  // A figure carries the workspace's run, so a world the figure stands (an infographic's) plays the situation's own run.
+  const placed = { id, kind, ref, ...(layout ? { layout } : {}), ...(trace !== undefined ? { trace: String(trace) } : {}), ...(flows !== undefined ? { flows: String(flows) } : {}), ...(view ? { view } : {}), play, ...(things && things.length ? { things } : {}), ...(without?.length ? { without } : {}), ...(ctx.simulation ? { simulation: ctx.simulation } : {}), title, size };
   ctx.figures.push(placed);
   if (ctx.F?.render) return String(ctx.F.render(placed, { theme: ctx.theme, query: ctx.query }));
   const [W, H] = size ?? [16, 9], h = Math.round(H + W * Fg.bar);
@@ -493,7 +499,9 @@ export function inputsOf(decl, given, basisFor = (kind, declared) => basisFields
     } else if (d.kind === 'number') {
       const n = Number(given[name]);
       let x = given[name] !== undefined && given[name] !== '' && Number.isFinite(n) ? n : Number(d.default);
-      x = Math.min(d.max, Math.max(d.min, x));
+      // Held to its max when the situation has one; a count with only a reach (stores, regions, partners, units) has no most.
+      x = Math.max(d.min, x);
+      if (d.max !== undefined) x = Math.min(d.max, x);
       if (d.step) { const decimals = (String(d.step).split('.')[1] ?? '').length; x = Number((Math.round(x / d.step) * d.step).toFixed(decimals)); }
       v = x;
     } else {
@@ -501,7 +509,9 @@ export function inputsOf(decl, given, basisFor = (kind, declared) => basisFields
     }
     values[name] = v;
     control[name] = record({
-      name, label: d.label, kind: d.kind, number: d.kind === 'number', choice: d.kind === 'choice', switch: d.kind === 'switch', value: v, min: d.min, max: d.max, step: d.step ?? 1, unit: d.unit, about: d.about, glyph: d.glyph, picture: d.picture,
+      // A number with a max is set by its range; one with a reach by a number field (any value from min up), the range reaching that far beside it.
+      name, label: d.label, kind: d.kind, number: d.kind === 'number', bounded: d.kind === 'number' && d.max !== undefined, open: d.kind === 'number' && d.max === undefined,
+      choice: d.kind === 'choice', switch: d.kind === 'switch', value: v, min: d.min, max: d.max ?? d.reach, step: d.step ?? 1, unit: d.unit, about: d.about, glyph: d.glyph, picture: d.picture,
       on: d.on, off: d.off, state: d.kind === 'switch' ? (v ? d.on : d.off) : undefined, ...basisFor('input', d.basis),
       options: d.kind === 'choice' ? d.options.map((/** @type {any} */ o) => record({ id: o.id, label: o.label, selected: o.id === v })) : undefined,
     });
@@ -627,6 +637,9 @@ function derive(ws, values, ctx, given) {
     if (i < 0 && next) ctx.finding(`${next.key.replace(':', ' ')}: it and what it names name each other round and round; evaluated as written`);
     if (next) { next.run(); done.add(next.key); }
   }
+  // The model of the situation's operation the workspace runs, set by the situation: each param a formula over the inputs, the math and the decisions,
+  // each word a formula that comes to words. Every view of the situation that plays the model plays this run (the figures of an infographic's world).
+  const simulation = ws.simulation ? simulationOf(ws.simulation, at, ctx) : null;
   // A signal emitted by a decision exists only while that decision's pick emits it, as the catalogs of choices the workspace reads declare
   // (each candidate's signals); the catalog's words stand under the signal's own. One no candidate emits could never exist: a finding.
   /** @type {Record<string, any>} */
@@ -664,7 +677,30 @@ function derive(ws, values, ctx, given) {
   const facts = {};
   for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) facts[name] = record({ name, value: math[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, formula: m.is, words: format(math[name], m.digits ?? 0), ...basisFields(ctx.L, 'math', m.basis) });
   for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) facts[name] = record({ name, value: derived[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, formula: m.is, words: format(derived[name], m.digits ?? 0), ...basisFields(ctx.L, 'derived', m.basis) });
-  return { math, decisions, signals, derived, facts, decl, remedies };
+  return { math, decisions, signals, derived, facts, decl, remedies, simulation };
+}
+
+/**
+ * The run a workspace's situation sets (its simulation: the model's file and a formula for each param it sets): the model read where it lives, and
+ * each param and word evaluated over what is ready. A param the model does not declare, or a formula that fails, is a finding and is left out, so the
+ * model's own default stands for it.
+ * @param {{ file: string, params: Record<string, string>, words?: Record<string, string> }} sim @param {(name: string) => any} at @param {Ctx} ctx
+ * @returns {{ file: string, params: Record<string, number | string | boolean>, words: Record<string, string> }}
+ */
+function simulationOf(sim, at, ctx) {
+  /** @type {any} */
+  let declared = null;
+  try { declared = ctx.L.read(sim.file); } catch (e) { ctx.finding(`simulation: ${sim.file} cannot be read: ${/** @type {Error} */ (e).message}`); }
+  /** @type {Record<string, number | string | boolean>} */
+  const params = {};
+  /** @type {Record<string, string>} */
+  const words = {};
+  for (const [name, f] of Object.entries(sim.params)) {
+    if (declared && !Object.hasOwn(declared.params ?? {}, name)) { ctx.finding(`simulation param ${name}: ${sim.file} declares no param ${name}`); continue; }
+    try { params[name] = evaluate(f, at); } catch (e) { ctx.finding(`simulation param ${name}: ${/** @type {Error} */ (e).message}`); }
+  }
+  for (const [name, f] of Object.entries(sim.words ?? {})) { try { words[name] = String(evaluate(f, at)); } catch (e) { ctx.finding(`simulation words ${name}: ${/** @type {Error} */ (e).message}`); } }
+  return { file: sim.file, params, words };
 }
 
 /** The candidates of the catalogs of choices a workspace reads, by id. @param {any} ws @param {import('./bindings.js').Layer} L */
@@ -750,7 +786,8 @@ export function renderWorkspace(L, id, options = {}) {
   names.set('app', L.layer.app);
   const { values, controls, control } = inputsOf(ws.inputs ?? {}, options.inputs ?? {}, (kind, declared) => basisFields(L, kind, declared));
   for (const [k, v] of Object.entries(values)) if (options.inputs?.[k] !== undefined) ctx.query[k] = typeof v === 'boolean' ? (v ? 'on' : 'off') : String(v);
-  const { math, decisions, signals, derived, facts, decl, remedies } = derive(ws, values, ctx, options.inputs ?? {});
+  const { math, decisions, signals, derived, facts, decl, remedies, simulation } = derive(ws, values, ctx, options.inputs ?? {});
+  ctx.simulation = simulation;
   names.set('inputs', record(values));
   names.set('controls', controls.filter((c) => ws.inputs[c.name].placement !== 'inline'));
   names.set('control', record(control));
@@ -835,7 +872,7 @@ export function renderWorkspace(L, id, options = {}) {
   // The page is a form when there is anything to set: an input, or a decision with more than one candidate.
   const form = Object.keys(ws.inputs ?? {}).length > 0 || Object.values(decisions).some((d) => d.configurable);
   return {
-    top, html, panels, form, title, words: ctx.words, findings: ctx.findings, figures: ctx.figures, blocks: ctx.blocks, values, query: ctx.query, impact,
+    top, html, panels, form, title, words: ctx.words, findings: ctx.findings, figures: ctx.figures, blocks: ctx.blocks, values, query: ctx.query, impact, simulation,
     // The data behind the page, for the report (scripts/report.mjs): the same records the blocks drew.
     data: { controls, decisions, facts, signals, derived, decl, remedies, impact, mathNames: Object.keys(ws.math ?? {}), derivedNames: Object.keys(ws.derived ?? {}) },
   };

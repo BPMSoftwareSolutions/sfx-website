@@ -324,6 +324,32 @@ node scripts/proof/cli-session.mjs | node designs/scene-layer/scripts/loop.mjs -
 - **The results.** The billboard request: 4 runs, about 28,000 tokens in and 1,500 out; every item found, the board facing the freeway, the car on the east lane, the burger on the board. A talking scene at the loading dock: the lines spoken and heard, 7 of 10 items found, and three the layer cannot yet show or the judge cannot yet read (a head turning to look; where the camera stands; a sign the dock has no face for). Its second try stopped when an admission took longer than its 15-second timeout.
 - **Next.** The labels and frames a viewer sees, measured from the camera's own math before a scene lands (labels clear of each other within a shot's budget, a shot's things large enough to read); the account telling where the camera stands; and then the old Scene Builder and the business world's story player removed from the product together, once the owner has seen this loop work (the owner's choice, 2026-11-21).
 
+## A scene that plays a run
+
+The owner, 2026-11-25: “When I increase the store count to 100, I should see 100 stores.” And: “the object counts in the simulation must map to the situational metrics.” The controlling requirement is the [SRE spatial simulation product specification](../simulation-layer/SRE-Spatial-Simulation-Product-Specification.md): every declared entity and every active batch and attempt individually represented, selectable and inspectable, at every distance, with no cap or sample, and complete only in the application. A scene can play a run of a model of the [simulation layer](../simulation-layer/README.md), and everything that stands for a count stands as many times as the run says ([the rule](../../docs/contract-driven-spatial.md#a-scene-of-a-situation-stands-the-situations-counts)). It is still data. Four members of the scene contract, each once for every scene:
+
+- **`model`:** the model the scene plays (its file, read where it lives), the hour it opens at, its pace (seconds of the run a second of play) and its words. The page carries the model resolved at a situation (`script[data-sl-model]`): `figureOf(L, id, { model })` takes a host's, else the model's defaults. The page runs it with the simulation layer's engine (`public/js/simulation-model.js`), the same run every other view reads. The scene's time is the run's window, and its clock says the time of day.
+- **`populations`:** a member for every member of one of the model's populations (stores, partners, regions), or for every unit a stage stands at the moment (pods).
+  - Members stand in rows, in the model's groups (districts) as square as the most a row allows, or at the member of another population they belong to (each region's pods in that region).
+  - Each member wears its tone on a marker and on its parts painted tint: the state of its latest item, or its unit's state.
+  - A population of any size is drawn at once, by one instanced draw for each part of its type (WebGL's instanced arrays; the engine's own painter, member by member, where they are missing).
+- **`piles`:** one token for every item standing in some states (at a stage, when one is named), in rows and layers, each in its state's tone, at a point or at each member of a population (a partner's own pile). A pile of 101 is 101 tokens.
+- **`flows`:** a dot for every item entering a stage. It travels from where the item was (a thing, or its own member of a population) to where it goes over the seconds of play before it enters, so a busier minute sends more dots.
+
+A member, a unit or a pile is picked like a thing, and its card (`[data-sl-model-card]`, the page's markup that the runtime fills) says what the run says of it now:
+- a store's district, and every batch it sent today with its state;
+- a unit's state and the slots it holds;
+- a pile's count in each state, and the batch waiting longest there.
+
+`problems()` holds a scene's model to it: every population, state and stage the scene names is one the model declares (a stage that stands only in some situations may be named), and the model resolves at its defaults with nothing found. `data/scenes/retail-closing-world.json` is the first such scene, the retail closing day. The simulation layer serves it at a situation's address, with the situation as a form over it.
+
+**In the application** (2026-11-25, the product specification's steps 1 and 2): these members are the app's scene contract's (`contracts/content/scene.schema.json` v3: `model`, `populations`, `piles`, `flows`, under `$defs` `run`, `population`, `pile`, `runFlow`), and `public/js/scene.js` plays them. An infographic declares them as its `world` (`contracts/content/infographic.schema.json`), each population naming the things it stands in place of and the run the illustrative item its items stand in place of (`stands`, never stood in Spatial), and its Spatial view (`src/lib/infographic/spatial.js`) stands them; a workspace's `simulation` sets the run at its situation (`src/lib/workspace/render.js`), and the scene figure resolves the model with the same engine (`src/lib/simulation.js` over `public/js/simulation-model.js`). The app's runtime goes further than this design's:
+- a member's place depends only on its number: rows of the population's columns, in blocks of a group's size that fill square shells, so adding members moves none;
+- every token is its own pick (`@item:<i>`), a batch with its card (its members, its state, where it stands and with how many, every attempt, what happened to it);
+- **Find** picks a member by its name or a batch by its identity and frames it once among its neighbors (the world's `around`), and **Follow** keeps it framed as the run moves it; the camera frames it clear of the open card;
+- labels never cross: a label that would overlap one already placed stays hidden;
+- the scene keeps the run's own moment: the page's trace time (an infographic's Flat clock) is another clock.
+
 ## What promotion moves
 
 - **Into the engine** (`public/js/spatial-engine.js`): the camera's hand (gestures) and printing an image on a square. The runtime holds them once for every scene; the business world's stage and the estate's view each hold a copy today.

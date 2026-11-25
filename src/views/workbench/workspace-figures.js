@@ -38,7 +38,8 @@ export function workspaceFigures(workspaceHref, state, selectedId) {
     /** @param {PlacedFigure} placed @param {{theme: string, query: Record<string, string>}} options */
     render(placed, { theme, query }) {
       if (selectedId && placed.id !== selectedId) return '';
-      const figureState = selectedId ? state : { theme, ...(placed.play ? { play: '1', t: '0' } : {}) };
+      /** @type {Record<string, string | undefined>} */
+      const figureState = { view: placed.view, ...(selectedId ? state : { theme, ...(placed.play ? { play: '1', t: '0' } : {}) }) };
       const trace = figureState.trace ?? placed.trace;
       const flowScope = figureState.flows ?? placed.flows;
       const together = flowScope === 'all';
@@ -57,7 +58,7 @@ export function workspaceFigures(workspaceHref, state, selectedId) {
       const things = new Map((doc?.things ?? []).map((/** @type {any} */ t) => [t.id, t]));
       for (const t of placed.things ?? []) things.set(t.id, merge(things.get(t.id) ?? {}, t));
       // The base stays in its catalog. The overlays and their view state are scoped to this render.
-      const Z = doc ? { ...L, infographics: { ...L.infographics, [id]: { ...doc, id, things: [...things.values()] } } } : L;
+      const Z = doc ? { ...L, infographics: { ...L.infographics, [id]: { ...doc, id, ...(placed.without ? { without: [...(doc.without ?? []), ...placed.without] } : {}), things: [...things.values()] } } } : L;
       const laid = sheet ? sheetOf(Z, id, { theme }) : (() => {
         const X = { ...expand(Z, id, { theme, ...(trace ? { trace } : {}) }), together };
         return { X, time: timeOf(Z, X) };
@@ -65,7 +66,8 @@ export function workspaceFigures(workspaceHref, state, selectedId) {
       const flowScopes = laid.X.flows.length > 1 && !sheet
         ? html`<nav class="ig-views" aria-label="${L.words.flows.label}">${['one', 'all'].map((flows) => html`<a class="ig-view" href="${paths.withQuery(`${workspaceHref}/figures/${placed.id}`, { ...query, theme, flows })}" data-ig-flow-scope="${flows}" aria-current="${(flows === 'all') === together ? 'page' : 'false'}">${L.words.flows[flows]}</a>`)}</nav>`
         : '';
-      const rendering = renderInfographicFigure({ layer: Z, ...laid, state: figureState, trace, sheet, id, partId: figurePrefix(section), href, section, flowScopes });
+      // The workspace's run goes with the figure, so a world it stands plays the situation's own run.
+      const rendering = renderInfographicFigure({ layer: Z, ...laid, state: figureState, trace, sheet, id, partId: figurePrefix(section), href, section, flowScopes, initialView: placed.view, simulation: placed.simulation });
       if (selectedId) figures.selected = rendering;
       return rendering;
     },

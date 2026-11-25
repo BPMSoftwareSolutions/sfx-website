@@ -38,7 +38,11 @@ export function sceneOf(L, X, time, catalog, artwork) {
   const wearer = new Map();
   for (const [id, type] of Object.entries(catalog)) for (const f of type.faces ?? []) if (f.artwork) wearer.set(f.artwork, id);
   const cards = new Map(X.things.map((/** @type {any} */ t) => [t.id, t]));
-  for (const t of scene.things) { const asset = cards.get(t.id)?.artwork?.[face]?.asset, figure = asset && wearer.get(asset); if (figure) t.object = figure; }
+  for (const t of scene.things) {
+    const card = cards.get(t.id);
+    const asset = card?.artwork?.[face]?.asset;
+    if (!card?.spatial && asset && wearer.has(asset)) t.object = wearer.get(asset);
+  }
   return { ...scene, objects: [...new Set(scene.things.map((/** @type {any} */ t) => t.object))] };
 }
 

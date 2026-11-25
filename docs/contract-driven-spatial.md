@@ -120,6 +120,24 @@ The owner clarified the Spatial requirement after seeing the photographic substi
 
 Lab 04's warm shop shows the cost of waiting. Its cool operations workspace shows the team investigating on their laptops. Inspect the rooms from more than one angle and follow an authored action to see its movement and evidence in context.
 
+## A scene of a situation stands the situation's counts
+
+The owner, 2026-11-25, on a Retail closing hour world that stood one storefront for the store population and one clearing house for every partner: “When I increase the store count to 100, I should see 100 stores. The simulation needs to represent the real environment and simulation in 3D.” And: “the object counts in the simulation must map to the situational metrics.” And, in the [SRE spatial simulation product specification](../designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md) that controls this rule (its population rules POP01 to POP10 and acceptance cases AC01 to AC24): “If I say the situation is a hundred stores, I need to see a hundred stores in the 3D spatial, not one store pretending to be a hundred.”
+
+- **Exactly the declared set, at every distance.** For each kind, the scene's member identities equal the scenario's, with none missing, extra or bound twice; a label saying “100 stores” proves nothing. No cluster, district, count badge, billboard or sample stands in for members, near or far, and nothing caps a population: not the renderer, the contract, the authoring loop, a slider's range or a frame-time budget. Instancing and shared geometry are allowed only with every member's identity and picking kept.
+- **Only in the application.** A design page helps build it; the requirement is met in the app, through its own navigation, and nowhere else.
+- **Every member stands.** A scene that shows a situation stands a member for every member the situation counts: a storefront for every store, a pod for every pod standing at the moment, a clearing house for every partner, a boundary for every region. One object never stands for a count.
+- **Its motion is a run's.** What moves and piles up is the run of the situation's model (designs/simulation-layer), played in the page. A store's lamp is its latest batch's state, and a pile at a stage is one crate for each batch there. The scene invents no queue, completion or timeout of its own.
+- **It is data.** The scene layer declares it (scene.model, populations, piles, flows):
+  - a population counts by one of the model's populations, or by a stage's units;
+  - a pile counts the items in some states;
+  - a flow moves a dot for every item entering a stage.
+
+  A population of any size is drawn at once (instanced), so 5,000 stores cost one draw for each part of a storefront.
+- **It is checked.** The simulation layer's check holds that every population the model counts by a situation param stands exactly that many members, at the review's situation and with the counts changed. In the application, `scripts/learning/walk-sre-world.mjs` holds the SRE dashboard's world the same way through the world's own find: every population's first member and its last stand, and not one past the last (100, 682 and 10,000 stores; 3 regions and 5 partners).
+- **Its places hold as it grows.** A member's place depends only on its number (rows, and blocks that fill square shells), so a population that grows adds members and moves none, and a found or followed member is framed among its neighbors.
+- **Nothing caps a count.** A workspace input that counts what the situation declares takes a reach (how far its range control goes, for convenience) and no max; its number field takes any count.
+
 ## How to extend it
 
 - **A new scene:** data only. If it needs code, the scene invariant is missing a piece ([above](#a-scene-is-data-building-one-writes-no-code)).

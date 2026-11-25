@@ -32,11 +32,49 @@ const app = (/** @type {string} */ p) => import(pathToFileURL(path.join(ROOT, p)
 const json = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 const { rigProblems } = await app('src/lib/spatial-rig.js');
+const { containmentProblems } = await app('src/lib/scene-containment.js');
 const { spatialPolicy, resolvePalette } = await app('src/policy/learning-spatial.js');
 const { iconNames } = await app('src/views/workbench/icons.js');
 await import(pathToFileURL(path.join(DESIGN, 'scripts/timeline.js')).href);
 /** @type {any} */
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
+// A scene may play a run of a model (scene.model): the simulation layer's one engine runs it, in a page and here alike, its formulas read by the
+// workspace layer's math.
+await import(pathToFileURL(path.join(ROOT, 'public/js/simulation-model.js')).href);
+const { evaluate: evaluateFormula } = await app('src/lib/workspace/math.js');
+/** The model engine. @type {any} */
+export const MODEL_ENGINE = /** @type {any} */ (globalThis).SFXModel;
+/** The engine's own script, for a page that plays a scene with a model. */
+export const MODEL_SCRIPT = '/public/js/simulation-model.js';
+/**
+ * The model a scene plays, read where it lives and resolved at the params given (its defaults, unless a host gives a situation's), or null when the
+ * scene plays none. @param {any} scene @param {Record<string, unknown>} [given]
+ */
+export function modelOf(scene, given = {}) {
+  if (!scene?.model) return null;
+  return MODEL_ENGINE.resolve(json(path.join(ROOT, scene.model.file)), given, evaluateFormula);
+}
+/**
+ * What a scene that plays a model names that the model does not have: a population or a stage its populations count, a state or a stage its piles
+ * hold, a stage its flows follow; and what the model itself finds at its defaults. @param {any} scene @param {string} file
+ */
+function modelProblems(scene, file) {
+  if (!scene.model) return [];
+  if (!fs.existsSync(path.join(ROOT, scene.model.file))) return [`${file}: its model ${scene.model.file} is not there`];
+  // A stage may stand only in some situations (a dispatch queue only with queued calls), so a scene may name any stage the model declares.
+  const R = modelOf(scene), out = R.found.map((/** @type {string} */ f) => `${file}: model ${R.id}: ${f}`);
+  const declared = new Map(json(path.join(ROOT, scene.model.file)).stages.map((/** @type {any} */ s) => [s.id, s]));
+  for (const p of scene.populations ?? []) {
+    if (p.count.population && !R.populations[p.count.population]) out.push(`${file} population ${p.id}: the model has no population ${p.count.population}`);
+    if (p.count.units && !declared.get(p.count.units)?.units) out.push(`${file} population ${p.id}: the model has no stage with units named ${p.count.units}`);
+  }
+  for (const p of scene.piles ?? []) {
+    for (const s of p.states) if (!R.states[s]) out.push(`${file} pile ${p.id}: the model has no state ${s}`);
+    if (p.stage && !declared.has(p.stage)) out.push(`${file} pile ${p.id}: the model has no stage ${p.stage}`);
+  }
+  for (const f of scene.flows ?? []) if (!declared.has(f.stage)) out.push(`${file} flow ${f.id}: the model has no stage ${f.stage}`);
+  return out;
+}
 
 /** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
 const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound', 'collections', 'kits', 'figures'];
@@ -645,6 +683,9 @@ export function problems(L, id) {
   const refs = references(SCHEMAS.scene, scene, given, L.catalog);
   out.push(...refs.map((p) => `${file} ${p}`));
   if (refs.length) return Object.assign(out, { checked: refs.checked });
+  out.push(...modelProblems(scene, file));
+  const containment = containmentProblems(scene.things);
+  if (containment.length) return Object.assign([...out, ...containment.map((p) => `${file} ${p}`)], { checked: refs.checked });
   for (const asset of artworkUsed(scene, L.catalog)) {
     if (!L.artwork[asset]) { out.push(`${file}: a type it uses wears ${asset}, which no artwork catalog keeps`); continue; }
     const digest = L.artwork[asset].sha256;
@@ -660,11 +701,6 @@ export function problems(L, id) {
   for (const t of scene.things) {
     for (const face of Object.keys(t.artwork ?? {})) {
       if (Object.hasOwn(t.faces ?? {}, face)) out.push(`${file} /things/${t.id}: ${face} has both text and artwork`);
-    }
-    const seen = [t.id];
-    for (let h = things.get(t.on); h; h = things.get(h.on)) {
-      if (seen.includes(h.id)) { out.push(`${file} /things/${t.id}: it stands on itself through ${seen.join(', ')}`); break; }
-      seen.push(h.id);
     }
     if (t.on && moving.has(t.id)) out.push(`${file} /things/${t.id}: it moves on the scene's own points, so it stands on nothing`);
   }

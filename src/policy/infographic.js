@@ -21,6 +21,8 @@ import { learningDiagrams } from './learning-diagram.js';
 /** The files of the infographic layer every page that shows one loads, under public/: the scene layer's clock, its runtime, then this one's. */
 export const TIMELINE_SCRIPT = '/js/scene-timeline.js';
 export const SCENE_SCRIPT = '/js/scene.js';
+/** The simulation engine a scene that plays a run loads when its figure carries one (public/js/simulation-model.js): the runtime loads it then. */
+export const MODEL_SCRIPT = '/js/simulation-model.js';
 export const INFOGRAPHIC_SCRIPT = '/js/infographic.js';
 export const INFOGRAPHIC_STYLES = '/css/workbench-infographic.css';
 export const SCENE_STYLES = '/css/workbench-scene.css';

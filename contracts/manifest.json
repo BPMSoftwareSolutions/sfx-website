@@ -1299,7 +1299,7 @@
       "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot and camera, held at load (src/policy/learning-spatial.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/infographic/v3.json",
+      "schema": "https://www.sidefx.io/contracts/policy/infographic/v4.json",
       "file": "src/policy/infographic.json",
       "description": "The infographic layer's house settings (designs/infographic-layer): where its types, looks, artwork and the Learning Studio's diagrams are read, the layers parts are drawn in, the channels a tween moves, how a flow becomes time, the opening, direction, pacing and camera, the controls, the words, how an infographic is projected as a scene for its Spatial view, the layouts a Reveal flow offers, the themes and the sheet."
     },
@@ -1739,7 +1739,17 @@
       "description": "The scene of the teaching diagram lesson-04-2-reveals: the entity type of each of its nodes, held at load by src/policy/learning-spatial.js."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/scene-objects/v1.json",
+      "schema": "https://www.sidefx.io/contracts/content/scene-objects/v2.json",
+      "file": "src/content/retail-closing-objects.json",
+      "description": "The retailer's reusable moving world objects, read by reference by both scene catalogs."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/simulation-model/v1.json",
+      "file": "src/content/simulation/models/retail-closing-day.json",
+      "description": "The retail closing day: a model of the situation's operation as state and events, run by the one simulation engine (public/js/simulation-model.js) at a workspace's situation, so the world, the dashboard and the report read the same run."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/scene-objects/v2.json",
       "file": "src/content/scene-objects.json",
       "description": "The object types an infographic's Spatial view stands on (the floor, the frame, the note, the artwork's backdrop and faces), each with its parts, rig and the faces a scene can print on; read by the scene figure's catalog (src/policy/scene-figure.json)."
     },
@@ -1839,22 +1849,22 @@
       "description": "The look studio of the infographic layer: every color, size, face and paint an infographic is drawn with (src/policy/infographic.json reads every file of src/content/infographic/looks)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v3.json",
       "file": "src/content/infographic/infographics/case-who-depends.json",
       "description": "The infographic case-who-depends: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v3.json",
       "file": "src/content/infographic/infographics/jdbc-distributed-effects.json",
       "description": "The infographic jdbc-distributed-effects: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v3.json",
       "file": "src/content/infographic/infographics/spring-module-04.json",
       "description": "The infographic spring-module-04: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v3.json",
       "file": "src/content/infographic/infographics/who-depends-on-settlement.json",
       "description": "The infographic who-depends-on-settlement: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
@@ -1964,227 +1974,227 @@
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/stack.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/evidence-tag.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/controls.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/gherkin-steps.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/paragraph.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/pairs.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/crumbs.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/reveal-code.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/section.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/panel.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/evidence-figure.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/primary.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/muted.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/chips.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/cards.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/page-head.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/note.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/columns.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/reveal-flow.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/editor.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/inline-links.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/heading.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/figure.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/actions.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/disclosure.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/choices.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/meta.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/switch.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/heatmap.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/health.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/bars.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/impact-map.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/downloads.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/dashboard.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/steps.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/dashboard-head.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/stat.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/gauge.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/tile.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/assessment.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/facts.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/series.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
       "file": "src/content/workspaces/blocks/range-pills.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace/v3.json",
       "file": "src/content/workspaces/documents/retail-settlement-stack.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace/v3.json",
       "file": "src/content/workspaces/documents/retail-settlement-sre.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
@@ -2214,7 +2224,12 @@
       "description": "The declarative workspace client and its DOM hooks."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v3.json",
+      "file": "src/content/infographic/infographics/retail-closing-hour.json",
+      "description": "The closing-hour work, its paths and physical objects. The SRE situation binds the values for the Flat drawing and the Spatial inspector."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v3.json",
       "file": "src/content/infographic/infographics/retail-settlement-batch.json",
       "description": "The settlement workspace references this figure, its appearance, or its measured text."
     },
@@ -2901,7 +2916,7 @@
       "description": "A Reveal flow's Layout drop-down data (its diagram, its layouts in order and the one shown) is validated before the server draws the figure."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/scene/v2.json",
+      "schema": "https://www.sidefx.io/contracts/content/scene/v3.json",
       "out": "src/generated/validators/scene.js",
       "description": "A scene built at runtime from an infographic (its things, links, flows, tracks and camera) is validated before the page carries it."
     },

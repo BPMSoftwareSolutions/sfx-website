@@ -1,0 +1,492 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "retail-closing-world",
+  "title": "Retail closing hour",
+  "about": "Every store the situation names, every service unit standing, every region and partner, and every batch where the run has it, through the closing hour: a store's lamp is the state of its latest batch, and every crate is one batch.",
+  "source": {
+    "description": "The retail closing day (src/content/simulation/models/retail-closing-day.json), run at a situation: everything standing here is the run's, counted exactly."
+  },
+  "objects": [
+    "studio-floor",
+    "retail-storefront",
+    "regional-boundary",
+    "pod",
+    "clearing-house",
+    "work-token",
+    "gate",
+    "database",
+    "attempt-deadline",
+    "connector",
+    "check",
+    "evidence-archive",
+    "status-kiosk"
+  ],
+  "things": [
+    {
+      "id": "floor",
+      "object": "studio-floor",
+      "at": [
+        -15,
+        0,
+        0
+      ],
+      "scale": [
+        4.5,
+        1,
+        3.5
+      ],
+      "ground": true
+    },
+    {
+      "id": "kiosk",
+      "object": "status-kiosk",
+      "at": [
+        -9,
+        0,
+        9
+      ],
+      "facing": -20,
+      "label": "Status reads",
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "Every store reads the status of the batches it sent, as often as the situation says, for half an hour after each."
+        }
+      ],
+      "scale": 1.6
+    },
+    {
+      "id": "gate",
+      "object": "gate",
+      "at": [
+        -8,
+        0,
+        0
+      ],
+      "label": "Submission boundary",
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "Every batch a store sends arrives here and is admitted by a service unit of its region."
+        }
+      ],
+      "scale": 2.2
+    },
+    {
+      "id": "claim",
+      "object": "database",
+      "at": [
+        0,
+        0,
+        -6
+      ],
+      "label": "Durable claim",
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "A batch admitted is claimed before the partner is called."
+        }
+      ],
+      "scale": 2
+    },
+    {
+      "id": "dispatch",
+      "object": "connector",
+      "at": [
+        8,
+        0,
+        0
+      ],
+      "label": "Dispatch queue",
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "With queued calls, claimed batches wait here for a dispatcher to call the partner."
+        }
+      ],
+      "scale": 2
+    },
+    {
+      "id": "deadline",
+      "object": "attempt-deadline",
+      "at": [
+        11,
+        0,
+        -6
+      ],
+      "label": "Reply deadline",
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "Every attempt waits for the partner's reply up to the timeout; past it, the batch stands uncertain."
+        }
+      ],
+      "scale": 2
+    },
+    {
+      "id": "ledger",
+      "object": "check",
+      "at": [
+        30,
+        0,
+        0
+      ],
+      "label": "Reconciliation",
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "The ledger reconciles every confirmed batch, run by run."
+        }
+      ],
+      "scale": 2.2
+    },
+    {
+      "id": "archive",
+      "object": "evidence-archive",
+      "at": [
+        39,
+        0,
+        0
+      ],
+      "label": "Evidence archive",
+      "facts": [
+        {
+          "label": "What it shows",
+          "text": "Every reconciled batch is kept here, as long as the retention says."
+        }
+      ],
+      "scale": 2
+    }
+  ],
+  "time": {
+    "seconds": 5400,
+    "loop": false,
+    "autoplay": true
+  },
+  "tracks": [],
+  "model": {
+    "file": "src/content/simulation/models/retail-closing-day.json",
+    "opens": 17.5,
+    "pace": 60,
+    "words": {
+      "clock": "{time}",
+      "since": "since {time}",
+      "group": "District",
+      "today": "Today's batches",
+      "none": "None yet",
+      "unit": "{at} · unit {n}",
+      "unitState": "State",
+      "busy": "Slots taken",
+      "pile": "Pile",
+      "count": "{n} batches",
+      "longest": "Waiting longest",
+      "unitStates": {
+        "starting": "Starting",
+        "ready": "Ready",
+        "busy": "Busy",
+        "draining": "Draining"
+      }
+    }
+  },
+  "populations": [
+    {
+      "id": "stores",
+      "label": "Store",
+      "object": "retail-storefront",
+      "count": {
+        "population": "stores"
+      },
+      "at": [
+        -13,
+        0,
+        0
+      ],
+      "align": "end",
+      "scale": 0.3,
+      "columns": 10,
+      "spacing": [
+        1.6,
+        1.4
+      ],
+      "group": {
+        "columns": 6,
+        "gap": [
+          2.4,
+          2.4
+        ]
+      },
+      "marker": {
+        "mesh": "box",
+        "at": [
+          0,
+          3.3,
+          0
+        ],
+        "size": [
+          1.6,
+          0.6,
+          1.6
+        ],
+        "glow": 0.55
+      }
+    },
+    {
+      "id": "regions",
+      "label": "Region",
+      "object": "regional-boundary",
+      "count": {
+        "population": "regions"
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "columns": 3,
+      "spacing": [
+        12,
+        9
+      ],
+      "scale": 2
+    },
+    {
+      "id": "pods",
+      "label": "Service unit",
+      "object": "pod",
+      "count": {
+        "units": "accept"
+      },
+      "per": "regions",
+      "at": [
+        0,
+        0,
+        3.2
+      ],
+      "columns": 6,
+      "spacing": [
+        2.2,
+        2.2
+      ],
+      "tones": {
+        "starting": "gold",
+        "ready": "ok",
+        "busy": "teal",
+        "draining": "metal"
+      },
+      "scale": 1.6
+    },
+    {
+      "id": "partners",
+      "label": "Settlement partner",
+      "object": "clearing-house",
+      "count": {
+        "population": "partners"
+      },
+      "at": [
+        20,
+        0,
+        -2
+      ],
+      "columns": 3,
+      "spacing": [
+        7,
+        9
+      ],
+      "scale": 1.5
+    }
+  ],
+  "piles": [
+    {
+      "id": "admitting",
+      "label": "Being admitted",
+      "states": [
+        "admitting"
+      ],
+      "stage": "accept",
+      "object": "work-token",
+      "at": [
+        -5,
+        0,
+        3
+      ],
+      "columns": 6,
+      "rows": 4,
+      "spacing": [
+        0.34,
+        0.26,
+        0.34
+      ]
+    },
+    {
+      "id": "queued",
+      "label": "Waiting to be dispatched",
+      "states": [
+        "waiting-dispatch"
+      ],
+      "object": "work-token",
+      "at": [
+        8,
+        0,
+        2.8
+      ],
+      "columns": 8,
+      "rows": 6,
+      "spacing": [
+        0.34,
+        0.26,
+        0.34
+      ]
+    },
+    {
+      "id": "files",
+      "label": "Files: the next file, deposited, with the partner",
+      "states": [
+        "waiting-file",
+        "deposited",
+        "processing"
+      ],
+      "object": "work-token",
+      "at": [
+        13,
+        0,
+        7
+      ],
+      "columns": 10,
+      "rows": 8,
+      "spacing": [
+        0.34,
+        0.26,
+        0.34
+      ]
+    },
+    {
+      "id": "at-partner",
+      "label": "At the partner",
+      "states": [
+        "awaiting-response",
+        "uncertain"
+      ],
+      "stage": "call",
+      "per": "partners",
+      "object": "work-token",
+      "at": [
+        0,
+        0,
+        3.4
+      ],
+      "columns": 8,
+      "rows": 6,
+      "spacing": [
+        0.34,
+        0.26,
+        0.34
+      ]
+    },
+    {
+      "id": "acknowledged",
+      "label": "Acknowledged, awaiting confirmation",
+      "states": [
+        "acknowledged"
+      ],
+      "object": "work-token",
+      "at": [
+        20,
+        0,
+        9.5
+      ],
+      "columns": 10,
+      "rows": 8,
+      "spacing": [
+        0.34,
+        0.26,
+        0.34
+      ]
+    },
+    {
+      "id": "confirmed",
+      "label": "Confirmed, awaiting reconciliation",
+      "states": [
+        "confirmed"
+      ],
+      "object": "work-token",
+      "at": [
+        30,
+        0,
+        4
+      ],
+      "columns": 12,
+      "rows": 10,
+      "spacing": [
+        0.34,
+        0.26,
+        0.34
+      ]
+    },
+    {
+      "id": "reconciled",
+      "label": "Reconciled",
+      "states": [
+        "reconciled"
+      ],
+      "object": "work-token",
+      "at": [
+        39,
+        0,
+        6
+      ],
+      "columns": 30,
+      "rows": 20,
+      "spacing": [
+        0.34,
+        0.26,
+        0.34
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "submit",
+      "stage": "accept",
+      "from": {
+        "population": "stores"
+      },
+      "to": {
+        "thing": "gate"
+      },
+      "seconds": 2,
+      "tone": "blue"
+    },
+    {
+      "id": "call",
+      "stage": "call",
+      "from": {
+        "thing": "gate"
+      },
+      "to": {
+        "population": "partners"
+      },
+      "seconds": 1.5,
+      "tone": "teal"
+    },
+    {
+      "id": "confirm",
+      "stage": "reconcile",
+      "from": {
+        "population": "partners"
+      },
+      "to": {
+        "thing": "ledger"
+      },
+      "seconds": 1.5,
+      "tone": "ok"
+    }
+  ],
+  "camera": {
+    "view": "tilted",
+    "frame": [
+      "gate",
+      "archive",
+      "kiosk"
+    ]
+  }
+}

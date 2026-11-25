@@ -115,10 +115,10 @@
       "purpose": "Voice: the spoken lines heard or not, the viewer's choice kept."
     },
     {
-        "selector": "[data-sl-time=\"effects\"]",
-        "purpose": "Sound effects: play or mute the scene's effects mix independently of the voice, keeping the viewer's choice."
-      },
-      {
+      "selector": "[data-sl-time=\"effects\"]",
+      "purpose": "Sound effects: play or mute the scene's effects mix independently of the voice, keeping the viewer's choice."
+    },
+    {
       "selector": "[data-sl-time=\"captions\"]",
       "purpose": "Captions: the lines read or not, the viewer's choice kept."
     },
@@ -133,6 +133,38 @@
     {
       "selector": "button, input, label",
       "purpose": "The layer's controls (buttons, a choice's options and their labels) keep their own pointer and keys; the camera's hand leaves them alone."
+    },
+    {
+      "selector": "script[data-sl-model]",
+      "purpose": "The model a scene that plays a run carries, resolved at a situation, which the page runs with the simulation layer's engine."
+    },
+    {
+      "selector": "[data-sl-model-card]",
+      "purpose": "The card of a run's member, unit or pile picked."
+    },
+    {
+      "selector": "[data-sl-mc-kind]",
+      "purpose": "What a run's card is of."
+    },
+    {
+      "selector": "[data-sl-mc-title]",
+      "purpose": "The name on a run's card."
+    },
+    {
+      "selector": "[data-sl-mc-rows]",
+      "purpose": "The rows a run's card says."
+    },
+    {
+      "selector": "template[data-sl-mc-row]",
+      "purpose": "One row of a run's card, cloned for each."
+    },
+    {
+      "selector": "dt",
+      "purpose": "A row's label on a run's card."
+    },
+    {
+      "selector": "dd",
+      "purpose": "A row's value on a run's card."
     }
   ],
   "toggledClasses": [

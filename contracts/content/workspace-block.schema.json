@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
   "title": "A block type",
   "description": "What a kind of UI part is: the slots a workspace fills (words, more blocks, records, a flag) and its parts in one grammar of HTML elements, drawn by one renderer (scripts/render.mjs). A part's words, classes and attributes are values that name the type's slots (@title) or the member of a list it repeats over (@item/term), never the workspace's sources, so a block type is generic and a workspace binds it. No part carries a style or a script: the page's stylesheet styles every class a type draws, and scripts/check.mjs holds that every class drawn is styled and every class styled is drawn.",
   "$comment": "The grammar has nine kinds of part: an element (a tag with a class, attributes, words, children or a slot's content; repeated over a list with each; drawn only when a value holds with when, or does not with unless), a group (children with no element of their own, repeated or guarded together), a slot's content alone, an icon (one of the app's glyphs, by name), code (lines classified in one of the app's source languages, as the Learning Studio's reader draws them), a figure (a Reveal flow of the infographic layer, by its diagram and layout, embedded), a mark (an artwork asset, drawn as its retained PNG), a chart (a gauge, a stat, a series, bars or a heatmap, drawn as inline SVG from the values it names) and words alone. A class with a reference that has no value is dropped, so an optional class is a template with an optional slot (wb-tag-{@tone}). A string that starts with @ and a name is a reference; one that goes on with anything but / after the name (@scenario:…) is words. A type whose parts carry data-ws-impact is a view: in every block's scope the layer sets @reached-by (the controls of the situation and the configuration that reach the view: an input's name, choose-<decision>, from the workspace's impact, so the type carries them as data-ws-impact and the runtime lights what a change reaches) and @drivers (the same as records with their label and kind, situation or configuration, the most direct first, for a tooltip of key drivers), and @bases (the bases of the values the view draws, grouped: a calculated result, a modeling assumption or an engineering judgment, each with the values that rest on it). A type declares where it stands each kind of thing it draws (anchors: input, decision), a view stands at its own id slot, and the layer's impact gives every record its anchor from those, so an icon on the impact map links to the component it maps.",
@@ -506,6 +506,14 @@
             "trace": {
               "$ref": "#/$defs/value",
               "description": "The trace it opens on. Absent: the first."
+            },
+            "without": {
+              "$ref": "#/$defs/value",
+              "description": "A data slot naming authored things or links to leave out of this infographic, along with their dependent flows."
+            },
+            "view": {
+              "$ref": "#/$defs/value",
+              "description": "The initial Flat or Spatial view of this placement."
             },
             "flows": {
               "$ref": "#/$defs/value",

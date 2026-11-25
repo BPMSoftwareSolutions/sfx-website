@@ -443,7 +443,7 @@ function play(figure) {
 		if (shown === 'spatial' && sceneFigure) { const back = {}; sceneFigure.dispatchEvent(new CustomEvent('sl-hide', { detail: back })); if (typeof back.at === 'number') { at = back.at; on = Boolean(back.playing); } }
 		if (layoutPick) u.searchParams.set('layout', layoutPick.value);
 		if (trace && choice) u.searchParams.set('trace', trace);
-		if (shown === 'spatial') u.searchParams.set('view', 'spatial');
+		u.searchParams.set('view', shown);
 		if (sameTime) u.searchParams.set('t', String(Math.round(at * 1000) / 1000));
 		else {
 			const k = stepAt(at);

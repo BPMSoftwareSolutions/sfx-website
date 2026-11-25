@@ -2,7 +2,7 @@
   "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
   "id": "controls",
   "label": "Situation controls",
-  "meaning": "The situation's controls: for each number a range with its readout, for each choice a select, each beside its painted tile or its glyph, with the basis of its value beside its name, and the form's own button, so the page works with no script; with the runtime, a change draws the page again beside the panel; a switch is a checkbox over a hidden off.",
+  "meaning": "The situation's controls: a range with its readout for a number held to a most, a number field with a range beside it for a count with no most, a select for each choice, each beside its painted tile or glyph with its basis, and the form's button, so the page works with no script; with the runtime a change redraws the page; a switch is a checkbox over a hidden off.",
   "slots": {
     "label": {
       "kind": "text",
@@ -16,6 +16,8 @@
         "name": "value",
         "label": "text",
         "number": "flag",
+        "bounded": "flag",
+        "open": "flag",
         "choice": "flag",
         "value": "value",
         "min": "value",
@@ -157,7 +159,36 @@
                     "value": "@f/value",
                     "data-ws-input": true
                   },
-                  "when": "@f/number"
+                  "when": "@f/bounded"
+                },
+                {
+                  "tag": "input",
+                  "class": "ws-control-number",
+                  "attrs": {
+                    "type": "number",
+                    "name": "@f/name",
+                    "min": "@f/min",
+                    "step": "@f/step",
+                    "value": "@f/value",
+                    "aria-label": "@f/label",
+                    "data-ws-input": true
+                  },
+                  "when": "@f/open"
+                },
+                {
+                  "tag": "input",
+                  "class": "ws-control-reach",
+                  "attrs": {
+                    "type": "range",
+                    "min": "@f/min",
+                    "max": "@f/max",
+                    "step": "@f/step",
+                    "value": "@f/value",
+                    "aria-label": "@f/label",
+                    "data-ws-reach-for": "@f/name",
+                    "hidden": true
+                  },
+                  "when": "@f/open"
                 },
                 {
                   "tag": "select",

@@ -9,8 +9,15 @@
  * where the profile stands them; positions are the flat layout's, unit canvas units to a world unit. The scene is built when it is asked for and never
  * written.
  *
+ * An infographic with a world (X.ig.world) stands the run of a model in its Spatial view (the SRE spatial simulation product specification,
+ * designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md): its populations, piles and flows go into the scene as they are, every
+ * label and object filled with the run's words, and the things they stand in place of (each population's stands, and the run's for its items), with
+ * what stands on them, are not stood, so no one object stands for many. Its time is then the run's (the page sets its length from the model resolved
+ * at the situation), so the traces, their captions, chapters, shots and choices stay the Flat view's.
+ *
  *   import { sceneOf } from './spatial.js';
- *   sceneOf(L, X, time, catalog, artwork)   the scene an expanded infographic stands as (L.read and L.exists read the scene maps)
+ *   sceneOf(L, X, time, catalog, artwork, words)   the scene an expanded infographic stands as (L.read and L.exists read the scene maps); words are
+ *                                                  the run's (a workspace's simulation words), over the world's own
  */
 import { tokenAt } from './draw.js';
 
@@ -20,8 +27,13 @@ import { tokenAt } from './draw.js';
  * is) and artwork the assets it can show. Art it cannot show yet is left out and named (scene.flatOnly), so its page says so.
  * @param {any} L @param {any} X @param {any} time @param {Record<string, any>} catalog @param {Record<string, any>} artwork
  */
-export function sceneOf(L, X, time, catalog, artwork) {
-  const P = L.layer.spatial, unit = P.unit, shift = 0;
+export function sceneOf(L, X, time, catalog, artwork, words = {}) {
+  const P = L.layer.spatial, unit = P.unit, shift = 0, world = X.ig.world;
+  // A world's words fill its labels and objects ({units}): the run's over the world's own.
+  const said = { ...(world?.words ?? {}), ...words }, fillWords = (/** @type {string} */ s) => String(s).replace(/\{([a-z0-9-]+)\}/g, (m, k) => (Object.hasOwn(said, k) ? said[k] : m));
+  // The things a world's members stand in place of, and whatever stands on one of them, are not stood.
+  const replaced = new Set([...(world?.model.stands ?? []), ...(world?.populations ?? []).flatMap((/** @type {any} */ p) => p.stands ?? [])]), byId = new Map(X.things.map((/** @type {any} */ t) => [t.id, t]));
+  const isReplaced = (/** @type {any} */ t) => { for (let x = t, seen = 0; x && seen < 64; x = byId.get(x.spatial?.on), seen++) if (replaced.has(x.id)) return true; return false; };
   // Each card stands as the object its own diagram's scene map names: the infographic's diagram, or, on a sheet, the diagram its panel reads.
   /** @type {Map<string, Record<string, string>>} */
   const maps = new Map();
@@ -29,7 +41,8 @@ export function sceneOf(L, X, time, catalog, artwork) {
     if (!maps.has(diagram)) { const f = `${P.objects}/${diagram}.json`; maps.set(diagram, L.exists(f) ? L.read(f).objects : {}); }
     return /** @type {Record<string, string>} */ (maps.get(diagram));
   };
-  const objectOf = (/** @type {any} */ t) => (t.from ? (t.from.diagram ? mapOf(t.from.diagram)[t.from.id] : undefined) : X.spec ? mapOf(X.spec.id)[t.id] : undefined) ?? P.fallback;
+  const objectOf = (/** @type {any} */ t) => t.spatial?.object ??
+    (t.from ? (t.from.diagram ? mapOf(t.from.diagram)[t.from.id] : undefined) : X.spec ? mapOf(X.spec.id)[t.id] : undefined) ?? P.fallback;
   // A sign's face, printed in the palette names its theme gives (data/layer.json themes: a dark ground with light words, or the other way about).
   const ink = L.layer.themes.list.find((/** @type {any} */ x) => x.id === (X.look.theme ?? 'dark')).spatial.note;
   const printed = (/** @type {string} */ words) => ({ ground: ink.ground, lines: [{ text: words, height: 0.6, color: ink.ink }] });
@@ -46,18 +59,24 @@ export function sceneOf(L, X, time, catalog, artwork) {
   const groupOf = (/** @type {string} */ id) => X.spec?.groups.find((/** @type {any} */ g) => g.nodes.includes(id));
   const factsOf = (/** @type {any} */ t) => {
     const g = groupOf(t.id), notes = (X.notes.get(t.id) ?? []).map((/** @type {string} */ n) => things2.get(n)?.label).filter(Boolean), on = X.flows.filter((/** @type {any} */ f) => t.on?.includes(f.id));
-    const facts = [...(g ? [{ label: S.inside, text: [g.label, g.detail].filter(Boolean).join(' ') }] : []), ...(notes.length ? [{ label: S.note, text: notes.join(' ') }] : []),
+    const faceFacts = Object.entries(t.spatial?.factFaces ?? {}).map(([face, label]) => {
+      const words = t.faces?.[face];
+      return { label, text: Array.isArray(words) ? words.join(' ') : words };
+    });
+    const facts = [...faceFacts, ...(g ? [{ label: S.inside, text: [g.label, g.detail].filter(Boolean).join(' ') }] : []), ...(notes.length ? [{ label: S.note, text: notes.join(' ') }] : []),
       ...(X.flows.length > 1 && on.length ? [{ label: S.onFlows, text: on.map((/** @type {any} */ f) => f.label).join(', ') }] : [])];
     return facts.length ? { facts } : {};
   };
   /** @type {any[]} */
   const things = [{ id: 'floor', object: P.floor, at: [0, 0, 0], ground: true }];
   for (const t of X.things) {
-    if (t.role === 'canvas' || t.role === 'header' || t.role === 'label') continue;
+    if (t.role === 'canvas' || t.role === 'header' || t.role === 'label' || isReplaced(t)) continue;
     const words = t.label ?? t.lines?.join(' ');
     if (t.role === 'group') things.push({ id: t.id, object: P.frame, at: at(t.box), scale: [Number((t.box[2] / unit).toFixed(3)), 1, Number((t.box[3] / unit).toFixed(3))], ground: true, ...(words ? { label: words } : {}) });
     else if (t.role === 'note') things.push({ id: t.id, object: P.note, at: at(t.box), ...(words ? { faces: { [P.noteFace]: printed(words) } } : {}), ...offTrace(t) });
-    else things.push({ id: t.id, object: objectOf(t), at: at(t.box), ...(words ? { label: words } : {}), ...offTrace(t), ...(t.role === 'node' ? factsOf(t) : {}) });
+    else things.push({ id: t.id, object: objectOf(t), at: t.spatial?.at ?? at(t.box),
+      ...(t.spatial?.on ? { on: t.spatial.on } : {}), ...(t.spatial?.facing !== undefined ? { facing: t.spatial.facing } : {}),
+      ...(words ? { label: words } : {}), ...offTrace(t), ...(t.role === 'node' ? factsOf(t) : {}) });
   }
   const kept = new Set(things.map((t) => t.id));
   const labelOf = (/** @type {string} */ lid) => X.things.find((/** @type {any} */ t) => t.id === X.labels.get(lid))?.label;
@@ -67,7 +86,8 @@ export function sceneOf(L, X, time, catalog, artwork) {
   const typeOf = (/** @type {string} */ id) => things.find((t) => t.id === id)?.object;
   /** @type {any[]} */
   const tracks = [];
-  for (const x of time.scene.tracks) {
+  // A world plays its run: the traces' tracks are the Flat view's.
+  for (const x of world ? [] : time.scene.tracks) {
     const start = Number(Math.max(0, x.start - shift).toFixed(4));
     // Words printed on a note stand printed on its sign (a sheet's panel says its steps there), a caption still where they are said.
     if (x.print !== undefined) {
@@ -98,11 +118,14 @@ export function sceneOf(L, X, time, catalog, artwork) {
     const id = `${t.id}-${face}`, asset = /** @type {any} */ (bound).asset;
     things.push({ id, object: rule.object, at: [stand.at[0], rule.lift, Number((stand.at[2] - rule.behind).toFixed(3))], scale: scaled(rule, asset), artwork: { [rule.face]: { asset } } });
     tracks.push({ fade: id, face: rule.face, start: 0, seconds: 0.001, from: 0, to: 0, easing: 'linear' });
-    for (const x of time.scene.tracks) if (x.flow && x.flow.some((/** @type {string} */ lid) => X.links.find((/** @type {any} */ l) => l.id === lid)?.to === t.id)) {
+    for (const x of world ? [] : time.scene.tracks) if (x.flow && x.flow.some((/** @type {string} */ lid) => X.links.find((/** @type {any} */ l) => l.id === lid)?.to === t.id)) {
       tracks.push({ fade: id, face: rule.face, start: Number(Math.max(0, x.start + x.seconds - shift).toFixed(4)), seconds: rule.seconds, from: 0, to: 1, easing: 'smooth' });
     }
   }
-  const objects = [...new Set(things.map((t) => t.object))];
+  // A world's members, with their labels and objects in the run's words.
+  const populations = (world?.populations ?? []).map((/** @type {any} */ x) => ({ ...x, label: fillWords(x.label), object: fillWords(x.object) }));
+  const piles = (world?.piles ?? []).map((/** @type {any} */ x) => ({ ...x, label: fillWords(x.label), object: fillWords(x.object) }));
+  const objects = [...new Set([...things.map((t) => t.object), ...populations.map((/** @type {any} */ x) => x.object), ...piles.map((/** @type {any} */ x) => x.object)])];
   const spans = time.scene.choices.map((/** @type {any} */ c) => ({ ...c, options: c.options.map((/** @type {any} */ o) => ({ ...o, from: Number((o.from - shift).toFixed(4)), to: Number((o.to - shift).toFixed(4)) })) }));
   return {
     $schema: '../../contracts/scene.draft.schema.json',
@@ -117,9 +140,10 @@ export function sceneOf(L, X, time, catalog, artwork) {
     // infographic loops), so it does not loop itself (scripts/play.js, on sl-end).
     time: { seconds: Number((time.scene.time.seconds - shift).toFixed(4)), loop: false, autoplay: false },
     tracks: tracks.filter((x) => !x.flow || x.flow.length),
-    ...(time.scene.chapters.length ? { chapters: time.scene.chapters.map((/** @type {any} */ c) => ({ ...c, start: Number(Math.max(0, c.start - shift).toFixed(4)) })) } : {}),
-    ...(spans.length && spans[0].options.length > 1 ? { choices: spans } : {}),
-    camera: { view: P.view, frame: things.filter((t) => !t.ground && roles.has(t.id) && roles.get(t.id) !== 'note').map((t) => t.id) },
+    ...(!world && time.scene.chapters.length ? { chapters: time.scene.chapters.map((/** @type {any} */ c) => ({ ...c, start: Number(Math.max(0, c.start - shift).toFixed(4)) })) } : {}),
+    ...(!world && spans.length && spans[0].options.length > 1 ? { choices: spans } : {}),
+    ...(world ? { model: { ...world.model, words: world.model.words }, populations, piles, ...(world.flows?.length ? { flows: world.flows } : {}) } : {}),
+    camera: { view: P.view, frame: world?.frame ?? things.filter((t) => !t.ground && roles.has(t.id) && roles.get(t.id) !== 'note').map((t) => t.id) },
     // Traces playing together (a sheet) have no one part executing: all of it is, so the camera holds the whole and follows no flow.
     ...(X.together ? { direction: { rules: [] } } : {}),
     flatOnly: [...flatOnly],

@@ -280,6 +280,7 @@
         "/js/logo-picker.js",
         "/js/scene-timeline.js",
         "/js/scene.js",
+        "/js/simulation-model.js",
         "/js/site.js",
         "/js/spatial-engine.js",
         "/js/workbench-compose.js",

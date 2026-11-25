@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/simulation-layer/layer.draft.json",
+  "title": "The simulation layer's own settings and words",
+  "description": "What every view of a run shares: how many points a window is drawn with at most, the situation the review opens at, the anchors a binding must bear out there (the numbers the design that asked for the model states), and every word a page of the layer says.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "points",
+    "review",
+    "anchors",
+    "words",
+    "pages"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "points": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 2000,
+      "description": "The most points a window's series has; the step grows by whole minutes to keep under it."
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "binding",
+        "situation"
+      ],
+      "description": "The run the review opens at: a binding and the situation of its workspace, as an address carries it.",
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/id"
+        },
+        "situation": {
+          "type": "string",
+          "maxLength": 400
+        }
+      }
+    },
+    "anchors": {
+      "type": "array",
+      "description": "Numbers the model must come to at the review's situation: a value of the model, what it must be, and to how many digits; the check holds them.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "is",
+          "digits",
+          "says"
+        ],
+        "properties": {
+          "value": {
+            "$ref": "#/$defs/id"
+          },
+          "is": {
+            "type": "number"
+          },
+          "digits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "words": {
+      "type": "object",
+      "description": "Every word the layer's pages say, by name; a template's {name} is filled from the page's data.",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9-]*$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 600
+            }
+          }
+        ]
+      }
+    },
+    "pages": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Settings the pages draw by: the themes, the moment's steps (seconds), how many batches a list shows, the kinds of state that count as unresolved, the states and measures the run page charts, the stage numbers it shows (paths into a stage), the charts' size and the mark for a value that is absent.",
+      "required": [
+        "themes",
+        "moves",
+        "unresolved",
+        "differs",
+        "waitingKinds",
+        "stateChart",
+        "runCharts",
+        "stageNumbers",
+        "chart",
+        "none",
+        "worldDecisions",
+        "worldStyles"
+      ],
+      "properties": {
+        "themes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "dark",
+              "light"
+            ]
+          }
+        },
+        "moves": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer"
+          }
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "differs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "waitingKinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "stateChart": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "runCharts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "stageNumbers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$"
+          }
+        },
+        "chart": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "width",
+            "height"
+          ],
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 100
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 60
+            }
+          }
+        },
+        "none": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "worldDecisions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "The decisions of the workspace the world's form offers, besides its inputs: the ones that change the run's way."
+        },
+        "worldStyles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^/(public|designs)/[A-Za-z0-9_./-]+\\.css$"
+          },
+          "description": "The stylesheets a world's page loads before the layer's own: the app's and the scene layer's, which style the scene's figure."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 60
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/content/simulation-model/v1.json",
+  "title": "A model of a situation's operation",
+  "description": "What exists, what arrives and when, where each item goes, what each place is called and what is measured, played by the one simulation engine (public/js/simulation-model.js), in the application and in the simulation layer's design alike, as a seeded discrete-event simulation. The engine names no model: everything a model varies is here. A number may be a formula over the params and the values (the workspace layer's math: {name}, arithmetic, comparisons, and, or, not, min, max, round, ceil, floor, abs, sqrt, if(c, a, b), string literals in double quotes).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "title", "about", "seed", "params", "time", "populations", "states", "done", "arrivals", "stages", "measures"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "#/$defs/id", "description": "The model's id: its file is src/content/simulation/models/<id>.json." },
+    "title": { "$ref": "#/$defs/words" },
+    "about": { "$ref": "#/$defs/words" },
+    "seed": { "type": "string", "minLength": 1, "maxLength": 80, "description": "The words every draw of the run is seeded from: the same seed draws the same schedule and the same times." },
+    "params": {
+      "type": "object",
+      "description": "What the situation sets: each a number, a switch or a word, with its default. A host gives them (a workspace's binding); a model run on its own takes the defaults.",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "default"],
+        "properties": {
+          "label": { "$ref": "#/$defs/words" },
+          "default": { "anyOf": [{ "type": "number" }, { "type": "boolean" }, { "type": "string" }] },
+          "unit": { "type": "string", "maxLength": 24 },
+          "about": { "$ref": "#/$defs/words" },
+          "basis": { "$ref": "#/$defs/basis" }
+        }
+      }
+    },
+    "values": {
+      "type": "object",
+      "description": "Numbers that follow from the params, each a formula over the params and the values before it.",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "is"],
+        "properties": {
+          "label": { "$ref": "#/$defs/words" },
+          "is": { "$ref": "#/$defs/formula" },
+          "unit": { "type": "string", "maxLength": 24 },
+          "digits": { "type": "integer", "minimum": 0, "maximum": 6 },
+          "about": { "$ref": "#/$defs/words" }
+        }
+      }
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days", "end", "window"],
+      "description": "How long the run is: whole days, the last one ending at an hour (now); the window the views show ends then.",
+      "properties": {
+        "days": { "$ref": "#/$defs/number", "description": "Days the run covers, from midnight of the first." },
+        "end": { "$ref": "#/$defs/number", "description": "The hour of the last day the run ends at: nothing at or after it has happened yet." },
+        "window": { "$ref": "#/$defs/number", "description": "Hours the views show, ending at the end." }
+      }
+    },
+    "populations": {
+      "type": "object",
+      "description": "What exists in numbers: the members items come from, and the members a stage has one instance for (a region, a partner). A member of one population is matched to a member of another by its number: in blocks (the first share to the first) or modulo.",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "count", "name"],
+        "properties": {
+          "label": { "$ref": "#/$defs/words" },
+          "count": { "$ref": "#/$defs/number" },
+          "name": { "$ref": "#/$defs/template", "description": "A member's name: {n} its number from 1, {n:000} that number at least as many digits wide." },
+          "by": { "enum": ["blocks", "modulo"], "description": "How a member of the population items come from is matched to a member of this one: in blocks of neighbors, or in turn (modulo). In turn keeps every member's match when the population the items come from grows or shrinks, so a retained store keeps its region and partner (the product specification's POP07). Absent: blocks." },
+          "group": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["size", "name", "label"],
+            "description": "Members gathered in groups of a size, in order: a view may stand a group for its members, its count and states exact.",
+            "properties": {
+              "size": { "$ref": "#/$defs/number" },
+              "name": { "$ref": "#/$defs/template" },
+              "label": { "$ref": "#/$defs/words" }
+            }
+          }
+        }
+      }
+    },
+    "states": {
+      "type": "object",
+      "description": "What each place of the work is called, in the order the work moves through them (a measure of when an item reached a state counts reaching any state after it too). Its kind says whether its outcome is known: waiting or active (not yet), uncertain (nothing says), known, done. Its tone is a palette name a view may color it with.",
+      "minProperties": 2,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "about", "kind", "tone"],
+        "properties": {
+          "label": { "$ref": "#/$defs/words" },
+          "about": { "$ref": "#/$defs/words" },
+          "kind": { "enum": ["waiting", "active", "uncertain", "known", "done"] },
+          "tone": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "done": { "$ref": "#/$defs/id", "description": "The state an item stands in when it has gone through every stage." },
+    "arrivals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "from", "each", "curve", "name"],
+      "description": "Whole items, each day as many for every member as each says, the hours given their shares of the day's curve in whole numbers that add up to the day's total (the busiest hour its share, the others by a weight that falls away from it), and dealt to the members by a seeded shuffle that depends only on the day and the number of items, so a change to the curve moves items in time and keeps who sent them.",
+      "properties": {
+        "label": { "$ref": "#/$defs/words" },
+        "from": { "$ref": "#/$defs/id", "description": "The population the items come from." },
+        "each": { "$ref": "#/$defs/number", "description": "Items each member sends a day." },
+        "curve": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["peak", "share", "base", "spread"],
+          "properties": {
+            "peak": { "$ref": "#/$defs/number", "description": "The hour the busiest hour starts at (0 to 23)." },
+            "share": { "$ref": "#/$defs/number", "description": "The busiest hour's share of the day, in percent." },
+            "base": { "$ref": "#/$defs/number", "description": "An hour's weight far from the busiest, against 1 beside it." },
+            "spread": { "$ref": "#/$defs/number", "description": "Hours over which the weight falls to half its height above the base." }
+          }
+        },
+        "name": { "$ref": "#/$defs/template", "description": "An item's name: {member} the name of its member, {k} its place in that member's day." },
+        "earlier": { "$ref": "#/$defs/template", "description": "The name of an item from a day before the last: also {ago}, the days before." },
+        "polls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "over"],
+          "description": "Requests that ask after an item (status reads): as many as count, spread evenly over its first seconds after it arrives.",
+          "properties": { "count": { "$ref": "#/$defs/number" }, "over": { "$ref": "#/$defs/number" } }
+        },
+        "requests": { "$ref": "#/$defs/number", "description": "The requests each item brings its first stage's units in the hour it arrives, which they are sized for. Absent: 1." }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Where items go, in order (a stage whose when does not hold is left out), and the stages that take calls. Kinds: servers (first come first served, a fixed number or units sized by the hour's load; its server may be held until a later call is resolved), call (an attempt to a stage that takes calls, waited for up to a deadline, tried again after a growing backoff; what follows it begins when the work is done there, and shows what the caller knows until it is passed), delay (a time drawn for each item) and tick (until the next of a fixed period). A draw is named by the item, the stage and what it is for, so the same item takes the same time at the same stage in every run of the same schedule.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "kind", "about"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "$ref": "#/$defs/words" },
+          "about": { "$ref": "#/$defs/words" },
+          "kind": { "enum": ["servers", "call", "delay", "tick"] },
+          "when": { "$ref": "#/$defs/formula", "description": "The stage exists only while this holds." },
+          "per": { "$ref": "#/$defs/id", "description": "One instance of the stage for each member of this population; an item goes to its member's." },
+          "callee": { "type": "boolean", "description": "It takes calls (servers only): items do not go through it; calls send it their requests." },
+          "servers": { "$ref": "#/$defs/number" },
+          "units": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "name", "floor", "slots", "rate", "target"],
+            "description": "Units, each with slots, as many each hour as that hour's load needs (its requests a second, times the factor, over a unit's rate at its target share), never fewer than the floor; a unit added takes start seconds to take work, and a unit no longer needed drains its work first.",
+            "properties": {
+              "label": { "$ref": "#/$defs/words" }, "name": { "$ref": "#/$defs/template" },
+              "floor": { "$ref": "#/$defs/number" }, "slots": { "$ref": "#/$defs/number" }, "rate": { "$ref": "#/$defs/number" }, "target": { "$ref": "#/$defs/number" },
+              "factor": { "$ref": "#/$defs/number" }, "start": { "$ref": "#/$defs/number" }
+            }
+          },
+          "service": { "$ref": "#/$defs/dist" },
+          "again": { "$ref": "#/$defs/dist", "description": "A stage that takes calls: how long a request for work it already took keeps a server (it is answered once that work is done)." },
+          "holds": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["until"],
+            "description": "The item keeps its server until the call named is resolved (a reply in time, or its last attempt expired), while when holds.",
+            "properties": { "until": { "$ref": "#/$defs/id" }, "when": { "$ref": "#/$defs/formula" } }
+          },
+          "waiting": { "$ref": "#/$defs/id" },
+          "serving": { "$ref": "#/$defs/id" },
+          "answers": { "anyOf": [{ "type": "boolean" }, { "type": "string" }], "description": "Whoever sent the item learns its outcome when it leaves this stage (a call: success on a reply in time, failure when its last attempt expires). A formula may say when." },
+          "to": { "$ref": "#/$defs/id", "description": "A call: the stage that takes its requests." },
+          "deadline": { "$ref": "#/$defs/number" },
+          "retries": { "$ref": "#/$defs/number" },
+          "backoff": { "$ref": "#/$defs/number" },
+          "growth": { "$ref": "#/$defs/number" },
+          "awaiting": { "$ref": "#/$defs/id" },
+          "expired": { "$ref": "#/$defs/id" },
+          "delay": { "$ref": "#/$defs/dist" },
+          "every": { "$ref": "#/$defs/number" },
+          "offset": { "$ref": "#/$defs/number" },
+          "state": { "$ref": "#/$defs/id" }
+        },
+        "allOf": [
+          { "if": { "properties": { "kind": { "const": "servers" } } }, "then": { "required": ["service"], "oneOf": [{ "required": ["servers"] }, { "required": ["units"] }] } },
+          { "if": { "properties": { "kind": { "const": "servers" } }, "not": { "required": ["callee"], "properties": { "callee": { "const": true } } } }, "then": { "required": ["waiting"] } },
+          { "if": { "properties": { "kind": { "const": "call" } } }, "then": { "required": ["to", "deadline", "awaiting", "expired"] } },
+          { "if": { "properties": { "kind": { "const": "delay" } } }, "then": { "required": ["delay", "state"] } },
+          { "if": { "properties": { "kind": { "const": "tick" } } }, "then": { "required": ["every", "state"] } }
+        ]
+      }
+    },
+    "scenarios": {
+      "type": "object",
+      "description": "Conditions a run may be put under: the stages whose work it changes (whichever of them the run has), the members of their population it changes them for, the hours of the last day (or of every day) it lasts, and how long the work takes then.",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "about", "stages", "from", "to", "service"],
+        "properties": {
+          "label": { "$ref": "#/$defs/words" },
+          "about": { "$ref": "#/$defs/words" },
+          "stages": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+          "members": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/number" }, "description": "Instances by number from 0. Absent: every member." },
+          "from": { "$ref": "#/$defs/number" },
+          "to": { "$ref": "#/$defs/number" },
+          "days": { "enum": ["last", "every"] },
+          "service": { "$ref": "#/$defs/dist" }
+        }
+      }
+    },
+    "scenario": { "$ref": "#/$defs/formula", "description": "The scenario in force: a formula that comes to a scenario's id, or none." },
+    "measures": {
+      "type": "object",
+      "description": "What a view may read of the run over a grid of its time, each by what it counts: arrivals; polls (status reads); answers (a share with ok false: the failures); attempts of a call (started, or ended with an outcome; a share); reply (how long a stage that takes calls took, a quantile, a row per instance); in (items standing in some states at each point's end); oldest (age of the oldest item not yet in a state); past (the share of items due in a point that missed a deadline); stay (how long from one state to another); units, busy (slots held) and load (the units' rate in use) of a stage with units.",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "of", "unit"],
+        "properties": {
+          "label": { "$ref": "#/$defs/words" },
+          "of": { "enum": ["arrivals", "polls", "answers", "attempts", "reply", "in", "oldest", "past", "stay", "units", "busy", "load"] },
+          "unit": { "type": "string", "maxLength": 24 },
+          "digits": { "type": "integer", "minimum": 0, "maximum": 6 },
+          "per": { "$ref": "#/$defs/number", "description": "A rate: per this many seconds. An age or a stay: in units of this many seconds." },
+          "share": { "type": "boolean" },
+          "ok": { "type": "boolean" },
+          "stage": { "$ref": "#/$defs/id" },
+          "outcome": { "enum": ["replied", "expired"] },
+          "q": { "type": "number", "minimum": 0, "maximum": 1 },
+          "rows": { "type": "boolean" },
+          "states": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+          "until": { "$ref": "#/$defs/id" },
+          "deadline": { "$ref": "#/$defs/number" },
+          "from": { "$ref": "#/$defs/id" },
+          "to": { "$ref": "#/$defs/id" },
+          "reads": { "$ref": "#/$defs/number", "description": "busy: the seconds a status read keeps a slot." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 60 },
+    "words": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "template": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "formula": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "number": { "anyOf": [{ "type": "number" }, { "type": "string" }], "description": "A number, or a formula that comes to one." },
+    "basis": { "enum": ["calculated", "assumption", "judgment"] },
+    "dist": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Seconds, drawn: a fixed value, a uniform span, or a table of quantiles [share, seconds] from 0 to 1 read by straight lines; times scales it.",
+      "properties": {
+        "fixed": { "$ref": "#/$defs/number" },
+        "uniform": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/number" } },
+        "quantiles": { "type": "array", "minItems": 2, "items": { "type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{ "type": "number", "minimum": 0, "maximum": 1 }, { "$ref": "#/$defs/number" }] } },
+        "times": { "$ref": "#/$defs/number" }
+      },
+      "oneOf": [{ "required": ["fixed"] }, { "required": ["uniform"] }, { "required": ["quantiles"] }]
+    }
+  }
+}

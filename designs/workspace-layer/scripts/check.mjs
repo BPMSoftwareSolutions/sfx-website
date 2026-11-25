@@ -134,8 +134,8 @@ export async function check(root = DESIGN) {
           figureFindings.push(...F.problemsOf(G, y.kind, y.id).map((/** @type {string} */ x) => `${id}, figure ${f.ref} in ${f.layout} (${what}): ${x}`));
           continue;
         }
-        if (!f.things) continue;
-        const d = F.derive(id, f.id, f.ref, f.things);
+        if (!f.things && !f.without) continue;
+        const d = F.derive(id, f.id, f.ref, f.things ?? [], f.without);
         if (d) figureFindings.push(...F.problemsOf(d.G, 'infographic', d.id).map((/** @type {string} */ x) => `${id}, figure ${f.id} (${what}): ${x}`));
       }
     }
@@ -148,8 +148,8 @@ export async function check(root = DESIGN) {
         const p = F.problemsOf(G, y.kind, y.id);
         figureFindings.push(...p.map((/** @type {string} */ x) => `${id}, figure ${f.ref} in ${f.layout}: ${x}`));
         if (!p.length) igPages.flowPageOf(G, f.ref, f.layout, { embed: true, trace: f.trace });
-      } else if (f.things) {
-        const d = F.derive(id, f.id, f.ref, f.things);
+      } else if (f.things || f.without) {
+        const d = F.derive(id, f.id, f.ref, f.things ?? [], f.without);
         if (!d) { figureFindings.push(`${id}, figure ${f.id}: the infographic layer has no infographic ${f.ref}`); continue; }
         const p = F.problemsOf(d.G, 'infographic', d.id);
         figureFindings.push(...p.map((/** @type {string} */ x) => `${id}, figure ${f.id} (${f.ref} with ${f.things?.length} things overridden): ${x}`));

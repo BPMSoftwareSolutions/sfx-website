@@ -16,7 +16,7 @@
  */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, artworkUsed, effectsOf, linesOf, waysOf } from './layer.mjs';
+import { ROOT, artworkUsed, effectsOf, linesOf, waysOf, modelOf, MODEL_SCRIPT } from './layer.mjs';
 import { galleryId, kindsOf } from './gallery.mjs';
 
 const { icon, iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
@@ -76,11 +76,13 @@ ${scripts.map((src) => `<script src="${src}"></script>`).join('\n')}
 /**
  * A scene's figure, for its own page and for any page that shows the scene beside another view of it (an infographic's Spatial view): the figure
  * (its canvas, labels, controls, chapter, readout, caption, clock, choices and cards), the data its runtime plays, and the scripts that play it, in
- * order. The page that holds it gives it the app's icon sprite and the layer's stylesheet. @param {import('./layer.mjs').Layer} L @param {string} id
+ * order. The page that holds it gives it the app's icon sprite and the layer's stylesheet. A scene that plays a model carries the model resolved at
+ * a situation (a host that holds the scene in one gives it, resolved; else the model's defaults), the engine that runs it, and a card the runtime fills
+ * for a member, a unit or a pile picked. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ model?: any }} [options]
  * @returns {{ figure: string, data: string, scripts: string[] }}
  */
-export function figureOf(L, id) {
-  const W = L.layer.words, scene = L.scenes[id], V = L.layer.voice;
+export function figureOf(L, id, options = {}) {
+  const W = L.layer.words, scene = L.scenes[id], V = L.layer.voice, model = scene.model ? options.model ?? modelOf(scene) : null;
   // Each line spoken so far (scripts/voice.mjs), by its place among the scene's tracks: where its clip is served, how long it lasts, and how open a
   // mouth saying it is, moment by moment.
   const clips = Object.fromEntries(linesOf(L, scene).filter((l) => l.clip).map((l) => { const c = /** @type {any} */ (l.clip); return [l.i, { file: `${BASE}${V.dir}/${c.file}`, seconds: c.seconds, open: c.open }]; }));
@@ -160,14 +162,20 @@ ${(scene.chapters ?? []).length ? '      <p class="sl-chapter" data-sl-chapter a
 ${choices}      <aside class="sl-card" data-sl-card hidden>
         <button type="button" class="wb-icon-btn sl-card-close" data-sl-card-close aria-label="${esc(W.close)}" title="${esc(W.close)}">${str(icon(L.layer.glyphs.close, 'wb-i-sm'))}</button>
 ${cards}
-      </aside>
+${model ? `        <section class="sl-part" data-sl-model-card hidden>
+          <p class="sl-card-kind" data-sl-mc-kind></p>
+          <h2 data-sl-mc-title></h2>
+          <dl data-sl-mc-rows></dl>
+          <template data-sl-mc-row><dt></dt><dd></dd></template>
+        </section>
+` : ''}      </aside>
     </div>
     <figcaption class="sl-hint">${esc(W.hint)}</figcaption>
   </figure>`;
   return {
     figure,
-    data: `<script type="application/json" data-sl-data>${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`,
-    scripts: ['/public/js/spatial-engine.js', `${BASE}scripts/timeline.js`, `${BASE}scripts/scene.js`],
+    data: `<script type="application/json" data-sl-data>${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>${model ? `\n<script type="application/json" data-sl-model>${JSON.stringify(model).replaceAll('<', '\\u003c')}</script>` : ''}`,
+    scripts: ['/public/js/spatial-engine.js', `${BASE}scripts/timeline.js`, ...(model ? [MODEL_SCRIPT] : []), `${BASE}scripts/scene.js`],
   };
 }
 

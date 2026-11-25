@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "work-token": {
+      "label": "Batch",
+      "meaning": "One item of a run: a batch, in the tone of the state it stands in. A pile of them is exact: one crate a batch.",
+      "labelHeight": 0.4,
+      "parts": [
+        { "mesh": "box", "at": [0, 0.1, 0], "size": [0.26, 0.2, 0.26], "color": "tint", "glow": 0.25 }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "lid", "label": "Lid", "type": "revolute", "axis": "x",
+            "at": [0, 0.2, -0.13], "min": -60, "max": 0, "home": 0,
+            "parts": [{ "mesh": "box", "at": [0, 0.212, 0], "size": [0.27, 0.024, 0.27], "color": "tint", "glow": 0.1 }]
+          }
+        ],
+        "actions": {
+          "run": { "label": "The crate's lid lifts and settles", "seconds": 1.2, "keys": [
+            { "at": 0, "joints": { "lid": 0 } },
+            { "at": 0.4, "joints": { "lid": -55 } },
+            { "at": 1, "joints": { "lid": 0 } }
+          ] }
+        }
+      }
+    }
+  }
+}

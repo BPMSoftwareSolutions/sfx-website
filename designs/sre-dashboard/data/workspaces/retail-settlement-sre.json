@@ -78,6 +78,18 @@
     "report-word": "Report",
     "report-html": "HTML",
     "report-md": "Markdown",
+    "world-partner-api": "adapter",
+    "world-file-drop": "settlement-file-drop",
+    "world-gke": "pod",
+    "world-cloud-run": "service",
+    "world-direct-calls": "connector",
+    "world-queued-calls": "queue",
+    "omit-direct-calls": "worker",
+    "omit-queued-calls": "direct",
+    "omit-node-partner-api": "pickup",
+    "omit-node-file-drop": "ack",
+    "omit-link-partner-api": "deposit",
+    "omit-link-file-drop": "request",
     "flow-batch-title": "One batch through the configuration",
     "flow-scenarios-title": "The scenarios it serves",
     "flow-note": "Flat or Spatial, in the figure's own bar",
@@ -1154,6 +1166,124 @@
         }
       ],
       "tiles": [
+        {
+          "block": "tile",
+          "id": "world-closing",
+          "glyph": "globe",
+          "title": "Retail closing hour",
+          "note": "Pick a model to inspect its situation. Play to follow the example batch.",
+          "span": 12,
+          "when": "@inputs/flow",
+          "drivers-word": "@drivers-word",
+          "body": [
+            {
+              "block": "figure",
+              "id": "closing-hour",
+              "infographic": "retail-closing-hour",
+              "view": "spatial",
+              "without": {
+                "data": ["@omit-{@decisions/calls/pick}", "@omit-node-{@decisions/partner/pick}", "@omit-link-{@decisions/partner/pick}"]
+              },
+              "things": {
+                "data": [
+                  {
+                    "id": "stores",
+                    "faces": {
+                      "detail": "{@inputs/stores} stores represented"
+                    }
+                  },
+                  {
+                    "id": "batches",
+                    "faces": {
+                      "detail": "{@inputs/batches} per store/day · {@facts/batches-a-day/words} batches/day"
+                    }
+                  },
+                  {
+                    "id": "peak",
+                    "faces": {
+                      "detail": "{@inputs/peak}% in the busiest hour · {@facts/peak-submissions/words} submits/s"
+                    }
+                  },
+                  {
+                    "id": "reads",
+                    "faces": {
+                      "detail": "{@inputs/reads} per batch · {@facts/peak-reads/words} peak reads/s"
+                    }
+                  },
+                  {
+                    "id": "timeout",
+                    "faces": {
+                      "detail": "{@inputs/timeout} s for a reply to an attempt"
+                    }
+                  },
+                  {
+                    "id": "size",
+                    "faces": {
+                      "detail": "{@inputs/size} KB per batch"
+                    }
+                  },
+                  {
+                    "id": "retention",
+                    "faces": {
+                      "detail": "{@inputs/retention} years · {@facts/claims-gb/words} GB raw payload"
+                    }
+                  },
+                  {
+                    "id": "regions",
+                    "faces": {
+                      "detail": "Deployment regions · {@inputs/regions}"
+                    }
+                  },
+                  {
+                    "id": "partners",
+                    "faces": {
+                      "detail": "Settlement partners · {@inputs/partners}"
+                    }
+                  },
+                  {
+                    "id": "protocol",
+                    "faces": {
+                      "detail": "@platform/candidates/{@decisions/partner/pick}/short"
+                    },
+                    "spatial": {
+                      "object": "@world-{@decisions/partner/pick}"
+                    }
+                  },
+                  {
+                    "id": "objective",
+                    "faces": {
+                      "detail": "{@facts/objective-value/words}% of eligible submissions"
+                    }
+                  },
+                  {
+                    "id": "range",
+                    "faces": {
+                      "detail": "{@math/span} h of simulated readings"
+                    }
+                  },
+                  {
+                    "id": "pod-floor",
+                    "faces": {
+                      "detail": "{@platform/candidates/{@decisions/compute/pick}/short} · pod floor set to {@inputs/pod-floor}"
+                    },
+                    "spatial": {
+                      "object": "@world-{@decisions/compute/pick}"
+                    }
+                  },
+                  {
+                    "id": "dispatch",
+                    "faces": {
+                      "detail": "@platform/candidates/{@decisions/calls/pick}/short"
+                    },
+                    "spatial": {
+                      "object": "@world-{@decisions/calls/pick}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
         {
           "block": "tile",
           "title": "@q-submit",

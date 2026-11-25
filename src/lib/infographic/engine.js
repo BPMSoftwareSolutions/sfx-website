@@ -28,6 +28,25 @@ export const merge = (a, b) => {
   return out;
 };
 
+/** Resolve a placement's omissions against the assembled graph, before drawing either view.
+ * @param {any[]} things @param {any[]} links @param {any[]} flows @param {string[]} without
+ */
+export function omittedParts(things, links, flows, without) {
+  const left = new Set(without);
+  const children = new Map();
+  for (const t of things) if (t.spatial?.on) {
+    const parent = t.spatial.on;
+    if (!children.has(parent)) children.set(parent, []);
+    children.get(parent).push(t.id);
+  }
+  for (const id of left) for (const child of children.get(id) ?? []) left.add(child);
+  const goneLinks = new Set(links.filter((l) => left.has(l.id) || left.has(l.from) || left.has(l.to)).map((l) => l.id));
+  const goneFlows = new Set(flows.filter((f) => f.steps.flat().some((/** @type {string} */ id) => goneLinks.has(id))).map((f) => f.id));
+  const goneTrack = (/** @type {any} */ t) => goneFlows.has(t.trace) || ['act', 'print', 'who', 'move', 'tween'].some((k) => left.has(t[k]))
+    || goneLinks.has(t.tween) || t.shot?.some((/** @type {string} */ id) => left.has(id)) || t.flow?.some((/** @type {string} */ id) => goneLinks.has(id));
+  return { left, goneLinks, goneFlows, goneTrack };
+}
+
 /** Fill {placeholders} from values. @param {string} template @param {Record<string, unknown>} values */
 export const fill = (template, values) => template.replace(/\{(\w+)\}/g, (m, k) => (values[k] === undefined ? m : String(values[k])));
 
@@ -104,7 +123,8 @@ function routeBetween(a, b, via, inset) {
  * @param {Layer} L @param {string} id @param {{ trace?: string, theme?: string, flows?: string[], focus?: string[] }} [options]
  */
 export function expand(L, id, options = {}) {
-  const ig = L.infographics[id], look = lookOf(L, ig.look, options.theme), Tk = look.tokens;
+  let ig = L.infographics[id];
+  const look = lookOf(L, ig.look, options.theme), Tk = look.tokens;
   const S = { ...L.layer.structure, ...(ig.structure?.types ?? {}) };
   /** @type {any[]} */ let things = [];
   /** @type {any[]} */ let links = [];
@@ -159,11 +179,34 @@ export function expand(L, id, options = {}) {
   };
   things = over(things, ig.things);
   flows = over(flows, ig.flows);
+  links = over(links, ig.links);
+  if (ig.without?.length) {
+    const parts = new Set([...things.filter((t) => t.role !== 'canvas'), ...links].map((p) => p.id));
+    for (const part of ig.without) if (!parts.has(part)) throw new Error(`without: ${part} does not name a removable thing or link`);
+    const { left, goneLinks, goneFlows, goneTrack } = omittedParts(things, links, flows, ig.without);
+    for (const [node, list] of notes) if (left.has(node)) { list.forEach((n) => left.add(n)); notes.delete(node); }
+    for (const [edge, label] of labels) if (goneLinks.has(edge) || left.has(label)) { left.add(label); labels.delete(edge); }
+    for (const [node, list] of notes) notes.set(node, list.filter((n) => !left.has(n)));
+    things = things.filter((t) => !left.has(t.id));
+    links = links.filter((l) => !goneLinks.has(l.id));
+    flows = flows.filter((f) => !goneFlows.has(f.id)).map((f) => {
+      if (!left.has(f.said?.thing)) return f;
+      const { said, ...flow } = f;
+      return flow;
+    });
+    ig = {
+      ...ig,
+      tracks: ig.tracks?.filter((/** @type {any} */ t) => !goneTrack(t)),
+      chapters: ig.chapters?.filter((/** @type {any} */ c) => !goneFlows.has(c.trace)),
+      ...(ig.direction ? { direction: { ...ig.direction, rules: ig.direction.rules.map((/** @type {any} */ rule) =>
+        rule.also ? { ...rule, also: rule.also.filter((/** @type {string} */ part) => !left.has(part)) } : rule) } } : {}),
+    };
+  }
   // The flows the placement offers, in its order: the rest are not this figure's traces.
   if (options.flows) flows = options.flows.map((fid) => flows.find((f) => f.id === fid)).filter((f) => f !== undefined);
   const byId = new Map(things.map((t) => [t.id, t]));
   const inset = tokenAt(Tk, 'edge.inset');
-  links = over(links, ig.links).map((l) => ({ object: S.edge, ...l, route: l.route ?? (byId.get(l.from)?.box && byId.get(l.to)?.box ? routeBetween(byId.get(l.from).box, byId.get(l.to).box, l.via, inset) : undefined) }));
+  links = links.map((l) => ({ object: S.edge, ...l, route: l.route ?? (byId.get(l.from)?.box && byId.get(l.to)?.box ? routeBetween(byId.get(l.from).box, byId.get(l.to).box, l.via, inset) : undefined) }));
   // The links a piece of code carries out (a Reveal flow beside a Reveal code), their parts of mark focus drawn.
   const marked = new Set(options.focus ?? []);
   for (const l of links) if (marked.has(l.id)) l.marks = ['focus'];

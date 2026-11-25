@@ -193,7 +193,7 @@ export function learningFigure(placement, state = {}) {
 
 /** The controls and rendering shared by every infographic placement. @param {any} input */
 export function renderInfographicFigure(input) {
-  const { layer: Z, X, time, state, trace, sheet, id, partId, href, section, note, y, list = [], details, flowScopes } = input;
+  const { layer: Z, X, time, state, trace, sheet, id, partId, href, section, note, y, list = [], details, flowScopes, simulation } = input;
   const shownTheme = X.look.theme;
   const part = state.part ?? partId;
   // The figure's own address in this layout and theme; the trace chips, the views and the themes are links to it with one member more.
@@ -209,7 +209,7 @@ export function renderInfographicFigure(input) {
   };
   const data = figureData(X, time, start);
   const svg = drawSvg(X, { prefix: part });
-  const sp = sceneFigure(Z, X, time);
+  const sp = sceneFigure(Z, X, time, simulation ?? null);
   const follows = Boolean((X.direction?.rules ?? L.layer.direction.rules).length);
   /** A camera tool: one the data marks a toggle says whether it is on. @param {any} c */
   const tool = (c) => html`<button type="button" class="wb-icon-btn ig-tool" data-ig-tool="${c.id}" aria-label="${c.label}" title="${c.label}"${c.toggle ? raw(' aria-pressed="false"') : ''}>${icon(c.glyph, 'wb-i-sm')}</button>`;
@@ -242,7 +242,7 @@ export function renderInfographicFigure(input) {
       </form>` : ''}
       ${flowScopes}
       <nav class="ig-views" aria-label="${W.views}">
-        <a class="ig-view" href="${here}" data-ig-view="flat" aria-current="page">${W.spatial.flat}</a>
+        <a class="ig-view" href="${input.initialView === 'spatial' ? withMembers(here, { view: 'flat' }) : here}" data-ig-view="flat" aria-current="page">${W.spatial.flat}</a>
         <a class="ig-view" href="${withMembers(here, { view: 'spatial' })}" data-ig-view="spatial">${W.spatial.spatial}</a>
       </nav>
       <nav class="ig-views ig-themes" aria-label="${W.theme}">${L.layer.themes.list.map((/** @type {any} */ t) => html`<a class="ig-view" href="${withMembers(href, { ...layout, theme: t.id })}" data-ig-theme="${t.id}"${t.id === shownTheme ? raw(' aria-current="page"') : ''}>${t.label}</a>`)}</nav>

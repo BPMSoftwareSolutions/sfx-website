@@ -45,6 +45,10 @@
     {
       "selector": "[data-ws-impact]",
       "purpose": "A block that carries the controls reaching it (a tile, a poster): lit for five seconds when one of them changes."
+    },
+    {
+      "selector": "[data-ws-reach-for]",
+      "purpose": "The range beside a count with no most (stores, regions, partners, units): shown with the runtime, it moves the number field it is for as far as it reaches, and the field moves it"
     }
   ],
   "toggledClasses": [
@@ -88,6 +92,10 @@
     {
       "attribute": "data-ws-lit",
       "purpose": "How long what a change reaches stays lit, in milliseconds: the layer's policy, carried by the page."
+    },
+    {
+      "attribute": "data-ws-reach-for",
+      "purpose": "Which number field a range beside it is for."
     }
   ],
   "setAttributes": [

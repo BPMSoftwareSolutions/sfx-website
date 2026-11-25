@@ -665,7 +665,7 @@ const unescapeJson = (s) => s.replace(/&(amp|#39);/g, (_, c) => (c === 'amp' ? '
  * The JSON a block of html carries in each attribute of this name, in order; text that is not JSON is kept as it is, so the contract
  * it is observed against refuses it. @param {string} html @param {string} name @returns {any[]}
  */
-const jsonAttributes = (html, name) => [...html.matchAll(new RegExp(`\\s${name}='([^']*)'`, 'g'))].map((m) => {
+export const jsonAttributes = (html, name) => [...html.matchAll(new RegExp(`\\s${name}='([^']*)'`, 'g'))].map((m) => {
   const text = unescapeJson(m[1]);
   try { return JSON.parse(text); } catch { return text; }
 });

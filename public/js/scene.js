@@ -56,6 +56,12 @@ const inside = (q, x, z) => { let s = 0; for (let i = 0; i < 4; i++) { const a =
 /* ---------------------------------------------------------------- printing on a face: an image on a square (the engine's, on promotion) */
 const VS_IMAGE = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;varying vec2 vUV;void main(){gl_Position=uMVP*vec4(aPosition,1.0);vUV=aUV;}';
 const FS_IMAGE = 'precision mediump float;varying vec2 vUV;uniform sampler2D uImage;uniform vec2 uTiles;uniform float uRepeat;uniform float uOpacity;void main(){vec2 uv=uRepeat>0.0?fract(vUV*uTiles):vUV;vec4 c=texture2D(uImage,uv);if(c.a==0.0)discard;gl_FragColor=vec4(c.rgb,c.a*uOpacity);}';
+/* The instanced painter of a run's members and tokens: the engine's light, a member's place added after its type's part, a part painted tint taking the
+ * member's tone. */
+const VS_RUN = 'attribute vec3 aPosition;attribute vec3 aNormal;attribute vec3 aOffset;attribute vec3 aTone;uniform mat4 uVP;uniform mat4 uPart;uniform vec3 uColor;uniform float uTinted;varying vec3 vNormal;varying vec3 vWorld;varying vec3 vColor;void main(){vec4 p=uPart*vec4(aPosition,1.0);vec3 w=p.xyz+aOffset;vWorld=w;vNormal=mat3(uPart)*aNormal;vColor=mix(uColor,aTone,uTinted);gl_Position=uVP*vec4(w,1.0);}';
+const FS_RUN = 'precision mediump float;varying vec3 vNormal;varying vec3 vWorld;varying vec3 vColor;uniform float uEmission;uniform vec3 uEye;uniform vec3 uLight;uniform vec3 uRim;uniform vec3 uShade;void main(){vec3 N=normalize(vNormal);float l=max(dot(N,uLight),0.0);float rim=pow(1.0-abs(dot(N,normalize(uEye-vWorld))),uShade.z);vec3 c=vColor*(uShade.x+uShade.y*l)+vColor*uEmission+uRim*rim;gl_FragColor=vec4(c,1.0);}';
+/* A moment of a run as the time of day it stands at, to the second. */
+const dayClock = (t) => { const s = ((t % 86400) + 86400) % 86400; return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), Math.floor(s % 60)].map((v) => String(v).padStart(2, '0')).join(':'); };
 const SQUARE = { positions: [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], uv: [0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0] };
 
 /* Decoding once per retained URL also keeps animation from revealing an image before it arrives. */
@@ -207,6 +213,11 @@ const started = new WeakSet();
 	let D;
 	try { D = JSON.parse(figure.getAttribute('data-sl-data')); } catch (err) { figure.setAttribute('data-sl-failed', ''); throw err; }
 	const SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, VO = D.voice, FX = D.sound, P = SP.palette, W = LY.words;
+	/* A scene that plays a run of a model (scene.model): the figure carries the model resolved at its situation (its data's model), and the page loads
+	 * the simulation engine (public/js/simulation-model.js, window.SFXModel), which runs it here: the same run every other view of the situation reads.
+	 * The scene's time is the run's window at the world's pace: a second of play is pace seconds of the run. */
+	if (SC.model && (!D.model || !window.SFXModel)) { figure.setAttribute('data-sl-failed', ''); throw new Error(`scene ${SC.id} plays a model, and the page carries no model or no simulation engine`); }
+	const RUNNING = SC.model ? (() => { const R = D.model, M = window.SFXModel, [from, to] = R.time.window; return { R, M, run: M.run(R), from, to, pace: SC.model.pace, words: SC.model.words }; })() : null;
 	const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing, ways: D.ways, types: TY, effects: FX.clips,
 		voice: { gap: VO.gap, rate: VO.rate, seconds: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.seconds])), open: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.open])) } });
 	const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views || []).map((v) => [v.id, { tilt: v.tilt, azimuth: v.azimuth }])));
@@ -216,7 +227,7 @@ const started = new WeakSet();
 	/* What a face shows, drawn once: the ground, then the lines, the block standing where the print says and centered on the face's height, a line too
 	 * wide drawn smaller. Sizes are the layer's print settings; the type is the page's. */
 	const printed = (print, face, tint, font) => {
-		const R = LY.print, w = face.size[0] * R.pixelsPerUnit, h = face.size[1] * R.pixelsPerUnit, k = Math.min(1, R.maxPixels / Math.max(w, h));
+		const R = LY.print, density = face.density ?? R.pixelsPerUnit, w = face.size[0] * density, h = face.size[1] * density, k = Math.min(1, R.maxPixels / Math.max(w, h));
 		const cv = document.createElement('canvas');
 		cv.width = Math.max(8, Math.round(w * k)); cv.height = Math.max(8, Math.round(h * k));
 		const g = cv.getContext('2d'), X = cv.width, Y = cv.height, pad = R.pad * X, inset = (print.inset || 0) * X, align = print.align || 'center';
@@ -254,7 +265,10 @@ const started = new WeakSet();
 			this.labels = new Map($$('[data-sl-label]', host).map((e) => [e.getAttribute('data-sl-label'), e]));
 			this.made = {}; this.path = TIME.path(this.made); this.p = 0; this.state = this.path.at(this.path.authored(0));
 			this.picked = null; this.selected = null; this.followId = null; this.chosen = null; this.opens = SC.camera.view; this.following = true; this.settled = false;
+			if (RUNNING) this.layRun();
 			const opening = this.pointsOf(SC.camera.frame, this.state);
+			// A run's members and piles are in the opening shot, so Fit frames the whole declared world.
+			if (RUNNING) opening.push(...this.runExtent());
 			this.frame(opening, middleOf(opening));
 			this.ready = true; this.live = true;
 			this.resize();
@@ -262,16 +276,18 @@ const started = new WeakSet();
 			gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y) => this.pickAt(x, y));
 		}
 		onResize() { this.measureRoom(); if (this.following) this.aim(true); }
-		/* The room the panels over the canvas leave the camera: the layer's room at the top, the bottom and the sides. (The Learning Studio's scenes,
-		 * an infographic's Spatial view, carry no readout.) */
+		/* The room the panels over the canvas leave the camera: the layer's room at the top, the bottom and the sides, and, while a run's card is open
+		 * beside what it frames (a member or an item found or followed), the room to the card's right. (The Learning Studio's scenes, an infographic's
+		 * Spatial view, carry no readout.) */
 		measureRoom() {
-			const C = LY.layout.clear;
-			this.room = { x0: C.side, x1: Math.max(C.side + 1, this.width - C.side), y0: C.top, y1: Math.max(C.top + 1, this.height - C.bottom) };
+			const C = LY.layout.clear, beside = this.selected && this.selected[0] === '@' && this.hooks.beside ? this.hooks.beside() : 0;
+			const x0 = beside > 0 && beside < this.width / 2 ? beside + C.side : C.side;
+			this.room = { x0, x1: Math.max(x0 + 1, this.width - C.side), y0: C.top, y1: Math.max(C.top + 1, this.height - C.bottom) };
 		}
 		/* The camera of a view framing the opening things. */
 		fitView(view) { const K = VIEWS[view]; return this.fit(K.tilt, K.azimuth); }
 		/* The scene at a moment of play, on the path the choices made take. */
-		at(p) { this.p = clamp(p, 0, this.path.seconds); this.state = this.path.at(this.path.authored(this.p)); this.settled = false; this.request(); }
+		at(p) { this.p = clamp(p, 0, this.path.seconds); this.state = this.path.at(this.path.authored(this.p)); this.runNow = null; this.settled = false; this.request(); }
 		/* A choice made: the path changes from where the scene is. */
 		choose(choice, option) { this.made = Object.assign({}, this.made, { [choice]: option }); this.path = TIME.path(this.made); this.at(this.p); }
 		reset() { this.made = {}; this.path = TIME.path(this.made); this.at(0); }
@@ -391,6 +407,7 @@ const started = new WeakSet();
 				}
 			}
 			this.behind = false;
+			if (RUNNING) this.paintRun();
 			if (!this.links.size) return;
 			const E = SP.edges, F = E.focus, feet = new Map();
 			for (const l of this.links.values()) for (const id of [l.from, l.to]) if (!feet.has(id)) feet.set(id, xform(this.worldOf(id, st, cache), [0, 0, 0]));
@@ -417,18 +434,37 @@ const started = new WeakSet();
 			}
 		}
 		/* The labels shown: all of them when there are no more than the layer's budget, else the things the camera's focus frames with the one picked and
-		 * the one followed, up to the budget; each over its thing at its type's label height, hidden off the canvas. */
+		 * the one followed, up to the budget; each over its thing at its type's label height, hidden off the canvas. Labels never cross: in turn, the one
+		 * picked, the one followed, then the frame's in its order, a label whose box would cross one already placed stays hidden, so the names over the
+		 * scene stay legible however far the camera stands. */
 		afterPaint() {
-			const cache = new Map(), B = LY.labels.budget, focus = this.state.focus;
+			const cache = new Map(), B = LY.labels.budget, focus = this.state.focus, frame = focus ? focus.frame : SC.camera.frame;
 			let shown = null;
 			if (this.labels.size > B) {
 				shown = new Set([this.selected, this.followId].filter(Boolean));
-				for (const id of focus ? focus.frame : SC.camera.frame) { if (shown.size >= B) break; if (this.labels.has(id)) shown.add(id); }
+				for (const id of frame) { if (shown.size >= B) break; if (this.labels.has(id)) shown.add(id); }
 			}
-			for (const [id, el] of this.labels) {
-				const t = this.things.get(id);
+			// Each label's size, measured once it can be (a figure out of sight measures nothing), shown for the measure and put back as it was.
+			if (!this.labelSizes || this.labelsUnmeasured) {
+				this.labelSizes = new Map(); this.labelsUnmeasured = false;
+				for (const [id, el] of this.labels) {
+					const was = el.hidden; el.hidden = false;
+					const w = el.offsetWidth, h = el.offsetHeight;
+					el.hidden = was;
+					if (!w || !h) this.labelsUnmeasured = true;
+					this.labelSizes.set(id, [w, h]);
+				}
+			}
+			const rank = (id) => (id === this.selected ? 0 : id === this.followId ? 1 : frame.includes(id) ? 2 + frame.indexOf(id) : 2 + frame.length);
+			const placed = [];
+			for (const id of [...this.labels.keys()].sort((a, b) => rank(a) - rank(b))) {
+				const el = this.labels.get(id), t = this.things.get(id);
 				const p = shown && !shown.has(id) ? null : this.project(xform(this.worldOf(id, this.state, cache), [0, TY[t.object].labelHeight, 0]));
-				const off = !p || p.x < 0 || p.y < 0 || p.x > this.width || p.y > this.height;
+				let off = !p || p.x < 0 || p.y < 0 || p.x > this.width || p.y > this.height;
+				if (!off) {
+					const [w, h] = this.labelSizes.get(id), r = [p.x - w / 2, p.y - h, p.x + w / 2, p.y];
+					if (placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) off = true; else placed.push(r);
+				}
 				if (el.hidden !== off) el.hidden = off;
 				if (off) continue;
 				el.style.setProperty('--sl-x', p.x.toFixed(1)); el.style.setProperty('--sl-y', p.y.toFixed(1)); el.style.setProperty('--sl-z', String(Math.max(1, Math.round(10000 - p.depth * 10))));
@@ -521,12 +557,20 @@ const started = new WeakSet();
 			const ids = this.followId ? [this.followId] : f ? f.frame : SC.camera.frame;
 			const K = VIEWS[this.chosen || (f && f.view) || this.opens], turn = f ? f.orbit * Math.max(0, this.state.now - f.since) : 0;
 			const around = f && f.front && !this.chosen ? this.facingOf(f.front) : 0, az = K.azimuth + around + turn;
-			const c = this.fitOn(this.pointsOf(ids, this.state), K.tilt, az + 360 * Math.round((this.cam.az - az) / 360));
+			// A run's member or token followed is framed where it stands now; the opening frame holds everything the run stands.
+			const followed = this.followId && this.followId[0] === '@' ? this.runPoints(this.followId) : null;
+			const pts = followed && followed.length ? followed : this.pointsOf(followed ? SC.camera.frame : ids, this.state);
+			if (RUNNING && (!this.followId || (followed && !followed.length)) && !f) pts.push(...this.runExtent());
+			const c = this.fitOn(pts, K.tilt, az + 360 * Math.round((this.cam.az - az) / 360));
 			if (f && f.zoom !== 1) c.dist /= f.zoom;
-			// Framed clear of the panels over the canvas: the frame shrinks into the room they leave, and its middle moves to that room's middle.
+			this.inRoom(c);
+			return { c, key: (this.followId ? 'follow:' + this.followId : f ? f.key : 'opening') + '|' + (this.chosen || ''), glide: f ? f.glide : LY.direction.glide };
+		}
+		/* A camera framed clear of the panels over the canvas: the frame shrinks into the room they leave, and its middle moves to that room's middle. */
+		inRoom(c) {
 			const A = this.room || { x0: 0, x1: this.width, y0: 0, y1: this.height }, s = Math.min(1, (A.x1 - A.x0) / this.width, (A.y1 - A.y0) / this.height);
 			if (s < 1) { c.dist /= s; c.px = (A.x0 + A.x1) / 2 - this.width / 2 + s * c.px; c.py = (A.y0 + A.y1) / 2 - this.height / 2 + s * c.py; }
-			return { c, key: (this.followId ? 'follow:' + this.followId : f ? f.key : 'opening') + '|' + (this.chosen || ''), glide: f ? f.glide : LY.direction.glide };
+			return c;
 		}
 		/* A tool asked the camera back to what it frames, over its own time. */
 		retarget(ms) { this.focusKey = null; this.toolMs = ms; this.settled = false; }
@@ -546,26 +590,251 @@ const started = new WeakSet();
 		/* A tap: the thing nearest it, by the middle of its box, picked; the ground is never picked. */
 		pickAt(x, y) {
 			const cache = new Map(), items = SC.things.filter((t) => !t.ground).map((t) => ({ id: t.id, at: xform(this.worldOf(t.id, this.state, cache), middleOf([this.boxes.get(t.object).lo, this.boxes.get(t.object).hi])) }));
+			// Every member of a run's populations and every token of its piles is picked as a thing is, each by its own identity.
+			if (RUNNING) items.push(...this.runPickables());
 			this.hooks.onPick(this.pick(items, x, y));
 		}
-		/* The nearest of some things (by id, never the ground) from the one picked, or from the middle of the canvas, in a direction on the screen (a unit
-		 * vector): those a quarter turn either way of it, the nearest first, else the nearest of those ahead of it. */
+		/* The nearest of some things (by id, never the ground) and of a run's members and tokens from the one picked, or from the middle of the canvas, in
+		 * a direction on the screen (a unit vector): those a quarter turn either way of it, the nearest first, else the nearest of those ahead of it. */
 		nearest(ids, dir) {
-			const cache = new Map(), at = (id) => { const t = this.things.get(id), b = this.boxes.get(t.object); return this.vp ? this.project(xform(this.worldOf(id, this.state, cache), middleOf([b.lo, b.hi]))) : null; };
-			const from = this.selected && this.things.has(this.selected) ? at(this.selected) : null, o = from || { x: this.width / 2, y: this.height / 2 };
+			const cache = new Map(), thingAt = (id) => { const t = this.things.get(id), b = this.boxes.get(t.object); return xform(this.worldOf(id, this.state, cache), middleOf([b.lo, b.hi])); };
+			const items = ids.filter((id) => this.things.has(id) && !this.things.get(id).ground).map((id) => ({ id, at: thingAt(id) }));
+			if (RUNNING) items.push(...this.runPickables());
+			const mine = items.find((x) => x.id === this.selected), from = mine && this.vp ? this.project(mine.at) : null, o = from || { x: this.width / 2, y: this.height / 2 };
 			let best = null, ahead = null;
-			for (const id of ids) {
-				const t = this.things.get(id), p = t && !t.ground && id !== this.selected ? at(id) : null;
+			for (const x of items) {
+				const p = x.id !== this.selected && this.vp ? this.project(x.at) : null;
 				if (!p) continue;
 				const dx = p.x - o.x, dy = p.y - o.y, along = dx * dir[0] + dy * dir[1], aside = Math.abs(dx * dir[1] - dy * dir[0]), away = Math.hypot(dx, dy);
 				if (from && along <= 0) continue;
-				if (!from || along >= aside) { if (!best || away < best.away) best = { id, away }; } else if (!ahead || away < ahead.away) ahead = { id, away };
+				if (!from || along >= aside) { if (!best || away < best.away) best = { id: x.id, away }; } else if (!ahead || away < ahead.away) ahead = { id: x.id, away };
 			}
 			return (best || ahead || {}).id || null;
 		}
 		/* A thing picked plays the action every type declares for a pick. */
 		play(id) { this.selected = id; this.picked = id ? { id, action: LY.pick.action, t0: performance.now() } : null; this.request(); }
 		busy() { return !!this.picked || (this.following && !this.settled); }
+
+		/* ---------------------------------------------------------------- a run of a model, stood in the scene (scene.model) */
+		/* The moment of the run a moment of play stands at. */
+		runTime() { return RUNNING.from + this.p * RUNNING.pace; }
+		/* What stands where at this moment of the run, read once a moment: every pile with its items, every member's latest item, every unit; and every
+		 * token of every pile where it stands, each its own item. */
+		runState() {
+			if (!this.runNow) {
+				const t = this.runTime(), A = RUNNING.M.at(RUNNING.run, t, { items: true });
+				this.runNow = { t, A, tokens: this.tokensOf(A) };
+			}
+			return this.runNow;
+		}
+		/* Where every member of every population stands, laid out once and the same however many there are: in rows of its columns, in blocks of a group's
+		 * size (the blocks in rows of the group's columns) when it has a group, every unit a stage ever stands at the member of the population it stands per
+		 * (a region's own); a member's place depends only on its number, so a population that grows adds members and moves none. Where every pile stands
+		 * (at its point, or at each member of the population it stands per); and, for each flow, every item's first entry into its stage, in time order. */
+		layRun() {
+			const { R, run } = RUNNING, pops = new Map();
+			this.pops = pops;
+			// The m-th member's place: from base, rows of cols (dx, dz apart), in blocks of a group's size when there is a group, the blocks filling
+			// square shells (the s-th shell adds a column, then a row, of blocks), so the whole stays square as it grows and no block ever moves; away from
+			// base to its right (start) or left (end), or the first block centred on it, along x, and on from it along z.
+			const place = (m, base, G, cols, dx, dz, align) => {
+				const g = G ? Math.floor(m / G.size) : 0, j = G ? m % G.size : m, gap = G ? G.gap : [0, 0];
+				const s = Math.floor(Math.sqrt(g)), k = g - s * s, gx = k <= s ? s : 2 * s - k, gz = k <= s ? k : s;
+				const bw = (G ? Math.min(G.size, cols) : cols) * dx, bd = G ? Math.ceil(G.size / cols) * dz : 0;
+				const across = gx * (bw + gap[0]) + ((j % cols) + 0.5) * dx;
+				const x = align === 'end' ? base[0] - across : align === 'start' ? base[0] + across : base[0] - bw / 2 + across;
+				return [x, base[1], base[2] + gz * (bd + gap[1]) + (Math.floor(j / cols) + 0.5) * dz];
+			};
+			for (const p of SC.populations || []) {
+				const [dx, dz] = p.spacing, slots = [], holder = p.per ? pops.get(p.per) : null, G = p.group;
+				if (p.count.population) {
+					const n = R.populations[p.count.population].count;
+					for (let m = 0; m < n; m++) slots.push({ m, k: 0, at: place(m, p.at, G, p.columns, dx, dz, p.align) });
+				} else {
+					const g = run.stages.findIndex((x) => x.id === p.count.units), byK = new Map();
+					for (const u of run.units) if (u.g === g) { if (!byK.has(u.k)) byK.set(u.k, []); byK.get(u.k).push(u); }
+					for (const [k, list] of byK) {
+						const base = holder && holder.slots[k] ? add(holder.slots[k].at, p.at) : p.at;
+						list.sort((a, b) => a.n - b.n).forEach((u) => slots.push({ m: u.n, k, at: place(u.n, base, null, p.columns, dx, dz, p.align), unit: u }));
+					}
+				}
+				pops.set(p.id, { p, slots, parts: this.runParts(p.object, p.scale, p.facing, p.marker), box: this.runBox(p.object, p.scale) });
+			}
+			this.piles = (SC.piles || []).map((q) => {
+				const holder = q.per ? pops.get(q.per) : null;
+				return { q, bases: holder ? holder.slots.map((s) => ({ k: s.m, at: add(s.at, q.at) })) : [{ k: -1, at: q.at }], parts: this.runParts(q.object, q.scale), box: this.runBox(q.object, q.scale) };
+			});
+			this.runFlows = (SC.flows || []).map((f) => {
+				const g = run.stageIndex.get(f.stage);
+				if (g === undefined) return null;
+				const seen = new Uint8Array(run.N), times = [], items = [];
+				for (let j = 0; j < run.log.t.length; j++) { const i = run.log.i[j]; if (run.log.g[j] === g && !seen[i]) { seen[i] = 1; times.push(run.log.t[j]); items.push(i); } }
+				return { f, times, items };
+			}).filter(Boolean);
+			// Each member's items, in the order they came, for its card; and each member's index by its name, for the find.
+			this.byMember = new Map();
+			for (let i = 0; i < run.N; i++) { const m = run.items.member[i]; if (!this.byMember.has(m)) this.byMember.set(m, []); this.byMember.get(m).push(i); }
+		}
+		/* A type's parts, every joint's at home, at a population's size and turn, each with its color (none for a part painted tint, which takes a member's
+		 * tone), and the marker every member wears in its tone. */
+		runParts(objectId, size, facing, marker) {
+			const type = TY[objectId], s = size || 1, Pm = model([0, 0, 0], [s, s, s], [0, (facing || 0) * RAD, 0]);
+			const one = (q, jm) => ({ mesh: this.mesh(q.mesh, meshParameter(q)), m: mul(Pm, jm ? mul(jm, model(q.at, q.size, q.rotate)) : model(q.at, q.size, q.rotate)), color: q.color === 'tint' ? null : colorOf(q.color, P[SP.tints[0]]), glow: q.glow || 0 });
+			const parts = expand(type.parts).map((q) => one(q));
+			for (const j of type.rig.joints) { const jm = this.chainOf(type.rig, null, j.id); for (const q of expand(j.parts)) parts.push(one(q, jm)); }
+			if (marker) parts.push({ mesh: this.mesh(marker.mesh, 0), m: mul(Pm, model(marker.at, marker.size)), color: null, glow: marker.glow || 0 });
+			return parts;
+		}
+		/* A type's box at a population's size, from where a member stands. */
+		runBox(objectId, size) { const b = this.boxes.get(objectId), s = size || 1; return { lo: scale(b.lo, s), hi: scale(b.hi, s) }; }
+		/* The corners of a member's or a token's box where it stands now, and of the ground the world's around frames it in, so it is seen among its
+		 * neighbors; none when it stands nowhere now (a token's item gone on, a unit not made yet). */
+		runPoints(id) {
+			const at = this.runAt(id);
+			if (!at) return [];
+			const m = add(at.at, middleOf([at.box.lo, at.box.hi])), r = SC.model.around;
+			return [...cornersOf(at.box).map((c) => add(at.at, c)), add(m, [-r, 0, -r]), add(m, [r, 0, r])];
+		}
+		/* Where a picked member or token stands now, with its box: '@pop:<population>:<slot>' or '@item:<item>'. */
+		runAt(id) {
+			const [kind, a, b] = id.split(':');
+			if (kind === '@pop') { const pop = this.pops.get(a), s = pop && pop.slots[Number(b)]; return s && (!s.unit || this.runUnitState(s.unit, this.runState().t) !== 'gone') ? { at: s.at, box: pop.box } : null; }
+			if (kind === '@item') { const k = this.runState().tokens.find((x) => x.i === Number(a)); return k ? { at: k.at, box: k.box } : null; }
+			return null;
+		}
+		/* The corners of everything the run stands, for the opening shot and Fit: every member, and every pile's place. */
+		runExtent() {
+			const pts = [];
+			for (const pop of this.pops.values()) for (const s of pop.slots) pts.push(add(s.at, pop.box.lo), add(s.at, pop.box.hi));
+			for (const pile of this.piles) for (const b of pile.bases) pts.push(b.at);
+			return pts;
+		}
+		/* A palette name's color, else the first tint. */
+		runTone(name) { return P[name] || P[SP.tints[0]]; }
+		/* A unit's state at a moment, as its log says (gone before it was made). */
+		runUnitState(u, t) { let s = 'gone'; for (const [w, x] of u.log) { if (w <= t) s = x; else break; } return s; }
+		/* Every token of every pile at a moment: each item there, by its index, where it stands (rows of the pile's columns and rows a layer, layer on
+		 * layer, the items of each state in turn in the order they came) and in its state's tone. */
+		tokensOf(A) {
+			const { R } = RUNNING, out = [];
+			for (const pile of this.piles) {
+				const q = pile.q, [sx, sy, sz] = q.spacing, layer = q.columns * q.rows;
+				for (const b of pile.bases) {
+					let n = 0;
+					for (const state of q.states) {
+						const tone = this.runTone(R.states[state].tone);
+						for (const x of A.piles) {
+							if (x.state !== state || (q.stage && x.stage !== q.stage) || (b.k >= 0 && x.instance !== b.k)) continue;
+							for (const i of x.items) {
+								const w = n % layer;
+								out.push({ i, pile, base: b, state, tone, box: pile.box, at: [b.at[0] + ((w % q.columns) - (q.columns - 1) / 2) * sx, b.at[1] + Math.floor(n / layer) * sy, b.at[2] + (Math.floor(w / q.columns) - (q.rows - 1) / 2) * sz] });
+								n++;
+							}
+						}
+					}
+				}
+			}
+			return out;
+		}
+		/* Every member drawn in the tone of what it is now: a store in its latest batch's state, a unit in its own, the rest in the first tint; every token
+		 * in its state's tone; a dot for every item on its way into a flow's stage. The member or token picked is drawn lit. */
+		paintRun() {
+			const { R, run } = RUNNING, { t, A, tokens } = this.runState(), src = R.arrivals.from, lit = this.selected && this.selected[0] === '@' ? this.selected : null;
+			for (const pop of this.pops.values()) {
+				const p = pop.p, list = [];
+				pop.slots.forEach((s, x) => {
+					let tone;
+					if (p.count.units) { const st = this.runUnitState(s.unit, t); if (st === 'gone') return; tone = this.runTone((p.tones || {})[st]); }
+					else if (p.count.population === src) { const ms = A.members[src]; tone = ms[s.m] >= 0 ? this.runTone(R.states[run.stateIds[ms[s.m]]].tone) : this.runTone(); }
+					else tone = this.runTone();
+					list.push(s.at, lit === '@pop:' + p.id + ':' + x ? this.runLit() : tone);
+				});
+				this.runDraw(pop.parts, list);
+			}
+			const byPile = new Map();
+			for (const k of tokens) { if (!byPile.has(k.pile)) byPile.set(k.pile, []); byPile.get(k.pile).push(k.at, lit === '@item:' + k.i ? this.runLit() : k.tone); }
+			for (const [pile, list] of byPile) this.runDraw(pile.parts, list);
+			// The member or token picked, ringed at its foot in the focus color as well, so it is found at once among hundreds of its kind.
+			const picked = lit ? this.runAt(lit) : null;
+			if (picked) {
+				const { at, box } = picked, ring = 0.6 * Math.hypot(box.hi[0] - box.lo[0], box.hi[2] - box.lo[2]);
+				this.draw('ring', model([at[0] + (box.lo[0] + box.hi[0]) / 2, at[1] + 0.03, at[2] + (box.lo[2] + box.hi[2]) / 2], [ring, ring, ring]), this.runLit(), LY.dots.glow);
+			}
+			const Dt = SP.dot, r = Dt.radius;
+			for (const fl of this.runFlows) {
+				const span = fl.f.seconds * RUNNING.pace, tone = fl.f.tone ? this.runTone(fl.f.tone) : P[Dt.color];
+				let lo = 0, hi = fl.times.length;
+				while (lo < hi) { const mid = (lo + hi) >> 1; if (fl.times[mid] < t) lo = mid + 1; else hi = mid; }
+				for (let j = lo; j < fl.times.length && fl.times[j] < t + span; j++) {
+					const i = fl.items[j], a = this.runEnd(fl.f.from, i), z = this.runEnd(fl.f.to, i);
+					if (!a || !z) continue;
+					const u = 1 - (fl.times[j] - t) / span, lift = Math.sin(u * Math.PI) * Math.min(SP.edges.liftMax, Math.hypot(z[0] - a[0], z[2] - a[2]) * SP.edges.lift);
+					this.draw('sphere', model([a[0] + (z[0] - a[0]) * u, a[1] + (z[1] - a[1]) * u + lift + r, a[2] + (z[2] - a[2]) * u], [r, r, r]), tone, LY.dots.glow);
+				}
+			}
+		}
+		/* A picked member's or token's tone: the focus color, as a marked edge is drawn, so it stands out among the others of its kind. */
+		runLit() { return P[SP.edges.focus.color]; }
+		/* Where a flow's dot starts or ends for an item: a thing's foot, or the item's own member of a population. */
+		runEnd(where, i) {
+			if (where.thing) return this.things.has(where.thing) ? xform(this.worldOf(where.thing, this.state, new Map()), [0, 0, 0]) : null;
+			const pop = this.pops.get(where.population);
+			if (!pop || !pop.p.count.population) return null;
+			const { R, run } = RUNNING, src = run.items.member[i], m = pop.p.count.population === R.arrivals.from ? src : run.memberOf(pop.p.count.population, src);
+			return pop.slots[m] ? pop.slots[m].at : null;
+		}
+		/* The instanced painter: one draw a part for every member at once, each member its own place and tone (WebGL's instanced arrays); without them,
+		 * a draw a part a member on the engine's own painter. Either way every member is drawn, each its own. */
+		runProgram() {
+			if (this.runGL !== undefined) return this.runGL;
+			const gl = this.gl, ext = !this.soft && gl ? gl.getExtension('ANGLE_instanced_arrays') : null;
+			if (!ext) { this.runGL = null; return null; }
+			const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+			const prog = gl.createProgram();
+			gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS_RUN)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS_RUN));
+			['aPosition', 'aNormal', 'aOffset', 'aTone'].forEach((name, i) => gl.bindAttribLocation(prog, i, name));
+			gl.linkProgram(prog);
+			if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+			const loc = {};
+			for (const n of ['uVP', 'uPart', 'uColor', 'uTinted', 'uEmission', 'uEye', 'uLight', 'uRim', 'uShade']) loc[n] = gl.getUniformLocation(prog, n);
+			this.runGL = { prog, ext, loc, buffer: gl.createBuffer() };
+			return this.runGL;
+		}
+		/* Members (a place and a tone each, in a flat list) drawn as one type. */
+		runDraw(parts, list) {
+			const n = list.length / 2;
+			if (!n) return;
+			const G = this.runProgram();
+			if (!G) { for (let i = 0; i < list.length; i += 2) { const T = model(list[i], [1, 1, 1], [0, 0, 0]); for (const q of parts) this.draw(q.mesh, mul(T, q.m), q.color || list[i + 1], q.glow); } return; }
+			const gl = this.gl, ext = G.ext, data = new Float32Array(n * 6), L0 = this.lighting;
+			for (let i = 0, j = 0; i < list.length; i += 2, j += 6) { data.set(list[i], j); data.set(list[i + 1], j + 3); }
+			gl.useProgram(G.prog);
+			gl.uniformMatrix4fv(G.loc.uVP, false, this.vp); gl.uniform3fv(G.loc.uEye, this.eye); gl.uniform3fv(G.loc.uLight, this.light);
+			gl.uniform3fv(G.loc.uRim, P[L0.rim.color]); gl.uniform3fv(G.loc.uShade, [L0.ambient, L0.diffuse, L0.rim.power]);
+			gl.bindBuffer(gl.ARRAY_BUFFER, G.buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+			gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 0); ext.vertexAttribDivisorANGLE(2, 1);
+			gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 24, 12); ext.vertexAttribDivisorANGLE(3, 1);
+			gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+			for (const q of parts) {
+				const b = this.meshes.get(q.mesh);
+				gl.uniformMatrix4fv(G.loc.uPart, false, q.m); gl.uniform3fv(G.loc.uColor, q.color || [1, 1, 1]); gl.uniform1f(G.loc.uTinted, q.color ? 0 : 1); gl.uniform1f(G.loc.uEmission, q.glow);
+				gl.bindBuffer(gl.ARRAY_BUFFER, b.position); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+				gl.bindBuffer(gl.ARRAY_BUFFER, b.normal); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+				ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, b.count, n);
+			}
+			ext.vertexAttribDivisorANGLE(2, 0); ext.vertexAttribDivisorANGLE(3, 0); gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3);
+			gl.useProgram(this.prog); gl.enableVertexAttribArray(this.loc.aPosition); gl.enableVertexAttribArray(this.loc.aNormal);
+		}
+		/* What of the run can be picked, each by its own identity: every member standing now and every token, at the middle of its box. */
+		runPickables() {
+			const { t, tokens } = this.runState(), out = [];
+			for (const pop of this.pops.values()) {
+				const mid = middleOf([pop.box.lo, pop.box.hi]);
+				pop.slots.forEach((s, x) => { if (!s.unit || this.runUnitState(s.unit, t) !== 'gone') out.push({ id: '@pop:' + pop.p.id + ':' + x, at: add(s.at, mid) }); });
+			}
+			for (const k of tokens) out.push({ id: '@item:' + k.i, at: add(k.at, middleOf([k.box.lo, k.box.hi])) });
+			return out;
+		}
 	}
 
 	/* ---------------------------------------------------------------- the page */
@@ -574,6 +843,10 @@ const started = new WeakSet();
 	const tools = $$('[data-sl-tool]', figure), playBtn = $('[data-sl-time="play"]', figure);
 	const parts = new Map($$('[data-sl-part]', figure).map((e) => [e.getAttribute('data-sl-part'), e]));
 	const chips = new Map($$('button.sl-chip[data-sl-chip]', figure).map((e) => [e.getAttribute('data-sl-chip'), e]));
+	// A run's card (a member's, a token's), its Follow, and the find that picks a member or an item by its identity.
+	const modelCard = $('[data-sl-model-card]', figure), followRun = $('[data-sl-follow-run]', figure);
+	// The find is no form of its own (a figure may stand inside a page's form): its field has no name, Enter and its button find.
+	const findInput = $('[data-sl-find-input]', figure), findGo = $('[data-sl-find-go]', figure), findSaid = $('[data-sl-find-said]', figure);
 	let scene = null, playing = false, last = 0, raf = 0, rate = LY.time.speeds[0];
 	const answered = new Set();
 	/* The options the page gave (the address's choose=, or an sl-show's choose) stand until the page changes them: starting over (Restart, or the time
@@ -615,17 +888,24 @@ const started = new WeakSet();
 	};
 	try {
 		const artwork = await loadImages(D.artwork);
-		scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { press(); showFollow(); }, onPick: (id) => pickThing(id) });
+		// beside: where the open card ends over the canvas, so what a run's card frames stands clear of it.
+		scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { press(); showFollow(); }, onPick: (id) => pickThing(id),
+			beside: () => (card && !card.hidden ? card.getBoundingClientRect().right - host.getBoundingClientRect().left : 0) });
 	} catch (err) { figure.setAttribute('data-sl-failed', ''); throw err; }
 
 	const press = () => { for (const b of tools) if (b.hasAttribute('aria-pressed') && b.getAttribute('data-sl-tool') !== 'expand') b.setAttribute('aria-pressed', String(scene.following && (scene.chosen || scene.opens) === b.getAttribute('data-sl-tool'))); };
 	const setLabel = (b, on) => { const label = on ? b.getAttribute('data-sl-on') : b.getAttribute('data-sl-off'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); b.setAttribute('title', label); const word = $('[data-sl-word]', b); if (word) word.textContent = label; };
-	const showFollow = () => { for (const b of $$('[data-sl-follow]', figure)) setLabel(b, scene.followId === b.getAttribute('data-sl-follow')); };
+	const showFollow = () => {
+		for (const b of $$('[data-sl-follow]', figure)) setLabel(b, scene.followId === b.getAttribute('data-sl-follow'));
+		if (followRun) setLabel(followRun, !!scene.followId && scene.followId === scene.selected);
+	};
 	const round = (v) => { const k = Math.pow(10, LY.time.decimals); return Math.round(v * k) / k; };
 	/* Everything over the canvas that the moment says: the clock, the chapter, the caption and the card's Now. */
 	const show = () => {
 		const st = scene.state;
-		if (clock) clock.textContent = fill(W.clock, { now: scene.p.toFixed(LY.time.decimals), total: round(scene.path.seconds) });
+		// A run's clock says the simulated time of day, said as simulated; playing faster changes only how fast it moves.
+		if (clock) clock.textContent = RUNNING ? fill(RUNNING.words.clock, { time: dayClock(scene.runTime()) }) : fill(W.clock, { now: scene.p.toFixed(LY.time.decimals), total: round(scene.path.seconds) });
+		if (RUNNING && scene.selected && scene.selected[0] === '@') runCard(scene.selected);
 		if (chapterEl) {
 			const k = st.chapter ? scene.path.chapters.findIndex((c) => c.id === st.chapter.id) : -1;
 			chapterEl.hidden = k < 0;
@@ -671,13 +951,63 @@ const started = new WeakSet();
 	};
 	const wake = () => { if (!raf) { last = 0; raf = window.requestAnimationFrame(loop); } };
 
-	/* The card of a picked thing: its section shows, and the thing plays the action a pick plays. */
+	/* The card of a run's member or token picked: what it is and what the run says of it now, in the world's words. A store: where it stands (an
+	 * illustrative place) and every batch it sent today with its state; a unit: its state and the requests it holds; a member of another population: the
+	 * items waiting at it; a batch: its store and the members it belongs to, its state now, where it waits and with how many, when it was sent, every
+	 * attempt with its outcome, and what happened to it, entry by entry. */
+	const runCard = (id) => {
+		if (!modelCard) return;
+		const { R, M, run, words: Wm } = RUNNING, { t, A, tokens } = scene.runState(), [kind, a, b] = id.split(':'), rows = [], src = R.arrivals.from;
+		const since = (x) => fill(Wm.since, { time: dayClock(x) });
+		let what = '', title = '';
+		if (kind === '@pop') {
+			const pop = scene.pops.get(a), s = pop.slots[Number(b)], p = pop.p;
+			what = p.label;
+			if (s.unit) {
+				const stage = run.stages[s.unit.g], u = A.units.find((x) => x.stage === stage.id && x.instance === s.k && x.n === s.m), state = scene.runUnitState(s.unit, t);
+				title = fill(Wm.unit, { at: stage.per ? M.nameOf(run, stage.per, s.k) : '', n: s.m + 1 });
+				rows.push([Wm.unitState, Wm.unitStates[state] || state], [Wm.busy, fill(Wm.count, { n: u ? u.busy : 0 })]);
+			} else {
+				title = M.nameOf(run, p.count.population, s.m);
+				if (p.count.population === src) {
+					const today = (scene.byMember.get(s.m) || []).filter((i) => run.items.day[i] === R.time.days - 1 && run.items.arrive[i] <= t);
+					rows.push([Wm.today, today.length ? fill(Wm.count, { n: today.length }) : Wm.none]);
+					for (const i of today) { const x = M.stateOf(run, i, t); rows.push([M.idOf(run, i), x ? `${R.states[x.state].label} ${since(x.since)}` : Wm.none]); }
+				} else {
+					for (const other of scene.pops.values()) if (other.p.per === p.id) rows.push([other.p.label, fill(Wm.count, { n: other.slots.filter((o) => o.k === s.m && (!o.unit || scene.runUnitState(o.unit, t) !== 'gone')).length })]);
+					for (const pile of scene.piles) if (pile.q.per === p.id) rows.push([pile.q.label, fill(Wm.count, { n: tokens.filter((k) => k.pile === pile && k.base.k === s.m).length })]);
+				}
+			}
+			rows.push([Wm.placement, Wm.illustrative]);
+		} else {
+			const i = Number(a), x = M.item(run, i), now = M.stateOf(run, i, t), here = tokens.find((k) => k.i === i);
+			what = Wm.batch; title = x.id;
+			rows.push([R.populations[src].label, x.member.name]);
+			for (const [pid, m] of Object.entries(x.members)) rows.push([R.populations[pid].label, m.name]);
+			rows.push([Wm.now, now ? `${R.states[now.state].label} ${since(now.since)}` : Wm.none]);
+			if (here) { const with_ = tokens.filter((k) => k.pile === here.pile && k.base === here.base).length; rows.push([Wm.here, `${here.pile.q.label} · ${fill(Wm.count, { n: with_ })}`]); }
+			rows.push([Wm.arrived, dayClock(x.arrive)]);
+			for (const at of x.attempts) if (at.start <= t) rows.push([fill(Wm.attempt, { n: at.no }), `${at.end <= t ? Wm.outcomes[at.outcome] : Wm.outcomes.open} · ${dayClock(at.start)}`]);
+			rows.push([Wm.history, '']);
+			for (const h of x.history) if (h.at <= t) rows.push([dayClock(h.at), R.states[h.state].label]);
+		}
+		$('[data-sl-mc-kind]', modelCard).textContent = what;
+		$('[data-sl-mc-title]', modelCard).textContent = title;
+		const tpl = $('template[data-sl-mc-row]', modelCard);
+		$('[data-sl-mc-rows]', modelCard).replaceChildren(...rows.map(([k, v]) => { const f = tpl.content.cloneNode(true); $('dt', f).textContent = k; $('dd', f).textContent = v; return f; }));
+	};
+	/* The card of a picked thing: its section shows, and the thing plays the action a pick plays; a run's member or token shows the run's card. */
 	const pickThing = (id) => {
-		if (card) card.hidden = !id || !parts.has(id);
-		for (const [key, el] of parts) el.hidden = key !== id;
+		const ran = !!id && id[0] === '@';
+		if (card) card.hidden = !id || (!ran && !parts.has(id));
+		for (const [key, el] of parts) el.hidden = ran || key !== id;
+		if (modelCard) modelCard.hidden = !ran;
 		for (const [key, el] of scene.labels) el.setAttribute('aria-pressed', String(key === id));
 		for (const [key, el] of chips) el.setAttribute('aria-pressed', String(key === id));
-		scene.play(id || null);
+		scene.play(ran ? null : id || null);
+		if (ran) { scene.selected = id; runCard(id); }
+		scene.measureRoom();
+		showFollow();
 		show();
 		wake();
 	};
@@ -690,6 +1020,45 @@ const started = new WeakSet();
 		scene.following = true; scene.settled = false;
 		showFollow(); press(); wake();
 	});
+	// Follow on a run's card follows the member or item picked, where it stands as the run moves it; asked again, it lets go.
+	if (followRun) followRun.addEventListener('click', () => {
+		const id = scene.selected;
+		if (!id || id[0] !== '@') return;
+		scene.followId = scene.followId === id ? null : id;
+		scene.following = true; scene.settled = false;
+		showFollow(); press(); wake();
+	});
+	/* Find: a member of a population by its name (S-066, P2) or an item by its identity, picked and framed where it stands now; the camera goes there
+	 * once, at the person's asking, and stays theirs. */
+	const findRun = (text) => {
+		const { R, M, run, words: Wm } = RUNNING, want = text.trim(), same = (a, b) => a.toUpperCase() === b.toUpperCase();
+		if (!want) return;
+		// A member by its name; else an item by its identity, or by its member's name and its number that day (S-066 2, S-066-2, S-066·2).
+		const memberId = (name) => { for (const pop of scene.pops.values()) { if (!pop.p.count.population) continue; const x = pop.slots.findIndex((s) => same(M.nameOf(run, pop.p.count.population, s.m), name)); if (x >= 0) return { pop, x }; } return null; };
+		const itemOf = () => {
+			let i = M.find(run, want);
+			for (let j = 0; i < 0 && j < run.N; j++) if (same(M.idOf(run, j), want)) i = j;
+			const split = /^(.*?)[\s.\-\u00b7,:]+(\d+)$/.exec(want);
+			if (i < 0 && split) { const m = memberId(split[1]); if (m && m.pop.p.count.population === R.arrivals.from) i = (scene.byMember.get(m.pop.slots[m.x].m) || []).find((j) => run.items.day[j] === R.time.days - 1 && run.items.k[j] === Number(split[2])) ?? -1; }
+			return i;
+		};
+		const member = memberId(want);
+		let id = member ? '@pop:' + member.pop.p.id + ':' + member.x : null;
+		if (!id) {
+			const i = itemOf();
+			// An item that stands in no pile now (not sent yet, or gone on) is found at its member, whose card says where each of its items is.
+			if (i >= 0) id = scene.runAt('@item:' + i) ? '@item:' + i : (() => { const m = [...scene.pops.values()].find((x) => x.p.count.population === R.arrivals.from); return m ? '@pop:' + m.p.id + ':' + m.slots.findIndex((s) => s.m === run.items.member[i]) : null; })();
+		}
+		if (findSaid) findSaid.textContent = id ? '' : fill(Wm.notFound, { id: want });
+		if (!id) return;
+		pickThing(id);
+		const pts = scene.runPoints(id);
+		if (pts.length) { const K = VIEWS[scene.chosen || scene.opens]; scene.stop(); scene.following = false; scene.followId = null; press(); showFollow(); void scene.animateTo(scene.inRoom(scene.fitOn(pts, K.tilt, scene.cam.az)), ms()); }
+	};
+	if (findInput && RUNNING) {
+		findInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); findRun(findInput.value); } });
+		if (findGo) findGo.addEventListener('click', () => findRun(findInput.value));
+	}
 
 	/* The camera's tools, then the time's. Each is done by a button, and the ones the keys name by the key as well. */
 	const ms = () => (calm() ? 0 : LY.follow.toolMs);
@@ -752,7 +1121,7 @@ const started = new WeakSet();
 	const arrow = (key, shift) => {
 		if (!shift) {
 			const id = scene.nearest([...parts.keys()], toward[key]);
-			if (id) { pickThing(id); const label = scene.labels.get(id); if (label && !label.hidden) label.focus({ preventScroll: true }); }
+			if (id) { pickThing(id); const label = id[0] === '@' ? null : scene.labels.get(id); if (label && !label.hidden) label.focus({ preventScroll: true }); }
 			return;
 		}
 		const K = SP.controls, c = scene.cam, tilt = key === 'ArrowUp' ? K.keyTilt : key === 'ArrowDown' ? -K.keyTilt : 0, turn = key === 'ArrowRight' ? -K.keyTurn : key === 'ArrowLeft' ? K.keyTurn : 0;
@@ -763,6 +1132,8 @@ const started = new WeakSet();
 		if (!figure.isConnected || !figure.contains(e.target) || !inSight()) return;
 		if (e.key === 'Escape') { if (card && !card.hidden) { e.preventDefault(); pickThing(null); } else if (figure.classList.contains('is-expanded')) { e.preventDefault(); const out = $('[data-sl-tool="expand"]', figure); if (out) out.click(); } return; }
 		if (e.altKey || e.ctrlKey || e.metaKey) return;
+		// What is typed into a field (the find) is the field's, never a key of the scene.
+		if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
 		const k = e.key, lower = k.toLowerCase();
 		let used = true;
 		if (toward[k]) arrow(k, e.shiftKey);
@@ -787,20 +1158,24 @@ const started = new WeakSet();
 	figure.addEventListener('sl-show', (e) => {
 		const d = /** @type {any} */ (e).detail || {};
 		if (typeof d.captions === 'boolean') { captionsOn = d.captions; showVoice(); show(); scene.request(); }
-		for (const [c, o] of Object.entries(d.choose || {})) if (TIME.choices.some((x) => x.id === c && x.options.some((y) => y.id === o))) { scene.choose(c, o); answered.add(c); given[c] = o; }
-		for (const s of scene.path.stops) if (s.at <= (d.at || 0) + 1e-6) answered.add(s.choice.id);
-		if (typeof d.at === 'number') jump(clamp(d.at, 0, scene.path.seconds));
+		// A scene that plays a run keeps the run's own moment: the page's trace time is the Flat view's, another clock.
+		if (!RUNNING) {
+			for (const [c, o] of Object.entries(d.choose || {})) if (TIME.choices.some((x) => x.id === c && x.options.some((y) => y.id === o))) { scene.choose(c, o); answered.add(c); given[c] = o; }
+			for (const s of scene.path.stops) if (s.at <= (d.at || 0) + 1e-6) answered.add(s.choice.id);
+			if (typeof d.at === 'number') jump(clamp(d.at, 0, scene.path.seconds));
+		}
 		setPlaying(Boolean(d.play) && !calm());
 	});
 	figure.addEventListener('sl-hide', (e) => {
 		const d = /** @type {any} */ (e).detail;
-		if (d && typeof d === 'object') { d.at = scene.p; d.playing = playing; d.captions = captionsOn; }
+		if (d && typeof d === 'object') { if (!RUNNING) d.at = scene.p; d.playing = playing; d.captions = captionsOn; }
 		setPlaying(false);
 	});
 
 	/* Where a figure opens: at the scene's start, playing when the scene says so and motion is welcome; the page then tells it what to show (sl-show). */
 	for (const s of scene.path.stops) if (s.at <= 1e-6) answered.add(s.choice.id);
-	scene.at(0);
+	// A scene that plays a run opens at the hour of the run's last day its world names (held to the window).
+	scene.at(RUNNING ? clamp((RUNNING.R.time.last + SC.model.opens * 3600 - RUNNING.from) / RUNNING.pace, 0, scene.path.seconds) : 0);
 	scene.aim(true);
 	press(); showFollow(); showSpeed(); showVoice(); showArrows(); show();
 	setPlaying(Boolean(SC.time.autoplay) && !calm());

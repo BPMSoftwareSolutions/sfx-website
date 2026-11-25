@@ -1,0 +1,191 @@
+{
+  "$schema": "../../../../contracts/editor/content/simulation-model.schema.json",
+  "id": "retail-closing-day",
+  "title": "A retailer's closing day",
+  "about": "Stores submit settlement batches over the day, most of them in the busiest hour. Service units admit each batch; the partner acknowledges it and later confirms it; the ledger reconciles what is confirmed. The interface, the calls, the retries, the units and the partner's condition decide where work waits.",
+  "seed": "retail-closing-day",
+  "params": {
+    "stores": { "label": "Stores", "default": 682, "unit": "stores", "basis": "assumption" },
+    "batches": { "label": "Batches a store sends a day", "default": 3, "unit": "a day", "basis": "assumption" },
+    "peak": { "label": "Share of a day's batches in the busiest hour", "default": 35, "unit": "%", "basis": "assumption" },
+    "peak-hour": { "label": "The busiest hour starts at", "default": 18, "unit": "h", "basis": "assumption" },
+    "reads": { "label": "Status reads per batch", "default": 84, "unit": "reads", "basis": "assumption" },
+    "read-minutes": { "label": "Minutes a store reads a batch's status after sending it", "default": 30, "unit": "min", "basis": "assumption" },
+    "timeout": { "label": "Partner reply timeout", "default": 30, "unit": "s", "basis": "judgment" },
+    "size": { "label": "Batch size", "default": 250, "unit": "KB", "basis": "assumption" },
+    "retention": { "label": "Years of evidence kept", "default": 7, "unit": "years", "basis": "judgment" },
+    "regions": { "label": "Regions", "default": 1, "unit": "regions", "basis": "judgment" },
+    "partners": { "label": "Settlement partners", "default": 1, "unit": "partners", "basis": "assumption" },
+    "files": { "label": "The partner takes batches as files", "default": false, "basis": "assumption" },
+    "direct": { "label": "Partner calls are made within the store's request", "default": true, "basis": "judgment" },
+    "retries": { "label": "Attempts after the first", "default": 2, "unit": "retries", "basis": "judgment" },
+    "backoff": { "label": "Seconds before the first retry, doubling after", "default": 5, "unit": "s", "basis": "judgment" },
+    "floor": { "label": "Fewest service units in a region", "default": 4, "unit": "units", "basis": "judgment" },
+    "unit-rate": { "label": "Requests a second one unit serves", "default": 25, "unit": "a second", "basis": "assumption" },
+    "unit-target": { "label": "Share of a unit's rate the busiest-hour average is sized to", "default": 77, "unit": "%", "basis": "judgment" },
+    "factor": { "label": "Headroom over the load", "default": 1, "unit": "×", "basis": "judgment" },
+    "unit-slots": { "label": "Requests one unit holds at once", "default": 80, "unit": "requests", "basis": "assumption" },
+    "unit-start": { "label": "Seconds a new unit takes to start", "default": 20, "unit": "s", "basis": "assumption" },
+    "dispatchers": { "label": "Calls the dispatch queue makes at once in a region", "default": 8, "unit": "calls", "basis": "judgment" },
+    "partner-slots": { "label": "Batches a partner works on at once", "default": 8, "unit": "batches", "basis": "assumption" },
+    "confirm": { "label": "Seconds from acknowledgment to confirmation", "default": 120, "unit": "s", "basis": "assumption" },
+    "reconcile-minutes": { "label": "Minutes between reconciliation runs", "default": 15, "unit": "min", "basis": "assumption" },
+    "file-minutes": { "label": "Minutes between the files prepared", "default": 10, "unit": "min", "basis": "assumption" },
+    "pickup-minutes": { "label": "Minutes between the partner's pickups", "default": 15, "unit": "min", "basis": "assumption" },
+    "transfer-kbps": { "label": "KB a second a deposit moves", "default": 10000, "unit": "KB/s", "basis": "assumption" },
+    "deadline-hours": { "label": "Hours from submission to reconciliation the retailer is promised", "default": 4, "unit": "h", "basis": "judgment" },
+    "span": { "label": "Hours the window shows", "default": 6, "unit": "h", "basis": "judgment" },
+    "end-hour": { "label": "The hour the run ends at (now)", "default": 19, "unit": "h", "basis": "judgment" },
+    "scenario": { "label": "The partner's condition", "default": "none", "basis": "assumption" },
+    "hold-seconds": { "label": "Seconds the partner holds every reply", "default": 40, "unit": "s", "basis": "assumption" }
+  },
+  "values": {
+    "batches-a-day": { "label": "Batches a day", "is": "{stores} * {batches}", "unit": "batches", "digits": 0 },
+    "busiest-hour": { "label": "Batches in the busiest hour, expected", "is": "{batches-a-day} * {peak} / 100", "unit": "batches", "digits": 1 },
+    "submissions-a-second": { "label": "Submissions a second, busiest-hour average", "is": "{busiest-hour} / 3600", "unit": "a second", "digits": 3 },
+    "reads-a-second": { "label": "Status reads a second, busiest-hour average", "is": "{submissions-a-second} * {reads}", "unit": "a second", "digits": 3 },
+    "payload-mb-a-day": { "label": "Batch payload a day", "is": "{batches-a-day} * {size} / 1000", "unit": "MB", "digits": 1 },
+    "retained-tb": { "label": "Raw batch payload kept over the retention", "is": "{payload-mb-a-day} * 365 * {retention} / 1000000", "unit": "TB", "digits": 3 },
+    "days": { "label": "Days the run covers", "is": "max(1, ceil(({span} - {end-hour}) / 24) + 1)", "unit": "days", "digits": 0 }
+  },
+  "time": { "days": "{days}", "end": "{end-hour}", "window": "{span}" },
+  "populations": {
+    "stores": { "label": "Stores", "count": "{stores}", "name": "S-{n:000}", "by": "modulo" },
+    "regions": { "label": "Regions", "count": "{regions}", "name": "R{n}", "by": "modulo" },
+    "partners": { "label": "Settlement partners", "count": "{partners}", "name": "P{n}", "by": "modulo" }
+  },
+  "states": {
+    "admitting": { "label": "Being admitted", "about": "Waiting for a service unit's slot, or taking it.", "kind": "active", "tone": "blue" },
+    "waiting-dispatch": { "label": "Waiting to be dispatched", "about": "Accepted and claimed; waiting for the dispatch queue to call the partner.", "kind": "waiting", "tone": "warn" },
+    "waiting-file": { "label": "Waiting for the next file", "about": "Accepted; waiting for the next file to be prepared.", "kind": "waiting", "tone": "warn" },
+    "awaiting-response": { "label": "Awaiting the partner's reply", "about": "An attempt is with the partner and its caller is waiting, up to the timeout.", "kind": "active", "tone": "teal" },
+    "deposited": { "label": "Deposited, awaiting pickup", "about": "In a file at the drop; waiting for the partner to pick it up.", "kind": "waiting", "tone": "gold" },
+    "processing": { "label": "With the partner", "about": "Picked up; the partner is working on it.", "kind": "active", "tone": "teal" },
+    "uncertain": { "label": "Timed out, outcome uncertain", "about": "An attempt passed its timeout. The partner may have done the work; nothing has said so yet.", "kind": "uncertain", "tone": "stop" },
+    "acknowledged": { "label": "Acknowledged, awaiting confirmation", "about": "The partner said it has the batch; its settlement is not confirmed yet.", "kind": "waiting", "tone": "violet" },
+    "confirmed": { "label": "Confirmed, awaiting reconciliation", "about": "The partner confirmed it; the ledger has not reconciled it yet.", "kind": "known", "tone": "ok" },
+    "reconciled": { "label": "Reconciled", "about": "Confirmed and reconciled in the ledger.", "kind": "done", "tone": "metal" }
+  },
+  "done": "reconciled",
+  "arrivals": {
+    "label": "Batches",
+    "from": "stores",
+    "each": "{batches}",
+    "curve": { "peak": "{peak-hour}", "share": "{peak}", "base": 0.04, "spread": 2.5 },
+    "name": "{member}·{k}",
+    "earlier": "{member}·{k}, {ago} d ago",
+    "polls": { "count": "{reads}", "over": "{read-minutes} * 60" },
+    "requests": "1 + {reads}"
+  },
+  "stages": [
+    {
+      "id": "accept", "label": "Admission", "kind": "servers", "per": "regions",
+      "about": "The service units of a region admit each batch: a slot for each request, a unit added when the hour's load needs it.",
+      "units": { "label": "Service units", "name": "{n}", "floor": "{floor}", "slots": "{unit-slots}", "rate": "{unit-rate}", "target": "{unit-target}", "factor": "{factor}", "start": "{unit-start}" },
+      "service": { "quantiles": [[0, 0.03], [0.5, 0.08], [0.95, 0.25], [1, 1]] },
+      "holds": { "until": "call", "when": "{direct} and not {files}" },
+      "waiting": "admitting", "serving": "admitting",
+      "answers": "not {direct} or {files}"
+    },
+    {
+      "id": "dispatch", "label": "Dispatch queue", "kind": "servers", "per": "regions", "when": "not {direct} and not {files}",
+      "about": "Claimed batches wait here until a dispatcher is free to call the partner; the dispatcher waits for the reply.",
+      "servers": "{dispatchers}", "service": { "fixed": 0.01 },
+      "holds": { "until": "call" },
+      "waiting": "waiting-dispatch", "serving": "waiting-dispatch"
+    },
+    {
+      "id": "call", "label": "Partner call", "kind": "call", "to": "partner", "when": "not {files}",
+      "about": "An attempt to hand the batch to its partner: the caller waits for the reply up to the timeout, then tries again after a backoff.",
+      "deadline": "{timeout}", "retries": "{retries}", "backoff": "{backoff}", "growth": 2,
+      "awaiting": "awaiting-response", "expired": "uncertain", "answers": "{direct}"
+    },
+    {
+      "id": "confirm", "label": "Confirmation", "kind": "delay", "when": "not {files}",
+      "about": "The partner confirms the settlement some time after it took the batch.",
+      "delay": { "quantiles": [[0, "0.5 * {confirm}"], [0.5, "{confirm}"], [0.95, "2 * {confirm}"], [1, "4 * {confirm}"]] },
+      "state": "acknowledged"
+    },
+    {
+      "id": "prepare", "label": "File preparation", "kind": "tick", "when": "{files}",
+      "about": "Accepted batches go into the next file.",
+      "every": "{file-minutes} * 60", "state": "waiting-file"
+    },
+    {
+      "id": "deposit", "label": "Deposit", "kind": "call", "to": "drop", "when": "{files}",
+      "about": "The file is moved to the partner's drop; the mover waits up to the timeout.",
+      "deadline": "{timeout}", "retries": "{retries}", "backoff": "{backoff}", "growth": 2,
+      "awaiting": "awaiting-response", "expired": "uncertain", "answers": false
+    },
+    {
+      "id": "pickup", "label": "Pickup", "kind": "tick", "when": "{files}",
+      "about": "The partner picks up deposited files on its own schedule.",
+      "every": "{pickup-minutes} * 60", "state": "deposited"
+    },
+    {
+      "id": "process", "label": "Partner processing", "kind": "servers", "per": "partners", "when": "{files}",
+      "about": "The partner works on the batches it picked up and returns a receipt for each.",
+      "servers": "{partner-slots}", "service": { "quantiles": [[0, 0.15], [0.5, 0.45], [0.9, 0.9], [0.99, 3], [1, 12]] },
+      "waiting": "processing", "serving": "processing"
+    },
+    {
+      "id": "receipt", "label": "Confirmation", "kind": "delay", "when": "{files}",
+      "about": "The partner confirms the settlement some time after its receipt.",
+      "delay": { "quantiles": [[0, "0.5 * {confirm}"], [0.5, "{confirm}"], [0.95, "2 * {confirm}"], [1, "4 * {confirm}"]] },
+      "state": "acknowledged"
+    },
+    {
+      "id": "reconcile", "label": "Reconciliation", "kind": "tick",
+      "about": "The ledger reconciles what is confirmed, run by run.",
+      "every": "{reconcile-minutes} * 60", "state": "confirmed"
+    },
+    {
+      "id": "partner", "label": "Settlement partner", "kind": "servers", "callee": true, "per": "partners", "when": "not {files}",
+      "about": "The partner takes each batch, a few at once; asked again for a batch it already took, it says so quickly once that batch is done.",
+      "servers": "{partner-slots}",
+      "service": { "quantiles": [[0, 0.15], [0.5, 0.45], [0.9, 0.9], [0.99, 3], [1, 12]] },
+      "again": { "quantiles": [[0, 0.05], [0.5, 0.1], [1, 0.4]] }
+    },
+    {
+      "id": "drop", "label": "File drop", "kind": "servers", "callee": true, "per": "partners", "when": "{files}",
+      "about": "The partner's drop takes a batch's share of a file as fast as the transfer moves it.",
+      "servers": "{partner-slots}",
+      "service": { "fixed": "{size} / {transfer-kbps}" }
+    }
+  ],
+  "scenarios": {
+    "slow-partner": {
+      "label": "The partner slows at closing",
+      "about": "From 17:30 on the last day, the partner takes 30 to 60 seconds for each batch.",
+      "stages": ["partner", "process"], "from": 17.5, "to": 24, "days": "last",
+      "service": { "uniform": [30, 60] }
+    },
+    "holds-40": {
+      "label": "The partner holds every reply 40 seconds",
+      "about": "From 17:00 on the last day, every batch the partner takes is answered after exactly the seconds the situation holds it.",
+      "stages": ["partner", "process"], "from": 17, "to": 24, "days": "last",
+      "service": { "fixed": "{hold-seconds}" }
+    }
+  },
+  "scenario": "{scenario}",
+  "measures": {
+    "submissions-a-minute": { "label": "Submissions a minute", "of": "arrivals", "per": 60, "unit": "a minute", "digits": 1 },
+    "reads-a-minute": { "label": "Status reads a minute", "of": "polls", "per": 60, "unit": "a minute", "digits": 0 },
+    "failed-submissions": { "label": "Failed submissions", "of": "answers", "ok": false, "share": true, "unit": "%", "digits": 2 },
+    "partner-calls-a-minute": { "label": "Partner calls a minute", "of": "attempts", "stage": "call", "per": 60, "unit": "a minute", "digits": 1 },
+    "partner-timeouts": { "label": "Partner calls past the timeout", "of": "attempts", "stage": "call", "outcome": "expired", "share": true, "unit": "%", "digits": 2 },
+    "partner-reply-ms": { "label": "Partner reply, p95", "of": "reply", "stage": "partner", "q": 0.95, "unit": "ms", "rows": true, "digits": 0 },
+    "awaiting": { "label": "Awaiting the partner's reply", "of": "in", "states": ["awaiting-response"], "unit": "batches", "digits": 0 },
+    "uncertain": { "label": "Timed out, outcome uncertain", "of": "in", "states": ["uncertain"], "unit": "batches", "digits": 0 },
+    "acknowledged": { "label": "Acknowledged, not yet confirmed", "of": "in", "states": ["acknowledged"], "unit": "batches", "digits": 0 },
+    "waiting-dispatch": { "label": "Waiting to be dispatched", "of": "in", "states": ["waiting-dispatch"], "unit": "batches", "digits": 0 },
+    "confirmed": { "label": "Confirmed, awaiting reconciliation", "of": "in", "states": ["confirmed"], "unit": "batches", "digits": 0 },
+    "units": { "label": "Service units", "of": "units", "stage": "accept", "rows": true, "unit": "units", "digits": 0 },
+    "busy": { "label": "Service unit slots held", "of": "busy", "stage": "accept", "reads": 0.02, "unit": "%", "digits": 1 },
+    "load": { "label": "Service units' rate in use", "of": "load", "stage": "accept", "unit": "%", "digits": 1 },
+    "oldest-unconfirmed": { "label": "Oldest batch not yet confirmed", "of": "oldest", "until": "confirmed", "per": 60, "unit": "min", "digits": 1 },
+    "late": { "label": "Batches past the reconciliation deadline", "of": "past", "until": "reconciled", "deadline": "{deadline-hours} * 3600", "unit": "%", "digits": 2 },
+    "lag": { "label": "Reconciliation lag", "of": "stay", "from": "confirmed", "to": "reconciled", "unit": "s", "digits": 0 },
+    "files-an-hour": { "label": "Deposits an hour", "of": "attempts", "stage": "deposit", "per": 3600, "unit": "an hour", "digits": 0 }
+  }
+}

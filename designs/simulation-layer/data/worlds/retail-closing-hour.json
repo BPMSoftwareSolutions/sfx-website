@@ -1,0 +1,106 @@
+{
+  "$schema": "../../contracts/world.draft.schema.json",
+  "id": "retail-closing-hour",
+  "binding": "retail-settlement-sre",
+  "figure": {
+    "infographic": "retail-closing-hour",
+    "files": ["src/content/infographic/infographics/retail-closing-hour.json", "designs/infographic-layer/data/infographics/retail-closing-hour.json"]
+  },
+  "things": {
+    "stores": {
+      "reads": { "stores": { "param": "stores" }, "sent": { "sent": true }, "scheduled": { "scheduled": true } },
+      "says": "{stores} stores have sent {sent} of today's {scheduled} batches."
+    },
+    "batches": {
+      "reads": { "day": { "value": "batches-a-day" }, "minute": { "measure": "submissions-a-minute", "digits": 0 } },
+      "says": "{day} batches a day; {minute} submitted in the last minute."
+    },
+    "peak": {
+      "reads": { "hour": { "value": "busiest-hour", "digits": 1 }, "share": { "param": "peak" } },
+      "says": "The busiest hour holds {share} % of the day: {hour} batches expected."
+    },
+    "reads": {
+      "reads": { "minute": { "measure": "reads-a-minute", "digits": 0 }, "average": { "value": "reads-a-second", "digits": 3 } },
+      "says": "{minute} status reads in the last minute; {average} a second at the busiest-hour average."
+    },
+    "range": {
+      "reads": { "span": { "param": "span" } },
+      "says": "The window shows the last {span} hours of the run."
+    },
+    "flow": {
+      "reads": { "batch": { "waiting": true } },
+      "says": "{batch}"
+    },
+    "objective": {
+      "stage": "accept",
+      "reads": { "failed": { "measure": "failed-submissions", "digits": 2 } },
+      "says": "{failed} % of the submissions answered in the last minute failed."
+    },
+    "claim": {
+      "stage": "accept",
+      "reads": { "admitting": { "count": ["admitting"] } },
+      "says": "{admitting} batches being admitted now."
+    },
+    "size": {
+      "reads": { "size": { "param": "size" }, "day": { "value": "payload-mb-a-day", "digits": 1 } },
+      "says": "{size} KB a batch; {day} MB of payload a day."
+    },
+    "dispatch": {
+      "stage": "dispatch",
+      "reads": { "waiting": { "count": ["waiting-dispatch"] } },
+      "says": "{waiting} batches waiting to be dispatched."
+    },
+    "worker": {
+      "stage": "call",
+      "reads": { "calling": { "count": ["awaiting-response"], "stage": "call" } },
+      "says": "{calling} calls awaiting the partner's reply."
+    },
+    "pod-floor": {
+      "stage": "accept",
+      "reads": { "units": { "units": "accept" }, "kind": { "word": "units" }, "load": { "measure": "load", "digits": 1 } },
+      "says": "{units} {kind} standing; {load} % of their rate in use."
+    },
+    "regions": {
+      "reads": { "regions": { "param": "regions" } },
+      "says": "Regions: {regions}, each running its own units."
+    },
+    "timeout": {
+      "stage": "call",
+      "reads": { "timeout": { "param": "timeout" }, "uncertain": { "count": ["uncertain"] }, "expired": { "measure": "partner-timeouts", "digits": 1 } },
+      "says": "A {timeout} s deadline: {uncertain} batches timed out with their outcome uncertain; {expired} % of the last minute's calls expired."
+    },
+    "protocol": {
+      "reads": { "interface": { "word": "interface" }, "calls": { "word": "calls" } },
+      "says": "{interface}; {calls}."
+    },
+    "pickup": {
+      "stage": "pickup",
+      "reads": { "deposited": { "count": ["deposited"] }, "file": { "count": ["waiting-file"] } },
+      "says": "{file} batches waiting for the next file; {deposited} deposited, awaiting pickup."
+    },
+    "partners": {
+      "stage": "partner",
+      "reads": { "partners": { "param": "partners" }, "awaiting": { "count": ["awaiting-response"] }, "reply": { "measure": "partner-reply-ms", "digits": 0 } },
+      "says": "Partners: {partners}. Batches awaiting a reply: {awaiting}. The slowest twentieth of replies take {reply} ms."
+    },
+    "ack": {
+      "stage": "confirm",
+      "reads": { "acknowledged": { "count": ["acknowledged"] } },
+      "says": "{acknowledged} batches acknowledged and not yet confirmed."
+    },
+    "confirmation": {
+      "stage": "reconcile",
+      "reads": { "confirmed": { "count": ["confirmed"] } },
+      "says": "{confirmed} batches confirmed, awaiting reconciliation."
+    },
+    "reconcile": {
+      "stage": "reconcile",
+      "reads": { "reconciled": { "count": ["reconciled"] }, "lag": { "measure": "lag", "digits": 0 } },
+      "says": "{reconciled} batches reconciled; a reconciliation follows a confirmation by {lag} s."
+    },
+    "retention": {
+      "reads": { "kept": { "value": "retained-tb", "digits": 3 }, "years": { "param": "retention" } },
+      "says": "{years} years kept: {kept} TB of raw batch payload."
+    }
+  }
+}

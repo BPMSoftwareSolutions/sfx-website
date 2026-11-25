@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/simulation-layer/experiments.draft.json",
+  "title": "Experiments a learner can watch",
+  "description": "Each experiment starts from a situation (a workspace's address, and the model's own params the workspace has no control for, such as the partner's condition) and changes only what it declares. Both runs draw the same schedule and the same times for the same items, so whatever differs is the change's doing. What the experiment claims is data too: each hold is a formula over both runs, checked by the layer's check, so a lesson the model does not bear out is a finding, not a page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "binding", "experiments"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "binding": { "$ref": "#/$defs/id", "description": "The binding the experiments run through (data/bindings/<id>.json)." },
+    "experiments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "about", "from", "change", "ask", "lesson", "watch", "holds"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "label": { "$ref": "#/$defs/words" },
+          "about": { "$ref": "#/$defs/words" },
+          "from": { "$ref": "#/$defs/conditions", "description": "Where it starts." },
+          "change": { "$ref": "#/$defs/conditions", "description": "What it changes, and nothing else: an input or a decision of the workspace (choose-<decision>) by name, a model param by name." },
+          "ask": { "$ref": "#/$defs/words", "description": "The coach's question." },
+          "lesson": { "$ref": "#/$defs/words", "description": "What the learner should see: the relationship the change shows." },
+          "watch": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "The measures a view sets before and after." },
+          "holds": {
+            "type": "array",
+            "minItems": 1,
+            "description": "What the experiment claims, each a formula over both runs: {before-<name>} and {after-<name>} for a value of the model, or a measure's statistic over the window (<measure>-now, -max, -mean, -min, -sum); {same} the items both runs share, {differs} those whose state differs at the end.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["is", "says"],
+              "properties": { "is": { "$ref": "#/$defs/formula" }, "says": { "$ref": "#/$defs/words" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 60 },
+    "words": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "formula": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["situation", "model"],
+      "properties": {
+        "situation": {
+          "type": "object",
+          "description": "Members of the workspace's address: an input, choose-<decision>, range.",
+          "propertyNames": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": { "type": "string", "maxLength": 40 }
+        },
+        "model": {
+          "type": "object",
+          "description": "Params of the model the workspace does not set.",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "type": ["number", "boolean", "string"] }
+        }
+      }
+    }
+  }
+}

@@ -110,7 +110,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/infographic/v3.json",
+          "schema": "https://www.sidefx.io/contracts/policy/infographic/v4.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -138,7 +138,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/scene/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/scene/v3.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -1485,7 +1485,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/scene-objects/v1.json",
+          "schema": "https://www.sidefx.io/contracts/content/scene-objects/v2.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -1525,7 +1525,15 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/infographic/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/infographic/v3.json",
+          "enforcedBy": [
+            "runtime-data",
+            "manifest-source",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/content/simulation-model/v1.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -3630,14 +3638,14 @@
       "carries": "Declared workspaces, their bindings and block grammar, navigation placements, and request state. Query state is read-only and the same workspace records drive the view and its reports.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/content/workspace/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/workspace/v3.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/workspace-block/v2.json",
+          "schema": "https://www.sidefx.io/contracts/content/workspace-block/v3.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

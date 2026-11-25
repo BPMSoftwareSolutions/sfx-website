@@ -7,14 +7,22 @@
  * sl-end), on the same clock. A scene projected from an infographic has no voices, no sound effects and no ways; their settings are
  * carried as the runtime reads them, empty. Every word is the scene layer's, every glyph the workbench's own.
  *
- *   sceneFigure(L, X, time)   { figure, found, flatOnly }: the scene layer's figure of an infographic laid out through the layer L, or what its
- *                             contract finds in it
+ * An infographic with a world plays a run of a model (the SRE spatial simulation product specification,
+ * designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md): the figure resolves the model at the situation it is shown in (a
+ * workspace's simulation, else the model's defaults) and carries it (data-sl-data's model, with the engine's script), and public/js/scene.js runs it in
+ * the page with the same engine: every member of every population its own object, every item its own token, each with its card. The scene's time is
+ * the run's window at the world's pace.
+ *
+ *   sceneFigure(L, X, time, simulation)   { figure, found, flatOnly }: the scene layer's figure of an infographic laid out through the layer L, or
+ *                                         what its contract finds in it; simulation is the workspace's run ({ file, params, words }) when one shows it
  */
 import { html, raw } from '../../lib/html.js';
 import { sceneOf } from '../../lib/infographic/spatial.js';
+import { containmentProblems } from '../../lib/scene-containment.js';
 import { fill } from '../../lib/infographic/engine.js';
 import { validate as validScene } from '../../generated/validators/scene.js';
-import { infographicLayer, ARTWORK_PATH } from '../../policy/infographic.js';
+import { infographicLayer, ARTWORK_PATH, MODEL_SCRIPT } from '../../policy/infographic.js';
+import { resolveModel, modelProblems } from '../../lib/simulation.js';
 import { sceneLayer as S } from '../../policy/scene-figure.js';
 import { jsonAttribute } from '../../policy/learning-spatial.js';
 import { icon } from './icons.js';
@@ -26,19 +34,33 @@ const rgb = (hex) => [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 
 /**
  * The scene layer's figure of a laid-out infographic (or a sheet laid out as one), or what the scene's contract finds in it.
  * @param {any} L the layer that laid it out (one that reads a declared diagram for its request, or the shared one) @param {any} X @param {any} time
+ * @param {{ file: string, params: Record<string, unknown>, words: Record<string, string> } | null} [simulation] the run a workspace shows it in
  * @returns {{ figure: string, found: string[], flatOnly: string[] }}
  */
-export function sceneFigure(L, X, time) {
+export function sceneFigure(L, X, time, simulation = null) {
   const W = S.layer.words, SP = infographicLayer.words.spatial;
   // The scene's artwork: the scene layer's own, and every product logo a thing binds (`mark:<id>`), each standing at its tile's proportions and
   // resolved by the one rule every drawing uses (src/lib/marks.js), for the ground the infographic's look stands on.
   const ground = X.look.theme ?? 'dark';
   const marks = Object.fromEntries(X.things.flatMap((/** @type {any} */ t) => Object.values(t.artwork ?? {}).map((/** @type {any} */ a) => a.asset))
     .filter(isMarkReference).flatMap((/** @type {string} */ a) => { const art = markArt(a, ground); return art ? [[a, { size: art.size }]] : []; }));
-  const { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, { ...S.artwork, ...marks });
+  // A world plays the run of the situation it is shown in: a workspace's own when it runs the same model, else the model's defaults.
+  const own = simulation && X.ig.world && simulation.file === X.ig.world.model.file ? simulation : null;
+  const { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, { ...S.artwork, ...marks }, own?.words ?? {});
   /** @type {string[]} */
   const found = [];
+  /** @type {any} */
+  let R = null;
+  if (scene.model) {
+    const run = resolveModel(scene.model.file, own?.params ?? {});
+    R = run.R;
+    found.push(...R.found.map((/** @type {string} */ f) => `/model: ${f}`), ...modelProblems(scene, run.model, R).map((f) => `/model: ${f}`));
+    if (simulation && !own) found.push(`/model: the world plays ${scene.model.file}; the workspace runs ${simulation.file}`);
+    // The scene's time is the run's window, at the world's pace.
+    scene.time = { ...scene.time, seconds: Number(Math.max(1, (R.time.window[1] - R.time.window[0]) / scene.model.pace).toFixed(4)) };
+  }
   if (!validScene(scene)) for (const e of validScene.errors ?? []) found.push(`${e.instancePath || '/'}: ${e.message}`);
+  found.push(...containmentProblems(scene.things));
   for (const o of scene.objects) if (!S.catalog[o]) found.push(`/objects: ${o} is none of the scene layer's object types`);
   if (found.length) return { figure: '', found, flatOnly };
   // The theme's colors laid over the spatial palette by name (its ground, floor, grid, rim ...), so both views stand on one ground.
@@ -52,6 +74,8 @@ export function sceneFigure(L, X, time) {
   const { pick, flow, say, motion, direction, pacing, follow, labels, print, time: clock, dots, arrows, layout } = S.layer;
   const data = {
     scene, types, spatial, artwork, ways: {},
+    // The run: the model at the situation, and the engine's script the page runs it with.
+    ...(R ? { model: R, engine: MODEL_SCRIPT } : {}),
     voice: { clips: {}, gap: V.gap, rate: V.open.rate, drift: V.drift, volume: V.volume, shown: V.shown, captions: V.captions },
     sound: { ...S.layer.effects, clips: {} },
     layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time: clock, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } },
@@ -90,6 +114,8 @@ export function sceneFigure(L, X, time) {
   // A scene's lines: its captions, said or printed as said (a print track marked said, words on a face that Captions puts away too).
   const lines = says || scene.tracks.some((/** @type {any} */ x) => x.said === true);
   const timeControls = S.layer.controls.time.filter((/** @type {any} */ c) => !c.needs || (c.needs === 'lines' ? lines : (/** @type {any} */ (scene)[c.needs] ?? []).length > 0));
+  // The words of a run's card and its find, the world's own.
+  const run = scene.model ? scene.model.words : null;
   const figure = html`<figure class="sl-figure" data-sl-figure data-sl-data='${raw(jsonAttribute(data))}'>
     <div class="sl-host" data-sl-host>
       <canvas class="sl-canvas" data-sl-canvas role="img" aria-label="${W.scene}"></canvas>
@@ -101,8 +127,16 @@ export function sceneFigure(L, X, time) {
       <aside class="sl-card" data-sl-card hidden>
         <button type="button" class="wb-icon-btn sl-card-close" data-sl-card-close aria-label="${W.close}" title="${W.close}">${icon(S.layer.glyphs.close, 'wb-i-sm')}</button>
         ${cards}
+        ${run ? html`<section class="sl-part sl-run-card" data-sl-model-card hidden>
+          <p class="sl-card-kind" data-sl-mc-kind></p>
+          <h2 data-sl-mc-title></h2>
+          <dl data-sl-mc-rows></dl>
+          <template data-sl-mc-row><dt></dt><dd></dd></template>
+          <p><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sl-follow" data-sl-follow-run aria-pressed="false" aria-label="${W.follow}" title="${W.follow}" data-sl-off="${W.follow}" data-sl-on="${W.following}">${icon(S.layer.glyphs.follow, 'wb-i-sm')}<span data-sl-word>${W.follow}</span></button></p>
+        </section>` : ''}
       </aside>
     </div>
+    ${run ? html`<div class="sl-find" data-sl-find role="search"><label class="sl-find-label"><span>${run.find}</span><input type="search" class="sl-find-input" data-sl-find-input autocomplete="off" spellcheck="false"></label><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm" data-sl-find-go>${run.findButton}</button><output class="sl-find-said" data-sl-find-said aria-live="polite"></output></div>` : ''}
     <ul class="sl-chips" aria-label="${SP.components}">${chips.map((/** @type {any} */ t) => html`<li><button type="button" class="sl-chip" data-sl-chip="${t.id}" aria-pressed="false">${nameOf(t.id)}</button></li>`)}</ul>
     <details class="sl-keys"><summary>${SP.keys}</summary><dl>${SP.keyList.map((/** @type {{key: string, does: string}} */ k) => html`<dt>${k.key}</dt><dd>${k.does}</dd>`)}</dl></details>
     <figcaption class="sl-hint">${W.hint}</figcaption>

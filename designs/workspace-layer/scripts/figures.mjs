@@ -101,20 +101,20 @@ export function figuresOf() {
     /**
      * An infographic with a workspace's overrides laid over its things, each merged into the thing it names (as the engine lays an infographic's own
      * things over its structure's), under an id of its own, in a layer that holds it.
-     * @param {string} ws @param {string} figureId @param {string} base @param {any[]} overrides
+     * @param {string} ws @param {string} figureId @param {string} base @param {any[]} overrides @param {string[]} [without]
      */
-    derive(ws, figureId, base, overrides) {
+    derive(ws, figureId, base, overrides, without = []) {
       const x = F.infographicOf(base);
       if (!x) return null;
       const doc = x.doc;
-      const digest = createHash('sha256').update(JSON.stringify(overrides)).digest('hex').slice(0, 10);
+      const digest = createHash('sha256').update(JSON.stringify([overrides, without])).digest('hex').slice(0, 10);
       const id = `ws-${ws}-${figureId}-${digest}`.slice(0, 64).replace(/-+$/, '');
       const things = (doc.things ?? []).map((/** @type {any} */ t) => ({ ...t }));
       for (const o of overrides) {
         const i = things.findIndex((t) => t.id === o.id);
         if (i < 0) things.push(structuredClone(o)); else things[i] = ig.engine.merge(things[i], o);
       }
-      const derived = { ...doc, id, things, source: { ...doc.source, description: `${doc.source?.description ?? ''} Drawn by the workspace ${ws} (designs/workspace-layer), its words, marks and tones bound to what the workspace reads and decides.`.trim() } };
+      const derived = { ...doc, id, things, ...(without.length ? { without: [...(doc.without ?? []), ...without] } : {}), source: { ...doc.source, description: `${doc.source?.description ?? ''} Drawn by the workspace ${ws} (designs/workspace-layer), its words, marks and tones bound to what the workspace reads and decides.`.trim() } };
       held.set(id, { doc: derived, G: x.G });
       return { G: F.held(id), id };
     },

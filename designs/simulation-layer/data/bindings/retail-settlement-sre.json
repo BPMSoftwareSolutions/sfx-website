@@ -1,0 +1,50 @@
+{
+  "$schema": "../../contracts/binding.draft.schema.json",
+  "id": "retail-settlement-sre",
+  "model": "retail-closing-day",
+  "workspace": { "design": "sre-dashboard", "id": "retail-settlement-sre" },
+  "params": {
+    "stores": "{stores}",
+    "batches": "{batches}",
+    "peak": "{peak}",
+    "reads": "{reads}",
+    "timeout": "{timeout}",
+    "size": "{size}",
+    "retention": "{retention}",
+    "regions": "{regions}",
+    "partners": "{partners}",
+    "files": "{partner} == \"file-drop\"",
+    "direct": "{calls} == \"direct-calls\"",
+    "retries": "if({retries} == \"retry-backoff\", 2, 0)",
+    "floor": "{pod-floor}",
+    "unit-rate": "{pod-rate}",
+    "unit-target": "{pod-target}",
+    "factor": "{scaling-factor}",
+    "confirm": "{confirm-delay}",
+    "deadline-hours": "{deadline-hours}",
+    "span": "{span}"
+  },
+  "words": {
+    "units": "if({compute} == \"gke\", \"pods\", \"instances\")",
+    "unit": "if({compute} == \"gke\", \"pod\", \"instance\")",
+    "interface": "if({partner} == \"file-drop\", \"Batches go to the partner as files\", \"Batches go to the partner's API\")",
+    "calls": "if({partner} == \"file-drop\", \"files are prepared, deposited and picked up\", if({calls} == \"direct-calls\", \"each call is made within the store's request\", \"each call is queued behind the claim\"))"
+  },
+  "grid": { "span": "{span}", "step": "{telemetry-step}", "end": "19" },
+  "signals": {
+    "submissions": { "measure": "submissions-a-minute" },
+    "reads": { "measure": "reads-a-minute" },
+    "submission-failures": { "measure": "failed-submissions" },
+    "partner-calls": { "measure": "partner-calls-a-minute" },
+    "partner-timeouts": { "measure": "partner-timeouts" },
+    "latency": { "measure": "partner-reply-ms" },
+    "unconfirmed": { "measure": "acknowledged" },
+    "queue": { "measure": "waiting-dispatch" },
+    "pods": { "measure": "units" },
+    "instances": { "measure": "units" },
+    "oldest-unresolved": { "measure": "oldest-unconfirmed" },
+    "late-batches": { "measure": "late" },
+    "lag": { "measure": "lag" },
+    "files-exchanged": { "measure": "files-an-hour" }
+  }
+}

@@ -42,9 +42,18 @@
   }
   const form = document.querySelector('[data-ws-inputs]');
   if (!form) return;
+  // A count with no most is set in its number field; the range beside it, shown only with the runtime, moves that field as far as it reaches, and the
+  // field moves the range (held to its reach when the count is past it).
+  const fieldOf = (/** @type {Element} */ reach) => form.querySelector(`[data-ws-input][name="${reach.getAttribute('data-ws-reach-for')}"]`);
+  for (const r of form.querySelectorAll('[data-ws-reach-for]')) r.removeAttribute('hidden');
   form.addEventListener('input', (e) => {
-    const c = e.target instanceof Element ? e.target.closest('[data-ws-input]') : null;
+    const reach = e.target instanceof Element ? e.target.closest('[data-ws-reach-for]') : null;
+    const field = reach ? fieldOf(reach) : null;
+    if (reach && field) { /** @type {HTMLInputElement} */ (field).value = /** @type {HTMLInputElement} */ (reach).value; }
+    const c = field ?? (e.target instanceof Element ? e.target.closest('[data-ws-input]') : null);
     if (!c) return;
+    const range = form.querySelector(`[data-ws-reach-for="${c.getAttribute('name')}"]`);
+    if (range && range !== reach) /** @type {HTMLInputElement} */ (range).value = /** @type {HTMLInputElement} */ (c).value;
     for (const o of form.querySelectorAll('[data-ws-value-for]')) {
       if (o.getAttribute('data-ws-value-for') !== c.getAttribute('name')) continue;
       const unit = o.getAttribute('data-ws-unit');
@@ -76,7 +85,8 @@
   window.addEventListener('hashchange', landed);
   landed();
   form.addEventListener('change', async (e) => {
-    const control = e.target instanceof Element ? e.target.closest('[data-ws-input]') : null;
+    const reach = e.target instanceof Element ? e.target.closest('[data-ws-reach-for]') : null;
+    const control = reach ? fieldOf(reach) : e.target instanceof Element ? e.target.closest('[data-ws-input]') : null;
     if (!control) return;
     const name = control.getAttribute('name');
     const url = new URL(location.href);

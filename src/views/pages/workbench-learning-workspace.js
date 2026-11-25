@@ -3,7 +3,7 @@ import { html, raw } from '../../lib/html.js';
 import { fill } from '../../lib/workspace/bindings.js';
 import { renderWorkspace } from '../../lib/workspace/render.js';
 import { learningCaseStudy } from '../../content/workbench.js';
-import { INFOGRAPHIC_SCRIPT, SCENE_SCRIPT, TIMELINE_SCRIPT } from '../../policy/infographic.js';
+import { INFOGRAPHIC_SCRIPT, MODEL_SCRIPT, SCENE_SCRIPT, TIMELINE_SCRIPT } from '../../policy/infographic.js';
 import { languageById } from '../../policy/learning-source.js';
 import { SPATIAL_ENGINE } from '../../policy/learning-spatial.js';
 import { learningWorkspacePlacements, workspaceLayer } from '../../policy/workspace.js';
@@ -57,7 +57,7 @@ export default function render(ctx) {
     where: { kind: 'project', id: project.id, entry: `workspace:${workspace}` },
     top: html`${crumb(paths.projects(), 'folders', ui.side.projects)}${crumb(catalog.href, catalog.icon, catalog.title)}${caseStudy ? crumb(paths.learningCaseStudy(project.id, caseStudy), 'ledger', learningCaseStudy.title) : ''}${pageTitle(copy.icon, copy.title)}`,
     styles: settings.styles,
-    scripts: [SPATIAL_ENGINE, TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, ...settings.scripts],
+    scripts: [SPATIAL_ENGINE, TIMELINE_SCRIPT, MODEL_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, ...settings.scripts],
     bar, body: html`<div class="ws-body">${figure ? (figures.selected ?? '') : workspaceBody}${coach && !figure ? coach.shells : ''}</div>`,
   });
 }

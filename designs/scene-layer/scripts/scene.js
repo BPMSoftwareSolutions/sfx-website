@@ -18,6 +18,16 @@
 const GL = window.SFXSpatialEngine, { clamp, scale, add, sub, dot, cross, norm, blend, rgb, mul, xform, model } = GL.math;
 const { expand, meshParameter } = GL.parts;
 const D = JSON.parse(document.querySelector('script[data-sl-data]').textContent), SC = D.scene, TY = D.types, SP = D.spatial, LY = D.layer, VO = D.voice, FX = D.sound, P = SP.palette, W = LY.words;
+/* A scene that plays a run of a model (scene.model): the page carries the model resolved at a situation (script[data-sl-model]) and the simulation
+ * layer's engine (window.SFXModel) runs it here, the same run every other view of it reads. The scene's time is then the run's window at the scene's
+ * pace: a second of play is pace seconds of the run. */
+const RUNNING = (() => {
+	const el = SC.model && window.SFXModel ? document.querySelector('script[data-sl-model]') : null;
+	if (!el) return null;
+	const R = JSON.parse(el.textContent), M = window.SFXModel, run = M.run(R), [from, to] = R.time.window;
+	SC.time.seconds = Math.max(1, (to - from) / SC.model.pace);
+	return { R, M, run, from, to, pace: SC.model.pace, words: SC.model.words };
+})();
 const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing, ways: D.ways, types: TY, effects: FX.clips,
 	voice: { gap: VO.gap, rate: VO.rate, seconds: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.seconds])), open: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.open])) } });
 const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views || []).map((v) => [v.id, { tilt: v.tilt, azimuth: v.azimuth }])));
@@ -237,7 +247,10 @@ class Scene extends GL {
 		this.readout = $('[data-sl-readout]', host);
 		this.made = {}; this.path = TIME.path(this.made); this.p = 0; this.state = this.path.at(this.path.authored(0));
 		this.picked = null; this.selected = null; this.followId = null; this.chosen = null; this.opens = SC.camera.view; this.following = true; this.settled = false;
+		if (RUNNING) this.layRun();
 		const opening = this.pointsOf(SC.camera.frame, this.state);
+		// A scene that plays a run frames its populations too: every member stands in the opening shot.
+		if (RUNNING) opening.push(...this.runExtent());
 		this.frame(opening, middleOf(opening));
 		this.ready = true; this.live = true;
 		this.resize();
@@ -255,7 +268,7 @@ class Scene extends GL {
 	/* The camera of a view framing the opening things. */
 	fitView(view) { const K = VIEWS[view]; return this.fit(K.tilt, K.azimuth); }
 	/* The scene at a moment of play, on the path the choices made take. */
-	at(p) { this.p = clamp(p, 0, this.path.seconds); this.state = this.path.at(this.path.authored(this.p)); this.settled = false; this.request(); }
+	at(p) { this.p = clamp(p, 0, this.path.seconds); this.state = this.path.at(this.path.authored(this.p)); this.runNow = null; this.settled = false; this.request(); }
 	/* A choice made: the path changes from where the scene is. */
 	choose(choice, option) { this.made = Object.assign({}, this.made, { [choice]: option }); this.path = TIME.path(this.made); this.at(this.p); }
 	reset() { this.made = {}; this.path = TIME.path(this.made); this.at(0); }
@@ -374,6 +387,7 @@ class Scene extends GL {
 			}
 		}
 		this.behind = false;
+		if (RUNNING) this.paintRun();
 		if (!this.links.size) return;
 		const E = SP.edges, col = P[E.color], feet = new Map();
 		for (const l of this.links.values()) for (const id of [l.from, l.to]) if (!feet.has(id)) feet.set(id, xform(this.worldOf(id, st, cache), [0, 0, 0]));
@@ -502,7 +516,10 @@ class Scene extends GL {
 		const ids = this.followId ? [this.followId] : f ? f.frame : SC.camera.frame;
 		const K = VIEWS[this.chosen || (f && f.view) || this.opens], turn = f ? f.orbit * Math.max(0, this.state.now - f.since) : 0;
 		const around = f && f.front && !this.chosen ? this.facingOf(f.front) : 0, az = K.azimuth + around + turn;
-		const c = this.fitOn(this.pointsOf(ids, this.state), K.tilt, az + 360 * Math.round((this.cam.az - az) / 360));
+		// The opening frame of a scene that plays a run holds every member the run stands, as the opening shot did.
+		const pts = this.pointsOf(ids, this.state);
+		if (RUNNING && !this.followId && !f) pts.push(...this.runExtent());
+		const c = this.fitOn(pts, K.tilt, az + 360 * Math.round((this.cam.az - az) / 360));
 		if (f && f.zoom !== 1) c.dist /= f.zoom;
 		// Framed clear of the panels over the canvas: the frame shrinks into the room they leave, and its middle moves to that room's middle.
 		const A = this.room || { x0: 0, x1: this.width, y0: 0, y1: this.height }, s = Math.min(1, (A.x1 - A.x0) / this.width, (A.y1 - A.y0) / this.height);
@@ -527,12 +544,186 @@ class Scene extends GL {
 	/* A tap: the thing nearest it, by the middle of its box, picked; the ground is never picked. */
 	pickAt(x, y) {
 		const cache = new Map(), items = SC.things.filter((t) => !t.ground).map((t) => ({ id: t.id, at: xform(this.worldOf(t.id, this.state, cache), middleOf([this.boxes.get(t.object).lo, this.boxes.get(t.object).hi])) }));
+		// A run's members and piles are picked as things are: a store, a unit, a partner, a pile.
+		if (RUNNING) items.push(...this.runPickables());
 		this.hooks.onPick(this.pick(items, x, y));
 	}
 	/* A thing picked plays the action every type declares for a pick. */
 	play(id) { this.selected = id; this.picked = id ? { id, action: LY.pick.action, t0: performance.now() } : null; this.request(); }
 	busy() { return !!this.picked || (this.following && !this.settled); }
+
+	/* ---------------------------------------------------------------- a run of a model, stood in the scene (scene.model) */
+	/* The moment of the run a moment of play stands at. */
+	runTime() { return RUNNING.from + this.p * RUNNING.pace; }
+	/* What stands where at this moment of the run, read once a moment. */
+	runState() { if (!this.runNow) { const t = this.runTime(); this.runNow = { t, A: RUNNING.M.at(RUNNING.run, t, { items: true }) }; } return this.runNow; }
+	/* Where every member of every population stands, laid out once: in rows of its columns, in the model's groups (a district a block, the blocks in
+	 * rows of the group's columns) when it has them, every unit a stage ever stands at the member of the population it stands per (a region's own);
+	 * where every pile stands (at its point, or at each member of the population it stands per); and, for each flow, every item's first entry into its
+	 * stage, in time order. */
+	layRun() {
+		const { R, run } = RUNNING, pops = new Map();
+		this.pops = pops;
+		// n members in blocks of size (one block when size is n), the blocks square as far as the most a row allows, centred on base, or standing
+		// to its left (align end) or right (align start) of it.
+		const block = (n, base, size, cols, most, gap, dx, dz, align) => {
+			const rows = Math.ceil(size / cols), bw = Math.min(size, cols) * dx, bd = rows * dz, groups = Math.ceil(n / size), gcols = Math.max(1, Math.min(most, Math.ceil(Math.sqrt(groups))));
+			const across = Math.min(groups, gcols), down = Math.ceil(groups / gcols), w0 = across * bw + (across - 1) * gap[0], d0 = down * bd + (down - 1) * gap[1];
+			const x0 = align === 'end' ? base[0] - w0 : align === 'start' ? base[0] : base[0] - w0 / 2;
+			return Array.from({ length: n }, (_, m) => {
+				const g = Math.floor(m / size), j = m % size, gx = g % gcols, gz = Math.floor(g / gcols);
+				return [x0 + gx * (bw + gap[0]) + ((j % cols) + 0.5) * dx, base[1], base[2] - d0 / 2 + gz * (bd + gap[1]) + (Math.floor(j / cols) + 0.5) * dz];
+			});
+		};
+		for (const p of SC.populations || []) {
+			const [dx, dz] = p.spacing, slots = [], holder = p.per ? pops.get(p.per) : null;
+			if (p.count.population) {
+				const pop = R.populations[p.count.population], n = pop.count, size = p.group && pop.group ? pop.group.size : n;
+				block(n, p.at, size, p.columns, p.group ? p.group.columns : 1, p.group ? p.group.gap : [0, 0], dx, dz, p.align).forEach((at, m) => slots.push({ m, k: 0, at }));
+			} else {
+				const g = run.stages.findIndex((x) => x.id === p.count.units), byK = new Map();
+				for (const u of run.units) if (u.g === g) { if (!byK.has(u.k)) byK.set(u.k, []); byK.get(u.k).push(u); }
+				for (const [k, list] of byK) {
+					const base = holder && holder.slots[k] ? add(holder.slots[k].at, p.at) : p.at;
+					block(list.length, base, list.length, p.columns, 1, [0, 0], dx, dz, p.align).forEach((at, i) => slots.push({ m: list[i].n, k, at, unit: list[i] }));
+				}
+			}
+			pops.set(p.id, { p, slots, parts: this.runParts(p.object, p.scale, p.facing, p.marker) });
+		}
+		this.piles = (SC.piles || []).map((q) => {
+			const holder = q.per ? pops.get(q.per) : null;
+			return { q, bases: holder ? holder.slots.map((s) => ({ k: s.m, at: add(s.at, q.at) })) : [{ k: -1, at: q.at }], parts: this.runParts(q.object, q.scale) };
+		});
+		this.runFlows = (SC.flows || []).map((f) => {
+			const g = run.stageIndex.get(f.stage);
+			if (g === undefined) return null;
+			const seen = new Uint8Array(run.N), times = [], items = [];
+			for (let j = 0; j < run.log.t.length; j++) { const i = run.log.i[j]; if (run.log.g[j] === g && !seen[i]) { seen[i] = 1; times.push(run.log.t[j]); items.push(i); } }
+			return { f, times, items };
+		}).filter(Boolean);
+		// Each member's items, in the order they came, for its card.
+		this.byMember = new Map();
+		for (let i = 0; i < run.N; i++) { const m = run.items.member[i]; if (!this.byMember.has(m)) this.byMember.set(m, []); this.byMember.get(m).push(i); }
+	}
+	/* A type's parts, every joint's at home, at a population's size and turn, each with its color (none for a part painted tint, which takes a member's
+	 * tone), and the marker every member wears in its tone. */
+	runParts(objectId, size, facing, marker) {
+		const type = TY[objectId], s = size || 1, Pm = model([0, 0, 0], [s, s, s], [0, (facing || 0) * RAD, 0]);
+		const one = (q, jm) => ({ mesh: this.mesh(q.mesh, meshParameter(q)), m: mul(Pm, jm ? mul(jm, model(q.at, q.size, q.rotate)) : model(q.at, q.size, q.rotate)), color: q.color === 'tint' ? null : colorOf(q.color, P[SP.tints[0]]), glow: q.glow || 0 });
+		const parts = expand(type.parts).map((q) => one(q));
+		for (const j of type.rig.joints) { const jm = this.chainOf(type.rig, null, j.id); for (const q of expand(j.parts)) parts.push(one(q, jm)); }
+		if (marker) parts.push({ mesh: this.mesh(marker.mesh, 0), m: mul(Pm, model(marker.at, marker.size)), color: null, glow: marker.glow || 0 });
+		return parts;
+	}
+	/* The corners of everything the run stands, for the opening shot. */
+	runExtent() {
+		const pts = [];
+		for (const pop of this.pops.values()) for (const s of pop.slots) pts.push(s.at, add(s.at, [0, 1, 0]));
+		for (const pile of this.piles) for (const b of pile.bases) pts.push(b.at);
+		return pts;
+	}
+	/* A palette name's color, else the first tint. */
+	runTone(name) { return P[name] || P[SP.tints[0]]; }
+	/* A unit's state at a moment, as its log says (gone before it was made). */
+	runUnitState(u, t) { let s = 'gone'; for (const [w, x] of u.log) { if (w <= t) s = x; else break; } return s; }
+	/* Every member drawn in the tone of what it is now: a store in its latest batch's state, a unit in its own, the rest in the first tint; every pile a
+	 * token an item, layer on layer, in its state's tone; and a dot for every item on its way into a flow's stage. */
+	paintRun() {
+		const { R, run } = RUNNING, { t, A } = this.runState(), src = R.arrivals.from;
+		for (const pop of this.pops.values()) {
+			const p = pop.p, list = [];
+			if (p.count.units) { for (const s of pop.slots) { const st = this.runUnitState(s.unit, t); if (st !== 'gone') list.push(s.at, this.runTone((p.tones || {})[st])); } }
+			else if (p.count.population === src) { const ms = A.members[src]; for (const s of pop.slots) list.push(s.at, ms[s.m] >= 0 ? this.runTone(R.states[run.stateIds[ms[s.m]]].tone) : this.runTone()); }
+			else for (const s of pop.slots) list.push(s.at, this.runTone());
+			this.runDraw(pop.parts, list);
+		}
+		for (const pile of this.piles) {
+			const q = pile.q, [sx, sy, sz] = q.spacing, layer = q.columns * q.rows, list = [];
+			for (const b of pile.bases) {
+				let i = 0;
+				for (const state of q.states) {
+					let n = 0;
+					for (const x of A.piles) if (x.state === state && (!q.stage || x.stage === q.stage) && (b.k < 0 || x.instance === b.k)) n += x.count;
+					const tone = this.runTone(R.states[state].tone);
+					for (let c = 0; c < n; c++, i++) { const w = i % layer; list.push([b.at[0] + ((w % q.columns) - (q.columns - 1) / 2) * sx, b.at[1] + Math.floor(i / layer) * sy, b.at[2] + (Math.floor(w / q.columns) - (q.rows - 1) / 2) * sz], tone); }
+				}
+			}
+			this.runDraw(pile.parts, list);
+		}
+		const Dt = SP.dot, r = Dt.radius;
+		for (const fl of this.runFlows) {
+			const span = fl.f.seconds * RUNNING.pace, tone = fl.f.tone ? this.runTone(fl.f.tone) : P[Dt.color];
+			let lo = 0, hi = fl.times.length;
+			while (lo < hi) { const mid = (lo + hi) >> 1; if (fl.times[mid] < t) lo = mid + 1; else hi = mid; }
+			for (let j = lo; j < fl.times.length && fl.times[j] < t + span; j++) {
+				const i = fl.items[j], a = this.runEnd(fl.f.from, i), z = this.runEnd(fl.f.to, i);
+				if (!a || !z) continue;
+				const u = 1 - (fl.times[j] - t) / span, lift = Math.sin(u * Math.PI) * Math.min(SP.edges.liftMax, Math.hypot(z[0] - a[0], z[2] - a[2]) * SP.edges.lift);
+				this.draw('sphere', model([a[0] + (z[0] - a[0]) * u, a[1] + (z[1] - a[1]) * u + lift + r, a[2] + (z[2] - a[2]) * u], [r, r, r]), tone, LY.dots.glow);
+			}
+		}
+	}
+	/* Where a flow's dot starts or ends for an item: a thing's foot, or the item's own member of a population. */
+	runEnd(where, i) {
+		if (where.thing) { const t = this.things.get(where.thing); return t ? xform(this.worldOf(where.thing, this.state, new Map()), [0, 0, 0]) : null; }
+		const pop = this.pops.get(where.population);
+		if (!pop || !pop.p.count.population) return null;
+		const { R, run } = RUNNING, src = run.items.member[i], m = pop.p.count.population === R.arrivals.from ? src : run.memberOf(pop.p.count.population, src);
+		return pop.slots[m] ? pop.slots[m].at : null;
+	}
+	/* The instanced painter: one draw a part for every member at once, each member its own place and tone (WebGL's instanced arrays); without them,
+	 * a draw a part a member on the engine's own painter. */
+	runProgram() {
+		if (this.runGL !== undefined) return this.runGL;
+		const gl = this.gl, ext = !this.soft && gl ? gl.getExtension('ANGLE_instanced_arrays') : null;
+		if (!ext) { this.runGL = null; return null; }
+		const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+		const prog = gl.createProgram();
+		gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS_RUN)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS_RUN));
+		['aPosition', 'aNormal', 'aOffset', 'aTone'].forEach((name, i) => gl.bindAttribLocation(prog, i, name));
+		gl.linkProgram(prog);
+		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+		const loc = {};
+		for (const n of ['uVP', 'uPart', 'uColor', 'uTinted', 'uEmission', 'uEye', 'uLight', 'uRim', 'uShade']) loc[n] = gl.getUniformLocation(prog, n);
+		this.runGL = { prog, ext, loc, buffer: gl.createBuffer() };
+		return this.runGL;
+	}
+	/* Members (a place and a tone each, in a flat list) drawn as one type. */
+	runDraw(parts, list) {
+		const n = list.length / 2;
+		if (!n) return;
+		const G = this.runProgram();
+		if (!G) { for (let i = 0; i < list.length; i += 2) { const T = model(list[i], [1, 1, 1], [0, 0, 0]); for (const q of parts) this.draw(q.mesh, mul(T, q.m), q.color || list[i + 1], q.glow); } return; }
+		const gl = this.gl, ext = G.ext, data = new Float32Array(n * 6), L0 = this.lighting;
+		for (let i = 0, j = 0; i < list.length; i += 2, j += 6) { data.set(list[i], j); data.set(list[i + 1], j + 3); }
+		gl.useProgram(G.prog);
+		gl.uniformMatrix4fv(G.loc.uVP, false, this.vp); gl.uniform3fv(G.loc.uEye, this.eye); gl.uniform3fv(G.loc.uLight, this.light);
+		gl.uniform3fv(G.loc.uRim, P[L0.rim.color]); gl.uniform3fv(G.loc.uShade, [L0.ambient, L0.diffuse, L0.rim.power]);
+		gl.bindBuffer(gl.ARRAY_BUFFER, G.buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+		gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 0); ext.vertexAttribDivisorANGLE(2, 1);
+		gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 24, 12); ext.vertexAttribDivisorANGLE(3, 1);
+		gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+		for (const q of parts) {
+			const b = this.meshes.get(q.mesh);
+			gl.uniformMatrix4fv(G.loc.uPart, false, q.m); gl.uniform3fv(G.loc.uColor, q.color || [1, 1, 1]); gl.uniform1f(G.loc.uTinted, q.color ? 0 : 1); gl.uniform1f(G.loc.uEmission, q.glow);
+			gl.bindBuffer(gl.ARRAY_BUFFER, b.position); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+			gl.bindBuffer(gl.ARRAY_BUFFER, b.normal); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+			ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, b.count, n);
+		}
+		ext.vertexAttribDivisorANGLE(2, 0); ext.vertexAttribDivisorANGLE(3, 0); gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3);
+		gl.useProgram(this.prog); gl.enableVertexAttribArray(this.loc.aPosition); gl.enableVertexAttribArray(this.loc.aNormal);
+	}
+	/* What of the run can be picked: every member standing now, every pile with something in it. */
+	runPickables() {
+		const { t, A } = this.runState(), out = [];
+		for (const pop of this.pops.values()) pop.slots.forEach((s, x) => { if (!s.unit || this.runUnitState(s.unit, t) !== 'gone') out.push({ id: '@pop:' + pop.p.id + ':' + x, at: add(s.at, [0, 0.5, 0]) }); });
+		for (const pile of this.piles) for (const b of pile.bases) if (A.piles.some((x) => pile.q.states.includes(x.state) && (!pile.q.stage || x.stage === pile.q.stage) && (b.k < 0 || x.instance === b.k))) out.push({ id: '@pile:' + pile.q.id + ':' + b.k, at: b.at });
+		return out;
+	}
 }
+/* The instanced painter's shaders: the engine's light, a member's place added after its type's part, a part painted tint taking the member's tone. */
+const VS_RUN = 'attribute vec3 aPosition;attribute vec3 aNormal;attribute vec3 aOffset;attribute vec3 aTone;uniform mat4 uVP;uniform mat4 uPart;uniform vec3 uColor;uniform float uTinted;varying vec3 vNormal;varying vec3 vWorld;varying vec3 vColor;void main(){vec4 p=uPart*vec4(aPosition,1.0);vec3 w=p.xyz+aOffset;vWorld=w;vNormal=mat3(uPart)*aNormal;vColor=mix(uColor,aTone,uTinted);gl_Position=uVP*vec4(w,1.0);}';
+const FS_RUN = 'precision mediump float;varying vec3 vNormal;varying vec3 vWorld;varying vec3 vColor;uniform float uEmission;uniform vec3 uEye;uniform vec3 uLight;uniform vec3 uRim;uniform vec3 uShade;void main(){vec3 N=normalize(vNormal);float l=max(dot(N,uLight),0.0);float rim=pow(1.0-abs(dot(N,normalize(uEye-vWorld))),uShade.z);vec3 c=vColor*(uShade.x+uShade.y*l)+vColor*uEmission+uRim*rim;gl_FragColor=vec4(c,1.0);}';
 
 /* ---------------------------------------------------------------- the page */
 const figure = $('[data-sl-figure]'), host = $('[data-sl-host]'), canvas = $('canvas[data-sl-canvas]');
@@ -541,6 +732,9 @@ const tools = $$('[data-sl-tool]'), playBtn = $('[data-sl-time="play"]');
 const parts = new Map($$('[data-sl-part]').map((e) => [e.getAttribute('data-sl-part'), e]));
 const rows = $$('[data-sl-series]').map((e) => ({ el: e, series: SC.series.find((s) => s.id === e.getAttribute('data-sl-series')), value: $('[data-sl-value]', e), meter: $('[data-sl-meter]', e) }));
 const panels = new Map($$('[data-sl-choice]').map((e) => [e.getAttribute('data-sl-choice'), e]));
+const modelCard = $('[data-sl-model-card]');
+/* A moment of the run as the time of day it stands at, to the second. */
+const dayClock = (t) => { const s = ((t % 86400) + 86400) % 86400; return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), Math.floor(s % 60)].map((v) => String(v).padStart(2, '0')).join(':'); };
 let scene = null, playing = false, last = 0, raf = 0, waiting = null, rate = LY.time.speeds[0];
 const answered = new Set();
 /* The options the page gave (the address's choose=, or an sl-show's choose) stand until the page changes them: starting over (Restart, or the time
@@ -600,7 +794,8 @@ const round = (v) => { const k = Math.pow(10, LY.time.decimals); return Math.rou
 /* Everything over the canvas that the moment says: the clock, the chapter, the caption, the readout and the card's Now. */
 const show = () => {
 	const st = scene.state;
-	if (clock) clock.textContent = fill(W.clock, { now: scene.p.toFixed(LY.time.decimals), total: round(scene.path.seconds) });
+	if (clock) clock.textContent = RUNNING ? fill(RUNNING.words.clock, { time: dayClock(scene.runTime()) }) : fill(W.clock, { now: scene.p.toFixed(LY.time.decimals), total: round(scene.path.seconds) });
+	if (RUNNING && scene.selected && scene.selected[0] === '@') runCard(scene.selected);
 	if (chapterEl) {
 		const k = st.chapter ? scene.path.chapters.findIndex((c) => c.id === st.chapter.id) : -1;
 		chapterEl.hidden = k < 0;
@@ -673,12 +868,53 @@ const loop = (now) => {
 };
 const wake = () => { if (!raf) { last = 0; raf = window.requestAnimationFrame(loop); } };
 
-/* The card of a picked thing: its section shows, and the thing plays the action a pick plays. */
+/* The card of a run's member or pile picked: what it is, and what the run says of it now, in the scene's words. A store: its district, its latest
+ * batch and every batch it sent today with its state; a member of another population: what each pile standing at it holds; a unit: its state and the
+ * slots it has taken; a pile: how many in each state and the batch there longest. */
+const runCard = (id) => {
+	if (!modelCard) return;
+	const { R, M, run, words: Wm } = RUNNING, { t, A } = scene.runState(), [kind, a, b] = id.split(':'), rows = [], src = R.arrivals.from;
+	let what = '', title = '';
+	const since = (x) => fill(Wm.since, { time: dayClock(x) });
+	if (kind === '@pop') {
+		const pop = scene.pops.get(a), s = pop.slots[Number(b)], p = pop.p;
+		what = p.label;
+		if (s.unit) {
+			const stage = run.stages[s.unit.g], u = A.units.find((x) => x.stage === stage.id && x.instance === s.k && x.n === s.m), state = scene.runUnitState(s.unit, t);
+			title = fill(Wm.unit, { at: stage.per ? M.nameOf(run, stage.per, s.k) : '', n: s.m + 1 });
+			rows.push([Wm.unitState, Wm.unitStates[state] || state], [Wm.busy, String(u ? u.busy : 0)]);
+		} else if (p.count.population === src) {
+			title = M.nameOf(run, src, s.m);
+			if (R.populations[src].group) rows.push([Wm.group, M.groupName(run, src, M.groupOf(run, src, s.m))]);
+			const today = (scene.byMember.get(s.m) || []).filter((i) => run.items.day[i] === R.time.days - 1 && run.items.arrive[i] <= t);
+			if (!today.length) rows.push([Wm.today, Wm.none]);
+			for (const i of today) { const x = M.stateOf(run, i, t); rows.push([M.idOf(run, i), x ? `${R.states[x.state].label} ${since(x.since)}` : Wm.none]); }
+		} else {
+			title = M.nameOf(run, p.count.population, s.m);
+			for (const pile of scene.piles) if (pile.q.per === p.id) rows.push([pile.q.label, fill(Wm.count, { n: A.piles.filter((x) => pile.q.states.includes(x.state) && (!pile.q.stage || x.stage === pile.q.stage) && x.instance === s.m).reduce((n, x) => n + x.count, 0) })]);
+		}
+	} else {
+		const pile = scene.piles.find((x) => x.q.id === a), k = Number(b), q = pile.q, here = A.piles.filter((x) => q.states.includes(x.state) && (!q.stage || x.stage === q.stage) && (k < 0 || x.instance === k));
+		what = Wm.pile; title = q.label;
+		for (const s of q.states) rows.push([R.states[s].label, fill(Wm.count, { n: here.filter((x) => x.state === s).reduce((n, x) => n + x.count, 0) })]);
+		// Only work still waiting has a batch waiting longest; a pile of finished work has none.
+		const longest = here.filter((x) => R.states[x.state].kind !== 'done').reduce((o, x) => (!o || x.since < o.since ? x : o), null);
+		if (longest) rows.push([Wm.longest, `${M.idOf(run, longest.longest)} ${since(longest.since)}`]);
+	}
+	$('[data-sl-mc-kind]', modelCard).textContent = what;
+	$('[data-sl-mc-title]', modelCard).textContent = title;
+	const tpl = $('template[data-sl-mc-row]', modelCard);
+	$('[data-sl-mc-rows]', modelCard).replaceChildren(...rows.map(([k, v]) => { const f = tpl.content.cloneNode(true); $('dt', f).textContent = k; $('dd', f).textContent = v; return f; }));
+};
+/* The card of a picked thing: its section shows, and the thing plays the action a pick plays; a run's member or pile shows the run's card. */
 const pickThing = (id) => {
-	if (card) card.hidden = !id || !parts.has(id);
-	for (const [key, el] of parts) el.hidden = key !== id;
+	const ran = !!id && id[0] === '@';
+	if (card) card.hidden = !id || (!ran && !parts.has(id));
+	for (const [key, el] of parts) el.hidden = ran || key !== id;
+	if (modelCard) modelCard.hidden = !ran;
 	for (const [key, el] of scene.labels) el.setAttribute('aria-pressed', String(key === id));
-	scene.play(id || null);
+	scene.play(ran ? null : id || null);
+	if (ran) { scene.selected = id; runCard(id); }
 	show();
 	wake();
 };
@@ -766,7 +1002,9 @@ figure.addEventListener('sl-hide', (e) => {
  * and motion is welcome. */
 const asked = new URLSearchParams(window.location.search);
 for (const pair of (asked.get('choose') || '').split(',').filter(Boolean)) { const [c, o] = pair.split(':'); if (TIME.choices.some((x) => x.id === c && x.options.some((y) => y.id === o))) { scene.choose(c, o); answered.add(c); given[c] = o; } }
-const opening = asked.has('t') ? clamp(Number(asked.get('t')) || 0, 0, scene.path.seconds) : 0;
+// A scene that plays a run opens at the hour of the run's last day it names, held to the window.
+const opening = asked.has('t') ? clamp(Number(asked.get('t')) || 0, 0, scene.path.seconds)
+	: RUNNING ? clamp((RUNNING.R.time.last + SC.model.opens * 3600 - RUNNING.from) / RUNNING.pace, 0, scene.path.seconds) : 0;
 for (const s of scene.path.stops) if (s.at <= opening + 1e-6) answered.add(s.choice.id);
 scene.at(opening);
 scene.aim(true);

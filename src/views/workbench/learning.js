@@ -58,7 +58,7 @@ import { learningSourcePolicy, sourceLanguage, fenceLanguage, languageById } fro
 import { learningDiagrams } from '../../policy/learning-diagram.js';
 import { ESTATE_SCRIPT, ESTATE_STYLES } from '../../policy/workbench-estate.js';
 import { SPATIAL_ENGINE, SPATIAL_STYLES } from '../../policy/learning-spatial.js';
-import { TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_STYLES, infographicLayer, layoutsOf } from '../../policy/infographic.js';
+import { TIMELINE_SCRIPT, MODEL_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, INFOGRAPHIC_STYLES, SCENE_STYLES, infographicLayer, layoutsOf } from '../../policy/infographic.js';
 import { learningFigure, lazyFigure, stepWords } from './infographic-figure.js';
 import { workbenchPage, crumb, pageTitle, paths } from './shell.js';
 import { LOGO_PICKER_SCRIPT, LOGO_PICKER_STYLES, logoPicker } from './logo-picker.js';
@@ -387,7 +387,7 @@ function frame(ctx, { screen, entry, inside, glyph, title, crumbTitle, course, b
     ],
     scripts: [
       ...(estatePlayer ? [SPATIAL_ENGINE, ESTATE_SCRIPT] : worldPlayer ? [SPATIAL_ENGINE, '/js/learning-world-simulate.js', '/js/learning-world-stage.js', '/js/learning-world-story.js', '/js/learning-world-player.js']
-        : layered ? [SPATIAL_ENGINE, TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT] : []),
+        : layered ? [SPATIAL_ENGINE, TIMELINE_SCRIPT, MODEL_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT] : []),
       // A page whose content names a logo by reference offers Insert a logo (designs/marks) over it.
       ...(picker ? [LOGO_PICKER_SCRIPT] : []),
     ],

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/simulation-layer/binding.draft.json",
+  "title": "How a workspace's situation sets a model's params",
+  "description": "A model run at a workspace's situation: the workspace is drawn at the situation an address carries (the workspace layer's own engine, records only), and each of the model's params is a formula over what that drawing holds: an input, a result of its math or a derived value, a decision (its pick) or a decision's own value ({<decision>-<value>}). The binding also names, for each signal of the workspace the model would supply, the measure that is its series, and the grid the workspace draws its signals on, so a view can set the model's series beside the workspace's own. Nothing of the workspace is copied: it is read where it lives each time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "model", "workspace", "params", "grid", "signals"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "#/$defs/id" },
+    "model": { "$ref": "#/$defs/id", "description": "The model it sets (src/content/simulation/models/<id>.json)." },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["design", "id"],
+      "properties": {
+        "design": { "$ref": "#/$defs/id", "description": "The design on the workspace layer whose workspace it reads (a folder under designs/)." },
+        "id": { "$ref": "#/$defs/id" }
+      }
+    },
+    "params": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/formula" }
+    },
+    "words": {
+      "type": "object",
+      "description": "Words a view of the run takes from the workspace (what its units are called), each a formula that comes to words.",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/formula" }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["span", "step", "end"],
+      "description": "The grid the workspace draws its signals on: hours, minutes a point, the hour they end at; each a formula over the workspace.",
+      "properties": { "span": { "$ref": "#/$defs/formula" }, "step": { "$ref": "#/$defs/formula" }, "end": { "$ref": "#/$defs/formula" } }
+    },
+    "signals": {
+      "type": "object",
+      "description": "A signal of the workspace and the measure of the model that is its series on the workspace's grid.",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["measure"],
+        "properties": { "measure": { "$ref": "#/$defs/id" } }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 60 },
+    "formula": { "type": "string", "minLength": 1, "maxLength": 300 }
+  }
+}

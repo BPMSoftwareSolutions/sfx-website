@@ -23,7 +23,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { lintDiagram, textWidth } from '../../../src/lib/learning-diagram.js';
-import { merge, fill, themeOf, lookOf, expand as expandIn, kitOf, stepWords, timeOf } from '../../../src/lib/infographic/engine.js';
+import { merge, omittedParts, fill, themeOf, lookOf, expand as expandIn, kitOf, stepWords, timeOf } from '../../../src/lib/infographic/engine.js';
 
 /**
  * The engine's infographic laid out, and played as a sheet is where its flows play all at once: each flow from the end of the opening, no trace
@@ -54,7 +54,9 @@ const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to, as their files stand, compiled again whenever one changes. */
 const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed', 'metrics', 'marks', 'landscape'];
-const FILES = [...DRAFTS.map((n) => path.join(DESIGN, 'contracts', `${n}.draft.schema.json`)), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json'), path.join(ROOT, 'designs/scene-layer/contracts/artwork.draft.schema.json')];
+// An infographic's world (what its Spatial view stands of a run) is the application's own member, held to the application's contract (its editor
+// bundle, every reference inlined), so the design and the app hold one shape.
+const FILES = [...DRAFTS.map((n) => path.join(DESIGN, 'contracts', `${n}.draft.schema.json`)), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json'), path.join(ROOT, 'designs/scene-layer/contracts/artwork.draft.schema.json'), path.join(ROOT, 'contracts/editor/content/infographic.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction>, ajv: any }} */
 let compiled = { stamp: '', SCHEMAS: {}, validators: {}, ajv: null };
 export function contracts() {
@@ -67,6 +69,7 @@ export function contracts() {
   const SCHEMAS = Object.fromEntries(DRAFTS.map((n, i) => [n, json(FILES[i])]));
   for (const n of DRAFTS) ajv.addSchema(SCHEMAS[n], `${n}.draft.schema.json`);
   ajv.addSchema(json(FILES[DRAFTS.length + 1]), 'scene-artwork');
+  ajv.addSchema(json(FILES[DRAFTS.length + 2]), 'app-infographic');
   const validators = Object.fromEntries([...DRAFTS.map((n) => [n, ajv.getSchema(`${n}.draft.schema.json`)]), ['scene-artwork', ajv.getSchema('scene-artwork')]]);
   compiled = { stamp, SCHEMAS, validators, ajv };
   return compiled;
@@ -203,15 +206,11 @@ function placedIn(raw, found, valid) {
       for (const [from] of declared.filter(([, s]) => !s.used)) found.push(`data/infographics/${id}.json placed ${p.infographic}: swaps ${from}, which nothing it places places`);
       if (src.structure) { found.push(`data/infographics/${id}.json placed: ${name} reads a structure, and only things, links and flows are placed`); continue; }
       // What it leaves out, and what goes with it.
-      const left = new Set(p.without ?? []);
+      const { left, goneLinks, goneFlows, goneTrack } = omittedParts(src.things ?? [], src.links ?? [], src.flows ?? [], p.without ?? []);
       for (const w of left) if (!(src.things ?? []).some((/** @type {any} */ t) => t.id === w) && !(src.links ?? []).some((/** @type {any} */ l) => l.id === w)) found.push(`data/infographics/${id}.json placed ${p.infographic}: leaves out ${w}, which is none of its things or links`);
-      const goneLinks = new Set((src.links ?? []).filter((/** @type {any} */ l) => left.has(l.id) || left.has(l.from) || left.has(l.to)).map((/** @type {any} */ l) => l.id));
-      const goneFlows = new Set((src.flows ?? []).filter((/** @type {any} */ f) => f.steps.some((/** @type {string[]} */ s) => s.some((x) => goneLinks.has(x)))).map((/** @type {any} */ f) => f.id));
-      const goneTrack = (/** @type {any} */ x) => ['act', 'print', 'who', 'move', 'tween'].some((k) => left.has(x[k])) || (x.shot ?? []).some((/** @type {string} */ v) => left.has(v))
-        || goneFlows.has(x.trace) || (Array.isArray(x.flow) && x.flow.some((/** @type {string} */ v) => goneFlows.has(v)));
       const point = (/** @type {number[]} */ q) => [q[0] + dx, q[1] + dy], box = (/** @type {number[]} */ b) => [b[0] + dx, b[1] + dy, b[2], b[3]];
       const each = (/** @type {Record<string, number[]>} */ o, /** @type {(v: number[]) => number[]} */ f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
-      for (const t of src.things ?? []) if (!left.has(t.id)) things.push({ ...t, id: pre + t.id, ...(t.box ? { box: box(t.box) } : {}), ...(t.boxes ? { boxes: each(t.boxes, box) } : {}), ...(t.points ? { points: each(t.points, point) } : {}) });
+      for (const t of src.things ?? []) if (!left.has(t.id)) things.push({ ...t, id: pre + t.id, ...(t.spatial?.on ? { spatial: { ...t.spatial, on: pre + t.spatial.on } } : {}), ...(t.box ? { box: box(t.box) } : {}), ...(t.boxes ? { boxes: each(t.boxes, box) } : {}), ...(t.points ? { points: each(t.points, point) } : {}) });
       for (const l of src.links ?? []) if (!goneLinks.has(l.id)) links.push({ ...l, id: pre + l.id, from: pre + l.from, to: pre + l.to, ...(l.via ? { via: l.via.map(point) } : {}), ...(l.route ? { route: l.route.map(point) } : {}) });
       for (const f of src.flows ?? []) if (!goneFlows.has(f.id)) flows.push({ ...f, id: pre + f.id, steps: f.steps.map((/** @type {string[]} */ s) => s.map((x) => pre + x)), ...(f.said ? { said: { ...f.said, thing: pre + f.said.thing } } : {}) });
       // Its tracks, each thing, link and trace they name prefixed (a card's shot on itself, its panels' pops); a move along a path is not placed.

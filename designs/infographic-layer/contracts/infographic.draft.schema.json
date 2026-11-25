@@ -196,6 +196,12 @@
       },
       "description": "Other infographics drawn in this one, by reference: each one's things, links, flows and tracks are read where they live and put in when this one is read, their ids and the ids their tracks name prefixed, and every box, point and route moved by at, before this one's own things. Nothing of them is copied, so a card made once stands on every page that places it; this one's look draws them."
     },
+    "without": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" },
+      "description": "Thing or link identities this configuration omits. Held objects, incident links and paths using those links leave with them."
+    },
     "things": {
       "type": "array",
       "maxItems": 400,
@@ -392,6 +398,10 @@
       ],
       "description": "How it comes in before its traces, over the layer's house opening. It plays once; a picked trace starts after it."
     },
+    "world": {
+      "$ref": "app-infographic#/properties/world",
+      "description": "The operating world its Spatial view stands of a run of a model: the application's own member (contracts/content/infographic.schema.json world), with every member of every population its own object, every item its own token and every moving item its own dot."
+    },
     "time": {
       "type": "object",
       "additionalProperties": false,
@@ -511,6 +521,25 @@
           "type": "string",
           "x-ref": "types",
           "description": "Its 2D type (data/types/<id>.json): its parts, faces and rig. With a structure, the structure's own type for it unless named here."
+        },
+        "spatial": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["object"],
+          "dependentRequired": { "on": ["at"] },
+          "properties": {
+            "object": { "$ref": "#/$defs/name", "description": "The catalog object this node stands as in Spatial." },
+            "on": { "$ref": "#/$defs/id", "x-ref": "things", "description": "The thing that carries this object in the world." },
+            "at": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -1000, "maximum": 1000 } },
+            "facing": { "type": "number", "minimum": -360, "maximum": 360, "description": "The turn about the vertical axis in degrees." },
+            "factFaces": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": { "$ref": "#/$defs/name" },
+              "additionalProperties": { "$ref": "#/$defs/words" },
+              "description": "Text faces to show when the object is picked. Each key names a face and its value is the inspector label. The flat and spatial views read the same resolved words."
+            }
+          }
         },
         "box": {
           "$ref": "#/$defs/box",

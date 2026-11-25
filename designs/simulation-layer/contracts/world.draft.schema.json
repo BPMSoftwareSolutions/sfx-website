@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/simulation-layer/world.draft.json",
+  "title": "What a run says about each thing of a world",
+  "description": "A world drawn elsewhere (an infographic stood up in Spatial, by its id, read where it lives) and, for each of its things, what the run says about it at a moment: counts of items in states (at a stage), a measure's value at that moment, a value or a param of the model, the units standing at a stage, the items sent so far and scheduled, or the batch the run says waits longest. The thing's words are a template over those readings. A view of the run fills them at the moment the learner stands at; the world prints them on the same things. Nothing of the world is copied: its things are named by id, and the check holds that each is one of its things.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "binding", "figure", "things"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "#/$defs/id" },
+    "binding": { "$ref": "#/$defs/id", "description": "The binding whose run the world shows (data/bindings/<id>.json)." },
+    "figure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["infographic", "files"],
+      "description": "The world, by the infographic it is: its id, and the files it lives in (the app's and the design's), read where they are.",
+      "properties": {
+        "infographic": { "$ref": "#/$defs/id" },
+        "files": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^(src|designs)/[A-Za-z0-9_./-]+\\.json$" } }
+      }
+    },
+    "things": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["reads", "says"],
+        "properties": {
+          "stage": { "$ref": "#/$defs/id", "description": "The stage of the model whose work stands at this thing, where the world may stand its pile." },
+          "reads": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "$ref": "#/$defs/id" },
+            "additionalProperties": { "$ref": "#/$defs/reading" }
+          },
+          "says": { "type": "string", "minLength": 1, "maxLength": 400, "description": "Words over the readings: {name} a reading's value, written to its digits." }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 60 },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One reading: count (items standing in these states, at the stage when one is named), measure (its value at the moment, on the window's grid), value or param (of the model), word (one of the binding's words, from the workspace), units (standing at a stage, not gone), sent (items sent today by the moment), scheduled (items scheduled today), waiting (the batch the run says waits longest among the unresolved, in the layer's words).",
+      "properties": {
+        "count": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+        "stage": { "$ref": "#/$defs/id" },
+        "measure": { "$ref": "#/$defs/id" },
+        "value": { "$ref": "#/$defs/id" },
+        "param": { "$ref": "#/$defs/id" },
+        "word": { "$ref": "#/$defs/id" },
+        "units": { "$ref": "#/$defs/id" },
+        "sent": { "const": true },
+        "scheduled": { "const": true },
+        "waiting": { "const": true },
+        "digits": { "type": "integer", "minimum": 0, "maximum": 6 }
+      },
+      "oneOf": [
+        { "required": ["count"] }, { "required": ["measure"] }, { "required": ["value"] }, { "required": ["param"] }, { "required": ["word"] },
+        { "required": ["units"] }, { "required": ["sent"] }, { "required": ["scheduled"] }, { "required": ["waiting"] }
+      ]
+    }
+  }
+}

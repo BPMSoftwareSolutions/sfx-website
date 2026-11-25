@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/experiments.draft.schema.json",
+  "binding": "retail-settlement-sre",
+  "experiments": [
+    {
+      "id": "closing-time",
+      "label": "A · Watch closing time arrive",
+      "about": "The same stores send the same 2,046 batches a day. The busiest hour goes from holding 35 % of them to 70 %.",
+      "from": { "situation": { "stores": "682", "batches": "3", "peak": "35", "reads": "84", "range": "h6", "pod-floor": "4" }, "model": {} },
+      "change": { "situation": { "peak": "70" }, "model": {} },
+      "ask": "We did not add any daily work. Why did this become harder to handle?",
+      "lesson": "The day's total is the same and the busiest hour holds twice as much of it, so twice as many batches are in flight at once: the units' rate in use, the batches acknowledged and not yet confirmed, and the age of the oldest unconfirmed batch all rise in that hour. Arrival patterns, not daily totals, set the load.",
+      "watch": ["submissions-a-minute", "load", "acknowledged", "oldest-unconfirmed"],
+      "holds": [
+        { "is": "{after-batches-a-day} == {before-batches-a-day}", "says": "The daily batch count stays the same." },
+        { "is": "{after-busiest-hour} == 2 * {before-busiest-hour}", "says": "The busiest hour's expected volume doubles." },
+        { "is": "{after-submissions-a-minute-max} > 1.8 * {before-submissions-a-minute-max}", "says": "The busiest minute takes nearly twice the submissions." },
+        { "is": "{after-load-max} > 1.8 * {before-load-max}", "says": "Nearly twice the units' rate is in use at the busiest." },
+        { "is": "{after-acknowledged-max} > {before-acknowledged-max}", "says": "More batches wait for confirmation at once." }
+      ]
+    },
+    {
+      "id": "capacity-slow-partner",
+      "label": "B · Add capacity while the partner is slow",
+      "about": "The partner slows at closing. The fewest service units go from four to eight; the workload and the partner stay as they were.",
+      "from": { "situation": { "stores": "682", "batches": "3", "peak": "35", "reads": "84", "range": "h6", "pod-floor": "4" }, "model": { "scenario": "slow-partner" } },
+      "change": { "situation": { "pod-floor": "8" }, "model": {} },
+      "ask": "We added capacity here. The work is waiting over there. What would need to change at that boundary?",
+      "lesson": "Twice the units stand and each holds half the slots it held, yet every batch waits at the partner exactly as before: the same batches time out with their outcome uncertain and the same ones are still awaiting a reply. The limiting dependency is the partner, and capacity added elsewhere leaves the work where it waits.",
+      "watch": ["units", "busy", "uncertain", "awaiting", "failed-submissions"],
+      "holds": [
+        { "is": "{after-units-now} == 2 * {before-units-now}", "says": "Twice as many service units stand." },
+        { "is": "{after-busy-max} < {before-busy-max}", "says": "Each unit holds fewer of its slots." },
+        { "is": "{after-uncertain-now} == {before-uncertain-now} and {after-uncertain-now} > 0", "says": "The same number of batches have timed out with their outcome uncertain." },
+        { "is": "{after-awaiting-now} == {before-awaiting-now}", "says": "The same number are still awaiting the partner's reply." },
+        { "is": "{differs} == 0", "says": "Not one batch stands in a different state at the end." }
+      ]
+    },
+    {
+      "id": "move-timeout",
+      "label": "C · Move the timeout, preserve the response",
+      "about": "From 17:00 the partner answers every batch after exactly 40 seconds, and calls are not retried. The timeout goes from 30 seconds to 60.",
+      "from": { "situation": { "stores": "682", "batches": "3", "peak": "35", "reads": "84", "range": "h6", "pod-floor": "4", "choose-retries": "no-retry" }, "model": { "scenario": "holds-40" } },
+      "change": { "situation": { "timeout": "60" }, "model": {} },
+      "ask": "The partner answered in 40 seconds both times. What changed, and what did not?",
+      "lesson": "The partner takes the same time in both runs; only how long the caller waits moves. At 30 seconds every call in those hours expires before the reply: the store is told its submission failed, the batch stands uncertain, and the partner's confirmation still arrives minutes later. At 60 seconds the same reply lands in time, at the cost of holding each slot longer.",
+      "watch": ["partner-reply-ms", "partner-timeouts", "failed-submissions", "uncertain", "busy"],
+      "holds": [
+        { "is": "{after-partner-reply-ms-max} == {before-partner-reply-ms-max}", "says": "The partner's reply takes the same time in both runs." },
+        { "is": "{before-partner-timeouts-max} == 100 and {after-partner-timeouts-max} == 0", "says": "Every call in those hours expires at 30 seconds, and none at 60." },
+        { "is": "{before-uncertain-max} > 0 and {after-uncertain-max} == 0", "says": "Batches stand uncertain only at 30 seconds." },
+        { "is": "{after-busy-mean} > {before-busy-mean}", "says": "Waiting longer holds the slots longer." }
+      ]
+    }
+  ]
+}

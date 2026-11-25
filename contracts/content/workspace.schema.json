@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workspace/v2.json",
+  "$id": "https://www.sidefx.io/contracts/content/workspace/v3.json",
   "title": "A workspace",
   "description": "A page of the workbench declared as data and nothing else: what it reads, by reference, where that lives; the blocks that stand on it, each of a declared block type (data/blocks), its slots bound to what the workspace reads; the figures it places, by reference, from the infographic layer. Its page is built when it is asked for, after every check (scripts/check.mjs), and no page, page data or other file is written for it. A model writes a workspace's JSON; it never writes a page. A workspace may take its situation from another (situation: { file }) and declare signals (time series the situation would show) and values derived from them, so a dashboard is a workspace too.",
   "$comment": "A value is a literal, a reference into what the workspace reads (@source/path/to/it) or a template with references in braces ({@source/path}); a reference inside a reference's path is resolved first (@briefs/{@b}/item/title); a segment ending in ? names a member the data may lack (@platform/candidates/{@pick}/mark?). A block instance is its type's name and a value for each of the type's slots; a content slot takes text or more blocks, a list slot takes records (each bound from a list the workspace reads) and a flag slot a boolean. Nothing here names a word of the app's: words are read where the app keeps them (src/content).",
@@ -87,6 +87,41 @@
     "theme": {
       "$ref": "#/$defs/name",
       "description": "The theme the page opens in until the viewer picks one (data/layer.json themes). Absent: the layer's default."
+    },
+    "simulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "params"
+      ],
+      "description": "The model of the situation's operation this workspace runs (a file of src/content/simulation/models, under contracts/content/simulation-model.schema.json) and how the situation sets it: each param a formula over the workspace's inputs, math and decisions, named as its math names them. A figure of the workspace that plays the model (an infographic's world) plays this run, at this situation, so every view of the situation reads one run (the SRE spatial simulation product specification, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). A param the model does not declare is a finding; one left out takes the model's default.",
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/path",
+          "description": "The model's file (src/content/simulation/models/<id>.json), read where it lives."
+        },
+        "params": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/formula"
+          },
+          "description": "Each param of the model the situation sets, as a formula ({stores}, {partner} == \"file-drop\")."
+        },
+        "words": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/formula"
+          },
+          "description": "Words a view of the run says that the situation decides (what a service unit is called), each a formula that comes to words; a view fills {<name>} with them."
+        }
+      }
     },
     "situation": {
       "type": "object",
@@ -263,8 +298,19 @@
             "label",
             "kind",
             "default",
-            "min",
-            "max"
+            "min"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "max"
+              ]
+            },
+            {
+              "required": [
+                "reach"
+              ]
+            }
           ],
           "properties": {
             "label": {
@@ -280,7 +326,12 @@
               "type": "number"
             },
             "max": {
-              "type": "number"
+              "type": "number",
+              "description": "The most the value may be, a rule of the situation: the value is held to it."
+            },
+            "reach": {
+              "type": "number",
+              "description": "How far the range control reaches, for convenience only: the value has no most, and a number field beside the range takes any value from min up. A count of what the situation declares (stores, regions, partners, units) takes reach, never max, so no control caps a population (the SRE spatial simulation product specification's POP08)."
             },
             "step": {
               "type": "number",
@@ -308,7 +359,7 @@
               "description": "The workspace places this input in an inline block instead of the side-panel list."
             }
           },
-          "description": "A number in a range, set with a range control."
+          "description": "A number set with a range control: held to its max, or, with reach instead, set beyond the range's reach in a number field."
         },
         {
           "type": "object",

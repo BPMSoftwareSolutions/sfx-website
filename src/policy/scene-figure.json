@@ -9,6 +9,10 @@
       "held": "types"
     },
     {
+      "path": "src/content/retail-closing-objects.json",
+      "held": "types"
+    },
+    {
       "path": "src/content/workbench-learning-objects.json",
       "held": "types"
     }

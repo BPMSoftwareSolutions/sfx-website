@@ -109,6 +109,54 @@
     {
       "selector": "#wb-view",
       "purpose": "The page's view an Expanded figure lies over: measured to place the figure, held still under it (a page with none has the window)"
+    },
+    {
+      "selector": "[data-sl-model-card]",
+      "purpose": "A run's card in the figure's card: what the member of a population or the item picked is, and what the run says of it now; shown while one is picked"
+    },
+    {
+      "selector": "[data-sl-mc-kind]",
+      "purpose": "The run card's kind line: the population's name, or what an item is called"
+    },
+    {
+      "selector": "[data-sl-mc-title]",
+      "purpose": "The run card's title: the member's name or the item's identity"
+    },
+    {
+      "selector": "[data-sl-mc-rows]",
+      "purpose": "The run card's rows, a term and its value each, put in afresh at every moment"
+    },
+    {
+      "selector": "template[data-sl-mc-row]",
+      "purpose": "One row of the run card (a term and its value), cloned for each"
+    },
+    {
+      "selector": "dt",
+      "purpose": "A run card row's term, in the row cloned from its template"
+    },
+    {
+      "selector": "dd",
+      "purpose": "A run card row's value, in the row cloned from its template"
+    },
+    {
+      "selector": "[data-sl-follow-run]",
+      "purpose": "The run card's Follow: the camera follows the member or item picked where the run moves it, until it is asked again or the camera is moved"
+    },
+    {
+      "selector": "[data-sl-find-go]",
+      "purpose": "The find's button: what the field names is picked and framed once (the find is no form of its own, so a figure inside a page's form never submits it)"
+    },
+    {
+      "selector": "[data-sl-find-input]",
+      "purpose": "The find's field: the name of a member (S-066) or the identity of an item (S-066·2)"
+    },
+    {
+      "selector": "[data-sl-find-said]",
+      "purpose": "What the find says when nothing in the world is named so"
+    },
+    {
+      "selector": "input, textarea, select",
+      "purpose": "A field keys are typed into (the find): a key pressed in one is the field's, never a key of the scene"
     }
   ],
   "toggledClasses": [

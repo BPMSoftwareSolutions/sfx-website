@@ -4,6 +4,7 @@
   "kits": "designs/scene-layer/data/kits",
   "gallery": { "floor": "studio-floor", "row": 10, "spacing": [2.1, 2.4], "wave": 0.3, "rest": 2.5, "view": "tilted" },
   "catalog": [
+    { "path": "src/content/retail-closing-objects.json", "held": "types" },
     {
       "path": "designs/scene-layer/data/objects",
       "held": "file"

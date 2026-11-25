@@ -56,13 +56,20 @@ for (const a of Object.values(artwork.assets)) {
 }
 
 // The scene layer's settings, reading the app's catalog and artwork, and the objects an infographic's Spatial view stands on.
-const spatial = settings.spatial, used = [...new Set([spatial.floor, spatial.frame, spatial.note, spatial.art.backdrop.object, ...Object.values(spatial.art.faces).map((/** @type {any} */ f) => f.object)])];
+const spatial = settings.spatial, used = new Set([spatial.floor, spatial.frame, spatial.note, spatial.art.backdrop.object, ...Object.values(spatial.art.faces).map((/** @type {any} */ f) => f.object)]);
+for (const name of fs.readdirSync(path.join(IG, 'infographics')).filter((n) => n.endsWith('.json'))) {
+  const doc = read(path.join(IG, 'infographics', name));
+  for (const t of doc.things ?? []) if (t.spatial) used.add(t.spatial.object);
+  // A world stands its populations and its piles as objects too (a storefront for every store, a token for every batch).
+  // An object may name a word of the run ({unit-object}): the world's own word stands for it here.
+  for (const p of [...(doc.world?.populations ?? []), ...(doc.world?.piles ?? [])]) used.add(String(p.object).replace(/\{([a-z0-9-]+)\}/g, (m, k) => doc.world.words?.[k] ?? m));
+}
 const types = {};
-for (const name of fs.readdirSync(path.join(SL, 'objects')).filter((n) => n.endsWith('.json'))) for (const [id, type] of Object.entries(read(path.join(SL, 'objects', name)).types ?? {})) if (used.includes(id)) types[id] = type;
+for (const name of fs.readdirSync(path.join(SL, 'objects')).filter((n) => n.endsWith('.json'))) for (const [id, type] of Object.entries(read(path.join(SL, 'objects', name)).types ?? {})) if (used.has(id)) types[id] = type;
 write('src/content/scene-objects.json', bundle('src/content/scene-objects.json', 'content/scene-objects'), { types: Object.fromEntries(Object.keys(types).sort().map((k) => [k, types[k]])) });
 const scene = read(path.join(SL, 'layer.json'));
 write('src/policy/scene-figure.json', bundle('src/policy/scene-figure.json', 'policy/scene-figure'), {
   ...scene,
-  catalog: [{ path: 'src/content/scene-objects.json', held: 'types' }, { path: 'src/content/workbench-learning-objects.json', held: 'types' }],
+  catalog: [{ path: 'src/content/scene-objects.json', held: 'types' }, ...scene.catalog.filter((entry) => entry.path.startsWith('src/'))],
   artwork: ['src/content/infographic/artwork.json'],
 });
