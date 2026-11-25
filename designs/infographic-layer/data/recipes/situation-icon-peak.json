@@ -4,8 +4,8 @@
   "description": "Three hourly bars, with the tallest highlighted, show the busiest hour.",
   "document": {"width": 128, "height": 128, "background": "transparent"},
   "ops": [
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[14,103],[114,103]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Baseline"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[22,101],[22,71],[39,71],[39,101]]},{"closed":false,"knots":[[89,101],[89,55],[106,55],[106,101]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Hourly volume"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[55,101],[55,25],[73,25],[73,101]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Peak hour"}]
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[34,87.4],[94,87.4]]}]},"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Baseline"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[38.8,86.2],[38.8,68.2],[49,68.2],[49,86.2]]},{"closed":false,"knots":[[79,86.2],[79,58.6],[89.2,58.6],[89.2,86.2]]}]},"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Hourly volume"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[58.6,86.2],[58.6,40.6],[69.4,40.6],[69.4,86.2]]}]},"fill":null,"stroke":{"width":4.8,"color":"#138578","cap":"round","join":"round"},"name":"Peak hour"}]
   ]
 }

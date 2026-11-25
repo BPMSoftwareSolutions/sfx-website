@@ -492,7 +492,7 @@
       ]
     },
     "situation-icon-stores": {
-      "sha256": "e91e28494a64bf5a2b9464128a785195e10ce8a2ca50cdc76088b56af778b21d",
+      "sha256": "96cbae5e3fb14a2eb3cfedfe8de83908aa4c6b50a66b1d118bc8e7b468465798",
       "description": "A shopfront with a striped awning, a door, and a display window.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-stores",
@@ -502,7 +502,7 @@
       ]
     },
     "situation-icon-batch": {
-      "sha256": "40abe95335209dc9cd6b7e7da1c5ebb704a83ae931a50d7df49d824960a45d4f",
+      "sha256": "6f3219c0f0fc3fbf42f115d109c4265698b0e1d6448638b5eb0422c069761d83",
       "description": "Two overlapping sheets represent the batches a store sends.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-batch",
@@ -512,7 +512,7 @@
       ]
     },
     "situation-icon-peak": {
-      "sha256": "52776cc3dec193f27132a22c5df3d85e850320ec9e51b842a07b36bb46cb32a6",
+      "sha256": "8c5653a9dabcdd2c7c8f32b326611532513ac5724f055e10dd1d4caf1587d649",
       "description": "Three hourly bars, with the tallest highlighted, show the busiest hour.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-peak",
@@ -522,7 +522,7 @@
       ]
     },
     "situation-icon-reads": {
-      "sha256": "ed80a02b6d055f04f0cb74c4f8b10d38c53bbc0ab8952ea29a7ed51b6d1aa650",
+      "sha256": "cabb885572f2c07b84a3137d8e406e02f4a7f3f22e23dbe67ce6abb7d9dcd349",
       "description": "A status display and magnifying glass represent status reads per batch.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-reads",
@@ -532,7 +532,7 @@
       ]
     },
     "situation-icon-timeout": {
-      "sha256": "435bae4048670ece1688c3aee0888c6d828c4ae9b04dae43046d9b7786ce7bbb",
+      "sha256": "642e7f9e1a76278ceef092dc26bb32eecc620cfdbbba46a0b18673c2eb05960d",
       "description": "A stopwatch with clock hands represents the partner reply timeout.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-timeout",
@@ -542,7 +542,7 @@
       ]
     },
     "situation-icon-size": {
-      "sha256": "231cc0b5f954c2972ff298014d9438edceb34b534462143ca1fd926f93ce8689",
+      "sha256": "c7c8798750db0461364735937ea41541acea7360bbf2c82679845339f77099f9",
       "description": "A folded carton with a dimension arrow represents batch size.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-size",
@@ -552,7 +552,7 @@
       ]
     },
     "situation-icon-retention": {
-      "sha256": "7e3979bb31c3036c7924a4670cf7eed99973232e1ba6477dc30a08825f4e6987",
+      "sha256": "4d3952c24ae8dac2249c735e2493d2f49d07611d69bdf471231a09592ac6e205",
       "description": "An archive drawer with a clock represents how long evidence is kept.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-retention",
@@ -562,7 +562,7 @@
       ]
     },
     "situation-icon-regions": {
-      "sha256": "70f8269ca10b7bd1f36e9b445d6986c4b397cfd841365fc9e23d954f42848d2f",
+      "sha256": "d409bbb55f44f17b28a994eae3e2af25fa922338395d97b111e539e856b4dbbd",
       "description": "A globe with meridians and latitude lines represents settlement regions.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-regions",
@@ -572,7 +572,7 @@
       ]
     },
     "situation-icon-partners": {
-      "sha256": "29b99f0192cbbe3dfef7ae165e1ed6a4f1233839ef926de1faa783bf99e362e8",
+      "sha256": "2a63835fffcfb5a1d365d1f6cd94040f3f4d6d4dd848c6631c28d2e769bcd66e",
       "description": "Two linked profiles represent the settlement partners.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-partners",
@@ -582,7 +582,7 @@
       ]
     },
     "situation-icon-interface": {
-      "sha256": "5d574b62c273d1f4f55bf22a515973788f2046fa27ac430af3b2c7cf2fbfe5df",
+      "sha256": "e352bcd4cf601bfd8e07bfb6de9a8743ddf57681b7c3b2b971c9777fd4aa4968",
       "description": "An upright plug and connection pins represent the partner interface.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
       "recipe": "situation-icon-interface",

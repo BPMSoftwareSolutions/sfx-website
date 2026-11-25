@@ -4,8 +4,8 @@
   "description": "A stopwatch with clock hands represents the partner reply timeout.",
   "document": {"width": 128, "height": 128, "background": "transparent"},
   "ops": [
-    ["shape.create",{"kind":"ellipse","rect":[24,32,80,80],"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Stopwatch"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[53,17],[75,17]]},{"closed":false,"knots":[[64,17],[64,31]]},{"closed":false,"knots":[[93,44],[103,34]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Stopwatch controls"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[64,50],[64,72],[83,72]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Elapsed time"}]
+    ["shape.create",{"kind":"ellipse","rect":[40,44.8,48,48],"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Stopwatch"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[57.4,35.8],[70.6,35.8]]},{"closed":false,"knots":[[64,35.8],[64,44.2]]},{"closed":false,"knots":[[81.4,52],[87.4,46]]}]},"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Stopwatch controls"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[64,55.6],[64,68.8],[75.4,68.8]]}]},"fill":null,"stroke":{"width":4.8,"color":"#138578","cap":"round","join":"round"},"name":"Elapsed time"}]
   ]
 }

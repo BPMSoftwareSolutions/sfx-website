@@ -4,8 +4,8 @@
   "description": "A status display and magnifying glass represent status reads per batch.",
   "document": {"width": 128, "height": 128, "background": "transparent"},
   "ops": [
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[50,92],[16,92],[16,24],[96,24],[96,44]]},{"closed":false,"knots":[[17,42],[94,42]]},{"closed":false,"knots":[[32,59],[57,59]]},{"closed":false,"knots":[[32,75],[45,75]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Status display"}],
-    ["shape.create",{"kind":"ellipse","rect":[66,56,38,38],"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Read lens"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[99,89],[113,103]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Lens handle"}]
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[55.6,80.8],[35.2,80.8],[35.2,40],[83.2,40],[83.2,52]]},{"closed":false,"knots":[[35.8,50.8],[82,50.8]]},{"closed":false,"knots":[[44.8,61],[59.8,61]]},{"closed":false,"knots":[[44.8,70.6],[52.6,70.6]]}]},"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Status display"}],
+    ["shape.create",{"kind":"ellipse","rect":[65.2,59.2,22.8,22.8],"fill":null,"stroke":{"width":4.8,"color":"#138578","cap":"round","join":"round"},"name":"Read lens"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[85,79],[93.4,87.4]]}]},"fill":null,"stroke":{"width":4.8,"color":"#138578","cap":"round","join":"round"},"name":"Lens handle"}]
   ]
 }

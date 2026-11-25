@@ -4,8 +4,8 @@
   "description": "A globe with meridians and latitude lines represents settlement regions.",
   "document": {"width": 128, "height": 128, "background": "transparent"},
   "ops": [
-    ["shape.create",{"kind":"ellipse","rect":[17,17,94,94],"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Globe"}],
-    ["shape.create",{"kind":"ellipse","rect":[43,17,42,94],"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Meridians"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[18,64],[110,64]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Latitude"}]
+    ["shape.create",{"kind":"ellipse","rect":[35.8,35.8,56.4,56.4],"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Globe"}],
+    ["shape.create",{"kind":"ellipse","rect":[51.4,35.8,25.2,56.4],"fill":null,"stroke":{"width":4.8,"color":"#138578","cap":"round","join":"round"},"name":"Meridians"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[36.4,64],[91.6,64]]}]},"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Latitude"}]
   ]
 }

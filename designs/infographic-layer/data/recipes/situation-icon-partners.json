@@ -4,9 +4,9 @@
   "description": "Two linked profiles represent the settlement partners.",
   "document": {"width": 128, "height": 128, "background": "transparent"},
   "ops": [
-    ["shape.create",{"kind":"ellipse","rect":[19,26,27,27],"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"First partner"}],
-    ["shape.create",{"kind":"ellipse","rect":[82,26,27,27],"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Second partner"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[13,91],[13,83],{"anchor":[32,65],"in":[20,65],"out":[45,65]},[48,74]]},{"closed":false,"knots":[[115,91],[115,83],{"anchor":[96,65],"in":[108,65],"out":[83,65]},[80,74]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Partner profiles"}],
-    ["shape.create",{"kind":"roundedRect","rect":[43,85,42,18],"radii":9,"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Settlement link"}]
+    ["shape.create",{"kind":"ellipse","rect":[37,41.2,16.2,16.2],"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"First partner"}],
+    ["shape.create",{"kind":"ellipse","rect":[74.8,41.2,16.2,16.2],"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Second partner"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[33.4,80.2],[33.4,75.4],{"anchor":[44.8,64.6],"in":[37.6,64.6],"out":[52.6,64.6]},[54.4,70]]},{"closed":false,"knots":[[94.6,80.2],[94.6,75.4],{"anchor":[83.2,64.6],"in":[90.4,64.6],"out":[75.4,64.6]},[73.6,70]]}]},"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Partner profiles"}],
+    ["shape.create",{"kind":"roundedRect","rect":[51.4,76.6,25.2,10.8],"radii":5.4,"fill":null,"stroke":{"width":4.8,"color":"#138578","cap":"round","join":"round"},"name":"Settlement link"}]
   ]
 }

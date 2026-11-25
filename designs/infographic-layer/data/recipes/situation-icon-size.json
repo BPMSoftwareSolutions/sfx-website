@@ -4,7 +4,7 @@
   "description": "A folded carton with a dimension arrow represents batch size.",
   "document": {"width": 128, "height": 128, "background": "transparent"},
   "ops": [
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[19,43],[64,20],[109,43],[109,77],[64,97],[19,77],[19,43],[64,65],[109,43]]},{"closed":false,"knots":[[64,65],[64,97]]},{"closed":false,"knots":[[42,32],[86,54]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Carton"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[21,99],[13,107],[21,115]]},{"closed":false,"knots":[[13,107],[115,107]]},{"closed":false,"knots":[[107,99],[115,107],[107,115]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Width measure"}]
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[37,51.4],[64,37.6],[91,51.4],[91,71.8],[64,83.8],[37,71.8],[37,51.4],[64,64.6],[91,51.4]]},{"closed":false,"knots":[[64,64.6],[64,83.8]]},{"closed":false,"knots":[[50.8,44.8],[77.2,58]]}]},"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Carton"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[38.2,85],[33.4,89.8],[38.2,94.6]]},{"closed":false,"knots":[[33.4,89.8],[94.6,89.8]]},{"closed":false,"knots":[[89.8,85],[94.6,89.8],[89.8,94.6]]}]},"fill":null,"stroke":{"width":4.8,"color":"#138578","cap":"round","join":"round"},"name":"Width measure"}]
   ]
 }

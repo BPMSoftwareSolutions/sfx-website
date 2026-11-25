@@ -4,8 +4,8 @@
   "description": "Two overlapping sheets represent the batches a store sends.",
   "document": {"width": 128, "height": 128, "background": "transparent"},
   "ops": [
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[24,90],[24,20],[82,20]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Rear sheet"}],
-    ["shape.create",{"kind":"roundedRect","rect":[40,35,64,74],"radii":7,"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Front sheet"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[57,58],[87,58]]},{"closed":false,"knots":[[57,76],[87,76]]},{"closed":false,"knots":[[57,94],[77,94]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Batch records"}]
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[40,79.6],[40,37.6],[74.8,37.6]]}]},"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Rear sheet"}],
+    ["shape.create",{"kind":"roundedRect","rect":[49.6,46.6,38.4,44.4],"radii":4.2,"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Front sheet"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[59.8,60.4],[77.8,60.4]]},{"closed":false,"knots":[[59.8,71.2],[77.8,71.2]]},{"closed":false,"knots":[[59.8,82],[71.8,82]]}]},"fill":null,"stroke":{"width":4.8,"color":"#138578","cap":"round","join":"round"},"name":"Batch records"}]
   ]
 }

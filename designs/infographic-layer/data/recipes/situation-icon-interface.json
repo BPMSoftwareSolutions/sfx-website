@@ -4,8 +4,8 @@
   "description": "An upright plug and connection pins represent the partner interface.",
   "document": {"width": 128, "height": 128, "background": "transparent"},
   "ops": [
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[49,17],[49,38]]},{"closed":false,"knots":[[79,17],[79,38]]}]},"fill":null,"stroke":{"width":8,"color":"#138578","cap":"round","join":"round"},"name":"Connection pins"}],
-    ["shape.create",{"kind":"roundedRect","rect":[34,38,60,44],"radii":13,"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Connector shell"}],
-    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[49,57],[79,57]]},{"closed":false,"knots":[[64,83],[64,110]]}]},"fill":null,"stroke":{"width":8,"color":"#5075DB","cap":"round","join":"round"},"name":"Connector grip and lead"}]
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[55,35.8],[55,48.4]]},{"closed":false,"knots":[[73,35.8],[73,48.4]]}]},"fill":null,"stroke":{"width":4.8,"color":"#138578","cap":"round","join":"round"},"name":"Connection pins"}],
+    ["shape.create",{"kind":"roundedRect","rect":[46,48.4,36,26.4],"radii":7.8,"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Connector shell"}],
+    ["shape.create",{"kind":"path","path":{"subpaths":[{"closed":false,"knots":[[55,59.8],[73,59.8]]},{"closed":false,"knots":[[64,75.4],[64,91.6]]}]},"fill":null,"stroke":{"width":4.8,"color":"#5075DB","cap":"round","join":"round"},"name":"Connector grip and lead"}]
   ]
 }

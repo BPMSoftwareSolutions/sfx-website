@@ -160,7 +160,7 @@ The owner, 2026-11-24: “When I hover over any of the icons, I should see a pop
 | The retail case on its stack | 29 KB of JSON (its situation, math and decisions 7 KB); its page 70 KB, before its figures |
 | The 27 block types | 25 KB in all, each under 3 KB; the SRE dashboard adds nine of its own in its folder |
 | The catalog of choices | 5 KB |
-| The five retail posters and the situation artwork | 38 KB of poster JSON, 863 KB for the store scene, 24.9 KB for the ten icons and 41 KB for the four marks |
+| The five retail posters and the situation artwork | 38 KB of poster JSON, 863 KB for the store scene, 21.7 KB for the ten icons and 41 KB for the four marks |
 | A figure | the infographic layer's own page, embedded: 120 to 320 KB, its runtimes cached once for every figure; a derived figure is built in about 50 ms when asked for |
 | Building a page | about 20 ms; the check, both workspaces at every extreme with the parity, about 12 s |
 
