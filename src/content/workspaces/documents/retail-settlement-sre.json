@@ -2,7 +2,7 @@
   "$schema": "../../../../contracts/editor/content/workspace.schema.json",
   "id": "retail-settlement-sre",
   "title": "{@case/title} · SRE",
-  "about": "The SRE dashboard of the settlement platform the situation sizes: the controls on the left, the architecture on the right, and from them the signals the platform would show over a range, each emitted by what the configuration picked, as clean charts: the SLO against the objective, submissions against capacity, failed requests, saturation gauges, partners, pods or instances, the gateway, the queue, the lag, the claims, the evidence; a Reveal flow switch that shows one batch through the configuration and every scenario it serves, Flat or Spatial, bound to the same picks and numbers; and at the foot the map from every control to every level.",
+  "about": "The SRE dashboard of the settlement platform the situation sizes: the controls on the left, the architecture on the right, and from them the signals the platform would show over a range, each emitted by what the configuration picked, as clean charts: the SLO against the objective, submissions against capacity, failed submissions, saturation gauges, partners, pods or instances, the gateway, the queue, the lag, the claims, the evidence; a Reveal flow switch that shows one batch through the configuration and every scenario it serves, Flat or Spatial, bound to the same picks and numbers; and at the foot the map from every control to every level.",
   "source": {
     "description": "The settlement stack workspace (designs/workspace-layer/data/workspaces/retail-settlement-stack.json), whose situation, math and decisions this dashboard takes as its own. The signals are generated from that situation by the engine (designs/workspace-layer/scripts/signals.mjs): a design of what the dashboard would show, which the build replaces with the estate's own telemetry under the same contract. No system is measured.",
     "from": "designs/workspace-layer/data/workspaces/retail-settlement-stack.json"
@@ -13,16 +13,15 @@
   "theme": "dark",
   "vars": {
     "head-title": "Settlement platform health",
-    "kpi-availability": "Availability",
+    "kpi-availability": "Request availability",
     "kpi-budget": "Error budget left",
     "kpi-submissions": "Submissions now",
     "kpi-latency": "Partner reply p95",
     "kpi-burn": "Burn rate",
     "over-range": "over the range",
-    "of-budget": "of the range's budget",
     "capacity-label": "Capacity",
     "tile-submissions": "Submissions a minute",
-    "tile-errors": "Failed requests",
+    "tile-errors": "Failed submissions",
     "tile-reads": "Status reads a minute",
     "tile-queue": "Queue depth",
     "tile-cpu": "CPU",
@@ -83,7 +82,36 @@
     "flow-scenarios-title": "The scenarios it serves",
     "flow-note": "Flat or Spatial, in the figure's own bar",
     "scenario-tag": "scenario",
-    "tile-headroom": "Headroom at peak"
+    "tile-headroom": "Headroom at peak",
+    "q-submit": "Can a store submit its batch?",
+    "q-on-time": "Does an accepted batch finish on time?",
+    "q-correct": "Is the result correct?",
+    "q-recover": "Can operators recover delayed work?",
+    "as-title": "Decision assessment",
+    "as-note": "Scale sets the envelope; requirements, measured behavior, the team and cost decide which choice holds.",
+    "as-requirement": "Requirement and evidence",
+    "as-envelope": "Workload envelope",
+    "as-operability": "Operability",
+    "as-cost": "Cost",
+    "as-assumes": "Assumptions",
+    "as-reconsider": "Reconsider when",
+    "why-suggested": "Why suggested",
+    "why-selected": "Why selected",
+    "not-holding": "Does not hold here",
+    "cd-title": "A change: fixing a vulnerable dependency in the settlement service",
+    "cv-step": "Is the bound established?",
+    "cv-because": "Not yet: λ here is modeled, not measured. The bound supports expansion only once the closing burst, the containment interval and the cohort's isolation are measured.",
+    "cv-step-2": "What behavior could this change affect?",
+    "cv-because-2": "Admission, the partner submission, confirmation handling, reconciliation and evidence retention: the settlement service's whole path.",
+    "cv-step-3": "What must remain true?",
+    "cv-because-3": "An acknowledgment is never taken for a confirmation; a retry never posts twice; accepted work stays recoverable.",
+    "cv-step-4": "What evidence qualifies the candidate?",
+    "cv-because-4": "The six scenarios' regression cases, a workload test at the measured closing burst, the dependency's compatibility checks, and a rehearsed recovery.",
+    "cv-step-5": "How much exposure is permitted initially?",
+    "cv-step-6": "What causes expansion, a hold, or recovery?",
+    "cv-because-6": "Expand while Q + λτ stays under B and the burn rate stays under 1.00 for τ; hold when unconfirmed batches grow; recover by replay and compensation when a confirmation goes missing. Reverting a release does not undo ledger writes already committed.",
+    "tile-timeouts": "Partner calls past the timeout",
+    "tile-unconfirmed": "Acknowledged, not yet confirmed"
   },
   "inputs": {
     "range": {
@@ -109,7 +137,9 @@
         }
       ],
       "glyph": "clock",
-      "placement": "inline"
+      "placement": "inline",
+      "basis": "judgment",
+      "about": "The lookback window: every number over the range is over this window."
     },
     "flow": {
       "label": "Reveal flow",
@@ -128,67 +158,249 @@
       "label": "Hours shown",
       "unit": "h",
       "digits": 0,
-      "glyph": "clock"
+      "glyph": "clock",
+      "basis": "calculated"
     },
     "submissions-a-minute": {
       "is": "{peak-submissions} * 60",
-      "label": "Peak submissions",
+      "label": "Busiest-hour average submissions, by the minute",
       "unit": "a minute",
       "digits": 1,
-      "glyph": "trend"
+      "glyph": "trend",
+      "basis": "calculated"
     },
     "reads-a-minute": {
       "is": "{peak-reads} * 60",
-      "label": "Peak status reads",
+      "label": "Busiest-hour average status reads, by the minute",
       "unit": "a minute",
       "digits": 0,
-      "glyph": "eye"
+      "glyph": "eye",
+      "basis": "calculated"
     },
-    "pods": {
-      "is": "max(2, ceil({requests} * 1.3 * {scaling-factor} / 25))",
-      "label": "Pods at peak",
+    "pod-rate": {
+      "is": "25",
+      "label": "Requests a pod serves",
+      "unit": "a second",
+      "digits": 0,
+      "about": "Not measured: a load test at the busiest minute would replace it.",
+      "glyph": "measure",
+      "basis": "assumption"
+    },
+    "pod-target": {
+      "is": "77",
+      "label": "Target pod utilization",
+      "unit": "%",
+      "digits": 0,
+      "about": "Pods are sized so the busiest-hour average uses 77 % of what they serve, leaving 23 % for bursts inside the hour.",
+      "glyph": "target",
+      "basis": "judgment"
+    },
+    "pod-floor": {
+      "is": "2",
+      "label": "Fewest pods",
       "unit": "pods",
       "digits": 0,
+      "about": "Two, so one can fail or roll out while the other serves.",
+      "glyph": "layers",
+      "basis": "judgment"
+    },
+    "pods-by-load": {
+      "is": "ceil({requests} * {scaling-factor} / ({pod-rate} * {pod-target} / 100))",
+      "label": "Pods the load needs",
+      "unit": "pods",
+      "digits": 0,
+      "about": "The busiest-hour average over what a pod serves at the target utilization, times the pod headroom chosen.",
       "glyph": "cube",
-      "about": "One pod serves 25 requests a second, with a third of headroom and the pod headroom chosen; never fewer than two."
+      "basis": "calculated"
+    },
+    "pods": {
+      "is": "max({pod-floor}, {pods-by-load})",
+      "label": "Pods at the busiest hour",
+      "unit": "pods",
+      "digits": 0,
+      "about": "The larger of the fewest pods and the pods the load needs: when the load needs fewer, the floor sets the count.",
+      "glyph": "cube",
+      "basis": "calculated"
+    },
+    "pod-utilization": {
+      "is": "100 * {requests} / ({pods} * {pod-rate})",
+      "label": "Pod utilization, busiest-hour average",
+      "unit": "%",
+      "digits": 0,
+      "about": "What the pods use at the busiest-hour average: far under the target when the floor sets the count.",
+      "glyph": "gauge",
+      "basis": "calculated"
     },
     "capacity-a-minute": {
-      "is": "{pods} * 25 * 60 / (1 + {reads})",
+      "is": "{pods} * {pod-rate} * 60 / (1 + {reads})",
       "label": "Submission capacity",
       "unit": "a minute",
       "digits": 0,
       "about": "What the pods can take a minute, the status reads that come with each batch counted.",
-      "glyph": "gauge"
+      "glyph": "gauge",
+      "basis": "calculated"
+    },
+    "pool-per-pod": {
+      "is": "10",
+      "label": "Connections a pod's pool holds",
+      "unit": "connections",
+      "digits": 0,
+      "about": "A setting of each pod's pool.",
+      "glyph": "database",
+      "basis": "judgment"
     },
     "connection-limit": {
-      "is": "{pods} * 10",
+      "is": "{pods} * {pool-per-pod}",
       "label": "Connection pool",
       "unit": "connections",
       "digits": 0,
-      "about": "Ten pooled connections a pod.",
-      "glyph": "connect"
+      "about": "The pods' pools together: the connections a pod's pool holds, times the pods.",
+      "glyph": "connect",
+      "basis": "calculated"
     },
     "connection-warn": {
       "is": "{connection-limit} * 0.7",
       "label": "Pool, comfortable to",
       "unit": "connections",
       "digits": 0,
-      "glyph": "connect"
+      "glyph": "connect",
+      "about": "A threshold of the pool: the load is comfortable below it.",
+      "basis": "judgment"
     },
     "connection-high": {
       "is": "{connection-limit} * 0.9",
       "label": "Pool, tight from",
       "unit": "connections",
       "digits": 0,
-      "glyph": "alert"
+      "glyph": "alert",
+      "about": "A threshold of the pool: connections are tight from it.",
+      "basis": "judgment"
     },
     "error-objective": {
       "is": "100 - {objective-value}",
-      "label": "Failed requests allowed",
+      "label": "Failed submissions allowed",
       "unit": "%",
       "digits": 2,
-      "about": "What the objective leaves: the share of requests that may fail.",
-      "glyph": "target"
+      "about": "What the objective leaves: the share of eligible submissions that may fail.",
+      "glyph": "target",
+      "basis": "calculated"
+    },
+    "compliance-days": {
+      "is": "28",
+      "label": "Compliance period",
+      "unit": "days",
+      "digits": 0,
+      "about": "The period the objective is promised over; the range shown is the lookback window.",
+      "glyph": "calendar",
+      "basis": "judgment"
+    },
+    "deadline-hours": {
+      "is": "4",
+      "label": "Reconciliation deadline",
+      "unit": "h",
+      "digits": 0,
+      "about": "A batch is on time when it is confirmed and reconciled within four hours of its submission.",
+      "glyph": "clock",
+      "basis": "judgment"
+    },
+    "confirm-delay": {
+      "is": "{partner-confirm-seconds}",
+      "label": "Partner confirmation delay",
+      "unit": "s",
+      "digits": 0,
+      "about": "How long a partner takes from acknowledgment to confirmation, as the interface is assumed to behave: measure it to replace it.",
+      "glyph": "handover",
+      "basis": "assumption"
+    },
+    "recovery-minutes": {
+      "is": "{in-flight} / max(0.1, {capacity-a-minute} - {submissions-a-minute})",
+      "label": "Time to replay what is in flight",
+      "unit": "min",
+      "digits": 1,
+      "about": "The batches in flight at the busiest-hour average, replayed through the capacity left over.",
+      "glyph": "replay",
+      "basis": "calculated"
+    },
+    "weight-availability": {
+      "is": "35",
+      "label": "Health weight: availability",
+      "unit": "points",
+      "digits": 0,
+      "about": "How much the part counts in the health score.",
+      "glyph": "shield",
+      "basis": "judgment"
+    },
+    "weight-capacity": {
+      "is": "20",
+      "label": "Health weight: capacity",
+      "unit": "points",
+      "digits": 0,
+      "about": "How much the part counts in the health score.",
+      "glyph": "shield",
+      "basis": "judgment"
+    },
+    "weight-saturation": {
+      "is": "15",
+      "label": "Health weight: saturation",
+      "unit": "points",
+      "digits": 0,
+      "about": "How much the part counts in the health score.",
+      "glyph": "shield",
+      "basis": "judgment"
+    },
+    "weight-partners": {
+      "is": "15",
+      "label": "Health weight: partners",
+      "unit": "points",
+      "digits": 0,
+      "about": "How much the part counts in the health score.",
+      "glyph": "shield",
+      "basis": "judgment"
+    },
+    "detect-minutes": {
+      "is": "5",
+      "label": "Detection",
+      "unit": "min",
+      "digits": 0,
+      "about": "A fast burn-rate alert's window: how soon a bad change is seen.",
+      "glyph": "siren",
+      "basis": "judgment"
+    },
+    "contain-minutes": {
+      "is": "10",
+      "label": "Containment",
+      "unit": "min",
+      "digits": 0,
+      "about": "Halting the rollout and moving the cohort back: rehearse it to measure it.",
+      "glyph": "stopwatch",
+      "basis": "assumption"
+    },
+    "tau": {
+      "is": "{detect-minutes} + {contain-minutes}",
+      "label": "Detection and containment, τ",
+      "unit": "min",
+      "digits": 0,
+      "about": "The time a bad change runs before it is seen and contained: detection and containment together.",
+      "glyph": "hourglass",
+      "basis": "calculated"
+    },
+    "stage-budget": {
+      "is": "20",
+      "label": "The stage's budget, B",
+      "unit": "batches",
+      "digits": 0,
+      "about": "Batches the first stage may put at risk.",
+      "glyph": "target",
+      "basis": "judgment"
+    },
+    "lambda-hour": {
+      "is": "{peak-submissions} * {exposure-share} / 100",
+      "label": "Cohort arrivals, busiest-hour average",
+      "unit": "a second",
+      "digits": 3,
+      "about": "Not a qualified upper rate: an hour's average hides the bursts at closing.",
+      "glyph": "trend",
+      "basis": "calculated"
     }
   },
   "signals": {
@@ -237,8 +449,8 @@
       "end": 19,
       "step": "{telemetry-step}"
     },
-    "errors": {
-      "label": "Failed requests",
+    "submission-failures": {
+      "label": "Failed submissions",
       "unit": "%",
       "digits": 2,
       "level": "(0.02 + {in-flight} / 4000) * {calls-fail-share} * {retries-fail-share}",
@@ -248,21 +460,60 @@
       "spikes": "ceil({span} / 24)",
       "spike-to": "min(4, 0.2 + {timeout} / 60) * {calls-fail-share}",
       "span": "{span}",
-      "about": "The share of requests that fail: more batches held in flight at the timeout, more of them; a queue or a retry takes most away.",
+      "about": "Eligible submission attempts that fail (well-formed batches from enrolled stores; a batch refused as invalid is not an attempt): more batches held in flight at the timeout, more of them; a queue or a retry takes most away.",
       "end": 19,
       "step": "{telemetry-step}",
       "glyph": "siren"
     },
+    "read-failures": {
+      "label": "Failed status reads",
+      "unit": "%",
+      "digits": 4,
+      "level": "0.002",
+      "shape": "walk",
+      "drift": 0.05,
+      "noise": 0.2,
+      "floor": 0,
+      "span": "{span}",
+      "step": "{telemetry-step}",
+      "end": 19,
+      "about": "Status reads that fail: assumed small and steady, the store or the cache answering them.",
+      "glyph": "eye-off"
+    },
+    "failed-submissions": {
+      "label": "Failed submissions, as an hourly rate",
+      "unit": "an hour",
+      "digits": 4,
+      "from": {
+        "s": "submissions",
+        "f": "submission-failures"
+      },
+      "is": "{s} * {f} * 60 / 100",
+      "about": "Submissions a minute times the share that fail, point by point, as an hourly rate so the quiet hours keep their precision.",
+      "glyph": "siren"
+    },
+    "failed-reads": {
+      "label": "Failed status reads, as an hourly rate",
+      "unit": "an hour",
+      "digits": 4,
+      "from": {
+        "r": "reads",
+        "f": "read-failures"
+      },
+      "is": "{r} * {f} * 60 / 100",
+      "about": "Status reads a minute times the share that fail, point by point, as an hourly rate.",
+      "glyph": "eye-off"
+    },
     "cpu": {
       "emitted-by": "compute",
-      "level": "min(96, 12 + 85 * {requests} / ({pods} * 25))",
+      "level": "min(96, 12 + 85 * {requests} / ({pods} * {pod-rate}))",
       "shape": "day",
       "peak-hour": 18,
       "peak-share": "{peak}",
       "base": 0.3,
       "noise": 0.06,
       "span": "{span}",
-      "about": "Of the pods, at peak: the requests over what the pods can serve.",
+      "about": "Of the pods, in the busiest hour: the requests over what the pods can serve.",
       "end": 19,
       "step": "{telemetry-step}"
     },
@@ -300,7 +551,7 @@
       "base": 0.3,
       "noise": 0.08,
       "span": "{span}",
-      "about": "Open connections to the store, seven a pod at peak of a pool of ten.",
+      "about": "Open connections to the store, seven a pod in the busiest hour, of a pool of ten.",
       "end": 19,
       "step": "{telemetry-step}"
     },
@@ -326,7 +577,7 @@
       "span": "{span}",
       "end": 19,
       "step": "{telemetry-step}",
-      "about": "Batches waiting in the queue for a partner: the batches in flight at peak."
+      "about": "Batches waiting in the queue for a partner: the batches in flight in the busiest hour."
     },
     "lag": {
       "label": "Reconciliation lag",
@@ -394,20 +645,29 @@
       "noise": 0.08,
       "span": "{span}",
       "end": 19,
-      "about": "Sessions open to Spanner, seven a pod at peak.",
+      "about": "Sessions open to Spanner, seven a pod in the busiest hour.",
       "step": "{telemetry-step}"
     },
     "gateway-requests": {
       "emitted-by": "gateway",
-      "level": "{requests} * 60",
-      "shape": "day",
-      "peak-hour": 18,
-      "peak-share": "{peak}",
-      "noise": 0.1,
-      "span": "{span}",
-      "end": 19,
-      "about": "Every request at the gateway: submissions and status reads.",
-      "step": "{telemetry-step}"
+      "from": {
+        "s": "submissions",
+        "r": "reads"
+      },
+      "is": "{s} + {r}",
+      "about": "Every request at the gateway: the submissions and the status reads, point by point, so the three always agree."
+    },
+    "failed-requests": {
+      "label": "Failed requests, as an hourly rate",
+      "unit": "an hour",
+      "digits": 4,
+      "from": {
+        "a": "failed-submissions",
+        "b": "failed-reads"
+      },
+      "is": "{a} + {b}",
+      "about": "Every failed gateway request: failed submissions and failed status reads, point by point.",
+      "glyph": "siren"
     },
     "partner-calls": {
       "emitted-by": "partner",
@@ -432,38 +692,150 @@
       "end": 19,
       "about": "Files dropped and picked up an hour, the busiest hour holding the share the situation says.",
       "step": "{telemetry-step}"
+    },
+    "partner-timeouts": {
+      "emitted-by": "partner",
+      "level": "0.02 + {in-flight} / 1000",
+      "shape": "walk",
+      "drift": 0.06,
+      "noise": 0.25,
+      "spikes": "ceil({span} / 24)",
+      "spike-to": "min(5, 0.5 + {in-flight} / 20)",
+      "floor": 0,
+      "span": "{span}",
+      "step": "{telemetry-step}",
+      "end": 19
+    },
+    "late-batches": {
+      "label": "Batches past the deadline",
+      "unit": "%",
+      "digits": 3,
+      "level": "{partner-timeouts-mean} * {retries-fail-share} * {calls-fail-share} / 4",
+      "shape": "walk",
+      "drift": 0.05,
+      "noise": 0.2,
+      "floor": 0,
+      "span": "{span}",
+      "step": "{telemetry-step}",
+      "end": 19,
+      "about": "Batches not confirmed and reconciled within the deadline: assumed a quarter of the partner timeouts no retry or queue recovers in time.",
+      "glyph": "clock"
+    },
+    "unconfirmed": {
+      "emitted-by": "partner",
+      "level": "{peak-submissions} * {confirm-delay}",
+      "shape": "day",
+      "peak-hour": 18,
+      "peak-share": "{peak}",
+      "noise": 0.1,
+      "floor": 0,
+      "span": "{span}",
+      "step": "{telemetry-step}",
+      "end": 19
+    },
+    "duplicates": {
+      "label": "Duplicate postings",
+      "unit": "postings",
+      "digits": 0,
+      "level": "0",
+      "shape": "flat",
+      "span": "{span}",
+      "step": "{telemetry-step}",
+      "end": 19,
+      "about": "Held at zero by the idempotency key every posting carries: the design asserts none, so any point above zero is an incident.",
+      "glyph": "copy"
+    },
+    "unexplained": {
+      "label": "Unexplained differences",
+      "unit": "lines",
+      "digits": 0,
+      "level": "0",
+      "shape": "flat",
+      "span": "{span}",
+      "step": "{telemetry-step}",
+      "end": 19,
+      "about": "Ledger lines reconciliation cannot match to a partner's confirmation: the design asserts none.",
+      "glyph": "difference"
+    },
+    "oldest-unresolved": {
+      "label": "Oldest unresolved batch",
+      "unit": "min",
+      "digits": 0,
+      "level": "({confirm-delay} + {lag-p95}) / 60",
+      "shape": "walk",
+      "drift": 0.05,
+      "noise": 0.1,
+      "spikes": "ceil({span} / 24)",
+      "spike-to": "({timeout} * 4 + {confirm-delay}) / 60",
+      "floor": 0,
+      "span": "{span}",
+      "step": "{telemetry-step}",
+      "end": 19,
+      "about": "The age of the oldest batch not yet confirmed and reconciled: a partner's confirmation delay and the reconciliation lag, jumping when a partner stalls.",
+      "glyph": "hourglass"
+    },
+    "replay-failures": {
+      "label": "Replays that fail",
+      "unit": "%",
+      "digits": 2,
+      "level": "{partner-timeouts-mean}",
+      "shape": "walk",
+      "drift": 0.05,
+      "noise": 0.2,
+      "floor": 0,
+      "span": "{span}",
+      "step": "{telemetry-step}",
+      "end": 19,
+      "about": "A replayed batch fails when the partner times out again: assumed as likely as a first call's timeout.",
+      "glyph": "replay"
     }
   },
   "derived": {
-    "availability": {
-      "is": "100 - {errors-mean}",
-      "label": "Availability",
+    "submission-success": {
+      "is": "100 - 100 * {failed-submissions-sum} / (60 * max(0.000001, {submissions-sum}))",
+      "label": "Submission success",
       "unit": "%",
       "digits": 3,
-      "about": "The share of requests that did not fail, over the range.",
+      "about": "Eligible submission attempts that succeed over the window: failed submissions over submissions, point by point. The objective is held to this.",
+      "glyph": "admission"
+    },
+    "availability": {
+      "is": "100 - 100 * {failed-requests-sum} / (60 * max(0.000001, {gateway-requests-sum}))",
+      "label": "Request availability",
+      "unit": "%",
+      "digits": 3,
+      "about": "Every gateway request over the window, submissions and status reads together. Status reads are most of them, so this can hold while submissions fail: the objective is held to submission success instead.",
       "glyph": "verified"
     },
     "slo-gap": {
-      "is": "{availability} - {objective-value}",
+      "is": "{submission-success} - {objective-value}",
       "label": "Above the objective",
       "unit": "pp",
       "digits": 3,
       "glyph": "target"
     },
     "budget": {
-      "is": "max(0, 100 * ({error-objective} - (100 - {availability})) / {error-objective})",
-      "label": "Error budget left",
+      "is": "max(0, 100 * ({error-objective} - (100 - {submission-success})) / {error-objective})",
+      "label": "Error budget left in the window",
       "unit": "%",
       "digits": 0,
-      "about": "Against the objective, over the range shown.",
+      "about": "Of the failed submissions the objective allows over the window shown, the share not yet spent. The window is the lookback; the compliance period is longer.",
       "glyph": "gap"
     },
     "burn": {
-      "is": "(100 - {availability}) / {error-objective}",
+      "is": "(100 - {submission-success}) / {error-objective}",
       "label": "Burn rate",
       "digits": 2,
-      "about": "1.00 spends the budget exactly over the range.",
+      "about": "Failed submissions over those allowed, over the window: 1.00 spends the compliance period's budget in exactly that period.",
       "glyph": "siren"
+    },
+    "budget-period": {
+      "is": "100 * {burn} * {span} / (24 * {compliance-days})",
+      "label": "Of the period's budget, spent in the window",
+      "unit": "%",
+      "digits": 2,
+      "about": "The share of the whole compliance period's error budget this window spent.",
+      "glyph": "calendar"
     },
     "headroom": {
       "is": "max(0, 100 - 100 * {submissions-max} / {capacity-a-minute})",
@@ -471,6 +843,37 @@
       "unit": "%",
       "digits": 0,
       "glyph": "expand"
+    },
+    "partner-success": {
+      "is": "100 - {partner-timeouts-mean}",
+      "label": "Partner calls completed before the timeout",
+      "unit": "%",
+      "digits": 2,
+      "about": "Measured apart from the reply time: the share of calls the partner answered within the timeout.",
+      "glyph": "check-circle"
+    },
+    "on-time": {
+      "is": "100 - {late-batches-mean}",
+      "label": "Batches confirmed and reconciled on time",
+      "unit": "%",
+      "digits": 3,
+      "about": "Within the reconciliation deadline: confirmed by the partner and reconciled in the ledger, not only acknowledged.",
+      "glyph": "clock"
+    },
+    "missing-confirmations": {
+      "is": "{batches-a-day} * {late-batches-mean} / 100",
+      "label": "Confirmations missing at the deadline, a day",
+      "unit": "batches",
+      "digits": 2,
+      "about": "Batches a day the deadline finds without a partner's confirmation.",
+      "glyph": "receipt"
+    },
+    "replay-success": {
+      "is": "100 - {replay-failures-mean}",
+      "label": "Replays that confirm",
+      "unit": "%",
+      "digits": 2,
+      "glyph": "replay"
     },
     "health-availability": {
       "is": "max(0, min(100, {budget}))",
@@ -498,26 +901,18 @@
     },
     "health-latency": {
       "is": "max(0, 100 - 100 * {latency-p95} / ({timeout} * 1000))",
-      "label": "Partners: reply within the timeout",
+      "label": "Partners: p95 timeout margin",
       "unit": "%",
       "digits": 0,
       "glyph": "stopwatch",
-      "about": "How far the p95 partner reply stays under the timeout."
-    },
-    "health-fit": {
-      "is": "100 - 15 * (if({gateway-chosen}, 1, 0) + if({compute-chosen}, 1, 0) + if({store-chosen}, 1, 0) + if({cache-chosen}, 1, 0) + if({artifacts-chosen}, 1, 0) + if({partner-chosen}, 1, 0) + if({release-chosen}, 1, 0))",
-      "label": "Fit: the architecture the situation suggests",
-      "unit": "%",
-      "digits": 0,
-      "glyph": "assembly",
-      "about": "A hundred when every choice is the suggested one; fifteen less for each candidate chosen over the suggestion."
+      "about": "How far the p95 partner reply stays under the timeout: one less the p95 over the timeout. Not the share of calls completed before the timeout, which is measured apart."
     },
     "health": {
-      "is": "round(0.35 * {health-availability} + 0.2 * {health-capacity} + 0.15 * {health-saturation} + 0.15 * {health-latency} + 0.15 * {health-fit})",
+      "is": "round(({weight-availability} * {health-availability} + {weight-capacity} * {health-capacity} + {weight-saturation} * {health-saturation} + {weight-partners} * {health-latency}) / ({weight-availability} + {weight-capacity} + {weight-saturation} + {weight-partners}))",
       "label": "Health",
       "digits": 0,
       "glyph": "shield",
-      "about": "The weighted sum: availability 35 %, capacity 20 %, saturation 15 %, partners 15 %, fit 15 %."
+      "about": "The weighted mean of the operational parts; the weights are judgments (availability 35, capacity 20, saturation 15, partners 15). Agreement with the suggested architecture is no part of it: the decision assessment holds each choice to its assumptions instead."
     },
     "health-band": {
       "is": "if({health} >= 80, 3, if({health} >= 60, 2, 1))",
@@ -525,6 +920,52 @@
       "digits": 0,
       "glyph": "shield",
       "about": "Good from 80, fair from 60, poor under."
+    },
+    "unsupported-assumptions": {
+      "is": "{gateway-unsupported} + {compute-unsupported} + {store-unsupported} + {cache-unsupported} + {artifacts-unsupported} + {partner-unsupported} + {release-unsupported} + {packaging-unsupported} + {calls-unsupported} + {scaling-unsupported} + {retries-unsupported} + {exposure-unsupported}",
+      "label": "Assumptions that do not hold",
+      "digits": 0,
+      "about": "Across the decisions: the assumptions that fail here and the thresholds for reconsidering that are reached.",
+      "glyph": "alert"
+    },
+    "exposed-work": {
+      "is": "{unconfirmed-now} * {exposure-share} / 100",
+      "label": "Exposed, unresolved work, Q",
+      "unit": "batches",
+      "digits": 1,
+      "about": "The cohort's share of the batches acknowledged and not yet confirmed now.",
+      "glyph": "ledger"
+    },
+    "lambda-minute": {
+      "is": "{submissions-max} / 60 * {exposure-share} / 100",
+      "label": "Cohort arrivals at the busiest minute, λ",
+      "unit": "a second",
+      "digits": 3,
+      "about": "The busiest simulated minute of the window: nearer an upper rate than the hour's average, and still not measured; qualify it with the bursts measured at closing.",
+      "glyph": "trend",
+      "basis": "assumption"
+    },
+    "rollout-bound": {
+      "is": "{exposed-work} + {lambda-minute} * {tau} * 60",
+      "label": "Potentially affected batches, Q + λτ",
+      "unit": "batches",
+      "digits": 1,
+      "glyph": "gauge"
+    },
+    "rollout-margin": {
+      "is": "{stage-budget} - {rollout-bound}",
+      "label": "Room under the stage's budget, B − (Q + λτ)",
+      "unit": "batches",
+      "digits": 1,
+      "glyph": "target"
+    },
+    "rollout-bound-hour": {
+      "is": "{exposed-work} + {lambda-hour} * {tau} * 60",
+      "label": "The same with the hour's average",
+      "unit": "batches",
+      "digits": 1,
+      "about": "Smaller, and not a bound: an hour's average hides the closing bursts.",
+      "glyph": "trend"
     }
   },
   "panels": {
@@ -570,6 +1011,7 @@
               "glyph": "@platform/candidates/{@d/pick}/glyph?",
               "role": "@platform/candidates/{@d/pick}/role",
               "because": "@d/because",
+              "selected-because": "@d/selected-because",
               "suggested": "@platform/candidates/{@d/suggested}/title",
               "chosen": "@d/chosen",
               "configurable": "@d/configurable",
@@ -581,9 +1023,21 @@
                   "title": "@platform/candidates/{@o/id}/title",
                   "selected": "@o/selected"
                 }
+              },
+              "unsupported": {
+                "each": "@d/unsupported-list",
+                "as": "u",
+                "fields": {
+                  "words": "@u/words",
+                  "state": "@u/state",
+                  "state-word": "@u/state-word"
+                }
               }
             }
-          }
+          },
+          "why-suggested": "@why-suggested",
+          "why-selected": "@why-selected",
+          "not-holding": "@not-holding"
         }
       ]
     }
@@ -647,11 +1101,6 @@
                   "glyph": "@facts/health-latency/glyph",
                   "label": "@facts/health-latency/label",
                   "value": "@facts/health-latency/words"
-                },
-                {
-                  "glyph": "@facts/health-fit/glyph",
-                  "label": "@facts/health-fit/label",
-                  "value": "@facts/health-fit/words"
                 }
               ]
             },
@@ -680,18 +1129,155 @@
       "tiles": [
         {
           "block": "tile",
+          "title": "@q-submit",
+          "wrap": true,
+          "span": 3,
+          "note": "eligible submissions, against the {@facts/objective-value/words} % objective",
+          "body": [
+            {
+              "block": "stat",
+              "value": "@derived/submission-success",
+              "unit": "%",
+              "digits": 3,
+              "delta": "@derived/slo-gap",
+              "delta-unit": " pp",
+              "delta-digits": 3,
+              "delta-label": "vs the objective",
+              "bands": {
+                "data": [
+                  {
+                    "to": 99.9,
+                    "tone": "poor"
+                  },
+                  {
+                    "tone": "good"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "admission",
+          "id": "biz-submit"
+        },
+        {
+          "block": "tile",
+          "title": "@q-on-time",
+          "wrap": true,
+          "span": 3,
+          "note": "confirmed and reconciled within {@facts/deadline-hours/words} h",
+          "body": [
+            {
+              "block": "stat",
+              "value": "@derived/on-time",
+              "unit": "%",
+              "digits": 3,
+              "delta-label": "{@signals/unconfirmed/now} · {@signals/unconfirmed/label}",
+              "series": "@signals/late-batches/hours",
+              "bands": {
+                "data": [
+                  {
+                    "to": 99,
+                    "tone": "poor"
+                  },
+                  {
+                    "to": 99.9,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "good"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "clock",
+          "id": "biz-on-time"
+        },
+        {
+          "block": "tile",
+          "title": "@q-correct",
+          "wrap": true,
+          "span": 3,
+          "note": "duplicates {@signals/duplicates/max} · unexplained differences {@signals/unexplained/max}",
+          "body": [
+            {
+              "block": "stat",
+              "value": "@derived/missing-confirmations",
+              "unit": "a day",
+              "digits": 2,
+              "better": "down",
+              "delta-label": "confirmations missing at the deadline",
+              "bands": {
+                "data": [
+                  {
+                    "to": 0.5,
+                    "tone": "good"
+                  },
+                  {
+                    "to": 5,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "poor"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "verified",
+          "id": "biz-correct"
+        },
+        {
+          "block": "tile",
+          "title": "@q-recover",
+          "wrap": true,
+          "span": 3,
+          "note": "replays confirm {@facts/replay-success/words} % · {@facts/recovery-minutes/words} min to replay what is in flight",
+          "body": [
+            {
+              "block": "stat",
+              "value": "@signals/oldest-unresolved/now",
+              "unit": "min",
+              "digits": 0,
+              "better": "down",
+              "delta-label": "oldest unresolved batch",
+              "series": "@signals/oldest-unresolved/hours",
+              "bands": {
+                "data": [
+                  {
+                    "to": 60,
+                    "tone": "good"
+                  },
+                  {
+                    "to": 240,
+                    "tone": "fair"
+                  },
+                  {
+                    "tone": "poor"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "recovery",
+          "id": "biz-recover"
+        },
+        {
+          "block": "tile",
           "title": "@kpi-availability",
+          "wrap": true,
           "span": 2,
+          "note": "every gateway request; {@facts/read-share/words} % are status reads",
           "body": [
             {
               "block": "stat",
               "value": "@derived/availability",
               "unit": "%",
               "digits": 3,
-              "delta": "@derived/slo-gap",
-              "delta-unit": " pp",
-              "delta-digits": 3,
-              "delta-label": "vs {@facts/objective-value/words} % objective",
               "bands": {
                 "data": [
                   {
@@ -712,14 +1298,16 @@
         {
           "block": "tile",
           "title": "@kpi-budget",
+          "wrap": true,
           "span": 2,
+          "note": "over the last {@facts/span/words} h",
           "body": [
             {
               "block": "stat",
               "value": "@derived/budget",
               "unit": "%",
               "digits": 0,
-              "delta-label": "@of-budget",
+              "delta-label": "{@facts/budget-period/words} % of the {@facts/compliance-days/words}-day period's budget",
               "bands": {
                 "data": [
                   {
@@ -765,7 +1353,9 @@
         {
           "block": "tile",
           "title": "@kpi-latency",
+          "wrap": true,
           "span": 2,
+          "note": "{@facts/partner-success/words} % within the timeout",
           "body": [
             {
               "block": "stat",
@@ -834,13 +1424,15 @@
         {
           "block": "tile",
           "title": "@kpi-burn",
+          "wrap": true,
           "span": 2,
+          "note": "over the last {@facts/span/words} h",
           "body": [
             {
               "block": "stat",
               "value": "@derived/burn",
               "digits": 2,
-              "series": "@signals/errors/hours",
+              "series": "@signals/submission-failures/hours",
               "bands": {
                 "data": [
                   {
@@ -889,7 +1481,7 @@
                       }
                     },
                     "faces": {
-                      "detail": "{@facts/requests/words} requests a second at peak · {@inputs/partners} partners"
+                      "detail": "{@facts/requests/words} requests/s, busiest-hour average · {@inputs/partners} partners"
                     }
                   },
                   {
@@ -944,7 +1536,7 @@
                       }
                     },
                     "faces": {
-                      "detail": "{@facts/peak-reads/words} status reads a second at peak"
+                      "detail": "{@facts/peak-reads/words} reads/s, busiest-hour average"
                     }
                   },
                   {
@@ -1133,6 +1725,232 @@
         },
         {
           "block": "tile",
+          "title": "@as-title",
+          "wrap": true,
+          "span": 12,
+          "note": "@as-note",
+          "body": [
+            {
+              "block": "assessment",
+              "items": {
+                "each": "@decisions",
+                "as": "d",
+                "fields": {
+                  "name": "@d/name",
+                  "label": "@d/label",
+                  "title": "@platform/candidates/{@d/pick}/title",
+                  "mark": "@platform/candidates/{@d/pick}/mark?",
+                  "glyph": "@platform/candidates/{@d/pick}/glyph?",
+                  "chosen": "@d/chosen",
+                  "suggested": "@platform/candidates/{@d/suggested}/title",
+                  "because": "@d/because",
+                  "selected-because": "@d/selected-because",
+                  "requirement": "@d/requirement",
+                  "envelope": "@d/envelope",
+                  "operability": "@d/operability",
+                  "cost": "@d/cost",
+                  "assumes": {
+                    "each": "@d/assumes",
+                    "as": "a",
+                    "fields": {
+                      "words": "@a/words",
+                      "state": "@a/state",
+                      "state-word": "@a/state-word"
+                    }
+                  },
+                  "reconsider": {
+                    "each": "@d/reconsider",
+                    "as": "r",
+                    "fields": {
+                      "words": "@r/words",
+                      "state": "@r/state",
+                      "state-word": "@r/state-word"
+                    }
+                  },
+                  "basis": "@d/basis",
+                  "basis-word": "@d/basis-word",
+                  "basis-glyph": "@d/basis-glyph",
+                  "basis-about": "@d/basis-about"
+                }
+              },
+              "requirement-word": "@as-requirement",
+              "envelope-word": "@as-envelope",
+              "operability-word": "@as-operability",
+              "cost-word": "@as-cost",
+              "why-suggested": "@why-suggested",
+              "why-selected": "@why-selected",
+              "assumes-word": "@as-assumes",
+              "reconsider-word": "@as-reconsider",
+              "chosen-word": "@chosen"
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "checklist",
+          "id": "assessment"
+        },
+        {
+          "block": "tile",
+          "title": "@cd-title",
+          "wrap": true,
+          "span": 12,
+          "note": "Q + λτ ≤ B",
+          "body": [
+            {
+              "block": "stat",
+              "value": "@derived/rollout-margin",
+              "unit": "batches",
+              "digits": 1,
+              "delta-label": "B − (Q + λτ): room under the stage's budget",
+              "bands": {
+                "data": [
+                  {
+                    "to": 0,
+                    "tone": "poor"
+                  },
+                  {
+                    "tone": "good"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "facts",
+              "items": {
+                "data": [
+                  {
+                    "label": "@decisions/exposure/label",
+                    "value": "@platform/candidates/{@decisions/exposure/pick}/title",
+                    "glyph": "@platform/candidates/{@decisions/exposure/pick}/glyph",
+                    "basis": "@decisions/exposure/basis",
+                    "basis-word": "@decisions/exposure/basis-word",
+                    "basis-glyph": "@decisions/exposure/basis-glyph",
+                    "basis-about": "@decisions/exposure/basis-about",
+                    "about": "@decisions/exposure/selected-because"
+                  },
+                  {
+                    "label": "@facts/exposed-work/label",
+                    "value": "@facts/exposed-work/words",
+                    "unit": "@facts/exposed-work/unit",
+                    "glyph": "@facts/exposed-work/glyph",
+                    "basis": "@facts/exposed-work/basis",
+                    "basis-word": "@facts/exposed-work/basis-word",
+                    "basis-glyph": "@facts/exposed-work/basis-glyph",
+                    "basis-about": "@facts/exposed-work/basis-about",
+                    "about": "@facts/exposed-work/about"
+                  },
+                  {
+                    "label": "@facts/lambda-minute/label",
+                    "value": "@facts/lambda-minute/words",
+                    "unit": "@facts/lambda-minute/unit",
+                    "glyph": "@facts/lambda-minute/glyph",
+                    "basis": "@facts/lambda-minute/basis",
+                    "basis-word": "@facts/lambda-minute/basis-word",
+                    "basis-glyph": "@facts/lambda-minute/basis-glyph",
+                    "basis-about": "@facts/lambda-minute/basis-about",
+                    "about": "@facts/lambda-minute/about"
+                  },
+                  {
+                    "label": "@facts/lambda-hour/label",
+                    "value": "@facts/lambda-hour/words",
+                    "unit": "@facts/lambda-hour/unit",
+                    "glyph": "@facts/lambda-hour/glyph",
+                    "basis": "@facts/lambda-hour/basis",
+                    "basis-word": "@facts/lambda-hour/basis-word",
+                    "basis-glyph": "@facts/lambda-hour/basis-glyph",
+                    "basis-about": "@facts/lambda-hour/basis-about",
+                    "about": "@facts/lambda-hour/about"
+                  },
+                  {
+                    "label": "@facts/tau/label",
+                    "value": "@facts/tau/words",
+                    "unit": "@facts/tau/unit",
+                    "glyph": "@facts/tau/glyph",
+                    "basis": "@facts/tau/basis",
+                    "basis-word": "@facts/tau/basis-word",
+                    "basis-glyph": "@facts/tau/basis-glyph",
+                    "basis-about": "@facts/tau/basis-about",
+                    "about": "@facts/tau/about"
+                  },
+                  {
+                    "label": "@facts/stage-budget/label",
+                    "value": "@facts/stage-budget/words",
+                    "unit": "@facts/stage-budget/unit",
+                    "glyph": "@facts/stage-budget/glyph",
+                    "basis": "@facts/stage-budget/basis",
+                    "basis-word": "@facts/stage-budget/basis-word",
+                    "basis-glyph": "@facts/stage-budget/basis-glyph",
+                    "basis-about": "@facts/stage-budget/basis-about",
+                    "about": "@facts/stage-budget/about"
+                  },
+                  {
+                    "label": "@facts/rollout-bound/label",
+                    "value": "@facts/rollout-bound/words",
+                    "unit": "@facts/rollout-bound/unit",
+                    "glyph": "@facts/rollout-bound/glyph",
+                    "basis": "@facts/rollout-bound/basis",
+                    "basis-word": "@facts/rollout-bound/basis-word",
+                    "basis-glyph": "@facts/rollout-bound/basis-glyph",
+                    "basis-about": "@facts/rollout-bound/basis-about",
+                    "about": "@facts/rollout-bound/about"
+                  },
+                  {
+                    "label": "@facts/rollout-bound-hour/label",
+                    "value": "@facts/rollout-bound-hour/words",
+                    "unit": "@facts/rollout-bound-hour/unit",
+                    "glyph": "@facts/rollout-bound-hour/glyph",
+                    "basis": "@facts/rollout-bound-hour/basis",
+                    "basis-word": "@facts/rollout-bound-hour/basis-word",
+                    "basis-glyph": "@facts/rollout-bound-hour/basis-glyph",
+                    "basis-about": "@facts/rollout-bound-hour/basis-about",
+                    "about": "@facts/rollout-bound-hour/about"
+                  }
+                ]
+              }
+            },
+            {
+              "block": "steps",
+              "items": {
+                "data": [
+                  {
+                    "glyph": "uncertain",
+                    "step": "@cv-step",
+                    "because": "@cv-because"
+                  },
+                  {
+                    "glyph": "relations",
+                    "step": "@cv-step-2",
+                    "because": "@cv-because-2"
+                  },
+                  {
+                    "glyph": "shield",
+                    "step": "@cv-step-3",
+                    "because": "@cv-because-3"
+                  },
+                  {
+                    "glyph": "verified",
+                    "step": "@cv-step-4",
+                    "because": "@cv-because-4"
+                  },
+                  {
+                    "glyph": "stages",
+                    "step": "@cv-step-5",
+                    "because": "{@platform/candidates/{@decisions/exposure/pick}/title}: at most {@facts/stage-budget/words} batches put at risk while a bad change is seen and contained."
+                  },
+                  {
+                    "glyph": "recovery",
+                    "step": "@cv-step-6",
+                    "because": "@cv-because-6"
+                  }
+                ]
+              }
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "stages",
+          "id": "change"
+        },
+        {
+          "block": "tile",
           "title": "@tile-submissions",
           "span": 8,
           "note": "@note-against-capacity",
@@ -1172,15 +1990,15 @@
               "lines": {
                 "data": [
                   {
-                    "label": "@signals/errors/label",
-                    "values": "@signals/errors/series",
+                    "label": "@signals/submission-failures/label",
+                    "values": "@signals/submission-failures/series",
                     "tone": "poor"
                   }
                 ]
               },
-              "unit": "@signals/errors/unit",
+              "unit": "@signals/submission-failures/unit",
               "span": "@math/span",
-              "end": "@signals/errors/end",
+              "end": "@signals/submission-failures/end",
               "digits": 2,
               "reference": "@math/error-objective",
               "reference-label": "SLO {@facts/error-objective/words} %",
@@ -1259,8 +2077,8 @@
           "block": "tile",
           "title": "@tile-connections",
           "span": 3,
-          "note": "@note-of-pool",
           "when": "@signals/connections",
+          "note": "@note-of-pool",
           "body": [
             {
               "block": "gauge",
@@ -1293,8 +2111,8 @@
           "block": "tile",
           "title": "@tile-sessions",
           "span": 3,
-          "note": "@note-of-pool",
           "when": "@signals/sessions",
+          "note": "@note-of-pool",
           "body": [
             {
               "block": "gauge",
@@ -1358,11 +2176,11 @@
         },
         {
           "block": "tile",
+          "title": "@tile-headroom",
+          "span": 3,
+          "note": "@note-against-capacity",
           "id": "tile-headroom",
           "glyph": "expand",
-          "title": "@tile-headroom",
-          "note": "@note-against-capacity",
-          "span": 3,
           "unless": "@signals/cache",
           "drivers-word": "@drivers-word",
           "body": [
@@ -1415,6 +2233,7 @@
           "block": "tile",
           "title": "@tile-reads",
           "span": 6,
+          "note": "{@facts/read-share/words} % of requests",
           "body": [
             {
               "block": "series",
@@ -1443,6 +2262,7 @@
           "title": "@tile-pods",
           "span": 4,
           "when": "@signals/pods",
+          "note": "the load needs {@facts/pods-by-load/words}, the floor holds {@facts/pod-floor/words}",
           "body": [
             {
               "block": "bars",
@@ -1534,6 +2354,7 @@
           "block": "tile",
           "title": "@tile-gateway",
           "span": 4,
+          "note": "submissions + status reads",
           "body": [
             {
               "block": "series",
@@ -1609,9 +2430,67 @@
         },
         {
           "block": "tile",
+          "title": "@tile-timeouts",
+          "span": 4,
+          "when": "@signals/partner-timeouts",
+          "note": "measured apart from the reply time",
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/partner-timeouts/label",
+                    "values": "@signals/partner-timeouts/series",
+                    "tone": "poor"
+                  }
+                ]
+              },
+              "unit": "@signals/partner-timeouts/unit",
+              "span": "@math/span",
+              "end": "@signals/partner-timeouts/end",
+              "digits": 2,
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "hourglass",
+          "id": "tile-timeouts"
+        },
+        {
+          "block": "tile",
+          "title": "@tile-unconfirmed",
+          "span": 4,
+          "when": "@signals/unconfirmed",
+          "note": "an acknowledgment is not a confirmation",
+          "body": [
+            {
+              "block": "series",
+              "lines": {
+                "data": [
+                  {
+                    "label": "@signals/unconfirmed/label",
+                    "values": "@signals/unconfirmed/series",
+                    "tone": "fair"
+                  }
+                ]
+              },
+              "unit": "@signals/unconfirmed/unit",
+              "span": "@math/span",
+              "end": "@signals/unconfirmed/end",
+              "digits": 0,
+              "width": 260
+            }
+          ],
+          "drivers-word": "@drivers-word",
+          "glyph": "handover",
+          "id": "tile-unconfirmed"
+        },
+        {
+          "block": "tile",
           "title": "@tile-claims",
           "span": 4,
-          "note": "@note-growing",
+          "note": "decimal GB, growing with every batch",
           "body": [
             {
               "block": "series",
@@ -1696,7 +2575,9 @@
               "word-max": "@word-max",
               "word-emitted": "@word-emitted",
               "word-chosen": "@chosen",
-              "word-suggested": "@suggested"
+              "word-suggested": "@suggested",
+              "word-why-suggested": "@why-suggested",
+              "word-why-selected": "@why-selected"
             },
             {
               "block": "paragraph",
@@ -1713,8 +2594,8 @@
     {
       "when": "{health-availability} < 60 and {calls} == \"direct-calls\"",
       "glyph": "rows",
-      "step": "Put a queue between admission and the partners (Partner calls, on the right): answer on the claim and let the queue hold the batch; failed requests fall to a twentieth and the pods stop holding batches.",
-      "because": "Failed requests run at {errors-mean} % against the {error-objective} % allowed, and {in-flight} batches wait in flight at peak."
+      "step": "Put a queue between admission and the partners (Partner calls, on the right): answer on the claim and let the queue hold the batch; failed submissions fall to a twentieth and the pods stop holding batches.",
+      "because": "Failed submissions run at {submission-failures-mean} % against the {error-objective} % allowed, and {in-flight} batches wait in flight at the busiest-hour average."
     },
     {
       "when": "{health-latency} < 50 and {retries} == \"no-retry\"",
@@ -1726,7 +2607,7 @@
       "when": "{health-capacity} < 30 and {scaling} == \"sized-pods\"",
       "glyph": "plus",
       "step": "Give the pods headroom (Pod headroom, on the right): half as many again, or twice.",
-      "because": "Headroom at peak is {headroom} %: {submissions-max} submissions a minute against {capacity-a-minute}."
+      "because": "Headroom at the busiest minute is {headroom} %: {submissions-max} submissions a minute against {capacity-a-minute}."
     },
     {
       "when": "{health-saturation} < 40 and {scaling} != \"pods-double\"",
@@ -1737,14 +2618,14 @@
     {
       "when": "{budget} < 25",
       "glyph": "siren",
-      "step": "Freeze releases until the error budget recovers: {budget} % is left and the burn rate is {burn}.",
-      "because": "Failed requests run at {errors-mean} % against the {error-objective} % the objective allows."
+      "step": "Freeze releases until the window's error budget recovers: {budget} % is left and the burn rate is {burn}.",
+      "because": "Failed submissions run at {submission-failures-mean} % against the {error-objective} % the objective allows."
     },
     {
       "when": "{health-availability} < 60",
       "glyph": "stopwatch",
-      "step": "Cut the partner timeout below {timeout} s, or add a region: {in-flight} batches held in flight at peak drive the failures.",
-      "because": "The failed-request rate follows the batches held at the timeout."
+      "step": "Cut the partner timeout below {timeout} s, or add a region: {in-flight} batches held in flight at the busiest-hour average drive the failures.",
+      "because": "Failed submissions run at {submission-failures-mean} % against the {error-objective} % the objective allows."
     },
     {
       "when": "{health-latency} < 50",
@@ -1753,15 +2634,114 @@
       "because": "A reply near the timeout holds batches in flight and fails requests."
     },
     {
-      "when": "{health-fit} < 100",
+      "when": "{unsupported-assumptions} > 0",
       "glyph": "assembly",
-      "step": "Return to the suggested architecture, or record why each choice over the suggestion stands.",
-      "because": "Fit is {health-fit} %: fifteen off for each candidate chosen over the suggestion."
+      "step": "Resolve the unsupported assumptions in these decisions: each is marked in the decision assessment and on its choice.",
+      "because": "{unsupported-assumptions} assumptions or thresholds for reconsidering do not hold in this situation."
+    },
+    {
+      "when": "{read-share} >= 95",
+      "glyph": "eye",
+      "step": "Examine status polling before scaling for it: why {reads} reads a batch, what each costs, and what freshness the stores need.",
+      "because": "Status reads are {read-share} % of the modeled requests at the busiest-hour average."
+    },
+    {
+      "when": "{on-time} < 99.9",
+      "glyph": "clock",
+      "step": "Chase the late confirmations: replay what misses the deadline and take the timeouts up with the partners.",
+      "because": "{missing-confirmations} batches a day reach the deadline unconfirmed; {partner-success} % of partner calls complete before the timeout."
     },
     {
       "glyph": "check-circle",
       "step": "No remediation: hold the configuration and watch the burn rate ({burn}) and the headroom ({headroom} %).",
       "because": "Health is {health}: every part is within its band."
     }
-  ]
+  ],
+  "decisions": {
+    "exposure": {
+      "label": "First exposure of a change",
+      "about": "How much of the estate a change reaches first.",
+      "options": [
+        {
+          "when": "{batches-a-day} >= 500",
+          "pick": "canary-stores",
+          "because": "{batches-a-day} batches a day: one store in twenty keeps what a bad change reaches small, and still sends enough batches to judge it."
+        },
+        {
+          "pick": "quarter-stores",
+          "because": "{batches-a-day} batches a day: a quarter of the stores is needed to judge a change within a closing."
+        }
+      ],
+      "candidates": [
+        "canary-stores",
+        "quarter-stores",
+        "all-stores"
+      ],
+      "assessment": {
+        "canary-stores": {
+          "requirement": "Routes one store in twenty to the new release while the rest stay on the old; a cohort's batches stay apart.",
+          "envelope": "One store in twenty of {stores}, about a twentieth of {batches-a-day} batches a day.",
+          "operability": "Needs routing by store at the gateway and a release that serves two versions at once.",
+          "cost": "Two versions run side by side for the stage.",
+          "because": "Selected where the estate is large enough that a twentieth still judges the change within a closing.",
+          "assumes": [
+            {
+              "words": "A twentieth of the stores still sends enough batches to judge the change.",
+              "holds": "{batches-a-day} >= 500"
+            },
+            {
+              "words": "Stores can be routed by cohort at the gateway."
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "Fewer than 500 batches a day: a twentieth judges too little.",
+              "when": "{batches-a-day} < 500"
+            }
+          ]
+        },
+        "quarter-stores": {
+          "requirement": "Routes a quarter of the stores to the new release while the rest stay on the old; a cohort's batches stay apart.",
+          "envelope": "A quarter of {stores}, about a quarter of {batches-a-day} batches a day.",
+          "operability": "Needs routing by store at the gateway and a release that serves two versions at once.",
+          "cost": "Two versions run side by side for the stage.",
+          "because": "Selected where the estate is small enough that a quarter is needed to judge the change within a closing.",
+          "assumes": [
+            {
+              "words": "The estate is small enough that a quarter is needed to judge the change.",
+              "holds": "{batches-a-day} < 500"
+            },
+            {
+              "words": "Stores can be routed by cohort at the gateway."
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "500 batches a day or more: a smaller cohort would judge the change as well.",
+              "when": "{batches-a-day} >= 500"
+            }
+          ]
+        },
+        "all-stores": {
+          "requirement": "No cohort: every store takes the change at once.",
+          "envelope": "{batches-a-day} batches a day, all exposed.",
+          "operability": "Nothing to route.",
+          "cost": "Nothing extra.",
+          "because": "Selected only where a change cannot run beside the old version.",
+          "assumes": [
+            {
+              "words": "Every store's arrivals over τ stay within the stage's budget, even at the hour's average.",
+              "holds": "{peak-submissions} * {tau} * 60 <= {stage-budget}"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "Every store's arrivals over τ pass the stage's budget at the hour's average.",
+              "when": "{peak-submissions} * {tau} * 60 > {stage-budget}"
+            }
+          ]
+        }
+      }
+    }
+  }
 }

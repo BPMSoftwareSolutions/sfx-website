@@ -79,6 +79,8 @@
 .sd-tile-note{flex:0 1 auto;min-width:0;margin-left:8px;font-size:11.5px;color:var(--sd-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.8}
 .sd-tile-body{min-width:0}
 .sd-tile-wrap-true .sd-tile-title{white-space:normal;line-height:1.3}
+.sd-tile-wrap-true .sd-tile-head{flex-wrap:wrap;align-items:flex-start}
+.sd-tile-wrap-true .sd-tile-note{order:3;flex:1 0 100%;margin:3px 0 0;white-space:normal}
 
 /* The charts: inline SVG scaled to the tile; the tone sets currentColor. */
 .ch{display:block;width:100%;height:auto;overflow:visible}
@@ -163,6 +165,60 @@
 .sd-ic .ws-mark{width:18px;height:18px}
 .sd-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11.5px;line-height:1.4;color:var(--sd-text);background:color-mix(in srgb,var(--sd-accent) 24%,transparent)}
 .sd-chip .ws-mark{width:14px;height:14px}
+/* The basis of the values a tile draws, in its header, one badge for each basis: its popup opens over the tile under the title, listing the values that rest on it,
+ * and the key drivers give way to it. A badge's tone is the dashboard's own. */
+.sd-basis{display:inline-flex;flex:none;align-items:center;gap:4px;margin-left:8px}
+.sd-basis .ws-basis{position:static}
+.sd-basis .ws-basis-pop{top:40px;left:10px;right:10px;width:auto;min-width:0;max-width:none}
+.sd-basis-row{display:block;font-size:11.5px;color:var(--sd-muted)}
+.sd-basis-row b{font-weight:500;color:var(--sd-text)}
+.sd .sd-tile:has(.sd-basis:hover) .sd-tile-drivers,.sd .sd-tile:has(.sd-basis:focus-within) .sd-tile-drivers{opacity:0;visibility:hidden}
+.sd .ws-basis{--ws-basis:var(--sd-accent)}
+.sd .ws-basis[data-basis="calculated"]{--ws-basis:var(--sd-good)}
+.sd .ws-basis[data-basis="assumption"]{--ws-basis:var(--sd-fair)}
+.sd .ws-basis[data-basis="judgment"]{--ws-basis:var(--sd-violet)}
+.sd .ws-basis:focus-visible{outline-color:var(--sd-accent)}
+.sd .ws-basis-pop{border-color:var(--sd-line);background:var(--sd-tile);color:var(--sd-text)}
+.sd .ws-basis-about{color:var(--sd-muted)}
+/* A thing the situation reaches only as a related one (it shares the sampling step, or only decides that the thing exists or is drawn): dashed and quieter, a chip and a map icon alike. */
+.sd-chip[data-via]:not([data-via="value"]){border:1px dashed var(--sd-muted);background:transparent;color:var(--sd-muted)}
+.sd-ic[data-via]:not([data-via="value"]){color:var(--sd-muted);background:transparent;outline:1.5px dashed var(--sd-muted);outline-offset:-1px}
+.sd-ic[data-via]:not([data-via="value"]):focus-visible{outline:2px solid var(--sd-accent);outline-offset:1px}
+.sd-ic[data-via]:not([data-via="value"]) .ws-mark{opacity:.6}
+/* The decision assessment: a card for each decision, its pick and the questions it is held to here, the assumptions and thresholds each with its state. */
+.sd-as{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.sd-as-card{position:relative;display:grid;gap:10px;align-content:start;min-width:0;box-sizing:border-box;padding:12px 14px;border:1px solid var(--sd-line);border-radius:14px;background:color-mix(in srgb,var(--sd-text) 3%,transparent)}
+.sd-as-card[data-chosen]{border-color:color-mix(in srgb,var(--sd-violet) 55%,var(--sd-line))}
+.sd-as-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.sd-as-head h4{margin:0;font-size:13.5px;font-weight:500;color:var(--sd-text)}
+.sd-as-art{display:inline-flex;flex:none;color:var(--sd-violet)}
+.sd-as-art .ws-mark{width:28px;height:28px}
+.sd-as-art:empty{display:none}
+.sd-as-pick{font-size:12.5px;color:var(--sd-muted)}
+.sd-as-tag{padding:1px 8px;border-radius:999px;font-size:11px;color:var(--sd-text);background:color-mix(in srgb,var(--sd-violet) 22%,transparent)}
+.sd-as-head .ws-basis{position:static;margin-left:auto}
+.sd-as-head .ws-basis-pop{top:48px;left:10px;right:10px;width:auto;min-width:0;max-width:none}
+.sd-as-list{display:grid;gap:1px;margin:0;font-size:12.5px;line-height:1.45}
+.sd-as-list dt{margin-top:7px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--sd-muted)}
+.sd-as-list dt:first-child{margin-top:0}
+.sd-as-list dd{margin:0;color:var(--sd-text)}
+.sd-as-states{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.sd-as-states li{position:relative;padding-left:14px}
+.sd-as-states li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--sd-muted)}
+.sd-as-states li[data-state="holds"]::before,.sd-as-states li[data-state="not-reached"]::before{background:var(--sd-good)}
+.sd-as-states li[data-state="fails"]::before,.sd-as-states li[data-state="reached"]::before{background:var(--sd-poor)}
+.sd-as-states li[data-state="unverified"]::before{background:var(--sd-fair)}
+.sd-as-states li[data-state="fails"] b,.sd-as-states li[data-state="reached"] b{color:var(--sd-poor)}
+.sd-as-states li[data-state="unverified"] b{color:var(--sd-fair)}
+/* A row of named values: the label with its glyph, the value in large figures with its unit and its basis. A basis popup opens as wide as the value's cell. */
+.sd-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px;margin:0}
+.sd-fact{position:relative;display:grid;gap:3px;align-content:start;min-width:0;padding:8px 10px;border:1px solid var(--sd-line);border-radius:12px}
+.sd-fact dt{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--sd-muted)}
+.sd-fact dd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:18px;font-variant-numeric:tabular-nums;color:var(--sd-text)}
+.sd-fact dd b{font-weight:500;letter-spacing:-.02em}
+.sd-fact small{font-size:11px;color:var(--sd-muted)}
+.sd-fact .ws-basis{position:static}
+.sd-fact .ws-basis-pop{top:calc(100% + 4px);left:0;right:0;width:auto;min-width:0;max-width:none}
 .sd-head-glyph{display:inline-flex;margin-right:8px;color:var(--sd-accent);vertical-align:-2px}
 .sd .wb-section-h h2{display:flex;align-items:center;gap:8px}
 .sd-tile-glyph{display:inline-flex;flex:none;margin-right:6px;color:var(--sd-muted)}

@@ -2,7 +2,7 @@
   "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
   "id": "impact-map",
   "label": "Impact map",
-  "meaning": "The map from the situation to the tiles, one row per control: its painted tile and name, then what it reaches at each level as icons (a result, a decision's product mark, a signal, a derived value, a tile). Each icon opens a popup on hover or focus with what it indicates at full fidelity, and links to the component it maps, which lights. No words stand where an icon guides.",
+  "meaning": "The map from the situation to the tiles, one row per control: its painted tile and name, then what it reaches at each level as icons (a result, a decision's product mark, a signal, a derived value, a tile). Each icon opens a popup on hover or focus with what it indicates at full fidelity, and links to the component it maps, which lights. A related thing is dashed and says how.",
   "slots": {
     "rows": {
       "kind": "list",
@@ -116,6 +116,14 @@
     "word-suggested": {
       "kind": "text",
       "required": true
+    },
+    "word-why-suggested": {
+      "kind": "text",
+      "about": "The word for the reason a thing is suggested (Why suggested), before it in a popup. Absent: the reason stands alone."
+    },
+    "word-why-selected": {
+      "kind": "text",
+      "about": "The word for the reason a thing is selected (Why selected), before it in a popup. Absent: the reason stands alone."
     }
   },
   "parts": [
@@ -323,7 +331,31 @@
                           "tag": "span",
                           "class": "sd-pop-line",
                           "when": "@r/because",
-                          "text": "@r/because"
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-suggested",
+                              "when": "@word-why-suggested"
+                            },
+                            {
+                              "text": "@r/because"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@r/selected-because",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-selected",
+                              "when": "@word-why-selected"
+                            },
+                            {
+                              "text": "@r/selected-because"
+                            }
+                          ]
                         },
                         {
                           "tag": "span",
@@ -336,6 +368,12 @@
                           "class": "sd-pop-line",
                           "when": "@r/about",
                           "text": "@r/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@r/basis-word",
+                          "text": "@r/basis-word"
                         },
                         {
                           "tag": "span",
@@ -440,7 +478,8 @@
                   "class": "sd-ic sd-ic-{@x/kind}",
                   "attrs": {
                     "href": "#{@x/anchor}",
-                    "aria-label": "@x/label"
+                    "aria-label": "@x/label",
+                    "data-via": "@x/via"
                   },
                   "each": "@r/configuration",
                   "as": "x",
@@ -527,7 +566,31 @@
                           "tag": "span",
                           "class": "sd-pop-line",
                           "when": "@x/because",
-                          "text": "@x/because"
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-suggested",
+                              "when": "@word-why-suggested"
+                            },
+                            {
+                              "text": "@x/because"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/selected-because",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-selected",
+                              "when": "@word-why-selected"
+                            },
+                            {
+                              "text": "@x/selected-because"
+                            }
+                          ]
                         },
                         {
                           "tag": "span",
@@ -540,6 +603,18 @@
                           "class": "sd-pop-line",
                           "when": "@x/about",
                           "text": "@x/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/basis-word",
+                          "text": "@x/basis-word"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/related",
+                          "text": "@x/via-word"
                         },
                         {
                           "tag": "span",
@@ -622,7 +697,8 @@
                   "class": "sd-ic sd-ic-{@x/kind}",
                   "attrs": {
                     "href": "#{@x/anchor}",
-                    "aria-label": "@x/label"
+                    "aria-label": "@x/label",
+                    "data-via": "@x/via"
                   },
                   "each": "@r/signals",
                   "as": "x",
@@ -709,7 +785,31 @@
                           "tag": "span",
                           "class": "sd-pop-line",
                           "when": "@x/because",
-                          "text": "@x/because"
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-suggested",
+                              "when": "@word-why-suggested"
+                            },
+                            {
+                              "text": "@x/because"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/selected-because",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-selected",
+                              "when": "@word-why-selected"
+                            },
+                            {
+                              "text": "@x/selected-because"
+                            }
+                          ]
                         },
                         {
                           "tag": "span",
@@ -722,6 +822,18 @@
                           "class": "sd-pop-line",
                           "when": "@x/about",
                           "text": "@x/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/basis-word",
+                          "text": "@x/basis-word"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/related",
+                          "text": "@x/via-word"
                         },
                         {
                           "tag": "span",
@@ -804,7 +916,8 @@
                   "class": "sd-ic sd-ic-{@x/kind}",
                   "attrs": {
                     "href": "#{@x/anchor}",
-                    "aria-label": "@x/label"
+                    "aria-label": "@x/label",
+                    "data-via": "@x/via"
                   },
                   "each": "@r/derived",
                   "as": "x",
@@ -891,7 +1004,31 @@
                           "tag": "span",
                           "class": "sd-pop-line",
                           "when": "@x/because",
-                          "text": "@x/because"
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-suggested",
+                              "when": "@word-why-suggested"
+                            },
+                            {
+                              "text": "@x/because"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/selected-because",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-selected",
+                              "when": "@word-why-selected"
+                            },
+                            {
+                              "text": "@x/selected-because"
+                            }
+                          ]
                         },
                         {
                           "tag": "span",
@@ -904,6 +1041,18 @@
                           "class": "sd-pop-line",
                           "when": "@x/about",
                           "text": "@x/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/basis-word",
+                          "text": "@x/basis-word"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/related",
+                          "text": "@x/via-word"
                         },
                         {
                           "tag": "span",
@@ -986,7 +1135,8 @@
                   "class": "sd-ic sd-ic-{@x/kind}",
                   "attrs": {
                     "href": "#{@x/anchor}",
-                    "aria-label": "@x/label"
+                    "aria-label": "@x/label",
+                    "data-via": "@x/via"
                   },
                   "each": "@r/views",
                   "as": "x",
@@ -1073,7 +1223,31 @@
                           "tag": "span",
                           "class": "sd-pop-line",
                           "when": "@x/because",
-                          "text": "@x/because"
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-suggested",
+                              "when": "@word-why-suggested"
+                            },
+                            {
+                              "text": "@x/because"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/selected-because",
+                          "children": [
+                            {
+                              "tag": "small",
+                              "text": "@word-why-selected",
+                              "when": "@word-why-selected"
+                            },
+                            {
+                              "text": "@x/selected-because"
+                            }
+                          ]
                         },
                         {
                           "tag": "span",
@@ -1086,6 +1260,18 @@
                           "class": "sd-pop-line",
                           "when": "@x/about",
                           "text": "@x/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/basis-word",
+                          "text": "@x/basis-word"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-pop-line",
+                          "when": "@x/related",
+                          "text": "@x/via-word"
                         },
                         {
                           "tag": "span",

@@ -91,6 +91,27 @@
 .ws-choice-why{color:var(--text)}
 .ws-choice-use{display:grid;gap:4px;min-width:0;margin-top:4px;font-size:12px;color:var(--muted)}
 .ws-choice-use .ws-control-select{width:100%}
+/* The basis of a value (a calculated result, a modeling assumption, an engineering judgment): a small badge in the tone of what it rests on, its popup on
+ * hover or focus, with no script. In a control the popup opens under the label, as wide as the control. */
+.ws-basis{--ws-basis:var(--accent-light);position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;color:var(--ws-basis);background:color-mix(in srgb,var(--ws-basis) 16%,transparent);vertical-align:middle;cursor:help}
+.ws-basis[data-basis="calculated"]{--ws-basis:var(--green)}
+.ws-basis[data-basis="assumption"]{--ws-basis:var(--gold)}
+.ws-basis[data-basis="judgment"]{--ws-basis:var(--orchid)}
+.ws-basis:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ws-basis-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:7;display:flex;flex-direction:column;gap:3px;width:max-content;min-width:200px;max-width:300px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--bg-2);box-shadow:0 10px 28px rgba(0,0,0,.35);font-size:12px;font-weight:400;line-height:1.4;color:var(--text);text-align:left;white-space:normal;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .25s,visibility .15s .25s}
+.ws-basis:hover .ws-basis-pop,.ws-basis:focus .ws-basis-pop,.ws-basis:focus-within .ws-basis-pop{opacity:1;visibility:visible}
+.ws-basis-word{font-size:13px;font-weight:500;color:var(--ws-basis)}
+.ws-basis-about{color:var(--muted)}
+.ws-control-main{position:relative}
+.ws-control .ws-basis{position:static;margin-left:4px}
+.ws-control .ws-basis-pop{top:26px;right:0;width:auto;min-width:0;max-width:none}
+/* The assumptions that do not hold here, under a choice's reasons, each with its state. */
+.ws-choice-unsupported{display:grid;gap:4px;margin:2px 0 0;padding:0;list-style:none}
+.ws-choice-unsupported li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:6px;align-items:start;font-size:12px;line-height:1.45;color:var(--text)}
+.ws-choice-unsupported .wb-i{margin-top:2px;color:var(--danger)}
+.ws-choice-unsupported li[data-state="unverified"] .wb-i{color:var(--gold)}
+.ws-choice-unsupported li[data-state="fails"] b,.ws-choice-unsupported li[data-state="reached"] b{color:var(--danger)}
+.ws-choice-unsupported li[data-state="unverified"] b{color:var(--gold)}
 .ws-mark{display:block;width:34px;height:34px;object-fit:contain}
 .ws-tile{display:block;width:64px;height:64px;object-fit:cover}
 

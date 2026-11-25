@@ -5,6 +5,9 @@
  * its shape over the span (flat; day: a daily curve that peaks at an hour, as much of the day's volume in that hour as the situation says; growth: a
  * rise to the level; walk: a random walk around it), its noise, its spikes (and how high), its floor, how many rows it has (a series per partner, say)
  * and what each row is called, its span in hours and its step in minutes, and when it exists at all (a cache's hits, when the design has a cache).
+ * A signal may instead be combined from earlier ones (`from`: an alias for each source signal, `is`: a formula over the aliases): evaluated at every
+ * point with each alias standing for that source's value at that point, so the combination is always the same points as its sources; it takes its
+ * first source's span, step and end, and is nothing (without a finding) when a source is nothing; a source no earlier signal names is a finding.
  * Every number comes from a generator seeded by the signal's name, so the same situation draws the same series every time and a check reads the same
  * words; the generator's own constants (how many points, a spike's shape, a walk's bounds, the rows' spread) are the layer's policy (data/layer.json
  * signals), not literals here. Nothing here is measured: a design of what the dashboard would show, which the build replaces with the estate's own
@@ -93,20 +96,50 @@ export function signalsOf(decl, at, finding, P) {
     if (d.when !== undefined) {
       try { if (!truthy(evaluate(d.when, look))) { out[name] = undefined; continue; } } catch (e) { finding(`signal ${name}: when: ${/** @type {Error} */ (e).message}`); out[name] = undefined; continue; }
     }
-    const level = num(d.level, 0, 'level'), spikeTo = num(d['spike-to'], 0, 'spike-to'), growth = num(d.growth, 0.3, 'growth');
-    const shareGiven = num(d['peak-share'], 25, 'peak share'), share = shareGiven > 1 ? shareGiven / 100 : shareGiven;
-    // The span (hours) and the step (minutes) may follow the situation too (a range the person picks); the step keeps a series under 600 points.
-    const span = Math.max(1, num(d.span, 24, 'span')), step = Math.max(num(d.step, 5, 'step'), (span * 60) / P.points), n = Math.max(2, Math.round((span * 60) / step)), digits = d.digits ?? 1, perHour = Math.max(1, Math.round(60 / step));
-    const o = { share, spikeTo, span, growth, spikes: Math.max(0, Math.round(num(d.spikes, 0, 'spikes'))) }, rnd = random(hash(name) ^ (d.seed ?? 0));
-    const series = seriesOf(d, level, n, o, rnd, P).map((v) => round(v, digits));
-    const rowCount = Math.max(0, Math.round(num(d.rows, 0, 'rows')));
-    const rows = rowCount ? Array.from({ length: rowCount }, (_, r) => seriesOf(d, level * (P.rows[0] + P.rows[1] * ((r * 7) % 5) / 4), n, o, random(hash(`${name}:${r}`)), P).map((v) => round(v, digits))) : undefined;
+    /** @type {number[]} */
+    let series;
+    /** @type {number[][] | undefined} */
+    let rows;
+    let span, step, end, digits = d.digits ?? 1;
+    if (d.from !== undefined) {
+      // A combined signal: its sources are earlier signals, each under its alias; every point is `is` over that point's values.
+      const aliases = Object.entries(/** @type {Record<string, string>} */ (d.from));
+      const unknown = aliases.filter(([, src]) => !(src in out));
+      for (const [alias, src] of unknown) finding(`signal ${name}: from ${alias} names ${src}, which no earlier signal is`);
+      if (unknown.length || aliases.some(([, src]) => out[src] === undefined)) { out[name] = undefined; continue; }
+      /** @type {Record<string, any>} */
+      const sources = Object.fromEntries(aliases.map(([alias, src]) => [alias, out[src]]));
+      const first = sources[aliases[0][0]];
+      if (aliases.some(([alias]) => sources[alias].series.length !== first.series.length)) { finding(`signal ${name}: its sources do not have the same number of points`); out[name] = undefined; continue; }
+      const floor = d.floor ?? 0;
+      let broken = false;
+      series = first.series.map((/** @type {number} */ _, /** @type {number} */ i) => {
+        let v = 0;
+        try {
+          v = Number(evaluate(String(d.is), (n) => (n in sources ? sources[n].series[i] : look(n))));
+          if (!Number.isFinite(v)) { if (!broken) finding(`signal ${name}: is ${d.is} comes to ${v}, not a number`); broken = true; v = 0; }
+        } catch (e) { if (!broken) finding(`signal ${name}: is: ${/** @type {Error} */ (e).message}`); broken = true; }
+        return round(Math.max(floor, v), digits);
+      });
+      ({ span, step, end } = first);
+    } else {
+      const level = num(d.level, 0, 'level'), spikeTo = num(d['spike-to'], 0, 'spike-to'), growth = num(d.growth, 0.3, 'growth');
+      const shareGiven = num(d['peak-share'], 25, 'peak share'), share = shareGiven > 1 ? shareGiven / 100 : shareGiven;
+      // The span (hours) and the step (minutes) may follow the situation too (a range the person picks); the step keeps a series under 600 points.
+      span = Math.max(1, num(d.span, 24, 'span')); step = Math.max(num(d.step, 5, 'step'), (span * 60) / P.points); end = d.end ?? 24;
+      const n = Math.max(2, Math.round((span * 60) / step));
+      const o = { share, spikeTo, span, growth, spikes: Math.max(0, Math.round(num(d.spikes, 0, 'spikes'))) }, rnd = random(hash(name) ^ (d.seed ?? 0));
+      series = seriesOf(d, level, n, o, rnd, P).map((v) => round(v, digits));
+      const rowCount = Math.max(0, Math.round(num(d.rows, 0, 'rows')));
+      rows = rowCount ? Array.from({ length: rowCount }, (_, r) => seriesOf(d, level * (P.rows[0] + P.rows[1] * ((r * 7) % 5) / 4), n, o, random(hash(`${name}:${r}`)), P).map((v) => round(v, digits))) : undefined;
+    }
+    const perHour = Math.max(1, Math.round(60 / step));
     /** Each hour's mean and sum of a series. @param {number[]} xs */
     const byHour = (xs) => { /** @type {number[]} */ const means = [], sums = []; for (let h = 0; h < Math.ceil(xs.length / perHour); h += 1) { const slice = xs.slice(h * perHour, (h + 1) * perHour), sum = slice.reduce((a, b) => a + b, 0); means.push(round(sum / slice.length, digits)); sums.push(round(sum, digits)); } return { means, sums }; };
     const { means: hours, sums: totals } = byHour(series);
     const s = stats(series), first = series.slice(0, perHour), start = first.reduce((a, b) => a + b, 0) / first.length;
     out[name] = {
-      label: d.label, unit: d.unit, digits, span, end: d.end ?? 24, step, series, hours, totals,
+      label: d.label, unit: d.unit, digits, span, end, step, series, hours, totals,
       ...(rows ? { rows, rowHours: rows.map((r) => byHour(r).means), names: rows.map((_, i) => String(d['row-label'] ?? '{n}').replace('{n}', String(i + 1))) } : {}),
       now: round(s.now, digits), min: round(s.min, digits), max: round(s.max, digits), mean: round(s.mean, digits), p95: round(s.p95, digits), sum: round(s.sum, digits),
       // The change over the span: the last point against the first hour's mean, as a number and as a share of it.

@@ -22,7 +22,10 @@
     "architecture-title": "The architecture",
     "use": "Use",
     "suggested": "Suggested",
-    "chosen": "Chosen by you"
+    "chosen": "Chosen by you",
+    "why-suggested": "Why suggested",
+    "why-selected": "Why selected",
+    "not-holding": "Does not hold here"
   },
   "theme": "light",
   "reads": {
@@ -73,6 +76,7 @@
       "step": 1,
       "unit": "stores",
       "about": "Stores that settle at closing.",
+      "basis": "assumption",
       "glyph": "company",
       "picture": "situation-icon-stores"
     },
@@ -85,7 +89,8 @@
       "step": 1,
       "unit": "a day",
       "glyph": "ledger",
-      "picture": "situation-icon-batch"
+      "picture": "situation-icon-batch",
+      "basis": "assumption"
     },
     "peak": {
       "label": "Share of batches in the busiest hour",
@@ -96,7 +101,8 @@
       "step": 5,
       "unit": "%",
       "glyph": "stopwatch",
-      "picture": "situation-icon-peak"
+      "picture": "situation-icon-peak",
+      "basis": "assumption"
     },
     "reads": {
       "label": "Status reads per batch",
@@ -107,7 +113,8 @@
       "step": 1,
       "unit": "reads",
       "glyph": "eye",
-      "picture": "situation-icon-reads"
+      "picture": "situation-icon-reads",
+      "basis": "assumption"
     },
     "timeout": {
       "label": "Partner reply timeout",
@@ -118,7 +125,8 @@
       "step": 1,
       "unit": "s",
       "glyph": "hourglass",
-      "picture": "situation-icon-timeout"
+      "picture": "situation-icon-timeout",
+      "basis": "judgment"
     },
     "size": {
       "label": "Batch size",
@@ -129,7 +137,8 @@
       "step": 10,
       "unit": "KB",
       "glyph": "measure",
-      "picture": "situation-icon-size"
+      "picture": "situation-icon-size",
+      "basis": "assumption"
     },
     "retention": {
       "label": "Years of evidence kept",
@@ -140,7 +149,8 @@
       "step": 1,
       "unit": "years",
       "glyph": "calendar",
-      "picture": "situation-icon-retention"
+      "picture": "situation-icon-retention",
+      "basis": "judgment"
     },
     "regions": {
       "label": "Regions",
@@ -151,7 +161,8 @@
       "step": 1,
       "unit": "regions",
       "glyph": "globe",
-      "picture": "situation-icon-regions"
+      "picture": "situation-icon-regions",
+      "basis": "judgment"
     },
     "partners": {
       "label": "Settlement partners",
@@ -162,7 +173,8 @@
       "step": 1,
       "unit": "partners",
       "glyph": "handover",
-      "picture": "situation-icon-partners"
+      "picture": "situation-icon-partners",
+      "basis": "assumption"
     },
     "protocol": {
       "label": "Partner interface",
@@ -179,6 +191,7 @@
         }
       ],
       "about": "How the partner takes a batch and returns its confirmation.",
+      "basis": "assumption",
       "glyph": "protocol",
       "picture": "situation-icon-interface"
     },
@@ -200,7 +213,8 @@
           "label": "99.99 %"
         }
       ],
-      "about": "What the retailer is promised: the share of requests admission answers.",
+      "about": "What the retailer is promised: the share of eligible batch submissions admission accepts. Status reads are counted apart.",
+      "basis": "judgment",
       "glyph": "check-circle"
     }
   },
@@ -210,56 +224,72 @@
       "label": "Batches a day",
       "unit": "batches",
       "digits": 0,
-      "glyph": "ledger"
+      "glyph": "ledger",
+      "about": "Stores times the batches each one sends: the situation's two inputs multiplied."
     },
     "peak-submissions": {
       "is": "{batches-a-day} * {peak} / 100 / 3600",
-      "label": "Peak submissions",
+      "label": "Busiest-hour average submissions",
       "unit": "a second",
       "digits": 2,
-      "glyph": "trend"
+      "glyph": "trend",
+      "about": "Batches a day, the share the busiest hour holds, over the 3,600 seconds of an hour: an average over that hour, not the bursts inside it."
     },
     "peak-reads": {
       "is": "{peak-submissions} * {reads}",
-      "label": "Peak status reads",
+      "label": "Busiest-hour average status reads",
       "unit": "a second",
       "digits": 1,
-      "glyph": "eye"
+      "glyph": "eye",
+      "about": "Submissions a second times the status reads each batch draws, as the situation assumes."
     },
     "requests": {
       "is": "{peak-submissions} + {peak-reads}",
-      "label": "Peak requests",
+      "label": "Busiest-hour average request rate",
       "unit": "a second",
       "digits": 1,
-      "glyph": "route"
+      "glyph": "route",
+      "about": "The submissions and the status reads together: every request the gateway counts, at the busiest-hour average."
+    },
+    "read-share": {
+      "is": "100 * {peak-reads} / {requests}",
+      "label": "Status reads' share of requests",
+      "unit": "%",
+      "digits": 1,
+      "glyph": "eye",
+      "about": "Of the gateway requests the model counts, the share that are status polls, from the reads per batch the situation assumes: a place to look before scaling for them."
     },
     "in-flight": {
       "is": "{peak-submissions} * {timeout}",
-      "label": "Batches in flight at peak",
+      "label": "Batches in flight, busiest-hour average",
       "unit": "batches",
       "digits": 1,
-      "glyph": "hourglass"
+      "glyph": "hourglass",
+      "about": "Submissions a second times the partner timeout: the batches waiting on a partner when each waits the whole timeout."
     },
     "claims-gb": {
-      "is": "{batches-a-day} * 365 * {retention} * {size} / 1048576",
+      "is": "{batches-a-day} * 365 * {retention} * {size} / 1000000",
       "label": "Claims kept",
       "unit": "GB",
       "digits": 1,
-      "glyph": "database"
+      "glyph": "database",
+      "about": "Raw batch payload kept, in decimal units (a GB is 1,000,000 KB), before replication, compression or indexes."
     },
     "events-a-day": {
       "is": "{batches-a-day} * (6 + {reads})",
       "label": "Evidence events a day",
       "unit": "events",
       "digits": 0,
-      "glyph": "statement"
+      "glyph": "statement",
+      "about": "Six events a batch (receipt, claim, effect, confirmation, status, reconciliation) and one for every read: an assumption of the evidence model."
     },
     "objective-value": {
       "is": "if({objective} == \"four-nines\", 99.99, if({objective} == \"three-nines-five\", 99.95, 99.9))",
       "label": "Availability objective",
       "unit": "%",
       "digits": 2,
-      "glyph": "target"
+      "glyph": "target",
+      "about": "The objective the situation picked, as the percentage the decisions compare against."
     }
   },
   "decisions": {
@@ -279,7 +309,47 @@
       "candidates": [
         "api-gateway",
         "apigee"
-      ]
+      ],
+      "assessment": {
+        "api-gateway": {
+          "requirement": "A managed gateway in front of the service: authentication and routing from an API definition.",
+          "envelope": "One partner and one region's front.",
+          "operability": "Little to run; the team owns the API definition.",
+          "cost": "Billed by calls.",
+          "because": "Selected where one partner and one region need only a front door.",
+          "assumes": [
+            {
+              "words": "One partner and one region.",
+              "holds": "{partners} == 1 and {regions} == 1"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "A second partner or region joins.",
+              "when": "{partners} >= 2 or {regions} >= 2"
+            }
+          ]
+        },
+        "apigee": {
+          "requirement": "API management in front of the service: keys, quotas, products for each partner, analytics, across regions.",
+          "envelope": "{partners} partners across {regions} regions behind one front.",
+          "operability": "Needs a team that runs API products and environments.",
+          "cost": "Billed by subscription or by calls and environments: the larger fixed cost of the two.",
+          "because": "Selected where several partners or regions share the front door.",
+          "assumes": [
+            {
+              "words": "More than one partner or region shares the front.",
+              "holds": "{partners} >= 2 or {regions} >= 2"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "One partner and one region.",
+              "when": "{partners} == 1 and {regions} == 1"
+            }
+          ]
+        }
+      }
     },
     "compute": {
       "label": "Compute runtime",
@@ -287,17 +357,67 @@
         {
           "when": "{requests} >= 25 or {regions} >= 2",
           "pick": "gke",
-          "because": "{requests} requests a second at peak, or more than one region, need a cluster you schedule, roll out to and roll back."
+          "because": "{requests} requests a second at the busiest-hour average, or more than one region, need a cluster you schedule, roll out to and roll back."
         },
         {
           "pick": "cloud-run",
-          "because": "{requests} requests a second at peak fits a request-scaled runtime that scales to zero between closings."
+          "because": "{requests} requests a second at the busiest-hour average fits a request-scaled runtime that scales to zero between closings."
         }
       ],
       "candidates": [
         "cloud-run",
         "gke"
-      ]
+      ],
+      "assessment": {
+        "cloud-run": {
+          "requirement": "Serves admission and status over HTTPS and scales with requests; the claim is written before the answer, so a cold instance costs time, never a claim. Evidence: the scenarios' admission tests and a load test at the busiest minute.",
+          "envelope": "Scales out by instances, each taking a set number of requests at once; here {requests} requests a second at the busiest-hour average.",
+          "operability": "No cluster to run: the team owns the service, its revisions and traffic splits; recovery is a revision rollback.",
+          "cost": "Billed for the CPU and memory instances hold while they serve (or all the time, with CPU always allocated); a minimum of instances costs while idle.",
+          "because": "Selected where the team runs no cluster and the load comes in bursts at closing: it scales to zero between closings.",
+          "assumes": [
+            {
+              "words": "The load and the regions stay under the line this design draws for a cluster: under 25 requests a second, in one region.",
+              "holds": "{requests} < 25 and {regions} == 1"
+            },
+            {
+              "words": "Cold starts at the first closing stay inside the reply time: measured, not assumed."
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "The busiest-hour average passes 25 requests a second.",
+              "when": "{requests} >= 25"
+            },
+            {
+              "words": "A second region joins.",
+              "when": "{regions} >= 2"
+            }
+          ]
+        },
+        "gke": {
+          "requirement": "Runs the settlement service as pods you schedule, roll out and roll back, across regions; the claim is written before the answer. Evidence: the scenarios' admission tests on the cluster and a rehearsed rollback.",
+          "envelope": "Scales by nodes and pods; here {requests} requests a second at the busiest-hour average across {regions} regions.",
+          "operability": "Needs a platform team that runs clusters: upgrades, node pools, policies, on-call; recovery is a rollout undo.",
+          "cost": "Billed for the nodes (or the pods' requests, with Autopilot) whether or not a closing is under way, plus a cluster fee; the team's time is the larger cost.",
+          "because": "Selected where the company already runs clusters with a platform team, or the load and the regions outgrow a request-scaled runtime.",
+          "assumes": [
+            {
+              "words": "The load or the regions justify a cluster.",
+              "holds": "{requests} >= 25 or {regions} >= 2"
+            },
+            {
+              "words": "A platform team already operates GKE for this company."
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "Under five requests a second at the busiest-hour average in one region: the cluster idles between closings.",
+              "when": "{requests} < 5 and {regions} == 1"
+            }
+          ]
+        }
+      }
     },
     "store": {
       "label": "Authoritative store",
@@ -315,7 +435,55 @@
       "candidates": [
         "cloud-sql",
         "spanner"
-      ]
+      ],
+      "assessment": {
+        "cloud-sql": {
+          "requirement": "A relational store with transactions for claims, effects and confirmations, a standby in another zone. Evidence: the idempotency and reconciliation scenarios run against it.",
+          "envelope": "{peak-submissions} submissions a second at the busiest-hour average; one primary takes every write.",
+          "operability": "A managed PostgreSQL: the team owns schema changes, connection limits and failover drills; recovery is point-in-time restore and failover.",
+          "cost": "Billed for the instance's vCPUs, memory and storage, the standby's too, all day.",
+          "because": "Selected where one region holds every store and the objective allows a zonal failover.",
+          "assumes": [
+            {
+              "words": "One region serves every store.",
+              "holds": "{regions} == 1"
+            },
+            {
+              "words": "The objective allows the minutes a failover takes.",
+              "holds": "{objective-value} < 99.99"
+            },
+            {
+              "words": "One primary takes the writes.",
+              "holds": "{peak-submissions} < 1"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "Submissions pass one a second at the busiest-hour average.",
+              "when": "{peak-submissions} >= 1"
+            }
+          ]
+        },
+        "spanner": {
+          "requirement": "A relational store whose transactions span zones or regions, for claims that must survive their loss.",
+          "envelope": "Scales by compute capacity; here {peak-submissions} submissions a second.",
+          "operability": "Managed: the team owns schema and key design (no hot keys) and the instance configuration; recovery is backups and point-in-time recovery.",
+          "cost": "Billed for compute capacity all day and for storage; a multi-region configuration costs more than a regional one.",
+          "because": "Selected where claims must survive the loss of a region, or the objective is 99.99 %.",
+          "assumes": [
+            {
+              "words": "The regions, the load or the objective need a store that outgrows one primary.",
+              "holds": "{regions} >= 2 or {peak-submissions} >= 1 or {objective-value} >= 99.99"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "One region, under one submission a second, and a 99.9 % objective: a regional relational store holds every claim for less.",
+              "when": "{regions} == 1 and {peak-submissions} < 1 and {objective-value} < 99.95"
+            }
+          ]
+        }
+      }
     },
     "cache": {
       "label": "Status reads",
@@ -323,17 +491,60 @@
         {
           "when": "{peak-reads} >= 10",
           "pick": "memorystore",
-          "because": "{peak-reads} status reads a second at peak: a derived cache serves them, and never decides reconciliation."
+          "because": "{peak-reads} status reads a second at the busiest-hour average: a derived cache serves them, and never decides reconciliation."
         },
         {
           "pick": "read-the-store",
-          "because": "{peak-reads} status reads a second at peak: the store answers them, with the freshness each answer states."
+          "because": "{peak-reads} status reads a second at the busiest-hour average: the store answers them, with the freshness each answer states."
         }
       ],
       "candidates": [
         "read-the-store",
         "memorystore"
-      ]
+      ],
+      "assessment": {
+        "memorystore": {
+          "requirement": "Serves status reads from a derived copy with the freshness each answer states; it never decides reconciliation.",
+          "envelope": "{peak-reads} status reads a second at the busiest-hour average.",
+          "operability": "A managed Redis: the team owns invalidation, the freshness each answer states, and what happens when the cache is cold or gone (reads fall back to the store).",
+          "cost": "Billed by provisioned capacity by the hour, whether reads come or not.",
+          "because": "Selected where status polling dominates the requests and the store should not carry it.",
+          "assumes": [
+            {
+              "words": "Status polling is heavy enough to need a cache.",
+              "holds": "{peak-reads} >= 10"
+            },
+            {
+              "words": "A stale answer within its stated freshness is acceptable to the stores."
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "Status reads fall under one a second at the busiest-hour average.",
+              "when": "{peak-reads} < 1"
+            }
+          ]
+        },
+        "read-the-store": {
+          "requirement": "Status reads go to the authoritative store, with the freshness each answer states.",
+          "envelope": "{peak-reads} status reads a second at the busiest-hour average on the store that takes the claims.",
+          "operability": "Nothing more to run; the team watches the store's read load and its connections.",
+          "cost": "No cache to pay for; the reads spend the store's capacity.",
+          "because": "Selected where reads are few enough that the store answers them without crowding the writes.",
+          "assumes": [
+            {
+              "words": "The store answers the reads without crowding the claims.",
+              "holds": "{peak-reads} < 10"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "Status reads pass ten a second at the busiest-hour average.",
+              "when": "{peak-reads} >= 10"
+            }
+          ]
+        }
+      }
     },
     "artifacts": {
       "label": "Batch artifacts",
@@ -351,7 +562,45 @@
       "candidates": [
         "keep-in-store",
         "cloud-storage"
-      ]
+      ],
+      "assessment": {
+        "keep-in-store": {
+          "requirement": "Batch artifacts kept beside the claims, in the same transactions.",
+          "envelope": "{claims-gb} GB over {retention} years.",
+          "operability": "Nothing more to run; the store's backups carry the artifacts.",
+          "cost": "The store's storage, the dearest per GB.",
+          "because": "Selected where the artifacts stay small and the partner takes calls.",
+          "assumes": [
+            {
+              "words": "The artifacts stay under 50 GB over the retention.",
+              "holds": "{claims-gb} < 50"
+            },
+            {
+              "words": "The partner takes calls, not files.",
+              "holds": "{protocol} == \"api\""
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "The artifacts pass 50 GB, or the partner exchanges files.",
+              "when": "{claims-gb} >= 50 or {protocol} == \"files\""
+            }
+          ]
+        },
+        "cloud-storage": {
+          "requirement": "Batch files and evidence kept as objects, with retention policies and lifecycle rules.",
+          "envelope": "{claims-gb} GB over {retention} years.",
+          "operability": "The team owns the buckets' retention policy, access and lifecycle.",
+          "cost": "Billed by the GB-month for each storage class, plus operations.",
+          "because": "Selected where the artifacts are large or the partner exchanges files.",
+          "assumes": [
+            {
+              "words": "The artifacts are large, or files are exchanged.",
+              "holds": "{claims-gb} >= 50 or {protocol} == \"files\""
+            }
+          ]
+        }
+      }
     },
     "partner": {
       "label": "Partner interface",
@@ -369,7 +618,35 @@
       "candidates": [
         "partner-api",
         "file-drop"
-      ]
+      ],
+      "assessment": {
+        "partner-api": {
+          "requirement": "A request, an acknowledgment, and a confirmation later; the acknowledgment is never taken for the confirmation.",
+          "envelope": "{partners} partners, a {timeout} s reply timeout.",
+          "operability": "The team owns the client, its timeouts, its idempotency keys and the replay of what fails.",
+          "cost": "The partner's own terms.",
+          "because": "Selected where the partner offers an API.",
+          "assumes": [
+            {
+              "words": "The partner offers an API.",
+              "holds": "{protocol} == \"api\""
+            }
+          ]
+        },
+        "file-drop": {
+          "requirement": "A batch file out and a confirmation file back, each kept as an artifact; the receipt of a file is never its confirmation.",
+          "envelope": "{partners} partners exchanging files.",
+          "operability": "The team owns the file formats, the drop's schedule and the matching of confirmation files.",
+          "cost": "The partner's own terms, and the files kept.",
+          "because": "Selected where the partner exchanges files.",
+          "assumes": [
+            {
+              "words": "The partner exchanges files.",
+              "holds": "{protocol} == \"files\""
+            }
+          ]
+        }
+      }
     },
     "provisioning": {
       "label": "Provisioning",
@@ -378,7 +655,21 @@
           "pick": "terraform",
           "because": "Every environment declared, reviewed and applied the same way, whatever the scale."
         }
-      ]
+      ],
+      "assessment": {
+        "terraform": {
+          "requirement": "Every resource declared and planned before it changes: an environment is the same declaration applied again.",
+          "envelope": "Any number of environments and resources the design names.",
+          "operability": "The team owns the declarations, their review and the state they are applied against.",
+          "cost": "No charge for the tool: the team's time, and the backend that keeps the state.",
+          "because": "Selected whatever the scale: every environment declared, reviewed and applied the same way.",
+          "assumes": [
+            {
+              "words": "Nothing is changed by hand in an environment the declarations cover."
+            }
+          ]
+        }
+      }
     },
     "build": {
       "label": "Build",
@@ -387,25 +678,127 @@
           "pick": "cloud-build",
           "because": "A release is built once from the same source and verified before it is promoted."
         }
-      ]
+      ],
+      "assessment": {
+        "cloud-build": {
+          "requirement": "Builds and verifies the release from source, once: the same build is promoted through every stage.",
+          "envelope": "One build for each release, whatever the stages after it.",
+          "operability": "The team owns the build definitions and the triggers; a failed build is rerun from the same source.",
+          "cost": "Billed by build-minute.",
+          "because": "Selected because a release is built once from the same source and verified before it is promoted.",
+          "assumes": [
+            {
+              "words": "A release is built once and promoted as built, never rebuilt for a stage."
+            }
+          ]
+        }
+      }
     },
     "release": {
-      "label": "Release",
+      "label": "Delivery",
+      "about": "How a release is promoted to production: the orchestration, apart from how the release is packaged.",
       "options": [
         {
-          "when": "{compute} == \"gke\"",
-          "pick": "helm",
-          "because": "A cluster takes the service as a chart: a version to roll out, inspect and roll back."
-        },
-        {
           "pick": "cloud-deploy",
-          "because": "A request-scaled runtime takes a release through its stages, with approval where the design asks for it."
+          "because": "Promotion through stages, with approval where the design asks for it; it renders the release with the packaging chosen beside it."
         }
       ],
       "candidates": [
         "cloud-deploy",
-        "helm"
-      ]
+        "build-deploys"
+      ],
+      "assessment": {
+        "cloud-deploy": {
+          "requirement": "Promotes a release through stages with approvals and records each rollout; it renders the release with the packaging chosen beside it.",
+          "envelope": "One delivery pipeline per service, to GKE or Cloud Run targets.",
+          "operability": "The team owns the pipeline, its targets and its approvals; recovery is a rollback to the previous release in a target.",
+          "cost": "Billed by active delivery pipeline; rendering and deploys run on Cloud Build.",
+          "because": "Selected where a release must stop between stages for evidence: a first cohort, then the rest.",
+          "assumes": [
+            {
+              "words": "Each stage's evidence is defined before the release starts."
+            }
+          ]
+        },
+        "build-deploys": {
+          "requirement": "The build applies the release straight to the runtime.",
+          "envelope": "Any runtime the build can reach.",
+          "operability": "Simple to run; any stop, approval or rollback must be built into the pipeline by hand.",
+          "cost": "Only the build's minutes.",
+          "because": "Selected where releases are small, frequent and reversible, and no stage needs an approval.",
+          "assumes": [
+            {
+              "words": "A release never needs to stop between stages for evidence.",
+              "holds": "{objective-value} < 99.95 and {regions} == 1"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "The objective rises to 99.95 % or a second region joins.",
+              "when": "{objective-value} >= 99.95 or {regions} >= 2"
+            }
+          ]
+        }
+      }
+    },
+    "packaging": {
+      "label": "Packaging",
+      "about": "How the release is rendered for the runtime, apart from how it is promoted.",
+      "options": [
+        {
+          "when": "{compute} == \"gke\"",
+          "pick": "helm",
+          "because": "A cluster takes the service as a chart; Cloud Deploy renders it with Helm through Skaffold."
+        },
+        {
+          "pick": "plain-manifests",
+          "because": "A Cloud Run service is one service definition; Cloud Deploy renders it through Skaffold as it stands."
+        }
+      ],
+      "candidates": [
+        "helm",
+        "plain-manifests"
+      ],
+      "assessment": {
+        "helm": {
+          "requirement": "Renders Kubernetes objects from a chart: one versioned artifact to roll out, inspect and roll back.",
+          "envelope": "Any number of Kubernetes objects; Cloud Deploy renders it through Skaffold.",
+          "operability": "The team owns the chart, its values for each environment, and its upgrades.",
+          "cost": "No charge of its own; the team's time to keep the chart.",
+          "because": "Selected where the runtime is a cluster and the team keeps charts.",
+          "assumes": [
+            {
+              "words": "The runtime is a Kubernetes cluster: a chart renders Kubernetes objects.",
+              "holds": "{compute} == \"gke\""
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "The runtime becomes Cloud Run.",
+              "when": "{compute} == \"cloud-run\""
+            }
+          ]
+        },
+        "plain-manifests": {
+          "requirement": "The service as plain manifests (a Cloud Run service definition, or Kubernetes objects), rendered by Skaffold as they stand.",
+          "envelope": "One service or a few objects; past that, templating pays.",
+          "operability": "Nothing more to learn; what differs between environments is kept in Skaffold profiles.",
+          "cost": "No charge of its own.",
+          "because": "Selected where one service definition is the whole release.",
+          "assumes": [
+            {
+              "words": "The release is one service definition.",
+              "holds": "{compute} == \"cloud-run\""
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "The runtime becomes a cluster with many objects.",
+              "when": "{compute} == \"gke\""
+            }
+          ]
+        }
+      }
     },
     "telemetry": {
       "label": "Signals",
@@ -423,7 +816,21 @@
           "detail": "Every trace and event kept, a point every minute",
           "step": 1
         }
-      ]
+      ],
+      "assessment": {
+        "opentelemetry": {
+          "requirement": "Traces, metrics and events from the service, correlated for every batch; no batch detail reaches general-purpose telemetry.",
+          "envelope": "{events-a-day} evidence events a day; traces are sampled at 10 % from a million events a day.",
+          "operability": "The team owns the instrumentation, the sampling and the backend the signals go to.",
+          "cost": "No charge of its own; the backend bills by volume, which is why traces are sampled past a million events a day.",
+          "because": "Selected whatever the scale: one correlated trail for every batch, sampled when the volume asks for it.",
+          "assumes": [
+            {
+              "words": "The backend keeps every batch's evidence events, whatever is sampled."
+            }
+          ]
+        }
+      }
     },
     "calls": {
       "label": "Partner calls",
@@ -436,13 +843,52 @@
         {
           "when": "{in-flight} >= 100 or {timeout} >= 60",
           "pick": "queued-calls",
-          "because": "{in-flight} batches in flight at peak at a {timeout} s timeout would hold too many requests: a queue carries the call."
+          "because": "{in-flight} batches in flight at the busiest-hour average at a {timeout} s timeout would hold too many requests: a queue carries the call."
         },
         {
           "pick": "direct-calls",
-          "because": "{in-flight} batches in flight at peak can wait on the partner within the request."
+          "because": "{in-flight} batches in flight at the busiest-hour average can wait on the partner within the request."
         }
-      ]
+      ],
+      "assessment": {
+        "direct-calls": {
+          "requirement": "Admission waits on the partner within the request; the claim is written first.",
+          "envelope": "Batches in flight are submissions a second times the timeout: {in-flight} at the busiest-hour average.",
+          "operability": "Nothing more to run; a slow partner holds requests and pods.",
+          "cost": "Nothing extra; pods held while they wait.",
+          "because": "Selected where the partners answer fast and few batches wait.",
+          "assumes": [
+            {
+              "words": "Few batches wait on the partner at once, with a timeout under a minute.",
+              "holds": "{in-flight} < 100 and {timeout} < 60"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "A hundred batches in flight, or a timeout of a minute or more.",
+              "when": "{in-flight} >= 100 or {timeout} >= 60"
+            }
+          ]
+        },
+        "queued-calls": {
+          "requirement": "Admission answers on the claim; a queue holds the batch, a worker hands it to the partner, and the partner's confirmation comes later.",
+          "envelope": "The queue holds what the partners have not taken.",
+          "operability": "The team owns the queue, its dead letters and the replay of what fails.",
+          "cost": "The queue's messages and the workers that drain it.",
+          "because": "Selected where partners are slow or batches pile up at closing.",
+          "assumes": [
+            {
+              "words": "The stores accept an answer on the claim and the confirmation later."
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "Few batches ever wait: under ten in flight with a timeout under thirty seconds.",
+              "when": "{in-flight} < 10 and {timeout} < 30"
+            }
+          ]
+        }
+      }
     },
     "scaling": {
       "label": "Pod headroom",
@@ -460,9 +906,68 @@
         },
         {
           "pick": "sized-pods",
-          "because": "A pod for every 25 requests a second with a third of headroom fits {requests} requests a second at peak."
+          "because": "Pods for the busiest-hour average at 77 % of what a pod serves fit {requests} requests a second."
         }
-      ]
+      ],
+      "assessment": {
+        "sized-pods": {
+          "requirement": "Pods for the busiest-hour average at the target utilization, never fewer than two.",
+          "envelope": "The busiest hour holds {peak} % of the day.",
+          "operability": "Nothing more to run; bursts inside the hour use the unused share.",
+          "cost": "The least compute of the three.",
+          "because": "Selected where closings spread across the busiest hour.",
+          "assumes": [
+            {
+              "words": "Bursts inside the busiest hour stay small.",
+              "holds": "{peak} < 80"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "The busiest hour holds 80 % of the day or more.",
+              "when": "{peak} >= 80"
+            }
+          ]
+        },
+        "pods-plus-half": {
+          "requirement": "The sized pods and half as many again: headroom for bursts above the busiest-hour average.",
+          "envelope": "The busiest hour holds {peak} % of the day, and bursts inside it rise above its average.",
+          "operability": "Nothing more to run; the extra pods are scaled with the rest.",
+          "cost": "Half as much again in compute.",
+          "because": "Selected where closings bunch into bursts above the busiest-hour average.",
+          "assumes": [
+            {
+              "words": "Closings bunch into bursts above the busiest-hour average.",
+              "holds": "{peak} >= 80"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "The busiest hour holds under 80 % of the day: the extra pods sit unused.",
+              "when": "{peak} < 80"
+            }
+          ]
+        },
+        "pods-double": {
+          "requirement": "Twice the sized pods: a region's worth of load held in reserve.",
+          "envelope": "{regions} regions; one must be able to carry another's load.",
+          "operability": "Nothing more to run; the reserve pods are scaled with the rest.",
+          "cost": "Twice the compute.",
+          "because": "Selected where one region must carry another's load.",
+          "assumes": [
+            {
+              "words": "A region must carry another's load.",
+              "holds": "{regions} >= 2"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "One region: there is no other region's load to carry.",
+              "when": "{regions} == 1"
+            }
+          ]
+        }
+      }
     },
     "retries": {
       "label": "Partner retries",
@@ -481,7 +986,50 @@
           "pick": "no-retry",
           "because": "A {timeout} s timeout leaves no room for a retry."
         }
-      ]
+      ],
+      "assessment": {
+        "retry-backoff": {
+          "requirement": "A failed partner call is tried again with backoff, under the same idempotency key.",
+          "envelope": "A {timeout} s timeout; a retry adds reply time.",
+          "operability": "The team owns the backoff and the idempotency keys.",
+          "cost": "More partner calls.",
+          "because": "Selected where the timeout is long enough that a retry rescues a batch.",
+          "assumes": [
+            {
+              "words": "The timeout is long enough for a retry to help.",
+              "holds": "{timeout} >= 30"
+            },
+            {
+              "words": "Every partner call carries an idempotency key, so a retry never posts twice."
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "The timeout falls under thirty seconds.",
+              "when": "{timeout} < 30"
+            }
+          ]
+        },
+        "no-retry": {
+          "requirement": "A failed call is not tried again by the service; an operator or a queue replays it.",
+          "envelope": "A {timeout} s timeout; a failure is reported as it is.",
+          "operability": "The team owns the replay of what fails.",
+          "cost": "No extra partner calls.",
+          "because": "Selected where the timeout leaves no room for a retry.",
+          "assumes": [
+            {
+              "words": "The timeout is too short for a retry to help.",
+              "holds": "{timeout} < 30"
+            }
+          ],
+          "reconsider": [
+            {
+              "words": "The timeout reaches thirty seconds.",
+              "when": "{timeout} >= 30"
+            }
+          ]
+        }
+      }
     }
   },
   "panels": {
@@ -515,6 +1063,9 @@
           "use": "@use",
           "suggested": "@suggested",
           "chosen": "@chosen",
+          "why-suggested": "@why-suggested",
+          "why-selected": "@why-selected",
+          "not-holding": "@not-holding",
           "items": {
             "each": "@decisions",
             "as": "d",
@@ -527,6 +1078,16 @@
               "glyph": "@platform/candidates/{@d/pick}/glyph?",
               "role": "@platform/candidates/{@d/pick}/role",
               "because": "@d/because",
+              "selected-because": "@d/selected-because",
+              "unsupported": {
+                "each": "@d/unsupported-list",
+                "as": "u",
+                "fields": {
+                  "words": "@u/words",
+                  "state": "@u/state",
+                  "state-word": "@u/state-word"
+                }
+              },
               "suggested": "@platform/candidates/{@d/suggested}/title",
               "chosen": "@d/chosen",
               "configurable": "@d/configurable",
@@ -844,6 +1405,9 @@
                   "logo": {
                     "asset": "@platform/candidates/{@decisions/release/pick}/mark"
                   }
+                },
+                "faces": {
+                  "detail": "rendered as {@platform/candidates/{@decisions/packaging/pick}/short}"
                 }
               },
               {

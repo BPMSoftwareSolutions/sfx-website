@@ -2,7 +2,7 @@
   "$schema": "../../../../contracts/editor/content/workspace-block.schema.json",
   "id": "tile",
   "label": "Tile",
-  "meaning": "A tile of the dashboard's grid: its title and a note at the top, its body (a chart) below, as many of the twelve columns wide as it says. It is a view: it carries the controls of the situation and the configuration that reach it (data-ws-impact), so a change on either panel lights it, and on hover or focus it shows its key drivers, the most direct first.",
+  "meaning": "A tile of the dashboard's grid: its title and a note at the top, the basis of the values it draws (calculated, assumption, judgment), its body (a chart) below, as many of the twelve columns wide as it says. It is a view: it carries the controls and decisions that reach it (data-ws-impact) and shows its key drivers on hover or focus, the most direct first, a related one dashed.",
   "slots": {
     "title": {
       "kind": "text",
@@ -68,6 +68,68 @@
               "class": "sd-tile-note",
               "text": "@note",
               "when": "@note"
+            },
+            {
+              "tag": "span",
+              "class": "sd-basis",
+              "when": "@bases",
+              "children": [
+                {
+                  "tag": "span",
+                  "class": "ws-basis",
+                  "attrs": {
+                    "tabindex": 0,
+                    "data-basis": "@b/basis",
+                    "aria-label": "@b/word"
+                  },
+                  "children": [
+                    {
+                      "icon": "@b/glyph",
+                      "size": "xs"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "ws-basis-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "children": [
+                        {
+                          "tag": "b",
+                          "class": "ws-basis-word",
+                          "text": "@b/word"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "ws-basis-about",
+                          "text": "@b/about"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-basis-row",
+                          "each": "@b/items",
+                          "as": "i",
+                          "children": [
+                            {
+                              "tag": "b",
+                              "text": "@i/label"
+                            },
+                            {
+                              "text": " "
+                            },
+                            {
+                              "text": "@i/about",
+                              "when": "@i/about"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "each": "@bases",
+                  "as": "b"
+                }
+              ]
             }
           ]
         },
@@ -109,7 +171,10 @@
                   "tag": "span",
                   "text": "@d/label"
                 }
-              ]
+              ],
+              "attrs": {
+                "data-via": "@d/via"
+              }
             }
           ]
         }

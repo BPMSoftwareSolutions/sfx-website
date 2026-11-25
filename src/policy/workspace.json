@@ -148,13 +148,53 @@
             "observability": "Observability",
             "experience": "Tiles"
           },
-          "empty": "Nothing to report."
+          "empty": "Nothing to report.",
+          "basis": "Basis",
+          "whySuggested": "Why suggested",
+          "whySelected": "Why selected",
+          "holding": "What does not hold",
+          "assessment": "The decision assessment: does each choice hold here?",
+          "requirement": "Requirement and evidence",
+          "envelope": "Workload envelope",
+          "operability": "Operability",
+          "cost": "Cost",
+          "reconsider": "Reconsider when",
+          "assumptions": "Assumptions",
+          "related": "{label} ({via})",
+          "allHold": "Nothing checked fails"
         },
         "chart": {
           "up": "▲",
           "down": "▼",
           "hour": "{hh}:00",
           "day": "{n}d"
+        },
+        "basis": {
+          "calculated": {
+            "word": "Calculated",
+            "about": "A result: it follows from its formula and the values it names."
+          },
+          "assumption": {
+            "word": "Modeling assumption",
+            "about": "Taken as given by the model, not measured here: measure it to replace it."
+          },
+          "judgment": {
+            "word": "Engineering judgment",
+            "about": "A choice someone makes and defends: its reasons, and what would reopen it, are stated."
+          }
+        },
+        "via": {
+          "value": "Changes its value",
+          "sampling": "Related: shares the telemetry's sampling step, not its value",
+          "emits": "Related: the configuration decides that it exists",
+          "guard": "Related: decides whether it is drawn"
+        },
+        "assessment": {
+          "holds": "Holds here",
+          "fails": "Does not hold here",
+          "unverified": "Not verified: it needs evidence",
+          "reached": "Reached",
+          "not-reached": "Not reached"
         }
       }
     },
@@ -251,6 +291,10 @@
             "value"
           ],
           [
+            "basis",
+            "basis"
+          ],
+          [
             "purpose",
             "about"
           ]
@@ -269,8 +313,16 @@
             "value"
           ],
           [
+            "basis",
+            "basis"
+          ],
+          [
             "assumption",
             "about"
+          ],
+          [
+            "formula",
+            "formula"
           ]
         ]
       },
@@ -291,8 +343,50 @@
             "kind"
           ],
           [
-            "reason",
+            "whySuggested",
             "because"
+          ],
+          [
+            "whySelected",
+            "selected-because"
+          ],
+          [
+            "holding",
+            "holding"
+          ]
+        ]
+      },
+      {
+        "heading": "assessment",
+        "of": "decisions",
+        "columns": [
+          [
+            "decision",
+            "label"
+          ],
+          [
+            "requirement",
+            "requirement"
+          ],
+          [
+            "envelope",
+            "envelope"
+          ],
+          [
+            "operability",
+            "operability"
+          ],
+          [
+            "cost",
+            "cost"
+          ],
+          [
+            "assumptions",
+            "assumes"
+          ],
+          [
+            "reconsider",
+            "reconsider"
           ]
         ]
       },
@@ -323,6 +417,10 @@
           [
             "emittedBy",
             "emitted"
+          ],
+          [
+            "basis",
+            "basis"
           ],
           [
             "purpose",
@@ -391,6 +489,10 @@
             "value"
           ],
           [
+            "basis",
+            "basis"
+          ],
+          [
             "formula",
             "formula"
           ],
@@ -415,6 +517,19 @@
         ]
       }
     ]
+  },
+  "basis": {
+    "kinds": {
+      "calculated": "calc",
+      "assumption": "hypothesis",
+      "judgment": "advisory"
+    },
+    "defaults": {
+      "math": "calculated",
+      "derived": "calculated",
+      "signal": "assumption",
+      "decision": "judgment"
+    }
   },
   "placements": "src/content/workspaces/placements"
 }

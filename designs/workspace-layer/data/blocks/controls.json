@@ -2,7 +2,7 @@
   "$schema": "../../contracts/block.draft.schema.json",
   "id": "controls",
   "label": "Situation controls",
-  "meaning": "The situation's controls: for each number a range with its readout, for each choice a select, each beside its painted tile or its glyph, and the form's own button, so the page works with no script; with the runtime, a change draws the page again beside the panel; a switch is a checkbox over a hidden off, so unchecked is said too.",
+  "meaning": "The situation's controls: for each number a range with its readout, for each choice a select, each beside its painted tile or its glyph, with the basis of its value beside its name, and the form's own button, so the page works with no script; with the runtime, a change draws the page again beside the panel; a switch is a checkbox over a hidden off.",
   "slots": {
     "label": {
       "kind": "text",
@@ -29,7 +29,11 @@
         "switch": "flag",
         "state": "text",
         "on": "text",
-        "off": "text"
+        "off": "text",
+        "basis": "value",
+        "basis-word": "text",
+        "basis-glyph": "value",
+        "basis-about": "text"
       }
     },
     "submit": {
@@ -80,7 +84,55 @@
                   "children": [
                     {
                       "tag": "span",
-                      "text": "@f/label"
+                      "children": [
+                        {
+                          "text": "@f/label"
+                        },
+                        {
+                          "text": " "
+                        },
+                        {
+                          "tag": "span",
+                          "class": "ws-basis",
+                          "attrs": {
+                            "tabindex": 0,
+                            "data-basis": "@f/basis",
+                            "aria-label": "@f/basis-word"
+                          },
+                          "children": [
+                            {
+                              "icon": "@f/basis-glyph",
+                              "size": "xs"
+                            },
+                            {
+                              "tag": "span",
+                              "class": "ws-basis-pop",
+                              "attrs": {
+                                "role": "tooltip"
+                              },
+                              "children": [
+                                {
+                                  "tag": "b",
+                                  "class": "ws-basis-word",
+                                  "text": "@f/basis-word"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "ws-basis-about",
+                                  "text": "@f/basis-about"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "ws-basis-about",
+                                  "text": "@f/about",
+                                  "when": "@f/about"
+                                }
+                              ]
+                            }
+                          ],
+                          "when": "@f/basis"
+                        }
+                      ]
                     },
                     {
                       "tag": "output",

@@ -11,6 +11,14 @@
  * word it draws, every figure it places and every finding, so the check (scripts/check.mjs) reads the words back from the page and holds each figure to
  * the infographic layer's checks.
  *
+ * Every value says what it rests on (data/layer.json basis: its kinds with their glyphs, and the basis each kind of value has unless it says): a
+ * calculated result, a modeling assumption or an engineering judgment, as `basis`, `basis-word`, `basis-glyph` and `basis-about` on every control,
+ * fact, signal and decision, and a view lists the bases of what it draws in @bases (grouped, in the order of the policy's kinds). A decision is held
+ * to its assessment (the decision's `assessment`, for the pick): its requirement, envelope, operability, cost and reason, the assumptions it rests on
+ * (each holds, fails or has no formula to check) and the thresholds that would reopen it (each reached or not), once the signals are generated and
+ * before the derived values, so a derived value may count them ({compute-unsupported}). `chosen` is true only where the person's pick is not the
+ * suggestion. Without the policy's basis nothing here has one, and nothing is lost.
+ *
  *   import { renderWorkspace, problems, inputsOf, effective } from './render.mjs';
  *   renderWorkspace(L, id, { theme, inputs, figures })  -> { top, html, panels, form, title, words, findings, figures, blocks, values, query, impact, data }:
  *                                                          the top bar's blocks, the page's, the side panels', whether the page is a form, its title,
@@ -53,10 +61,19 @@ class Scope {
 }
 
 /** @typedef {{ id: string, kind: 'diagram' | 'infographic' | 'sheet', ref: string, layout?: string, trace?: string, flows?: string, play: boolean, things?: any[], title: string, size: number[] | null }} PlacedFigure */
-/** @typedef {{ L: import('./bindings.js').Layer, id: string, theme: string, F: any, query: Record<string, string>, words: Set<string>, findings: string[], figures: PlacedFigure[], blocks: number, titles: Map<string, string>, reachedBy: Map<any, { tokens: string[], drivers: any[] }>, say: (s: unknown) => void, finding: (f: string) => void }} Ctx */
+/** @typedef {{ L: import('./bindings.js').Layer, id: string, theme: string, F: any, query: Record<string, string>, words: Set<string>, findings: string[], figures: PlacedFigure[], blocks: number, titles: Map<string, string>, reachedBy: Map<any, { tokens: string[], drivers: any[] }>, basesOf: (inst: any) => any[] | undefined, say: (s: unknown) => void, finding: (f: string) => void }} Ctx */
 
 /** A record built by the layer, every field declared (an absent one is nothing without a finding). @param {Record<string, any>} fields */
 const record = (fields) => { const r = { ...fields }; Object.defineProperty(r, '__fields', { value: new Set(Object.keys(fields)), enumerable: false }); return r; };
+/**
+ * What a value rests on, as the layer's policy and words say it: its own basis, else the one its kind of value has unless it says (the policy's
+ * defaults), with the basis's word, glyph and meaning. Every field is declared; with no policy, or no basis, they are nothing.
+ * @param {import('./bindings.js').Layer | undefined} L @param {string} kind @param {string | undefined} declared
+ */
+function basisFields(L, kind, declared) {
+  const P = L?.layer?.basis, W = L?.words?.basis, basis = P ? declared ?? P.defaults?.[kind] : undefined;
+  return basis === undefined ? { basis: undefined, 'basis-word': undefined, 'basis-glyph': undefined, 'basis-about': undefined } : { basis, 'basis-word': W?.[basis]?.word, 'basis-glyph': P.kinds?.[basis], 'basis-about': W?.[basis]?.about };
+}
 /** A number as the page writes it: thousands apart, so many decimals. @param {number} n @param {number} digits */
 const format = (n, digits) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 /** Whether a value holds: not nothing, not false, not empty. @param {any} v */
@@ -255,11 +272,13 @@ function drawBlock(ref, ctx) {
   }
   for (const name of Object.keys(inst)) if (name !== 'block' && name !== 'when' && name !== 'unless' && !type.slots[name]) ctx.finding(`block ${inst.block}: no slot is named ${name}`);
   // The layer's own names in every block's scope: the controls that reach a view (@reached-by: an input's name, choose-<decision>, as the impact
-  // found them, so a type carries them as data-ws-impact and the runtime lights what a change reaches), and its drivers (@drivers: the same with
-  // their labels and kinds, the most direct first, for a tooltip). Absent where the block is no view or nothing reaches it.
+  // found them, so a type carries them as data-ws-impact and the runtime lights what a change reaches), its drivers (@drivers: the same with
+  // their labels and kinds, the most direct first, for a tooltip) and its bases (@bases: what the values it draws rest on, grouped). Absent where
+  // the block is no view or nothing reaches it.
   const reached = ctx.reachedBy.get(inst);
   slots.set('reached-by', reached?.tokens.join(' '));
   slots.set('drivers', reached?.drivers);
+  slots.set('bases', ctx.basesOf(inst));
   ctx.blocks += 1;
   return drawParts(type.parts, new Scope(slots, null, true), ctx);
 }
@@ -455,9 +474,10 @@ function drawFigure(fig, scope, ctx) {
  * The situation as set: each input's value from the page's address (a number clamped to its range and rounded to its step, a choice among its options,
  * a switch on or off), else its default; the controls, one record per input with its value, which the controls block draws (@controls); and the same records by the
  * input's name (@control/<name>), for a block that draws one control of its own.
- * @param {Record<string, any>} decl @param {Record<string, string>} given
+ * Each record says its basis when the caller can (basisFor: the basis a kind of value rests on, given what it declares).
+ * @param {Record<string, any>} decl @param {Record<string, string>} given @param {(kind: string, declared: string | undefined) => Record<string, any>} [basisFor]
  */
-export function inputsOf(decl, given) {
+export function inputsOf(decl, given, basisFor = (kind, declared) => basisFields(undefined, kind, declared)) {
   /** @type {Record<string, number | string | boolean>} */
   const values = {};
   /** @type {any[]} */
@@ -482,7 +502,7 @@ export function inputsOf(decl, given) {
     values[name] = v;
     control[name] = record({
       name, label: d.label, kind: d.kind, number: d.kind === 'number', choice: d.kind === 'choice', switch: d.kind === 'switch', value: v, min: d.min, max: d.max, step: d.step ?? 1, unit: d.unit, about: d.about, glyph: d.glyph, picture: d.picture,
-      on: d.on, off: d.off, state: d.kind === 'switch' ? (v ? d.on : d.off) : undefined,
+      on: d.on, off: d.off, state: d.kind === 'switch' ? (v ? d.on : d.off) : undefined, ...basisFor('input', d.basis),
       options: d.kind === 'choice' ? d.options.map((/** @type {any} */ o) => record({ id: o.id, label: o.label, selected: o.id === v })) : undefined,
     });
     controls.push(control[name]);
@@ -548,6 +568,7 @@ function derive(ws, values, ctx, given) {
     const candidates = d.candidates ?? [...new Set(d.options.map((/** @type {any} */ o) => o.pick))];
     const asked = given[`choose-${name}`], override = asked !== undefined && asked !== '' && candidates.includes(asked) ? asked : undefined;
     const pick = override ?? suggested;
+    // Chosen is the person's pick over the suggestion: asking for the suggestion is no choice over it.
     picks[name] = pick;
     if (override) ctx.query[`choose-${name}`] = override;
     /** @type {Record<string, any>} */
@@ -556,10 +577,39 @@ function derive(ws, values, ctx, given) {
     // The picked candidate's own values (the catalog's) stand in formulas as {<decision>-<name>}, over the option's, so a candidate the person chose
     // changes the math and the signals as the suggested one would.
     const own = candidateOf(pick)?.values ?? {};
+    // The assessment's fields stand declared and empty until the signals are generated (assess, below), so a formula that names a decision's count
+    // ({compute-unsupported}) reads nothing wrong while the math is evaluated.
     decisions[name] = record({
-      name, label: d.label, about: d.about, pick, suggested, chosen: Boolean(override), configurable: candidates.length > 1,
-      candidates: candidates.map((id) => record({ id, selected: id === override })), ...words, ...own,
+      name, label: d.label, about: d.about, pick, suggested, chosen: override !== undefined && override !== suggested, configurable: candidates.length > 1,
+      candidates: candidates.map((id) => record({ id, selected: id === override })), ...words, ...own, ...assessedAs(d, undefined), ...basisFields(ctx.L, 'decision', d.basis),
     });
+  };
+  /**
+   * The decision's assessment of its pick, every field declared: the six questions, the reason it is selected, the assumptions it rests on (each holds,
+   * fails, or is unverified when no formula can check it) and the thresholds that would reopen it (each reached or not), with how many do not hold.
+   * @param {any} d @param {any} a the assessment of the pick, if there is one
+   */
+  const assessedAs = (d, a) => {
+    const states = ctx.L.words.assessment ?? {};
+    const item = (/** @type {string} */ state, /** @type {string} */ words) => record({ words: fillNames(words), state, 'state-word': states[state] });
+    const holds = (/** @type {string} */ f) => { try { return truthy(evaluate(f, at)); } catch (e) { ctx.finding(`decision ${d.label}: assessment: ${/** @type {Error} */ (e).message}`); return undefined; } };
+    const assumes = (a?.assumes ?? []).map((/** @type {any} */ x) => { const ok = x.holds === undefined ? undefined : holds(x.holds); return item(ok === undefined ? 'unverified' : ok ? 'holds' : 'fails', x.words); });
+    const reconsider = (a?.reconsider ?? []).map((/** @type {any} */ x) => { const hit = holds(x.when); return item(hit ? 'reached' : 'not-reached', x.words); });
+    const not = [...assumes.filter((/** @type {any} */ x) => x.state === 'fails'), ...reconsider.filter((/** @type {any} */ x) => x.state === 'reached')];
+    const say = (/** @type {string | undefined} */ t) => (t === undefined ? undefined : fillNames(t));
+    return {
+      requirement: say(a?.requirement), envelope: say(a?.envelope), operability: say(a?.operability), cost: say(a?.cost), 'selected-because': say(a?.because),
+      assumes, reconsider, unsupported: not.length, 'unsupported-list': not, unverified: assumes.filter((/** @type {any} */ x) => x.state === 'unverified').length,
+    };
+  };
+  /** Each decision held to its assessment of the pick, now that the signals are generated and before the derived values are. */
+  const assess = () => {
+    for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.decisions ?? {}))) {
+      const rec = decisions[name];
+      if (!rec) continue;
+      for (const key of Object.keys(d.assessment ?? {})) if (!rec.candidates.some((/** @type {any} */ c) => c.id === key)) ctx.finding(`decision ${name}: its assessment names ${key}, which is no candidate of it`);
+      decisions[name] = record({ ...rec, ...assessedAs(d, d.assessment?.[rec.pick]) });
+    }
   };
   // The math and the decisions, each evaluated once everything its formulas name is ready, whatever order they are written in: a result may read a
   // decision's value ({scaling-factor}) and a decision may read a result ({requests}). What names each other round and round is a finding, and is
@@ -592,6 +642,13 @@ function derive(ws, values, ctx, given) {
     decl[name] = emitted ? { ...emitted, ...s } : { absent: true };
   }
   signals = signalsOf(decl, at, (f) => ctx.finding(f), ctx.L.layer.signals);
+  // A signal says what it rests on too; its fields are declared, so a block may ask for them of any signal.
+  for (const [name, s] of Object.entries(signals)) {
+    if (!s) continue;
+    Object.assign(s, basisFields(ctx.L, 'signal', decl[name]?.basis));
+    Object.defineProperty(s, '__fields', { value: new Set(Object.keys(s)), enumerable: false });
+  }
+  assess();
   for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) {
     try {
       const v = evaluate(m.is, at);
@@ -605,8 +662,8 @@ function derive(ws, values, ctx, given) {
   const remedies = (held.length ? held : all.filter((x) => x.when === undefined)).map((r, i) => record({ n: i + 1, step: fillNames(r.step), because: r.because === undefined ? undefined : fillNames(r.because), glyph: r.glyph }));
   /** @type {Record<string, any>} */
   const facts = {};
-  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) facts[name] = record({ name, value: math[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, formula: m.is, words: format(math[name], m.digits ?? 0) });
-  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) facts[name] = record({ name, value: derived[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, formula: m.is, words: format(derived[name], m.digits ?? 0) });
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.math ?? {}))) facts[name] = record({ name, value: math[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, formula: m.is, words: format(math[name], m.digits ?? 0), ...basisFields(ctx.L, 'math', m.basis) });
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (ws.derived ?? {}))) facts[name] = record({ name, value: derived[name], label: m.label, unit: m.unit, digits: m.digits ?? 0, about: m.about, glyph: m.glyph, formula: m.is, words: format(derived[name], m.digits ?? 0), ...basisFields(ctx.L, 'derived', m.basis) });
   return { math, decisions, signals, derived, facts, decl, remedies };
 }
 
@@ -640,6 +697,33 @@ export function effective(L, ws, seen = []) {
 }
 
 /**
+ * What the values a view draws rest on (@bases): for each basis the policy lists, in its order, the values the view refers to itself that rest on it,
+ * each with its own label and its own words. Nothing for a block that is no view, or draws nothing that has a basis.
+ * @param {import('./bindings.js').Layer} L @param {any} ws @param {{ decl: Record<string, any>, signals: Record<string, any>, decisions: Record<string, any> }} drawn @param {Map<any, string[]>} drawnBy
+ */
+function basesOf(L, ws, drawn, drawnBy) {
+  const P = L.layer.basis, W = L.words.basis;
+  return (/** @type {any} */ inst) => {
+    const nodes = drawnBy.get(inst);
+    if (!P?.kinds || !nodes?.length) return undefined;
+    /** @type {Map<string, any[]>} */
+    const groups = new Map(Object.keys(P.kinds).map((k) => [k, []]));
+    for (const node of nodes) {
+      const [kind, name] = node.split(':');
+      /** @type {{ label?: string, about?: any, basis?: string } | undefined} */
+      let thing;
+      if (kind === 'input' && ws.inputs?.[name]) thing = { label: ws.inputs[name].label, about: ws.inputs[name].about, basis: basisFields(L, 'input', ws.inputs[name].basis).basis };
+      else if ((kind === 'math' || kind === 'derived') && ws[kind]?.[name]) thing = { label: ws[kind][name].label, about: ws[kind][name].about, basis: basisFields(L, kind, ws[kind][name].basis).basis };
+      else if (kind === 'signal' && drawn.signals[name]) thing = { label: drawn.signals[name].label, about: drawn.decl[name]?.about, basis: drawn.signals[name].basis };
+      else if (kind === 'decision' && drawn.decisions[name]) thing = { label: drawn.decisions[name].label, about: drawn.decisions[name].about, basis: drawn.decisions[name].basis };
+      if (thing?.basis !== undefined && groups.has(thing.basis)) /** @type {any[]} */ (groups.get(thing.basis)).push(record({ label: thing.label ?? name, about: thing.about }));
+    }
+    const out = [...groups].filter(([, items]) => items.length).map(([basis, items]) => record({ basis, word: W?.[basis]?.word, glyph: P.kinds[basis], about: W?.[basis]?.about, items }));
+    return out.length ? out : undefined;
+  };
+}
+
+/**
  * A workspace drawn: its blocks, in order, in a scope of what it reads, its vars, @app (the workbench's address), the situation as set (@inputs, with
  * @controls for the controls block and @control/<name> for one control), the math (@math), the decisions (@decisions), the signals (@signals), the
  * derived values (@derived) and the facts (@facts: each number of the math and the derived values with its label, unit and words).
@@ -649,7 +733,7 @@ export function renderWorkspace(L, id, options = {}) {
   const theme = options.theme ?? L.layer.themes.default;
   /** @type {Ctx} */
   const ctx = {
-    L, id, theme, F: options.figures ?? null, query: {}, words: new Set(), findings: [], figures: [], blocks: 0, titles: new Map(), reachedBy: new Map(),
+    L, id, theme, F: options.figures ?? null, query: {}, words: new Set(), findings: [], figures: [], blocks: 0, titles: new Map(), reachedBy: new Map(), basesOf: () => undefined,
     say(s) { if (s !== undefined && s !== null && String(s) !== '') this.words.add(String(s)); },
     finding(f) { if (!this.findings.includes(f)) this.findings.push(f); },
   };
@@ -664,7 +748,7 @@ export function renderWorkspace(L, id, options = {}) {
   }
   for (const k of ['app', 'inputs', 'controls', 'control', 'math', 'decisions', 'signals', 'derived', 'facts', 'impact', 'remedies', 'query', 'workspace']) if (names.has(k)) ctx.finding(`${k} is the layer's own name; a read or var may not take it`);
   names.set('app', L.layer.app);
-  const { values, controls, control } = inputsOf(ws.inputs ?? {}, options.inputs ?? {});
+  const { values, controls, control } = inputsOf(ws.inputs ?? {}, options.inputs ?? {}, (kind, declared) => basisFields(L, kind, declared));
   for (const [k, v] of Object.entries(values)) if (options.inputs?.[k] !== undefined) ctx.query[k] = typeof v === 'boolean' ? (v ? 'on' : 'off') : String(v);
   const { math, decisions, signals, derived, facts, decl, remedies } = derive(ws, values, ctx, options.inputs ?? {});
   names.set('inputs', record(values));
@@ -685,7 +769,8 @@ export function renderWorkspace(L, id, options = {}) {
   // A view is a block whose type carries the impact (data-ws-impact among its parts): a tile, a poster.
   const viewTypes = new Set(Object.values(L.blocks).filter((/** @type {any} */ b) => JSON.stringify(b.parts).includes('"data-ws-impact"')).map((/** @type {any} */ b) => b.id));
   const candidateOf = candidateFinder(ws, L);
-  const { impact, reachedBy } = impactOf(ws, decl, signals, {
+  const { impact, reachedBy, drawnBy } = impactOf(ws, decl, signals, {
+    viaWord: (via) => L.words.via?.[via],
     titleOf: (inst) => { const t = resolve(inst.title ?? inst.id, scope, ctx); return t === undefined ? String(L.blocks[inst.block]?.label ?? inst.block) : wordsOf(t); },
     drawn: (inst) => (inst.when === undefined || has(resolve(inst.when, scope, ctx))) && (inst.unless === undefined || !has(resolve(inst.unless, scope, ctx))),
     isView: (inst) => viewTypes.has(inst.block),
@@ -713,22 +798,25 @@ export function renderWorkspace(L, id, options = {}) {
       const said = (/** @type {any} */ v) => (v === undefined || v === null ? undefined : wordsOf(v));
       if (kind === 'input') {
         const d = ws.inputs[key], v = values[key];
-        return { value: typeof v === 'number' ? format(v, (String(d.step ?? 1).split('.')[1] ?? '').length) : typeof v === 'boolean' ? (v ? d.on : d.off) : String(d.options?.find((/** @type {any} */ o) => o.id === v)?.label ?? v), unit: typeof v === 'number' ? d.unit : undefined, about: d.about };
+        return { 'basis-word': basisFields(L, 'input', d.basis)['basis-word'], value: typeof v === 'number' ? format(v, (String(d.step ?? 1).split('.')[1] ?? '').length) : typeof v === 'boolean' ? (v ? d.on : d.off) : String(d.options?.find((/** @type {any} */ o) => o.id === v)?.label ?? v), unit: typeof v === 'number' ? d.unit : undefined, about: d.about };
       }
-      if (kind === 'math' || kind === 'derived') { const d = (kind === 'math' ? ws.math : ws.derived)[key]; return { value: facts[key]?.words, unit: d.unit, about: d.about, formula: d.is }; }
+      if (kind === 'math' || kind === 'derived') { const d = (kind === 'math' ? ws.math : ws.derived)[key]; return { value: facts[key]?.words, unit: d.unit, about: d.about, formula: d.is, 'basis-word': facts[key]?.['basis-word'] }; }
       if (kind === 'decision') {
         const d = decisions[key], c = candidateOf(d?.pick), kinds = Object.assign({}, ...Object.values(L.choices).map((/** @type {any} */ x) => x.kinds));
-        return { pick: c?.title, 'kind-word': c ? kinds[c.kind] : undefined, role: c?.role, because: d?.because, chosen: d?.chosen || undefined, suggested: d?.chosen ? candidateOf(d.suggested)?.title : undefined };
+        return { pick: c?.title, 'kind-word': c ? kinds[c.kind] : undefined, role: c?.role, because: d?.because, 'selected-because': d?.['selected-because'], 'basis-word': d?.['basis-word'], chosen: d?.chosen || undefined, suggested: d?.chosen ? candidateOf(d.suggested)?.title : undefined };
       }
       if (kind === 'signal') {
         const s = signals[key], d = decl[key];
         if (!s) return {};
-        return { value: format(s.now, s.digits), unit: s.unit, about: d.about, formula: said(d.level), p95: format(s.p95, s.digits), mean: format(s.mean, s.digits), max: format(s.max, s.digits), emitted: d['emitted-by'] ? ws.decisions?.[d['emitted-by']]?.label : undefined };
+        // A combined signal's formula is its `is`, each alias written as the signal it stands for ({submissions} + {reads}).
+        const formula = d.from ? String(d.is).replace(/\{([a-z][a-z0-9]*)\}/g, (/** @type {string} */ m, /** @type {string} */ a) => (d.from[a] ? `{${d.from[a]}}` : m)) : said(d.level);
+        return { 'basis-word': s['basis-word'], value: format(s.now, s.digits), unit: s.unit, about: d.about, formula, p95: format(s.p95, s.digits), mean: format(s.mean, s.digits), max: format(s.max, s.digits), emitted: d['emitted-by'] ? ws.decisions?.[d['emitted-by']]?.label : undefined };
       }
       return { about: key?.note === undefined ? undefined : said(resolve(key.note, scope, ctx)) };
     },
   });
   ctx.reachedBy = reachedBy;
+  ctx.basesOf = basesOf(L, ws, { decl, signals, decisions }, drawnBy);
   names.set('impact', impact);
   const t = ws.title === undefined ? id : resolve(ws.title, scope, ctx);
   const title = t === undefined ? id : wordsOf(t);

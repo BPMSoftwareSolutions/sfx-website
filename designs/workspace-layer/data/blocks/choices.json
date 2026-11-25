@@ -2,7 +2,7 @@
   "$schema": "../../contracts/block.draft.schema.json",
   "id": "choices",
   "label": "Choices",
-  "meaning": "The architecture the situation suggests, one card per decision: the candidate in use (its mark or glyph, its title, its kind, its role), why the situation suggests what it suggests, and, where there is a choice, a select to use another candidate instead, the suggestion still named.",
+  "meaning": "The architecture the situation suggests, one card per decision: the candidate in use (its mark or glyph, its title, its kind, its role), why it is suggested, why it is selected, the assumptions that do not hold here, and, where there is a choice, a select to use another candidate, the suggestion still named.",
   "slots": {
     "items": {
       "kind": "list",
@@ -19,7 +19,9 @@
         "suggested": "text",
         "chosen": "flag",
         "configurable": "flag",
-        "candidates": "list"
+        "candidates": "list",
+        "selected-because": "text",
+        "unsupported": "list"
       }
     },
     "use": {
@@ -36,6 +38,18 @@
       "kind": "text",
       "required": true,
       "about": "The words for a candidate the person picked instead (Chosen by you)."
+    },
+    "why-suggested": {
+      "kind": "text",
+      "about": "The word before the reason the situation suggests it (Why suggested)."
+    },
+    "why-selected": {
+      "kind": "text",
+      "about": "The word before the company's own reason for the pick (Why selected)."
+    },
+    "not-holding": {
+      "kind": "text",
+      "about": "What the list of assumptions that do not hold is called, for a reader who cannot see it (Does not hold here)."
     }
   },
   "parts": [
@@ -111,11 +125,75 @@
                   "children": [
                     {
                       "tag": "b",
-                      "text": "{@suggested}: {@c/suggested}. ",
+                      "text": "@why-suggested",
+                      "when": "@why-suggested"
+                    },
+                    {
+                      "text": " "
+                    },
+                    {
+                      "text": "{@c/suggested}: ",
                       "when": "@c/chosen"
                     },
                     {
                       "text": "@c/because"
+                    }
+                  ]
+                },
+                {
+                  "tag": "p",
+                  "class": "ws-choice-why",
+                  "when": "@c/selected-because",
+                  "children": [
+                    {
+                      "tag": "b",
+                      "text": "@why-selected",
+                      "when": "@why-selected"
+                    },
+                    {
+                      "text": " "
+                    },
+                    {
+                      "text": "@c/selected-because"
+                    }
+                  ]
+                },
+                {
+                  "tag": "ul",
+                  "class": "ws-choice-unsupported",
+                  "when": "@c/unsupported",
+                  "attrs": {
+                    "aria-label": "@not-holding"
+                  },
+                  "children": [
+                    {
+                      "tag": "li",
+                      "each": "@c/unsupported",
+                      "as": "u",
+                      "attrs": {
+                        "data-state": "@u/state"
+                      },
+                      "children": [
+                        {
+                          "icon": "alert",
+                          "size": "xs"
+                        },
+                        {
+                          "tag": "span",
+                          "children": [
+                            {
+                              "tag": "b",
+                              "text": "@u/state-word"
+                            },
+                            {
+                              "text": " "
+                            },
+                            {
+                              "text": "@u/words"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },

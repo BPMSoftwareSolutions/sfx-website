@@ -1,0 +1,343 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "assessment",
+  "label": "Decision assessment",
+  "meaning": "The decision assessment: for each decision, its pick and the questions it is held to here (requirement, envelope, operability, cost, why suggested, why selected), the assumptions that hold or do not, and what would reopen it.",
+  "slots": {
+    "items": {
+      "kind": "list",
+      "required": true,
+      "about": "The decisions (@decisions), each with its assessment.",
+      "fields": {
+        "name": "value",
+        "label": "text",
+        "title": "text",
+        "mark": "value",
+        "glyph": "value",
+        "chosen": "flag",
+        "suggested": "text",
+        "because": "text",
+        "selected-because": "text",
+        "requirement": "text",
+        "envelope": "text",
+        "operability": "text",
+        "cost": "text",
+        "assumes": "list",
+        "reconsider": "list",
+        "basis": "value",
+        "basis-word": "text",
+        "basis-glyph": "value",
+        "basis-about": "text"
+      }
+    },
+    "requirement-word": {
+      "kind": "text",
+      "required": true,
+      "about": "The word for the requirement and its evidence (Requirement and evidence)."
+    },
+    "envelope-word": {
+      "kind": "text",
+      "required": true,
+      "about": "The word for the workload envelope (Workload envelope)."
+    },
+    "operability-word": {
+      "kind": "text",
+      "required": true,
+      "about": "The word for what running it asks of the company (Operability)."
+    },
+    "cost-word": {
+      "kind": "text",
+      "required": true,
+      "about": "The word for what it costs, in structure (Cost)."
+    },
+    "why-suggested": {
+      "kind": "text",
+      "required": true,
+      "about": "The word for the reason the situation suggests it (Why suggested)."
+    },
+    "why-selected": {
+      "kind": "text",
+      "required": true,
+      "about": "The word for the company's own reason (Why selected)."
+    },
+    "assumes-word": {
+      "kind": "text",
+      "required": true,
+      "about": "The word for what the selection rests on (Assumptions)."
+    },
+    "reconsider-word": {
+      "kind": "text",
+      "required": true,
+      "about": "The word for the thresholds that would reopen the choice (Reconsider when)."
+    },
+    "chosen-word": {
+      "kind": "text",
+      "required": true,
+      "about": "The words for a pick the person made instead of the suggestion (Chosen by you)."
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "sd-as",
+      "children": [
+        {
+          "tag": "article",
+          "class": "sd-as-card",
+          "each": "@items",
+          "as": "a",
+          "attrs": {
+            "id": "assessment-{@a/name}",
+            "data-chosen": "@a/chosen"
+          },
+          "children": [
+            {
+              "tag": "header",
+              "class": "sd-as-head",
+              "children": [
+                {
+                  "tag": "span",
+                  "class": "sd-as-art",
+                  "children": [
+                    {
+                      "mark": "@a/mark",
+                      "when": "@a/mark"
+                    },
+                    {
+                      "icon": "@a/glyph",
+                      "size": "sm",
+                      "when": "@a/glyph",
+                      "unless": "@a/mark"
+                    }
+                  ]
+                },
+                {
+                  "tag": "h4",
+                  "text": "@a/label"
+                },
+                {
+                  "tag": "span",
+                  "class": "sd-as-pick",
+                  "text": "@a/title"
+                },
+                {
+                  "tag": "span",
+                  "class": "sd-as-tag",
+                  "text": "@chosen-word",
+                  "when": "@a/chosen"
+                },
+                {
+                  "tag": "span",
+                  "class": "ws-basis",
+                  "attrs": {
+                    "tabindex": 0,
+                    "data-basis": "@a/basis",
+                    "aria-label": "@a/basis-word"
+                  },
+                  "children": [
+                    {
+                      "icon": "@a/basis-glyph",
+                      "size": "xs"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "ws-basis-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "children": [
+                        {
+                          "tag": "b",
+                          "class": "ws-basis-word",
+                          "text": "@a/basis-word"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "ws-basis-about",
+                          "text": "@a/basis-about"
+                        }
+                      ]
+                    }
+                  ],
+                  "when": "@a/basis"
+                }
+              ]
+            },
+            {
+              "tag": "dl",
+              "class": "sd-as-list",
+              "children": [
+                {
+                  "children": [
+                    {
+                      "tag": "dt",
+                      "text": "@requirement-word"
+                    },
+                    {
+                      "tag": "dd",
+                      "text": "@a/requirement"
+                    }
+                  ],
+                  "when": "@a/requirement"
+                },
+                {
+                  "children": [
+                    {
+                      "tag": "dt",
+                      "text": "@envelope-word"
+                    },
+                    {
+                      "tag": "dd",
+                      "text": "@a/envelope"
+                    }
+                  ],
+                  "when": "@a/envelope"
+                },
+                {
+                  "children": [
+                    {
+                      "tag": "dt",
+                      "text": "@operability-word"
+                    },
+                    {
+                      "tag": "dd",
+                      "text": "@a/operability"
+                    }
+                  ],
+                  "when": "@a/operability"
+                },
+                {
+                  "children": [
+                    {
+                      "tag": "dt",
+                      "text": "@cost-word"
+                    },
+                    {
+                      "tag": "dd",
+                      "text": "@a/cost"
+                    }
+                  ],
+                  "when": "@a/cost"
+                },
+                {
+                  "children": [
+                    {
+                      "tag": "dt",
+                      "text": "@why-suggested"
+                    },
+                    {
+                      "tag": "dd",
+                      "children": [
+                        {
+                          "text": "{@a/suggested}: ",
+                          "when": "@a/chosen"
+                        },
+                        {
+                          "text": "@a/because"
+                        }
+                      ]
+                    }
+                  ],
+                  "when": "@a/because"
+                },
+                {
+                  "children": [
+                    {
+                      "tag": "dt",
+                      "text": "@why-selected"
+                    },
+                    {
+                      "tag": "dd",
+                      "text": "@a/selected-because"
+                    }
+                  ],
+                  "when": "@a/selected-because"
+                },
+                {
+                  "children": [
+                    {
+                      "tag": "dt",
+                      "text": "@assumes-word"
+                    },
+                    {
+                      "tag": "dd",
+                      "children": [
+                        {
+                          "tag": "ul",
+                          "class": "sd-as-states",
+                          "children": [
+                            {
+                              "tag": "li",
+                              "each": "@a/assumes",
+                              "as": "s",
+                              "attrs": {
+                                "data-state": "@s/state"
+                              },
+                              "children": [
+                                {
+                                  "tag": "b",
+                                  "text": "@s/state-word"
+                                },
+                                {
+                                  "text": " "
+                                },
+                                {
+                                  "text": "@s/words"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "when": "@a/assumes"
+                },
+                {
+                  "children": [
+                    {
+                      "tag": "dt",
+                      "text": "@reconsider-word"
+                    },
+                    {
+                      "tag": "dd",
+                      "children": [
+                        {
+                          "tag": "ul",
+                          "class": "sd-as-states",
+                          "children": [
+                            {
+                              "tag": "li",
+                              "each": "@a/reconsider",
+                              "as": "s",
+                              "attrs": {
+                                "data-state": "@s/state"
+                              },
+                              "children": [
+                                {
+                                  "tag": "b",
+                                  "text": "@s/state-word"
+                                },
+                                {
+                                  "text": " "
+                                },
+                                {
+                                  "text": "@s/words"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "when": "@a/reconsider"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

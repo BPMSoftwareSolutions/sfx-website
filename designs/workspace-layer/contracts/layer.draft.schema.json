@@ -23,7 +23,8 @@
     "lit",
     "charts",
     "signals",
-    "report"
+    "report",
+    "basis"
   ],
   "properties": {
     "$schema": {
@@ -714,6 +715,76 @@
         }
       },
       "description": "What a workspace's report holds, in order: each section one source of the page's own records and the columns it shows, with the layer's words."
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kinds",
+        "defaults"
+      ],
+      "properties": {
+        "kinds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "calculated",
+            "assumption",
+            "judgment"
+          ],
+          "properties": {
+            "calculated": {
+              "$ref": "#/$defs/name",
+              "description": "The glyph of a calculated result."
+            },
+            "assumption": {
+              "$ref": "#/$defs/name",
+              "description": "The glyph of a modeling assumption."
+            },
+            "judgment": {
+              "$ref": "#/$defs/name",
+              "description": "The glyph of an engineering judgment."
+            }
+          },
+          "description": "The glyph each basis is drawn with, one of the app's glyphs; their order is the order a view lists the bases in."
+        },
+        "defaults": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "math": {
+              "enum": [
+                "calculated",
+                "assumption",
+                "judgment"
+              ]
+            },
+            "derived": {
+              "enum": [
+                "calculated",
+                "assumption",
+                "judgment"
+              ]
+            },
+            "signal": {
+              "enum": [
+                "calculated",
+                "assumption",
+                "judgment"
+              ]
+            },
+            "decision": {
+              "enum": [
+                "calculated",
+                "assumption",
+                "judgment"
+              ]
+            }
+          },
+          "description": "The basis a value takes when it declares none, by kind of value. An input has no default: it says its basis or shows none."
+        }
+      },
+      "description": "What a value rests on, in the pages: the glyph each basis is drawn with, and the basis each kind of value takes when it says none (words: the layer's basis words)."
     }
   },
   "$defs": {
