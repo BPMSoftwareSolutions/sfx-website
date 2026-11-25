@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/coach-new/v1.json",
+  "title": "Start the coach over",
+  "description": "The person's choice to end the current conversation with the workspace's coach; the next question starts a new one.",
+  "$comment": "Nothing but the intent crosses this boundary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "coach-new"
+    }
+  }
+}

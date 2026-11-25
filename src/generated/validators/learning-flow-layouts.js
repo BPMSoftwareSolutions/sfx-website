@@ -3,18 +3,18 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate1164;
-const schema1832 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-flow-layouts/v1.json","title":"A Reveal flow's layouts, as its Layout drop-down offers them","description":"The view data a Learning Studio Reveal flow's figure carries for its Layout drop-down, as the design draws it (scripts/layouts.mjs, the flows pages): the diagram it shows, every layout it is offered in, in order, each with its words and what it is drawn as (an infographic, one trace at a time, or a sheet, every trace at once), and the layout shown. Drafted with the design so the Learning Studio's implementation is held to it (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["diagram","current","layouts"],"properties":{"diagram":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$","description":"The Learning Studio diagram the Reveal flow shows (src/content/workbench-learning-diagrams/<id>.json)."},"current":{"$ref":"#/$defs/name","description":"The layout shown: the learner's pick, else the layouts' default."},"layouts":{"type":"array","minItems":2,"maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["layout","label","about","kind","id"],"properties":{"layout":{"$ref":"#/$defs/name"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"Its name in the drop-down."},"about":{"type":"string","minLength":1,"maxLength":240,"description":"One sentence on how it shows the scenarios (the option's tip)."},"kind":{"enum":["infographic","sheet"],"description":"Drawn one trace at a time (an infographic, with Trace chips and Autoplay traces) or every trace at once (a sheet)."},"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$","description":"The infographic or sheet that is this layout of the diagram: one its data names, or one made from the layout's members."}}},"description":"Every layout the Reveal flow is offered in, in the order the drop-down lists them."}},"$defs":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,47}$"}},"examples":[{"diagram":"spring-module-04","current":"studio","layouts":[{"layout":"studio","label":"Studio","about":"As the studio draws it today: one trace at a time, the rest dimmed.","kind":"infographic","id":"spring-module-04"},{"layout":"night","label":"Night","about":"One trace at a time under a PhotoCraft night sky: cards that lift and light as the dot reaches them, the camera following each step, each step captioned.","kind":"infographic","id":"jdbc-distributed-effects"},{"layout":"ledger","label":"Ledger","about":"One trace at a time in ink on a PhotoCraft ledger page, notes on sticky yellow, the camera following each step, each step captioned.","kind":"infographic","id":"spring-module-04--ledger"},{"layout":"windows","label":"Every trace","about":"Every trace at once, each in its own panel: the window of the diagram it reaches, all playing together.","kind":"sheet","id":"module-04-scenarios"},{"layout":"whole","label":"Every trace, whole diagrams","about":"Every trace at once, each panel the whole diagram with what its trace does not reach dimmed, all playing together.","kind":"sheet","id":"spring-module-04--whole"}]}]};
-const schema1833 = {"type":"string","pattern":"^[a-z][a-z0-9-]{0,47}$"};
-const pattern1161 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
+export const validate = validate1173;
+const schema1856 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/learning-flow-layouts/v1.json","title":"A Reveal flow's layouts, as its Layout drop-down offers them","description":"The view data a Learning Studio Reveal flow's figure carries for its Layout drop-down, as the design draws it (scripts/layouts.mjs, the flows pages): the diagram it shows, every layout it is offered in, in order, each with its words and what it is drawn as (an infographic, one trace at a time, or a sheet, every trace at once), and the layout shown. Drafted with the design so the Learning Studio's implementation is held to it (docs/testing.md rule 8).","type":"object","additionalProperties":false,"required":["diagram","current","layouts"],"properties":{"diagram":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$","description":"The Learning Studio diagram the Reveal flow shows (src/content/workbench-learning-diagrams/<id>.json)."},"current":{"$ref":"#/$defs/name","description":"The layout shown: the learner's pick, else the layouts' default."},"layouts":{"type":"array","minItems":2,"maxItems":12,"items":{"type":"object","additionalProperties":false,"required":["layout","label","about","kind","id"],"properties":{"layout":{"$ref":"#/$defs/name"},"label":{"type":"string","minLength":1,"maxLength":40,"description":"Its name in the drop-down."},"about":{"type":"string","minLength":1,"maxLength":240,"description":"One sentence on how it shows the scenarios (the option's tip)."},"kind":{"enum":["infographic","sheet"],"description":"Drawn one trace at a time (an infographic, with Trace chips and Autoplay traces) or every trace at once (a sheet)."},"id":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,63}$","description":"The infographic or sheet that is this layout of the diagram: one its data names, or one made from the layout's members."}}},"description":"Every layout the Reveal flow is offered in, in the order the drop-down lists them."}},"$defs":{"name":{"type":"string","pattern":"^[a-z][a-z0-9-]{0,47}$"}},"examples":[{"diagram":"spring-module-04","current":"studio","layouts":[{"layout":"studio","label":"Studio","about":"As the studio draws it today: one trace at a time, the rest dimmed.","kind":"infographic","id":"spring-module-04"},{"layout":"night","label":"Night","about":"One trace at a time under a PhotoCraft night sky: cards that lift and light as the dot reaches them, the camera following each step, each step captioned.","kind":"infographic","id":"jdbc-distributed-effects"},{"layout":"ledger","label":"Ledger","about":"One trace at a time in ink on a PhotoCraft ledger page, notes on sticky yellow, the camera following each step, each step captioned.","kind":"infographic","id":"spring-module-04--ledger"},{"layout":"windows","label":"Every trace","about":"Every trace at once, each in its own panel: the window of the diagram it reaches, all playing together.","kind":"sheet","id":"module-04-scenarios"},{"layout":"whole","label":"Every trace, whole diagrams","about":"Every trace at once, each panel the whole diagram with what its trace does not reach dimmed, all playing together.","kind":"sheet","id":"spring-module-04--whole"}]}]};
+const schema1857 = {"type":"string","pattern":"^[a-z][a-z0-9-]{0,47}$"};
+const pattern1194 = new RegExp("^[a-z0-9][a-z0-9-]{0,63}$", "u");
 const pattern112 = new RegExp("^[a-z][a-z0-9-]{0,47}$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 
-function validate1164(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1173(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/learning-flow-layouts/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1164.evaluated;
+const evaluated0 = validate1173.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -67,7 +67,7 @@ errors++;
 if(data.diagram !== undefined){
 let data0 = data.diagram;
 if(typeof data0 === "string"){
-if(!pattern1161.test(data0)){
+if(!pattern1194.test(data0)){
 const err4 = {instancePath:instancePath+"/diagram",schemaPath:"#/properties/diagram/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -301,7 +301,7 @@ errors++;
 if(data3.kind !== undefined){
 let data7 = data3.kind;
 if(!((data7 === "infographic") || (data7 === "sheet"))){
-const err24 = {instancePath:instancePath+"/layouts/" + i0+"/kind",schemaPath:"#/properties/layouts/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1832.properties.layouts.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err24 = {instancePath:instancePath+"/layouts/" + i0+"/kind",schemaPath:"#/properties/layouts/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1856.properties.layouts.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err24];
 }
@@ -314,7 +314,7 @@ errors++;
 if(data3.id !== undefined){
 let data8 = data3.id;
 if(typeof data8 === "string"){
-if(!pattern1161.test(data8)){
+if(!pattern1194.test(data8)){
 const err25 = {instancePath:instancePath+"/layouts/" + i0+"/id",schemaPath:"#/properties/layouts/items/properties/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,63}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,63}$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -371,7 +371,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-validate1164.errors = vErrors;
+validate1173.errors = vErrors;
 return errors === 0;
 }
-validate1164.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1173.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

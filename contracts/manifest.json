@@ -2199,6 +2199,16 @@
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/content/workspace-coach/v1.json",
+      "file": "src/content/workspaces/coaches/retail-settlement-sre.json",
+      "description": "A workspace's coach, declared by reference to the workspace: the role of each input, the goals a person may ask to reach and the starting questions; loaded with the workspace layer (src/policy/workspace.js)."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/policy/workspace-coach/v1.json",
+      "file": "src/policy/workspace-coach.json",
+      "description": "The workspace coach's policy: the estate capability it asks, the two stations' words to the model, the loop's and the engine's words, every word the panel draws, and the bounds on a question; validated at load (src/policy/workspace.js)."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/ui/hooks/v12.json",
       "file": "contracts/ui/workspace-hooks.json",
       "description": "The declarative workspace client and its DOM hooks."
@@ -2831,6 +2841,36 @@
       "description": "Validate the scene model call at its consumer boundary."
     },
     {
+      "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach-session/v1.json",
+      "out": "src/generated/validators/workbench-workspace-coach-session.js",
+      "description": "Validate the stored coach conversation at its storage boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach-call/v1.json",
+      "out": "src/generated/validators/workbench-workspace-coach-call.js",
+      "description": "Validate the stored coach call at its storage boundary."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach/answer/v1.json",
+      "out": "src/generated/validators/workspace-coach-answer.js",
+      "description": "Hold the model's answer to a coach question to its contract before the proposal in it is evaluated."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach/proposal/v1.json",
+      "out": "src/generated/validators/workspace-coach-proposal.js",
+      "description": "Hold an experiment proposal to its contract."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach/explanation/v1.json",
+      "out": "src/generated/validators/workspace-coach-explanation.js",
+      "description": "Hold the model's explanation of an evaluated experiment to its contract."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach/result/v1.json",
+      "out": "src/generated/validators/workspace-coach-result.js",
+      "description": "Hold the evaluator's result of a proposal to its contract."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/workbench/learning-scene-artifact/v2.json",
       "out": "src/generated/validators/workbench-learning-scene-artifact.js",
       "description": "Validate the learning scene artifact at its consumer boundary."
@@ -2870,7 +2910,7 @@
       "out": "src/generated/validators/query-workbench-workspace.js"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/workbench/workspace-view/v1.json",
+      "schema": "https://www.sidefx.io/contracts/workbench/workspace-view/v2.json",
       "out": "src/generated/validators/workbench-workspace-view.js"
     }
   ],
@@ -2920,7 +2960,7 @@
       "description": "GET /healthz/ready responses, healthy and degraded (test/contracts/observed.test.js)"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/page-context/v49.json",
+      "schema": "https://www.sidefx.io/contracts/page-context/v50.json",
       "description": "Every ctx the server passes to a view while the observation tests request every route of the site: all routes, prefill links, both forms (GET, failed and successful POST), admin, 404 and 500 (test/contracts/observed.test.js)"
     },
     {

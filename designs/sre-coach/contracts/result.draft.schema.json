@@ -1,0 +1,433 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sre-coach/result.draft.json",
+  "title": "The evaluator's result of a proposal",
+  "description": "What the application found when it validated a proposal against the dashboard's levers and, when it held, ran it on a copy of the scenario: the changes, every value, signal and pick that moved, the remedies that came or went, whether each expected effect and each success criterion held, and the goal before and after. The same inputs give the same result: it carries no time and no run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "accepted",
+    "scenario",
+    "findings"
+  ],
+  "properties": {
+    "accepted": {
+      "type": "boolean"
+    },
+    "scenario": {
+      "type": "string",
+      "description": "The query the experiment was run beside."
+    },
+    "experiment": {
+      "type": "string",
+      "description": "The query the experiment ran at: the scenario with each change."
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Why the proposal was refused, or what the copy of the dashboard reported."
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lever",
+          "label",
+          "role",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "lever": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "from": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "to": {
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        }
+      }
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "label",
+          "before",
+          "after",
+          "delta"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "before": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "delta": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "label",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/stats"
+              }
+            ]
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/stats"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "label",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "remedies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "added",
+        "removed"
+      ],
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unsupported": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before",
+        "after"
+      ],
+      "properties": {
+        "before": {
+          "type": "number"
+        },
+        "after": {
+          "type": "number"
+        }
+      }
+    },
+    "expected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "direction",
+          "before",
+          "after",
+          "moved",
+          "held"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down",
+              "same"
+            ]
+          },
+          "before": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "number",
+              "string",
+              "null"
+            ]
+          },
+          "moved": {
+            "type": "boolean",
+            "description": "The value is not what it was."
+          },
+          "held": {
+            "type": "boolean",
+            "description": "It went the way the proposal expected."
+          }
+        }
+      }
+    },
+    "success": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "holds",
+          "words",
+          "met",
+          "named"
+        ],
+        "properties": {
+          "holds": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
+          },
+          "met": {
+            "type": "boolean"
+          },
+          "named": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "before",
+        "after",
+        "target",
+        "reached"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "before": {
+          "type": "number"
+        },
+        "after": {
+          "type": "number"
+        },
+        "target": {
+          "type": "number"
+        },
+        "reached": {
+          "type": "boolean"
+        }
+      }
+    },
+    "attribution": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "description": "What each change did alone, when the experiment makes several: the scenario with that change only, its effect on every value the experiment moved (the value with that change alone, less the value before). Together the changes may differ from their single effects; the combined values stay the result.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lever",
+          "moved"
+        ],
+        "properties": {
+          "lever": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 48
+          },
+          "moved": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 80
+            },
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "accepted": {
+        "const": true
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "experiment",
+      "changes",
+      "values",
+      "signals",
+      "decisions",
+      "remedies",
+      "unsupported",
+      "expected",
+      "success",
+      "goal"
+    ]
+  },
+  "else": {
+    "not": {
+      "anyOf": [
+        {
+          "required": [
+            "experiment"
+          ]
+        },
+        {
+          "required": [
+            "values"
+          ]
+        }
+      ]
+    },
+    "properties": {
+      "findings": {
+        "minItems": 1
+      }
+    }
+  },
+  "$defs": {
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "now",
+        "p95",
+        "mean",
+        "max"
+      ],
+      "properties": {
+        "now": {
+          "type": "number"
+        },
+        "p95": {
+          "type": "number"
+        },
+        "mean": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

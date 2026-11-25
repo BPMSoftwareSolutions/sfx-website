@@ -74,6 +74,10 @@ The review asked the experience to tell three things apart, so every input, deri
 
 The basis shows as a small icon and a popup (hover or keyboard focus, themed, no script) on the tile heads, the controls, the map's icons, the assessment and the change decision, and the report has a Basis column. A tile's popup lists the bases of the values it draws, each with its own label, so one tile can say it rests on a calculation and two assumptions. An input says its basis only when the data declares one; the policy gives no default for inputs, so none is made up.
 
+## The pod floor is a control
+
+In this design the fewest pods is no longer a constant of the math: it is a control in the left panel, "Fewest pods", from 1 to 12 with a default of 2 (so one pod can fail or roll out while the other serves). Every formula that names it keeps working, because the controls resolve first, and the impact check holds that it reaches the pod count, the CPU-per-pod signals and the capacity tiles. It is there for the coach's capacity experiments (a learner can ask what holding more pods in reserve does to Health). The build moves it into the app; the app's copy of the workspace is not changed here.
+
 ## The window and the compliance period
 
 The review asked for the window to be explicit. Two periods are now kept apart and named wherever the objective is:

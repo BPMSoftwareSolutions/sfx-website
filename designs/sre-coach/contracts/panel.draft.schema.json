@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sre-coach/panel.draft.json",
+  "title": "The panel's words",
+  "description": "Every English word the coach panel and the review page show that is not from a recorded session or from data/coach.json: a flat map of keys to sentences, each with its {placeholders} filled by the page when it is shown. The pages hold no word of their own; check.mjs holds that every key they use is declared here and every key declared is used.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "words"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "words": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][A-Za-z0-9]*(\\.[A-Za-z0-9-]+)*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "A key is dotted by where the page uses it (goal.now, runs.row, review.s1.title); a value is a sentence or a phrase, with {placeholders} named by what the page gives it."
+    }
+  },
+  "examples": [
+    {
+      "words": {
+        "goal.now": "{label} {now} / {max}",
+        "goal.target": "→ target {target}",
+        "runs.holds": "holds",
+        "review.s1.title": "The SRE Coach"
+      }
+    }
+  ]
+}

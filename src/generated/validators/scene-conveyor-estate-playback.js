@@ -3,21 +3,21 @@
 /* eslint-disable */
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
-export const validate = validate1140;
-const schema1750 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-playback/v1.json","title":"Scene Builder estate Spatial stage payload","description":"A projection of a teaching estateâ€™s assembly for the shared renderer, with parallel legs kept in each declared step.","type":"object","additionalProperties":false,"properties":{"run":{"type":"object","additionalProperties":false,"properties":{"state":{"const":"read"}},"required":["state"]},"cards":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"kind":{"const":"capability"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"within":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"ports":{"type":"array","minItems":0,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"contractId":{"type":"string","minLength":1},"variants":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}}},"required":["id","contractId"]}},"circuit":{"type":"object","additionalProperties":false,"properties":{"state":{"const":"read"},"scenarios":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"operations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"label":{"type":"string","minLength":1},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/kind"},"role":{"enum":["step","call"]}},"required":["id","label","kind","role"]}}},"required":["id","operations"]}},"footprint":{"type":"number","exclusiveMinimum":0,"description":"The minimum spacing between the centers of neighbouring machines before the circuit applies its scale."}},"required":["state","scenarios","footprint"]}},"required":["id","kind","capabilityId","ports","circuit"]}},"bindings":{"type":"array","minItems":0,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/binding"}},"links":{"type":"array","minItems":0,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped"]},"from":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"to":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"label":{"type":"string","minLength":1}},"required":["id","kind","from","to"]}},"layout":{"type":"object","additionalProperties":false,"properties":{"camera":{"type":"string","minLength":1},"positions":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/floor"}},"required":["card","at"]}}},"required":["camera","positions"]},"selection":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"}}},"labels":{"type":"boolean"},"program":{"type":"array","minItems":1,"items":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"ref":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"from":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"port":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"to":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"port":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]}},"required":["ref","from","to"]}}},"labelBudget":{"type":"integer","minimum":1},"labelMeasure":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"}},"required":["run","cards","bindings","links","layout","selection","labels","program","labelBudget","labelMeasure"]};
+export const validate = validate1149;
+const schema1774 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-playback/v1.json","title":"Scene Builder estate Spatial stage payload","description":"A projection of a teaching estateâ€™s assembly for the shared renderer, with parallel legs kept in each declared step.","type":"object","additionalProperties":false,"properties":{"run":{"type":"object","additionalProperties":false,"properties":{"state":{"const":"read"}},"required":["state"]},"cards":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"kind":{"const":"capability"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"within":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"ports":{"type":"array","minItems":0,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"contractId":{"type":"string","minLength":1},"variants":{"type":"array","minItems":1,"items":{"type":"string","minLength":1}}},"required":["id","contractId"]}},"circuit":{"type":"object","additionalProperties":false,"properties":{"state":{"const":"read"},"scenarios":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"operations":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"label":{"type":"string","minLength":1},"kind":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/kind"},"role":{"enum":["step","call"]}},"required":["id","label","kind","role"]}}},"required":["id","operations"]}},"footprint":{"type":"number","exclusiveMinimum":0,"description":"The minimum spacing between the centers of neighbouring machines before the circuit applies its scale."}},"required":["state","scenarios","footprint"]}},"required":["id","kind","capabilityId","ports","circuit"]}},"bindings":{"type":"array","minItems":0,"items":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/binding"}},"links":{"type":"array","minItems":0,"items":{"type":"object","additionalProperties":false,"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"kind":{"enum":["request-named","scenario-child","port-mechanic","unmapped"]},"from":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"to":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"label":{"type":"string","minLength":1}},"required":["id","kind","from","to"]}},"layout":{"type":"object","additionalProperties":false,"properties":{"camera":{"type":"string","minLength":1},"positions":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"at":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/floor"}},"required":["card","at"]}}},"required":["camera","positions"]},"selection":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"}}},"labels":{"type":"boolean"},"program":{"type":"array","minItems":1,"items":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"properties":{"ref":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/ref"},"from":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"port":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]},"to":{"type":"object","additionalProperties":false,"properties":{"card":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/cardId"},"operation":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"},"port":{"$ref":"https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-assembly/v1.json#/$defs/id"}},"required":["card"]}},"required":["ref","from","to"]}}},"labelBudget":{"type":"integer","minimum":1},"labelMeasure":{"$ref":"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label"}},"required":["run","cards","bindings","links","layout","selection","labels","program","labelBudget","labelMeasure"]};
 const schema1339 = {"type":"string","pattern":"^c[0-9]{1,4}$","description":"A card's id, as the composer mints it (workbench/compose-defs cardId)."};
 const schema1337 = {"type":"string","pattern":"^[a-z0-9]+(?:-[a-z0-9]+)*$","maxLength":64};
 const schema1360 = {"type":"string","pattern":"^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$","maxLength":80,"description":"A kind of data/kinds: the scene declares the kind of every part, so nothing is guessed from a name and nothing falls back to a default."};
 const schema1350 = {"type":"string","pattern":"^[a-z0-9]+(?:[-.:][a-z0-9]+)*$","maxLength":96,"description":"The id of something in this scene: a card, a cell (card:cell), a body, a frame, a parameter or a link."};
 const schema1357 = {"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-60,"maximum":60},"description":"A place on the floor: x across and z toward the viewer, in world units."};
-const schema1776 = {"type":"object","additionalProperties":false,"required":["width","height","lineHeight","font","weight"],"properties":{"width":{"type":"number","exclusiveMinimum":0},"height":{"type":"number","exclusiveMinimum":0},"lineHeight":{"type":"number","exclusiveMinimum":0},"font":{"type":"string","pattern":"^[0-9]+px$"},"weight":{"type":"integer","minimum":100,"maximum":900}}};
+const schema1800 = {"type":"object","additionalProperties":false,"required":["width","height","lineHeight","font","weight"],"properties":{"width":{"type":"number","exclusiveMinimum":0},"height":{"type":"number","exclusiveMinimum":0},"lineHeight":{"type":"number","exclusiveMinimum":0},"font":{"type":"string","pattern":"^[0-9]+px$"},"weight":{"type":"integer","minimum":100,"maximum":900}}};
 const func80 = Object.prototype.hasOwnProperty;
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
 const pattern236 = new RegExp("^c[0-9]{1,4}$", "u");
 const pattern27 = new RegExp("^[a-z0-9]+(?:-[a-z0-9]+)*$", "u");
 const pattern803 = new RegExp("^[a-z][a-z0-9-]*(\\.v[0-9]{1,3})?$", "u");
 const pattern797 = new RegExp("^[a-z0-9]+(?:[-.:][a-z0-9]+)*$", "u");
-const pattern1138 = new RegExp("^[0-9]+px$", "u");
+const pattern1171 = new RegExp("^[0-9]+px$", "u");
 const schema1344 = {"type":"object","additionalProperties":false,"required":["id","from","to","state"],"properties":{"id":{"$ref":"#/$defs/bindingId"},"from":{"$ref":"#/$defs/end","description":"An outcome port."},"to":{"$ref":"#/$defs/end","description":"An input port of another card."},"state":{"enum":["unchecked","holds","does-not-hold","stale","unavailable","not-published"],"description":"The estate's finding, or why there is none. The page judges no binding."}}};
 const schema1345 = {"type":"string","pattern":"^b[0-9]{1,4}$"};
 const pattern237 = new RegExp("^b[0-9]{1,4}$", "u");
@@ -145,10 +145,10 @@ return errors === 0;
 validate934.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1141(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1150(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1141.evaluated;
+const evaluated0 = validate1150.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -269,17 +269,17 @@ vErrors.push(err8);
 }
 errors++;
 }
-validate1141.errors = vErrors;
+validate1150.errors = vErrors;
 return errors === 0;
 }
-validate1141.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1150.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
-function validate1140(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+function validate1149(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/workbench/scene-conveyor/estate-playback/v1.json" */;
 let vErrors = null;
 let errors = 0;
-const evaluated0 = validate1140.evaluated;
+const evaluated0 = validate1149.evaluated;
 if(evaluated0.dynamicProps){
 evaluated0.props = undefined;
 }
@@ -388,7 +388,7 @@ vErrors.push(err9);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema1750.properties, key0))){
+if(!(func80.call(schema1774.properties, key0))){
 const err10 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err10];
@@ -1116,7 +1116,7 @@ errors++;
 if(data20.role !== undefined){
 let data24 = data20.role;
 if(!((data24 === "step") || (data24 === "call"))){
-const err71 = {instancePath:instancePath+"/cards/" + i0+"/circuit/scenarios/" + i3+"/operations/" + i4+"/role",schemaPath:"#/properties/cards/items/properties/circuit/properties/scenarios/items/properties/operations/items/properties/role/enum",keyword:"enum",params:{allowedValues: schema1750.properties.cards.items.properties.circuit.properties.scenarios.items.properties.operations.items.properties.role.enum},message:"must be equal to one of the allowed values"};
+const err71 = {instancePath:instancePath+"/cards/" + i0+"/circuit/scenarios/" + i3+"/operations/" + i4+"/role",schemaPath:"#/properties/cards/items/properties/circuit/properties/scenarios/items/properties/operations/items/properties/role/enum",keyword:"enum",params:{allowedValues: schema1774.properties.cards.items.properties.circuit.properties.scenarios.items.properties.operations.items.properties.role.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err71];
 }
@@ -1250,8 +1250,8 @@ errors++;
 }
 const len5 = data26.length;
 for(let i5=0; i5<len5; i5++){
-if(!(validate1141(data26[i5], {instancePath:instancePath+"/bindings/" + i5,parentData:data26,parentDataProperty:i5,rootData,dynamicAnchors}))){
-vErrors = vErrors === null ? validate1141.errors : vErrors.concat(validate1141.errors);
+if(!(validate1150(data26[i5], {instancePath:instancePath+"/bindings/" + i5,parentData:data26,parentDataProperty:i5,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate1150.errors : vErrors.concat(validate1150.errors);
 errors = vErrors.length;
 }
 }
@@ -1374,7 +1374,7 @@ errors++;
 if(data29.kind !== undefined){
 let data31 = data29.kind;
 if(!((((data31 === "request-named") || (data31 === "scenario-child")) || (data31 === "port-mechanic")) || (data31 === "unmapped"))){
-const err92 = {instancePath:instancePath+"/links/" + i6+"/kind",schemaPath:"#/properties/links/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1750.properties.links.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err92 = {instancePath:instancePath+"/links/" + i6+"/kind",schemaPath:"#/properties/links/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema1774.properties.links.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err92];
 }
@@ -2508,7 +2508,7 @@ errors++;
 if(data62.font !== undefined){
 let data66 = data62.font;
 if(typeof data66 === "string"){
-if(!pattern1138.test(data66)){
+if(!pattern1171.test(data66)){
 const err186 = {instancePath:instancePath+"/labelMeasure/font",schemaPath:"https://www.sidefx.io/contracts/policy/learning-world-noise/v1.json#/properties/label/properties/font/pattern",keyword:"pattern",params:{pattern: "^[0-9]+px$"},message:"must match pattern \""+"^[0-9]+px$"+"\""};
 if(vErrors === null){
 vErrors = [err186];
@@ -2588,7 +2588,7 @@ vErrors.push(err192);
 }
 errors++;
 }
-validate1140.errors = vErrors;
+validate1149.errors = vErrors;
 return errors === 0;
 }
-validate1140.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+validate1149.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};

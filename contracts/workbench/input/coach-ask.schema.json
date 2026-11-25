@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/coach-ask/v1.json",
+  "title": "Ask a workspace's coach",
+  "description": "A person's question to the workspace's coach, with the scenario the page showed. The server appends a turn to the person's conversation and starts the answer station; it never admits a run from viewing or polling (W1, W7).",
+  "$comment": "CC9: the person's words and the scenario of the page, never an objective or a proposal: the server builds the state the model is given.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "question",
+    "scenario"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "coach-ask"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$",
+      "not": {
+        "pattern": "^\\s*$"
+      },
+      "description": "The question, verbatim. Its length is policy/workspace-coach limits.questionMaxChars, counted as the textarea counts it."
+    },
+    "metric": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The value the person picked to explain, by name; one of the goal's parts or the workspace's values."
+    },
+    "scenario": {
+      "type": "string",
+      "maxLength": 2000,
+      "pattern": "^[^\\u0000-\\u001f\\u007f]*$",
+      "description": "The page's own query string: the scenario the person is looking at."
+    }
+  }
+}

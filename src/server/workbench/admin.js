@@ -78,6 +78,10 @@ import { reportOf, reportHtml, reportMarkdown } from '../../lib/workspace/report
 import { validate as workspaceQuery } from '../../generated/validators/query-workbench-workspace.js';
 import { validate as workspaceView } from '../../generated/validators/workbench-workspace-view.js';
 import { sceneAdmissionsSince } from './scene-compositions.js';
+import { coachAdmissionsSince, createWorkspaceCoach } from './workspace-coach.js';
+import { validate as coachAnswer } from '../../generated/validators/workspace-coach-answer.js';
+import { validate as coachExplanation } from '../../generated/validators/workspace-coach-explanation.js';
+import { coachSchemas } from '../../generated/workspace-coach-schemas.js';
 import { createSceneArtifacts } from './scene-artifacts.js';
 import { validate as validateIncidentState } from '../../generated/validators/workbench-incident-state.js';
 import { createConditions } from './conditions.js';
@@ -92,7 +96,7 @@ import { createCaptures } from './captures.js';
 /** @typedef {import('../viewer.js').Viewer} Viewer */
 /** @typedef {import('../../lib/workbench-paths.js').WorkbenchRoute} WorkbenchRoute */
 /** @typedef {import('../../content/workbench.js').WorkbenchProject} WorkbenchProject */
-/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-promote'|'compose-derive'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'declare'|'program-decision'|'learning-scene'} Intent */
+/** @typedef {'objective'|'service'|'approve'|'action'|'cancel'|'restore'|'rename'|'move'|'pin'|'archive'|'delete'|'inspect'|'view-save'|'view-publish'|'view-restore'|'view-archive'|'compose-new'|'compose-rename'|'compose-duplicate'|'compose-delete'|'compose-place'|'compose-move'|'compose-arrange'|'compose-expand'|'compose-bind'|'compose-unbind'|'compose-remove'|'compose-repin'|'compose-undo'|'compose-redo'|'compose-restore'|'compose-ask'|'compose-promote'|'compose-derive'|'propose'|'continue'|'retrieve'|'author-new'|'author-import'|'author-rename'|'author-delete'|'author-feature'|'author-contracts'|'author-mechanic'|'author-case'|'author-case-remove'|'author-restore'|'author-copy'|'author-check'|'author-forms'|'declare'|'program-decision'|'learning-scene'|'coach-ask'|'coach-run'|'coach-new'} Intent */
 /** @typedef {'empty'|'too-long'|'limit-conversations'|'limit-turns'|'busy'|'input'|'not-declared'} ComposerError */
 /** @typedef {{objective?: string, error?: ComposerError, service?: string, input?: string, unit?: string}} ComposerState */
 /**
@@ -127,12 +131,17 @@ import { createCaptures } from './captures.js';
 const PAGE_FILE = (/** @type {string} */ runId) => `review-${runId}.html`;
 /** @typedef {'home'|'conversation'|'review'|'project'|'project-after'|'projects'|'capabilities'|'network'|'network-providers'|'network-service-levels'|'archived'|'views'|'view-editor'|'view-history'|'compose-list'|'compose'|'compose-simulate'|'compose-review'|'compose-assembly'|'network-incidents'|'network-incident'|'network-signal'|'network-rehearsals'|'network-rehearsal'|'network-runs'|'network-run'|'author-list'|'author'|'declare'|'learning-scene-builder'|'learning-workspace'|'library-logos'|import('./learning-admin.js').LearningKind} PageKind */
 
+/** The id of the coach's section on the learning workspace page: where the coach's posts and links land. */
+const COACH_ANCHOR = 'coach';
+
 /** The intents each route accepts (docs/workbench-plan.md section 5; docs/gcp-integration-plan.md 6.3; docs/outcome-views-plan.md 4.7). @type {Partial<Record<WorkbenchRoute['kind'], Intent[]>>} */
 const INTENTS = {
   home: ['objective', 'service'],
   // Track PA (audit F02): a program's board asks the estate for its decision (a proposed turn; it admits nothing, W1).
   project: ['objective', 'service', 'program-decision'],
   'learning-scene-builder': ['learning-scene', 'approve'],
+  // A workspace's coach (policy/workspace-coach): a question, running the proposal, ending the conversation.
+  'learning-workspace': ['coach-ask', 'coach-run', 'coach-new'],
   // The review's Page tab posts retrieve to its conversation (U8): it proposes one retrieval turn and admits nothing.
   conversation: ['objective', 'service', 'approve', 'action', 'cancel', 'restore', 'rename', 'move', 'pin', 'archive', 'delete', 'retrieve'],
   'network-providers': ['inspect'],
@@ -206,6 +215,8 @@ const clip = (s, max) => (lengthOf(s) <= max ? s : Array.from(s).slice(0, max).j
  *   learningDiagrams: ReadonlyMap<string, unknown>,
  *   learningWorkspacePlacements: ReadonlyMap<string, any>,
  *   workspaceLayer: import('../../lib/workspace/bindings.js').Layer,
+ *   workspaceCoaches: Readonly<Record<string, any>>,
+ *   workspaceCoachPolicy: any,
  *   learningFenceLanguage: (fence: string) => {classify: (text: string) => import('../../lib/source-syntax.js').SyntaxToken[][]},
  *   projects: readonly WorkbenchProject[],
  *   services: readonly import('../../content/workbench.js').WorkbenchService[],
@@ -273,7 +284,8 @@ export function createWorkbenchAdmin(deps) {
   // A promotion prepared from a composition is admitted only while its candidate is the one the request carries.
   const service = createWorkbenchService({ store, runs, estate, openStream: api.openStream, review, actions, invocations, meaningOf: declarations.meaning, answersOf, advisories, results, retained, policy, logger, now, approvalGuard: (principalId, conversationId, turnId) => compositions.approvalCurrent(principalId, conversationId, turnId),
     // The Scene Builder's admissions count into the same hourly bound as the person's turns (W7).
-    otherAdmissions: (principalId, since) => sceneAdmissionsSince(store, principalId, since) });
+    // The workspace coach's calls count into it too.
+    otherAdmissions: async (principalId, since) => await sceneAdmissionsSince(store, principalId, since) + await coachAdmissionsSince(store, principalId, since) });
   // The health track (shared edit): the kept evaluations' store, and the published outcome views its records are drawn
   // through (RD5); both modules still hold read functions only (X2).
   const conditions = createConditions({ captures, store, published: lifecycle.published, policy, logger, now });
@@ -356,6 +368,12 @@ export function createWorkbenchAdmin(deps) {
     redirect: (res, path) => http.redirect(res, 303, path),
     renderPage: (req, res, url, viewer, page, data, status) => render(req, res, url, viewer, 'learning-scene-builder', data, { page, status }),
     notFound: (req, res, url) => renderer.notFound(req, res, url),
+  });
+  // The workspace coach (policy/workspace-coach): a person's conversation about a workspace, each model call an admission of the estate's ask-model as them.
+  const workspaceCoach = createWorkspaceCoach({
+    store, invocations, runs, policy: deps.workspaceCoachPolicy, coaches: deps.workspaceCoaches, layer: deps.workspaceLayer,
+    validators: { answer: coachAnswer, explanation: coachExplanation, schemas: coachSchemas },
+    pollSeconds: policy.pollSeconds, now, logger, limits: policy.limits, admissionsInLastHour: service.admissionsInLastHour,
   });
   const composeAdmin = createComposeAdmin({ paths, compositions, declarations, reads: api.declarations, service, policy, copy, composeCopy, renderer, render, done, redirect: (res, path) => http.redirect(res, 303, path), services, logger, now, published: lifecycle.published,
     // The Spatial view's kinds, settings and page catalog (policy/workbench-estate), from the composition root.
@@ -893,6 +911,11 @@ export function createWorkbenchAdmin(deps) {
       const instruction = normalizeObjective(input.instruction);
       return !instruction ? 'empty' : 'too-long';
     }
+    if (intent === 'coach-ask') {
+      const typed = (/** @type {any} */ e) => e.instancePath === '/question' && ['minLength', 'maxLength', 'not'].includes(e.keyword);
+      if (typeof input.question !== 'string' || !errors.every(typed)) return undefined;
+      return !normalizeObjective(input.question) ? 'empty' : 'too-long';
+    }
     if (intent === 'learning-scene' && typeof input.description === 'string' && !normalizeObjective(input.description) &&
         errors.every((e) => e.instancePath === '/description' && ['minLength', 'not'].includes(e.keyword))) return 'empty';
     if (intent !== 'objective' || typeof input.objective !== 'string' || !errors.every((e) => e.instancePath === '/objective')) return undefined;
@@ -1184,6 +1207,7 @@ export function createWorkbenchAdmin(deps) {
     sessionEnded(principalId) {
       service.sessionEnded(principalId);
       sceneBuilder.sessionEnded(principalId);
+      workspaceCoach.sessionEnded(principalId);
     },
 
     /** @param {Req} req @param {Res} res @param {URL} url */
@@ -1264,12 +1288,64 @@ export function createWorkbenchAdmin(deps) {
             headers: { ...privateHeaders(), 'Content-Disposition': `attachment; filename="${placement.placement.workspace}-report.${route.report}"` },
           });
         }
+        const workspaceId = placement.placement.workspace;
+        const coached = Object.hasOwn(deps.workspaceCoaches, workspaceId);
+        const address = paths.learningWorkspace(project.id, route.workspace);
+        /** The page at a query, at the coach's anchor. @param {string} query */
+        const hrefAt = (query) => `${address}${query ? `?${query}` : ''}#${COACH_ANCHOR}`;
+        const principal = principalOf(viewer);
+        const token = principal ? bearer(req) : null;
+        const signInHref = /** @type {any} */ (endpoints).adminSignIn;
+        /** @type {{state?: string, notice?: string, question?: string, metric?: string, scenario?: string, status?: number}} */
+        let again = {};
+        if (req.method === 'POST') {
+          if (!coached || route.report || route.figure) return renderer.notFound(req, res, url);
+          const post = await readPost(req, res, viewer, INTENTS[route.kind] ?? [], policy.formBodyBytes);
+          if (post === null) return;
+          if (!principal || !token) return forbidden(req, res);
+          if (post.intent === 'coach-new') {
+            const ended = await workspaceCoach.reset(principal, workspaceId);
+            return http.redirect(res, 303, hrefAt('baseline' in ended ? ended.baseline : ''));
+          }
+          if (post.intent === 'coach-run') {
+            const ran = await workspaceCoach.run(principal, token, workspaceId, { turn: post.input.turn });
+            if (ran.state === 'not-found') return renderer.notFound(req, res, url);
+            if (ran.state === 'started') return http.redirect(res, 303, hrefAt(ran.experiment));
+            if (ran.state === 'refused') return http.redirect(res, 303, hrefAt(ran.scenario));
+            again = { notice: 'notice' in ran ? ran.notice : undefined, scenario: 'scenario' in ran ? ran.scenario : undefined, status: ran.state === 'limit' ? 422 : 409 };
+          } else {
+            const posted = Object.fromEntries(new URLSearchParams(post.input.scenario ?? ''));
+            if (!workspaceQuery(posted)) return respond.sendSimple(req, res, 400, protocol.badRequest.title, protocol.badRequest.text);
+            const scenario = new URLSearchParams(posted).toString();
+            const metric = post.input.metric;
+            if (post.composerError === 'empty' || post.composerError === 'too-long') {
+              again = { scenario, question: post.input.question, metric, status: 422,
+                notice: workspaceCoach.notice(post.composerError) };
+            } else if (post.expired) {
+              again = { scenario, question: post.input.question, metric, status: 422, notice: workspaceCoach.notice('expired') };
+            } else {
+              const asked = await workspaceCoach.ask(principal, token, workspaceId, { question: post.input.question, metric, scenario });
+              if (asked.state === 'started') return http.redirect(res, 303, hrefAt(scenario));
+              if (asked.state === 'invalid') return renderer.notFound(req, res, url);
+              again = { scenario, question: post.input.question, metric, notice: 'notice' in asked ? asked.notice : undefined, status: asked.state === 'busy' ? 409 : 422 };
+            }
+          }
+        }
+        const shown = again.scenario !== undefined ? Object.fromEntries(new URLSearchParams(again.scenario)) : inputs;
+        const query = again.scenario ?? url.search.slice(1);
+        const coach = coached ? await workspaceCoach.view(principal, workspaceId, query, {
+          address, href: hrefAt, ...(signInHref ? { signIn: { href: signInHref } } : {}),
+          ...(again.question ? { question: again.question } : {}), ...(again.metric ? { metric: again.metric } : {}), ...(again.notice ? { notice: again.notice } : {}),
+        }) : undefined;
         const data = { ...await baseOf(viewer, await docsOf(viewer), undefined),
-          project: { id: project.id, name: project.name, color: project.color }, workspace: placement.route, inputs,
+          project: { id: project.id, name: project.name, color: project.color }, workspace: placement.route, inputs: shown,
           ...(route.figure ? { figure: route.figure } : {}),
+          ...(coach ? { coach } : {}),
         };
         if (!workspaceView(data)) throw new Error('Learning workspace view does not satisfy its contract');
-        return render(req, res, url, viewer, 'learning-workspace', data, { page: { title: placement.title, description: placement.summary } });
+        // A running turn's page refreshes itself until it settles; it reads what is saved and admits nothing.
+        if (coach?.state === 'running') res.setHeader('Refresh', String(policy.pollSeconds));
+        return render(req, res, url, viewer, 'learning-workspace', data, { page: { title: placement.title, description: placement.summary }, ...(again.status ? { status: again.status } : {}) });
       }
       if (isLearningRoute(route)) {
         // GET and HEAD only (no intents). A project this viewer can't see answers 404, as its own page does (GD15).

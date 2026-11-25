@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sre-coach/proposal.draft.json",
+  "title": "One experiment proposal",
+  "description": "What the coach proposes: one hypothesis, the evidence for it from the state, the changes to the engineering controls, what each named value is expected to do, and the criteria the evaluator holds the result to. The application validates it against the dashboard's levers before it runs anything.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["hypothesis", "evidence", "changes", "expected", "success", "assumptions"],
+  "properties": {
+    "hypothesis": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "evidence": {
+      "type": "array", "minItems": 1, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "value", "why"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+          "value": { "type": "number" },
+          "why": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "changes": {
+      "type": "array", "minItems": 1, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["lever", "to"],
+        "properties": {
+          "lever": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+          "to": { "type": ["number", "string"], "maxLength": 80 }
+        }
+      }
+    },
+    "expected": {
+      "type": "array", "minItems": 1, "maxItems": 6,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "direction", "why"],
+        "properties": {
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+          "direction": { "enum": ["up", "down", "same"] },
+          "why": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    },
+    "success": {
+      "type": "array", "minItems": 1, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["holds", "words"],
+        "properties": {
+          "holds": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "words": { "type": "string", "minLength": 1, "maxLength": 200 }
+        }
+      }
+    },
+    "assumptions": { "type": "array", "maxItems": 4, "items": { "type": "string", "minLength": 1, "maxLength": 300 } }
+  }
+}

@@ -528,7 +528,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/page-context/v49.json",
+          "schema": "https://www.sidefx.io/contracts/page-context/v50.json",
           "enforcedBy": [
             "observed"
           ]
@@ -1923,6 +1923,24 @@
         },
         {
           "schema": "https://www.sidefx.io/contracts/workbench/input/learning-scene/v2.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/coach-ask/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/coach-run/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/input/coach-new/v1.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -3640,6 +3658,20 @@
           ]
         },
         {
+          "schema": "https://www.sidefx.io/contracts/content/workspace-coach/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/policy/workspace-coach/v1.json",
+          "enforcedBy": [
+            "runtime-data",
+            "editor-bundle"
+          ]
+        },
+        {
           "schema": "https://www.sidefx.io/contracts/content/learning-workspace-placement/v1.json",
           "enforcedBy": [
             "runtime-data",
@@ -3653,7 +3685,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/workbench/workspace-view/v1.json",
+          "schema": "https://www.sidefx.io/contracts/workbench/workspace-view/v2.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -3663,6 +3695,50 @@
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workspace-coach",
+      "from": "server",
+      "to": "sfx-api",
+      "carries": "A workspace coach's turns: the model's answer and explanation held to their contracts, the evaluator's result, and the conversation and estate calls kept by run identity and digest; viewing or polling admits nothing.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach/answer/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach/proposal/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach/explanation/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach/result/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach-session/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/workbench/workspace-coach-call/v1.json",
+          "enforcedBy": [
+            "runtime-validator"
           ]
         }
       ]

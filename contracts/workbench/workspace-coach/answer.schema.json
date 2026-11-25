@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/workspace-coach/answer/v1.json",
+  "title": "The answer station's JSON",
+  "description": "What the model returns to a question: what it notices (with the values it relies on), what to try, what to watch, and, when a change can help, one experiment proposal. The model is asked under this schema with the proposal written in place and only the keywords a provider takes; the harness holds the answer to this whole contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "notice",
+    "try",
+    "watch"
+  ],
+  "properties": {
+    "notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "refs"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "refs": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "try": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "watch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "proposal": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/workspace-coach/proposal/v1.json"
+    }
+  },
+  "examples": [
+    {
+      "notice": {
+        "text": "Yes, you can reach 90 with the controls you have. The limit is not availability (health-availability is 100) or partners (health-latency is 98) — it is saturation, at 60, with cpu-p95 26 and memory-p95 40. Capacity has room too: headroom 82 at pod-floor 4, pods-by-load 1, pod-utilization 17%. Only pod-floor moves the score: 5 gives 89, 8 gives 90, 10 gives 91. Timeout, regions, calls, and the rest hold at 88 or drop it.",
+        "refs": [
+          "health",
+          "health-saturation",
+          "health-capacity",
+          "health-latency",
+          "health-availability",
+          "pod-floor",
+          "cpu-p95",
+          "memory-p95"
+        ]
+      },
+      "try": {
+        "text": "Raise pod-floor from 4 to 8. That takes health-capacity from 82 toward 91, and the weighted average crosses 90. It is the only single control that gets you there; 5 alone only gets 89."
+      },
+      "watch": {
+        "text": "Watch health-capacity and health rise while pod-utilization and cpu drop — you are buying headroom with pods you may not need at 17% utilization. Saturation stays at 60, so the gain is real but small and stops there; check whether health holds at 90 or above in the evaluator before committing."
+      },
+      "proposal": {
+        "hypothesis": "The score is short of 90 because capacity headroom (82) pulls the average down, not because of availability or partners. Adding pods lifts health-capacity and health past 90.",
+        "evidence": [
+          {
+            "name": "health",
+            "value": 88,
+            "why": "Current score, 2 points below the target of 90."
+          },
+          {
+            "name": "health-capacity",
+            "value": 82,
+            "why": "The lowest part after saturation and the one the pod floor moves directly."
+          },
+          {
+            "name": "health-saturation",
+            "value": 60,
+            "why": "Capped by cpu-p95 and memory-p95; not moved by adding pods, so capacity is the lever to pull."
+          },
+          {
+            "name": "pods-by-load",
+            "value": 1,
+            "why": "The load only needs one pod, so there is deliberate room above it at pod-floor 4."
+          },
+          {
+            "name": "pod-utilization",
+            "value": 17,
+            "why": "Pods run well under target, so extra pods are affordable headroom."
+          }
+        ],
+        "changes": [
+          {
+            "lever": "pod-floor",
+            "to": 8
+          }
+        ],
+        "expected": [
+          {
+            "name": "health-capacity",
+            "direction": "up",
+            "why": "More pods at the floor raise headroom at peak; the leverage shows 91 at pod-floor 8."
+          },
+          {
+            "name": "health",
+            "direction": "up",
+            "why": "Weighted average rises with health-capacity; leverage shows 90 at pod-floor 8."
+          },
+          {
+            "name": "health-saturation",
+            "direction": "same",
+            "why": "Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change here."
+          }
+        ],
+        "success": [
+          {
+            "holds": "{health} >= 90",
+            "words": "Score reaches the goal."
+          },
+          {
+            "holds": "{health-capacity} > 82",
+            "words": "Capacity headroom actually improved, not just the average."
+          }
+        ],
+        "assumptions": [
+          "The evaluator's single-control leverage for pod-floor holds when the change is committed.",
+          "health-saturation stays at 60 because cpu-p95 and memory-p95 do not move with the pod floor."
+        ]
+      }
+    }
+  ]
+}

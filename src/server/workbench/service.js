@@ -111,7 +111,7 @@ export const IN_FLIGHT = new Set(['admitting', 'running']);
 
 /** Write attempts before a conversation that keeps changing is reported as a conflict. */
 const ATTEMPTS = 5;
-const HOUR_MS = 3_600_000;
+export const HOUR_MS = 3_600_000;
 
 // The value rules of contracts/workbench/defs.schema.json a retained snapshot keeps (code, capabilityId, digest,
 // the text without control characters), so nothing outside them is ever offered to the store.

@@ -1,9 +1,9 @@
 // @ts-check
 import { randomBytes, randomUUID } from 'node:crypto';
-import { setTimeout as delay } from 'node:timers/promises';
 import { canonicalDigest } from '../../lib/authoring.js';
 import { ContentConflictError } from '../../store/content/documents.js';
 import { fill } from '../text.js';
+import { followCall } from './estate-call.js';
 import { documentId, principalKey, principalOf } from './store.js';
 
 const records = /** @type {const} */ ('scene-compositions');
@@ -177,33 +177,9 @@ export function createSceneCompositions({ store, invocations, runs, recipe, comp
         version = await write(attempt, version);
         return { state, ...refs };
       }
-      const admitted = await runs.admitDeclared({ body, token, idempotencyKey: attempt.idempotencyKey });
-      if (admitted.kind === 'uncertain') return mark('uncertain', { reason: admitted.reason });
-      if (admitted.kind === 'refused') {
-        await mark('refused', { refusal: { status: admitted.status, code: admitted.code } });
-        return { state: 'refused', status: admitted.status, code: admitted.code };
-      }
-      if (admitted.kind === 'ended') return mark('ended');
-      if (admitted.kind !== 'admitted') return mark('invalid-request');
-      const { runId } = admitted;
-      await mark('running', { runId });
-      while (now() < until) {
-        if (worker.ended) return mark('ended', { runId });
-        const read = await runs.read({ runId, token });
-        if (read.kind === 'ended') return mark('ended', { runId });
-        if (read.kind === 'run' && read.run?.state === 'failed') return mark('failed', { runId, digest: read.digest });
-        if (read.kind === 'run' && read.run?.state === 'completed') {
-          const output = await runs.readOutput({ runId, token });
-          if (output.kind === 'ended') return mark('ended', { runId });
-          if (output.kind !== 'output') return mark('unavailable', { runId });
-          const ref = await mark('output', { runId, digest: output.digest });
-          lastCall = { attempt, version };
-          return { ...ref, output: output.output };
-        }
-        if (read.kind === 'unavailable' || read.kind === 'not-found') return mark('unavailable', { runId });
-        await delay(Math.min(pollSeconds * 1000, Math.max(0, until - now())));
-      }
-      return mark('timeout', { runId });
+      const followed = await followCall({ runs, token, body, idempotencyKey: attempt.idempotencyKey, until, pollSeconds, now, ended: () => worker.ended, mark });
+      if (followed.state === 'output') lastCall = { attempt, version };
+      return followed;
     }
     try {
       const result = await compose({ id: doc.compositionId, description: doc.description, worldVocabulary: vocab, invoke,

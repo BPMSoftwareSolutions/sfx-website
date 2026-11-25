@@ -8,10 +8,12 @@
  *   node scripts/proof/cli-session.mjs | node --experimental-websocket scripts/learning/walk-scene-builder.mjs [options]
  *
  * The token comes from the CLI; the session's identity and expiry come from the CLI's own record of the selected session
- * (%LOCALAPPDATA%\sfx\user-sessions: the record for the selected endpoint whose expiry is furthest ahead). Nothing is printed,
- * logged or written, and the session is never ended.
+ * (%LOCALAPPDATA%\sfx\user-sessions on Windows, ~/.local/share/sfx/user-sessions on macOS and Linux, or SFX_SESSION_HOME as the CLI
+ * reads it: the record for the selected endpoint whose expiry is furthest ahead). Nothing is printed, logged or written, and the
+ * session is never ended.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { openCliSession } from '../records/cli-session.mjs';
 
@@ -23,7 +25,7 @@ const opened = await openCliSession();
 if ('why' in opened) stop(opened.why);
 const { token, endpoint } = /** @type {{token: string, endpoint: string}} */ (opened);
 
-const dir = path.join(process.env.LOCALAPPDATA ?? '', 'sfx', 'user-sessions');
+const dir = process.env.SFX_SESSION_HOME || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local', 'share'), 'sfx', 'user-sessions');
 const read = (/** @type {string} */ file) => JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
 const selected = fs.existsSync(path.join(dir, 'selected.json')) ? read('selected.json') : null;
 const now = Date.now();

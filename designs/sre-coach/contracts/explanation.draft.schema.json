@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sre-coach/explanation.draft.json",
+  "title": "The explain station's JSON",
+  "description": "What the model returns about one evaluated experiment: the verdict, the values that moved with their before and after exactly as the result gives them, the expected values that did not move, the one lesson, and the next question.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "moved",
+    "unchanged",
+    "lesson",
+    "next"
+  ],
+  "properties": {
+    "verdict": {
+      "enum": [
+        "helped",
+        "mixed",
+        "no-change",
+        "hurt"
+      ]
+    },
+    "moved": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "before",
+          "after",
+          "why"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "before": {
+            "type": "number"
+          },
+          "after": {
+            "type": "number"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "drivers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "The changes that moved this value, as the result's attribution shows what each did alone; asked when the experiment made several changes.",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 48
+            }
+          }
+        }
+      }
+    },
+    "unchanged": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "why"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "lesson": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "next": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "why"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "verdict": "helped",
+      "moved": [
+        {
+          "name": "health-capacity",
+          "before": 63,
+          "after": 88,
+          "why": "Headroom at peak grows with the pods the floor holds."
+        }
+      ],
+      "unchanged": [],
+      "lesson": "Capacity follows the pods held in reserve.",
+      "next": {
+        "question": "What do the extra pods cost?",
+        "why": "The experiment adds pods without pricing them."
+      }
+    }
+  ]
+}

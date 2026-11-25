@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sre-coach/answer.draft.json",
+  "title": "The answer station's JSON",
+  "description": "What the model returns to a question: what it notices (with the values it relies on), what to try, what to watch, and, when a change can help, one experiment proposal. The model is asked under this schema with the proposal written in place and only the keywords a provider takes; the harness holds the answer to this whole contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "notice",
+    "try",
+    "watch"
+  ],
+  "properties": {
+    "notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "refs"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "refs": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    "try": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "watch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        }
+      }
+    },
+    "proposal": {
+      "$ref": "https://www.sidefx.io/designs/sre-coach/proposal.draft.json"
+    }
+  },
+  "examples": [
+    {
+      "notice": {
+        "text": "Capacity headroom is the weakest part of the score.",
+        "refs": [
+          "health-capacity"
+        ]
+      },
+      "try": {
+        "text": "Raise the fewest pods."
+      },
+      "watch": {
+        "text": "Capacity should rise; the extra pods cost more."
+      },
+      "proposal": {
+        "hypothesis": "More pods held in reserve raise headroom at the peak.",
+        "evidence": [
+          {
+            "name": "health-capacity",
+            "value": 63,
+            "why": "The part that limits the score."
+          }
+        ],
+        "changes": [
+          {
+            "lever": "pod-floor",
+            "to": 6
+          }
+        ],
+        "expected": [
+          {
+            "name": "health-capacity",
+            "direction": "up",
+            "why": "Capacity grows with the pods."
+          }
+        ],
+        "success": [
+          {
+            "holds": "{health-capacity} > 80",
+            "words": "Capacity headroom is above 80."
+          }
+        ],
+        "assumptions": []
+      }
+    }
+  ]
+}

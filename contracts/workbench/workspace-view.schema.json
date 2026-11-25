@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/workbench/workspace-view/v1.json",
+  "$id": "https://www.sidefx.io/contracts/workbench/workspace-view/v2.json",
   "title": "Learning Studio workspace view",
   "type": "object",
   "required": [
@@ -30,6 +30,4043 @@
     },
     "network": {
       "$ref": "https://www.sidefx.io/contracts/workbench/view/v19.json#/$defs/networkState"
+    },
+    "token": {
+      "$ref": "https://www.sidefx.io/contracts/identity/defs/v1.json#/$defs/formToken",
+      "description": "The form key the coach's posts carry. Absent when no one is signed in."
+    },
+    "coach": {
+      "$ref": "#/$defs/coach"
     }
-  }
+  },
+  "$defs": {
+    "coach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "goal",
+        "starters",
+        "metrics",
+        "turns",
+        "evidence"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "sign-in",
+            "ready",
+            "running",
+            "limit"
+          ],
+          "description": "sign-in: the person is not signed in, so the form is not offered. ready: a question may be asked. running: a turn of the person's is running, and the page refreshes itself. limit: the hourly admissions are used."
+        },
+        "goal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "now",
+            "target",
+            "max",
+            "availability",
+            "holds"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "now": {
+              "type": "number"
+            },
+            "target": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "availability": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "value",
+                "unit"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "description": "The availability shown apart from the goal."
+            },
+            "holds": {
+              "type": "array",
+              "maxItems": 24,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "label",
+                  "role",
+                  "value"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "role": {
+                    "enum": [
+                      "situation",
+                      "requirement",
+                      "control",
+                      "view"
+                    ]
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              },
+              "description": "What the goal holds constant, each with its value now."
+            }
+          }
+        },
+        "starters": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "ask"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "ask": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              }
+            }
+          },
+          "description": "The coach's starting questions, their placeholders filled."
+        },
+        "metrics": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "label"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          },
+          "description": "The values a person may pick to have explained."
+        },
+        "form": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action",
+            "scenario",
+            "maxChars"
+          ],
+          "properties": {
+            "action": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "scenario": {
+              "type": "string",
+              "maxLength": 2000,
+              "description": "The page's own query string, posted back."
+            },
+            "question": {
+              "type": "string",
+              "maxLength": 600,
+              "description": "What a refused post asked, drawn again."
+            },
+            "metric": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "notice": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "maxChars": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "turns": {
+          "type": "array",
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "n",
+              "question",
+              "state",
+              "runs"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,64}$"
+              },
+              "n": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "question": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600
+              },
+              "metric": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "The label of the value the person picked to explain."
+              },
+              "state": {
+                "enum": [
+                  "running",
+                  "answered",
+                  "refused",
+                  "explaining",
+                  "explained",
+                  "stopped"
+                ]
+              },
+              "runs": {
+                "type": "array",
+                "maxItems": 60,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "station",
+                    "state",
+                    "findings"
+                  ],
+                  "properties": {
+                    "station": {
+                      "enum": [
+                        "answer",
+                        "explain"
+                      ]
+                    },
+                    "run": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "description": "The estate run's id, once admitted."
+                    },
+                    "state": {
+                      "enum": [
+                        "admitting",
+                        "running",
+                        "output",
+                        "uncertain",
+                        "refused",
+                        "ended",
+                        "invalid-request",
+                        "failed",
+                        "timeout",
+                        "unavailable"
+                      ],
+                      "description": "The call's own state."
+                    },
+                    "findings": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4000
+                      }
+                    },
+                    "model": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "seconds": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "tokensIn": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "tokensOut": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "description": "One estate call of the turn, as a row: its station, its run, what the harness sent back about its answer."
+                }
+              },
+              "stop": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "station",
+                  "state",
+                  "findings"
+                ],
+                "properties": {
+                  "station": {
+                    "enum": [
+                      "answer",
+                      "explain"
+                    ]
+                  },
+                  "state": {
+                    "enum": [
+                      "uncertain",
+                      "refused",
+                      "ended",
+                      "invalid-request",
+                      "timeout",
+                      "failed",
+                      "stalled",
+                      "invalid",
+                      "unavailable",
+                      "not-declared",
+                      "limit-admissions",
+                      "no-answer"
+                    ]
+                  },
+                  "findings": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4000
+                    }
+                  }
+                }
+              },
+              "answer": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "notice",
+                  "try",
+                  "watch"
+                ],
+                "properties": {
+                  "notice": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "text",
+                      "refs"
+                    ],
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 600
+                      },
+                      "refs": {
+                        "type": "array",
+                        "maxItems": 8,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "name",
+                            "label"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80,
+                              "pattern": "^[a-z][a-z0-9-]*$"
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
+                            },
+                            "unit": {
+                              "type": "string",
+                              "maxLength": 40
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "try": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "watch": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  }
+                },
+                "description": "The three parts of the answer, in the model's words. The names a notice relies on come with the dashboard's own label, value and unit."
+              },
+              "proposal": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "hypothesis",
+                  "changes",
+                  "evidence",
+                  "expected",
+                  "success"
+                ],
+                "properties": {
+                  "hypothesis": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "changes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "lever",
+                        "label",
+                        "role",
+                        "from",
+                        "to"
+                      ],
+                      "properties": {
+                        "lever": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "role": {
+                          "enum": [
+                            "situation",
+                            "requirement",
+                            "control",
+                            "view"
+                          ]
+                        },
+                        "from": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "to": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "evidence": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "value",
+                        "why"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "value": {
+                          "type": "number"
+                        },
+                        "why": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        }
+                      }
+                    }
+                  },
+                  "expected": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "direction",
+                        "why"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "direction": {
+                          "enum": [
+                            "up",
+                            "down",
+                            "same"
+                          ]
+                        },
+                        "why": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        }
+                      }
+                    }
+                  },
+                  "success": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "holds",
+                        "words"
+                      ],
+                      "properties": {
+                        "holds": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "words": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    }
+                  },
+                  "assumptions": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    }
+                  }
+                },
+                "description": "The model's testimony: what it expects, before the dashboard's engine has run anything."
+              },
+              "run": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "action",
+                  "turn"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "Where the Run experiment form posts."
+                  },
+                  "turn": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]{1,64}$"
+                  }
+                },
+                "description": "Offered only while the turn is answered with a proposal that has not been run."
+              },
+              "result": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "accepted",
+                  "findings"
+                ],
+                "properties": {
+                  "accepted": {
+                    "type": "boolean"
+                  },
+                  "findings": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4000
+                    }
+                  },
+                  "goal": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "before",
+                      "after",
+                      "target",
+                      "reached"
+                    ],
+                    "properties": {
+                      "before": {
+                        "type": "number"
+                      },
+                      "after": {
+                        "type": "number"
+                      },
+                      "target": {
+                        "type": "number"
+                      },
+                      "reached": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  "success": {
+                    "type": "array",
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "holds",
+                        "words",
+                        "met"
+                      ],
+                      "properties": {
+                        "holds": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "words": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "met": {
+                          "type": "boolean"
+                        },
+                        "named": {
+                          "type": "array",
+                          "maxItems": 8,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "name",
+                              "label",
+                              "value"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80,
+                                "pattern": "^[a-z][a-z0-9-]*$"
+                              },
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "value": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "string"
+                                  }
+                                ]
+                              },
+                              "unit": {
+                                "type": "string",
+                                "maxLength": 40
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "expected": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "label",
+                        "direction",
+                        "held"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "direction": {
+                          "enum": [
+                            "up",
+                            "down",
+                            "same"
+                          ]
+                        },
+                        "before": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "after": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "held": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "moved": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "label",
+                        "before",
+                        "after"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "unit": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "before": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "after": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "delta": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      }
+                    },
+                    "description": "The values that moved most (the evaluator's own order), not every one: movedCount says how many moved in all."
+                  },
+                  "movedCount": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "values",
+                      "signals"
+                    ],
+                    "properties": {
+                      "values": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "signals": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "decisions": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "label",
+                        "before",
+                        "after"
+                      ],
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "before": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "after": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        }
+                      }
+                    }
+                  },
+                  "attribution": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "lever",
+                        "moved"
+                      ],
+                      "properties": {
+                        "lever": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "moved": {
+                          "type": "array",
+                          "maxItems": 12,
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "name",
+                              "delta"
+                            ],
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80,
+                                "pattern": "^[a-z][a-z0-9-]*$"
+                              },
+                              "delta": {
+                                "type": "number"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "description": "What each change did alone, when the experiment made several."
+                  }
+                },
+                "description": "What the dashboard's engine found, worked out again from the turn's scenario and proposal when drawn: deterministic, never the model's words."
+              },
+              "explanation": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "verdict",
+                  "lesson",
+                  "moved",
+                  "unchanged",
+                  "next"
+                ],
+                "properties": {
+                  "verdict": {
+                    "enum": [
+                      "helped",
+                      "mixed",
+                      "no-change",
+                      "hurt"
+                    ]
+                  },
+                  "lesson": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "moved": {
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "label",
+                        "before",
+                        "after",
+                        "why"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "before": {
+                          "type": "number"
+                        },
+                        "after": {
+                          "type": "number"
+                        },
+                        "why": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "drivers": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 4,
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "unchanged": {
+                    "type": "array",
+                    "maxItems": 6,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "name",
+                        "label",
+                        "why"
+                      ],
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[a-z][a-z0-9-]*$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "why": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "question",
+                      "why"
+                    ],
+                    "properties": {
+                      "question": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      },
+                      "why": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 300
+                      }
+                    }
+                  }
+                },
+                "description": "The model again, held to the result's numbers."
+              },
+              "links": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "experiment",
+                  "baseline"
+                ],
+                "properties": {
+                  "experiment": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2500,
+                    "description": "The page at the experiment's scenario, with the panel's anchor."
+                  },
+                  "baseline": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2500,
+                    "description": "The page at the turn's own scenario."
+                  }
+                }
+              }
+            },
+            "description": "One turn: the question, the runs as they happen, and each part once it exists.",
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "stopped"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "stop"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "refused"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "proposal",
+                    "result"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "state": {
+                      "const": "explained"
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "proposal",
+                    "result",
+                    "explanation",
+                    "links"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runs"
+          ],
+          "properties": {
+            "runs": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "tokensIn": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tokensOut": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "description": "The conversation's run evidence in all."
+        },
+        "newSession": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "description": "Offered when the person has a conversation to end."
+        },
+        "signIn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "href"
+          ],
+          "properties": {
+            "href": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "description": "Where the sign-in state's link goes."
+        },
+        "limit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count",
+            "next"
+          ],
+          "properties": {
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "next": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "description": "The limit state's numbers: what the person has used this hour and when the next question can go."
+        }
+      },
+      "description": "The coach panel's view data: every member is the person's, the model's, the dashboard's, or a word of policy/workspace-coach panel. A refused or stopped turn says why in the words of its findings.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "ready",
+                  "running",
+                  "limit"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "form"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "sign-in"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "signIn"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "limit"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "limit"
+            ]
+          }
+        }
+      ],
+      "examples": [
+        {
+          "state": "sign-in",
+          "goal": {
+            "label": "Health",
+            "now": 79,
+            "target": 90,
+            "max": 100,
+            "availability": {
+              "label": "Submission success",
+              "value": 99.989,
+              "unit": "%"
+            },
+            "holds": [
+              {
+                "label": "Stores",
+                "role": "situation",
+                "value": "682 stores"
+              },
+              {
+                "label": "Batches a store sends",
+                "role": "situation",
+                "value": "3 a day"
+              },
+              {
+                "label": "Share of batches in the busiest hour",
+                "role": "situation",
+                "value": "35 %"
+              },
+              {
+                "label": "Status reads per batch",
+                "role": "situation",
+                "value": "84 reads"
+              },
+              {
+                "label": "Batch size",
+                "role": "situation",
+                "value": "250 KB"
+              },
+              {
+                "label": "Settlement partners",
+                "role": "situation",
+                "value": "1 partners"
+              },
+              {
+                "label": "Partner interface",
+                "role": "situation",
+                "value": "Partner API"
+              },
+              {
+                "label": "Years of evidence kept",
+                "role": "requirement",
+                "value": "7 years"
+              },
+              {
+                "label": "Availability objective",
+                "role": "requirement",
+                "value": "99.9 %"
+              }
+            ]
+          },
+          "starters": [
+            {
+              "id": "explain",
+              "label": "Explain this metric",
+              "ask": "Explain Health: what it measures here, why it is 79, and what moves it."
+            },
+            {
+              "id": "reach",
+              "label": "Help me reach 90",
+              "ask": "Health is 79. Help me get to 90 while keeping the same stores, workload, and availability objective."
+            },
+            {
+              "id": "experiment",
+              "label": "Suggest an experiment",
+              "ask": "Suggest one experiment that would teach me the most about this platform right now."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "health-availability",
+              "label": "Availability: budget left"
+            },
+            {
+              "name": "health-capacity",
+              "label": "Capacity: headroom at peak"
+            },
+            {
+              "name": "health-saturation",
+              "label": "Saturation: room left at p95"
+            },
+            {
+              "name": "health-latency",
+              "label": "Partners: p95 timeout margin"
+            }
+          ],
+          "turns": [],
+          "evidence": {
+            "runs": 0
+          },
+          "signIn": {
+            "href": "/admin/sign-in"
+          }
+        },
+        {
+          "state": "ready",
+          "goal": {
+            "label": "Health",
+            "now": 79,
+            "target": 90,
+            "max": 100,
+            "availability": {
+              "label": "Submission success",
+              "value": 99.989,
+              "unit": "%"
+            },
+            "holds": [
+              {
+                "label": "Stores",
+                "role": "situation",
+                "value": "682 stores"
+              },
+              {
+                "label": "Batches a store sends",
+                "role": "situation",
+                "value": "3 a day"
+              },
+              {
+                "label": "Share of batches in the busiest hour",
+                "role": "situation",
+                "value": "35 %"
+              },
+              {
+                "label": "Status reads per batch",
+                "role": "situation",
+                "value": "84 reads"
+              },
+              {
+                "label": "Batch size",
+                "role": "situation",
+                "value": "250 KB"
+              },
+              {
+                "label": "Settlement partners",
+                "role": "situation",
+                "value": "1 partners"
+              },
+              {
+                "label": "Partner interface",
+                "role": "situation",
+                "value": "Partner API"
+              },
+              {
+                "label": "Years of evidence kept",
+                "role": "requirement",
+                "value": "7 years"
+              },
+              {
+                "label": "Availability objective",
+                "role": "requirement",
+                "value": "99.9 %"
+              }
+            ]
+          },
+          "starters": [
+            {
+              "id": "explain",
+              "label": "Explain this metric",
+              "ask": "Explain Health: what it measures here, why it is 79, and what moves it."
+            },
+            {
+              "id": "reach",
+              "label": "Help me reach 90",
+              "ask": "Health is 79. Help me get to 90 while keeping the same stores, workload, and availability objective."
+            },
+            {
+              "id": "experiment",
+              "label": "Suggest an experiment",
+              "ask": "Suggest one experiment that would teach me the most about this platform right now."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "health-availability",
+              "label": "Availability: budget left"
+            },
+            {
+              "name": "health-capacity",
+              "label": "Capacity: headroom at peak"
+            },
+            {
+              "name": "health-saturation",
+              "label": "Saturation: room left at p95"
+            },
+            {
+              "name": "health-latency",
+              "label": "Partners: p95 timeout margin"
+            }
+          ],
+          "form": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard",
+            "scenario": "stores=682&batches=3&peak=35&reads=84&range=h6",
+            "maxChars": 600
+          },
+          "turns": [],
+          "evidence": {
+            "runs": 0
+          }
+        },
+        {
+          "state": "running",
+          "goal": {
+            "label": "Health",
+            "now": 79,
+            "target": 90,
+            "max": 100,
+            "availability": {
+              "label": "Submission success",
+              "value": 99.989,
+              "unit": "%"
+            },
+            "holds": [
+              {
+                "label": "Stores",
+                "role": "situation",
+                "value": "682 stores"
+              },
+              {
+                "label": "Batches a store sends",
+                "role": "situation",
+                "value": "3 a day"
+              },
+              {
+                "label": "Share of batches in the busiest hour",
+                "role": "situation",
+                "value": "35 %"
+              },
+              {
+                "label": "Status reads per batch",
+                "role": "situation",
+                "value": "84 reads"
+              },
+              {
+                "label": "Batch size",
+                "role": "situation",
+                "value": "250 KB"
+              },
+              {
+                "label": "Settlement partners",
+                "role": "situation",
+                "value": "1 partners"
+              },
+              {
+                "label": "Partner interface",
+                "role": "situation",
+                "value": "Partner API"
+              },
+              {
+                "label": "Years of evidence kept",
+                "role": "requirement",
+                "value": "7 years"
+              },
+              {
+                "label": "Availability objective",
+                "role": "requirement",
+                "value": "99.9 %"
+              }
+            ]
+          },
+          "starters": [
+            {
+              "id": "explain",
+              "label": "Explain this metric",
+              "ask": "Explain Health: what it measures here, why it is 79, and what moves it."
+            },
+            {
+              "id": "reach",
+              "label": "Help me reach 90",
+              "ask": "Health is 79. Help me get to 90 while keeping the same stores, workload, and availability objective."
+            },
+            {
+              "id": "experiment",
+              "label": "Suggest an experiment",
+              "ask": "Suggest one experiment that would teach me the most about this platform right now."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "health-availability",
+              "label": "Availability: budget left"
+            },
+            {
+              "name": "health-capacity",
+              "label": "Capacity: headroom at peak"
+            },
+            {
+              "name": "health-saturation",
+              "label": "Saturation: room left at p95"
+            },
+            {
+              "name": "health-latency",
+              "label": "Partners: p95 timeout margin"
+            }
+          ],
+          "form": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard",
+            "scenario": "stores=682&batches=3&peak=35&reads=84&range=h6",
+            "maxChars": 600
+          },
+          "turns": [
+            {
+              "id": "t0000000004",
+              "n": 1,
+              "question": "Health is 88. Can I still reach 90 with the controls I have, or what limits it?",
+              "state": "running",
+              "runs": [
+                {
+                  "station": "answer",
+                  "run": "478ca74c-eb4e-4f99-8850-b8b5e132d6bc",
+                  "state": "output",
+                  "findings": [
+                    "At /notice/text: must NOT have more than 600 characters."
+                  ],
+                  "model": "deepseek-flash",
+                  "seconds": 42.6,
+                  "tokensIn": 7609,
+                  "tokensOut": 752
+                },
+                {
+                  "station": "answer",
+                  "state": "running",
+                  "findings": []
+                }
+              ]
+            }
+          ],
+          "evidence": {
+            "runs": 1,
+            "seconds": 42.6,
+            "tokensIn": 7609,
+            "tokensOut": 752
+          }
+        },
+        {
+          "state": "ready",
+          "goal": {
+            "label": "Health",
+            "now": 79,
+            "target": 90,
+            "max": 100,
+            "availability": {
+              "label": "Submission success",
+              "value": 99.989,
+              "unit": "%"
+            },
+            "holds": [
+              {
+                "label": "Stores",
+                "role": "situation",
+                "value": "682 stores"
+              },
+              {
+                "label": "Batches a store sends",
+                "role": "situation",
+                "value": "3 a day"
+              },
+              {
+                "label": "Share of batches in the busiest hour",
+                "role": "situation",
+                "value": "35 %"
+              },
+              {
+                "label": "Status reads per batch",
+                "role": "situation",
+                "value": "84 reads"
+              },
+              {
+                "label": "Batch size",
+                "role": "situation",
+                "value": "250 KB"
+              },
+              {
+                "label": "Settlement partners",
+                "role": "situation",
+                "value": "1 partners"
+              },
+              {
+                "label": "Partner interface",
+                "role": "situation",
+                "value": "Partner API"
+              },
+              {
+                "label": "Years of evidence kept",
+                "role": "requirement",
+                "value": "7 years"
+              },
+              {
+                "label": "Availability objective",
+                "role": "requirement",
+                "value": "99.9 %"
+              }
+            ]
+          },
+          "starters": [
+            {
+              "id": "explain",
+              "label": "Explain this metric",
+              "ask": "Explain Health: what it measures here, why it is 79, and what moves it."
+            },
+            {
+              "id": "reach",
+              "label": "Help me reach 90",
+              "ask": "Health is 79. Help me get to 90 while keeping the same stores, workload, and availability objective."
+            },
+            {
+              "id": "experiment",
+              "label": "Suggest an experiment",
+              "ask": "Suggest one experiment that would teach me the most about this platform right now."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "health-availability",
+              "label": "Availability: budget left"
+            },
+            {
+              "name": "health-capacity",
+              "label": "Capacity: headroom at peak"
+            },
+            {
+              "name": "health-saturation",
+              "label": "Saturation: room left at p95"
+            },
+            {
+              "name": "health-latency",
+              "label": "Partners: p95 timeout margin"
+            }
+          ],
+          "form": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard",
+            "scenario": "stores=682&batches=3&peak=35&reads=84&range=h6",
+            "maxChars": 600
+          },
+          "turns": [
+            {
+              "id": "t0000000004",
+              "n": 1,
+              "question": "Health is 88. Can I still reach 90 with the controls I have, or what limits it?",
+              "state": "answered",
+              "runs": [
+                {
+                  "station": "answer",
+                  "run": "478ca74c-eb4e-4f99-8850-b8b5e132d6bc",
+                  "state": "output",
+                  "findings": [
+                    "At /notice/text: must NOT have more than 600 characters."
+                  ],
+                  "model": "deepseek-flash",
+                  "seconds": 42.6,
+                  "tokensIn": 7609,
+                  "tokensOut": 752
+                },
+                {
+                  "station": "answer",
+                  "run": "6d760dc7-5af2-4ac9-be74-b6bbaf9b7146",
+                  "state": "output",
+                  "findings": [],
+                  "model": "deepseek-flash",
+                  "seconds": 43.1,
+                  "tokensIn": 8402,
+                  "tokensOut": 712
+                }
+              ],
+              "answer": {
+                "notice": {
+                  "text": "Yes, you can reach 90 with the controls you have. The limit is not availability (health-availability is 100) or partners (health-latency is 98) — it is saturation, at 60, with cpu-p95 26 and memory-p95 40. Capacity has room too: headroom 82 at pod-floor 4, pods-by-load 1, pod-utilization 17%. Only pod-floor moves the score: 5 gives 89, 8 gives 90, 10 gives 91. Timeout, regions, calls, and the rest hold at 88 or drop it.",
+                  "refs": [
+                    {
+                      "name": "health",
+                      "label": "Health",
+                      "value": 88
+                    },
+                    {
+                      "name": "health-saturation",
+                      "label": "Saturation: room left at p95",
+                      "value": 60,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-capacity",
+                      "label": "Capacity: headroom at peak",
+                      "value": 82,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-latency",
+                      "label": "Partners: p95 timeout margin",
+                      "value": 98,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-availability",
+                      "label": "Availability: budget left",
+                      "value": 100,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "pod-floor",
+                      "label": "Fewest pods",
+                      "value": 4,
+                      "unit": "pods"
+                    },
+                    {
+                      "name": "cpu-p95",
+                      "label": "CPU, p95",
+                      "value": 26,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "memory-p95",
+                      "label": "Memory, p95",
+                      "value": 40,
+                      "unit": "%"
+                    }
+                  ]
+                },
+                "try": "Raise pod-floor from 4 to 8. That takes health-capacity from 82 toward 91, and the weighted average crosses 90. It is the only single control that gets you there; 5 alone only gets 89.",
+                "watch": "Watch health-capacity and health rise while pod-utilization and cpu drop — you are buying headroom with pods you may not need at 17% utilization. Saturation stays at 60, so the gain is real but small and stops there; check whether health holds at 90 or above in the evaluator before committing."
+              },
+              "proposal": {
+                "hypothesis": "The score is short of 90 because capacity headroom (82) pulls the average down, not because of availability or partners. Adding pods lifts health-capacity and health past 90.",
+                "changes": [
+                  {
+                    "lever": "pod-floor",
+                    "label": "Fewest pods",
+                    "role": "control",
+                    "from": 4,
+                    "to": 8
+                  }
+                ],
+                "evidence": [
+                  {
+                    "name": "health",
+                    "value": 88,
+                    "why": "Current score, 2 points below the target of 90."
+                  },
+                  {
+                    "name": "health-capacity",
+                    "value": 82,
+                    "why": "The lowest part after saturation and the one the pod floor moves directly."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "value": 60,
+                    "why": "Capped by cpu-p95 and memory-p95; not moved by adding pods, so capacity is the lever to pull."
+                  },
+                  {
+                    "name": "pods-by-load",
+                    "value": 1,
+                    "why": "The load only needs one pod, so there is deliberate room above it at pod-floor 4."
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "value": 17,
+                    "why": "Pods run well under target, so extra pods are affordable headroom."
+                  }
+                ],
+                "expected": [
+                  {
+                    "name": "health-capacity",
+                    "direction": "up",
+                    "why": "More pods at the floor raise headroom at peak; the leverage shows 91 at pod-floor 8."
+                  },
+                  {
+                    "name": "health",
+                    "direction": "up",
+                    "why": "Weighted average rises with health-capacity; leverage shows 90 at pod-floor 8."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "direction": "same",
+                    "why": "Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change here."
+                  }
+                ],
+                "success": [
+                  {
+                    "holds": "{health} >= 90",
+                    "words": "Score reaches the goal."
+                  },
+                  {
+                    "holds": "{health-capacity} > 82",
+                    "words": "Capacity headroom actually improved, not just the average."
+                  }
+                ],
+                "assumptions": [
+                  "The evaluator's single-control leverage for pod-floor holds when the change is committed.",
+                  "health-saturation stays at 60 because cpu-p95 and memory-p95 do not move with the pod floor."
+                ]
+              },
+              "run": {
+                "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard",
+                "turn": "t0000000004"
+              }
+            }
+          ],
+          "evidence": {
+            "runs": 2,
+            "seconds": 85.7,
+            "tokensIn": 16011,
+            "tokensOut": 1464
+          },
+          "newSession": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard"
+          }
+        },
+        {
+          "state": "ready",
+          "goal": {
+            "label": "Health",
+            "now": 79,
+            "target": 90,
+            "max": 100,
+            "availability": {
+              "label": "Submission success",
+              "value": 99.989,
+              "unit": "%"
+            },
+            "holds": [
+              {
+                "label": "Stores",
+                "role": "situation",
+                "value": "682 stores"
+              },
+              {
+                "label": "Batches a store sends",
+                "role": "situation",
+                "value": "3 a day"
+              },
+              {
+                "label": "Share of batches in the busiest hour",
+                "role": "situation",
+                "value": "35 %"
+              },
+              {
+                "label": "Status reads per batch",
+                "role": "situation",
+                "value": "84 reads"
+              },
+              {
+                "label": "Batch size",
+                "role": "situation",
+                "value": "250 KB"
+              },
+              {
+                "label": "Settlement partners",
+                "role": "situation",
+                "value": "1 partners"
+              },
+              {
+                "label": "Partner interface",
+                "role": "situation",
+                "value": "Partner API"
+              },
+              {
+                "label": "Years of evidence kept",
+                "role": "requirement",
+                "value": "7 years"
+              },
+              {
+                "label": "Availability objective",
+                "role": "requirement",
+                "value": "99.9 %"
+              }
+            ]
+          },
+          "starters": [
+            {
+              "id": "explain",
+              "label": "Explain this metric",
+              "ask": "Explain Health: what it measures here, why it is 79, and what moves it."
+            },
+            {
+              "id": "reach",
+              "label": "Help me reach 90",
+              "ask": "Health is 79. Help me get to 90 while keeping the same stores, workload, and availability objective."
+            },
+            {
+              "id": "experiment",
+              "label": "Suggest an experiment",
+              "ask": "Suggest one experiment that would teach me the most about this platform right now."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "health-availability",
+              "label": "Availability: budget left"
+            },
+            {
+              "name": "health-capacity",
+              "label": "Capacity: headroom at peak"
+            },
+            {
+              "name": "health-saturation",
+              "label": "Saturation: room left at p95"
+            },
+            {
+              "name": "health-latency",
+              "label": "Partners: p95 timeout margin"
+            }
+          ],
+          "form": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard",
+            "scenario": "stores=682&batches=3&peak=35&reads=84&range=h6",
+            "maxChars": 600
+          },
+          "turns": [
+            {
+              "id": "t0000000004",
+              "n": 1,
+              "question": "Health is 88. Can I still reach 90 with the controls I have, or what limits it?",
+              "state": "refused",
+              "runs": [
+                {
+                  "station": "answer",
+                  "run": "478ca74c-eb4e-4f99-8850-b8b5e132d6bc",
+                  "state": "output",
+                  "findings": [
+                    "At /notice/text: must NOT have more than 600 characters."
+                  ],
+                  "model": "deepseek-flash",
+                  "seconds": 42.6,
+                  "tokensIn": 7609,
+                  "tokensOut": 752
+                },
+                {
+                  "station": "answer",
+                  "run": "6d760dc7-5af2-4ac9-be74-b6bbaf9b7146",
+                  "state": "output",
+                  "findings": [],
+                  "model": "deepseek-flash",
+                  "seconds": 43.1,
+                  "tokensIn": 8402,
+                  "tokensOut": 712
+                }
+              ],
+              "answer": {
+                "notice": {
+                  "text": "Yes, you can reach 90 with the controls you have. The limit is not availability (health-availability is 100) or partners (health-latency is 98) — it is saturation, at 60, with cpu-p95 26 and memory-p95 40. Capacity has room too: headroom 82 at pod-floor 4, pods-by-load 1, pod-utilization 17%. Only pod-floor moves the score: 5 gives 89, 8 gives 90, 10 gives 91. Timeout, regions, calls, and the rest hold at 88 or drop it.",
+                  "refs": [
+                    {
+                      "name": "health",
+                      "label": "Health",
+                      "value": 88
+                    },
+                    {
+                      "name": "health-saturation",
+                      "label": "Saturation: room left at p95",
+                      "value": 60,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-capacity",
+                      "label": "Capacity: headroom at peak",
+                      "value": 82,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-latency",
+                      "label": "Partners: p95 timeout margin",
+                      "value": 98,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-availability",
+                      "label": "Availability: budget left",
+                      "value": 100,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "pod-floor",
+                      "label": "Fewest pods",
+                      "value": 4,
+                      "unit": "pods"
+                    },
+                    {
+                      "name": "cpu-p95",
+                      "label": "CPU, p95",
+                      "value": 26,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "memory-p95",
+                      "label": "Memory, p95",
+                      "value": 40,
+                      "unit": "%"
+                    }
+                  ]
+                },
+                "try": "Raise pod-floor from 4 to 8. That takes health-capacity from 82 toward 91, and the weighted average crosses 90. It is the only single control that gets you there; 5 alone only gets 89.",
+                "watch": "Watch health-capacity and health rise while pod-utilization and cpu drop — you are buying headroom with pods you may not need at 17% utilization. Saturation stays at 60, so the gain is real but small and stops there; check whether health holds at 90 or above in the evaluator before committing."
+              },
+              "proposal": {
+                "hypothesis": "The score is short of 90 because capacity headroom (82) pulls the average down, not because of availability or partners. Adding pods lifts health-capacity and health past 90.",
+                "changes": [
+                  {
+                    "lever": "stores",
+                    "label": "Stores",
+                    "role": "situation",
+                    "from": 682,
+                    "to": 782
+                  }
+                ],
+                "evidence": [
+                  {
+                    "name": "health",
+                    "value": 88,
+                    "why": "Current score, 2 points below the target of 90."
+                  },
+                  {
+                    "name": "health-capacity",
+                    "value": 82,
+                    "why": "The lowest part after saturation and the one the pod floor moves directly."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "value": 60,
+                    "why": "Capped by cpu-p95 and memory-p95; not moved by adding pods, so capacity is the lever to pull."
+                  },
+                  {
+                    "name": "pods-by-load",
+                    "value": 1,
+                    "why": "The load only needs one pod, so there is deliberate room above it at pod-floor 4."
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "value": 17,
+                    "why": "Pods run well under target, so extra pods are affordable headroom."
+                  }
+                ],
+                "expected": [
+                  {
+                    "name": "health-capacity",
+                    "direction": "up",
+                    "why": "More pods at the floor raise headroom at peak; the leverage shows 91 at pod-floor 8."
+                  },
+                  {
+                    "name": "health",
+                    "direction": "up",
+                    "why": "Weighted average rises with health-capacity; leverage shows 90 at pod-floor 8."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "direction": "same",
+                    "why": "Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change here."
+                  }
+                ],
+                "success": [
+                  {
+                    "holds": "{health} >= 90",
+                    "words": "Score reaches the goal."
+                  },
+                  {
+                    "holds": "{health-capacity} > 82",
+                    "words": "Capacity headroom actually improved, not just the average."
+                  }
+                ],
+                "assumptions": [
+                  "The evaluator's single-control leverage for pod-floor holds when the change is committed.",
+                  "health-saturation stays at 60 because cpu-p95 and memory-p95 do not move with the pod floor."
+                ]
+              },
+              "result": {
+                "accepted": false,
+                "findings": [
+                  "Stores is part of the situation: this goal holds it constant."
+                ]
+              }
+            }
+          ],
+          "evidence": {
+            "runs": 2,
+            "seconds": 85.7,
+            "tokensIn": 16011,
+            "tokensOut": 1464
+          },
+          "newSession": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard"
+          }
+        },
+        {
+          "state": "ready",
+          "goal": {
+            "label": "Health",
+            "now": 79,
+            "target": 90,
+            "max": 100,
+            "availability": {
+              "label": "Submission success",
+              "value": 99.989,
+              "unit": "%"
+            },
+            "holds": [
+              {
+                "label": "Stores",
+                "role": "situation",
+                "value": "682 stores"
+              },
+              {
+                "label": "Batches a store sends",
+                "role": "situation",
+                "value": "3 a day"
+              },
+              {
+                "label": "Share of batches in the busiest hour",
+                "role": "situation",
+                "value": "35 %"
+              },
+              {
+                "label": "Status reads per batch",
+                "role": "situation",
+                "value": "84 reads"
+              },
+              {
+                "label": "Batch size",
+                "role": "situation",
+                "value": "250 KB"
+              },
+              {
+                "label": "Settlement partners",
+                "role": "situation",
+                "value": "1 partners"
+              },
+              {
+                "label": "Partner interface",
+                "role": "situation",
+                "value": "Partner API"
+              },
+              {
+                "label": "Years of evidence kept",
+                "role": "requirement",
+                "value": "7 years"
+              },
+              {
+                "label": "Availability objective",
+                "role": "requirement",
+                "value": "99.9 %"
+              }
+            ]
+          },
+          "starters": [
+            {
+              "id": "explain",
+              "label": "Explain this metric",
+              "ask": "Explain Health: what it measures here, why it is 79, and what moves it."
+            },
+            {
+              "id": "reach",
+              "label": "Help me reach 90",
+              "ask": "Health is 79. Help me get to 90 while keeping the same stores, workload, and availability objective."
+            },
+            {
+              "id": "experiment",
+              "label": "Suggest an experiment",
+              "ask": "Suggest one experiment that would teach me the most about this platform right now."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "health-availability",
+              "label": "Availability: budget left"
+            },
+            {
+              "name": "health-capacity",
+              "label": "Capacity: headroom at peak"
+            },
+            {
+              "name": "health-saturation",
+              "label": "Saturation: room left at p95"
+            },
+            {
+              "name": "health-latency",
+              "label": "Partners: p95 timeout margin"
+            }
+          ],
+          "form": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard",
+            "scenario": "stores=682&batches=3&peak=35&reads=84&range=h6",
+            "maxChars": 600
+          },
+          "turns": [
+            {
+              "id": "t0000000003",
+              "n": 1,
+              "question": "Health is 88. Can I still reach 90 with the controls I have, or what limits it?",
+              "state": "explained",
+              "runs": [
+                {
+                  "station": "answer",
+                  "run": "180e6fd1-d6af-42a4-b1a8-60b23ccacd09",
+                  "state": "output",
+                  "findings": [],
+                  "model": "deepseek-flash",
+                  "seconds": 41.9,
+                  "tokensIn": 5783,
+                  "tokensOut": 899
+                },
+                {
+                  "station": "explain",
+                  "run": "a3d94264-aa76-427d-9f93-16a17e6d475e",
+                  "state": "output",
+                  "findings": [],
+                  "model": "deepseek-flash",
+                  "seconds": 46.8,
+                  "tokensIn": 2257,
+                  "tokensOut": 488
+                }
+              ],
+              "answer": {
+                "notice": {
+                  "text": "Health is 88 and the target is 90, so you're 2 points short. Not one of the four parts equals the ceiling: availability is already 100 with 100% of the error budget left and burn 0, so it contributes its maximum of 35 points and can't be improved. Capacity sits at 82 with 82% headroom; saturation is the weak spot at 60 because cpu-p95 is 26 and memory-p95 is 40, and latency margin is 98. Those two things are what limit it — the ceiling is the formula at its parts' current values, and only capacity and saturation can move on the controls you have.",
+                  "refs": [
+                    {
+                      "name": "health",
+                      "label": "Health",
+                      "value": 88
+                    },
+                    {
+                      "name": "health-availability",
+                      "label": "Availability: budget left",
+                      "value": 100,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "budget",
+                      "label": "Error budget left in the window",
+                      "value": 100,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "burn",
+                      "label": "Burn rate",
+                      "value": 0
+                    },
+                    {
+                      "name": "health-capacity",
+                      "label": "Capacity: headroom at peak",
+                      "value": 82,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "headroom",
+                      "label": "Headroom at peak",
+                      "value": 82,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-saturation",
+                      "label": "Saturation: room left at p95",
+                      "value": 60,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-latency",
+                      "label": "Partners: p95 timeout margin",
+                      "value": 98,
+                      "unit": "%"
+                    }
+                  ]
+                },
+                "try": "Look at the saturation part first: with 4 pods the busiest hour runs at pod-utilization 17% and cpu-p95 26, while the load needs only 1 pod — so the room at p95 is chosen by your pod sizing floor, not the traffic. Try dropping pod-floor to 2 so each serving pod is more loaded, then check cpu-p95 and memory-p95, since saturation only improves if those fall relative to headroom.",
+                "watch": "Watch whether cpu-p95 and memory-p95 rise and saturation drops, and whether headroom falls as spare pods go away. If capacity drops more than saturation gains, the lever can't lift the score; that would confirm the controls can't get you past about 88 and the ceiling is the balance between capacity and saturation."
+              },
+              "proposal": {
+                "hypothesis": "The saturation part is the only part with real room. With 4 pods for a load that needs 1, the headroom at peak is inflated and cpu-p95/memory-p95 reflect the pod floor, not the traffic. A pod floor of 2 must be enough for the objective while allowing saturation to recover, and capacity to stay high.",
+                "changes": [
+                  {
+                    "lever": "pod-floor",
+                    "label": "Fewest pods",
+                    "role": "control",
+                    "from": 4,
+                    "to": 2
+                  }
+                ],
+                "evidence": [
+                  {
+                    "name": "health",
+                    "value": 88,
+                    "why": "Current score; need 2 more points to reach the target of 90."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "value": 60,
+                    "why": "The smallest of the four parts, so it holds the score back the most."
+                  },
+                  {
+                    "name": "health-capacity",
+                    "value": 82,
+                    "why": "Second smallest part; any change must not erode this faster than saturation improves."
+                  },
+                  {
+                    "name": "pods-by-load",
+                    "value": 1,
+                    "why": "The load needs only 1 pod at the busiest hour, so 4 pods are reserve, not capacity."
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "value": 17,
+                    "why": "Each pod runs at about a sixth of its target, which is where the spare headroom comes from."
+                  },
+                  {
+                    "name": "pod-floor",
+                    "value": 4,
+                    "why": "The floor sets the pods in service, and it is a control you may change."
+                  }
+                ],
+                "expected": [
+                  {
+                    "name": "pods",
+                    "direction": "down",
+                    "why": "Fewer pods in service when the load is below the floor."
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "direction": "up",
+                    "why": "Same traffic spread across fewer pods."
+                  },
+                  {
+                    "name": "headroom",
+                    "direction": "down",
+                    "why": "Less reserve headroom at peak, so the capacity part drops."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "direction": "up",
+                    "why": "If cpu-p95 and memory-p95 improve under the tighter sizing, the room left at p95 grows."
+                  },
+                  {
+                    "name": "health",
+                    "direction": "up",
+                    "why": "Only if saturation gains more than capacity loses, given the 20 vs 15 weights."
+                  }
+                ],
+                "success": [
+                  {
+                    "holds": "{health} >= 90",
+                    "words": "Health reaches the target."
+                  },
+                  {
+                    "holds": "{health-saturation} > 60",
+                    "words": "Saturation improves from its current value."
+                  },
+                  {
+                    "holds": "{health-capacity} >= 60",
+                    "words": "Capacity stays comfortably above the weighted balance point."
+                  }
+                ],
+                "assumptions": [
+                  "The assumed request rate a pod serves ({pod-rate}) holds as the floor is lowered.",
+                  "The judgment target pod utilization ({pod-target}) stays where it is, so one pod can safely carry the load.",
+                  "Traffic stays at the observed busiest-hour average, not a burst."
+                ]
+              },
+              "result": {
+                "accepted": true,
+                "findings": [],
+                "goal": {
+                  "before": 88,
+                  "after": 84,
+                  "target": 90,
+                  "reached": false
+                },
+                "success": [
+                  {
+                    "holds": "{health} >= 90",
+                    "words": "Health reaches the target.",
+                    "met": false,
+                    "named": [
+                      {
+                        "name": "health",
+                        "label": "Health",
+                        "value": 84
+                      }
+                    ]
+                  },
+                  {
+                    "holds": "{health-saturation} > 60",
+                    "words": "Saturation improves from its current value.",
+                    "met": false,
+                    "named": [
+                      {
+                        "name": "health-saturation",
+                        "label": "Saturation: room left at p95",
+                        "value": 59,
+                        "unit": "%"
+                      }
+                    ]
+                  },
+                  {
+                    "holds": "{health-capacity} >= 60",
+                    "words": "Capacity stays comfortably above the weighted balance point.",
+                    "met": true,
+                    "named": [
+                      {
+                        "name": "health-capacity",
+                        "label": "Capacity: headroom at peak",
+                        "value": 63,
+                        "unit": "%"
+                      }
+                    ]
+                  }
+                ],
+                "expected": [
+                  {
+                    "name": "pods",
+                    "label": "Pods at the busiest hour",
+                    "direction": "down",
+                    "before": 4,
+                    "after": 2,
+                    "held": true
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "label": "Pod utilization, busiest-hour average",
+                    "direction": "up",
+                    "before": 17,
+                    "after": 34,
+                    "held": true
+                  },
+                  {
+                    "name": "headroom",
+                    "label": "Headroom at peak",
+                    "direction": "down",
+                    "before": 82,
+                    "after": 63,
+                    "held": true
+                  },
+                  {
+                    "name": "health-saturation",
+                    "label": "Saturation: room left at p95",
+                    "direction": "up",
+                    "before": 60,
+                    "after": 59,
+                    "held": false
+                  },
+                  {
+                    "name": "health",
+                    "label": "Health",
+                    "direction": "up",
+                    "before": 88,
+                    "after": 84,
+                    "held": false
+                  }
+                ],
+                "moved": [
+                  {
+                    "name": "health",
+                    "label": "Health",
+                    "before": 88,
+                    "after": 84,
+                    "delta": -4
+                  },
+                  {
+                    "name": "health-capacity",
+                    "label": "Capacity: headroom at peak",
+                    "unit": "%",
+                    "before": 82,
+                    "after": 63,
+                    "delta": -19
+                  },
+                  {
+                    "name": "health-saturation",
+                    "label": "Saturation: room left at p95",
+                    "unit": "%",
+                    "before": 60,
+                    "after": 59,
+                    "delta": -1
+                  },
+                  {
+                    "name": "capacity-a-minute",
+                    "label": "Submission capacity",
+                    "unit": "a minute",
+                    "before": 71,
+                    "after": 35,
+                    "delta": -36
+                  },
+                  {
+                    "name": "connection-limit",
+                    "label": "Connection pool",
+                    "unit": "connections",
+                    "before": 40,
+                    "after": 20,
+                    "delta": -20
+                  },
+                  {
+                    "name": "headroom",
+                    "label": "Headroom at peak",
+                    "unit": "%",
+                    "before": 82,
+                    "after": 63,
+                    "delta": -19
+                  },
+                  {
+                    "name": "connection-high",
+                    "label": "Pool, tight from",
+                    "unit": "connections",
+                    "before": 36,
+                    "after": 18,
+                    "delta": -18
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "label": "Pod utilization, busiest-hour average",
+                    "unit": "%",
+                    "before": 17,
+                    "after": 34,
+                    "delta": 17
+                  },
+                  {
+                    "name": "connection-warn",
+                    "label": "Pool, comfortable to",
+                    "unit": "connections",
+                    "before": 28,
+                    "after": 14,
+                    "delta": -14
+                  },
+                  {
+                    "name": "pods",
+                    "label": "Pods at the busiest hour",
+                    "unit": "pods",
+                    "before": 4,
+                    "after": 2,
+                    "delta": -2
+                  },
+                  {
+                    "name": "recovery-minutes",
+                    "label": "Time to replay what is in flight",
+                    "unit": "min",
+                    "before": 0.1,
+                    "after": 0.3,
+                    "delta": 0.2
+                  }
+                ],
+                "movedCount": {
+                  "values": 11,
+                  "signals": 3
+                },
+                "decisions": []
+              },
+              "explanation": {
+                "verdict": "hurt",
+                "lesson": "With pods-by-load at 1, the floor above 1 was never reserve the load needed; cutting it to 2 traded real capacity and headroom for utilization, and saturation did not improve because cpu-p95 rose on the tighter pods.",
+                "moved": [
+                  {
+                    "name": "pods",
+                    "label": "Pods at the busiest hour",
+                    "before": 4,
+                    "after": 2,
+                    "why": "pods is max(pod-floor, pods-by-load); lowering the floor from 4 to 2 drops the result from 4 to 2 since load needs only 1."
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "label": "Pod utilization, busiest-hour average",
+                    "before": 17,
+                    "after": 34,
+                    "why": "100*requests/(pods*pod-rate); same traffic over half the pods doubles utilization."
+                  },
+                  {
+                    "name": "capacity-a-minute",
+                    "label": "Submission capacity",
+                    "before": 71,
+                    "after": 35,
+                    "why": "pods*pod-rate*60/(1+reads); halving pods halves capacity."
+                  },
+                  {
+                    "name": "headroom",
+                    "label": "Headroom at peak",
+                    "before": 82,
+                    "after": 63,
+                    "why": "max(0, 100 - 100*submissions-max/capacity-a-minute); lower capacity raises the submission share, so less room at peak."
+                  },
+                  {
+                    "name": "health-capacity",
+                    "label": "Capacity: headroom at peak",
+                    "before": 82,
+                    "after": 63,
+                    "why": "Equal to headroom, so the capacity part tracks it down."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "label": "Saturation: room left at p95",
+                    "before": 60,
+                    "after": 59,
+                    "why": "max(0, 100 - max(cpu-p95, memory-p95)); cpu p95 rose to 41 on fewer pods, so room at p95 fell slightly instead of recovering."
+                  },
+                  {
+                    "name": "health",
+                    "label": "Health",
+                    "before": 88,
+                    "after": 84,
+                    "why": "Weighted average of the parts; capacity lost 19 while saturation lost 1, so the score fell."
+                  },
+                  {
+                    "name": "recovery-minutes",
+                    "label": "Time to replay what is in flight",
+                    "before": 0.1,
+                    "after": 0.3,
+                    "why": "in-flight/max(0.1, capacity-a-minute - submissions-a-minute); less spare capacity after submissions stretches replay time."
+                  }
+                ],
+                "unchanged": [],
+                "next": {
+                  "question": "What cpu-p95 and memory-p95 would saturation reach at pod-floor 2 if the per-pod load were capped below the burst, and does capacity still hold at 60 or above?",
+                  "why": "Saturation moved the wrong way only because cpu-p95 climbed to 41; test whether trimming load instead of pods lets saturation improve without spending capacity."
+                }
+              },
+              "links": {
+                "experiment": "/admin/workbench/p/learning-studio/learning/sre-dashboard?stores=682&batches=3&peak=35&reads=84&range=h6&pod-floor=2&choose-calls=queued-calls#coach",
+                "baseline": "/admin/workbench/p/learning-studio/learning/sre-dashboard?stores=682&batches=3&peak=35&reads=84&range=h6&pod-floor=4&choose-calls=queued-calls#coach"
+              }
+            },
+            {
+              "id": "t0000000004",
+              "n": 2,
+              "question": "Health is 88. Can I still reach 90 with the controls I have, or what limits it?",
+              "state": "explained",
+              "runs": [
+                {
+                  "station": "answer",
+                  "run": "478ca74c-eb4e-4f99-8850-b8b5e132d6bc",
+                  "state": "output",
+                  "findings": [
+                    "At /notice/text: must NOT have more than 600 characters."
+                  ],
+                  "model": "deepseek-flash",
+                  "seconds": 42.6,
+                  "tokensIn": 7609,
+                  "tokensOut": 752
+                },
+                {
+                  "station": "answer",
+                  "run": "6d760dc7-5af2-4ac9-be74-b6bbaf9b7146",
+                  "state": "output",
+                  "findings": [],
+                  "model": "deepseek-flash",
+                  "seconds": 43.1,
+                  "tokensIn": 8402,
+                  "tokensOut": 712
+                },
+                {
+                  "station": "explain",
+                  "run": "94f239e6-6b03-49fc-bbe9-bf6cce742298",
+                  "state": "output",
+                  "findings": [],
+                  "model": "deepseek-flash",
+                  "seconds": 45.3,
+                  "tokensIn": 1967,
+                  "tokensOut": 508
+                }
+              ],
+              "answer": {
+                "notice": {
+                  "text": "Yes, you can reach 90 with the controls you have. The limit is not availability (health-availability is 100) or partners (health-latency is 98) — it is saturation, at 60, with cpu-p95 26 and memory-p95 40. Capacity has room too: headroom 82 at pod-floor 4, pods-by-load 1, pod-utilization 17%. Only pod-floor moves the score: 5 gives 89, 8 gives 90, 10 gives 91. Timeout, regions, calls, and the rest hold at 88 or drop it.",
+                  "refs": [
+                    {
+                      "name": "health",
+                      "label": "Health",
+                      "value": 88
+                    },
+                    {
+                      "name": "health-saturation",
+                      "label": "Saturation: room left at p95",
+                      "value": 60,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-capacity",
+                      "label": "Capacity: headroom at peak",
+                      "value": 82,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-latency",
+                      "label": "Partners: p95 timeout margin",
+                      "value": 98,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-availability",
+                      "label": "Availability: budget left",
+                      "value": 100,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "pod-floor",
+                      "label": "Fewest pods",
+                      "value": 4,
+                      "unit": "pods"
+                    },
+                    {
+                      "name": "cpu-p95",
+                      "label": "CPU, p95",
+                      "value": 26,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "memory-p95",
+                      "label": "Memory, p95",
+                      "value": 40,
+                      "unit": "%"
+                    }
+                  ]
+                },
+                "try": "Raise pod-floor from 4 to 8. That takes health-capacity from 82 toward 91, and the weighted average crosses 90. It is the only single control that gets you there; 5 alone only gets 89.",
+                "watch": "Watch health-capacity and health rise while pod-utilization and cpu drop — you are buying headroom with pods you may not need at 17% utilization. Saturation stays at 60, so the gain is real but small and stops there; check whether health holds at 90 or above in the evaluator before committing."
+              },
+              "proposal": {
+                "hypothesis": "The score is short of 90 because capacity headroom (82) pulls the average down, not because of availability or partners. Adding pods lifts health-capacity and health past 90.",
+                "changes": [
+                  {
+                    "lever": "pod-floor",
+                    "label": "Fewest pods",
+                    "role": "control",
+                    "from": 4,
+                    "to": 8
+                  }
+                ],
+                "evidence": [
+                  {
+                    "name": "health",
+                    "value": 88,
+                    "why": "Current score, 2 points below the target of 90."
+                  },
+                  {
+                    "name": "health-capacity",
+                    "value": 82,
+                    "why": "The lowest part after saturation and the one the pod floor moves directly."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "value": 60,
+                    "why": "Capped by cpu-p95 and memory-p95; not moved by adding pods, so capacity is the lever to pull."
+                  },
+                  {
+                    "name": "pods-by-load",
+                    "value": 1,
+                    "why": "The load only needs one pod, so there is deliberate room above it at pod-floor 4."
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "value": 17,
+                    "why": "Pods run well under target, so extra pods are affordable headroom."
+                  }
+                ],
+                "expected": [
+                  {
+                    "name": "health-capacity",
+                    "direction": "up",
+                    "why": "More pods at the floor raise headroom at peak; the leverage shows 91 at pod-floor 8."
+                  },
+                  {
+                    "name": "health",
+                    "direction": "up",
+                    "why": "Weighted average rises with health-capacity; leverage shows 90 at pod-floor 8."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "direction": "same",
+                    "why": "Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change here."
+                  }
+                ],
+                "success": [
+                  {
+                    "holds": "{health} >= 90",
+                    "words": "Score reaches the goal."
+                  },
+                  {
+                    "holds": "{health-capacity} > 82",
+                    "words": "Capacity headroom actually improved, not just the average."
+                  }
+                ],
+                "assumptions": [
+                  "The evaluator's single-control leverage for pod-floor holds when the change is committed.",
+                  "health-saturation stays at 60 because cpu-p95 and memory-p95 do not move with the pod floor."
+                ]
+              },
+              "result": {
+                "accepted": true,
+                "findings": [],
+                "goal": {
+                  "before": 88,
+                  "after": 90,
+                  "target": 90,
+                  "reached": true
+                },
+                "success": [
+                  {
+                    "holds": "{health} >= 90",
+                    "words": "Score reaches the goal.",
+                    "met": true,
+                    "named": [
+                      {
+                        "name": "health",
+                        "label": "Health",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  {
+                    "holds": "{health-capacity} > 82",
+                    "words": "Capacity headroom actually improved, not just the average.",
+                    "met": true,
+                    "named": [
+                      {
+                        "name": "health-capacity",
+                        "label": "Capacity: headroom at peak",
+                        "value": 91,
+                        "unit": "%"
+                      }
+                    ]
+                  }
+                ],
+                "expected": [
+                  {
+                    "name": "health-capacity",
+                    "label": "Capacity: headroom at peak",
+                    "direction": "up",
+                    "before": 82,
+                    "after": 91,
+                    "held": true
+                  },
+                  {
+                    "name": "health",
+                    "label": "Health",
+                    "direction": "up",
+                    "before": 88,
+                    "after": 90,
+                    "held": true
+                  },
+                  {
+                    "name": "health-saturation",
+                    "label": "Saturation: room left at p95",
+                    "direction": "same",
+                    "before": 60,
+                    "after": 60,
+                    "held": true
+                  }
+                ],
+                "moved": [
+                  {
+                    "name": "health",
+                    "label": "Health",
+                    "before": 88,
+                    "after": 90,
+                    "delta": 2
+                  },
+                  {
+                    "name": "health-capacity",
+                    "label": "Capacity: headroom at peak",
+                    "unit": "%",
+                    "before": 82,
+                    "after": 91,
+                    "delta": 9
+                  },
+                  {
+                    "name": "capacity-a-minute",
+                    "label": "Submission capacity",
+                    "unit": "a minute",
+                    "before": 71,
+                    "after": 141,
+                    "delta": 70
+                  },
+                  {
+                    "name": "connection-limit",
+                    "label": "Connection pool",
+                    "unit": "connections",
+                    "before": 40,
+                    "after": 80,
+                    "delta": 40
+                  },
+                  {
+                    "name": "connection-high",
+                    "label": "Pool, tight from",
+                    "unit": "connections",
+                    "before": 36,
+                    "after": 72,
+                    "delta": 36
+                  },
+                  {
+                    "name": "connection-warn",
+                    "label": "Pool, comfortable to",
+                    "unit": "connections",
+                    "before": 28,
+                    "after": 56,
+                    "delta": 28
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "label": "Pod utilization, busiest-hour average",
+                    "unit": "%",
+                    "before": 17,
+                    "after": 8,
+                    "delta": -9
+                  },
+                  {
+                    "name": "headroom",
+                    "label": "Headroom at peak",
+                    "unit": "%",
+                    "before": 82,
+                    "after": 91,
+                    "delta": 9
+                  },
+                  {
+                    "name": "pods",
+                    "label": "Pods at the busiest hour",
+                    "unit": "pods",
+                    "before": 4,
+                    "after": 8,
+                    "delta": 4
+                  },
+                  {
+                    "name": "recovery-minutes",
+                    "label": "Time to replay what is in flight",
+                    "unit": "min",
+                    "before": 0.1,
+                    "after": 0,
+                    "delta": -0.1
+                  }
+                ],
+                "movedCount": {
+                  "values": 10,
+                  "signals": 3
+                },
+                "decisions": []
+              },
+              "explanation": {
+                "verdict": "helped",
+                "lesson": "Capacity headroom is the direct lever on the score here: raising pod-floor from 4 to 8 doubled capacity and lifted headroom from 82 to 91, which was the only thing standing between health 88 and the 90 goal.",
+                "moved": [
+                  {
+                    "name": "pods",
+                    "label": "Pods at the busiest hour",
+                    "before": 4,
+                    "after": 8,
+                    "why": "pods = max(pod-floor, pods-by-load); raising pod-floor from 4 to 8 lifts that max from 4 to 8 since load only needs 1."
+                  },
+                  {
+                    "name": "capacity-a-minute",
+                    "label": "Submission capacity",
+                    "before": 71,
+                    "after": 141,
+                    "why": "capacity-a-minute scales linearly with pods, so doubling pods from 4 to 8 doubles submissions a minute."
+                  },
+                  {
+                    "name": "headroom",
+                    "label": "Headroom at peak",
+                    "before": 82,
+                    "after": 91,
+                    "why": "headroom = max(0, 100 - 100 * submissions-max / capacity-a-minute); twice the capacity at the same peak submissions-max drops the utilization ratio and lifts headroom from 82 to 91."
+                  },
+                  {
+                    "name": "health-capacity",
+                    "label": "Capacity: headroom at peak",
+                    "before": 82,
+                    "after": 91,
+                    "why": "health-capacity is just headroom, so it tracks headroom one-for-one."
+                  },
+                  {
+                    "name": "health",
+                    "label": "Health",
+                    "before": 88,
+                    "after": 90,
+                    "why": "health is the weighted average of availability, capacity, saturation and latency; capacity rose 9, pulling the average up 2 to hit 90."
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "label": "Pod utilization, busiest-hour average",
+                    "before": 17,
+                    "after": 8,
+                    "why": "pod-utilization = 100 * requests / (pods * pod-rate); the same requests spread over twice the pods halves utilization from 17 to 8."
+                  },
+                  {
+                    "name": "connection-limit",
+                    "label": "Connection pool",
+                    "before": 40,
+                    "after": 80,
+                    "why": "connection-limit = pods * pool-per-pod, so doubling pods doubles the pool from 40 to 80."
+                  }
+                ],
+                "unchanged": [
+                  {
+                    "name": "health-saturation",
+                    "label": "Saturation: room left at p95",
+                    "why": "Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change; it stayed at 60 as expected."
+                  }
+                ],
+                "next": {
+                  "question": "Does the bigger connection pool (limit 80, p95 56) stay safe under real peak load, or do we need to cap pool-per-pod?",
+                  "why": "Doubling pods doubled connection-limit and pushed connections p95 to 56 against a warn line of 56, so the next risk is database connection pressure rather than capacity."
+                }
+              },
+              "links": {
+                "experiment": "/admin/workbench/p/learning-studio/learning/sre-dashboard?stores=682&batches=3&peak=35&reads=84&range=h6&pod-floor=8&choose-calls=queued-calls#coach",
+                "baseline": "/admin/workbench/p/learning-studio/learning/sre-dashboard?stores=682&batches=3&peak=35&reads=84&range=h6&pod-floor=4&choose-calls=queued-calls#coach"
+              }
+            }
+          ],
+          "evidence": {
+            "runs": 5,
+            "seconds": 219.7,
+            "tokensIn": 26018,
+            "tokensOut": 3359
+          },
+          "newSession": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard"
+          }
+        },
+        {
+          "state": "ready",
+          "goal": {
+            "label": "Health",
+            "now": 59,
+            "target": 90,
+            "max": 100,
+            "availability": {
+              "label": "Submission success",
+              "value": 99.979,
+              "unit": "%"
+            },
+            "holds": [
+              {
+                "label": "Stores",
+                "role": "situation",
+                "value": "1500 stores"
+              },
+              {
+                "label": "Batches a store sends",
+                "role": "situation",
+                "value": "3 a day"
+              },
+              {
+                "label": "Share of batches in the busiest hour",
+                "role": "situation",
+                "value": "35 %"
+              },
+              {
+                "label": "Status reads per batch",
+                "role": "situation",
+                "value": "84 reads"
+              },
+              {
+                "label": "Batch size",
+                "role": "situation",
+                "value": "250 KB"
+              },
+              {
+                "label": "Settlement partners",
+                "role": "situation",
+                "value": "1 partners"
+              },
+              {
+                "label": "Partner interface",
+                "role": "situation",
+                "value": "Partner API"
+              },
+              {
+                "label": "Years of evidence kept",
+                "role": "requirement",
+                "value": "7 years"
+              },
+              {
+                "label": "Availability objective",
+                "role": "requirement",
+                "value": "99.9 %"
+              }
+            ]
+          },
+          "starters": [
+            {
+              "id": "explain",
+              "label": "Explain this metric",
+              "ask": "Explain Health: what it measures here, why it is 59, and what moves it."
+            },
+            {
+              "id": "reach",
+              "label": "Help me reach 90",
+              "ask": "Health is 59. Help me get to 90 while keeping the same stores, workload, and availability objective."
+            },
+            {
+              "id": "experiment",
+              "label": "Suggest an experiment",
+              "ask": "Suggest one experiment that would teach me the most about this platform right now."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "health-availability",
+              "label": "Availability: budget left"
+            },
+            {
+              "name": "health-capacity",
+              "label": "Capacity: headroom at peak"
+            },
+            {
+              "name": "health-saturation",
+              "label": "Saturation: room left at p95"
+            },
+            {
+              "name": "health-latency",
+              "label": "Partners: p95 timeout margin"
+            }
+          ],
+          "form": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard",
+            "scenario": "stores=1500&batches=3&peak=35&reads=84&range=h6&choose-retries=no-retry",
+            "maxChars": 600
+          },
+          "turns": [
+            {
+              "id": "t0000000001",
+              "n": 1,
+              "question": "Health is 59. Help me get to 90 while keeping the same stores, workload, and availability objective.",
+              "state": "explained",
+              "runs": [
+                {
+                  "station": "answer",
+                  "run": "50392f42-ba54-4125-9d4c-6b7daa19f7c1",
+                  "state": "output",
+                  "findings": [
+                    "At /notice/text: must NOT have more than 600 characters.",
+                    "At /notice/refs: must NOT have more than 8 items.",
+                    "At /watch/text: must NOT have more than 400 characters."
+                  ],
+                  "model": "deepseek-flash",
+                  "seconds": 42,
+                  "tokensIn": 7515,
+                  "tokensOut": 910
+                },
+                {
+                  "station": "answer",
+                  "run": "69f808fa-7123-4bcc-9a4c-aa21e1375438",
+                  "state": "output",
+                  "findings": [],
+                  "model": "deepseek-flash",
+                  "seconds": 46.8,
+                  "tokensIn": 8498,
+                  "tokensOut": 809
+                },
+                {
+                  "station": "explain",
+                  "run": "0c6e704a-7fef-4578-9df1-8cc08542520a",
+                  "state": "output",
+                  "findings": [
+                    "At /moved: must NOT have more than 8 items."
+                  ],
+                  "model": "deepseek-flash",
+                  "seconds": 37.7,
+                  "tokensIn": 4090,
+                  "tokensOut": 923
+                },
+                {
+                  "station": "explain",
+                  "run": "3e3414e1-5940-477d-bd2c-e3e1421f9edd",
+                  "state": "output",
+                  "findings": [],
+                  "model": "deepseek-flash",
+                  "seconds": 43.2,
+                  "tokensIn": 5054,
+                  "tokensOut": 602
+                }
+              ],
+              "answer": {
+                "notice": {
+                  "text": "Health is 59, and no single control reaches 90. Capacity is the part that holds it back: health-capacity is 20 with headroom at peak 20%, then saturation at 25 (cpu p95 75%). A timeout of 72 or 96 lifts health-availability from 79 to 100 and health to 68, and queued calls also give 68. The biggest single gain is pod-floor 12: health 81, capacity 87, saturation 60, availability still 79. So the real fix is a longer timeout (capacity cannot supply availability) combined with more pod headroom, but the single-control leverage cannot show the pairing; only a joint run will tell.",
+                  "refs": [
+                    {
+                      "name": "health",
+                      "label": "Health",
+                      "value": 59
+                    },
+                    {
+                      "name": "health-capacity",
+                      "label": "Capacity: headroom at peak",
+                      "value": 20,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "headroom",
+                      "label": "Headroom at peak",
+                      "value": 20,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-saturation",
+                      "label": "Saturation: room left at p95",
+                      "value": 25,
+                      "unit": "%"
+                    },
+                    {
+                      "name": "health-availability",
+                      "label": "Availability: budget left",
+                      "value": 79,
+                      "unit": "%"
+                    }
+                  ]
+                },
+                "try": "Because capacity is the limiting part, first raise pod-floor to 12, which alone takes health to 81. Then raise the timeout to 72, which alone takes availability to 100 and health to 68. Try both together and measure, because the leverage only shows each control by itself.",
+                "watch": "Expect health-capacity to go from 20 to 87, health-saturation from 25 to 60 and health-availability from 79 to 100. More pods may raise pool use (p95 14 against warn 14) and cost. Check whether health reaches 90; if it does not, the remaining gap is a joint effect the single-control rows cannot show."
+              },
+              "proposal": {
+                "hypothesis": "Pod headroom is the only single control that materially lifts capacity and saturation, and a longer timeout closes the availability gap; together they should move health toward 90 even though neither alone does.",
+                "changes": [
+                  {
+                    "lever": "pod-floor",
+                    "label": "Fewest pods",
+                    "role": "control",
+                    "from": 2,
+                    "to": 12
+                  },
+                  {
+                    "lever": "timeout",
+                    "label": "Partner reply timeout",
+                    "role": "control",
+                    "from": 30,
+                    "to": 72
+                  }
+                ],
+                "evidence": [
+                  {
+                    "name": "health",
+                    "value": 59,
+                    "why": "Current score; target is 90."
+                  },
+                  {
+                    "name": "health-capacity",
+                    "value": 20,
+                    "why": "Lowest scored part, so it limits the goal most."
+                  },
+                  {
+                    "name": "headroom",
+                    "value": 20,
+                    "why": "Twenty percent headroom at peak holds capacity at 20."
+                  },
+                  {
+                    "name": "health-availability",
+                    "value": 79,
+                    "why": "Second-largest gap; a longer timeout can address it."
+                  },
+                  {
+                    "name": "unsupported-assumptions",
+                    "value": 2,
+                    "why": "Retries cannot help until the timeout is longer, so the timeout change comes first."
+                  }
+                ],
+                "expected": [
+                  {
+                    "name": "health-capacity",
+                    "direction": "up",
+                    "why": "pod-floor 12 lifts the capacity part to 87 in the leverage."
+                  },
+                  {
+                    "name": "health-saturation",
+                    "direction": "up",
+                    "why": "pod-floor 12 lifts room at p95 to 60 in the leverage."
+                  },
+                  {
+                    "name": "health-availability",
+                    "direction": "up",
+                    "why": "timeout 72 takes availability from 79 to 100."
+                  },
+                  {
+                    "name": "health",
+                    "direction": "up",
+                    "why": "As a weighted combination of those parts, health should rise above 81 toward 90."
+                  },
+                  {
+                    "name": "connection-limit",
+                    "direction": "up",
+                    "why": "More pods multiply the pool per pod, so the pool must grow with them."
+                  }
+                ],
+                "success": [
+                  {
+                    "holds": "{health} >= 90",
+                    "words": "Health reaches the goal of 90."
+                  },
+                  {
+                    "holds": "{health-capacity} > 60",
+                    "words": "Capacity headroom is no longer the limiting part."
+                  },
+                  {
+                    "holds": "{health-availability} > 60",
+                    "words": "Availability stays strong after the timeout change."
+                  }
+                ],
+                "assumptions": [
+                  "Each pod sustains about 25 requests a second (pod-rate), so 12 pods cover 37.2 requests a second at peak with room to spare.",
+                  "Partner replies at p95 under 638 ms still complete within a 72-second timeout, and a longer timeout does not push on-time reconciliation past its 4-hour deadline."
+                ]
+              },
+              "result": {
+                "accepted": true,
+                "findings": [],
+                "goal": {
+                  "before": 59,
+                  "after": 90,
+                  "target": 90,
+                  "reached": true
+                },
+                "success": [
+                  {
+                    "holds": "{health} >= 90",
+                    "words": "Health reaches the goal of 90.",
+                    "met": true,
+                    "named": [
+                      {
+                        "name": "health",
+                        "label": "Health",
+                        "value": 90
+                      }
+                    ]
+                  },
+                  {
+                    "holds": "{health-capacity} > 60",
+                    "words": "Capacity headroom is no longer the limiting part.",
+                    "met": true,
+                    "named": [
+                      {
+                        "name": "health-capacity",
+                        "label": "Capacity: headroom at peak",
+                        "value": 87,
+                        "unit": "%"
+                      }
+                    ]
+                  },
+                  {
+                    "holds": "{health-availability} > 60",
+                    "words": "Availability stays strong after the timeout change.",
+                    "met": true,
+                    "named": [
+                      {
+                        "name": "health-availability",
+                        "label": "Availability: budget left",
+                        "value": 100,
+                        "unit": "%"
+                      }
+                    ]
+                  }
+                ],
+                "expected": [
+                  {
+                    "name": "health-capacity",
+                    "label": "Capacity: headroom at peak",
+                    "direction": "up",
+                    "before": 20,
+                    "after": 87,
+                    "held": true
+                  },
+                  {
+                    "name": "health-saturation",
+                    "label": "Saturation: room left at p95",
+                    "direction": "up",
+                    "before": 25,
+                    "after": 60,
+                    "held": true
+                  },
+                  {
+                    "name": "health-availability",
+                    "label": "Availability: budget left",
+                    "direction": "up",
+                    "before": 79,
+                    "after": 100,
+                    "held": true
+                  },
+                  {
+                    "name": "health",
+                    "label": "Health",
+                    "direction": "up",
+                    "before": 59,
+                    "after": 90,
+                    "held": true
+                  },
+                  {
+                    "name": "connection-limit",
+                    "label": "Connection pool",
+                    "direction": "up",
+                    "before": 20,
+                    "after": 120,
+                    "held": true
+                  }
+                ],
+                "moved": [
+                  {
+                    "name": "health",
+                    "label": "Health",
+                    "before": 59,
+                    "after": 90,
+                    "delta": 31
+                  },
+                  {
+                    "name": "health-availability",
+                    "label": "Availability: budget left",
+                    "unit": "%",
+                    "before": 79,
+                    "after": 100,
+                    "delta": 21
+                  },
+                  {
+                    "name": "health-capacity",
+                    "label": "Capacity: headroom at peak",
+                    "unit": "%",
+                    "before": 20,
+                    "after": 87,
+                    "delta": 67
+                  },
+                  {
+                    "name": "health-saturation",
+                    "label": "Saturation: room left at p95",
+                    "unit": "%",
+                    "before": 25,
+                    "after": 60,
+                    "delta": 35
+                  },
+                  {
+                    "name": "health-latency",
+                    "label": "Partners: p95 timeout margin",
+                    "unit": "%",
+                    "before": 98,
+                    "after": 99,
+                    "delta": 1
+                  },
+                  {
+                    "name": "capacity-a-minute",
+                    "label": "Submission capacity",
+                    "unit": "a minute",
+                    "before": 35,
+                    "after": 212,
+                    "delta": 177
+                  },
+                  {
+                    "name": "connection-limit",
+                    "label": "Connection pool",
+                    "unit": "connections",
+                    "before": 20,
+                    "after": 120,
+                    "delta": 100
+                  },
+                  {
+                    "name": "connection-high",
+                    "label": "Pool, tight from",
+                    "unit": "connections",
+                    "before": 18,
+                    "after": 108,
+                    "delta": 90
+                  },
+                  {
+                    "name": "connection-warn",
+                    "label": "Pool, comfortable to",
+                    "unit": "connections",
+                    "before": 14,
+                    "after": 84,
+                    "delta": 70
+                  },
+                  {
+                    "name": "headroom",
+                    "label": "Headroom at peak",
+                    "unit": "%",
+                    "before": 20,
+                    "after": 87,
+                    "delta": 67
+                  },
+                  {
+                    "name": "pod-utilization",
+                    "label": "Pod utilization, busiest-hour average",
+                    "unit": "%",
+                    "before": 74,
+                    "after": 12,
+                    "delta": -62
+                  },
+                  {
+                    "name": "budget",
+                    "label": "Error budget left in the window",
+                    "unit": "%",
+                    "before": 79,
+                    "after": 100,
+                    "delta": 21
+                  }
+                ],
+                "movedCount": {
+                  "values": 24,
+                  "signals": 13
+                },
+                "decisions": [
+                  {
+                    "label": "Partner calls",
+                    "before": "direct-calls",
+                    "after": "queued-calls"
+                  }
+                ],
+                "attribution": [
+                  {
+                    "lever": "pod-floor",
+                    "label": "Fewest pods",
+                    "moved": [
+                      {
+                        "name": "health",
+                        "delta": 22
+                      },
+                      {
+                        "name": "health-capacity",
+                        "delta": 67
+                      },
+                      {
+                        "name": "health-saturation",
+                        "delta": 35
+                      },
+                      {
+                        "name": "capacity-a-minute",
+                        "delta": 177
+                      },
+                      {
+                        "name": "connection-limit",
+                        "delta": 100
+                      },
+                      {
+                        "name": "connection-high",
+                        "delta": 90
+                      },
+                      {
+                        "name": "connection-warn",
+                        "delta": 70
+                      },
+                      {
+                        "name": "headroom",
+                        "delta": 67
+                      },
+                      {
+                        "name": "pod-utilization",
+                        "delta": -62
+                      }
+                    ]
+                  },
+                  {
+                    "lever": "timeout",
+                    "label": "Partner reply timeout",
+                    "moved": [
+                      {
+                        "name": "health",
+                        "delta": 9
+                      },
+                      {
+                        "name": "health-availability",
+                        "delta": 21
+                      },
+                      {
+                        "name": "health-latency",
+                        "delta": 1
+                      },
+                      {
+                        "name": "budget",
+                        "delta": 21
+                      }
+                    ]
+                  }
+                ]
+              },
+              "explanation": {
+                "verdict": "helped",
+                "lesson": "Scaling pods alone moves capacity, saturation, and the connection pool; the longer timeout alone moves availability and submission success. Neither alone reaches the goal, but the sum of their part gains does: 22 plus 9 carries health from 59 to 90.",
+                "moved": [
+                  {
+                    "name": "health",
+                    "label": "Health",
+                    "before": 59,
+                    "after": 90,
+                    "why": "The weighted roll-up of budget, headroom, saturation, and partner latency. Pod floor drove capacity and saturation up, timeout drove availability up; together the score reached 90.",
+                    "drivers": [
+                      "Fewest pods",
+                      "Partner reply timeout"
+                    ]
+                  },
+                  {
+                    "name": "health-capacity",
+                    "label": "Capacity: headroom at peak",
+                    "before": 20,
+                    "after": 87,
+                    "why": "health-capacity equals headroom, and headroom is 100 minus peak load over capacity-a-minute; 12 pods raised capacity-a-minute from 35 to 212, so headroom went 20 to 87.",
+                    "drivers": [
+                      "Fewest pods"
+                    ]
+                  },
+                  {
+                    "name": "health-saturation",
+                    "label": "Saturation: room left at p95",
+                    "before": 25,
+                    "after": 60,
+                    "why": "Saturation is 100 minus max CPU and memory at p95; more pods spread the load and CPU p95 fell from 75 to 22, so room rose to 60.",
+                    "drivers": [
+                      "Fewest pods"
+                    ]
+                  },
+                  {
+                    "name": "health-availability",
+                    "label": "Availability: budget left",
+                    "before": 79,
+                    "after": 100,
+                    "why": "Availability is the error budget, maxed at 100; the longer timeout cut failed submissions, so the budget went from 79 to 100.",
+                    "drivers": [
+                      "Partner reply timeout"
+                    ]
+                  },
+                  {
+                    "name": "connection-limit",
+                    "label": "Connection pool",
+                    "before": 20,
+                    "after": 120,
+                    "why": "Connection-limit is pods times pool-per-pod; pods went 2 to 12, so the pool scaled from 20 to 120.",
+                    "drivers": [
+                      "Fewest pods"
+                    ]
+                  },
+                  {
+                    "name": "capacity-a-minute",
+                    "label": "Submission capacity",
+                    "before": 35,
+                    "after": 212,
+                    "why": "Capacity is pods times pod-rate times 60 over 1+reads; the ten extra pods multiply the throughput.",
+                    "drivers": [
+                      "Fewest pods"
+                    ]
+                  },
+                  {
+                    "name": "in-flight",
+                    "label": "Batches in flight, busiest-hour average",
+                    "before": 13.1,
+                    "after": 31.5,
+                    "why": "In-flight is peak submissions times timeout; the timeout went 30 to 72, so the average in-flight batch count grew.",
+                    "drivers": [
+                      "Partner reply timeout"
+                    ]
+                  },
+                  {
+                    "name": "submission-success",
+                    "label": "Submission success",
+                    "before": 99.979,
+                    "after": 100,
+                    "why": "Success is 100 minus failed submissions over total; the longer timeout removed the failures, pushing success to 100.",
+                    "drivers": [
+                      "Partner reply timeout"
+                    ]
+                  }
+                ],
+                "unchanged": [],
+                "next": {
+                  "question": "Availability is capped at 100 and capacity is at 87; which part should carry health past 90, given the latency margin only moved 1 point?",
+                  "why": "Health sat exactly at the target with no slack. Knowing which part has room next tells you whether more pods or more timeout budget buys anything before the next trial."
+                }
+              },
+              "links": {
+                "experiment": "/admin/workbench/p/learning-studio/learning/sre-dashboard?stores=1500&batches=3&peak=35&reads=84&range=h6&choose-retries=no-retry&pod-floor=12&timeout=72#coach",
+                "baseline": "/admin/workbench/p/learning-studio/learning/sre-dashboard?stores=1500&batches=3&peak=35&reads=84&range=h6&choose-retries=no-retry#coach"
+              }
+            }
+          ],
+          "evidence": {
+            "runs": 4,
+            "seconds": 169.7,
+            "tokensIn": 25157,
+            "tokensOut": 3244
+          },
+          "newSession": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard"
+          }
+        },
+        {
+          "state": "ready",
+          "goal": {
+            "label": "Health",
+            "now": 79,
+            "target": 90,
+            "max": 100,
+            "availability": {
+              "label": "Submission success",
+              "value": 99.989,
+              "unit": "%"
+            },
+            "holds": [
+              {
+                "label": "Stores",
+                "role": "situation",
+                "value": "682 stores"
+              },
+              {
+                "label": "Batches a store sends",
+                "role": "situation",
+                "value": "3 a day"
+              },
+              {
+                "label": "Share of batches in the busiest hour",
+                "role": "situation",
+                "value": "35 %"
+              },
+              {
+                "label": "Status reads per batch",
+                "role": "situation",
+                "value": "84 reads"
+              },
+              {
+                "label": "Batch size",
+                "role": "situation",
+                "value": "250 KB"
+              },
+              {
+                "label": "Settlement partners",
+                "role": "situation",
+                "value": "1 partners"
+              },
+              {
+                "label": "Partner interface",
+                "role": "situation",
+                "value": "Partner API"
+              },
+              {
+                "label": "Years of evidence kept",
+                "role": "requirement",
+                "value": "7 years"
+              },
+              {
+                "label": "Availability objective",
+                "role": "requirement",
+                "value": "99.9 %"
+              }
+            ]
+          },
+          "starters": [
+            {
+              "id": "explain",
+              "label": "Explain this metric",
+              "ask": "Explain Health: what it measures here, why it is 79, and what moves it."
+            },
+            {
+              "id": "reach",
+              "label": "Help me reach 90",
+              "ask": "Health is 79. Help me get to 90 while keeping the same stores, workload, and availability objective."
+            },
+            {
+              "id": "experiment",
+              "label": "Suggest an experiment",
+              "ask": "Suggest one experiment that would teach me the most about this platform right now."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "health-availability",
+              "label": "Availability: budget left"
+            },
+            {
+              "name": "health-capacity",
+              "label": "Capacity: headroom at peak"
+            },
+            {
+              "name": "health-saturation",
+              "label": "Saturation: room left at p95"
+            },
+            {
+              "name": "health-latency",
+              "label": "Partners: p95 timeout margin"
+            }
+          ],
+          "form": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard",
+            "scenario": "stores=682&batches=3&peak=35&reads=84&range=h6",
+            "maxChars": 600
+          },
+          "turns": [
+            {
+              "id": "t0000000004",
+              "n": 1,
+              "question": "Health is 88. Can I still reach 90 with the controls I have, or what limits it?",
+              "state": "stopped",
+              "runs": [
+                {
+                  "station": "answer",
+                  "run": "478ca74c-eb4e-4f99-8850-b8b5e132d6bc",
+                  "state": "output",
+                  "findings": [
+                    "At /notice/text: must NOT have more than 600 characters."
+                  ],
+                  "model": "deepseek-flash",
+                  "seconds": 42.6,
+                  "tokensIn": 7609,
+                  "tokensOut": 752
+                }
+              ],
+              "stop": {
+                "station": "answer",
+                "state": "stalled",
+                "findings": [
+                  "At /notice/text: must NOT have more than 600 characters."
+                ]
+              }
+            }
+          ],
+          "evidence": {
+            "runs": 1,
+            "seconds": 42.6,
+            "tokensIn": 7609,
+            "tokensOut": 752
+          },
+          "newSession": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard"
+          }
+        },
+        {
+          "state": "limit",
+          "goal": {
+            "label": "Health",
+            "now": 79,
+            "target": 90,
+            "max": 100,
+            "availability": {
+              "label": "Submission success",
+              "value": 99.989,
+              "unit": "%"
+            },
+            "holds": [
+              {
+                "label": "Stores",
+                "role": "situation",
+                "value": "682 stores"
+              },
+              {
+                "label": "Batches a store sends",
+                "role": "situation",
+                "value": "3 a day"
+              },
+              {
+                "label": "Share of batches in the busiest hour",
+                "role": "situation",
+                "value": "35 %"
+              },
+              {
+                "label": "Status reads per batch",
+                "role": "situation",
+                "value": "84 reads"
+              },
+              {
+                "label": "Batch size",
+                "role": "situation",
+                "value": "250 KB"
+              },
+              {
+                "label": "Settlement partners",
+                "role": "situation",
+                "value": "1 partners"
+              },
+              {
+                "label": "Partner interface",
+                "role": "situation",
+                "value": "Partner API"
+              },
+              {
+                "label": "Years of evidence kept",
+                "role": "requirement",
+                "value": "7 years"
+              },
+              {
+                "label": "Availability objective",
+                "role": "requirement",
+                "value": "99.9 %"
+              }
+            ]
+          },
+          "starters": [
+            {
+              "id": "explain",
+              "label": "Explain this metric",
+              "ask": "Explain Health: what it measures here, why it is 79, and what moves it."
+            },
+            {
+              "id": "reach",
+              "label": "Help me reach 90",
+              "ask": "Health is 79. Help me get to 90 while keeping the same stores, workload, and availability objective."
+            },
+            {
+              "id": "experiment",
+              "label": "Suggest an experiment",
+              "ask": "Suggest one experiment that would teach me the most about this platform right now."
+            }
+          ],
+          "metrics": [
+            {
+              "name": "health-availability",
+              "label": "Availability: budget left"
+            },
+            {
+              "name": "health-capacity",
+              "label": "Capacity: headroom at peak"
+            },
+            {
+              "name": "health-saturation",
+              "label": "Saturation: room left at p95"
+            },
+            {
+              "name": "health-latency",
+              "label": "Partners: p95 timeout margin"
+            }
+          ],
+          "form": {
+            "action": "/admin/workbench/p/learning-studio/learning/sre-dashboard",
+            "scenario": "stores=682&batches=3&peak=35&reads=84&range=h6",
+            "maxChars": 600
+          },
+          "turns": [],
+          "evidence": {
+            "runs": 0
+          },
+          "limit": {
+            "count": 30,
+            "next": "10:42"
+          }
+        }
+      ]
+    }
+  },
+  "description": "The Learning Studio workspace page's data: the project, the workspace, the inputs the address carries, navigation and the network state; and, when the workspace has a coach, the form key and the coach panel (the person's questions and the turns of the conversation, each with the runs as they happen, the model's answer, the dashboard's evaluated result and the model's explanation)."
 }

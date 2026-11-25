@@ -2,9 +2,12 @@
 import fs from 'node:fs';
 import { loadData } from '../lib/data.js';
 import { merge } from '../lib/infographic/engine.js';
+import { effective } from '../lib/workspace/render.js';
 
 const source = new URL('../../', import.meta.url);
 const settings = loadData('policy/workspace.json');
+/** The coach's policy (policy/workspace-coach): where the coaches are read, the estate capability, every word. */
+export const workspaceCoachPolicy = loadData('policy/workspace-coach.json');
 const docs = new Map();
 
 /** Load declared data once, through the app's registry. @param {string} file */
@@ -37,6 +40,7 @@ for (const [id, d] of [...Object.entries(blocks), ...Object.entries(workspaces),
 for (const [route, p] of Object.entries(placements)) {
   if (p.route !== route || !Object.hasOwn(workspaces, p.placement.workspace)) throw new Error(`Workspace placement ${route} does not resolve`);
 }
+const coaches = readFolder(workspaceCoachPolicy.coaches);
 const reportStyle = fs.readFileSync(new URL(settings.report.style, source), 'utf8');
 
 /** @type {import('../lib/workspace/bindings.js').Layer} */
@@ -45,4 +49,14 @@ export const workspaceLayer = Object.freeze({
   diagrams: new Set(fs.readdirSync(new URL(`${settings.diagrams}/`, source)).filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5))),
   read, readFolder, checkWorkspace: () => [], reportStyle: () => reportStyle,
 });
+for (const [id, coach] of Object.entries(coaches)) {
+  if (coach.workspace !== id) throw new Error(`Workspace coach ${id} declares ${coach.workspace}`);
+  if (!Object.hasOwn(workspaces, id)) throw new Error(`Workspace coach ${id} coaches a workspace that is not declared: there is no workspace ${id}`);
+  const { ws } = effective(workspaceLayer, workspaces[id]);
+  for (const name of Object.keys(ws.inputs ?? {})) {
+    if (!Object.hasOwn(coach.roles.inputs, name)) throw new Error(`Workspace coach ${id} gives the input ${name} of its workspace no role`);
+  }
+}
+/** The coaches, by the workspace each coaches (contract content/workspace-coach). */
+export const workspaceCoaches = Object.freeze(coaches);
 export const learningWorkspacePlacements = new Map(Object.entries(placements));

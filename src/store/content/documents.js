@@ -17,6 +17,8 @@
  */
 import { validate as validateSceneComposition } from '../../generated/validators/workbench-scene-composition.js';
 import { validate as validateSceneModelCall } from '../../generated/validators/workbench-scene-model-call.js';
+import { validate as validateCoachSession } from '../../generated/validators/workbench-workspace-coach-session.js';
+import { validate as validateCoachCall } from '../../generated/validators/workbench-workspace-coach-call.js';
 import { validate as validateArticle } from '../../generated/validators/cms-article.js';
 import { validate as validateAuthor } from '../../generated/validators/cms-author.js';
 import { validate as validateCategory } from '../../generated/validators/cms-category.js';
@@ -45,13 +47,17 @@ import { describeErrors } from '../../lib/validate.js';
 import { candidateDigest } from '../../lib/composition.js';
 import fs from 'node:fs';
 
-/** @typedef {'scene-compositions'|'scene-model-calls'|'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'marks'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'|'authoring-profiles'|'retained-outcomes'|'learning-scene-artifacts'} Collection */
+/** @typedef {'scene-compositions'|'scene-model-calls'|'workspace-coach-sessions'|'workspace-coach-calls'|'articles'|'revisions'|'authors'|'categories'|'videos'|'media'|'marks'|'settings'|'readings'|'workbench'|'views'|'view-revisions'|'inspections'|'compositions'|'composition-revisions'|'captures'|'run-accounts'|'evaluations'|'authoring-drafts'|'authoring-revisions'|'authoring-profiles'|'retained-outcomes'|'learning-scene-artifacts'} Collection */
 /** @typedef {import('../../lib/validate.js').Validator} Validator */
 
 /** @type {Readonly<Record<Collection, {contract: string, validate: Validator}>>} */
 export const COLLECTIONS = Object.freeze({
   'scene-compositions': { contract: 'https://www.sidefx.io/contracts/workbench/scene-composition/v2.json', validate: validateSceneComposition },
   'scene-model-calls': { contract: 'https://www.sidefx.io/contracts/workbench/scene-model-call/v1.json', validate: validateSceneModelCall },
+  // One person's conversations with a workspace's coach, keyed by principal (W6), and the estate calls behind each turn, kept by
+  // run identity and digest, never the model's output (composition by reference, CE3).
+  'workspace-coach-sessions': { contract: 'https://www.sidefx.io/contracts/workbench/workspace-coach-session/v1.json', validate: validateCoachSession },
+  'workspace-coach-calls': { contract: 'https://www.sidefx.io/contracts/workbench/workspace-coach-call/v1.json', validate: validateCoachCall },
   articles: { contract: 'https://www.sidefx.io/contracts/cms/article/v2.json', validate: /** @type {Validator} */ (validateArticle) },
   revisions: { contract: 'https://www.sidefx.io/contracts/cms/revision/v2.json', validate: /** @type {Validator} */ (validateRevision) },
   authors: { contract: 'https://www.sidefx.io/contracts/cms/author/v2.json', validate: /** @type {Validator} */ (validateAuthor) },

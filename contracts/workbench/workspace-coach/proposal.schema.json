@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/workspace-coach/proposal/v1.json",
+  "title": "One experiment proposal",
+  "description": "What the coach proposes: one hypothesis, the evidence for it from the state, the changes to the engineering controls, what each named value is expected to do, and the criteria the evaluator holds the result to. The application validates it against the dashboard's levers before it runs anything.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hypothesis",
+    "evidence",
+    "changes",
+    "expected",
+    "success",
+    "assumptions"
+  ],
+  "properties": {
+    "hypothesis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value",
+          "why"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "value": {
+            "type": "number"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lever",
+          "to"
+        ],
+        "properties": {
+          "lever": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "to": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "maxLength": 80
+              }
+            ]
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "direction",
+          "why"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down",
+              "same"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "success": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "holds",
+          "words"
+        ],
+        "properties": {
+          "holds": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "words": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    }
+  },
+  "examples": [
+    {
+      "hypothesis": "The score is short of 90 because capacity headroom (82) pulls the average down, not because of availability or partners. Adding pods lifts health-capacity and health past 90.",
+      "evidence": [
+        {
+          "name": "health",
+          "value": 88,
+          "why": "Current score, 2 points below the target of 90."
+        },
+        {
+          "name": "health-capacity",
+          "value": 82,
+          "why": "The lowest part after saturation and the one the pod floor moves directly."
+        },
+        {
+          "name": "health-saturation",
+          "value": 60,
+          "why": "Capped by cpu-p95 and memory-p95; not moved by adding pods, so capacity is the lever to pull."
+        },
+        {
+          "name": "pods-by-load",
+          "value": 1,
+          "why": "The load only needs one pod, so there is deliberate room above it at pod-floor 4."
+        },
+        {
+          "name": "pod-utilization",
+          "value": 17,
+          "why": "Pods run well under target, so extra pods are affordable headroom."
+        }
+      ],
+      "changes": [
+        {
+          "lever": "pod-floor",
+          "to": 8
+        }
+      ],
+      "expected": [
+        {
+          "name": "health-capacity",
+          "direction": "up",
+          "why": "More pods at the floor raise headroom at peak; the leverage shows 91 at pod-floor 8."
+        },
+        {
+          "name": "health",
+          "direction": "up",
+          "why": "Weighted average rises with health-capacity; leverage shows 90 at pod-floor 8."
+        },
+        {
+          "name": "health-saturation",
+          "direction": "same",
+          "why": "Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change here."
+        }
+      ],
+      "success": [
+        {
+          "holds": "{health} >= 90",
+          "words": "Score reaches the goal."
+        },
+        {
+          "holds": "{health-capacity} > 82",
+          "words": "Capacity headroom actually improved, not just the average."
+        }
+      ],
+      "assumptions": [
+        "The evaluator's single-control leverage for pod-floor holds when the change is committed.",
+        "health-saturation stays at 60 because cpu-p95 and memory-p95 do not move with the pod floor."
+      ]
+    }
+  ]
+}

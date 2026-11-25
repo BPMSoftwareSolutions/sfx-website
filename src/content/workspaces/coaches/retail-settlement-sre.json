@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../contracts/editor/content/workspace-coach.schema.json",
+  "workspace": "retail-settlement-sre",
+  "roles": {
+    "inputs": {
+      "stores": "situation",
+      "batches": "situation",
+      "peak": "situation",
+      "reads": "situation",
+      "size": "situation",
+      "partners": "situation",
+      "protocol": "situation",
+      "objective": "requirement",
+      "retention": "requirement",
+      "timeout": "control",
+      "regions": "control",
+      "pod-floor": "control",
+      "range": "view",
+      "flow": "view"
+    },
+    "decisions": "control"
+  },
+  "goals": {
+    "health": {
+      "value": "health",
+      "parts": [
+        "health-availability",
+        "health-capacity",
+        "health-saturation",
+        "health-latency"
+      ],
+      "target": 90,
+      "max": 100,
+      "holds": [
+        "situation",
+        "requirement"
+      ],
+      "availability": "submission-success"
+    }
+  },
+  "starters": [
+    {
+      "id": "explain",
+      "label": "Explain this metric",
+      "ask": "Explain {metric}: what it measures here, why it is {value}, and what moves it."
+    },
+    {
+      "id": "reach",
+      "label": "Help me reach {target}",
+      "ask": "Health is {health}. Help me get to {target} while keeping the same stores, workload, and availability objective."
+    },
+    {
+      "id": "experiment",
+      "label": "Suggest an experiment",
+      "ask": "Suggest one experiment that would teach me the most about this platform right now."
+    }
+  ]
+}

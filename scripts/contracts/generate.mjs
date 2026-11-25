@@ -259,6 +259,12 @@ export async function buildGenerated() {
   files.set(path.join(ROOT, 'src/generated/scene-conveyor-response-schemas.js'),
     '// ' + GENERATED_BANNER + '\nexport const responseSchemas = ' + JSON.stringify(responseSchemas, null, 2) + ';\n');
 
+  // The workspace coach's model contracts as authored (with their $ids and the references between them), for the coach engine: it builds
+  // the schema a model is asked under from them (src/lib/workspace/coach.js wireSchema). The image carries src/ only, never contracts/.
+  const coachSchemas = Object.fromEntries(['answer', 'proposal', 'explanation'].map((name) => [name, byId.get(`${ID_BASE}workbench/workspace-coach/${name}/v1.json`)]));
+  files.set(path.join(ROOT, 'src/generated/workspace-coach-schemas.js'),
+    '// ' + GENERATED_BANNER + '\n// Source schemas: contracts/workbench/workspace-coach/{answer,proposal,explanation}.schema.json, as authored.\nexport const coachSchemas = ' + JSON.stringify(coachSchemas, null, 2) + ';\n');
+
   // Published contracts (manifest `published`): a self-contained bundle served from public/ at the contract's
   // own $id URL, so anyone can validate their own data against it, e.g. the Observational Lens record format.
   for (const id of manifest.published ?? []) {

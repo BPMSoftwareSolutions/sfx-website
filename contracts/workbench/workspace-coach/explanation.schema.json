@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/workspace-coach/explanation/v1.json",
+  "title": "The explain station's JSON",
+  "description": "What the model returns about one evaluated experiment: the verdict, the values that moved with their before and after exactly as the result gives them, the expected values that did not move, the one lesson, and the next question.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict",
+    "moved",
+    "unchanged",
+    "lesson",
+    "next"
+  ],
+  "properties": {
+    "verdict": {
+      "enum": [
+        "helped",
+        "mixed",
+        "no-change",
+        "hurt"
+      ]
+    },
+    "moved": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "before",
+          "after",
+          "why"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "before": {
+            "type": "number"
+          },
+          "after": {
+            "type": "number"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "drivers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "The changes that moved this value, as the result's attribution shows what each did alone; asked when the experiment made several changes.",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 48
+            }
+          }
+        }
+      }
+    },
+    "unchanged": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "why"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "lesson": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "next": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "why"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "verdict": "helped",
+      "moved": [
+        {
+          "name": "pods",
+          "before": 4,
+          "after": 8,
+          "why": "pods = max(pod-floor, pods-by-load); raising pod-floor from 4 to 8 lifts that max from 4 to 8 since load only needs 1."
+        },
+        {
+          "name": "capacity-a-minute",
+          "before": 71,
+          "after": 141,
+          "why": "capacity-a-minute scales linearly with pods, so doubling pods from 4 to 8 doubles submissions a minute."
+        },
+        {
+          "name": "headroom",
+          "before": 82,
+          "after": 91,
+          "why": "headroom = max(0, 100 - 100 * submissions-max / capacity-a-minute); twice the capacity at the same peak submissions-max drops the utilization ratio and lifts headroom from 82 to 91."
+        },
+        {
+          "name": "health-capacity",
+          "before": 82,
+          "after": 91,
+          "why": "health-capacity is just headroom, so it tracks headroom one-for-one."
+        },
+        {
+          "name": "health",
+          "before": 88,
+          "after": 90,
+          "why": "health is the weighted average of availability, capacity, saturation and latency; capacity rose 9, pulling the average up 2 to hit 90."
+        },
+        {
+          "name": "pod-utilization",
+          "before": 17,
+          "after": 8,
+          "why": "pod-utilization = 100 * requests / (pods * pod-rate); the same requests spread over twice the pods halves utilization from 17 to 8."
+        },
+        {
+          "name": "connection-limit",
+          "before": 40,
+          "after": 80,
+          "why": "connection-limit = pods * pool-per-pod, so doubling pods doubles the pool from 40 to 80."
+        }
+      ],
+      "unchanged": [
+        {
+          "name": "health-saturation",
+          "why": "Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change; it stayed at 60 as expected."
+        }
+      ],
+      "lesson": "Capacity headroom is the direct lever on the score here: raising pod-floor from 4 to 8 doubled capacity and lifted headroom from 82 to 91, which was the only thing standing between health 88 and the 90 goal.",
+      "next": {
+        "question": "Does the bigger connection pool (limit 80, p95 56) stay safe under real peak load, or do we need to cap pool-per-pod?",
+        "why": "Doubling pods doubled connection-limit and pushed connections p95 to 56 against a warn line of 56, so the next risk is database connection pressure rather than capacity."
+      }
+    },
+    {
+      "verdict": "helped",
+      "moved": [
+        {
+          "name": "health",
+          "before": 59,
+          "after": 90,
+          "why": "The weighted roll-up of budget, headroom, saturation, and partner latency. Pod floor drove capacity and saturation up, timeout drove availability up; together the score reached 90.",
+          "drivers": [
+            "pod-floor",
+            "timeout"
+          ]
+        },
+        {
+          "name": "health-capacity",
+          "before": 20,
+          "after": 87,
+          "why": "health-capacity equals headroom, and headroom is 100 minus peak load over capacity-a-minute; 12 pods raised capacity-a-minute from 35 to 212, so headroom went 20 to 87.",
+          "drivers": [
+            "pod-floor"
+          ]
+        },
+        {
+          "name": "health-saturation",
+          "before": 25,
+          "after": 60,
+          "why": "Saturation is 100 minus max CPU and memory at p95; more pods spread the load and CPU p95 fell from 75 to 22, so room rose to 60.",
+          "drivers": [
+            "pod-floor"
+          ]
+        },
+        {
+          "name": "health-availability",
+          "before": 79,
+          "after": 100,
+          "why": "Availability is the error budget, maxed at 100; the longer timeout cut failed submissions, so the budget went from 79 to 100.",
+          "drivers": [
+            "timeout"
+          ]
+        },
+        {
+          "name": "connection-limit",
+          "before": 20,
+          "after": 120,
+          "why": "Connection-limit is pods times pool-per-pod; pods went 2 to 12, so the pool scaled from 20 to 120.",
+          "drivers": [
+            "pod-floor"
+          ]
+        },
+        {
+          "name": "capacity-a-minute",
+          "before": 35,
+          "after": 212,
+          "why": "Capacity is pods times pod-rate times 60 over 1+reads; the ten extra pods multiply the throughput.",
+          "drivers": [
+            "pod-floor"
+          ]
+        },
+        {
+          "name": "in-flight",
+          "before": 13.1,
+          "after": 31.5,
+          "why": "In-flight is peak submissions times timeout; the timeout went 30 to 72, so the average in-flight batch count grew.",
+          "drivers": [
+            "timeout"
+          ]
+        },
+        {
+          "name": "submission-success",
+          "before": 99.979,
+          "after": 100,
+          "why": "Success is 100 minus failed submissions over total; the longer timeout removed the failures, pushing success to 100.",
+          "drivers": [
+            "timeout"
+          ]
+        }
+      ],
+      "unchanged": [],
+      "lesson": "Scaling pods alone moves capacity, saturation, and the connection pool; the longer timeout alone moves availability and submission success. Neither alone reaches the goal, but the sum of their part gains does: 22 plus 9 carries health from 59 to 90.",
+      "next": {
+        "question": "Availability is capped at 100 and capacity is at 87; which part should carry health past 90, given the latency margin only moved 1 point?",
+        "why": "Health sat exactly at the target with no slack. Knowing which part has room next tells you whether more pods or more timeout budget buys anything before the next trial."
+      }
+    }
+  ]
+}

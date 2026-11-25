@@ -1,0 +1,86 @@
+/* PROTOTYPE ONLY (designs/sre-coach): a design never ships. The review page of the SRE Coach design; tokens, chips, tables and popups are coach.css's. */
+.rv-app{min-height:100vh}
+.rv-top{position:sticky;top:0;z-index:20;height:44px}
+.rv-body{display:grid;grid-template-columns:220px minmax(0,1fr);gap:32px;max-width:1240px;margin:0 auto;padding:0 24px}
+.rv-nav{position:sticky;top:44px;align-self:start;max-height:calc(100vh - 44px);overflow:auto;padding:24px 0}
+.rv-nav ol{display:grid;gap:2px}
+.rv-nav a{display:block;padding:5px 10px;border-radius:8px;font-size:13px;color:var(--sc-muted);text-decoration:none}
+.rv-nav a:hover{background:var(--sc-tile);color:var(--sc-text)}
+.rv-main{min-width:0;padding:8px 0 80px}
+.rv-sec{padding:34px 0 10px;scroll-margin-top:52px}
+.rv-sec h1{font-size:34px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.rv-sec h2{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.rv-sec h3{margin-top:22px;font-size:15px;font-weight:600}
+.rv-sec h4{font-size:13px;font-weight:600}
+.rv-sec p{overflow-wrap:anywhere;max-width:70ch;margin-top:10px;font-size:14.5px;line-height:1.6}
+.rv-sec>p.rv-lead,.rv-hero .rv-lead{font-size:16px;color:var(--sc-text);margin-bottom:14px}
+.rv-quote{margin:18px 0 0;padding:14px 18px;border-left:3px solid var(--sc-accent);background:var(--sc-tile);border-radius:0 12px 12px 0;max-width:70ch}
+.rv-quote p{margin:0;font-size:18px;font-weight:500;line-height:1.45}
+.rv-quote footer{margin-top:6px;font-size:12px;color:var(--sc-muted)}
+.rv-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:28px;align-items:center;margin-top:8px}
+.rv-figure{margin:0;padding:14px;border:1px solid var(--sc-line);border-radius:16px;background:var(--sc-tile)}
+.rv-figure figcaption{margin-top:6px;font-size:12px;color:var(--sc-muted);text-align:center}
+.rv-cycle{display:block;width:100%;height:auto}
+.rv-arc{fill:none;stroke:var(--sc-muted);stroke-width:1.6}
+.rv-head{fill:var(--sc-muted)}
+.rv-node rect{fill:var(--sc-bg2);stroke:var(--rv-tone);stroke-width:1.6}
+.rv-node-step{fill:var(--sc-text);font:600 13px var(--sc-font)}
+.rv-node-who{fill:var(--rv-tone);font:600 11px var(--sc-font);letter-spacing:.06em;text-transform:uppercase}
+.rv-center{fill:var(--sc-text);font:600 15px var(--sc-font)}
+.rv-center-sub{fill:var(--sc-muted);font:12px var(--sc-font)}
+.rv-key{fill:var(--rv-tone)}
+.rv-legend{fill:var(--sc-text);font:12px var(--sc-font)}
+.rv-who-learner{--rv-tone:var(--sc-accent)}
+.rv-who-model{--rv-tone:var(--sc-violet)}
+.rv-who-evaluator{--rv-tone:var(--sc-teal)}
+.rv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+.rv-card{display:grid;gap:4px;align-content:start;padding:13px 15px;border:1px solid var(--sc-line);border-radius:14px;background:var(--sc-tile);color:var(--sc-text);text-decoration:none}
+.rv-card:hover{border-color:var(--sc-accent)}
+.rv-card b{font-size:14px}
+.rv-card span{font-size:12.5px;line-height:1.5;color:var(--sc-muted)}
+.rv-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+.rv-state{padding:14px 16px;border:1px solid var(--sc-line);border-radius:14px;background:var(--sc-tile)}
+.rv-state h3{margin-top:8px}
+.rv-state p{font-size:13.5px}
+.rv-table th code{display:block;font-weight:400;color:var(--sc-muted);font-size:11px}
+.rv-table td,.rv-table th{white-space:normal;vertical-align:top;text-align:left}
+.rv-table td.rv-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rv-roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:14px 0}
+.rv-roles div{padding:10px 12px;border:1px solid var(--sc-line);border-radius:12px;background:var(--sc-tile)}
+.rv-roles dd{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--sc-muted)}
+.rv-table .sc-mono{white-space:nowrap}
+.rv-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:10px 0 14px}
+.rv-facts div{padding:10px 12px;border:1px solid var(--sc-line);border-radius:12px;background:var(--sc-tile)}
+.rv-facts dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--sc-muted)}
+.rv-facts dd{margin:2px 0 0;font-size:13.5px}
+.rv-contracts{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;margin-top:14px}
+.rv-contract{padding:14px 16px;border:1px solid var(--sc-line);border-radius:14px;background:var(--sc-tile)}
+.rv-contract h3{margin-top:0}
+.rv-contract p{font-size:13px;margin-top:6px}
+.rv-file code{word-break:break-all}
+.rv-ex{margin-top:10px}
+.rv-ex>summary{cursor:pointer;font-size:12.5px;color:var(--sc-accent)}
+.rv-json{max-height:340px;overflow:auto;margin:8px 0 0;padding:12px;border:1px solid var(--sc-line);border-radius:10px;background:var(--sc-bg2);font:11.5px/1.5 var(--sc-mono);color:var(--sc-code)}
+.rv-sent{display:grid;gap:12px;margin-top:10px}
+.rv-sent>li{padding:10px 14px;border:1px solid var(--sc-line);border-radius:12px;background:var(--sc-tile)}
+.rv-sent h4{display:flex;align-items:center;gap:10px}
+.rv-sent ul{display:grid;gap:3px;margin-top:6px;font-size:12.5px;color:var(--sc-muted)}
+.rv-sent code{margin-left:6px}
+.rv-runs-notes,.rv-list{display:grid;gap:8px;margin-top:12px;font-size:14px;line-height:1.55}
+.rv-list{padding-left:20px;list-style:disc}
+.rv-plan{list-style:decimal}
+.rv-lessons{display:grid;gap:14px;margin-top:14px;counter-reset:lesson}
+.rv-lessons>li{position:relative;padding:14px 16px 14px 54px;border:1px solid var(--sc-line);border-radius:14px;background:var(--sc-tile);counter-increment:lesson}
+.rv-lessons>li::before{content:counter(lesson, lower-alpha);position:absolute;left:16px;top:14px;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--sc-accent) 18%,transparent);color:var(--sc-accent);font-weight:600}
+.rv-lessons h3{margin-top:0}
+.rv-lessons p{font-size:13.5px}
+.rv-runids{display:flex;flex-wrap:wrap;gap:6px 14px}
+.rv-callout{padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--sc-accent) 10%,var(--sc-tile));border:1px solid var(--sc-line)}
+@media (max-width:899px){
+  .rv-body{display:block;padding:0 16px}
+  .rv-nav{position:static;padding:12px 0}
+  .rv-nav ol{display:flex;flex-wrap:wrap;gap:4px}
+  .rv-hero-grid{grid-template-columns:minmax(0,1fr)}
+  .rv-contracts{grid-template-columns:minmax(0,1fr)}
+  .rv-top{height:auto;min-height:44px;flex-wrap:wrap;padding:8px 16px}
+}

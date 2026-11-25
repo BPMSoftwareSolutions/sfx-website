@@ -1,0 +1,522 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sre-coach/coach.draft.json",
+  "title": "The SRE coach, declared",
+  "description": "The coach as data: the dashboard it coaches, the estate capability it asks and how it reads the answer, what each lever of the dashboard is (a situation, a requirement, an engineering control or a view), the goal it holds constant, the starters the panel offers, the two stations' words to the model, and every sentence the harness says.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "workspace",
+    "design",
+    "model",
+    "roles",
+    "levers",
+    "goals",
+    "fills",
+    "starters",
+    "stations",
+    "words"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "workspace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "design": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "namespace",
+        "input",
+        "idPrefix",
+        "wait",
+        "noAnswerAttempts",
+        "repeatedFindings",
+        "windowBytes",
+        "evidence"
+      ],
+      "properties": {
+        "capability": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1
+        },
+        "idPrefix": {
+          "type": "string",
+          "minLength": 1
+        },
+        "wait": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "noAnswerAttempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "repeatedFindings": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "windowBytes": {
+          "type": "integer",
+          "minimum": 1000
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "carrier",
+            "carrierPointer",
+            "requestPointer",
+            "dispositionPointer",
+            "success",
+            "unavailable",
+            "providerPointer",
+            "modelPointer",
+            "usagePointer",
+            "textPointer",
+            "fallbackTextPointer",
+            "valuePointer"
+          ],
+          "properties": {
+            "carrier": {
+              "type": "string",
+              "minLength": 1
+            },
+            "requestPointer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dispositionPointer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "success": {
+              "type": "string",
+              "minLength": 1
+            },
+            "unavailable": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "providerPointer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "modelPointer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "usagePointer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "textPointer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "fallbackTextPointer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "valuePointer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "carrierPointer": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "situation",
+        "requirement",
+        "control",
+        "view"
+      ],
+      "properties": {
+        "situation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "about"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "requirement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "about"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "control": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "about"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "about"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "levers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inputs",
+        "decisions"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "enum": [
+              "situation",
+              "requirement",
+              "control",
+              "view"
+            ]
+          }
+        },
+        "decisions": {
+          "enum": [
+            "situation",
+            "requirement",
+            "control",
+            "view"
+          ]
+        }
+      }
+    },
+    "goals": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "parts",
+          "target",
+          "max",
+          "holds"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "target": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "holds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "situation",
+                "requirement",
+                "control",
+                "view"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "fills": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "description": "The placeholders the panel fills in a starter, beside the name of any value of the dashboard."
+    },
+    "starters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "ask"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ask": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "stations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer",
+        "explain"
+      ],
+      "properties": {
+        "answer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maximumOutputTokens",
+            "system",
+            "mend"
+          ],
+          "properties": {
+            "maximumOutputTokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "system": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "mend": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "explain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maximumOutputTokens",
+            "system",
+            "mend"
+          ],
+          "properties": {
+            "maximumOutputTokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "system": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "mend": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "words": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "required": [
+        "already",
+        "changed",
+        "checkAnswer",
+        "checkCoach",
+        "checkContracts",
+        "checkDoneFound",
+        "checkDoneHolds",
+        "checkEstate",
+        "checkEvaluator",
+        "checkExplanation",
+        "checkFail",
+        "checkGoals",
+        "checkLayer",
+        "checkLevers",
+        "checkNoSessions",
+        "checkPass",
+        "checkResult",
+        "checkRules",
+        "checkScripts",
+        "checkSession",
+        "checkStarters",
+        "checkState",
+        "checkWire",
+        "checkWords",
+        "contract",
+        "contractEnum",
+        "contractExtra",
+        "contractMissing",
+        "criterionMet",
+        "criterionNotMet",
+        "evaluateUsage",
+        "evaluated",
+        "evidenceSignal",
+        "evidenceValue",
+        "expectedHeld",
+        "expectedNotHeld",
+        "expectedUnknown",
+        "explained",
+        "findingsCount",
+        "findingsHold",
+        "formulaFails",
+        "formulaNames",
+        "formulaNotCondition",
+        "goalMoved",
+        "held",
+        "holds",
+        "movedCount",
+        "movedValue",
+        "needsBaseline",
+        "nextQuestion",
+        "noAnswer",
+        "noLever",
+        "notControl",
+        "notJson",
+        "notObject",
+        "notPermitted",
+        "notReached",
+        "notWritten",
+        "notice",
+        "permittedNumber",
+        "permittedOptions",
+        "proposed",
+        "ran",
+        "reached",
+        "recordUsage",
+        "refused",
+        "renderFinding",
+        "runRow",
+        "stateSize",
+        "stoppedAt",
+        "stoppedNoAnswer",
+        "stoppedStalled",
+        "stoppedUnavailable",
+        "stoppedWindow",
+        "theAnswer",
+        "theSession",
+        "try",
+        "twice",
+        "unknownEvidence",
+        "unknownExpected",
+        "unknownMoved",
+        "unknownRef",
+        "unknownUnchanged",
+        "verdict",
+        "watch",
+        "whyHelped",
+        "whyHurt",
+        "whyMixed",
+        "whyNoChange",
+        "wireSize",
+        "written"
+      ],
+      "description": "Every sentence the harness says, as a template with {placeholders}; the check holds that each is used and each is declared."
+    }
+  }
+}

@@ -46,7 +46,7 @@ import { sfxApiPolicy } from './policy/sfx-api.js';
 import { accessPolicy } from './policy/access.js';
 import { estateReadingsPolicy } from './policy/estate-readings.js';
 import { workbenchPolicy } from './policy/workbench.js';
-import { learningWorkspacePlacements, workspaceLayer } from './policy/workspace.js';
+import { learningWorkspacePlacements, workspaceCoachPolicy, workspaceCoaches, workspaceLayer } from './policy/workspace.js';
 import { estateDatabasePolicy } from './policy/estate-database.js';
 import { createEstateDatabase } from './server/workbench/estate-database.js';
 import { estateAuthoringPolicy } from './policy/estate-authoring.js';
@@ -461,6 +461,9 @@ export function createApp(opts) {
     learningFenceLanguage: fenceLanguage,
     learningWorkspacePlacements,
     workspaceLayer,
+    // The coaches of the workspaces that have one, and the coach's policy: its model binding, its stations and every word it says.
+    workspaceCoaches,
+    workspaceCoachPolicy,
     projects: workbenchProjects,
     services: workbenchServices,
     providers: workbenchProviders,

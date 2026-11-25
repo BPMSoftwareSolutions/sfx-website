@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/input/coach-run/v1.json",
+  "title": "Run a coach's experiment",
+  "description": "The person's choice to run the proposal of an answered turn. The proposal is the stored one, never posted: the server evaluates it at the turn's scenario (no estate run), then starts the explain station.",
+  "$comment": "The post names a turn by id; no proposal, change or result crosses this boundary.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "_token",
+    "intent",
+    "turn"
+  ],
+  "properties": {
+    "_token": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/formToken"
+    },
+    "intent": {
+      "const": "coach-run"
+    },
+    "turn": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,64}$",
+      "description": "The turn whose proposal to run."
+    }
+  }
+}

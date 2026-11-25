@@ -1,0 +1,610 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/workspace-coach-session/v1.json",
+  "title": "One person's conversation with a workspace's coach",
+  "description": "The stored conversation: the scenario it began at, the goal it works toward, and each turn the person asked, in order. A turn keeps the question, the model's answer and its explanation, each a contract of its own, and what a refusal or a stop found. An evaluated result is not stored: it is worked out again from the turn's scenario and proposal when it is drawn, and every estate run behind a turn is a call (workspace-coach-call) that keeps its run by identity and digest (composition by reference, CE3). One person has one running conversation for a workspace; ending it keeps what it holds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "principalId",
+    "workspace",
+    "baseline",
+    "goal",
+    "state",
+    "createdAt",
+    "updatedAt",
+    "turns"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "The storage key: the principal's key and the conversation's own id."
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+    },
+    "workspace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "baseline": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "The query the conversation began at (the scenario of the page where the first question was asked)."
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "target"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "target": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "idle",
+        "running"
+      ],
+      "description": "Running while a turn of it has a worker; idle otherwise."
+    },
+    "expiresAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+      "description": "While running: when the worker's call and the local work after it are over. A running conversation past it is stranded, and its turn is recorded stopped (uncertain)."
+    },
+    "endedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+      "description": "When the person started over. An ended conversation is kept and no longer the person's current one."
+    },
+    "createdAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "updatedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+    },
+    "turns": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/$defs/turn"
+      }
+    }
+  },
+  "$defs": {
+    "turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "n",
+        "question",
+        "scenario",
+        "state",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$"
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "What the person asked, verbatim."
+        },
+        "metric": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The value the person picked to be explained, by name."
+        },
+        "scenario": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "The query the turn was asked at; the experiment is run beside it."
+        },
+        "state": {
+          "enum": [
+            "running",
+            "answered",
+            "refused",
+            "explaining",
+            "explained",
+            "stopped"
+          ]
+        },
+        "createdAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "updatedAt": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp"
+        },
+        "answer": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/workspace-coach/answer/v1.json"
+        },
+        "explanation": {
+          "$ref": "https://www.sidefx.io/contracts/workbench/workspace-coach/explanation/v1.json"
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "description": "Why the proposal was refused: what the evaluator found, in the policy's words."
+        },
+        "stop": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "station",
+            "state",
+            "findings"
+          ],
+          "properties": {
+            "station": {
+              "enum": [
+                "answer",
+                "explain"
+              ]
+            },
+            "state": {
+              "enum": [
+                "uncertain",
+                "refused",
+                "ended",
+                "invalid-request",
+                "timeout",
+                "failed",
+                "stalled",
+                "invalid",
+                "unavailable",
+                "not-declared",
+                "limit-admissions",
+                "no-answer"
+              ],
+              "description": "Why the station stopped: the loop's own states, and no-answer when no run gave an answer."
+            },
+            "findings": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "stopped"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "stop"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "refused"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "findings",
+              "answer"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "explained"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "answer",
+              "explanation"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "id": "p3f2b8c1e5a474d6e9b0c7e1d2a4f6b83.c4k2m9x1q7ab",
+      "principalId": "3f2b8c1e-5a47-4d6e-9b0c-7e1d2a4f6b83",
+      "workspace": "retail-settlement-sre",
+      "baseline": "stores=682&batches=3&peak=35&reads=84&range=h6",
+      "goal": {
+        "name": "health",
+        "target": 90
+      },
+      "state": "idle",
+      "createdAt": "2026-11-24T10:00:00.000Z",
+      "updatedAt": "2026-11-24T10:08:00.000Z",
+      "turns": [
+        {
+          "id": "t0000000003",
+          "n": 1,
+          "question": "Health is 88. Can I still reach 90 with the controls I have, or what limits it?",
+          "scenario": "stores=682&batches=3&peak=35&reads=84&range=h6&pod-floor=4&choose-calls=queued-calls",
+          "state": "explained",
+          "createdAt": "2026-11-24T10:00:00.000Z",
+          "updatedAt": "2026-11-24T10:03:00.000Z",
+          "answer": {
+            "notice": {
+              "text": "Health is 88 and the target is 90, so you're 2 points short. Not one of the four parts equals the ceiling: availability is already 100 with 100% of the error budget left and burn 0, so it contributes its maximum of 35 points and can't be improved. Capacity sits at 82 with 82% headroom; saturation is the weak spot at 60 because cpu-p95 is 26 and memory-p95 is 40, and latency margin is 98. Those two things are what limit it — the ceiling is the formula at its parts' current values, and only capacity and saturation can move on the controls you have.",
+              "refs": [
+                "health",
+                "health-availability",
+                "budget",
+                "burn",
+                "health-capacity",
+                "headroom",
+                "health-saturation",
+                "health-latency"
+              ]
+            },
+            "try": {
+              "text": "Look at the saturation part first: with 4 pods the busiest hour runs at pod-utilization 17% and cpu-p95 26, while the load needs only 1 pod — so the room at p95 is chosen by your pod sizing floor, not the traffic. Try dropping pod-floor to 2 so each serving pod is more loaded, then check cpu-p95 and memory-p95, since saturation only improves if those fall relative to headroom."
+            },
+            "watch": {
+              "text": "Watch whether cpu-p95 and memory-p95 rise and saturation drops, and whether headroom falls as spare pods go away. If capacity drops more than saturation gains, the lever can't lift the score; that would confirm the controls can't get you past about 88 and the ceiling is the balance between capacity and saturation."
+            },
+            "proposal": {
+              "hypothesis": "The saturation part is the only part with real room. With 4 pods for a load that needs 1, the headroom at peak is inflated and cpu-p95/memory-p95 reflect the pod floor, not the traffic. A pod floor of 2 must be enough for the objective while allowing saturation to recover, and capacity to stay high.",
+              "evidence": [
+                {
+                  "name": "health",
+                  "value": 88,
+                  "why": "Current score; need 2 more points to reach the target of 90."
+                },
+                {
+                  "name": "health-saturation",
+                  "value": 60,
+                  "why": "The smallest of the four parts, so it holds the score back the most."
+                },
+                {
+                  "name": "health-capacity",
+                  "value": 82,
+                  "why": "Second smallest part; any change must not erode this faster than saturation improves."
+                },
+                {
+                  "name": "pods-by-load",
+                  "value": 1,
+                  "why": "The load needs only 1 pod at the busiest hour, so 4 pods are reserve, not capacity."
+                },
+                {
+                  "name": "pod-utilization",
+                  "value": 17,
+                  "why": "Each pod runs at about a sixth of its target, which is where the spare headroom comes from."
+                },
+                {
+                  "name": "pod-floor",
+                  "value": 4,
+                  "why": "The floor sets the pods in service, and it is a control you may change."
+                }
+              ],
+              "changes": [
+                {
+                  "lever": "pod-floor",
+                  "to": 2
+                }
+              ],
+              "expected": [
+                {
+                  "name": "pods",
+                  "direction": "down",
+                  "why": "Fewer pods in service when the load is below the floor."
+                },
+                {
+                  "name": "pod-utilization",
+                  "direction": "up",
+                  "why": "Same traffic spread across fewer pods."
+                },
+                {
+                  "name": "headroom",
+                  "direction": "down",
+                  "why": "Less reserve headroom at peak, so the capacity part drops."
+                },
+                {
+                  "name": "health-saturation",
+                  "direction": "up",
+                  "why": "If cpu-p95 and memory-p95 improve under the tighter sizing, the room left at p95 grows."
+                },
+                {
+                  "name": "health",
+                  "direction": "up",
+                  "why": "Only if saturation gains more than capacity loses, given the 20 vs 15 weights."
+                }
+              ],
+              "success": [
+                {
+                  "holds": "{health} >= 90",
+                  "words": "Health reaches the target."
+                },
+                {
+                  "holds": "{health-saturation} > 60",
+                  "words": "Saturation improves from its current value."
+                },
+                {
+                  "holds": "{health-capacity} >= 60",
+                  "words": "Capacity stays comfortably above the weighted balance point."
+                }
+              ],
+              "assumptions": [
+                "The assumed request rate a pod serves ({pod-rate}) holds as the floor is lowered.",
+                "The judgment target pod utilization ({pod-target}) stays where it is, so one pod can safely carry the load.",
+                "Traffic stays at the observed busiest-hour average, not a burst."
+              ]
+            }
+          },
+          "explanation": {
+            "verdict": "hurt",
+            "moved": [
+              {
+                "name": "pods",
+                "before": 4,
+                "after": 2,
+                "why": "pods is max(pod-floor, pods-by-load); lowering the floor from 4 to 2 drops the result from 4 to 2 since load needs only 1."
+              },
+              {
+                "name": "pod-utilization",
+                "before": 17,
+                "after": 34,
+                "why": "100*requests/(pods*pod-rate); same traffic over half the pods doubles utilization."
+              },
+              {
+                "name": "capacity-a-minute",
+                "before": 71,
+                "after": 35,
+                "why": "pods*pod-rate*60/(1+reads); halving pods halves capacity."
+              },
+              {
+                "name": "headroom",
+                "before": 82,
+                "after": 63,
+                "why": "max(0, 100 - 100*submissions-max/capacity-a-minute); lower capacity raises the submission share, so less room at peak."
+              },
+              {
+                "name": "health-capacity",
+                "before": 82,
+                "after": 63,
+                "why": "Equal to headroom, so the capacity part tracks it down."
+              },
+              {
+                "name": "health-saturation",
+                "before": 60,
+                "after": 59,
+                "why": "max(0, 100 - max(cpu-p95, memory-p95)); cpu p95 rose to 41 on fewer pods, so room at p95 fell slightly instead of recovering."
+              },
+              {
+                "name": "health",
+                "before": 88,
+                "after": 84,
+                "why": "Weighted average of the parts; capacity lost 19 while saturation lost 1, so the score fell."
+              },
+              {
+                "name": "recovery-minutes",
+                "before": 0.1,
+                "after": 0.3,
+                "why": "in-flight/max(0.1, capacity-a-minute - submissions-a-minute); less spare capacity after submissions stretches replay time."
+              }
+            ],
+            "unchanged": [],
+            "lesson": "With pods-by-load at 1, the floor above 1 was never reserve the load needed; cutting it to 2 traded real capacity and headroom for utilization, and saturation did not improve because cpu-p95 rose on the tighter pods.",
+            "next": {
+              "question": "What cpu-p95 and memory-p95 would saturation reach at pod-floor 2 if the per-pod load were capped below the burst, and does capacity still hold at 60 or above?",
+              "why": "Saturation moved the wrong way only because cpu-p95 climbed to 41; test whether trimming load instead of pods lets saturation improve without spending capacity."
+            }
+          }
+        },
+        {
+          "id": "t0000000004",
+          "n": 2,
+          "question": "Health is 88. Can I still reach 90 with the controls I have, or what limits it?",
+          "scenario": "stores=682&batches=3&peak=35&reads=84&range=h6&pod-floor=4&choose-calls=queued-calls",
+          "state": "explained",
+          "createdAt": "2026-11-24T10:04:00.000Z",
+          "updatedAt": "2026-11-24T10:07:00.000Z",
+          "answer": {
+            "notice": {
+              "text": "Yes, you can reach 90 with the controls you have. The limit is not availability (health-availability is 100) or partners (health-latency is 98) — it is saturation, at 60, with cpu-p95 26 and memory-p95 40. Capacity has room too: headroom 82 at pod-floor 4, pods-by-load 1, pod-utilization 17%. Only pod-floor moves the score: 5 gives 89, 8 gives 90, 10 gives 91. Timeout, regions, calls, and the rest hold at 88 or drop it.",
+              "refs": [
+                "health",
+                "health-saturation",
+                "health-capacity",
+                "health-latency",
+                "health-availability",
+                "pod-floor",
+                "cpu-p95",
+                "memory-p95"
+              ]
+            },
+            "try": {
+              "text": "Raise pod-floor from 4 to 8. That takes health-capacity from 82 toward 91, and the weighted average crosses 90. It is the only single control that gets you there; 5 alone only gets 89."
+            },
+            "watch": {
+              "text": "Watch health-capacity and health rise while pod-utilization and cpu drop — you are buying headroom with pods you may not need at 17% utilization. Saturation stays at 60, so the gain is real but small and stops there; check whether health holds at 90 or above in the evaluator before committing."
+            },
+            "proposal": {
+              "hypothesis": "The score is short of 90 because capacity headroom (82) pulls the average down, not because of availability or partners. Adding pods lifts health-capacity and health past 90.",
+              "evidence": [
+                {
+                  "name": "health",
+                  "value": 88,
+                  "why": "Current score, 2 points below the target of 90."
+                },
+                {
+                  "name": "health-capacity",
+                  "value": 82,
+                  "why": "The lowest part after saturation and the one the pod floor moves directly."
+                },
+                {
+                  "name": "health-saturation",
+                  "value": 60,
+                  "why": "Capped by cpu-p95 and memory-p95; not moved by adding pods, so capacity is the lever to pull."
+                },
+                {
+                  "name": "pods-by-load",
+                  "value": 1,
+                  "why": "The load only needs one pod, so there is deliberate room above it at pod-floor 4."
+                },
+                {
+                  "name": "pod-utilization",
+                  "value": 17,
+                  "why": "Pods run well under target, so extra pods are affordable headroom."
+                }
+              ],
+              "changes": [
+                {
+                  "lever": "pod-floor",
+                  "to": 8
+                }
+              ],
+              "expected": [
+                {
+                  "name": "health-capacity",
+                  "direction": "up",
+                  "why": "More pods at the floor raise headroom at peak; the leverage shows 91 at pod-floor 8."
+                },
+                {
+                  "name": "health",
+                  "direction": "up",
+                  "why": "Weighted average rises with health-capacity; leverage shows 90 at pod-floor 8."
+                },
+                {
+                  "name": "health-saturation",
+                  "direction": "same",
+                  "why": "Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change here."
+                }
+              ],
+              "success": [
+                {
+                  "holds": "{health} >= 90",
+                  "words": "Score reaches the goal."
+                },
+                {
+                  "holds": "{health-capacity} > 82",
+                  "words": "Capacity headroom actually improved, not just the average."
+                }
+              ],
+              "assumptions": [
+                "The evaluator's single-control leverage for pod-floor holds when the change is committed.",
+                "health-saturation stays at 60 because cpu-p95 and memory-p95 do not move with the pod floor."
+              ]
+            }
+          },
+          "explanation": {
+            "verdict": "helped",
+            "moved": [
+              {
+                "name": "pods",
+                "before": 4,
+                "after": 8,
+                "why": "pods = max(pod-floor, pods-by-load); raising pod-floor from 4 to 8 lifts that max from 4 to 8 since load only needs 1."
+              },
+              {
+                "name": "capacity-a-minute",
+                "before": 71,
+                "after": 141,
+                "why": "capacity-a-minute scales linearly with pods, so doubling pods from 4 to 8 doubles submissions a minute."
+              },
+              {
+                "name": "headroom",
+                "before": 82,
+                "after": 91,
+                "why": "headroom = max(0, 100 - 100 * submissions-max / capacity-a-minute); twice the capacity at the same peak submissions-max drops the utilization ratio and lifts headroom from 82 to 91."
+              },
+              {
+                "name": "health-capacity",
+                "before": 82,
+                "after": 91,
+                "why": "health-capacity is just headroom, so it tracks headroom one-for-one."
+              },
+              {
+                "name": "health",
+                "before": 88,
+                "after": 90,
+                "why": "health is the weighted average of availability, capacity, saturation and latency; capacity rose 9, pulling the average up 2 to hit 90."
+              },
+              {
+                "name": "pod-utilization",
+                "before": 17,
+                "after": 8,
+                "why": "pod-utilization = 100 * requests / (pods * pod-rate); the same requests spread over twice the pods halves utilization from 17 to 8."
+              },
+              {
+                "name": "connection-limit",
+                "before": 40,
+                "after": 80,
+                "why": "connection-limit = pods * pool-per-pod, so doubling pods doubles the pool from 40 to 80."
+              }
+            ],
+            "unchanged": [
+              {
+                "name": "health-saturation",
+                "why": "Saturation is set by cpu-p95 and memory-p95, which the pod floor does not change; it stayed at 60 as expected."
+              }
+            ],
+            "lesson": "Capacity headroom is the direct lever on the score here: raising pod-floor from 4 to 8 doubled capacity and lifted headroom from 82 to 91, which was the only thing standing between health 88 and the 90 goal.",
+            "next": {
+              "question": "Does the bigger connection pool (limit 80, p95 56) stay safe under real peak load, or do we need to cap pool-per-pod?",
+              "why": "Doubling pods doubled connection-limit and pushed connections p95 to 56 against a warn line of 56, so the next risk is database connection pressure rather than capacity."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

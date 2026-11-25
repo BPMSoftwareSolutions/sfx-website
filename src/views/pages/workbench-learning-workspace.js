@@ -12,6 +12,7 @@ import { icon, iconNames } from '../workbench/icons.js';
 import { studioEntries } from '../workbench/learning-nav.js';
 import { crumb, pageTitle, paths, workbenchPage } from '../workbench/shell.js';
 import { workspaceFigures } from '../workbench/workspace-figures.js';
+import { coachView, word as coachWord } from '../workbench/workspace-coach.js';
 
 const L = { ...workspaceLayer, icon, iconNames, languageById };
 const settings = L.layer;
@@ -28,7 +29,7 @@ function panel(side, p) {
 
 /** @param {import('../layout.js').PageContext} ctx */
 export default function render(ctx) {
-  const { project, workspace, inputs, figure } = ctx.data;
+  const { project, workspace, inputs, figure, coach: coachData, token } = ctx.data;
   const copy = learningWorkspacePlacements.get(workspace);
   const { workspace: id, caseStudy } = copy.placement;
   const href = paths.learningWorkspace(project.id, workspace);
@@ -42,9 +43,12 @@ export default function render(ctx) {
   </nav>`;
   const bar = html`<div class="wb-ws-toolbar"><h1 class="visually-hidden">${copy.title}</h1>
     <span class="wb-tag wb-tag-muted">${icon('info', 'wb-i-xs')}${copy.provenance}</span>${themes}</div>`;
+  // The coach stands at the top of the right panel's body; its posts go through the shells drawn after the panels' own form.
+  const coach = coachData ? coachView(coachData, { token }) : null;
+  const right = coach ? { title: coachWord('panel.label'), open: true, ...drawn.panels.right, html: `${coach.panel}${drawn.panels.right?.html ?? ''}` } : drawn.panels.right;
   const body = html`${drawn.panels.left ? panel('left', drawn.panels.left) : ''}
     <div class="ws-view" data-ws-view>${drawn.top ? html`<div class="ws-top">${raw(drawn.top)}</div>` : ''}<div class="wb-page wb-ls-page">${raw(drawn.html)}</div></div>
-    ${drawn.panels.right ? panel('right', drawn.panels.right) : ''}`;
+    ${right ? panel('right', right) : ''}`;
   const workspaceBody = drawn.form
     ? html`<form class="ws-split" method="get" action="${href}" aria-label="${drawn.title}" data-ws-split data-ws-inputs data-ws-lit="${settings.lit.ms}"><input type="hidden" name="theme" value="${theme}">${body}</form>`
     : html`<div class="ws-split" data-ws-split data-ws-lit="${settings.lit.ms}">${body}</div>`;
@@ -54,6 +58,6 @@ export default function render(ctx) {
     top: html`${crumb(paths.projects(), 'folders', ui.side.projects)}${crumb(catalog.href, catalog.icon, catalog.title)}${caseStudy ? crumb(paths.learningCaseStudy(project.id, caseStudy), 'ledger', learningCaseStudy.title) : ''}${pageTitle(copy.icon, copy.title)}`,
     styles: settings.styles,
     scripts: [SPATIAL_ENGINE, TIMELINE_SCRIPT, SCENE_SCRIPT, INFOGRAPHIC_SCRIPT, ...settings.scripts],
-    bar, body: html`<div class="ws-body">${figure ? (figures.selected ?? '') : workspaceBody}</div>`,
+    bar, body: html`<div class="ws-body">${figure ? (figures.selected ?? '') : workspaceBody}${coach && !figure ? coach.shells : ''}</div>`,
   });
 }

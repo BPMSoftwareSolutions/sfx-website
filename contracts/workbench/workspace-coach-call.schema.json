@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/workbench/workspace-coach-call/v1.json",
+  "title": "A single estate call under a coach conversation",
+  "description": "One station's call (answer or explain), written before its admission and updated as it settles. An admitted call keeps its idempotency key and admission time (W2, W7), and its run by identity and digest: the model's own output stays in the estate. What an admission answered is kept as it was answered: an uncertain admission's reason, a refusal's status and code, an ended session. The findings are what the harness sent back about the answer that call made.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "sessionId",
+    "turn",
+    "principalId",
+    "sequence",
+    "station",
+    "capabilityId",
+    "requestDigest",
+    "requestId",
+    "idempotencyKey",
+    "admittedAt",
+    "state",
+    "findings"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The session's key and the call's sequence."
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "The coach conversation (its storage key) this call belongs to."
+    },
+    "turn": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]{1,64}$",
+      "description": "The turn of the conversation the call was made for."
+    },
+    "principalId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/principalId"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "station": {
+      "enum": [
+        "answer",
+        "explain"
+      ]
+    },
+    "capabilityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "requestDigest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The model request's own id, which its answer must echo."
+    },
+    "idempotencyKey": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+    },
+    "admittedAt": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
+      "description": "When the admission was sent; what the hourly admission bound counts (W7)."
+    },
+    "state": {
+      "enum": [
+        "admitting",
+        "running",
+        "output",
+        "uncertain",
+        "refused",
+        "ended",
+        "invalid-request",
+        "failed",
+        "timeout",
+        "unavailable"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "timeout",
+        "network",
+        "status",
+        "not-json",
+        "too-large",
+        "contract"
+      ],
+      "description": "Why an admission is uncertain: the transport's answer (src/sfx-api/client.js), never inferred."
+    },
+    "refusal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "code"
+      ],
+      "properties": {
+        "status": {
+          "type": "integer",
+          "minimum": 400,
+          "maximum": 499
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "runId": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/runId"
+    },
+    "digest": {
+      "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/digest"
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The model the estate resolved, as the run's evidence carries it."
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0,
+      "description": "How long the call took, from admission to its output."
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "in",
+        "out"
+      ],
+      "properties": {
+        "in": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "out": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "The usage the run's evidence reports."
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "uncertain"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "refused"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "refusal"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state": {
+            "const": "output"
+          }
+        },
+        "required": [
+          "state"
+        ]
+      },
+      "then": {
+        "required": [
+          "runId",
+          "digest"
+        ]
+      }
+    }
+  ],
+  "examples": [
+    {
+      "id": "p3f2b8c1e5a474d6e9b0c7e1d2a4f6b83.c4k2m9x1q7ab.1",
+      "sessionId": "p3f2b8c1e5a474d6e9b0c7e1d2a4f6b83.c4k2m9x1q7ab",
+      "turn": "t0000000004",
+      "principalId": "3f2b8c1e-5a47-4d6e-9b0c-7e1d2a4f6b83",
+      "sequence": 1,
+      "station": "answer",
+      "capabilityId": "ask-model",
+      "requestDigest": "sha256:70d7d221f556c23bb0d0ccccef869bed5af708998f1d861f66d0e768f670cff5",
+      "requestId": "workspace-coach.v1:478ca74c-eb4e-4f99-8850-b8b5e132d6bc",
+      "idempotencyKey": "9d1c7a52-3e84-4b06-a1f7-5c2e8b0d4a63",
+      "admittedAt": "2026-11-24T10:04:00.000Z",
+      "state": "output",
+      "runId": "478ca74c-eb4e-4f99-8850-b8b5e132d6bc",
+      "digest": "sha256:7cf8aaa7dffc9323d703cccdc8c646bf58260dc7cf299a33550e29eb02da64b0",
+      "model": "deepseek-flash",
+      "seconds": 42.6,
+      "tokens": {
+        "in": 7609,
+        "out": 752
+      },
+      "findings": [
+        "At /notice/text: must NOT have more than 600 characters."
+      ]
+    }
+  ]
+}

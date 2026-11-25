@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sre-coach/session.draft.json",
+  "title": "A recorded coach session",
+  "description": "One learner's conversation with the coach, turn by turn: the question, the answer the harness held, the evaluator's result, the explanation the harness held, and every estate run behind them by run id and digest. The model's raw output is not kept here; the estate keeps it, by run id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "provenance",
+    "estate",
+    "baseline",
+    "goal",
+    "turns"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "maxLength": 60
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "provenance": {
+      "enum": [
+        "live",
+        "offline"
+      ],
+      "description": "live: every run was an estate run; offline: the harness was proved with files and no estate."
+    },
+    "estate": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The host of the estate the runs went to (its host only), or offline."
+    },
+    "baseline": {
+      "type": "string",
+      "description": "The query the session starts at."
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "target"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "target": {
+          "type": "number"
+        }
+      }
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/turn"
+      }
+    }
+  },
+  "$defs": {
+    "turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "ask",
+        "scenario",
+        "keep",
+        "calls"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ask": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "scenario": {
+          "type": "string",
+          "description": "The query the turn was asked at."
+        },
+        "metric": {
+          "type": "string"
+        },
+        "answer": {
+          "$ref": "https://www.sidefx.io/designs/sre-coach/answer.draft.json"
+        },
+        "result": {
+          "$ref": "https://www.sidefx.io/designs/sre-coach/result.draft.json"
+        },
+        "explanation": {
+          "$ref": "https://www.sidefx.io/designs/sre-coach/explanation.draft.json"
+        },
+        "keep": {
+          "type": "boolean",
+          "description": "The turn's experiment is the working scenario for the next turn."
+        },
+        "stopped": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "station",
+            "why"
+          ],
+          "properties": {
+            "station": {
+              "type": "string"
+            },
+            "why": {
+              "enum": [
+                "stalled",
+                "unavailable",
+                "no-answer",
+                "window"
+              ]
+            },
+            "findings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "calls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "station",
+              "run",
+              "provider",
+              "model",
+              "seconds",
+              "tokens",
+              "requestDigest",
+              "outputDigest",
+              "findings"
+            ],
+            "properties": {
+              "station": {
+                "type": "string"
+              },
+              "run": {
+                "type": "string"
+              },
+              "provider": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "tokens": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "in",
+                  "out"
+                ],
+                "properties": {
+                  "in": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "out": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "requestDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "outputDigest": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "superseded": {
+                "type": "boolean",
+                "description": "A call whose station was run again for this turn (an explanation asked again after the evaluator learned more): the run stays on the record, its answer replaced."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -148,6 +148,18 @@
       "off": "Off",
       "about": "Show one batch through the configuration and the partner interface, and every scenario it serves, Flat or Spatial.",
       "glyph": "route"
+    },
+    "pod-floor": {
+      "label": "Fewest pods",
+      "kind": "number",
+      "default": 2,
+      "min": 1,
+      "max": 12,
+      "step": 1,
+      "unit": "pods",
+      "glyph": "layers",
+      "basis": "judgment",
+      "about": "The fewest pods the service runs, whatever the load: two so one can fail or roll out while the other serves; more for capacity held in reserve."
     }
   },
   "math": {
@@ -191,15 +203,6 @@
       "digits": 0,
       "about": "Pods are sized so the busiest-hour average uses 77 % of what they serve, leaving 23 % for bursts inside the hour.",
       "glyph": "target",
-      "basis": "judgment"
-    },
-    "pod-floor": {
-      "is": "2",
-      "label": "Fewest pods",
-      "unit": "pods",
-      "digits": 0,
-      "about": "Two, so one can fail or roll out while the other serves.",
-      "glyph": "layers",
       "basis": "judgment"
     },
     "pods-by-load": {
@@ -2286,7 +2289,7 @@
           "title": "@tile-pods",
           "span": 4,
           "when": "@signals/pods",
-          "note": "the load needs {@facts/pods-by-load/words}, the floor holds {@facts/pod-floor/words}",
+          "note": "the load needs {@facts/pods-by-load/words}, the floor holds {@inputs/pod-floor} pods",
           "body": [
             {
               "block": "bars",
