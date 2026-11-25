@@ -89,9 +89,6 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
 
   // ---------------------------------------------------------------- the conversation, saved
 
-  /** A running session whose stored expiry has passed: its worker stopped without recording a result. @param {any} doc */
-  const stranded = (doc) => doc.state === 'running' && Date.parse(doc.expiresAt) < now();
-
   /** @param {any} session */
   const callRows = async (session) => (await store.list(calls, { prefix: session.id + '.' }))
     .filter(({ doc }) => doc.principalId === session.principalId)
@@ -100,27 +97,54 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
   /** The station a turn that is not finished is at. @param {any} turn */
   const stationOf = (turn) => (turn.state === 'explaining' ? 'explain' : 'answer');
   const unfinished = new Set(['running', 'explaining']);
+  /** A turn's timestamp is set when its station starts. Repairs and polls never move it. @param {any} turn */
+  const deadline = (turn) => Date.parse(turn.updatedAt) + model.wait * 1000;
+
+  /** Older workers could extend the expiry, omit it on Explain, or leave a running session with no active turn. @param {any} doc */
+  function stranded(doc) {
+    if (doc.state !== 'running') return false;
+    const turn = doc.turns.find((/** @type {any} */ t) => unfinished.has(t.state));
+    return !turn || now() >= Math.min(deadline(turn), doc.expiresAt ? Date.parse(doc.expiresAt) : Infinity);
+  }
 
   /** The session's own state, from its turns: running while a turn is. @param {any} doc */
   function settled(doc) {
-    if (doc.turns.some((/** @type {any} */ t) => unfinished.has(t.state))) doc.state = 'running';
+    const turn = doc.turns.find((/** @type {any} */ t) => unfinished.has(t.state));
+    if (turn) { doc.state = 'running'; doc.expiresAt = stamp(deadline(turn)); }
     else { doc.state = 'idle'; delete doc.expiresAt; }
     return doc;
   }
 
+  /** Settle the call at its last recorded state, including an admission confirmed as the deadline passed.
+   * @param {{doc: any, etag: string} | null} row */
+  async function expireCall(row) {
+    while (row) {
+      const { doc, etag } = row;
+      if (doc.state !== 'admitting' && doc.state !== 'running') return doc.state;
+      const next = doc.state === 'admitting' ? { ...doc, state: 'uncertain', reason: 'timeout' } : { ...doc, state: 'timeout' };
+      try {
+        await store.put(calls, doc.id, next, { ifMatch: etag });
+        return next.state;
+      } catch (err) {
+        if (!(err instanceof ContentConflictError)) throw err;
+        row = await store.get(calls, doc.id);
+      }
+    }
+  }
+
   /**
    * Record a stranded session as the turn path records a stranded admission (W2): a call still admitting is uncertain with reason timeout, a call with a
-   * run has timed out, and the turn that was running is stopped, uncertain. A worker still writing loses the race.
+   * run has timed out. The turn reports an unconfirmed admission separately from a station that exhausted its wait.
    * @param {{doc: any, etag: string}} row
    */
   async function settle(row) {
-    for (const { doc: call, etag } of await callRows(row.doc)) {
-      if (call.state !== 'admitting' && call.state !== 'running') continue;
-      const next = call.state === 'admitting' ? { ...call, state: 'uncertain', reason: 'timeout' } : { ...call, state: 'timeout' };
-      try { await store.put(calls, call.id, next, { ifMatch: etag }); } catch (err) { if (!(err instanceof ContentConflictError)) throw err; }
+    const active = new Map(row.doc.turns.filter((/** @type {any} */ t) => unfinished.has(t.state)).map((/** @type {any} */ t) => [t.id, stationOf(t)]));
+    const uncertain = new Set();
+    for (const call of await callRows(row.doc)) {
+      if (active.get(call.doc.turn) === call.doc.station && await expireCall(call) === 'uncertain') uncertain.add(call.doc.turn);
     }
     const doc = settled({ ...row.doc, updatedAt: stamp(), turns: row.doc.turns.map((/** @type {any} */ t) => unfinished.has(t.state)
-      ? { ...t, state: 'stopped', updatedAt: stamp(), stop: { station: stationOf(t), state: 'uncertain', findings: [] } } : t) });
+      ? { ...t, state: 'stopped', updatedAt: stamp(), stop: { station: stationOf(t), state: uncertain.has(t.id) ? 'uncertain' : 'timeout', findings: [] } } : t) });
     try {
       return { doc, etag: (await store.put(sessions, doc.id, doc, { ifMatch: row.etag })).etag };
     } catch (err) {
@@ -148,7 +172,7 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
       const row = await store.get(sessions, id);
       if (!row) return null;
       const next = change(structuredClone(row.doc));
-      if (!next) return row;
+      if (!next) return null;
       next.updatedAt = stamp();
       try { return { doc: next, etag: (await store.put(sessions, id, next, { ifMatch: row.etag })).etag }; } catch (err) { if (!(err instanceof ContentConflictError)) throw err; }
     }
@@ -161,14 +185,18 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
   const patchTurn = (sessionId, turnId, from, change) => patch(sessionId, (doc) => {
     const at = doc.turns.findIndex((/** @type {any} */ t) => t.id === turnId);
     if (at < 0 || doc.endedAt || !from.includes(doc.turns[at].state)) return null;
+    if (doc.state === 'running' && !unfinished.has(doc.turns[at].state)) return null;
     doc.turns[at] = { ...change(doc.turns[at]), updatedAt: stamp() };
     return settled(doc);
   });
 
   // ---------------------------------------------------------------- one estate call, and one station
 
-  /** Whether a worker may still go on. @param {{ended: boolean}} worker */
-  const live = (worker) => !worker.ended;
+  /** @param {{ended: boolean, until: number, signal: AbortSignal}} worker @param {string} station */
+  function checkWorker(worker, station) {
+    if (worker.ended) throw new SceneLoopError(station, 'ended');
+    if (worker.signal.aborted || now() >= worker.until) throw new SceneLoopError(station, 'timeout');
+  }
 
   /**
    * What the model wrote, from the carrier the estate retains: the text whenever there is any (a disposition such as a failed format check still
@@ -194,14 +222,12 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
    * @param {any} ctx @param {string} turnId @param {string} station @param {any} payload
    */
   async function invoke(ctx, turnId, station, payload) {
-    if (ctx.worker.ended) return { state: 'ended' };
+    checkWorker(ctx.worker, station);
     const body = ctx.provider.body(payload);
     if (!body) return { state: 'invalid-request' };
     if (await admissionsInLastHour(ctx.principalId) >= limits.admissionsPerHour) return { state: 'limit-admissions' };
+    checkWorker(ctx.worker, station);
     const started = now();
-    const until = started + model.wait * 1000;
-    // The stored expiry covers this call's wait and the local work after it; past it the session is recorded stranded.
-    await patch(ctx.sessionId, (doc) => { doc.state = 'running'; doc.expiresAt = stamp(until + (model.wait + pollSeconds) * 1000); return doc; });
     const n = ++ctx.sequence;
     const attempt = { id: `${ctx.sessionId}.${n}`, sessionId: ctx.sessionId, turn: turnId, principalId: ctx.principalId, sequence: n, station, capabilityId: model.capabilityId,
       requestDigest: canonicalDigest(body), requestId: payload.requestId, idempotencyKey: randomUUID(), admittedAt: stamp(), state: 'admitting', findings: [] };
@@ -213,7 +239,7 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
       await write();
       return { state, ...refs };
     };
-    const followed = await followCall({ runs, token: ctx.token, body, idempotencyKey: attempt.idempotencyKey, until, pollSeconds, now, ended: () => !live(ctx.worker), mark });
+    const followed = await followCall({ runs, token: ctx.token, body, idempotencyKey: attempt.idempotencyKey, until: ctx.worker.until, signal: ctx.worker.signal, pollSeconds, now, ended: () => ctx.worker.ended, mark });
     ctx.last = { attempt, write };
     if (followed.state === 'output') {
       const e = model.evidence;
@@ -228,13 +254,13 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
   }
 
   /**
-   * One model call for the agent loop: a run that timed out is asked again (no more than the policy's attempts), a run that came back with no text
-   * likewise; any other state that is not an answer stops the station, in the state the estate gave.
+   * Only a confirmed empty answer gets another attempt, within the original station deadline.
    * @param {any} ctx @param {string} turnId @param {string} station @param {any} payload @returns {Promise<{runId: string, text: string}>}
    */
   async function ask(ctx, turnId, station, payload) {
     for (let attempts = 1; ; attempts++) {
       const result = await invoke(ctx, turnId, station, payload);
+      if (result.state !== 'uncertain' && result.state !== 'ended') checkWorker(ctx.worker, station);
       if (result.state === 'output') {
         const text = modelText(result.output, payload.requestId, station);
         if (text) return { runId: result.runId, text };
@@ -243,14 +269,13 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
       }
       // A run the estate marked failed may still hold what the model wrote: it is read, and the findings go back to the model as for any answer.
       if (result.state === 'failed' && result.runId) {
-        const output = await runs.readOutput({ runId: result.runId, token: ctx.token });
-        const text = output.kind === 'output' && ctx.worker.ended !== true ? modelText(output.output, payload.requestId, station) : '';
+        const output = await runs.readOutput({ runId: result.runId, token: ctx.token, signal: ctx.worker.signal });
+        checkWorker(ctx.worker, station);
+        const text = output.kind === 'output' ? modelText(output.output, payload.requestId, station) : '';
         if (text) return { runId: result.runId, text };
       }
-      if (result.state !== 'timeout' || attempts >= model.noAnswerAttempts) {
-        const { reason, status, code } = result;
-        throw new SceneLoopError(station, result.state, [], { ...(reason ? { reason } : {}), ...(status ? { status } : {}), ...(code ? { code } : {}) });
-      }
+      const { reason, status, code } = result;
+      throw new SceneLoopError(station, result.state, [], { ...(reason ? { reason } : {}), ...(status ? { status } : {}), ...(code ? { code } : {}) });
     }
   }
 
@@ -281,21 +306,34 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
 
   /**
    * A worker for one station of one turn, holding the person's bearer until it finishes. What stops it is recorded on the turn, in the state it stopped in.
-   * @param {string} principal @param {string} token @param {string} sessionId @param {string} turnId @param {'answer' | 'explain'} name
-   * @param {any} bound @param {(ctx: any) => Promise<void>} work
+   * @param {string} principal @param {string} token @param {any} session @param {string} turnId @param {'answer' | 'explain'} name
+   * @param {any} bound @param {(ctx: any) => Promise<object>} work
    */
-  function start(principal, token, sessionId, turnId, name, bound, work) {
-    const worker = { ended: false, sessionId };
+  function start(principal, token, session, turnId, name, bound, work) {
+    const sessionId = session.id;
+    const until = Date.parse(session.expiresAt);
+    const worker = { ended: false, sessionId, until, signal: AbortSignal.timeout(Math.max(0, until - now())) };
     const key = principalKey(principal);
     const held = workers.get(key) ?? new Set();
     workers.set(key, held.add(worker));
     const from = name === 'answer' ? ['running'] : ['explaining'];
     void (async () => {
-      const ctx = { worker, token, sessionId, principalId: principalOf(principal), provider: bound, sequence: (await store.list(calls, { prefix: sessionId + '.' })).length, last: null };
       try {
         await yieldToLoop();
-        await work(ctx);
+        const sequence = (await store.list(calls, { prefix: sessionId + '.' })).length;
+        checkWorker(worker, name);
+        const update = await work({ worker, token, sessionId, principalId: principalOf(principal), provider: bound, sequence, last: null });
+        await patchTurn(sessionId, turnId, from, (turn) => {
+          checkWorker(worker, name);
+          return { ...turn, ...update };
+        });
       } catch (err) {
+        // The worker and a simultaneous page refresh must settle the same recorded admission the same way.
+        if (!worker.ended && now() >= until) {
+          const row = await store.get(sessions, sessionId);
+          if (row && stranded(row.doc)) await settle(row);
+          return;
+        }
         const known = err instanceof SceneLoopError;
         if (!known) logger.error('workspace coach stopped', { sessionId, turn: turnId, error: /** @type {Error} */ (err).message });
         await patchTurn(sessionId, turnId, from, (turn) => ({ ...turn, state: 'stopped',
@@ -394,7 +432,7 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
     const engine = /** @type {ReturnType<typeof createCoach>} */ (engines.get(row.doc.workspace));
     const state = await engine.state(turn.scenario, row.doc.goal, historyOf(engine, row.doc, turn.n), turn.question, turn.metric);
     const { value } = await station({ ctx, turnId, name: 'answer', user: JSON.stringify(state), wire: engine.wire('answer'), validate: (answer) => engine.answerFindings(answer, state) });
-    await patchTurn(ctx.sessionId, turnId, ['running'], (t) => ({ ...t, state: 'answered', answer: value }));
+    return { state: 'answered', answer: value };
   }
 
   /** @param {any} ctx @param {string} turnId */
@@ -407,7 +445,7 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
     const formulas = Object.fromEntries(result.values.map((/** @type {any} */ v) => [v.name, after[v.name]?.formula]).filter(([, formula]) => formula));
     const { value } = await station({ ctx, turnId, name: 'explain', user: JSON.stringify({ proposal: turn.answer.proposal, result, formulas }), wire: engine.wire('explanation'),
       validate: (explanation) => engine.explanationFindings(explanation, result) });
-    await patchTurn(ctx.sessionId, turnId, ['explaining'], (t) => ({ ...t, state: 'explained', explanation: value }));
+    return { state: 'explained', explanation: value };
   }
 
   // ---------------------------------------------------------------- the page
@@ -577,23 +615,17 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
         state: /** @type {string} */ (bound.state === 'bound' ? 'running' : 'stopped'), createdAt: at, updatedAt: at,
         ...(bound.state === 'bound' ? {} : { stop: { station: 'answer', state: bound.state, findings: [] } }) };
       const running = turn.state === 'running';
-      const expiresAt = stamp(now() + model.wait * 1000);
+      const doc = settled(gate.row ? { ...gate.row.doc, turns: [...gate.row.doc.turns, turn], updatedAt: at } : {
+        id: documentId(principal, 'c' + randomBytes(6).toString('hex')), principalId: principalOf(principal), workspace, baseline: fields.scenario,
+        goal: { name: goalName, target: coach.goals[goalName].target }, createdAt: at, updatedAt: at, turns: [turn],
+      });
       try {
-        if (gate.row) {
-          await store.put(sessions, gate.row.doc.id, settled({ ...gate.row.doc, turns: [...gate.row.doc.turns, turn], updatedAt: at, ...(running ? { state: 'running', expiresAt } : {}) }), { ifMatch: gate.row.etag });
-        } else {
-          const id = documentId(principal, 'c' + randomBytes(6).toString('hex'));
-          await store.put(sessions, id, { id, principalId: principalOf(principal), workspace, baseline: fields.scenario, goal: { name: goalName, target: coach.goals[goalName].target },
-            state: running ? 'running' : 'idle', ...(running ? { expiresAt } : {}), createdAt: at, updatedAt: at, turns: [turn] }, { ifMatch: null });
-        }
+        await store.put(sessions, doc.id, doc, { ifMatch: gate.row?.etag ?? null });
       } catch (err) {
         if (err instanceof ContentConflictError) return { state: /** @type {const} */ ('busy'), notice: word('ask.running') };
         throw err;
       }
-      if (running) {
-        const session = /** @type {{doc: any}} */ (await current(principal, workspace));
-        start(principal, token, session.doc.id, turn.id, 'answer', /** @type {any} */ (bound).provider, (ctx) => answering(ctx, turn.id));
-      }
+      if (running) start(principal, token, doc, turn.id, 'answer', /** @type {any} */ (bound).provider, (ctx) => answering(ctx, turn.id));
       return { state: /** @type {const} */ ('started') };
     },
     /**
@@ -616,15 +648,11 @@ export function createWorkspaceCoach({ store, invocations, runs, policy, coaches
       }
       if (gate.state === 'limit') return { state: gate.state, scenario: turn.scenario };
       const bound = await bind(token);
-      const at = stamp();
-      const expiresAt = stamp(now() + model.wait * 1000);
       const stopped = bound.state !== 'bound';
-      const patched = await patchTurn(session.id, turn.id, ['answered'], (t) => ({ ...t, state: stopped ? 'stopped' : 'explaining', updatedAt: at,
+      const patched = await patchTurn(session.id, turn.id, ['answered'], (t) => ({ ...t, state: stopped ? 'stopped' : 'explaining',
         ...(stopped ? { stop: { station: 'explain', state: bound.state, findings: [] } } : {}) }));
-      if (patched && !stopped) {
-        await patch(session.id, (doc) => { doc.state = 'running'; doc.expiresAt = expiresAt; return doc; });
-        start(principal, token, session.id, turn.id, 'explain', /** @type {any} */ (bound).provider, (ctx) => explaining(ctx, turn.id));
-      }
+      if (!patched) return { state: /** @type {const} */ ('busy'), notice: word('ask.running'), scenario: turn.scenario };
+      if (!stopped) start(principal, token, patched.doc, turn.id, 'explain', /** @type {any} */ (bound).provider, (ctx) => explaining(ctx, turn.id));
       return { state: /** @type {const} */ ('started'), experiment: result.experiment };
     },
     /**

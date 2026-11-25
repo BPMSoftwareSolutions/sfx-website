@@ -130,12 +130,12 @@ export function createRuns({ client, policy }) {
     },
 
     /** The existing capability admission envelope, resolved and approved by the generic invocation service.
-     * @param {{body: Record<string, unknown>, token: string, idempotencyKey: string}} req
+     * @param {{body: Record<string, unknown>, token: string, idempotencyKey: string, signal?: AbortSignal}} req
      * @returns {Promise<Admission>}
      */
-    async admitDeclared({ body, token, idempotencyKey }) {
+    async admitDeclared({ body, token, idempotencyKey, signal }) {
       if (bytesOf(body) > policy.authoring.delivery.admissionMaxBytes) return { kind: 'invalid-request' };
-      return admissionOf(await client.call('admitRun', { answer: 'admitted', request: { contract: 'declared-admission', body }, token, idempotencyKey }));
+      return admissionOf(await client.call('admitRun', { answer: 'admitted', request: { contract: 'declared-admission', body }, token, idempotencyKey, signal }));
     },
 
     /**
@@ -152,11 +152,11 @@ export function createRuns({ client, policy }) {
 
     /**
      * Read one run's state.
-     * @param {{runId: string, token: string}} req
+     * @param {{runId: string, token: string, signal?: AbortSignal}} req
      * @returns {Promise<RunRead>}
      */
-    async read({ runId, token }) {
-      const outcome = await client.call('readRun', { answer: 'run', token, params: { runId } });
+    async read({ runId, token, signal }) {
+      const outcome = await client.call('readRun', { answer: 'run', token, params: { runId }, signal });
       if (outcome.kind !== 'answer') return notRead(outcome);
       const body = /** @type {{runId: string, run: (Record<string, unknown> & {runId: string}) | null}} */ (outcome.body);
       // An answer about another run is never used (H4).
@@ -166,11 +166,11 @@ export function createRuns({ client, policy }) {
 
     /**
      * Read one run's output.
-     * @param {{runId: string, token: string}} req
+     * @param {{runId: string, token: string, signal?: AbortSignal}} req
      * @returns {Promise<OutputRead>}
      */
-    async readOutput({ runId, token }) {
-      const outcome = await client.call('readRunOutput', { answer: 'output', token, params: { runId } });
+    async readOutput({ runId, token, signal }) {
+      const outcome = await client.call('readRunOutput', { answer: 'output', token, params: { runId }, signal });
       if (outcome.kind !== 'answer') return notRead(outcome);
       const body = /** @type {{runId: string, output: Record<string, unknown>}} */ (outcome.body);
       if (body.runId !== runId) return { kind: 'unavailable', cause: 'contract' };

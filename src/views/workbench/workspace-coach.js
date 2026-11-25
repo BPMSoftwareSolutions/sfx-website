@@ -12,8 +12,9 @@
  */
 import { html, raw } from '../../lib/html.js';
 import { workspaceCoachPolicy } from '../../policy/workspace.js';
-import { fill } from './copy.js';
+import { fill, ui } from './copy.js';
 import { icon } from './icons.js';
+import { paths } from './shell.js';
 
 const P = /** @type {Record<string, string>} */ (workspaceCoachPolicy.panel);
 const ROLES = /** @type {Record<string, {word: string, about: string}>} */ (workspaceCoachPolicy.roles);
@@ -128,7 +129,7 @@ export function coachView(coach, context = {}) {
     : coach.state === 'limit'
       ? html`<p class="ws-coach-banner ws-coach-tone-fair" role="alert">${icon('clock', 'wb-i-sm')}<span>${word('state.limit', { n: coach.limit.count, time: coach.limit.next })}</span></p>`
       : coach.state === 'running'
-        ? html`<p class="ws-coach-banner ws-coach-tone-accent" role="status">${icon('hourglass', 'wb-i-sm')}<span>${word('state.running', { n: /** @type {any} */ (running)?.n ?? coach.turns.length })}</span></p>`
+        ? html`<p class="ws-coach-banner ws-coach-tone-accent" role="status">${icon('hourglass', 'wb-i-sm')}<span>${word('state.running', { n: /** @type {any} */ (running)?.n ?? coach.turns.length, seconds: workspaceCoachPolicy.model.wait })} ${coach.form ? html`<a class="ws-coach-link" href="${paths.withQuery(coach.form.action, Object.fromEntries(new URLSearchParams(coach.form.scenario)))}">${ui.progress.check}</a>` : ''}</span></p>`
         : '';
 
   // ---- the runs: the agent loop made visible

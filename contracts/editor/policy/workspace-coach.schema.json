@@ -61,7 +61,7 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 900,
-          "description": "Seconds one call waits for its run."
+          "description": "Seconds from the start of an answer or explanation until its deadline, shared by every attempt and result read in that station."
         },
         "noAnswerAttempts": {
           "type": "integer",

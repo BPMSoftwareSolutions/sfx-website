@@ -9,18 +9,19 @@
  *
  *   1. the SRE dashboard at --scenario, with the coach's section (#coach);
  *   2. --ask typed into the ask form, as a person types it;
- *   3. Ask admits ONE ask-model run per round as the person; the walk polls the page until the turn settles (the page's own
- *      Refresh header ends) and prints each run row and the answer;
+ *   3. Ask admits one ask-model run per round as the person. The walk watches the displayed turn until the dashboard
+ *      updates itself and prints each run row and the answer;
  *   4. Run experiment on the proposal (no run is admitted by it: it evaluates, then the EXPLAIN station asks the model once more);
  *   5. the page at the experiment's query: the walk waits until the explanation lands and prints the result and the verdict.
  *
  * It admits real ask-model runs, so run it only when the owner has asked for a live walk (docs/sdlc.md). It exits 0 only when the
- * turn is explained.
+ * turn is explained, or answered when checking just the question.
  *
  *   node scripts/proof/cli-session.mjs | node --experimental-websocket scripts/learning/walk-sre-coach.mjs --ask "<question>" [options]
  *
  *   stdin        {"token", "sessionId", "principalId", "expiresAt"} of a live session at the SideFX API .env.proof names
- *   --ask        the question the person types (required for a walk)
+ *   --ask        the question the person types (required; repeat to check a follow-up in the same conversation)
+ *   --answer-only  finish when the answer appears, before running its proposal
  *   --scenario   the dashboard's query string; default stores=682&batches=3&peak=35&reads=84&range=h6
  *   --workspace  the workspace's id; default retail-settlement-sre
  *   --project    the Workbench project holding it; default the Learning Studio's (content/workbench-learning.json)
@@ -50,8 +51,9 @@ const option = (args, flag, fallback) => {
   return at < 0 ? fallback : String(args[at + 1] ?? '');
 };
 const args = process.argv.slice(2);
-const FLAGS = new Set(['--ask', '--scenario', '--workspace', '--project', '--out', '--wait', '--check', '--help']);
+const FLAGS = new Set(['--ask', '--scenario', '--workspace', '--project', '--out', '--wait', '--check', '--help', '--answer-only']);
 const VALUED = new Set(['--ask', '--scenario', '--workspace', '--project', '--out', '--wait']);
+const questions = args.flatMap((arg, i) => arg === '--ask' ? [args[i + 1]?.trim()] : []);
 
 /** What is wrong with the arguments, or ''. @param {string[]} given */
 function problemWith(given) {
@@ -63,10 +65,10 @@ function problemWith(given) {
     }
   }
   const wait = Number(option(given, '--wait', '600'));
-  if (!(wait > 0)) return '--wait is a number of seconds above zero.';
+  if (!Number.isFinite(wait) || wait <= 0) return '--wait is a finite number of seconds above zero.';
   const scenario = option(given, '--scenario', 'stores=682&batches=3&peak=35&reads=84&range=h6');
   if (/[\s#?]/.test(scenario)) return '--scenario is a query string with no leading "?", no "#" and no spaces.';
-  if (!given.includes('--check') && !given.includes('--help') && !option(given, '--ask', '').trim()) return '--ask "<question>" is required.';
+  if (!given.includes('--check') && !given.includes('--help') && (!questions.length || questions.some((q) => !q))) return '--ask "<question>" is required.';
   return '';
 }
 
@@ -84,6 +86,7 @@ if (problem) {
 const { loadData } = await import('../../src/lib/data.js');
 const { createSealer } = await import('../../src/lib/seal.js');
 const { workbenchPaths } = await import('../../src/lib/workbench-paths.js');
+const { learningWorkspacePlacements } = await import('../../src/policy/workspace.js');
 const { endpoints } = await import('../../src/policy/endpoints.js');
 const { validate: validateSession } = await import('../../src/generated/validators/identity-session.js');
 const { ROOT, proofEnv } = await import('../proof/env.mjs');
@@ -160,14 +163,16 @@ async function startApp(out) {
 }
 
 /**
- * @param {string} out @param {{ask: string, scenario: string, workspace: string, project: string, wait: number}} want
- * @returns {Promise<boolean>} whether the turn was explained
+ * @param {string} out @param {{scenario: string, workspace: string, project: string, wait: number}} want
+ * @returns {Promise<boolean>} whether the requested station landed
  */
 async function walk(out, want) {
   const { devtools, launchChrome } = await import('./chrome.mjs');
   const session = await sessionIn();
   const { origin, sessionKey } = await startApp(out);
-  const entry = workbenchPaths(endpoints.adminWorkbench).learningWorkspace(want.project, want.workspace);
+  const placement = [...learningWorkspacePlacements.values()].find((p) => p.placement.project === want.project && p.placement.workspace === want.workspace);
+  if (!placement) throw new Error(`No dashboard places ${want.workspace} in ${want.project}.`);
+  const entry = workbenchPaths(endpoints.adminWorkbench).learningWorkspace(want.project, placement.route);
   const at = (/** @type {string} */ query) => `${origin}${entry}?${query}`;
 
   const browser = await devtools(await launchChrome(after, { webgl: false }), after);
@@ -204,9 +209,8 @@ async function walk(out, want) {
     await loaded;
     await evaluate('document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 300)))');
   };
-  const reload = () => load(() => browser.send('Page.reload', {}, sessionId));
-  /** @param {string} intent the form's intent */
-  const submit = (intent) => evaluate(`document.querySelector('#coach input[name="intent"][value=${JSON.stringify(intent)}]').form.querySelector('[type="submit"]').click()`);
+  /** The submit button belongs to its form even when the panel and form are drawn apart. @param {string} intent */
+  const submit = (intent) => evaluate(`Array.from(document.querySelector('#coach input[name="intent"][value=${JSON.stringify(intent)}]').form.elements).filter(el => el.type === 'submit').at(-1).click()`);
   let shots = 0;
   /** @param {string} name */
   const screenshot = async (name) => {
@@ -226,22 +230,22 @@ async function walk(out, want) {
     if (!turn) return null;
     const text = (el) => el.innerText.replace(/\\s+/g, ' ').trim();
     return { id: turn.getAttribute('data-coach-turn'), count: turns.length, state: turn.getAttribute('data-turn-state') ?? '',
-      runs: [...turn.querySelectorAll('[data-coach-run]')].map(text), text: text(turn) };
+      runs: [...turn.querySelectorAll('[data-coach-run]')].map(el => [el.getAttribute('data-coach-run'), el.getAttribute('data-run-state'), el.textContent.trim()].filter(Boolean).join(' ')), text: text(turn) };
   })()`);
   /**
-   * Polls the page itself (a plain GET never admits a run) until it no longer asks to be refreshed, as the person's browser
-   * does; then loads it. @param {string} what
+   * Watch only what the person sees. Making our own GET or reloading here would hide a stuck dashboard. @param {string} what
    */
   const settle = async (what) => {
     const started = Date.now();
-    let refreshes = true;
-    while (refreshes && Date.now() - started < want.wait * 1000) {
-      await pause(4000);
-      refreshes = await evaluate(`fetch(location.href, { credentials: 'same-origin' }).then((r) => r.headers.has('refresh'))`);
+    while (Date.now() - started < want.wait * 1000) {
+      const state = await evaluate(`document.querySelector('#coach')?.getAttribute('data-coach-state')`);
+      if (state && state !== 'running') {
+        say('', `${what}: appeared after ${Math.round((Date.now() - started) / 1000)}s`);
+        return;
+      }
+      await pause(500);
     }
-    await reload();
-    if (refreshes) say('', `${what}: still running after ${want.wait}s`);
-    else say('', `${what}: settled after ${Math.round((Date.now() - started) / 1000)}s`);
+    throw new Error(`The displayed coach did not settle within ${want.wait}s while waiting for ${what}.`);
   };
 
   // 1. The dashboard at the scenario, with the coach.
@@ -250,26 +254,26 @@ async function walk(out, want) {
   say('1 open', `${open.path}: ${open.coach ? 'the coach is drawn' : 'no #coach on the page'}, ${open.ask ? 'the ask form is offered' : 'no ask form'}`, await screenshot('open'));
   if (!open.coach || !open.ask) throw new Error(`The page offers no ask form${open.signIn ? ' (it asks to sign in: was the session accepted?)' : ''}.`);
 
-  // 2. The question typed, as a person types it.
-  await evaluate(`document.querySelector('#coach textarea[name="question"], #coach input[name="question"]').focus()`);
-  await browser.send('Input.insertText', { text: want.ask }, sessionId);
-  const box = await evaluate(`(() => { const t = document.querySelector('#coach [name="question"]'); return { length: t.value.length, limit: t.maxLength, whole: t.value === ${JSON.stringify(want.ask)} }; })()`);
-  say('2 type', `${box.length} of ${box.limit} characters in the box${box.whole ? '' : ': the box kept less than was typed'}`, await screenshot('typed'));
-
-  // 3. Ask: one ask-model run per round, followed by the page's own refresh.
-  await load(() => submit('coach-ask'));
-  say('3 ask', `admitted; now at ${await evaluate('location.pathname + location.search + location.hash')}`, await screenshot('asked'));
-  await settle('the answer');
   let turn = await lastTurn();
-  if (!turn) throw new Error('The page draws no turn after Ask: no [data-coach-turn] in #coach.');
-  if (!turn.state) throw new Error('The turn names no state: it needs data-turn-state on its [data-coach-turn] element.');
-  say('', `turn ${turn.id} (${turn.count} on the page) is ${turn.state}`, await screenshot('answered'));
-  for (const run of turn.runs) say('  run', run);
-  say('  text', turn.text.slice(0, 900));
-  if (turn.state !== 'answered') {
-    say('stopped', `the turn is ${turn.state}, not answered: nothing to run`);
-    return false;
+  for (const question of questions) {
+    await evaluate(`document.querySelector('#coach textarea[name="question"]').focus()`);
+    await browser.send('Input.insertText', { text: question }, sessionId);
+    const box = await evaluate(`(() => { const t = document.querySelector('#coach textarea[name="question"]'); return { length: t.value.length, limit: t.maxLength, whole: t.value === ${JSON.stringify(question)} }; })()`);
+    if (!box.whole) throw new Error('The question box did not keep the full question.');
+    say('2 type', `${box.length} of ${box.limit} characters in the box`, await screenshot('typed'));
+
+    const previous = turn?.id;
+    await load(() => submit('coach-ask'));
+    say('3 ask', `now at ${await evaluate('location.pathname + location.search + location.hash')}`, await screenshot('asked'));
+    await settle('the answer');
+    turn = await lastTurn();
+    if (!turn?.state || turn.id === previous) throw new Error('The dashboard did not display a new turn after Ask.');
+    say('', `turn ${turn.id} (${turn.count} on the page) is ${turn.state}`, await screenshot('answered'));
+    for (const run of turn.runs) say('  run', run);
+    say('  text', turn.text.slice(0, 900));
+    if (turn.state !== 'answered') return false;
   }
+  if (args.includes('--answer-only')) return true;
 
   // 4. Run experiment, then the page at the experiment's query.
   const proposes = await evaluate(`Boolean(document.querySelector('#coach input[name="intent"][value="coach-run"]'))`);
@@ -298,7 +302,6 @@ try {
     ok = true;
   } else {
     ok = await walk(out, {
-      ask: option(args, '--ask', '').trim(),
       scenario: option(args, '--scenario', 'stores=682&batches=3&peak=35&reads=84&range=h6'),
       workspace: option(args, '--workspace', 'retail-settlement-sre'),
       project: option(args, '--project', '') || /** @type {any} */ (loadData('content/workbench-learning.json')).project,

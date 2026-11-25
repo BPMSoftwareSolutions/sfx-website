@@ -86,6 +86,13 @@
     try {
       const answer = await fetch(url.href, { headers: { accept: 'text/html' } });
       if (!answer.ok) throw new Error('Workspace update failed');
+      if (mine !== turn) return;
+      // A fetched fragment cannot schedule the document's Refresh. Open this scenario so the browser follows its running coach.
+      if (answer.headers.has('Refresh')) {
+        url.hash = '';
+        window.location.replace(url.href);
+        return;
+      }
       const next = new DOMParser().parseFromString(await answer.text(), 'text/html');
       if (mine !== turn) return;
       const view = document.querySelector('[data-ws-view]'), nextView = next.querySelector('[data-ws-view]');

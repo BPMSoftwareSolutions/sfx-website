@@ -247,18 +247,19 @@ export function createSfxApiClient({ origin, policy, logger, fetch: doFetch = gl
   async function attemptOnce(url, method, headers, cap, accept, timeoutMs, opts) {
     const timeout = AbortSignal.timeout(timeoutMs);
     const signal = opts.signal ? AbortSignal.any([timeout, opts.signal]) : timeout;
+    const failureReason = () => signal.aborted && signal.reason?.name === 'TimeoutError' ? 'timeout' : 'network';
     /** @type {Response} */
     let res;
     try {
       res = await doFetch(url, { method, headers, body: opts.request ? JSON.stringify(opts.request.body) : undefined, redirect: 'error', signal });
     } catch {
-      return { kind: 'unavailable', reason: timeout.aborted ? 'timeout' : 'network' };
+      return { kind: 'unavailable', reason: failureReason() };
     }
     let bytes;
     try {
       bytes = await readCapped(res, cap);
     } catch {
-      return { kind: 'unavailable', reason: timeout.aborted ? 'timeout' : 'network', status: res.status };
+      return { kind: 'unavailable', reason: failureReason(), status: res.status };
     }
     if (bytes === null) return { kind: 'unavailable', reason: 'too-large', status: res.status };
     // The answer's exact text, as parsed: a caller that keeps a part of the answer keeps that part's own text (the run's

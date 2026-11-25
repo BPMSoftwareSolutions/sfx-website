@@ -16,6 +16,7 @@ import path from 'node:path';
 import { CONTRACTS_DIR } from '../../scripts/contracts/lib.mjs';
 import { learningWorkspacePlacements, workspaceCoachPolicy, workspaceCoaches } from '../../src/policy/workspace.js';
 import { coachView, word, SHELLS } from '../../src/views/workbench/workspace-coach.js';
+import { ui } from '../../src/views/workbench/copy.js';
 import render from '../../src/views/pages/workbench-learning-workspace.js';
 import { assertContract, contractId, contractValidator, exampleOf } from '../helpers/contracts.js';
 import { renderedClasses } from '../helpers/markup.js';
@@ -81,7 +82,10 @@ for (const example of examples) {
       go(word('state.signInAction'), 'the sign-in action');
     }
     if (example.state === 'limit') go(word('state.limit', { n: example.limit.count, time: example.limit.next }), 'the limit');
-    if (example.state === 'running') go(word('state.running', { n: example.turns.find((/** @type {any} */ t) => t.state === 'running')?.n ?? example.turns.length }), 'the running word');
+    if (example.state === 'running') {
+      go(word('state.running', { n: example.turns.find((/** @type {any} */ t) => t.state === 'running' || t.state === 'explaining')?.n ?? example.turns.length, seconds: workspaceCoachPolicy.model.wait }), 'the running word');
+      go(ui.progress.check, 'the manual status check');
+    }
     if (example.state !== 'sign-in') {
       for (const starter of example.starters) go(starter.label, 'the starter');
       go(word('ask.button'), 'the ask button');
@@ -127,7 +131,7 @@ for (const example of examples) {
 
   test(`${name}: every word the panel draws is one the policy or the data declares`, () => {
     const text = textOf(String(draw(example).panel));
-    const declared = new Set([...leaves(workspaceCoachPolicy.panel), ...leaves(workspaceCoachPolicy.roles), ...leaves(example)].flatMap(words));
+    const declared = new Set([...leaves(workspaceCoachPolicy.panel), ...leaves(workspaceCoachPolicy.roles), ui.progress.check, ...leaves(example)].flatMap(words));
     const strangers = [...new Set(words(text))].filter((w) => !/^\p{N}+$/u.test(w) && !declared.has(w));
     assert.deepEqual(strangers, [], `${name}: words drawn that no panel word, role word or example declares`);
   });

@@ -1289,7 +1289,7 @@ export function createWorkbenchAdmin(deps) {
           });
         }
         const workspaceId = placement.placement.workspace;
-        const coached = Object.hasOwn(deps.workspaceCoaches, workspaceId);
+        const coached = !route.figure && Object.hasOwn(deps.workspaceCoaches, workspaceId);
         const address = paths.learningWorkspace(project.id, route.workspace);
         /** The page at a query, at the coach's anchor. @param {string} query */
         const hrefAt = (query) => `${address}${query ? `?${query}` : ''}#${COACH_ANCHOR}`;
@@ -1343,9 +1343,9 @@ export function createWorkbenchAdmin(deps) {
           ...(coach ? { coach } : {}),
         };
         if (!workspaceView(data)) throw new Error('Learning workspace view does not satisfy its contract');
-        // A running turn's page refreshes itself until it settles; it reads what is saved and admits nothing.
-        if (coach?.state === 'running') res.setHeader('Refresh', String(policy.pollSeconds));
-        return render(req, res, url, viewer, 'learning-workspace', data, { page: { title: placement.title, description: placement.summary }, ...(again.status ? { status: again.status } : {}) });
+        // Ask redirects to #coach. Refreshing that fragment can stay in the same document. Target the scenario's GET explicitly.
+        const headers = coach?.state === 'running' ? { Refresh: `${policy.pollSeconds}; url=${paths.withQuery(address, shown)}` } : {};
+        return render(req, res, url, viewer, 'learning-workspace', data, { headers, page: { title: placement.title, description: placement.summary }, ...(again.status ? { status: again.status } : {}) });
       }
       if (isLearningRoute(route)) {
         // GET and HEAD only (no intents). A project this viewer can't see answers 404, as its own page does (GD15).

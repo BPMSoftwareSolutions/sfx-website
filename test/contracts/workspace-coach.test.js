@@ -69,29 +69,29 @@ function bench({ limits = workbenchPolicy.limits } = {}) {
   const replies = { answer: [], explain: [] };
   let gate = Promise.resolve();
   let release = () => {};
-  const coach = createWorkspaceCoach({ store, policy, coaches: workspaceCoaches, layer: workspaceLayer, validators, pollSeconds: 1, now: () => clock.now, logger: quiet, limits,
+  const runs = {
+    admitDeclared: async (/** @type {any} */ { body }) => {
+      await gate;
+      admitted.push(body);
+      const station = body.input.modelRequest.interaction.messages[0].content === policy.stations.explain.system.join('\n') ? 'explain' : 'answer';
+      const reply = replies[station].shift();
+      const runId = randomUUID();
+      const output = typeof reply === 'object' && reply?.disposition
+        ? carrier(body.input.requestId, '', reply.disposition)
+        : carrier(body.input.requestId, typeof reply === 'string' ? reply : JSON.stringify(reply));
+      outputs.set(runId, { kind: 'output', output, digest: canonicalDigest(output) });
+      return { kind: 'admitted', runId };
+    },
+    read: async () => ({ kind: 'run', run: completedRun, digest: canonicalDigest(completedRun) }),
+    readOutput: async (/** @type {any} */ { runId }) => outputs.get(runId) ?? { kind: 'not-found' },
+  };
+  const coach = createWorkspaceCoach({ store, runs, policy, coaches: workspaceCoaches, layer: workspaceLayer, validators, pollSeconds: 1, now: () => clock.now, logger: quiet, limits,
     admissionsInLastHour: (who) => coachAdmissionsSince(store, who, clock.now - 3_600_000),
     invocations: { bindAll: async (/** @type {any[]} */ targets) => ({ disposition: 'bound', providers: targets.map((target) => ({
-      pin: { ...target }, body: (/** @type {any} */ input) => ({ subject: target.capabilityId, namespace: target.namespaceId, input }) })) }) },
-    runs: {
-      admitDeclared: async (/** @type {any} */ { body }) => {
-        await gate;
-        admitted.push(body);
-        const station = body.input.modelRequest.interaction.messages[0].content === policy.stations.explain.system.join('\n') ? 'explain' : 'answer';
-        const reply = replies[station].shift();
-        const runId = randomUUID();
-        const output = typeof reply === 'object' && reply?.disposition
-          ? carrier(body.input.requestId, '', reply.disposition)
-          : carrier(body.input.requestId, typeof reply === 'string' ? reply : JSON.stringify(reply));
-        outputs.set(runId, { kind: 'output', output, digest: canonicalDigest(output) });
-        return { kind: 'admitted', runId };
-      },
-      read: async () => ({ kind: 'run', run: completedRun, digest: canonicalDigest(completedRun) }),
-      readOutput: async (/** @type {any} */ { runId }) => outputs.get(runId) ?? { kind: 'not-found' },
-    } });
+      pin: { ...target }, body: (/** @type {any} */ input) => ({ subject: target.capabilityId, namespace: target.namespaceId, input }) })) }) } });
   const page = { address: '/admin/workbench/p/learning-studio/learning/sre-dashboard', href: (/** @type {string} */ query) => `${query}#coach`, signIn: { href: '/admin/sign-in' } };
   return {
-    store, principal, clock, admitted, replies, coach,
+    store, principal, clock, admitted, replies, runs, coach,
     /** @param {string} question @param {string} [scenario] */
     ask: (question, scenario = SCENARIO) => coach.ask(principal, 'identity-token', WORKSPACE, { question, scenario }),
     /** @param {string} turn */
@@ -142,8 +142,9 @@ test('a question admits one run, lands an answered turn kept by run and digest, 
   assert.equal(JSON.stringify(call).includes(answerExample.try.text), false, 'the model output stays in the estate');
 
   // Running it evaluates with no run, then admits the explain station once.
-  const ran = await b.run(turn.id);
-  assert.equal(ran.state, 'started');
+  const attempts = await Promise.all([b.run(turn.id), b.run(turn.id)]);
+  assert.deepEqual(attempts.map((a) => a.state).sort(), ['busy', 'started'], 'only one request acquires the explanation');
+  const ran = attempts.find((a) => a.state === 'started');
   assert.ok(ran.experiment?.includes(String(answerExample.proposal.changes[0].to)), 'the experiment is the scenario with the change');
   const explained = await b.settle();
   const [done] = explained.turns;
@@ -174,6 +175,37 @@ test('a change the dashboard refuses goes back to the same conversation as a fin
   const sent = b.admitted[1].input.modelRequest.interaction.messages;
   assert.ok(sent.some((/** @type {any} */ m) => m.role === 'user' && m.content.startsWith(policy.stations.answer.mend) && m.content.includes(finding)), 'the finding went back in the same conversation');
   assert.deepEqual(sent.find((/** @type {any} */ m) => m.role === 'assistant').content, JSON.stringify(refused));
+});
+
+test('a completed run whose output appears on a later poll delivers its answer with one admission', async () => {
+  const b = bench();
+  const read = b.runs.readOutput;
+  const reads = [];
+  b.runs.readOutput = async (request) => {
+    reads.push(request.runId);
+    return reads.length === 1 ? { kind: 'not-found' } : read(request);
+  };
+  b.replies.answer.push(answerExample);
+  await b.ask(question);
+  const [turn] = (await b.settle()).turns;
+  assert.equal(turn.state, 'answered', JSON.stringify(turn.stop));
+  assert.deepEqual(reads, [turn.runs[0].run, turn.runs[0].run]);
+  assert.equal(b.admitted.length, 1);
+});
+
+test('repairs share the station deadline and a late answer cannot win or trigger a new admission', async () => {
+  const b = bench();
+  const read = b.runs.readOutput;
+  b.runs.readOutput = async (request) => {
+    b.clock.now += policy.model.wait * 1000 / 2;
+    return read(request);
+  };
+  b.replies.answer.push({ ...answerExample, notice: { ...answerExample.notice, refs: ['unknown-value'] } }, answerExample);
+  await b.ask(question);
+  const [turn] = (await b.settle()).turns;
+  assert.equal(turn.stop.state, 'timeout');
+  assert.equal(turn.answer, undefined);
+  assert.equal(b.admitted.length, 2);
 });
 
 test('an unavailable model and the hourly admissions stop the turn in their own states, and a new question at the limit admits nothing', async () => {

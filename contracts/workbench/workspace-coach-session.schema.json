@@ -66,7 +66,7 @@
     },
     "expiresAt": {
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
-      "description": "While running: when the worker's call and the local work after it are over. A running conversation past it is stranded, and its turn is recorded stopped (uncertain)."
+      "description": "The fixed deadline of the active answer or explanation, written when that station starts. For earlier records its turn's updatedAt and the policy wait also bound the station. At expiry the turn stops, with an unconfirmed admission recorded as uncertain."
     },
     "endedAt": {
       "$ref": "https://www.sidefx.io/contracts/workbench/defs/v2.json#/$defs/timestamp",
