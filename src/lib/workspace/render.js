@@ -37,6 +37,7 @@ import { evaluate, truthy } from './math.js';
 import { signalsOf, statOf } from './signals.js';
 import { chart } from './charts.js';
 import { impactOf } from './impact.js';
+import { runModel, measureOf } from '../simulation.js';
 
 /** Words with a treatment: their `spans` draw as code. */
 class Rich { /** @param {string} text @param {string} spans */ constructor(text, spans) { this.text = text; this.spans = spans; } }
@@ -639,7 +640,10 @@ function derive(ws, values, ctx, given) {
   }
   // The model of the situation's operation the workspace runs, set by the situation: each param a formula over the inputs, the math and the decisions,
   // each word a formula that comes to words. Every view of the situation that plays the model plays this run (the figures of an infographic's world).
-  const simulation = ws.simulation ? simulationOf(ws.simulation, at, ctx) : null;
+  const simulation = ws.simulation ? simulationOf(ws.simulation, at, ctx, ws.signals ?? {}) : null;
+  // The signals that run supplies (the simulation's signals, a measure of the model each) are the run's, so the dashboard's tiles, its derived
+  // values, its assessments, its remedies, its report and its coach read the run the world plays, never a formula's estimate of it.
+  const supply = simulation && ws.simulation.signals ? supplierOf(ws.simulation.signals, simulation, ctx) : undefined;
   // A signal emitted by a decision exists only while that decision's pick emits it, as the catalogs of choices the workspace reads declare
   // (each candidate's signals); the catalog's words stand under the signal's own. One no candidate emits could never exist: a finding.
   /** @type {Record<string, any>} */
@@ -654,7 +658,7 @@ function derive(ws, values, ctx, given) {
     const emitted = candidateOf(picks[by])?.signals?.[name];
     decl[name] = emitted ? { ...emitted, ...s } : { absent: true };
   }
-  signals = signalsOf(decl, at, (f) => ctx.finding(f), ctx.L.layer.signals);
+  signals = signalsOf(decl, at, (f) => ctx.finding(f), ctx.L.layer.signals, supply);
   // A signal says what it rests on too; its fields are declared, so a block may ask for them of any signal.
   for (const [name, s] of Object.entries(signals)) {
     if (!s) continue;
@@ -683,11 +687,12 @@ function derive(ws, values, ctx, given) {
 /**
  * The run a workspace's situation sets (its simulation: the model's file and a formula for each param it sets): the model read where it lives, and
  * each param and word evaluated over what is ready. A param the model does not declare, or a formula that fails, is a finding and is left out, so the
- * model's own default stands for it.
- * @param {{ file: string, params: Record<string, string>, words?: Record<string, string> }} sim @param {(name: string) => any} at @param {Ctx} ctx
+ * model's own default stands for it; so is a signal the run supplies that the workspace does not declare, or by a measure the model does not have.
+ * @param {{ file: string, params: Record<string, string>, words?: Record<string, string>, signals?: Record<string, { measure: string }> }} sim
+ * @param {(name: string) => any} at @param {Ctx} ctx @param {Record<string, any>} declaredSignals the workspace's signals
  * @returns {{ file: string, params: Record<string, number | string | boolean>, words: Record<string, string> }}
  */
-function simulationOf(sim, at, ctx) {
+function simulationOf(sim, at, ctx, declaredSignals) {
   /** @type {any} */
   let declared = null;
   try { declared = ctx.L.read(sim.file); } catch (e) { ctx.finding(`simulation: ${sim.file} cannot be read: ${/** @type {Error} */ (e).message}`); }
@@ -700,7 +705,32 @@ function simulationOf(sim, at, ctx) {
     try { params[name] = evaluate(f, at); } catch (e) { ctx.finding(`simulation param ${name}: ${/** @type {Error} */ (e).message}`); }
   }
   for (const [name, f] of Object.entries(sim.words ?? {})) { try { words[name] = String(evaluate(f, at)); } catch (e) { ctx.finding(`simulation words ${name}: ${/** @type {Error} */ (e).message}`); } }
+  for (const [name, s] of Object.entries(sim.signals ?? {})) {
+    if (!Object.hasOwn(declaredSignals, name)) ctx.finding(`simulation signal ${name}: the workspace declares no signal ${name}`);
+    if (declared && !Object.hasOwn(declared.measures ?? {}, s.measure)) ctx.finding(`simulation signal ${name}: ${sim.file} measures no ${s.measure}`);
+  }
   return { file: sim.file, params, words };
+}
+
+/**
+ * What the run of a situation supplies for the signals its simulation names: the model run at the situation's params (the same run the world
+ * plays; runModel keeps the last, so the renders of one situation run it once), and for a signal its measure on the signal's own grid, which ends at
+ * the signal's end hour on the run's last day. A signal whose end is not the run's is a finding; a measure the run cannot take at this situation (a
+ * stage it does not stand) supplies nothing, and the signal stays the situation's formula.
+ * @param {Record<string, { measure: string }>} map @param {{ file: string, params: Record<string, any> }} simulation @param {Ctx} ctx
+ * @returns {((name: string, grid: { span: number, step: number, end: number, n: number }) => any) | undefined}
+ */
+function supplierOf(map, simulation, ctx) {
+  const got = runModel(simulation.file, simulation.params);
+  if (!got.run) { for (const f of got.R.found) ctx.finding(`simulation: ${f}`); return undefined; }
+  const { R, run } = got, day = Math.floor(R.time.end / 86400) * 86400;
+  return (name, g) => {
+    const id = map[name]?.measure, m = id ? R.measures[id] : undefined;
+    if (!m) return undefined;
+    if (day + g.end * 3600 !== R.time.end) ctx.finding(`simulation signal ${name}: it ends at ${g.end}:00 and the run at ${(R.time.end - day) / 3600}:00`);
+    const step = g.step * 60, end = day + g.end * 3600, x = measureOf(run, m, { from: end - g.n * step, step, n: g.n });
+    return x ? { ...x, measure: id, label: m.label } : undefined;
+  };
 }
 
 /** The candidates of the catalogs of choices a workspace reads, by id. @param {any} ws @param {import('./bindings.js').Layer} L */
@@ -846,7 +876,8 @@ export function renderWorkspace(L, id, options = {}) {
         const s = signals[key], d = decl[key];
         if (!s) return {};
         // A combined signal's formula is its `is`, each alias written as the signal it stands for ({submissions} + {reads}).
-        const formula = d.from ? String(d.is).replace(/\{([a-z][a-z0-9]*)\}/g, (/** @type {string} */ m, /** @type {string} */ a) => (d.from[a] ? `{${d.from[a]}}` : m)) : said(d.level);
+        // A signal the run supplies is the run's measure, and says so; else its formula.
+        const formula = s.measure ? fill(L.words.report.measured, { measure: s['measure-label'] }) : d.from ? String(d.is).replace(/\{([a-z][a-z0-9]*)\}/g, (/** @type {string} */ m, /** @type {string} */ a) => (d.from[a] ? `{${d.from[a]}}` : m)) : said(d.level);
         return { 'basis-word': s['basis-word'], value: format(s.now, s.digits), unit: s.unit, about: d.about, formula, p95: format(s.p95, s.digits), mean: format(s.mean, s.digits), max: format(s.max, s.digits), emitted: d['emitted-by'] ? ws.decisions?.[d['emitted-by']]?.label : undefined };
       }
       return { about: key?.note === undefined ? undefined : said(resolve(key.note, scope, ctx)) };

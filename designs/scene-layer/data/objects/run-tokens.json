@@ -166,6 +166,192 @@
           }
         }
       }
+    },
+    "read-pip": {
+      "label": "Status read",
+      "meaning": "One status read a store asked about one of its batches: a small capsule at the kiosk that answered it, one for every read in the last minute, so the read load is counted, not drawn.",
+      "labelHeight": 0.25,
+      "parts": [
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0.05,
+            0
+          ],
+          "size": [
+            0.06,
+            0.1,
+            0.06
+          ],
+          "color": "tint",
+          "glow": 0.35
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "cap",
+            "label": "Cap",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              0,
+              0.1,
+              0
+            ],
+            "min": 0,
+            "max": 0.06,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "sphere",
+                "at": [
+                  0,
+                  0.1,
+                  0
+                ],
+                "size": [
+                  0.06,
+                  0.06,
+                  0.06
+                ],
+                "color": "white",
+                "glow": 0.3
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "The cap lifts and settles",
+            "seconds": 0.8,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "cap": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "cap": 0.06
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "cap": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "attempt-chip": {
+      "label": "Attempt",
+      "meaning": "One attempt to hand a batch to its partner: a pointed chip in the partner's lane while it awaits the reply, then in the deadline's tray once it passes its deadline.",
+      "labelHeight": 0.3,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [
+            0,
+            0.04,
+            0
+          ],
+          "size": [
+            0.22,
+            0.08,
+            0.12
+          ],
+          "color": "tint",
+          "glow": 0.3
+        },
+        {
+          "mesh": "wedge",
+          "at": [
+            0.15,
+            0.04,
+            0
+          ],
+          "size": [
+            0.08,
+            0.08,
+            0.12
+          ],
+          "rotate": [
+            0,
+            0,
+            -90
+          ],
+          "color": "tint",
+          "glow": 0.3
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "flag",
+            "label": "Flag",
+            "type": "revolute",
+            "axis": "z",
+            "at": [
+              -0.1,
+              0.08,
+              0
+            ],
+            "min": 0,
+            "max": 50,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  -0.1,
+                  0.14,
+                  0
+                ],
+                "size": [
+                  0.02,
+                  0.12,
+                  0.02
+                ],
+                "color": "white",
+                "glow": 0.1
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "The flag lifts and drops",
+            "seconds": 0.9,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "flag": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "flag": 50
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "flag": 0
+                }
+              }
+            ]
+          }
+        }
+      }
     }
   }
 }

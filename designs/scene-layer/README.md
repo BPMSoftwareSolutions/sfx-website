@@ -352,6 +352,24 @@ A member, a unit or a pile is picked like a thing, and its card (`[data-sl-model
 - an infographic's thing may print its value in the world (`spatial.plaque`: a sign over it with its name and one of its faces' words, the situation's value as the workspace gives it), so every situation element reads in the world, not only on its card;
 - the scene keeps the run's own moment: the page's trace time (an infographic's Flat clock) is another clock.
 
+**Every occurrence its own, to the transaction** (this design, 2026-11-25, after a review of the application; the owner: “Make sure it's granular”). Every receipt, status read and attempt is an occurrence with its own identity, moment and parent, in selection and on its card. The contract gives it as data, once for every scene:
+- **A population's `holds`** draws what each member has recorded and no item carries yet, a token each.
+  - Each record is picked by its index from the run's start (`@rec:<member>:<n>`). It is the same record while it waits, after a batch carries it, and when that batch's records are laid out, so a picked receipt never turns into another.
+  - Its card gives when it was recorded (or when it will be), its member, and that it waits or which item carries it, with that item's state as it moves on.
+  - `shade` shades the tokens as a three-dimensional checkerboard, so thousands read apart.
+  - `open` is where an item's records are laid out over its token when **Show its receipts** is pressed on its card (the runtime's `[data-sl-open-run]`). An item's card names its first and last record and how many.
+- **`polls`:** every status read the model asks is a dot from its member's place to the thing that answers it, then a pip piled there for the pile's window.
+  - Each read is its own pick (`@read:<item>:<n>`, named by `name`, e.g. `S-068·2·R3`), at its own moment: the item's first poll, plus its number times the poll interval.
+  - Its card gives when it was asked, its member, its item, and the item's state then.
+- **`attempts`:** every attempt of the model's call stage is a dot from a thing to its partner's lane, then a chip in that lane while it is open.
+  - An expired attempt waits in a tray at the deadline for the tray's window. The chip's tone tells a first attempt, a retry, and one past its deadline apart.
+  - Each attempt is its own pick (`@att:<n>`, named `S-068·2·A1`).
+  - Its card (headed by the words' `anAttempt`) gives its item, its member, its partner, when it started, its deadline and its outcome.
+- **Find** takes every one of these names. The arrow keys step to the nearest occurrence that way.
+- Selection gathers nothing: the candidates are streamed one by one, so a pick at hundreds of thousands of receipts is the same as at ten.
+
+`problems()` holds that a population's `holds` names what the model's items carry, that `polls` has the model's polls to play, and that `attempts` names a call stage. The simulation layer's check holds the run behind every occurrence (each record pending or in one batch, each batch's reads and numbered attempts), and its walk (`designs/simulation-layer/scripts/walk.mjs`) uses each one in the browser.
+
 ## What promotion moves
 
 - **Into the engine** (`public/js/spatial-engine.js`): the camera's hand (gestures) and printing an image on a square. The runtime holds them once for every scene; the business world's stage and the estate's view each hold a copy today.

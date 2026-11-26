@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/workspace/v3.json",
+  "$id": "https://www.sidefx.io/contracts/content/workspace/v4.json",
   "title": "A workspace",
   "description": "A page of the workbench declared as data and nothing else: what it reads, by reference, where that lives; the blocks that stand on it, each of a declared block type (data/blocks), its slots bound to what the workspace reads; the figures it places, by reference, from the infographic layer. Its page is built when it is asked for, after every check (scripts/check.mjs), and no page, page data or other file is written for it. A model writes a workspace's JSON; it never writes a page. A workspace may take its situation from another (situation: { file }) and declare signals (time series the situation would show) and values derived from them, so a dashboard is a workspace too.",
   "$comment": "A value is a literal, a reference into what the workspace reads (@source/path/to/it) or a template with references in braces ({@source/path}); a reference inside a reference's path is resolved first (@briefs/{@b}/item/title); a segment ending in ? names a member the data may lack (@platform/candidates/{@pick}/mark?). A block instance is its type's name and a value for each of the type's slots; a content slot takes text or more blocks, a list slot takes records (each bound from a list the workspace reads) and a flag slot a boolean. Nothing here names a word of the app's: words are read where the app keeps them (src/content).",
@@ -95,7 +95,7 @@
         "file",
         "params"
       ],
-      "description": "The model of the situation's operation this workspace runs (a file of src/content/simulation/models, under contracts/content/simulation-model.schema.json) and how the situation sets it: each param a formula over the workspace's inputs, math and decisions, named as its math names them. A figure of the workspace that plays the model (an infographic's world) plays this run, at this situation, so every view of the situation reads one run (the SRE spatial simulation product specification, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). A param the model does not declare is a finding; one left out takes the model's default.",
+      "description": "The model of the situation's operation this workspace runs (a file of src/content/simulation/models, under contracts/content/simulation-model.schema.json) and how the situation sets it: each param a formula over the workspace's inputs, math and decisions, named as its math names them. A figure of the workspace that plays the model (an infographic's world) plays this run, at this situation, so every view of the situation reads one run (the SRE spatial simulation product specification, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). A param the model does not declare is a finding; one left out takes the model's default. The signals the run supplies are named in signals: a dashboard of the situation then reads the run, not a formula's estimate of it.",
       "properties": {
         "file": {
           "$ref": "#/$defs/path",
@@ -120,6 +120,26 @@
             "$ref": "#/$defs/formula"
           },
           "description": "Words a view of the run says that the situation decides (what a service unit is called), each a formula that comes to words; a view fills {<name>} with them."
+        },
+        "signals": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "measure"
+            ],
+            "properties": {
+              "measure": {
+                "$ref": "#/$defs/name",
+                "description": "The model's measure (a key of its measures) that supplies the signal."
+              }
+            }
+          },
+          "description": "The workspace's signals the run supplies, each by a measure of the model: the signal is the run's measure on the signal's own grid (its span, step and end), and every statistic a formula names of it is the run's (a measure of replies says its p95 of every reply in the window), so the dashboard's tiles, its derived values, its report and its coach describe the run the world plays. A signal no measure supplies stays the situation's formula. A signal the workspace does not declare, or a measure the model does not have, is a finding."
         }
       }
     },

@@ -83,7 +83,7 @@ export async function check(root = DESIGN) {
     /** @type {Record<string, Record<string, string>>} */
     const extremes = {};
     for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (ws.inputs ?? {}))) {
-      if (d.kind === 'number') { extremes[`${name} at its least`] = { [name]: String(d.min) }; extremes[`${name} at its most`] = { [name]: String(d.max) }; }
+      if (d.kind === 'number') { extremes[`${name} at its least`] = { [name]: String(d.min) }; extremes[`${name} at its most`] = { [name]: String(d.max ?? d.reach) }; }
       else if (d.kind === 'switch') { extremes[`${name} on`] = { [name]: 'on' }; extremes[`${name} off`] = { [name]: 'off' }; }
       else for (const o of d.options) extremes[`${name} as ${o.id}`] = { [name]: o.id };
     }

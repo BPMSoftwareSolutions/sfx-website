@@ -77,7 +77,9 @@ export function impactOf(ws, decl, signals, o) {
   }
   for (const [n, s] of Object.entries(decl)) {
     if (!live(n)) continue;
-    formulas(`signal:${n}`, s.level, s['peak-share'], s['spike-to'], s.rows, s.span, s.growth, s.spikes);
+    // A signal the run supplies follows from what sets the run (the simulation's params), not from its level, which stands only where no run does.
+    if (signals[n].measure !== undefined) formulas(`signal:${n}`, ...Object.values(/** @type {Record<string, string>} */ (ws.simulation?.params ?? {})), s.rows, s.span);
+    else formulas(`signal:${n}`, s.level, s['peak-share'], s['spike-to'], s.rows, s.span, s.growth, s.spikes);
     formulaOf(`signal:${n}`, 'sampling', [], [s.step]);
     formulaOf(`signal:${n}`, 'guard', [], [s.when]);
     // A combined signal reads its sources point by point; its aliases are not names of the workspace.

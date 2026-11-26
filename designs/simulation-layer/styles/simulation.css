@@ -112,3 +112,22 @@ a{color:inherit}
 .world3d{display:flex;flex-direction:column;min-height:74vh}
 .world3d .sl-figure{flex:1;min-height:74vh}
 .world3d .sl-host{min-height:72vh}
+
+/* The dashboard as the run says it, under a world: a value large, the icons of what it reads in a row, and each icon a guide whose popup opens on
+ * hover or keyboard focus, themed, with no script. An icon of the run's signals takes the accent; one the run does not model, the formula's, is muted. */
+.from-run{display:grid;gap:10px}
+.from-run .section{margin:8px 0 0}
+.kpi{margin:2px 0 0;display:flex;align-items:baseline;gap:6px}
+.kpi-n{font-size:30px;font-weight:500;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi-unit{font-size:13px;color:var(--muted)}
+.reads{display:inline-flex;flex-wrap:wrap;gap:4px}
+.guide{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;border-radius:6px;vertical-align:middle;color:var(--muted);cursor:help}
+.guide-run{color:var(--t-accent)}
+.guide-formula{color:var(--t-metal);opacity:.8}
+.guide:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.guide-pop{display:none;position:absolute;z-index:20;left:0;top:calc(100% + 6px);width:max-content;max-width:320px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--tile);color:var(--text);font-size:12px;font-weight:400;line-height:1.45;text-align:left;white-space:normal;box-shadow:0 6px 22px rgba(0,0,0,.28)}
+.guide:hover .guide-pop,.guide:focus .guide-pop,.guide:focus-within .guide-pop{display:grid;gap:3px}
+.guide-title{font-weight:600}
+.guide-line{color:var(--muted)}
+.guide-line code{font-size:11px;word-break:break-word;color:var(--text)}
+@media (max-width:640px){.guide-pop{max-width:calc(100vw - 48px)}.kpi-n{font-size:26px}}

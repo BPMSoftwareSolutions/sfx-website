@@ -178,7 +178,19 @@
     "worldRun": "Run",
     "worldCounts": "Standing: stores {stores} · regions {regions} · partners {partners} · batches a day {batches}",
     "worldLink": "The world in 3D",
-    "worldLinkAbout": "Every store, unit, region and partner the situation names stands in it, and every batch where the run has it. Change a number and run it again."
+    "worldLinkAbout": "Every store, unit, region and partner the situation names stands in it, and every batch where the run has it. Change a number and run it again.",
+    "fromRunHeading": "The dashboard, from this run",
+    "fromRunAbout": "What the dashboard says when this run supplies its signals: each value the run measures is read from what it recorded in the {hours} hours to {to}, and every derived value is worked again from those. The partner reply is the p95 of every reply the partners gave, not the formula's estimate; health is worked again from it and from the run's submissions and failures. What the run does not model (CPU and memory) stays the formula's, and its icon says so.",
+    "fromRunHealth": "Health and its parts, worked again from the run",
+    "observedReplies": "The p95 of all {count} replies the partners gave in the {hours} hours to {to}.",
+    "observedPoints": "The p95 of the run's points in the {hours} hours to {to}.",
+    "formulaAlone": "The situation's formula alone would say {value} {unit}.",
+    "colFromRun": "From the run",
+    "colFormula": "The formula alone",
+    "colReads": "Reads",
+    "colReplies": "Replies",
+    "readsRun": "From this run",
+    "readsFormula": "The situation's formula: the run does not model it"
   },
   "pages": {
     "themes": [
@@ -234,6 +246,28 @@
       "/public/css/site.css",
       "/public/css/workbench.css",
       "/designs/scene-layer/styles/scene.css"
-    ]
+    ],
+    "fromRun": {
+      "signals": [
+        "latency"
+      ],
+      "derived": [
+        "health",
+        "health-band",
+        "health-availability",
+        "health-capacity",
+        "health-saturation",
+        "health-latency",
+        "submission-success",
+        "headroom"
+      ],
+      "bands": {
+        "health-band": [
+          "health-poor",
+          "health-fair",
+          "health-good"
+        ]
+      }
+    }
   }
 }

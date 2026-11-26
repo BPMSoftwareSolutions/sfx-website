@@ -263,7 +263,9 @@ class Scene extends GL {
 	measureRoom() {
 		const C = LY.layout.clear, box = this.host.getBoundingClientRect(), r = this.readout && !this.readout.hidden ? this.readout.getBoundingClientRect() : null;
 		const right = r && this.width >= C.readoutFrom && r.left > box.left + this.width / 2 ? r.left - box.left - C.side : this.width - C.side;
-		this.room = { x0: C.side, x1: Math.max(C.side + 1, right), y0: C.top, y1: Math.max(C.top + 1, this.height - C.bottom) };
+		// While a run's card is open beside what it frames (an occurrence found or followed), the room to the card's right.
+		const beside = this.selected && this.selected[0] === '@' && this.hooks.beside ? this.hooks.beside() : 0, x0 = beside > 0 && beside < this.width / 2 ? beside + C.side : C.side;
+		this.room = { x0, x1: Math.max(x0 + 1, right), y0: C.top, y1: Math.max(C.top + 1, this.height - C.bottom) };
 	}
 	/* The camera of a view framing the opening things. */
 	fitView(view) { const K = VIEWS[view]; return this.fit(K.tilt, K.azimuth); }
@@ -414,16 +416,24 @@ class Scene extends GL {
 	/* The labels shown: all of them when there are no more than the layer's budget, else the things the camera's focus frames with the one picked and
 	 * the one followed, up to the budget; each over its thing at its type's label height, hidden off the canvas. */
 	afterPaint() {
-		const cache = new Map(), B = LY.labels.budget, focus = this.state.focus;
+		const cache = new Map(), B = LY.labels.budget, focus = this.state.focus, frame = focus ? focus.frame : SC.camera.frame;
 		let shown = null;
 		if (this.labels.size > B) {
 			shown = new Set([this.selected, this.followId].filter(Boolean));
-			for (const id of focus ? focus.frame : SC.camera.frame) { if (shown.size >= B) break; if (this.labels.has(id)) shown.add(id); }
+			for (const id of frame) { if (shown.size >= B) break; if (this.labels.has(id)) shown.add(id); }
 		}
-		for (const [id, el] of this.labels) {
-			const t = this.things.get(id);
+		// Labels never cross: in turn, the one picked, the one followed, then the frame's in its order, a label whose box would cross one already placed
+		// stays hidden. Each label's size is measured once it can be (a figure out of sight measures nothing).
+		if (!this.labelSizes || this.labelsUnmeasured) {
+			this.labelSizes = new Map(); this.labelsUnmeasured = false;
+			for (const [id, el] of this.labels) { const was = el.hidden; el.hidden = false; const w = el.offsetWidth, h = el.offsetHeight; el.hidden = was; if (!w || !h) this.labelsUnmeasured = true; this.labelSizes.set(id, [w, h]); }
+		}
+		const rank = (id) => (id === this.selected ? 0 : id === this.followId ? 1 : frame.includes(id) ? 2 + frame.indexOf(id) : 2 + frame.length), placed = [];
+		for (const id of [...this.labels.keys()].sort((a, b) => rank(a) - rank(b))) {
+			const el = this.labels.get(id), t = this.things.get(id);
 			const p = shown && !shown.has(id) ? null : this.project(xform(this.worldOf(id, this.state, cache), [0, TY[t.object].labelHeight, 0]));
-			const off = !p || p.x < 0 || p.y < 0 || p.x > this.width || p.y > this.height;
+			let off = !p || p.x < 0 || p.y < 0 || p.x > this.width || p.y > this.height;
+			if (!off) { const [w, h] = this.labelSizes.get(id), r = [p.x - w / 2, p.y - h, p.x + w / 2, p.y]; if (placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) off = true; else placed.push(r); }
 			if (el.hidden !== off) el.hidden = off;
 			if (off) continue;
 			el.style.setProperty('--sl-x', p.x.toFixed(1)); el.style.setProperty('--sl-y', p.y.toFixed(1)); el.style.setProperty('--sl-z', String(Math.max(1, Math.round(10000 - p.depth * 10))));
@@ -516,15 +526,21 @@ class Scene extends GL {
 		const ids = this.followId ? [this.followId] : f ? f.frame : SC.camera.frame;
 		const K = VIEWS[this.chosen || (f && f.view) || this.opens], turn = f ? f.orbit * Math.max(0, this.state.now - f.since) : 0;
 		const around = f && f.front && !this.chosen ? this.facingOf(f.front) : 0, az = K.azimuth + around + turn;
-		// The opening frame of a scene that plays a run holds every member the run stands, as the opening shot did.
-		const pts = this.pointsOf(ids, this.state);
-		if (RUNNING && !this.followId && !f) pts.push(...this.runExtent());
+		// An occurrence of the run followed is framed where it stands now (a receipt in its batch as the batch moves); the opening frame holds everything
+		// the run stands, as the opening shot did.
+		const followed = this.followId && this.followId[0] === '@' ? this.runPoints(this.followId) : null;
+		const pts = followed && followed.length ? followed : this.pointsOf(followed ? SC.camera.frame : ids, this.state);
+		if (RUNNING && (!this.followId || (followed && !followed.length)) && !f) pts.push(...this.runExtent());
 		const c = this.fitOn(pts, K.tilt, az + 360 * Math.round((this.cam.az - az) / 360));
 		if (f && f.zoom !== 1) c.dist /= f.zoom;
-		// Framed clear of the panels over the canvas: the frame shrinks into the room they leave, and its middle moves to that room's middle.
+		this.inRoom(c);
+		return { c, key: (this.followId ? 'follow:' + this.followId : f ? f.key : 'opening') + '|' + (this.chosen || ''), glide: f ? f.glide : LY.direction.glide };
+	}
+	/* A camera framed clear of the panels over the canvas: the frame shrinks into the room they leave, and its middle moves to that room's middle. */
+	inRoom(c) {
 		const A = this.room || { x0: 0, x1: this.width, y0: 0, y1: this.height }, s = Math.min(1, (A.x1 - A.x0) / this.width, (A.y1 - A.y0) / this.height);
 		if (s < 1) { c.dist /= s; c.px = (A.x0 + A.x1) / 2 - this.width / 2 + s * c.px; c.py = (A.y0 + A.y1) / 2 - this.height / 2 + s * c.py; }
-		return { c, key: (this.followId ? 'follow:' + this.followId : f ? f.key : 'opening') + '|' + (this.chosen || ''), glide: f ? f.glide : LY.direction.glide };
+		return c;
 	}
 	/* A tool asked the camera back to what it frames, over its own time. */
 	retarget(ms) { this.focusKey = null; this.toolMs = ms; this.settled = false; }
@@ -542,184 +558,465 @@ class Scene extends GL {
 		return k >= 1;
 	}
 	/* A tap: the thing nearest it, by the middle of its box, picked; the ground is never picked. */
-	pickAt(x, y) {
-		const cache = new Map(), items = SC.things.filter((t) => !t.ground).map((t) => ({ id: t.id, at: xform(this.worldOf(t.id, this.state, cache), middleOf([this.boxes.get(t.object).lo, this.boxes.get(t.object).hi])) }));
-		// A run's members and piles are picked as things are: a store, a unit, a partner, a pile.
-		if (RUNNING) items.push(...this.runPickables());
-		this.hooks.onPick(this.pick(items, x, y));
+	pickAt(x, y) { this.hooks.onPick(this.pick(this.candidates(), x, y)); }
+	/* Everything that can be picked, one at a time: every thing (never the ground) at the middle of its box, then every occurrence of the run, however
+	 * many there are, never gathered into one list (234,872 waiting receipts are as many candidates). */
+	* candidates() {
+		const cache = new Map();
+		for (const t of SC.things) if (!t.ground) { const b = this.boxes.get(t.object); yield { id: t.id, at: xform(this.worldOf(t.id, this.state, cache), middleOf([b.lo, b.hi])) }; }
+		if (RUNNING) yield* this.runCandidates();
+	}
+	/* The nearest candidate from the one picked, or from the middle of the canvas, in a direction on the screen (a unit vector): those a quarter turn
+	 * either way of it, the nearest first, else the nearest of those ahead of it; every candidate looked at once, none gathered. */
+	nearest(dir) {
+		if (!this.vp) return null;
+		let from = null;
+		if (this.selected) for (const c of this.candidates()) if (c.id === this.selected) { from = this.project(c.at); break; }
+		const o = from || { x: this.width / 2, y: this.height / 2 };
+		let best = null, ahead = null;
+		for (const c of this.candidates()) {
+			if (c.id === this.selected) continue;
+			const p = this.project(c.at);
+			if (!p) continue;
+			const dx = p.x - o.x, dy = p.y - o.y, along = dx * dir[0] + dy * dir[1], aside = Math.abs(dx * dir[1] - dy * dir[0]), away = Math.hypot(dx, dy);
+			if (from && along <= 0) continue;
+			if (!from || along >= aside) { if (!best || away < best.away) best = { id: c.id, away }; } else if (!ahead || away < ahead.away) ahead = { id: c.id, away };
+		}
+		return (best || ahead || {}).id || null;
 	}
 	/* A thing picked plays the action every type declares for a pick. */
 	play(id) { this.selected = id; this.picked = id ? { id, action: LY.pick.action, t0: performance.now() } : null; this.request(); }
 	busy() { return !!this.picked || (this.following && !this.settled); }
 
-	/* ---------------------------------------------------------------- a run of a model, stood in the scene (scene.model) */
-	/* The moment of the run a moment of play stands at. */
-	runTime() { return RUNNING.from + this.p * RUNNING.pace; }
-	/* What stands where at this moment of the run, read once a moment. */
-	runState() { if (!this.runNow) { const t = this.runTime(); this.runNow = { t, A: RUNNING.M.at(RUNNING.run, t, { items: true }) }; } return this.runNow; }
-	/* Where every member of every population stands, laid out once: in rows of its columns, in the model's groups (a district a block, the blocks in
-	 * rows of the group's columns) when it has them, every unit a stage ever stands at the member of the population it stands per (a region's own);
-	 * where every pile stands (at its point, or at each member of the population it stands per); and, for each flow, every item's first entry into its
-	 * stage, in time order. */
-	layRun() {
-		const { R, run } = RUNNING, pops = new Map();
-		this.pops = pops;
-		// n members in blocks of size (one block when size is n), the blocks square as far as the most a row allows, centred on base, or standing
-		// to its left (align end) or right (align start) of it.
-		const block = (n, base, size, cols, most, gap, dx, dz, align) => {
-			const rows = Math.ceil(size / cols), bw = Math.min(size, cols) * dx, bd = rows * dz, groups = Math.ceil(n / size), gcols = Math.max(1, Math.min(most, Math.ceil(Math.sqrt(groups))));
-			const across = Math.min(groups, gcols), down = Math.ceil(groups / gcols), w0 = across * bw + (across - 1) * gap[0], d0 = down * bd + (down - 1) * gap[1];
-			const x0 = align === 'end' ? base[0] - w0 : align === 'start' ? base[0] : base[0] - w0 / 2;
-			return Array.from({ length: n }, (_, m) => {
-				const g = Math.floor(m / size), j = m % size, gx = g % gcols, gz = Math.floor(g / gcols);
-				return [x0 + gx * (bw + gap[0]) + ((j % cols) + 0.5) * dx, base[1], base[2] - d0 / 2 + gz * (bd + gap[1]) + (Math.floor(j / cols) + 0.5) * dz];
-			});
-		};
-		for (const p of SC.populations || []) {
-			const [dx, dz] = p.spacing, slots = [], holder = p.per ? pops.get(p.per) : null;
-			if (p.count.population) {
-				const pop = R.populations[p.count.population], n = pop.count, size = p.group && pop.group ? pop.group.size : n;
-				block(n, p.at, size, p.columns, p.group ? p.group.columns : 1, p.group ? p.group.gap : [0, 0], dx, dz, p.align).forEach((at, m) => slots.push({ m, k: 0, at }));
-			} else {
-				const g = run.stages.findIndex((x) => x.id === p.count.units), byK = new Map();
-				for (const u of run.units) if (u.g === g) { if (!byK.has(u.k)) byK.set(u.k, []); byK.get(u.k).push(u); }
-				for (const [k, list] of byK) {
-					const base = holder && holder.slots[k] ? add(holder.slots[k].at, p.at) : p.at;
-					block(list.length, base, list.length, p.columns, 1, [0, 0], dx, dz, p.align).forEach((at, i) => slots.push({ m: list[i].n, k, at, unit: list[i] }));
+/* ---------------------------------------------------------------- a run of a model, stood in the scene (scene.model) */
+/* Every occurrence the run holds stands as its own object with its own identity, and keeps it as the run moves it: a member of a population
+ * ('@pop:<population>:<slot>'), an item ('@item:<item>'), one of a member's records ('@rec:<member>:<record>': a store's transaction, the same while it
+ * waits on the store's floor, while its batch carries it, and laid out over that batch), a request that asks after an item ('@read:<item>:<n>': a
+ * status read) and an attempt of a call ('@att:<attempt>'). */
+/* The moment of the run a moment of play stands at. */
+runTime() { return RUNNING.from + this.p * RUNNING.pace; }
+/* What stands where at this moment of the run, read once a moment: every pile with its items and every token of them, what every member holds, the
+ * status reads asked about now and every attempt standing now. */
+runState() {
+	if (!this.runNow) {
+		const t = this.runTime(), A = RUNNING.M.at(RUNNING.run, t, { items: true });
+		this.runNow = { t, A, tokens: this.tokensOf(A), held: this.heldOf(t), reads: this.readsAt(t), attempts: this.attemptsAt(t) };
+	}
+	return this.runNow;
+}
+/* Where everything the run stands is laid out, once and the same however many there are: every member of every population (a member's place
+ * depends only on its number: rows of its columns, in blocks of a group's size that fill square shells, so a population that grows adds members and
+ * moves none), every unit a stage ever stands at the member it stands per, every pile, every flow's entries, and where reads and attempts go. */
+layRun() {
+	const { R, run } = RUNNING, pops = new Map();
+	this.pops = pops;
+	const place = (m, base, G, cols, dx, dz, align) => {
+		const g = G ? Math.floor(m / G.size) : 0, j = G ? m % G.size : m, gap = G ? G.gap : [0, 0];
+		const s = Math.floor(Math.sqrt(g)), k = g - s * s, gx = k <= s ? s : 2 * s - k, gz = k <= s ? k : s;
+		const bw = (G ? Math.min(G.size, cols) : cols) * dx, bd = G ? Math.ceil(G.size / cols) * dz : 0;
+		const across = gx * (bw + gap[0]) + ((j % cols) + 0.5) * dx;
+		const x = align === 'end' ? base[0] - across : align === 'start' ? base[0] + across : base[0] - bw / 2 + across;
+		return [x, base[1], base[2] + gz * (bd + gap[1]) + (Math.floor(j / cols) + 0.5) * dz];
+	};
+	for (const p of SC.populations || []) {
+		const [dx, dz] = p.spacing, slots = [], holder = p.per ? pops.get(p.per) : null, G = p.group;
+		if (p.count.population) {
+			const n = R.populations[p.count.population].count;
+			for (let m = 0; m < n; m++) slots.push({ m, k: 0, at: place(m, p.at, G, p.columns, dx, dz, p.align) });
+		} else {
+			const g = run.stages.findIndex((x) => x.id === p.count.units), byK = new Map();
+			for (const u of run.units) if (u.g === g) { if (!byK.has(u.k)) byK.set(u.k, []); byK.get(u.k).push(u); }
+			for (const [k, list] of byK) {
+				const base = holder && holder.slots[k] ? add(holder.slots[k].at, p.at) : p.at;
+				list.sort((a, b) => a.n - b.n).forEach((u) => slots.push({ m: u.n, k, at: place(u.n, base, null, p.columns, dx, dz, p.align), unit: u }));
+			}
+		}
+		const H = p.holds, hs = (p.scale || 1) * (H ? H.scale || 1 : 1);
+		pops.set(p.id, { p, slots, parts: this.runParts(p.object, p.scale, p.facing, p.marker), box: this.runBox(p.object, p.scale),
+			...(H ? { held: { q: H, parts: this.runParts(H.object, hs), box: this.runBox(H.object, hs), ...(H.open ? { openParts: this.runParts(H.object, H.open.scale), openBox: this.runBox(H.object, H.open.scale) } : {}) } } : {}) });
+	}
+	this.piles = (SC.piles || []).map((q) => {
+		const holder = q.per ? pops.get(q.per) : null;
+		return { q, bases: holder ? holder.slots.map((s) => ({ k: s.m, at: add(s.at, q.at) })) : [{ k: -1, at: q.at }], parts: this.runParts(q.object, q.scale), box: this.runBox(q.object, q.scale) };
+	});
+	this.runFlows = (SC.flows || []).map((f) => {
+		const g = run.stageIndex.get(f.stage);
+		if (g === undefined) return null;
+		const seen = new Uint8Array(run.N), times = [], items = [];
+		for (let j = 0; j < run.log.t.length; j++) { const i = run.log.i[j]; if (run.log.g[j] === g && !seen[i]) { seen[i] = 1; times.push(run.log.t[j]); items.push(i); } }
+		return { f, times, items };
+	}).filter(Boolean);
+	// Each member's items, in the order they came; the first record each item carries, read when it is asked for; the population items come from.
+	this.byMember = new Map();
+	for (let i = 0; i < run.N; i++) { const m = run.items.member[i]; if (!this.byMember.has(m)) this.byMember.set(m, []); this.byMember.get(m).push(i); }
+	this.recFrom = new Float64Array(run.N).fill(NaN);
+	this.source = [...pops.values()].find((x) => x.p.count.population === R.arrivals.from) || null;
+	this.opened = -1;
+	const thingAt = (id) => xform(this.worldOf(id, this.state, new Map()), [0, 0, 0]);
+	// Status reads: each asked from its item's member, answered at a thing, piled there for a window.
+	const Q = SC.polls;
+	this.polls = Q && R.arrivals.polls.count > 0 && pops.get(Q.from.population) ? { q: Q, by: pops.get(Q.from.population), to: thingAt(Q.to.thing), base: add(thingAt(Q.to.thing), Q.pile.at),
+		parts: this.runParts(Q.pile.object, Q.pile.scale), box: this.runBox(Q.pile.object, Q.pile.scale), tone: Q.tone ? this.runTone(Q.tone) : P[SP.dot.color] } : null;
+	// Attempts: leaving from a thing, standing in the lane of the member they went to, the expired ones in a thing's tray.
+	const T = SC.attempts, call = T ? run.stages.find((x) => x.id === T.stage) : null;
+	this.atts = T && call && pops.get(T.lane.per) ? { q: T, from: thingAt(T.from.thing), lane: pops.get(T.lane.per), tray: add(thingAt(T.expired.thing), T.expired.at), deadline: call.deadline,
+		parts: this.runParts(T.lane.object, T.lane.scale), box: this.runBox(T.lane.object, T.lane.scale), tones: { first: this.runTone(T.tones.first), retry: this.runTone(T.tones.retry), expired: this.runTone(T.tones.expired) } } : null;
+	// A dot: the scene's own, drawn by the instanced painter.
+	const r = SP.dot.radius;
+	this.dotParts = [{ mesh: this.mesh('sphere', 0), m: model([0, 0, 0], [r, r, r]), color: null, glow: LY.dots.glow }];
+}
+/* A type's parts, every joint's at home, at a population's size and turn, each with its color (none for a part painted tint, which takes a member's
+ * tone), and the marker every member wears in its tone. */
+runParts(objectId, size, facing, marker) {
+	const type = TY[objectId], s = size || 1, Pm = model([0, 0, 0], [s, s, s], [0, (facing || 0) * RAD, 0]);
+	const one = (q, jm) => ({ mesh: this.mesh(q.mesh, meshParameter(q)), m: mul(Pm, jm ? mul(jm, model(q.at, q.size, q.rotate)) : model(q.at, q.size, q.rotate)), color: q.color === 'tint' ? null : colorOf(q.color, P[SP.tints[0]]), glow: q.glow || 0 });
+	const parts = expand(type.parts).map((q) => one(q));
+	for (const j of type.rig.joints) { const jm = this.chainOf(type.rig, null, j.id); for (const q of expand(j.parts)) parts.push(one(q, jm)); }
+	if (marker) parts.push({ mesh: this.mesh(marker.mesh, 0), m: mul(Pm, model(marker.at, marker.size)), color: null, glow: marker.glow || 0 });
+	return parts;
+}
+/* A type's box at a size, from where it stands. */
+runBox(objectId, size) { const b = this.boxes.get(objectId), s = size || 1; return { lo: scale(b.lo, s), hi: scale(b.hi, s) }; }
+/* The corners of an occurrence's box where it stands now, and of the ground round it the world's around frames it in, so it is seen among its
+ * neighbors; none when it stands nowhere now (a record not yet recorded, a read long answered). */
+runPoints(id) {
+	const at = this.runAt(id);
+	if (!at || !at.at) return [];
+	const m = add(at.at, middleOf([at.box.lo, at.box.hi])), r = SC.model.around;
+	return [...cornersOf(at.box).map((c) => add(at.at, c)), add(m, [-r, 0, -r]), add(m, [r, 0, r])];
+}
+/* Where an occurrence stands now, with its box, or null. */
+runAt(id) {
+	const S = this.runState(), [kind, a, b] = id.split(':');
+	if (kind === '@pop') { const pop = this.pops.get(a), s = pop && pop.slots[Number(b)]; return s && (!s.unit || this.runUnitState(s.unit, S.t) !== 'gone') ? { at: s.at, box: pop.box } : null; }
+	if (kind === '@item') { const k = S.tokens.find((x) => x.i === Number(a)); return k ? { at: k.at, box: k.box } : null; }
+	if (kind === '@rec') { const w = this.recordAt(Number(a), Number(b), S.t); return w.at ? { at: w.at, box: w.box } : null; }
+	if (kind === '@read') { const w = this.readWhere(Number(a), Number(b)); return w ? { at: w.at, box: w.box } : null; }
+	if (kind === '@att') { const w = this.attemptWhere(Number(a)); return w ? { at: w.at, box: w.box } : null; }
+	return null;
+}
+/* The corners of everything the run stands, for the opening shot and Fit: every member, and every pile's place. */
+runExtent() {
+	const pts = [];
+	for (const pop of this.pops.values()) for (const s of pop.slots) pts.push(add(s.at, pop.box.lo), add(s.at, pop.box.hi));
+	for (const pile of this.piles) for (const b of pile.bases) pts.push(b.at);
+	if (this.polls) pts.push(this.polls.base);
+	if (this.atts) pts.push(this.atts.tray);
+	return pts;
+}
+/* A palette name's color, else the first tint. */
+runTone(name) { return P[name] || P[SP.tints[0]]; }
+/* A unit's state at a moment, as its log says (gone before it was made). */
+runUnitState(u, t) { let s = 'gone'; for (const [w, x] of u.log) { if (w <= t) s = x; else break; } return s; }
+/* The n-th token of a grid at a base: rows of columns and rows a layer, layer on layer, centred on the base. */
+gridAt(base, n, columns, rows, spacing, s) {
+	const layer = columns * rows, w = n % layer, k = s || 1;
+	return [base[0] + ((w % columns) - (columns - 1) / 2) * spacing[0] * k, base[1] + Math.floor(n / layer) * spacing[1] * k, base[2] + (Math.floor(w / columns) - (rows - 1) / 2) * spacing[2] * k];
+}
+/* Every token of every pile at a moment: each item there, by its index, where it stands, in its state's tone. */
+tokensOf(A) {
+	const { R } = RUNNING, out = [];
+	for (const pile of this.piles) {
+		const q = pile.q;
+		for (const b of pile.bases) {
+			let n = 0;
+			for (const state of q.states) {
+				const tone = this.runTone(R.states[state].tone);
+				for (const x of A.piles) {
+					if (x.state !== state || (q.stage && x.stage !== q.stage) || (b.k >= 0 && x.instance !== b.k)) continue;
+					for (const i of x.items) { out.push({ i, pile, base: b, state, tone, box: pile.box, at: this.gridAt(b.at, n, q.columns, q.rows, q.spacing) }); n++; }
 				}
 			}
-			pops.set(p.id, { p, slots, parts: this.runParts(p.object, p.scale, p.facing, p.marker) });
 		}
-		this.piles = (SC.piles || []).map((q) => {
-			const holder = q.per ? pops.get(q.per) : null;
-			return { q, bases: holder ? holder.slots.map((s) => ({ k: s.m, at: add(s.at, q.at) })) : [{ k: -1, at: q.at }], parts: this.runParts(q.object, q.scale) };
+	}
+	return out;
+}
+/* What each member of a population that holds has recorded and no item has carried yet, at a moment: each member's count, the index of the first
+ * of them among its records, and since when (a store's transactions since its last batch). */
+heldOf(t) {
+	const { M, run } = RUNNING, out = [];
+	for (const pop of this.pops.values()) {
+		if (!pop.held || !pop.p.count.population) continue;
+		const n = pop.slots.length, counts = new Int32Array(n), from = new Float64Array(n), since = new Float64Array(n);
+		let total = 0;
+		pop.slots.forEach((s, x) => { const h = M.pending(run, s.m, t); counts[x] = h.count; from[x] = h.from; since[x] = h.since; total += h.count; });
+		out.push({ pop, counts, from, since, total });
+	}
+	return out;
+}
+/* Where the c-th held token of a member stands: on the member, in its own units. */
+heldAt(pop, slot, c) {
+	const H = pop.held.q, s = pop.p.scale || 1, layer = H.columns * H.rows, w = c % layer, [sx, sy, sz] = H.spacing;
+	return add(pop.slots[slot].at, scale([H.at[0] + ((w % H.columns) - (H.columns - 1) / 2) * sx, H.at[1] + Math.floor(c / layer) * sy, H.at[2] + (Math.floor(w / H.columns) - (H.rows - 1) / 2) * sz], s));
+}
+/* The records an item carries: its member, the index of the first among the member's (from the run's start) and how many. */
+recordsOf(i) {
+	const { M, run } = RUNNING, m = run.items.member[i];
+	if (Number.isNaN(this.recFrom[i])) this.recFrom[i] = M.pending(run, m, run.items.arrive[i] - 1e-6).from;
+	return { m, from: this.recFrom[i], count: run.items.carried[i] };
+}
+/* Where the n-th record an item carries stands: among its records laid out over its token when its card shows them, else in its token. */
+carriedAt(i, n) {
+	const k = this.runState().tokens.find((x) => x.i === i);
+	if (!k) return {};
+	const O = this.source && this.source.held && this.source.held.q.open;
+	if (this.opened === i && O) return { at: this.gridAt(add(k.at, O.at), n, O.columns, O.rows, O.spacing), box: this.source.held.openBox };
+	return { at: k.at, box: k.box };
+}
+/* Where one of a member's records is at a moment, by its own identity: not yet recorded; waiting at its member, among what it holds; or carried by
+ * the item that took it. */
+recordAt(m, g, t) {
+	const { M, run } = RUNNING, rec = M.recordOf(run, m, g);
+	if (rec.at > t) return { rec, where: 'notYet' };
+	const h = this.source ? this.runState().held.find((y) => y.pop === this.source) : null;
+	if (h && g >= h.from[m] && g < h.from[m] + h.counts[m]) return { rec, where: 'held', at: this.heldAt(this.source, m, g - h.from[m]), box: this.source.held.box };
+	for (let x = run.memberFrom[m]; x < run.memberFrom[m + 1]; x++) {
+		const i = run.memberOrder[x];
+		if (run.items.arrive[i] > t) break;
+		const c = this.recordsOf(i);
+		if (g >= c.from && g < c.from + c.count) return { rec, where: 'carried', item: i, ...this.carriedAt(i, g - c.from) };
+	}
+	return { rec, where: 'held' };
+}
+/* The status reads asked about now: each read's item, its place among them and when it was asked (evenly over its item's reading time, as the model
+ * says: SFXModel.item's polls), those on their way (asked within the seconds of play ahead) and those answered in the window behind, oldest first. */
+readsAt(t) {
+	if (!this.polls) return { going: [], piled: [] };
+	const { R, run } = RUNNING, Q = R.arrivals.polls, every = Q.over / Q.count, span = this.polls.q.seconds * RUNNING.pace, window = this.polls.q.pile.window, A = run.items.arrive;
+	const going = [], piled = [];
+	let lo = 0, hi = run.N;
+	const from = t - window - Q.over;
+	while (lo < hi) { const mid = (lo + hi) >> 1; if (A[mid] < from) lo = mid + 1; else hi = mid; }
+	for (let i = lo; i < run.N && A[i] <= t + span; i++) {
+		const first = A[i] + every / 2, r0 = Math.max(0, Math.ceil((t - window - first) / every)), r1 = Math.min(Q.count - 1, Math.floor((t + span - first) / every));
+		for (let r = r0; r <= r1; r++) { const tau = first + r * every; if (tau > t) going.push({ i, r, tau }); else if (tau > t - window) piled.push({ i, r, tau }); }
+	}
+	piled.sort((x, y) => x.tau - y.tau);
+	return { going, piled };
+}
+/* When a read was asked. */
+readTime(i, r) { const Q = RUNNING.R.arrivals.polls, every = Q.over / Q.count; return RUNNING.run.items.arrive[i] + every / 2 + r * every; }
+/* Where a read stands now: a dot on its way from its item's member, a token among the answered at the thing, or nowhere. */
+readWhere(i, r) {
+	if (!this.polls) return null;
+	const { going, piled } = this.runState().reads, P = this.polls, n = piled.findIndex((o) => o.i === i && o.r === r);
+	if (n >= 0) return { at: this.gridAt(P.base, n, P.q.pile.columns, P.q.pile.rows, P.q.pile.spacing), box: P.box };
+	const o = going.find((x) => x.i === i && x.r === r);
+	return o ? { at: this.readDot(o), box: { lo: [-0.1, -0.1, -0.1], hi: [0.1, 0.1, 0.1] } } : null;
+}
+/* A read's dot on its way: from its item's member to the thing, a share of the way by how soon it is asked. */
+readDot(o) {
+	const P = this.polls, span = P.q.seconds * RUNNING.pace, s = P.by.slots[RUNNING.run.items.member[o.i]], a = s ? s.at : P.to, u = 1 - (o.tau - this.runState().t) / span;
+	return this.arc(a, P.to, u);
+}
+/* A point a share of the way along an arc from one point to another, lifted by its length. */
+arc(a, z, u) {
+	const lift = Math.sin(u * Math.PI) * Math.min(SP.edges.liftMax, Math.hypot(z[0] - a[0], z[2] - a[2]) * SP.edges.lift), r = SP.dot.radius;
+	return [a[0] + (z[0] - a[0]) * u, a[1] + (z[1] - a[1]) * u + lift + r, a[2] + (z[2] - a[2]) * u];
+}
+/* The attempts standing now: those awaiting their reply, each in its member's lane in the order they started; those that passed their deadline in the
+ * window behind, in the tray, oldest first; and the dots of those starting within the seconds of play ahead and of the replies just given. */
+attemptsAt(t) {
+	if (!this.atts) return { lane: new Map(), expired: [], going: [], back: [] };
+	const X = RUNNING.run.attempts, span = this.atts.q.seconds * RUNNING.pace, window = this.atts.q.expired.window, lane = new Map(), expired = [], going = [], back = [];
+	for (let a = 0; a < X.item.length; a++) {
+		const s = X.start[a], e = X.end[a], out = X.out[a];
+		if (s > t + span) break;
+		if (s > t) { going.push(a); continue; }
+		if (!(out !== 0 && e <= t)) { const k = X.k[a]; if (!lane.has(k)) lane.set(k, []); lane.get(k).push(a); continue; }
+		if (out === 2 && e > t - window) expired.push(a);
+		if (out === 1 && e > t - span) back.push(a);
+	}
+	expired.sort((x, y) => X.end[x] - X.end[y]);
+	return { lane, expired, going, back };
+}
+/* Where an attempt stands now: in its member's lane while it awaits the reply, in the tray once past its deadline (for the window), or a dot on its way
+ * there or back. */
+attemptWhere(a) {
+	if (!this.atts) return null;
+	const A = this.atts, S = this.runState(), X = RUNNING.run.attempts, k = X.k[a], L = A.q.lane, E = A.q.expired, span = A.q.seconds * RUNNING.pace;
+	const list = S.attempts.lane.get(k) || [], n = list.indexOf(a), holder = A.lane.slots[k];
+	if (n >= 0 && holder) return { at: this.gridAt(add(holder.at, L.at), n, L.columns, L.rows, L.spacing), box: A.box };
+	const x = S.attempts.expired.indexOf(a);
+	if (x >= 0) return { at: this.gridAt(A.tray, x, E.columns, E.rows, E.spacing), box: A.box };
+	const dot = { lo: [-0.1, -0.1, -0.1], hi: [0.1, 0.1, 0.1] };
+	if (S.attempts.going.includes(a) && holder) return { at: this.arc(A.from, holder.at, 1 - (X.start[a] - S.t) / span), box: dot };
+	if (S.attempts.back.includes(a) && holder) return { at: this.arc(holder.at, A.from, (S.t - X.end[a]) / span), box: dot };
+	return null;
+}
+/* Every member drawn in the tone of what it is now, every token, every record held and laid out, every read and attempt, every dot; the occurrence
+ * picked lit in the focus color and ringed at its foot. */
+paintRun() {
+	const { R, run } = RUNNING, S = this.runState(), { t, A, tokens } = S, src = R.arrivals.from, lit = this.selected && this.selected[0] === '@' ? this.selected : null;
+	const parts = lit ? lit.split(':') : [], focus = this.runLit();
+	// A record picked once an item has taken it: its item is lit with it, so the person sees where the sale went.
+	const litRec = parts[0] === '@rec' ? this.recordAt(Number(parts[1]), Number(parts[2]), t) : null;
+	const litItem = parts[0] === '@item' ? Number(parts[1]) : litRec && litRec.where === 'carried' && this.opened !== litRec.item ? litRec.item : -1;
+	for (const pop of this.pops.values()) {
+		const p = pop.p, list = [];
+		pop.slots.forEach((s, x) => {
+			let tone;
+			if (p.count.units) { const st = this.runUnitState(s.unit, t); if (st === 'gone') return; tone = this.runTone((p.tones || {})[st]); }
+			else if (p.count.population === src) { const ms = A.members[src]; tone = ms[s.m] >= 0 ? this.runTone(R.states[run.stateIds[ms[s.m]]].tone) : this.runTone(); }
+			else tone = this.runTone();
+			list.push(s.at, lit === '@pop:' + p.id + ':' + x ? focus : tone);
 		});
-		this.runFlows = (SC.flows || []).map((f) => {
-			const g = run.stageIndex.get(f.stage);
-			if (g === undefined) return null;
-			const seen = new Uint8Array(run.N), times = [], items = [];
-			for (let j = 0; j < run.log.t.length; j++) { const i = run.log.i[j]; if (run.log.g[j] === g && !seen[i]) { seen[i] = 1; times.push(run.log.t[j]); items.push(i); } }
-			return { f, times, items };
-		}).filter(Boolean);
-		// Each member's items, in the order they came, for its card.
-		this.byMember = new Map();
-		for (let i = 0; i < run.N; i++) { const m = run.items.member[i]; if (!this.byMember.has(m)) this.byMember.set(m, []); this.byMember.get(m).push(i); }
+		this.runDraw(pop.parts, list);
 	}
-	/* A type's parts, every joint's at home, at a population's size and turn, each with its color (none for a part painted tint, which takes a member's
-	 * tone), and the marker every member wears in its tone. */
-	runParts(objectId, size, facing, marker) {
-		const type = TY[objectId], s = size || 1, Pm = model([0, 0, 0], [s, s, s], [0, (facing || 0) * RAD, 0]);
-		const one = (q, jm) => ({ mesh: this.mesh(q.mesh, meshParameter(q)), m: mul(Pm, jm ? mul(jm, model(q.at, q.size, q.rotate)) : model(q.at, q.size, q.rotate)), color: q.color === 'tint' ? null : colorOf(q.color, P[SP.tints[0]]), glow: q.glow || 0 });
-		const parts = expand(type.parts).map((q) => one(q));
-		for (const j of type.rig.joints) { const jm = this.chainOf(type.rig, null, j.id); for (const q of expand(j.parts)) parts.push(one(q, jm)); }
-		if (marker) parts.push({ mesh: this.mesh(marker.mesh, 0), m: mul(Pm, model(marker.at, marker.size)), color: null, glow: marker.glow || 0 });
-		return parts;
-	}
-	/* The corners of everything the run stands, for the opening shot. */
-	runExtent() {
-		const pts = [];
-		for (const pop of this.pops.values()) for (const s of pop.slots) pts.push(s.at, add(s.at, [0, 1, 0]));
-		for (const pile of this.piles) for (const b of pile.bases) pts.push(b.at);
-		return pts;
-	}
-	/* A palette name's color, else the first tint. */
-	runTone(name) { return P[name] || P[SP.tints[0]]; }
-	/* A unit's state at a moment, as its log says (gone before it was made). */
-	runUnitState(u, t) { let s = 'gone'; for (const [w, x] of u.log) { if (w <= t) s = x; else break; } return s; }
-	/* Every member drawn in the tone of what it is now: a store in its latest batch's state, a unit in its own, the rest in the first tint; every pile a
-	 * token an item, layer on layer, in its state's tone; and a dot for every item on its way into a flow's stage. */
-	paintRun() {
-		const { R, run } = RUNNING, { t, A } = this.runState(), src = R.arrivals.from;
-		for (const pop of this.pops.values()) {
-			const p = pop.p, list = [];
-			if (p.count.units) { for (const s of pop.slots) { const st = this.runUnitState(s.unit, t); if (st !== 'gone') list.push(s.at, this.runTone((p.tones || {})[st])); } }
-			else if (p.count.population === src) { const ms = A.members[src]; for (const s of pop.slots) list.push(s.at, ms[s.m] >= 0 ? this.runTone(R.states[run.stateIds[ms[s.m]]].tone) : this.runTone()); }
-			else for (const s of pop.slots) list.push(s.at, this.runTone());
-			this.runDraw(pop.parts, list);
-		}
-		for (const pile of this.piles) {
-			const q = pile.q, [sx, sy, sz] = q.spacing, layer = q.columns * q.rows, list = [];
-			for (const b of pile.bases) {
-				let i = 0;
-				for (const state of q.states) {
-					let n = 0;
-					for (const x of A.piles) if (x.state === state && (!q.stage || x.stage === q.stage) && (b.k < 0 || x.instance === b.k)) n += x.count;
-					const tone = this.runTone(R.states[state].tone);
-					for (let c = 0; c < n; c++, i++) { const w = i % layer; list.push([b.at[0] + ((w % q.columns) - (q.columns - 1) / 2) * sx, b.at[1] + Math.floor(i / layer) * sy, b.at[2] + (Math.floor(w / q.columns) - (q.rows - 1) / 2) * sz], tone); }
-				}
+	const byPile = new Map();
+	for (const k of tokens) { if (!byPile.has(k.pile)) byPile.set(k.pile, []); byPile.get(k.pile).push(k.at, k.i === litItem ? focus : k.tone); }
+	for (const [pile, list] of byPile) this.runDraw(pile.parts, list);
+	// What every member holds, a token each, shaded as a checkerboard in three dimensions (every token unlike each neighbour beside, behind and above
+	// it), so thousands read as separate records and never as one block; written into one buffer however many.
+	for (const h of S.held) {
+		const pop = h.pop, H = pop.held.q, ms = A.members[src], s0 = pop.p.scale || 1, layer = H.columns * H.rows, [sx, sy, sz] = H.spacing, shade = 1 - (H.shade || 0);
+		if (!pop.held.buf || pop.held.buf.length < h.total * 6) pop.held.buf = new Float32Array(Math.max(h.total * 6, 1024));
+		const buf = pop.held.buf, mine = litRec && litRec.where === 'held' && pop === this.source ? Number(parts[1]) : -1;
+		let j = 0;
+		pop.slots.forEach((s, x) => {
+			const tone = H.tone ? this.runTone(H.tone) : ms && ms[s.m] >= 0 ? this.runTone(R.states[run.stateIds[ms[s.m]]].tone) : this.runTone(), mark = mine === s.m ? Number(parts[2]) - h.from[x] : -1;
+			for (let c = 0; c < h.counts[x]; c++, j += 6) {
+				const w = c % layer, L = Math.floor(c / layer), k = c === mark ? focus : tone, d = ((w % H.columns) + Math.floor(w / H.columns) + L) % 2 ? shade : 1;
+				buf[j] = s.at[0] + (H.at[0] + ((w % H.columns) - (H.columns - 1) / 2) * sx) * s0;
+				buf[j + 1] = s.at[1] + (H.at[1] + L * sy) * s0;
+				buf[j + 2] = s.at[2] + (H.at[2] + (Math.floor(w / H.columns) - (H.rows - 1) / 2) * sz) * s0;
+				buf[j + 3] = k[0] * d; buf[j + 4] = k[1] * d; buf[j + 5] = k[2] * d;
 			}
-			this.runDraw(pile.parts, list);
+		});
+		this.runDrawData(pop.held.parts, buf, h.total);
+	}
+	// The records the opened item carries, laid out over its token, each the record it was at its member, shaded as the member's are.
+	if (this.opened >= 0 && this.source && this.source.held && this.source.held.openParts) {
+		const c = this.recordsOf(this.opened), k = tokens.find((x) => x.i === this.opened), O = this.source.held.q.open, list = [], per = O.columns * O.rows;
+		const dim = k ? scale(k.tone, 1 - (this.source.held.q.shade || 0)) : null;
+		if (k) for (let n = 0; n < c.count; n++) { const w = n % per, odd = ((w % O.columns) + Math.floor(w / O.columns) + Math.floor(n / per)) % 2; list.push(this.gridAt(add(k.at, O.at), n, O.columns, O.rows, O.spacing), litRec && litRec.where === 'carried' && Number(parts[2]) === c.from + n ? focus : odd ? dim : k.tone); }
+		this.runDraw(this.source.held.openParts, list);
+	}
+	// Every status read: a dot on its way, then a token at the thing that answered it.
+	if (this.polls) {
+		const P = this.polls, Q = P.q.pile, pips = [], dots = [];
+		S.reads.piled.forEach((o, n) => pips.push(this.gridAt(P.base, n, Q.columns, Q.rows, Q.spacing), lit === '@read:' + o.i + ':' + o.r ? focus : P.tone));
+		for (const o of S.reads.going) dots.push(this.readDot(o), lit === '@read:' + o.i + ':' + o.r ? focus : P.tone);
+		this.runDraw(P.parts, pips);
+		this.runDraw(this.dotParts, dots);
+	}
+	// Every attempt: a dot to its member, a token in that member's lane while it awaits the reply (a first attempt or a retry), a dot back with the reply,
+	// and a token in the tray once past its deadline.
+	if (this.atts) {
+		const T = this.atts, X = run.attempts, L = T.q.lane, E = T.q.expired, span = T.q.seconds * RUNNING.pace, chips = [], dots = [];
+		const toneOf = (a) => (lit === '@att:' + a ? focus : X.no[a] > 1 ? T.tones.retry : T.tones.first);
+		for (const [k, list] of S.attempts.lane) { const holder = T.lane.slots[k]; if (holder) list.forEach((a, n) => chips.push(this.gridAt(add(holder.at, L.at), n, L.columns, L.rows, L.spacing), toneOf(a))); }
+		S.attempts.expired.forEach((a, n) => chips.push(this.gridAt(T.tray, n, E.columns, E.rows, E.spacing), lit === '@att:' + a ? focus : T.tones.expired));
+		for (const a of S.attempts.going) { const holder = T.lane.slots[X.k[a]]; if (holder) dots.push(this.arc(T.from, holder.at, 1 - (X.start[a] - t) / span), toneOf(a)); }
+		for (const a of S.attempts.back) { const holder = T.lane.slots[X.k[a]]; if (holder) dots.push(this.arc(holder.at, T.from, (t - X.end[a]) / span), toneOf(a)); }
+		this.runDraw(T.parts, chips);
+		this.runDraw(this.dotParts, dots);
+	}
+	// A dot for every item entering a flow's stage.
+	const flowDots = [];
+	for (const fl of this.runFlows) {
+		const span = fl.f.seconds * RUNNING.pace, tone = fl.f.tone ? this.runTone(fl.f.tone) : P[SP.dot.color];
+		let lo = 0, hi = fl.times.length;
+		while (lo < hi) { const mid = (lo + hi) >> 1; if (fl.times[mid] < t) lo = mid + 1; else hi = mid; }
+		for (let j = lo; j < fl.times.length && fl.times[j] < t + span; j++) {
+			const i = fl.items[j], a = this.runEnd(fl.f.from, i), z = this.runEnd(fl.f.to, i);
+			if (a && z) flowDots.push(this.arc(a, z, 1 - (fl.times[j] - t) / span), i === litItem ? focus : tone);
 		}
-		const Dt = SP.dot, r = Dt.radius;
-		for (const fl of this.runFlows) {
-			const span = fl.f.seconds * RUNNING.pace, tone = fl.f.tone ? this.runTone(fl.f.tone) : P[Dt.color];
-			let lo = 0, hi = fl.times.length;
-			while (lo < hi) { const mid = (lo + hi) >> 1; if (fl.times[mid] < t) lo = mid + 1; else hi = mid; }
-			for (let j = lo; j < fl.times.length && fl.times[j] < t + span; j++) {
-				const i = fl.items[j], a = this.runEnd(fl.f.from, i), z = this.runEnd(fl.f.to, i);
-				if (!a || !z) continue;
-				const u = 1 - (fl.times[j] - t) / span, lift = Math.sin(u * Math.PI) * Math.min(SP.edges.liftMax, Math.hypot(z[0] - a[0], z[2] - a[2]) * SP.edges.lift);
-				this.draw('sphere', model([a[0] + (z[0] - a[0]) * u, a[1] + (z[1] - a[1]) * u + lift + r, a[2] + (z[2] - a[2]) * u], [r, r, r]), tone, LY.dots.glow);
-			}
-		}
 	}
-	/* Where a flow's dot starts or ends for an item: a thing's foot, or the item's own member of a population. */
-	runEnd(where, i) {
-		if (where.thing) { const t = this.things.get(where.thing); return t ? xform(this.worldOf(where.thing, this.state, new Map()), [0, 0, 0]) : null; }
-		const pop = this.pops.get(where.population);
-		if (!pop || !pop.p.count.population) return null;
-		const { R, run } = RUNNING, src = run.items.member[i], m = pop.p.count.population === R.arrivals.from ? src : run.memberOf(pop.p.count.population, src);
-		return pop.slots[m] ? pop.slots[m].at : null;
+	this.runDraw(this.dotParts, flowDots);
+	// The occurrence picked, ringed at its foot in the focus color as well, so it is found at once among hundreds of its kind.
+	const picked = lit ? this.runAt(lit) : null;
+	if (picked && picked.at) {
+		const { at, box } = picked, ring = Math.max(0.12, 0.6 * Math.hypot(box.hi[0] - box.lo[0], box.hi[2] - box.lo[2]));
+		this.draw('ring', model([at[0] + (box.lo[0] + box.hi[0]) / 2, at[1] + Math.max(0.02, box.lo[1]), at[2] + (box.lo[2] + box.hi[2]) / 2], [ring, ring, ring]), focus, LY.dots.glow);
 	}
-	/* The instanced painter: one draw a part for every member at once, each member its own place and tone (WebGL's instanced arrays); without them,
-	 * a draw a part a member on the engine's own painter. */
-	runProgram() {
-		if (this.runGL !== undefined) return this.runGL;
-		const gl = this.gl, ext = !this.soft && gl ? gl.getExtension('ANGLE_instanced_arrays') : null;
-		if (!ext) { this.runGL = null; return null; }
-		const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-		const prog = gl.createProgram();
-		gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS_RUN)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS_RUN));
-		['aPosition', 'aNormal', 'aOffset', 'aTone'].forEach((name, i) => gl.bindAttribLocation(prog, i, name));
-		gl.linkProgram(prog);
-		if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-		const loc = {};
-		for (const n of ['uVP', 'uPart', 'uColor', 'uTinted', 'uEmission', 'uEye', 'uLight', 'uRim', 'uShade']) loc[n] = gl.getUniformLocation(prog, n);
-		this.runGL = { prog, ext, loc, buffer: gl.createBuffer() };
-		return this.runGL;
+}
+/* A picked occurrence's tone: the focus color, as a marked edge is drawn, so it stands out among the others of its kind. */
+runLit() { return P[SP.edges.focus.color]; }
+/* Where a flow's dot starts or ends for an item: a thing's foot, or the item's own member of a population. */
+runEnd(where, i) {
+	if (where.thing) return this.things.has(where.thing) ? xform(this.worldOf(where.thing, this.state, new Map()), [0, 0, 0]) : null;
+	const pop = this.pops.get(where.population);
+	if (!pop || !pop.p.count.population) return null;
+	const { R, run } = RUNNING, src = run.items.member[i], m = pop.p.count.population === R.arrivals.from ? src : run.memberOf(pop.p.count.population, src);
+	return pop.slots[m] ? pop.slots[m].at : null;
+}
+/* The instanced painter: one draw a part for every member at once, each member its own place and tone (WebGL's instanced arrays); without them,
+ * a draw a part a member on the engine's own painter. Either way every member is drawn, each its own. */
+runProgram() {
+	if (this.runGL !== undefined) return this.runGL;
+	const gl = this.gl, ext = !this.soft && gl ? gl.getExtension('ANGLE_instanced_arrays') : null;
+	if (!ext) { this.runGL = null; return null; }
+	const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+	const prog = gl.createProgram();
+	gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS_RUN)); gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS_RUN));
+	['aPosition', 'aNormal', 'aOffset', 'aTone'].forEach((name, i) => gl.bindAttribLocation(prog, i, name));
+	gl.linkProgram(prog);
+	if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+	const loc = {};
+	for (const n of ['uVP', 'uPart', 'uColor', 'uTinted', 'uEmission', 'uEye', 'uLight', 'uRim', 'uShade']) loc[n] = gl.getUniformLocation(prog, n);
+	this.runGL = { prog, ext, loc, buffer: gl.createBuffer() };
+	return this.runGL;
+}
+/* Members (a place and a tone each, in a flat list) drawn as one type. */
+runDraw(parts, list) {
+	const n = list.length / 2;
+	if (!n) return;
+	const data = new Float32Array(n * 6);
+	for (let i = 0, j = 0; i < list.length; i += 2, j += 6) { data.set(list[i], j); data.set(list[i + 1], j + 3); }
+	this.runDrawData(parts, data, n);
+}
+/* n members (a place and a tone each, six numbers a member in a buffer) drawn as one type: one instanced draw a part, else member by member. */
+runDrawData(parts, buffer, n) {
+	if (!n) return;
+	const G = this.runProgram();
+	if (!G) { for (let j = 0; j < n * 6; j += 6) { const T = model([buffer[j], buffer[j + 1], buffer[j + 2]], [1, 1, 1], [0, 0, 0]), tone = [buffer[j + 3], buffer[j + 4], buffer[j + 5]]; for (const q of parts) this.draw(q.mesh, mul(T, q.m), q.color || tone, q.glow); } return; }
+	const gl = this.gl, ext = G.ext, data = buffer.length === n * 6 ? buffer : buffer.subarray(0, n * 6), L0 = this.lighting;
+	gl.useProgram(G.prog);
+	gl.uniformMatrix4fv(G.loc.uVP, false, this.vp); gl.uniform3fv(G.loc.uEye, this.eye); gl.uniform3fv(G.loc.uLight, this.light);
+	gl.uniform3fv(G.loc.uRim, P[L0.rim.color]); gl.uniform3fv(G.loc.uShade, [L0.ambient, L0.diffuse, L0.rim.power]);
+	gl.bindBuffer(gl.ARRAY_BUFFER, G.buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+	gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 0); ext.vertexAttribDivisorANGLE(2, 1);
+	gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 24, 12); ext.vertexAttribDivisorANGLE(3, 1);
+	gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+	for (const q of parts) {
+		const b = this.meshes.get(q.mesh);
+		gl.uniformMatrix4fv(G.loc.uPart, false, q.m); gl.uniform3fv(G.loc.uColor, q.color || [1, 1, 1]); gl.uniform1f(G.loc.uTinted, q.color ? 0 : 1); gl.uniform1f(G.loc.uEmission, q.glow);
+		gl.bindBuffer(gl.ARRAY_BUFFER, b.position); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+		gl.bindBuffer(gl.ARRAY_BUFFER, b.normal); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+		ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, b.count, n);
 	}
-	/* Members (a place and a tone each, in a flat list) drawn as one type. */
-	runDraw(parts, list) {
-		const n = list.length / 2;
-		if (!n) return;
-		const G = this.runProgram();
-		if (!G) { for (let i = 0; i < list.length; i += 2) { const T = model(list[i], [1, 1, 1], [0, 0, 0]); for (const q of parts) this.draw(q.mesh, mul(T, q.m), q.color || list[i + 1], q.glow); } return; }
-		const gl = this.gl, ext = G.ext, data = new Float32Array(n * 6), L0 = this.lighting;
-		for (let i = 0, j = 0; i < list.length; i += 2, j += 6) { data.set(list[i], j); data.set(list[i + 1], j + 3); }
-		gl.useProgram(G.prog);
-		gl.uniformMatrix4fv(G.loc.uVP, false, this.vp); gl.uniform3fv(G.loc.uEye, this.eye); gl.uniform3fv(G.loc.uLight, this.light);
-		gl.uniform3fv(G.loc.uRim, P[L0.rim.color]); gl.uniform3fv(G.loc.uShade, [L0.ambient, L0.diffuse, L0.rim.power]);
-		gl.bindBuffer(gl.ARRAY_BUFFER, G.buffer); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-		gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 3, gl.FLOAT, false, 24, 0); ext.vertexAttribDivisorANGLE(2, 1);
-		gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 3, gl.FLOAT, false, 24, 12); ext.vertexAttribDivisorANGLE(3, 1);
-		gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
-		for (const q of parts) {
-			const b = this.meshes.get(q.mesh);
-			gl.uniformMatrix4fv(G.loc.uPart, false, q.m); gl.uniform3fv(G.loc.uColor, q.color || [1, 1, 1]); gl.uniform1f(G.loc.uTinted, q.color ? 0 : 1); gl.uniform1f(G.loc.uEmission, q.glow);
-			gl.bindBuffer(gl.ARRAY_BUFFER, b.position); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
-			gl.bindBuffer(gl.ARRAY_BUFFER, b.normal); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
-			ext.drawArraysInstancedANGLE(gl.TRIANGLES, 0, b.count, n);
-		}
-		ext.vertexAttribDivisorANGLE(2, 0); ext.vertexAttribDivisorANGLE(3, 0); gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3);
-		gl.useProgram(this.prog); gl.enableVertexAttribArray(this.loc.aPosition); gl.enableVertexAttribArray(this.loc.aNormal);
+	ext.vertexAttribDivisorANGLE(2, 0); ext.vertexAttribDivisorANGLE(3, 0); gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3);
+	gl.useProgram(this.prog); gl.enableVertexAttribArray(this.loc.aPosition); gl.enableVertexAttribArray(this.loc.aNormal);
+}
+/* Every occurrence that can be picked now, one at a time and never gathered into one list, however many (a store's every waiting receipt): each by
+ * its own identity at the middle of its box. */
+* runCandidates() {
+	const S = this.runState(), { t } = S, mid = (box) => middleOf([box.lo, box.hi]);
+	for (const pop of this.pops.values()) {
+		const c = mid(pop.box);
+		for (let x = 0; x < pop.slots.length; x++) { const s = pop.slots[x]; if (!s.unit || this.runUnitState(s.unit, t) !== 'gone') yield { id: '@pop:' + pop.p.id + ':' + x, at: add(s.at, c) }; }
 	}
-	/* What of the run can be picked: every member standing now, every pile with something in it. */
-	runPickables() {
-		const { t, A } = this.runState(), out = [];
-		for (const pop of this.pops.values()) pop.slots.forEach((s, x) => { if (!s.unit || this.runUnitState(s.unit, t) !== 'gone') out.push({ id: '@pop:' + pop.p.id + ':' + x, at: add(s.at, [0, 0.5, 0]) }); });
-		for (const pile of this.piles) for (const b of pile.bases) if (A.piles.some((x) => pile.q.states.includes(x.state) && (!pile.q.stage || x.stage === pile.q.stage) && (b.k < 0 || x.instance === b.k))) out.push({ id: '@pile:' + pile.q.id + ':' + b.k, at: b.at });
-		return out;
+	for (const k of S.tokens) yield { id: '@item:' + k.i, at: add(k.at, mid(k.box)) };
+	for (const h of S.held) {
+		const c = mid(h.pop.held.box);
+		for (let x = 0; x < h.pop.slots.length; x++) for (let n = 0; n < h.counts[x]; n++) yield { id: '@rec:' + h.pop.slots[x].m + ':' + (h.from[x] + n), at: add(this.heldAt(h.pop, x, n), c) };
 	}
+	const opened = this.opened >= 0 && this.source && this.source.held && this.source.held.openBox ? S.tokens.find((x) => x.i === this.opened) : null;
+	if (opened) {
+		const r = this.recordsOf(this.opened), c = mid(this.source.held.openBox), O = this.source.held.q.open, base = add(opened.at, O.at);
+		for (let n = 0; n < r.count; n++) yield { id: '@rec:' + r.m + ':' + (r.from + n), at: add(this.gridAt(base, n, O.columns, O.rows, O.spacing), c) };
+	}
+	if (this.polls) {
+		const P = this.polls, Q = P.q.pile, c = mid(P.box);
+		for (let n = 0; n < S.reads.piled.length; n++) { const o = S.reads.piled[n]; yield { id: '@read:' + o.i + ':' + o.r, at: add(this.gridAt(P.base, n, Q.columns, Q.rows, Q.spacing), c) }; }
+		for (const o of S.reads.going) yield { id: '@read:' + o.i + ':' + o.r, at: this.readDot(o) };
+	}
+	if (this.atts) {
+		for (const list of S.attempts.lane.values()) for (const a of list) { const w = this.attemptWhere(a); if (w) yield { id: '@att:' + a, at: add(w.at, mid(w.box)) }; }
+		for (const group of [S.attempts.expired, S.attempts.going, S.attempts.back]) for (const a of group) { const w = this.attemptWhere(a); if (w) yield { id: '@att:' + a, at: add(w.at, mid(w.box)) }; }
+	}
+}
 }
 /* The instanced painter's shaders: the engine's light, a member's place added after its type's part, a part painted tint taking the member's tone. */
 const VS_RUN = 'attribute vec3 aPosition;attribute vec3 aNormal;attribute vec3 aOffset;attribute vec3 aTone;uniform mat4 uVP;uniform mat4 uPart;uniform vec3 uColor;uniform float uTinted;varying vec3 vNormal;varying vec3 vWorld;varying vec3 vColor;void main(){vec4 p=uPart*vec4(aPosition,1.0);vec3 w=p.xyz+aOffset;vWorld=w;vNormal=mat3(uPart)*aNormal;vColor=mix(uColor,aTone,uTinted);gl_Position=uVP*vec4(w,1.0);}';
@@ -732,7 +1029,9 @@ const tools = $$('[data-sl-tool]'), playBtn = $('[data-sl-time="play"]');
 const parts = new Map($$('[data-sl-part]').map((e) => [e.getAttribute('data-sl-part'), e]));
 const rows = $$('[data-sl-series]').map((e) => ({ el: e, series: SC.series.find((s) => s.id === e.getAttribute('data-sl-series')), value: $('[data-sl-value]', e), meter: $('[data-sl-meter]', e) }));
 const panels = new Map($$('[data-sl-choice]').map((e) => [e.getAttribute('data-sl-choice'), e]));
-const modelCard = $('[data-sl-model-card]');
+const modelCard = $('[data-sl-model-card]'), followRun = $('[data-sl-follow-run]'), openRun = $('[data-sl-open-run]');
+// The find is no form of its own (a figure may stand inside a page's form): its field has no name, Enter and its button find.
+const findInput = $('[data-sl-find-input]'), findGo = $('[data-sl-find-go]'), findSaid = $('[data-sl-find-said]');
 /* A moment of the run as the time of day it stands at, to the second. */
 const dayClock = (t) => { const s = ((t % 86400) + 86400) % 86400; return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), Math.floor(s % 60)].map((v) => String(v).padStart(2, '0')).join(':'); };
 let scene = null, playing = false, last = 0, raf = 0, waiting = null, rate = LY.time.speeds[0];
@@ -781,7 +1080,9 @@ const soundFrame = () => {
 };
 try {
 	const artwork = await loadImages(D.artwork);
-	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { keep('follow', false); press(); showFollow(); }, onPick: (id) => pickThing(id) });
+	// beside: where the open card ends over the canvas, so what a run's card frames stands clear of it.
+	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { keep('follow', false); press(); showFollow(); }, onPick: (id) => pickThing(id),
+		beside: () => (card && !card.hidden ? card.getBoundingClientRect().right - host.getBoundingClientRect().left : 0) });
 	// The person who moved the camera keeps it: their choice, kept in this browser, holds from the start of every showing until they ask the camera back
 	// with a camera tool (Top, Tilted, Fit, Follow). Nothing else asks it back: not a jump in time, not the page telling the scene its moment, not a redraw.
 	scene.following = chosen('follow', true);
@@ -789,7 +1090,10 @@ try {
 
 const press = () => { for (const b of tools) if (b.hasAttribute('aria-pressed') && b.getAttribute('data-sl-tool') !== 'expand') b.setAttribute('aria-pressed', String(scene.following && (scene.chosen || scene.opens) === b.getAttribute('data-sl-tool'))); };
 const setLabel = (b, on) => { const label = on ? b.getAttribute('data-sl-on') : b.getAttribute('data-sl-off'); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', label); b.setAttribute('title', label); const word = $('[data-sl-word]', b); if (word) word.textContent = label; };
-const showFollow = () => { for (const b of $$('[data-sl-follow]')) setLabel(b, scene.followId === b.getAttribute('data-sl-follow')); };
+const showFollow = () => {
+	for (const b of $$('[data-sl-follow]')) setLabel(b, scene.followId === b.getAttribute('data-sl-follow'));
+	if (followRun) setLabel(followRun, !!scene.followId && scene.followId === scene.selected);
+};
 const round = (v) => { const k = Math.pow(10, LY.time.decimals); return Math.round(v * k) / k; };
 /* Everything over the canvas that the moment says: the clock, the chapter, the caption, the readout and the card's Now. */
 const show = () => {
@@ -868,45 +1172,87 @@ const loop = (now) => {
 };
 const wake = () => { if (!raf) { last = 0; raf = window.requestAnimationFrame(loop); } };
 
-/* The card of a run's member or pile picked: what it is, and what the run says of it now, in the scene's words. A store: its district, its latest
- * batch and every batch it sent today with its state; a member of another population: what each pile standing at it holds; a unit: its state and the
- * slots it has taken; a pile: how many in each state and the batch there longest. */
+/* The card of a run's occurrence picked: what it is and what the run says of it now, in the world's words, by its own identity, so it stays the same
+ * occurrence whatever happens to it. A store: what it holds and since when, every batch it sent today with its state; a unit: its state and the requests
+ * it holds; a member of another population: what stands at it; a batch: its store and members, what it carries (its first and last receipt), its state
+ * and where it stands, when it was sent, every attempt and what happened to it; a receipt: when it was recorded, its store, and whether it waits or which
+ * batch carries it and that batch's state; a status read: when it was asked, its store, its batch and the batch's state then; an attempt: its batch,
+ * where it went, when it started, its deadline and its outcome. */
 const runCard = (id) => {
 	if (!modelCard) return;
-	const { R, M, run, words: Wm } = RUNNING, { t, A } = scene.runState(), [kind, a, b] = id.split(':'), rows = [], src = R.arrivals.from;
+	const { R, M, run, words: Wm } = RUNNING, S = scene.runState(), { t, A } = S, [kind, a, b] = id.split(':'), rows = [], src = R.arrivals.from;
+	const since = (x) => fill(Wm.since, { time: dayClock(x) }), label = (s) => R.states[s] ? R.states[s].label : s, stateNow = (i, at) => { const x = M.stateOf(run, i, at); return x ? `${label(x.state)} ${since(x.since)}` : Wm.none; };
+	const storeOf = (i) => M.nameOf(run, src, run.items.member[i]);
+	// A count as the page's language groups it (4,388 receipts, not 4388).
+	const n = (x) => Number(x).toLocaleString(document.documentElement.lang || undefined);
 	let what = '', title = '';
-	const since = (x) => fill(Wm.since, { time: dayClock(x) });
 	if (kind === '@pop') {
-		const pop = scene.pops.get(a), s = pop.slots[Number(b)], p = pop.p;
+		const pop = scene.pops.get(a), x = Number(b), s = pop.slots[x], p = pop.p;
 		what = p.label;
 		if (s.unit) {
-			const stage = run.stages[s.unit.g], u = A.units.find((x) => x.stage === stage.id && x.instance === s.k && x.n === s.m), state = scene.runUnitState(s.unit, t);
+			const stage = run.stages[s.unit.g], u = A.units.find((y) => y.stage === stage.id && y.instance === s.k && y.n === s.m), state = scene.runUnitState(s.unit, t);
 			title = fill(Wm.unit, { at: stage.per ? M.nameOf(run, stage.per, s.k) : '', n: s.m + 1 });
-			rows.push([Wm.unitState, Wm.unitStates[state] || state], [Wm.busy, String(u ? u.busy : 0)]);
-		} else if (p.count.population === src) {
-			title = M.nameOf(run, src, s.m);
-			if (R.populations[src].group) rows.push([Wm.group, M.groupName(run, src, M.groupOf(run, src, s.m))]);
-			const today = (scene.byMember.get(s.m) || []).filter((i) => run.items.day[i] === R.time.days - 1 && run.items.arrive[i] <= t);
-			if (!today.length) rows.push([Wm.today, Wm.none]);
-			for (const i of today) { const x = M.stateOf(run, i, t); rows.push([M.idOf(run, i), x ? `${R.states[x.state].label} ${since(x.since)}` : Wm.none]); }
+			rows.push([Wm.unitState, Wm.unitStates[state] || state], [Wm.busy, fill(Wm.count, { n: n(u ? u.busy : 0) })]);
 		} else {
 			title = M.nameOf(run, p.count.population, s.m);
-			for (const pile of scene.piles) if (pile.q.per === p.id) rows.push([pile.q.label, fill(Wm.count, { n: A.piles.filter((x) => pile.q.states.includes(x.state) && (!pile.q.stage || x.stage === pile.q.stage) && x.instance === s.m).reduce((n, x) => n + x.count, 0) })]);
+			if (p.count.population === src) {
+				const h = pop.held ? S.held.find((y) => y.pop === pop) : null;
+				if (h && R.arrivals.carries) rows.push([R.arrivals.carries.label, fill(Wm.held, { n: n(h.counts[x]), time: dayClock(h.since[x]) })]);
+				const today = (scene.byMember.get(s.m) || []).filter((i) => run.items.day[i] === R.time.days - 1 && run.items.arrive[i] <= t);
+				rows.push([Wm.today, today.length ? fill(Wm.count, { n: n(today.length) }) : Wm.none]);
+				for (const i of today) rows.push([M.idOf(run, i), stateNow(i, t)]);
+			} else {
+				for (const other of scene.pops.values()) if (other.p.per === p.id) rows.push([other.p.label, fill(Wm.count, { n: n(other.slots.filter((o) => o.k === s.m && (!o.unit || scene.runUnitState(o.unit, t) !== 'gone')).length) })]);
+				for (const pile of scene.piles) if (pile.q.per === p.id) rows.push([pile.q.label, fill(Wm.count, { n: n(S.tokens.filter((k) => k.pile === pile && k.base.k === s.m).length) })]);
+				if (scene.atts && scene.atts.lane === pop) rows.push([scene.atts.q.label, fill(Wm.count, { n: n((S.attempts.lane.get(s.m) || []).length) })]);
+			}
 		}
+		rows.push([Wm.placement, Wm.illustrative]);
+	} else if (kind === '@rec') {
+		const m = Number(a), g = Number(b), w = scene.recordAt(m, g, t);
+		what = Wm.transaction; title = w.rec.name;
+		rows.push([Wm.recorded, w.where === 'notYet' ? fill(Wm.notYet, { time: dayClock(w.rec.at) }) : dayClock(w.rec.at)], [Wm.from, M.nameOf(run, src, m)]);
+		if (w.where === 'held') rows.push([Wm.now, Wm.waits]);
+		if (w.where === 'carried' && w.item !== undefined) rows.push([Wm.carriedBy, `${M.idOf(run, w.item)} · ${Wm.arrived} ${dayClock(run.items.arrive[w.item])}`], [Wm.then, stateNow(w.item, t)]);
+	} else if (kind === '@read') {
+		const i = Number(a), r = Number(b), tau = scene.readTime(i, r);
+		what = Wm.read; title = fill(SC.polls.name, { item: M.idOf(run, i), n: r + 1 });
+		rows.push([Wm.asked, dayClock(tau)], [Wm.from, storeOf(i)], [Wm.of, M.idOf(run, i)], [Wm.then, stateNow(i, tau)]);
+	} else if (kind === '@att') {
+		const at = Number(a), X = run.attempts, i = X.item[at], end = X.end[at], out = X.out[at];
+		what = Wm.anAttempt; title = fill(SC.attempts.name, { item: M.idOf(run, i), n: X.no[at] });
+		rows.push([Wm.of, M.idOf(run, i)], [Wm.from, storeOf(i)], [Wm.to, M.nameOf(run, scene.atts.lane.p.count.population, X.k[at])],
+			[Wm.started, dayClock(X.start[at])], [Wm.deadline, dayClock(X.start[at] + scene.atts.deadline)],
+			[Wm.now, out !== 0 && end <= t ? `${Wm.outcomes[out === 1 ? 'replied' : 'expired']} · ${dayClock(end)}` : Wm.outcomes.open]);
 	} else {
-		const pile = scene.piles.find((x) => x.q.id === a), k = Number(b), q = pile.q, here = A.piles.filter((x) => q.states.includes(x.state) && (!q.stage || x.stage === q.stage) && (k < 0 || x.instance === k));
-		what = Wm.pile; title = q.label;
-		for (const s of q.states) rows.push([R.states[s].label, fill(Wm.count, { n: here.filter((x) => x.state === s).reduce((n, x) => n + x.count, 0) })]);
-		// Only work still waiting has a batch waiting longest; a pile of finished work has none.
-		const longest = here.filter((x) => R.states[x.state].kind !== 'done').reduce((o, x) => (!o || x.since < o.since ? x : o), null);
-		if (longest) rows.push([Wm.longest, `${M.idOf(run, longest.longest)} ${since(longest.since)}`]);
+		const i = Number(a), x = M.item(run, i), now = M.stateOf(run, i, t), here = S.tokens.find((k) => k.i === i);
+		what = Wm.batch; title = x.id;
+		rows.push([R.populations[src].label, x.member.name]);
+		for (const [pid, m] of Object.entries(x.members)) rows.push([R.populations[pid].label, m.name]);
+		if (R.arrivals.carries) {
+			const c = scene.recordsOf(i), first = c.count ? M.recordOf(run, c.m, c.from).name : Wm.none, last = c.count ? M.recordOf(run, c.m, c.from + c.count - 1).name : Wm.none;
+			rows.push([Wm.carries, fill(Wm.receipts, { first, last, n: n(c.count) })]);
+		}
+		rows.push([Wm.now, now ? `${label(now.state)} ${since(now.since)}` : Wm.none]);
+		if (here) { const with_ = S.tokens.filter((k) => k.pile === here.pile && k.base === here.base).length; rows.push([Wm.here, `${here.pile.q.label} · ${fill(Wm.count, { n: n(with_) })}`]); }
+		rows.push([Wm.arrived, dayClock(x.arrive)]);
+		for (const att of x.attempts) if (att.start <= t) rows.push([fill(Wm.attempt, { n: att.no }), `${att.end <= t ? Wm.outcomes[att.outcome] : Wm.outcomes.open} · ${dayClock(att.start)}`]);
+		rows.push([Wm.history, '']);
+		for (const h of x.history) if (h.at <= t) rows.push([dayClock(h.at), label(h.state)]);
 	}
 	$('[data-sl-mc-kind]', modelCard).textContent = what;
 	$('[data-sl-mc-title]', modelCard).textContent = title;
 	const tpl = $('template[data-sl-mc-row]', modelCard);
 	$('[data-sl-mc-rows]', modelCard).replaceChildren(...rows.map(([k, v]) => { const f = tpl.content.cloneNode(true); $('dt', f).textContent = k; $('dd', f).textContent = v; return f; }));
+	// Show its receipts: on a batch's card (and a receipt's, once a batch carries it), the receipts it carries laid out over it, each the same receipt.
+	if (openRun) {
+		const w = kind === '@rec' ? scene.recordAt(Number(a), Number(b), t) : null, item = kind === '@item' ? Number(a) : w && w.where === 'carried' && w.item !== undefined ? w.item : -1;
+		openRun.hidden = item < 0 || !R.arrivals.carries || !run.items.carried[item];
+		openRun.setAttribute('data-sl-item', String(item));
+		setLabel(openRun, item >= 0 && scene.opened === item);
+	}
 };
-/* The card of a picked thing: its section shows, and the thing plays the action a pick plays; a run's member or pile shows the run's card. */
+/* The card of a picked thing: its section shows, and the thing plays the action a pick plays; a run's occurrence shows the run's card. */
 const pickThing = (id) => {
 	const ran = !!id && id[0] === '@';
 	if (card) card.hidden = !id || (!ran && !parts.has(id));
@@ -915,6 +1261,8 @@ const pickThing = (id) => {
 	for (const [key, el] of scene.labels) el.setAttribute('aria-pressed', String(key === id));
 	scene.play(ran ? null : id || null);
 	if (ran) { scene.selected = id; runCard(id); }
+	scene.measureRoom();
+	showFollow();
 	show();
 	wake();
 };
@@ -926,6 +1274,54 @@ for (const b of $$('[data-sl-follow]')) b.addEventListener('click', () => {
 	scene.following = true; scene.settled = false; keep('follow', true);
 	showFollow(); press(); wake();
 });
+// Follow on a run's card follows the occurrence picked where it stands as the run moves it (a receipt into its batch, the batch through the piles);
+// asked again, it lets go.
+if (followRun) followRun.addEventListener('click', () => {
+	const id = scene.selected;
+	if (!id || id[0] !== '@') return;
+	scene.followId = scene.followId === id ? null : id;
+	scene.following = true; scene.settled = false; keep('follow', true);
+	showFollow(); press(); wake();
+});
+// Show its receipts: the batch's receipts laid out over its token, or put back.
+if (openRun) openRun.addEventListener('click', () => {
+	const item = Number(openRun.getAttribute('data-sl-item'));
+	if (item < 0) return;
+	scene.opened = scene.opened === item ? -1 : item;
+	scene.request(); runCard(scene.selected); wake();
+});
+/* Find: a member by its name (S-066, P2), an item by its identity (S-066·2, also S-066 2 or S-066-2), a receipt (S-066·T437), a status read (S-066·2·R17)
+ * or an attempt (S-066·2·A2), picked and framed where it stands now; the camera goes there once, at the person's asking, and stays theirs. */
+const findRun = (text) => {
+	const { R, M, run, words: Wm } = RUNNING, want = text.trim(), same = (x, y) => x.toUpperCase() === y.toUpperCase(), src = R.arrivals.from;
+	if (!want) return;
+	const memberOf = (name) => { for (const pop of scene.pops.values()) { if (!pop.p.count.population) continue; const x = pop.slots.findIndex((s) => same(M.nameOf(run, pop.p.count.population, s.m), name)); if (x >= 0) return { pop, x }; } return null; };
+	const itemOf = (name) => {
+		let i = M.find(run, name);
+		for (let j = 0; i < 0 && j < run.N; j++) if (same(M.idOf(run, j), name)) i = j;
+		const split = /^(.*?)[\s.\-·,:]+(\d+)$/.exec(name);
+		if (i < 0 && split) { const m = memberOf(split[1]); if (m && m.pop.p.count.population === src) i = (scene.byMember.get(m.pop.slots[m.x].m) || []).find((j) => run.items.day[j] === R.time.days - 1 && run.items.k[j] === Number(split[2])) ?? -1; }
+		return i;
+	};
+	const suffix = (letter) => new RegExp(`^(.*?)[\\s.\\-\\u00b7,:]*${letter}(\\d+)$`, 'i').exec(want);
+	let id = null;
+	const member = memberOf(want);
+	if (member) id = '@pop:' + member.pop.p.id + ':' + member.x;
+	if (!id) { const i = itemOf(want); if (i >= 0) id = '@item:' + i; }
+	const rec = !id && suffix('T'), read = !id && suffix('R'), att = !id && suffix('A');
+	if (!id && rec && R.arrivals.carries) { const m = memberOf(rec[1]); if (m && m.pop.p.count.population === src) { const n = Number(rec[2]); if (n >= 1 && n <= R.arrivals.carries.each) id = '@rec:' + m.pop.slots[m.x].m + ':' + ((R.time.days - 1) * R.arrivals.carries.each + n - 1); } }
+	if (!id && read && SC.polls) { const i = itemOf(read[1]), r = Number(read[2]) - 1; if (i >= 0 && r >= 0 && r < R.arrivals.polls.count) id = '@read:' + i + ':' + r; }
+	if (!id && att && SC.attempts) { const i = itemOf(att[1]), n = Number(att[2]); if (i >= 0) for (let x = run.attemptsFrom[i]; x < run.attemptsFrom[i + 1]; x++) { const a = run.attemptsOrder[x]; if (run.attempts.no[a] === n) { id = '@att:' + a; break; } } }
+	if (findSaid) findSaid.textContent = id ? '' : fill(Wm.notFound, { id: want });
+	if (!id) return;
+	pickThing(id);
+	const pts = scene.runPoints(id);
+	if (pts.length) { const K = VIEWS[scene.chosen || scene.opens]; scene.stop(); scene.following = false; scene.followId = null; press(); showFollow(); void scene.animateTo(scene.inRoom(scene.fitOn(pts, K.tilt, scene.cam.az)), ms()); }
+};
+if (findInput && RUNNING) {
+	findInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); findRun(findInput.value); } });
+	if (findGo) findGo.addEventListener('click', () => findRun(findInput.value));
+}
 
 /* The camera's tools, then the time's. */
 const ms = () => (calm() ? 0 : LY.follow.toolMs);
@@ -972,9 +1368,15 @@ if (arrowsBtn) arrowsBtn.addEventListener('click', () => { scene.arrowsShown = !
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (audio) audio.pause(); soundFrame(); } else wake(); });
 /* A scene the page has put out of sight (an infographic showing its Flat view) takes no keys: they are the view in sight's. */
 const inSight = () => figure.getClientRects().length > 0;
+/* An arrow steps the pick to the nearest object or occurrence that way on the screen, every candidate looked at once and none gathered, so a world of
+ * hundreds of thousands of receipts steps as one of ten does. */
+const toward = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 document.addEventListener('keydown', (e) => {
 	if (!inSight()) return;
 	if (e.key === 'Escape') { if (card && !card.hidden) pickThing(null); else if (figure.classList.contains('is-expanded')) $('[data-sl-tool="expand"]').click(); return; }
+	// What is typed into a field (the find) is the field's, never a key of the scene.
+	if (e.target && e.target.closest && e.target.closest('input')) return;
+	if (toward[e.key] && !e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) { const id = scene.nearest(toward[e.key]); if (id) { e.preventDefault(); pickThing(id); } return; }
 	if ((e.key === ' ' || e.key === 'k') && free(e.target) && !e.altKey && !e.ctrlKey && !e.metaKey && !waiting) { e.preventDefault(); setPlaying(!playing); }
 });
 if (reduced.addEventListener) reduced.addEventListener('change', () => { if (calm()) setPlaying(false); });

@@ -5,7 +5,7 @@
  * (throwaway images, never the design's), each file printed with the page's title and theme and anything the page threw. A walk, not a check. Exit 1
  * when a page answers anything but 200 or throws. Chrome is the one named by CHROME (on the owner's Mac: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome").
  *
- *   node designs/simulation-layer/scripts/look.mjs <out-dir> [--paths "<path>,<path>"] [--theme light] [--width 1440] [--height 1000]
+ *   node designs/simulation-layer/scripts/look.mjs <out-dir> [--paths "<path>,<path>"] [--theme light] [--width 1440] [--height 1000] [--webgl] [--wait <ms>]
  *
  *   --paths   addresses under the design's folder, comma-separated (runs/retail-settlement-sre?scenario=slow-partner&t=18:30); default: the review,
  *             the run at the review's situation, the run under the first scenario at 18:30, and each experiment
@@ -26,6 +26,9 @@ const paths = option('--paths'), theme = option('--theme'), width = Number(optio
 const taps = (option('--tap') ?? '').split(';').filter(Boolean).map((p) => p.split(',').map(Number));
 // --wait <ms>: how long a page plays before its shot (a scene that plays a run moves on as it plays).
 const wait = Number(option('--wait') ?? 0);
+// --webgl: draw with WebGL (on the CPU), as a browser draws a world in 3D; without it a scene falls back to Canvas.
+const webgl = args.includes('--webgl');
+if (webgl) args.splice(args.indexOf('--webgl'), 1);
 const [out] = args;
 if (!out) { console.error('usage: look.mjs <out-dir> [--paths "<path>,<path>"] [--theme light] [--width 1440] [--height 1000]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
@@ -38,7 +41,7 @@ const wanted = paths ? paths.split(',') : [
   ...Object.entries(/** @type {Record<string, any>} */ (L.experiments)).flatMap(([file, set]) => set.experiments.map((/** @type {any} */ x) => `experiments/${file}/${x.id}`)),
 ];
 const server = await start(0);
-const browser = await launch();
+const browser = await launch({ webgl });
 let failed = false;
 const base = new URL(server.url).pathname;
 for (const [n, given] of wanted.entries()) {

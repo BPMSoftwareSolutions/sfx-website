@@ -2,8 +2,9 @@
 /**
  * The workspace coach's engine (src/lib/workspace/coach.js) on the shipped workspace, its coach declaration and the coach policy's words, with
  * the validators of the shipped contracts. What no schema states is proven here: a two-change experiment at the owner's scenario takes the health
- * score from 79 to 90, a change to a lever the goal holds is refused in the policy's own word, a two-change proposal carries what each change did
- * alone (the timeout alone moves the availability part), the schemas a model is asked under hold only the keywords a provider takes and what the
+ * score from 83 to 90 (the dashboard reads the run of the situation, so the score is the run's: queued calls and a floor of 10 pods), a change to a
+ * lever the goal holds is refused in the policy's own word, a two-change proposal carries what each change did alone (the timeout alone moves the
+ * availability part; under the run it moves it only down, so the timeout taken is the one that moves it most from where it stands), the schemas a model is asked under hold only the keywords a provider takes and what the
  * contracts' examples carry, and the state and the result are deterministic. Every expectation is read from the data, the contracts and the
  * policy; no word and no rule of a schema is typed here.
  */
@@ -37,14 +38,14 @@ const g = declared.goals[goal];
 /** The value the goal is read from, at a scenario. @param {Record<string, any>} st */
 const levers = (st) => new Map(/** @type {any[]} */ (st.levers).map((l) => [l.name, l]));
 
-test('a two-change experiment takes the health score from 79 to 90', () => {
+test('a two-change experiment takes the health score from 83 to 90', () => {
   const result = coach.evaluate(SCENARIO, {
-    changes: [{ lever: 'calls', to: 'queued-calls' }, { lever: 'pod-floor', to: 6 }],
+    changes: [{ lever: 'calls', to: 'queued-calls' }, { lever: 'pod-floor', to: 10 }],
     expected: [{ name: 'health-capacity', direction: 'up', why: '' }],
     success: [{ holds: `{${g.value}} >= ${g.target}`, words: '' }],
   });
   assert.ok(result.accepted);
-  assert.equal(result.goal.before, 79);
+  assert.equal(result.goal.before, 83);
   assert.equal(result.goal.after, 90);
   assert.equal(result.goal.reached, true);
   assert.equal(result.success.every((s) => s.met), true);
@@ -66,7 +67,9 @@ test('a two-change proposal carries what each change did alone: the timeout alon
   const st = await coach.state(SCENARIO, undefined, [], '');
   const part = g.parts.find((/** @type {string} */ p) => p.endsWith('availability'));
   const rows = st.leverage.find((/** @type {any} */ l) => l.lever === 'timeout').rows;
-  const best = rows.reduce((/** @type {any} */ a, /** @type {any} */ r) => (r[part] > a[part] ? r : a));
+  // The timeout that moves the availability part most from where it stands, up or down (under the run, availability is whole at the scenario).
+  const now = rows.find((/** @type {any} */ r) => r.to === st.levers.find((/** @type {any} */ l) => l.name === 'timeout').value);
+  const best = rows.reduce((/** @type {any} */ a, /** @type {any} */ r) => (Math.abs(r[part] - now[part]) > Math.abs(a[part] - now[part]) ? r : a));
   const floor = st.leverage.find((/** @type {any} */ l) => l.lever === 'pod-floor').rows.at(-1);
   const result = coach.evaluate(SCENARIO, { changes: [{ lever: 'timeout', to: best.to }, { lever: 'pod-floor', to: floor.to }], expected: [], success: [] });
   assert.ok(result.accepted && result.attribution);

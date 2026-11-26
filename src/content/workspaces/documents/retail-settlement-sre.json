@@ -43,6 +43,22 @@
         "unit": "if({compute} == \"gke\", \"pod\", \"instance\")",
         "interface": "if({partner} == \"file-drop\", \"Batches go to the partner as files\", \"Batches go to the partner's API\")",
         "calls": "if({partner} == \"file-drop\", \"files are prepared, deposited and picked up\", if({calls} == \"direct-calls\", \"each call is made within the store's request\", \"each call is queued behind the claim\"))"
+      },
+      "signals": {
+        "submissions": { "measure": "submissions-a-minute" },
+        "reads": { "measure": "reads-a-minute" },
+        "submission-failures": { "measure": "failed-submissions" },
+        "partner-calls": { "measure": "partner-calls-a-minute" },
+        "partner-timeouts": { "measure": "partner-timeouts" },
+        "latency": { "measure": "partner-reply-ms" },
+        "unconfirmed": { "measure": "acknowledged" },
+        "queue": { "measure": "waiting-dispatch" },
+        "pods": { "measure": "units" },
+        "instances": { "measure": "units" },
+        "oldest-unresolved": { "measure": "oldest-unconfirmed" },
+        "late-batches": { "measure": "late" },
+        "lag": { "measure": "lag" },
+        "files-exchanged": { "measure": "files-an-hour" }
       }
     },
   "theme": "dark",
@@ -236,10 +252,10 @@
       "glyph": "eye",
       "basis": "calculated"
     },
-    "tx-reference": { "label": "Transactions a store records a day that the measured times are for", "is": "600", "unit": "a day", "digits": 0, "basis": "assumption", "about": "The service's times and the partner's replies were measured with stores recording this many transactions a day; more or fewer make a batch's work longer or shorter from there." },
-    "tx-fixed": { "label": "Share of a batch's work that is the same whatever it carries", "is": "0.2", "digits": 2, "basis": "judgment", "about": "The rest of a batch's work, validating, storing and matching each transaction, grows with the transactions it carries." },
-    "tx-factor": { "label": "A batch's work against the measured one", "is": "{tx-fixed} + (1 - {tx-fixed}) * {transactions} / {tx-reference}", "unit": "×", "digits": 2, "about": "How much longer a batch takes to admit and to settle for the transactions it carries: 1 at the measured volume." },
-    "work": { "label": "Work a second at the busiest hour, in requests", "is": "{peak-submissions} * {tx-factor} + {peak-reads}", "unit": "a second", "digits": 1, "about": "Each status read one request, each submission as many as its transactions make it." },
+    "tx-reference": { "label": "Transactions a store records a day that the measured times are for", "is": "600", "unit": "a day", "digits": 0, "glyph": "receipt", "basis": "assumption", "about": "The service's times and the partner's replies were measured with stores recording this many transactions a day; more or fewer make a batch's work longer or shorter from there." },
+    "tx-fixed": { "label": "Share of a batch's work that is the same whatever it carries", "is": "0.2", "digits": 2, "glyph": "equal", "basis": "judgment", "about": "The rest of a batch's work, validating, storing and matching each transaction, grows with the transactions it carries." },
+    "tx-factor": { "label": "A batch's work against the measured one", "is": "{tx-fixed} + (1 - {tx-fixed}) * {transactions} / {tx-reference}", "unit": "×", "digits": 2, "glyph": "calc", "about": "How much longer a batch takes to admit and to settle for the transactions it carries: 1 at the measured volume." },
+    "work": { "label": "Work a second at the busiest hour, in requests", "is": "{peak-submissions} * {tx-factor} + {peak-reads}", "unit": "a second", "digits": 1, "glyph": "workload", "about": "Each status read one request, each submission as many as its transactions make it." },
     "pod-rate": {
       "is": "25",
       "label": "Requests a pod serves",

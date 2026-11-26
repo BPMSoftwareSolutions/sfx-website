@@ -13,11 +13,11 @@
  *   refusedOf(L, title, found, { theme })                   -> html
  */
 import { chart } from '../../../src/lib/workspace/charts.js';
-import { M, runOf, windowOf, signalsOf, summaryOf, evidenceOf, experimentOf, worldOf, thingsOf, situationOf, configurationOf, momentOf, clockOf, timeOf, itemOf, written, workspaceLayer } from './layer.mjs';
+import { M, runOf, windowOf, signalsOf, dashboardOf, summaryOf, evidenceOf, experimentOf, worldOf, thingsOf, situationOf, configurationOf, momentOf, clockOf, timeOf, itemOf, written, workspaceLayer } from './layer.mjs';
 // The world in 3D is a scene of the scene layer, built by that layer's own page builder; its icons are the app's.
 const sceneLayer = await import('../../scene-layer/scripts/layer.mjs');
 const scenePages = await import('../../scene-layer/scripts/pages.mjs');
-const { iconSprite } = await import('../../../src/views/workbench/icons.js');
+const { iconSprite, icon } = await import('../../../src/views/workbench/icons.js');
 
 export const BASE = '/designs/simulation-layer/';
 /** The address keys a page owns; every other member of an address is the workspace's situation. */
@@ -326,9 +326,11 @@ export function worldPageOf(L, sceneId, params, o) {
   const controls = r.records.data.controls.filter((/** @type {any} */ c) => c.kind !== 'switch');
   const field = (/** @type {string} */ name, /** @type {string} */ label, /** @type {string} */ input) => `<label class="field"><span class="field-label">${esc(label)}</span>${input}</label>`;
   const select = (/** @type {string} */ name, /** @type {[string, string][]} */ options, /** @type {string} */ value) => `<select name="${esc(name)}">${options.map(([id, label]) => `<option value="${esc(id)}"${id === value ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select>`;
+  // A count the situation declares has no most (its range only reaches as far as is convenient), so its field takes any value from its least up, a
+  // whole one at a time where its step is 1: 24 transactions a day stands as 24.
   const inputs = controls.map((/** @type {any} */ c) => c.kind === 'choice'
     ? field(c.name, c.label, select(c.name, c.options.map((/** @type {any} */ x) => [x.id, x.label]), String(c.value)))
-    : field(c.name, `${c.label}${c.unit ? ` (${c.unit})` : ''}`, `<input type="number" name="${esc(c.name)}" min="${esc(c.min)}" max="${esc(c.max)}" step="${esc(c.step ?? 1)}" value="${esc(c.value)}">`)).join('');
+    : field(c.name, `${c.label}${c.unit ? ` (${c.unit})` : ''}`, `<input type="number" name="${esc(c.name)}" min="${esc(c.min)}"${c.bounded === false ? '' : ` max="${esc(c.max)}"`} step="${esc(c.step ?? 1)}" value="${esc(c.value)}">`)).join('');
   const WL = workspaceLayer(r.binding.workspace.design), candidates = Object.assign({}, ...Object.values(/** @type {Record<string, any>} */ (WL.choices)).map((c) => c.candidates));
   const decisions = (/** @type {string[]} */ (L.layer.pages.worldDecisions)).map((name) => {
     const d = r.records.data.decisions[name];
@@ -339,7 +341,8 @@ export function worldPageOf(L, sceneId, params, o) {
   const counts = W('worldCounts', { stores: written(r.R.populations.stores?.count ?? 0, 0), regions: written(r.R.populations.regions?.count ?? 0, 0), partners: written(r.R.populations.partners?.count ?? 0, 0), batches: written(r.R.values['batches-a-day'] ?? 0, 0) });
   const body = `<header class="head"><h1 class="title">${esc(scene.title)}</h1><p class="note">${esc(scene.about)}</p><p class="note">${esc(counts)}</p></header>
 ${form}
-<div class="world3d">${figure}</div>`;
+<div class="world3d">${figure}</div>
+${fromRunOf(L, r)}`;
   const crumbs = `<a href="${esc(BASE)}">${W('title')}</a><span class="sep">${W('sep')}</span><span>${esc(scene.title)}</span>`;
   return {
     found: [],
@@ -349,3 +352,44 @@ ${form}
 }
 /** What a world's address carries that is not the situation. */
 const WORLD_OWN = new Set(['scenario', 'theme', 't', 'play', 'choose']);
+
+/**
+ * The dashboard as the run the world plays says it (dashboardOf), under the world: each signal the layer's pages name (data/layer.json
+ * pages.fromRun.signals) from what the run recorded over the dashboard's window (a reply's p95 of every reply the partners gave, each partner's own
+ * beside it, the run's points and the situation's formula drawn together), and each derived value they name (pages.fromRun.derived) worked again
+ * from the run, beside what the formula alone would say. Each value carries its icon and the icons of the signals it reads, the run's or, where the
+ * run does not model one, the formula's; every icon says on hover or keyboard focus what it stands for, from the data, with no script.
+ * @param {any} L @param {any} r
+ */
+function fromRunOf(L, r) {
+  const { W } = wordsOf(L), F = L.layer.pages.fromRun, D = dashboardOf(L, r), run = r.run, decl = r.records.data.decl, vars = D.decl.vars ?? {};
+  /** An icon as a guide: its name on hover, and the lines (each already written as HTML) that say what it stands for. @param {string} glyph @param {string} label @param {string[]} lines @param {string} [tone] */
+  const guide = (glyph, label, lines, tone = '') => `<span class="guide${tone ? ` guide-${tone}` : ''}" tabindex="0" aria-label="${esc(label)}">${String(icon(glyph, 'wb-i-sm'))}<span class="guide-pop" role="tooltip"><b class="guide-title">${esc(label)}</b>${lines.filter(Boolean).map((l) => `<span class="guide-line">${l}</span>`).join('')}</span></span>`;
+  /** A signal's statistics in words: its p95, mean and latest point. @param {any} rec */
+  const stats = (rec) => `${W('statP95')} ${esc(written(rec.p95, rec.digits))} ${esc(rec.unit ?? '')} · ${W('statMean')} ${esc(written(rec.mean, rec.digits))} ${esc(rec.unit ?? '')} · ${W('statNow')} ${esc(written(rec.now, rec.digits))} ${esc(rec.unit ?? '')}`;
+  /** A signal a value reads, as its icon: the run's (its statistics from the run) or the formula's (the run does not model it). @param {string} s @param {boolean} ran */
+  const signalGuide = (s, ran) => { const rec = D.signals[s], glyph = decl[s]?.glyph; return glyph && rec ? guide(glyph, rec.label ?? decl[s].label ?? s, [W(ran ? 'readsRun' : 'readsFormula'), stats(rec)], ran ? 'run' : 'formula') : ''; };
+  const hours = written((r.window[1] - r.window[0]) / 3600, 0), to = clockOf(run, r.window[1]).time;
+  const tiles = (/** @type {string[]} */ (F.signals)).map((name) => {
+    const rec = D.signals[name], own = D.formula.signals[name], o = rec?.observed;
+    if (!rec || !D.fromRun.has(name)) return '';
+    const said = o ? W('observedReplies', { count: written(o.count, 0), hours, to }) : W('observedPoints', { hours, to });
+    const partners = o && o.rows.some((/** @type {any} */ x) => x.name) ? `<table class="grid"><thead><tr><th>${W('colPartner')}</th><th class="n">${W('colReplies')}</th><th class="n">${W('statP95')}</th></tr></thead><tbody>${o.rows.map((/** @type {any} */ x) => `<tr><td>${esc(x.name)}</td><td class="n">${esc(written(x.count, 0))}</td><td class="n">${esc(written(x.p95, rec.digits))} ${esc(rec.unit)}</td></tr>`).join('')}</tbody></table>` : '';
+    const chart = drawn(L, { kind: 'series', lines: [{ label: L.words.lineModel, values: rec.series, tone: 'accent' }, ...(own ? [{ label: L.words.lineWorkspace, values: own.series, tone: 'metal', area: false }] : [])], span: rec.span, end: rec.end, digits: rec.digits, unit: rec.unit });
+    return `<section class="tile"><h3 class="tile-title">${decl[name]?.glyph ? signalGuide(name, true) : ''} ${esc(rec.label)} · ${W('statP95')}</h3>
+<p class="kpi"><b class="kpi-n">${esc(written(rec.p95, rec.digits))}</b> <span class="kpi-unit">${esc(rec.unit)}</span></p><p class="note">${said}</p>${own ? `<p class="note">${W('formulaAlone', { value: written(own.p95, own.digits), unit: own.unit })}</p>` : ''}${partners}${chart}</section>`;
+  }).join('');
+  const bands = /** @type {Record<string, string[]>} */ (F.bands ?? {});
+  /** A derived value as the dashboard writes it: a band in the dashboard's own word for it, else its number and unit. @param {string} name @param {number} v */
+  const value = (name, v) => { const m = D.decl.derived[name], b = bands[name]; return b ? esc(vars[b[Math.max(0, Math.min(b.length - 1, Math.round(v) - 1))]] ?? written(v, 0)) : `${esc(written(v, m.digits ?? 0))}${m.unit ? ` ${esc(m.unit)}` : ''}`; };
+  const rows = (/** @type {string[]} */ (F.derived)).map((name) => {
+    const m = D.decl.derived[name];
+    if (!m) return '';
+    const reads = D.readsOf(name), icons = [...reads.run.map((s) => signalGuide(s, true)), ...reads.formula.map((s) => signalGuide(s, false))].join('');
+    const mark = m.glyph ? guide(m.glyph, m.label, [m.about ? esc(m.about) : '', `<code>${esc(m.is)}</code>`]) : '';
+    return `<tr><th>${mark} ${esc(m.label)}</th><td class="n">${value(name, D.derived[name])}</td><td class="n">${value(name, D.formula.derived[name])}</td><td><span class="reads">${icons}</span></td></tr>`;
+  }).join('');
+  const derivedTile = `<section class="tile"><h3 class="tile-title">${W('fromRunHealth')}</h3><table class="grid"><thead><tr><th></th><th class="n">${W('colFromRun')}</th><th class="n">${W('colFormula')}</th><th>${W('colReads')}</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+  return `<section class="from-run"><h2 class="section">${W('fromRunHeading')}</h2><p class="note">${W('fromRunAbout', { hours, to })}</p>
+<div class="charts">${tiles}${derivedTile}</div>${D.found.length ? `<ul class="found">${D.found.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}</section>`;
+}

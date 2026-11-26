@@ -139,6 +139,7 @@
           "tile": "Tile",
           "result": "Result",
           "formula": "Formula",
+          "measured": "{measure}, as the run measures it",
           "assumption": "Assumption",
           "step": "Step",
           "because": "Because",

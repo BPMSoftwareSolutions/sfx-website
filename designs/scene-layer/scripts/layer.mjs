@@ -73,6 +73,11 @@ function modelProblems(scene, file) {
     if (p.stage && !declared.has(p.stage)) out.push(`${file} pile ${p.id}: the model has no stage ${p.stage}`);
   }
   for (const f of scene.flows ?? []) if (!declared.has(f.stage)) out.push(`${file} flow ${f.id}: the model has no stage ${f.stage}`);
+  // A population that holds what its members record names what the model's items carry; reads are the model's polls; attempts are a call stage's.
+  const model = json(path.join(ROOT, scene.model.file));
+  for (const p of scene.populations ?? []) if (p.holds && model.arrivals.carries?.id !== p.holds.carried) out.push(`${file} population ${p.id}: it holds ${p.holds.carried}, which the model's items do not carry`);
+  if (scene.polls && !model.arrivals.polls) out.push(`${file} polls: the model's items are not asked after (arrivals.polls)`);
+  if (scene.attempts && declared.get(scene.attempts.stage)?.kind !== 'call') out.push(`${file} attempts: ${scene.attempts.stage} is no call stage of the model`);
   return out;
 }
 

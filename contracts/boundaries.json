@@ -110,7 +110,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/policy/infographic/v5.json",
+          "schema": "https://www.sidefx.io/contracts/policy/infographic/v6.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -138,7 +138,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/scene/v4.json",
+          "schema": "https://www.sidefx.io/contracts/content/scene/v5.json",
           "enforcedBy": [
             "runtime-validator"
           ]
@@ -1525,7 +1525,7 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/content/infographic/v4.json",
+          "schema": "https://www.sidefx.io/contracts/content/infographic/v5.json",
           "enforcedBy": [
             "runtime-data",
             "manifest-source",
@@ -3638,7 +3638,7 @@
       "carries": "Declared workspaces, their bindings and block grammar, navigation placements, and request state. Query state is read-only and the same workspace records drive the view and its reports.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/content/workspace/v3.json",
+          "schema": "https://www.sidefx.io/contracts/content/workspace/v4.json",
           "enforcedBy": [
             "runtime-data",
             "editor-bundle"

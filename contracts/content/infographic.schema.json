@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/infographic/v4.json",
+  "$id": "https://www.sidefx.io/contracts/content/infographic/v5.json",
   "title": "An infographic",
   "description": "A 2D infographic is this file and nothing else: what stands where (things, each of a 2D type), what joins them (links), the named paths through them (flows), what happens when (tracks), how the camera follows, the look it is drawn in and the artwork it binds. It may read its structure where it lives (a Learning Studio diagram, laid out by the app's own layout) and add only what it changes. Its words of time are the scene layer's (things, links, tracks, chapters, choices), so one clock (designs/scene-layer/scripts/timeline.js) plays both, and one resolver checks every name it uses (x-ids, x-ref, x-ref-keys).",
   "type": "object",
@@ -345,10 +345,10 @@
         "model",
         "populations"
       ],
-      "description": "The operating world its Spatial view stands: the run of a model of the situation's operation (the workspace's run, when a workspace places it; else the model's defaults), with every member of every population the run counts as its own object, every item the run holds as its own token where it waits, and every item moving as a dot of its own (the scene layer's members model, populations, piles and flows, under the scene contract). Each population names the things it stands in place of, and the run the illustrative item its items stand in place of (stands), and the Spatial view does not stand them, so no one object stands for many (the SRE spatial simulation product specification, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). Its places are in the Spatial view's world units. While a world plays its run, the Spatial view's time is the run's: the traces stay the Flat view's.",
+      "description": "The operating world its Spatial view stands: the run of a model of the situation's operation (the workspace's run, when a workspace places it; else the model's defaults), with every member of every population the run counts as its own object, every item the run holds as its own token where it waits, and every item moving as a dot of its own (the scene layer's members model, populations, piles and flows, under the scene contract), every status read the run asks as its own pip at the thing that answers it, and every attempt of its call stage as its own chip in its partner's lane (polls and attempts), each with its own identity, moment and parent. Each population names the things it stands in place of, and the run the illustrative item its items stand in place of (stands), and the Spatial view does not stand them, so no one object stands for many (the SRE spatial simulation product specification, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). Its places are in the Spatial view's world units. While a world plays its run, the Spatial view's time is the run's: the traces stay the Flat view's.",
       "properties": {
         "model": {
-          "$ref": "https://www.sidefx.io/contracts/content/scene/v4.json#/$defs/run"
+          "$ref": "https://www.sidefx.io/contracts/content/scene/v5.json#/$defs/run"
         },
         "words": {
           "type": "object",
@@ -364,23 +364,29 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/content/scene/v4.json#/$defs/population"
+            "$ref": "https://www.sidefx.io/contracts/content/scene/v5.json#/$defs/population"
           },
           "x-uniqueBy": "id"
         },
         "piles": {
           "type": "array",
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/content/scene/v4.json#/$defs/pile"
+            "$ref": "https://www.sidefx.io/contracts/content/scene/v5.json#/$defs/pile"
           },
           "x-uniqueBy": "id"
         },
         "flows": {
           "type": "array",
           "items": {
-            "$ref": "https://www.sidefx.io/contracts/content/scene/v4.json#/$defs/runFlow"
+            "$ref": "https://www.sidefx.io/contracts/content/scene/v5.json#/$defs/runFlow"
           },
           "x-uniqueBy": "id"
+        },
+        "polls": {
+          "$ref": "https://www.sidefx.io/contracts/content/scene/v5.json#/$defs/polls"
+        },
+        "attempts": {
+          "$ref": "https://www.sidefx.io/contracts/content/scene/v5.json#/$defs/attempts"
         },
         "frame": {
           "type": "array",

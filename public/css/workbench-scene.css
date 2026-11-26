@@ -77,6 +77,7 @@
 .sl-find-said { color: var(--muted); }
 .sl-figure.is-expanded .sl-find { padding: 0 12px; }
 .sl-run-card dl { max-height: 40vh; overflow-y: auto; }
+.sl-run-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 @media (max-width: 900px) {
   .sl-chapter { max-width: calc(100% - 20px); top: 58px; }

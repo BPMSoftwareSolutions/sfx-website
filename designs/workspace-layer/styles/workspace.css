@@ -75,6 +75,9 @@
 .ws-control-value{color:var(--text);font-weight:600;white-space:nowrap}
 .ws-control input[type="range"]{width:100%;margin:0;accent-color:var(--accent-2)}
 .ws-control-select{min-height:32px;max-width:100%;padding:4px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--text);font:inherit;font-size:13px}
+/* A count with no most: its number field, any value from its least up, and the range beside it reaching as far as is convenient. */
+.ws-control-number{min-height:32px;width:100%;box-sizing:border-box;padding:4px 10px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);color:var(--text);font:inherit;font-size:13px;font-variant-numeric:tabular-nums;color-scheme:inherit}
+.ws-control-number:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ws-control-about{color:var(--muted-2);font-size:12px;line-height:1.4}
 .ws-controls-go{justify-self:start}
 .ws-controls-go[hidden]{display:none}

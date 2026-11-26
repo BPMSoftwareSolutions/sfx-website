@@ -140,6 +140,21 @@ The owner, 2026-11-25, on a Retail closing hour world that stood one storefront 
 - **Load is a situation, and it changes the run.** The owner: “we need a situation for transaction per store so that transaction load impacts performance accordingly.” What a store records (transactions a day) is an input; each batch carries what its store recorded since its previous batch (the model's `carries`), and admission and the partner take longer in proportion (a stage's `work`, calibrated at the measured volume so the measured numbers stand there). The dashboard's pods, CPU, capacity, partner reply time and timeouts follow the same factor.
 - **Its places hold as it grows.** A member's place depends only on its number (rows, and blocks that fill square shells), so a population that grows adds members and moves none, and a found or followed member is framed among its neighbors.
 - **Nothing caps a count.** A workspace input that counts what the situation declares takes a reach (how far its range control goes, for convenience) and no max; its number field takes any count.
+- **Every occurrence is its own, to the transaction.** A review of the application (2026-11-25) found four faults:
+  - a receipt picked before Play turned into another when its batch carried it;
+  - a batch's receipts could not be inspected;
+  - a pick at 100 stores × 6,000 sales a day threw;
+  - status reads and partner attempts had no occurrence of their own.
+
+  The owner: “Stop underdeliverying. We need to get this right and thorough.” And: “Make sure it's granular.” Every receipt, status read and attempt is an occurrence with its own identity, its moment and its parent (the batch that carries it, is asked after, or is attempted), in selection and on its card:
+  - a receipt keeps its name and its recorded time while it waits, when a batch carries it, and when the batch's receipts are laid out over it;
+  - a batch of thousands lets each of its receipts be picked;
+  - a pick by click, arrow key or Find gathers no list of every candidate, so it holds at any count.
+- **A tile beside a world reads the run it shows.** A dashboard value beside a world says what the run the person inspects recorded, never a formula's estimate of it (in the app, the dashboard's own tiles):
+  - the partner reply p95 is the p95 of every reply the run recorded in the window;
+  - health and every value derived from the run's signals are worked again from them;
+  - what the run does not model stays the formula's, and says so.
+- **Review fixes are made in the design first.** The owner, on the same review: “Implement this in the design surface so that I can review.” The fixes stand in `designs/simulation-layer` (the world in 3D, its `walk.mjs`, its check) and `designs/scene-layer` (the contract and runtime). The application takes them once the owner has reviewed them there. The owner reviewed them and, 2026-11-26: “Okay, integrate this into the app and close the gap.” In the app: the scene contract v5 (`polls`, `attempts`, a population's `holds.open` and `shade`, the run's words), the runtime (`public/js/scene.js`: ids `@rec`, `@read`, `@att`; Show its receipts; picking that streams its candidates), the world's data, and the dashboard: the workspace's `simulation.signals` (contract v4) names the model's measure for each signal the run supplies, so the dashboard's own tiles, its health, its report and its coach read the run. `test/contracts/simulation-world.test.js` holds the occurrences and the dashboard's reading of the run; `scripts/learning/walk-sre-world.mjs` walks them in the app.
 
 ## How to extend it
 

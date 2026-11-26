@@ -162,15 +162,18 @@ ${(scene.chapters ?? []).length ? '      <p class="sl-chapter" data-sl-chapter a
 ${choices}      <aside class="sl-card" data-sl-card hidden>
         <button type="button" class="wb-icon-btn sl-card-close" data-sl-card-close aria-label="${esc(W.close)}" title="${esc(W.close)}">${str(icon(L.layer.glyphs.close, 'wb-i-sm'))}</button>
 ${cards}
-${model ? `        <section class="sl-part" data-sl-model-card hidden>
+${model ? `        <section class="sl-part sl-run-card" data-sl-model-card hidden>
           <p class="sl-card-kind" data-sl-mc-kind></p>
           <h2 data-sl-mc-title></h2>
           <dl data-sl-mc-rows></dl>
           <template data-sl-mc-row><dt></dt><dd></dd></template>
+          <p class="sl-run-actions"><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sl-follow" data-sl-follow-run aria-pressed="false" aria-label="${esc(W.follow)}" title="${esc(W.follow)}" data-sl-off="${esc(W.follow)}" data-sl-on="${esc(W.following)}">${str(icon(L.layer.glyphs.follow, 'wb-i-sm'))}<span data-sl-word>${esc(W.follow)}</span></button>
+          <button type="button" class="wb-btn wb-btn-ghost wb-btn-sm" data-sl-open-run aria-pressed="false" data-sl-off="${esc(scene.model.words.show)}" data-sl-on="${esc(scene.model.words.hide)}" hidden><span data-sl-word>${esc(scene.model.words.show)}</span></button></p>
         </section>
 ` : ''}      </aside>
     </div>
-    <figcaption class="sl-hint">${esc(W.hint)}</figcaption>
+${model ? `    <div class="sl-find" data-sl-find role="search"><label class="sl-find-label"><span>${esc(scene.model.words.find)}</span><input type="search" class="sl-find-input" data-sl-find-input autocomplete="off" spellcheck="false"></label><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm" data-sl-find-go>${esc(scene.model.words.findButton)}</button><output class="sl-find-said" data-sl-find-said aria-live="polite"></output></div>
+` : ''}    <figcaption class="sl-hint">${esc(W.hint)}</figcaption>
   </figure>`;
   return {
     figure,

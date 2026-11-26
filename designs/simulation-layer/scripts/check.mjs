@@ -15,6 +15,9 @@
  *     review's situation the anchors hold (data/layer.json: the numbers the design states);
  *   - every experiment: both runs hold every check a run is held to, share every item (the same schedule, the same draws), and bear out each of its
  *     holds; and what it watches is measured;
+ *   - every occurrence a world lets a person pick, at the review's situation and at heavy ones: every receipt waiting at its store or carried by
+ *     exactly one batch (recorded before it arrived), every batch asked after as many times as the reads, every attempt numbered in order, and the
+ *     dashboard's partner reply p95 the p95 of every reply the run recorded, with what is derived from it worked from it;
  *   - every page the server builds, at the review's situation: no script, no style attribute, no template placeholder left in its text, and every
  *     class the stylesheet styles drawn by some page and every class a page draws styled;
  *   - nothing but the layer's contracts, data, tools and runtime sits in the design.
@@ -23,7 +26,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { DESIGN, ROOT, M, contracts, loadLayer, runOf, experimentOf, windowOf, workspaceLayer, worldOf, signalsOf, evaluate } from './layer.mjs';
+import { DESIGN, ROOT, M, contracts, loadLayer, runOf, experimentOf, windowOf, workspaceLayer, worldOf, signalsOf, dashboardOf, evaluate } from './layer.mjs';
 import { reviewOf, runPageOf, experimentPageOf, worldPageOf, refusedOf, ROUTES } from './pages.mjs';
 const sceneLayer = await import('../../scene-layer/scripts/layer.mjs');
 
@@ -88,7 +91,8 @@ for (const [id, model] of Object.entries(L.models)) {
 function extremesOf(design, wsId) {
   const WL = workspaceLayer(design), decl = /** @type {any} */ (WL).workspaces[wsId], inputs = effectiveInputs(WL, decl), out = [''];
   for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (inputs))) {
-    if (d.kind === 'number') out.push(`${name}=${d.min}`, `${name}=${d.max}`);
+    // A count with no most is tried as far as its range reaches.
+    if (d.kind === 'number') out.push(`${name}=${d.min}`, `${name}=${d.max ?? d.reach}`);
     else if (d.kind === 'choice') for (const o of d.options) out.push(`${name}=${o.id}`);
     else if (d.kind === 'switch') out.push(`${name}=on`, `${name}=off`);
   }
@@ -233,6 +237,76 @@ for (const [id, w] of Object.entries(L.worlds)) {
     }
   }
   report('worlds', [...new Set(out)], `${built} world pages built, ${members} members stood, each count the situation's`);
+}
+
+// Every occurrence a world lets a person pick is its own, with the identity, time and parent the run gives it (the SRE spatial simulation product
+// specification: every batch, attempt and transaction individually addressable), at the review's situation and at a heavy one (100 stores, 6,000
+// transactions a day each, 24 too): every receipt a store records is waiting at its store or carried by exactly one of its batches, each batch
+// carrying exactly what its store recorded since its previous one, its last receipt recorded before it arrived and the next one after, so a receipt
+// keeps its name and its time when its batch carries it away; every batch is asked after as many times as the situation's reads, every read after the
+// batch arrived; every batch's attempts are numbered 1, 2, … in the order they start, none before the batch arrived, none ending before it started;
+// and the dashboard's partner reply p95 is the p95 of every reply the run recorded in its window (counted here from the run's own requests), with each
+// derived value that reads it worked from that p95, not the formula's.
+{
+  const out = [], review = L.layer.review;
+  let receipts = 0, batches = 0, reads = 0, attempts = 0, replies = 0, situations = 0;
+  for (const more of [{}, { stores: '100', transactions: '6000' }, { stores: '100', transactions: '24' }]) {
+    const p = new URLSearchParams(review.situation);
+    for (const [k, v] of Object.entries(more)) p.set(k, v);
+    const r = runOf(L, review.binding, p.toString()), name = `at ${p}`;
+    if (!r.run) { out.push(...(r.found ?? []).map((f) => `${name}: ${f}`)); continue; }
+    situations++;
+    const run = r.run, I = run.items, R = run.R, C = R.arrivals.carries, src = R.populations[R.arrivals.from], end = R.time.end;
+    if (more.transactions !== undefined && C.each !== Number(more.transactions)) out.push(`${name}: each store records ${C.each} transactions a day, not the ${more.transactions} the address asks for`);
+    for (let m = 0; m < src.count; m++) {
+      let next = M.pending(run, m, 0).from;
+      const first = next;
+      for (let x = run.memberFrom[m]; x < run.memberFrom[m + 1]; x++) {
+        const i = run.memberOrder[x], at = I.arrive[i], before = M.pending(run, m, at - 1e-6), carried = I.carried[i];
+        batches++;
+        if (before.from !== next) { out.push(`${name}: ${M.idOf(run, i)} carries from receipt ${before.from} of its store, and its previous batch carried up to ${next}`); break; }
+        if (before.count !== carried) { out.push(`${name}: ${M.idOf(run, i)} carries ${carried} receipts, and its store had ${before.count} waiting when it arrived`); break; }
+        if (carried > 0 && M.recordOf(run, m, next + carried - 1).at > at) out.push(`${name}: ${M.idOf(run, i)}'s last receipt was recorded after it arrived`);
+        if (M.recordOf(run, m, next + carried).at <= at) out.push(`${name}: the receipt after ${M.idOf(run, i)}'s last was recorded before it arrived, and it does not carry it`);
+        next += carried;
+      }
+      const left = M.pending(run, m, end);
+      if (left.from !== next) out.push(`${name}: store ${m}'s receipts waiting at the end start at ${left.from}, and its last batch carried up to ${next}`);
+      receipts += next - first + left.count;
+    }
+    const P = R.arrivals.polls, want = Number(r.params.reads);
+    if (P.count !== want) out.push(`${name}: every batch is asked after ${P.count} times, and the situation says ${want}`);
+    for (let i = 0; i < run.N; i++) {
+      const x = M.item(run, i).polls;
+      reads += x.count;
+      if (!(x.first > I.arrive[i]) || !(x.every > 0)) { out.push(`${name}: ${M.idOf(run, i)} is asked after before it arrived`); break; }
+      const from = run.attemptsFrom[i], to = run.attemptsFrom[i + 1];
+      for (let y = from; y < to; y++) {
+        const a = run.attemptsOrder[y];
+        attempts++;
+        if (run.attempts.item[a] !== i || run.attempts.no[a] !== y - from + 1) { out.push(`${name}: ${M.idOf(run, i)}'s attempt ${y - from + 1} is numbered ${run.attempts.no[a]}`); break; }
+        if (run.attempts.start[a] < I.arrive[i] || (y > from && run.attempts.start[a] < run.attempts.start[run.attemptsOrder[y - 1]])) out.push(`${name}: ${M.idOf(run, i)}'s attempt ${run.attempts.no[a]} starts out of order`);
+        if (run.attempts.out[a] !== 0 && !(run.attempts.end[a] >= run.attempts.start[a])) out.push(`${name}: ${M.idOf(run, i)}'s attempt ${run.attempts.no[a]} ends before it starts`);
+      }
+    }
+    // The partner reply p95, counted here from the run's own requests.
+    const D = dashboardOf(L, r), lat = D.signals.latency;
+    out.push(...D.found.map((f) => `${name}: dashboard: ${f}`));
+    if (!lat?.observed) { out.push(`${name}: the dashboard's partner reply is not the run's replies`); continue; }
+    const Q = run.requests, xs = [];
+    for (let q = 0; q < Q.item.length; q++) { const t = Q.reply[q]; if (!Number.isNaN(t) && t >= lat.observed.from && t < lat.observed.to) xs.push((t - Q.enq[q]) * 1000); }
+    xs.sort((a, b) => a - b);
+    replies += xs.length;
+    const p95 = xs.length ? Number(xs[Math.min(xs.length - 1, Math.floor(xs.length * 0.95))].toFixed(lat.digits)) : 0;
+    if (lat.observed.count !== xs.length) out.push(`${name}: the dashboard counts ${lat.observed.count} replies in its window, and the run recorded ${xs.length}`);
+    if (lat.p95 !== p95) out.push(`${name}: the dashboard's partner reply p95 is ${lat.p95} ms, and the p95 of the run's ${xs.length} replies is ${p95} ms`);
+    for (const [dname, dm] of Object.entries(/** @type {Record<string, any>} */ (D.decl.derived ?? {}))) {
+      if (!String(dm.is).includes('{latency-p95}')) continue;
+      const v = evaluate(dm.is, (/** @type {string} */ n) => (n === 'latency-p95' ? p95 : D.at(n)));
+      if (Math.abs(Number(v) - D.derived[dname]) > 1e-9) out.push(`${name}: the dashboard's ${dname} is ${D.derived[dname]}, and from the run's p95 it is ${v}`);
+    }
+  }
+  report('occurrences', out, `${situations} situations: ${receipts} receipts each waiting or in one batch, ${batches} batches, ${reads} status reads, ${attempts} attempts numbered in order, ${replies} partner replies behind the dashboard's p95`);
 }
 
 // Nothing but the layer's contracts, data, tools, runtime and stylesheet sits in the design.

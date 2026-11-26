@@ -19,7 +19,10 @@
     "connector",
     "check",
     "evidence-archive",
-    "status-kiosk"
+    "status-kiosk",
+    "transaction-chip",
+    "read-pip",
+    "attempt-chip"
   ],
   "things": [
     {
@@ -168,23 +171,57 @@
     "file": "src/content/simulation/models/retail-closing-day.json",
     "opens": 17.5,
     "pace": 60,
+    "around": 4,
     "words": {
-      "clock": "{time}",
+      "clock": "Simulated {time}",
       "since": "since {time}",
-      "group": "District",
-      "today": "Today's batches",
+      "placement": "Placement",
+      "illustrative": "Illustrative, not a map",
+      "today": "Batches today",
       "none": "None yet",
-      "unit": "{at} · unit {n}",
+      "unit": "No. {n} · {at}",
       "unitState": "State",
-      "busy": "Slots taken",
-      "pile": "Pile",
-      "count": "{n} batches",
-      "longest": "Waiting longest",
+      "busy": "Requests held",
+      "count": "{n}",
+      "batch": "Batch",
+      "now": "Now",
+      "arrived": "Sent",
+      "attempt": "Attempt {n}",
+      "anAttempt": "Partner attempt",
+      "here": "Where it stands",
+      "history": "What happened",
+      "find": "Find a store, batch, receipt, read or attempt",
+      "findButton": "Find",
+      "notFound": "Nothing in this world is named {id}",
+      "carries": "Transactions in it",
+      "held": "{n} since {time}",
+      "transaction": "Transaction",
+      "recorded": "Recorded",
+      "waits": "Waits for its store's next batch",
+      "read": "Status read",
+      "asked": "Asked",
+      "from": "Store",
+      "of": "Of batch",
+      "then": "Its batch then",
+      "started": "Started",
+      "deadline": "Deadline",
+      "ended": "Ended",
+      "to": "To partner",
+      "carriedBy": "Carried by",
+      "receipts": "{first} to {last}, {n} of them",
+      "show": "Show its receipts",
+      "hide": "Hide its receipts",
+      "notYet": "Not recorded yet; it will be at {time}",
       "unitStates": {
         "starting": "Starting",
         "ready": "Ready",
         "busy": "Busy",
         "draining": "Draining"
+      },
+      "outcomes": {
+        "open": "awaiting the reply",
+        "replied": "replied in time",
+        "expired": "past its deadline; the partner may still do the work"
       }
     }
   },
@@ -209,26 +246,60 @@
         1.4
       ],
       "group": {
-        "columns": 6,
+        "size": 100,
         "gap": [
-          2.4,
-          2.4
+          1.0,
+          1.0
         ]
       },
       "marker": {
         "mesh": "box",
         "at": [
           0,
-          3.3,
-          0
+          2.62,
+          -1.48
         ],
         "size": [
-          1.6,
-          0.6,
-          1.6
+          4.4,
+          0.16,
+          0.24
         ],
-        "glow": 0.55
-      }
+        "glow": 0.6
+      },
+      "holds": {
+        "carried": "transactions",
+        "object": "transaction-chip",
+        "at": [
+          0.1,
+          0.12,
+          -0.1
+        ],
+        "columns": 10,
+        "rows": 8,
+        "spacing": [
+          0.42,
+          0.14,
+          0.32
+        ],
+        "scale": 1.4,
+        "shade": 0.42,
+        "open": {
+          "at": [
+            0,
+            0.55,
+            0
+          ],
+          "columns": 16,
+          "rows": 16,
+          "spacing": [
+            0.12,
+            0.07,
+            0.12
+          ],
+          "scale": 0.42
+        }
+      },
+      "placement": "illustrative"
     },
     {
       "id": "regions",
@@ -247,7 +318,8 @@
         12,
         9
       ],
-      "scale": 2
+      "scale": 2,
+      "placement": "illustrative"
     },
     {
       "id": "pods",
@@ -273,7 +345,8 @@
         "busy": "teal",
         "draining": "metal"
       },
-      "scale": 1.6
+      "scale": 1.6,
+      "placement": "illustrative"
     },
     {
       "id": "partners",
@@ -292,7 +365,8 @@
         7,
         9
       ],
-      "scale": 1.5
+      "scale": 1.5,
+      "placement": "illustrative"
     }
   ],
   "piles": [
@@ -457,18 +531,6 @@
       "tone": "blue"
     },
     {
-      "id": "call",
-      "stage": "call",
-      "from": {
-        "thing": "gate"
-      },
-      "to": {
-        "population": "partners"
-      },
-      "seconds": 1.5,
-      "tone": "teal"
-    },
-    {
       "id": "confirm",
       "stage": "reconcile",
       "from": {
@@ -481,6 +543,82 @@
       "tone": "ok"
     }
   ],
+  "polls": {
+    "label": "Status reads",
+    "name": "{item}·R{n}",
+    "from": {
+      "population": "stores"
+    },
+    "to": {
+      "thing": "kiosk"
+    },
+    "seconds": 0.6,
+    "tone": "violet",
+    "pile": {
+      "object": "read-pip",
+      "at": [
+        1.8,
+        0,
+        0
+      ],
+      "columns": 12,
+      "rows": 10,
+      "spacing": [
+        0.13,
+        0.13,
+        0.13
+      ],
+      "scale": 1.4,
+      "window": 60
+    }
+  },
+  "attempts": {
+    "label": "Partner attempts",
+    "name": "{item}·A{n}",
+    "stage": "call",
+    "from": {
+      "thing": "dispatch"
+    },
+    "lane": {
+      "per": "partners",
+      "object": "attempt-chip",
+      "at": [
+        -3.4,
+        0,
+        1.4
+      ],
+      "columns": 6,
+      "rows": 6,
+      "spacing": [
+        0.42,
+        0.16,
+        0.28
+      ],
+      "scale": 1.6
+    },
+    "expired": {
+      "thing": "deadline",
+      "at": [
+        2.0,
+        0,
+        0
+      ],
+      "columns": 8,
+      "rows": 8,
+      "spacing": [
+        0.42,
+        0.16,
+        0.28
+      ],
+      "window": 600
+    },
+    "seconds": 0.8,
+    "tones": {
+      "first": "teal",
+      "retry": "gold",
+      "expired": "stop"
+    }
+  },
   "camera": {
     "view": "tilted",
     "frame": [

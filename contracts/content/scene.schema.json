@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/scene/v4.json",
+  "$id": "https://www.sidefx.io/contracts/content/scene/v5.json",
   "title": "A scene",
   "description": "One scene, whatever it shows, as data: the object types it uses, the things placed in it, the links between things, the paths things move along, its time and the tracks that play on it, and the camera that opens on it; and the layers a scene may add: chapters, choices that branch its time, measured series with a readout and the rules they keep, and camera views of its own. The one runtime (scripts/scene.js) plays every scene under this contract; building a scene writes this and nothing else (docs/contract-driven-spatial.md, a scene is data). The x-ids and x-ref annotations declare the scene's references; scripts/layer.mjs resolves every one, so a new member that names something is checked by declaring it here, with no code.",
   "type": "object",
@@ -566,6 +566,12 @@
       },
       "x-uniqueBy": "id",
       "description": "The run's items moving into a stage, a dot each."
+    },
+    "polls": {
+      "$ref": "#/$defs/polls"
+    },
+    "attempts": {
+      "$ref": "#/$defs/attempts"
     }
   },
   "$defs": {
@@ -1475,6 +1481,7 @@
             "now",
             "arrived",
             "attempt",
+            "anAttempt",
             "here",
             "history",
             "find",
@@ -1486,7 +1493,21 @@
             "held",
             "transaction",
             "recorded",
-            "waits"
+            "waits",
+            "read",
+            "asked",
+            "from",
+            "of",
+            "then",
+            "started",
+            "deadline",
+            "ended",
+            "to",
+            "carriedBy",
+            "receipts",
+            "show",
+            "hide",
+            "notYet"
           ],
           "description": "Every word the scene says of the run, on its clock and its cards.",
           "properties": {
@@ -1546,6 +1567,10 @@
               "$ref": "#/$defs/words",
               "description": "The row of one attempt ({n} its number)."
             },
+            "anAttempt": {
+              "$ref": "#/$defs/words",
+              "description": "The kind one attempt's card names (a partner attempt), beside the attempts' own label for all of them."
+            },
             "here": {
               "$ref": "#/$defs/words",
               "description": "The row of where an item waits: {n} items there, {id} the one there longest."
@@ -1585,6 +1610,62 @@
             "waits": {
               "$ref": "#/$defs/words",
               "description": "What a held thing's card says it waits for (its member's next item)."
+            },
+            "read": {
+              "$ref": "#/$defs/words",
+              "description": "What one status read is called on its card."
+            },
+            "asked": {
+              "$ref": "#/$defs/words",
+              "description": "The row of when a read was asked."
+            },
+            "from": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the member an occurrence came from."
+            },
+            "of": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the item an occurrence is of."
+            },
+            "then": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the state the item stood in at the occurrence."
+            },
+            "started": {
+              "$ref": "#/$defs/words",
+              "description": "The row of when an attempt started."
+            },
+            "deadline": {
+              "$ref": "#/$defs/words",
+              "description": "The row of an attempt's deadline."
+            },
+            "ended": {
+              "$ref": "#/$defs/words",
+              "description": "The row of when an attempt ended."
+            },
+            "to": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the member an attempt went to."
+            },
+            "carriedBy": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the item that carries a record now."
+            },
+            "receipts": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the records an item carries: {first} to {last}, {n} of them."
+            },
+            "show": {
+              "$ref": "#/$defs/words",
+              "description": "The words of the button that lays an item's records out beside it."
+            },
+            "hide": {
+              "$ref": "#/$defs/words",
+              "description": "The words of the button that puts them back."
+            },
+            "notYet": {
+              "$ref": "#/$defs/words",
+              "description": "What a record's card says before it is recorded: {time}."
             },
             "unitStates": {
               "type": "object",
@@ -1758,6 +1839,53 @@
               },
               "uniqueItems": true,
               "description": "The things of the scene's source (an infographic's) these tokens stand in place of: the one object that stood for what is recorded. The scene does not stand them."
+            },
+            "open": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "columns",
+                "rows",
+                "spacing"
+              ],
+              "description": "How the records an item carries stand when its card lays them out: over its token, a token each, in rows of columns and rows a layer, layer on layer, in world units, each the same record (the same identity) it was while it waited at its member.",
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/vec3"
+                },
+                "columns": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "rows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "spacing": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "scale": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                }
+              }
+            },
+            "shade": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How much darker every other held token is, as a checkerboard in three dimensions (each token unlike its neighbours beside, behind and above it, and the same for what an opened item carries), so thousands of tokens read as separate records and never as one block. Absent: 0."
             }
           }
         },
@@ -2016,6 +2144,290 @@
           ]
         }
       ]
+    },
+    "polls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "name",
+        "from",
+        "to",
+        "seconds",
+        "pile"
+      ],
+      "description": "Every request that asks after an item (the model's polls: a store's status reads of its batch), each its own occurrence: named for its item and its place among them, asked at its own moment, a dot from the item's member to the thing that answers over the seconds of play before it, then a token among those answered in the last window, so a busier read load stands more tokens. Each is picked by its identity and its card says its item, when it was asked and the state its item stood in then.",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "An occurrence's name: {item} its item's, {n} its place among its item's (S-066·2·R17)."
+        },
+        "from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "population"
+          ],
+          "properties": {
+            "population": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "description": "Where its dot starts: the item's own member of this population."
+        },
+        "to": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thing"
+          ],
+          "properties": {
+            "thing": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "description": "The thing that answers it."
+        },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60,
+          "description": "Seconds of play its dot travels before it is asked."
+        },
+        "tone": {
+          "type": "string",
+          "description": "The palette name of its dot and token."
+        },
+        "pile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "object",
+            "at",
+            "columns",
+            "rows",
+            "spacing",
+            "window"
+          ],
+          "description": "The occurrences answered in the last window, a token each at the thing, the newest on top.",
+          "properties": {
+            "object": {
+              "type": "string"
+            },
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "window": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 86400,
+              "description": "Seconds of the run a token stays."
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "spacing": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              },
+              "description": "Between tokens along x, y (a layer) and z."
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      }
+    },
+    "attempts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "name",
+        "stage",
+        "from",
+        "lane",
+        "expired",
+        "seconds",
+        "tones"
+      ],
+      "description": "Every attempt of a call of the model (a batch handed to its partner, and every retry), each its own occurrence: named for its item and its number, a dot from where calls leave to its member over the seconds of play before it starts, a token in that member's lane while it awaits the reply, a dot back when it is answered, and a token in the expired tray for a window when it passes its deadline. Each is picked by its identity and its card says its item, where it went, when it started, its deadline and its outcome.",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "An attempt's name: {item} its item's, {n} its number (S-066·2·A2)."
+        },
+        "stage": {
+          "$ref": "#/$defs/id",
+          "description": "The call stage whose attempts these are."
+        },
+        "from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thing"
+          ],
+          "properties": {
+            "thing": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "description": "Where calls leave from."
+        },
+        "lane": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "per",
+            "object",
+            "at",
+            "columns",
+            "rows",
+            "spacing"
+          ],
+          "description": "The attempts awaiting their reply, a token each in front of the member they went to, oldest first.",
+          "properties": {
+            "per": {
+              "$ref": "#/$defs/id"
+            },
+            "object": {
+              "type": "string"
+            },
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "spacing": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              },
+              "description": "Between tokens along x, y (a layer) and z."
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "expired": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thing",
+            "at",
+            "columns",
+            "rows",
+            "spacing",
+            "window"
+          ],
+          "description": "The attempts that passed their deadline in the last window, a token each at the thing (the deadline), the newest on top.",
+          "properties": {
+            "thing": {
+              "$ref": "#/$defs/id"
+            },
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "window": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 86400
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "spacing": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              },
+              "description": "Between tokens along x, y (a layer) and z."
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "tones": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "retry",
+            "expired"
+          ],
+          "properties": {
+            "first": {
+              "type": "string"
+            },
+            "retry": {
+              "type": "string"
+            },
+            "expired": {
+              "type": "string"
+            }
+          },
+          "description": "The palette names of a first attempt, a retry, and one past its deadline."
+        }
+      }
     }
   }
 }

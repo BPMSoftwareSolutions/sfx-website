@@ -132,7 +132,8 @@ export function sceneFigure(L, X, time, simulation = null) {
           <h2 data-sl-mc-title></h2>
           <dl data-sl-mc-rows></dl>
           <template data-sl-mc-row><dt></dt><dd></dd></template>
-          <p><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sl-follow" data-sl-follow-run aria-pressed="false" aria-label="${W.follow}" title="${W.follow}" data-sl-off="${W.follow}" data-sl-on="${W.following}">${icon(S.layer.glyphs.follow, 'wb-i-sm')}<span data-sl-word>${W.follow}</span></button></p>
+          <p class="sl-run-actions"><button type="button" class="wb-btn wb-btn-ghost wb-btn-sm sl-follow" data-sl-follow-run aria-pressed="false" aria-label="${W.follow}" title="${W.follow}" data-sl-off="${W.follow}" data-sl-on="${W.following}">${icon(S.layer.glyphs.follow, 'wb-i-sm')}<span data-sl-word>${W.follow}</span></button>
+          <button type="button" class="wb-btn wb-btn-ghost wb-btn-sm" data-sl-open-run aria-pressed="false" data-sl-off="${run?.show}" data-sl-on="${run?.hide}" hidden><span data-sl-word>${run?.show}</span></button></p>
         </section>` : ''}
       </aside>
     </div>

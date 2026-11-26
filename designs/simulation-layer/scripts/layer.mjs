@@ -10,7 +10,9 @@
  *   const L = loadLayer();                          the contracts, models, bindings, experiments and words; L.found says what failed
  *   const r = runOf(L, binding, query, model?)      the workspace at the address's situation, the model's params from it (and model's own), the run
  *       -> { binding, records, params, words, R, run, window, found }
- *   signalsOf(L, r)      -> { [signal]: { label, unit, digits, span, end, step, series, hours, totals, rows?, rowHours?, names?, now, min, max, mean, p95, sum, change, change-share } }
+ *   signalsOf(L, r)      -> { [signal]: { label, unit, digits, span, end, step, series, hours, totals, rows?, rowHours?, names?, now, min, max, mean, p95, sum, change, change-share,
+ *                             observed? } }   a reply's p95 is of every reply in the window (observed: { from, to, count, rows: [{ name, count, p95 }] })
+ *   dashboardOf(L, r)    -> { signals, derived, fromRun, readsOf(name), formula: { signals, derived } }   the workspace's derived values worked again over the run
  *   summaryOf(L, r)      -> what stands at the window's end: the states, the answers, the attempts, the oldest unresolved, where the time went
  *   evidenceOf(L, r)     -> where work waited most, the item waiting longest there (whole), and where the time went
  *   experimentOf(L, id)  -> { experiment, before, after, compare, watch: [{ measure, before, after }], holds: [{ is, says, held }] }
@@ -30,6 +32,7 @@ const ws = {
   layer: await import(pathToFileURL(path.join(ROOT, 'designs/workspace-layer/scripts/layer.mjs')).href),
   render: await import(pathToFileURL(path.join(ROOT, 'designs/workspace-layer/scripts/render.mjs')).href),
   math: await import(pathToFileURL(path.join(ROOT, 'designs/workspace-layer/scripts/math.mjs')).href),
+  signals: await import(pathToFileURL(path.join(ROOT, 'designs/workspace-layer/scripts/signals.mjs')).href),
 };
 export const evaluate = ws.math.evaluate, truthy = ws.math.truthy;
 
@@ -286,9 +289,92 @@ export function signalsOf(L, r) {
     if (!s || !m) continue;
     const step = s.step * 60, n = Math.max(1, Math.round((s.span * 60) / s.step)), got = M.measure(r.run, m, { from: end - n * step, step, n });
     if (got.found) continue;
-    /** @type {any} */ (out)[name] = { ...recordOf(got.series, { label: s.label, unit: s.unit, digits: s.digits ?? m.digits ?? 1, span: s.span, end: s.end, step: s.step, rows: s.rows ? got.rows : undefined, names: s.names }), measure: map.measure };
+    const rec = { ...recordOf(got.series, { label: s.label, unit: s.unit, digits: s.digits ?? m.digits ?? 1, span: s.span, end: s.end, step: s.step, rows: s.rows ? got.rows : undefined, names: s.names }), measure: map.measure };
+    // A signal that is a quantile of observations (each reply a partner gave) says its window's p95 from the observations themselves: every reply
+    // in the window, not the p95 of each point's own quantile. Its rows say each partner's the same way, each with how many replies it is of.
+    if (m.of === 'reply') Object.assign(rec, observedOf(r.run, m, { from: end - n * step, to: end }, rec.digits));
+    /** @type {any} */ (out)[name] = rec;
   }
   return out;
+}
+
+/**
+ * The p95 of every reply a run recorded in a window (from its start, up to its end), by the engine's own measure over one point that spans the
+ * window, with how many replies there were, and the same for each instance the dependency is per (each partner): its name, its replies, its p95.
+ * @param {any} run @param {any} m a measure of replies @param {{ from: number, to: number }} w @param {number} digits
+ */
+export function observedOf(run, m, w, digits) {
+  const got = M.measure(run, { ...m, q: 0.95, rows: true }, { from: w.from, step: w.to - w.from, n: 1 });
+  const Q = run.requests, k = run.stageIndex.get(m.stage), callee = run.stages[k], counts = new Array(run.instances[k] || 1).fill(0);
+  let count = 0;
+  for (let q = 0; q < Q.item.length; q++) {
+    const t = Q.reply[q];
+    if (Number.isNaN(t) || t < w.from || t >= w.to) continue;
+    count++;
+    counts[callee.per ? run.memberOf(callee.per, run.items.member[Q.item[q]]) : 0]++;
+  }
+  return {
+    p95: round(count ? got.series[0] : 0, digits),
+    observed: { from: w.from, to: w.to, count, rows: counts.map((c, i) => ({ name: callee.per ? M.nameOf(run, callee.per, i) : null, count: c, p95: round(c ? got.rows[i][0] : 0, digits) })) },
+  };
+}
+
+/** The statistics a formula may name of a signal, longest first: {<signal>-change-share} is not {<signal>-change}. */
+const STATS = /-(change-share|now|min|max|mean|p95|sum|change)$/;
+/**
+ * The dashboard as this run says it: every signal the binding maps to a measure is the run's (signalsOf: a reply's p95 from every reply in the
+ * window), every signal combined from those is combined again from them, point by point, as the workspace combines it; and every derived value of
+ * the workspace is worked again, in its declared order, over them. A tile so describes the run the person inspects, never a formula's estimate of
+ * it. A signal the run does not model (no measure is bound to it) stays the situation's formula, and readsOf says, for each derived value, which of
+ * the run's signals it reads and which of the formula's. The situation's own values stand beside each (formula) for reference.
+ * @param {Layer} L @param {any} r
+ */
+export function dashboardOf(L, r) {
+  const WL = workspaceLayer(r.binding.workspace.design), eff = ws.render.effective(WL, WL.workspaces[r.binding.workspace.id]), decl = eff.ws, found = [...eff.found];
+  const data = r.records.data, formula = /** @type {Record<string, any>} */ (data.signals), measured = signalsOf(L, r), values = r.records.values, math = new Set(data.mathNames), decisions = data.decisions;
+  /** @type {Record<string, any>} */
+  const signals = {};
+  /** @type {Record<string, number>} */
+  const derived = {};
+  /** @type {Set<string>} */
+  const fromRun = new Set();
+  /** A decision's own value, as the workspace's formulas name it ({<decision>-<member>}). @param {string} n */
+  const extra = (n) => { for (const d of Object.keys(decisions)) if (n.startsWith(`${d}-`)) { const v = decisions[d][n.slice(d.length + 1)]; if (['number', 'string', 'boolean'].includes(typeof v)) return v; } return undefined; };
+  // What a formula names, in the workspace's own order: an input, a result, a decision's pick, a derived value worked here, a signal's statistic.
+  const at = (/** @type {string} */ n) => (n in values ? values[n] : math.has(n) ? data.facts[n].value : decisions[n] ? decisions[n].pick : n in derived ? derived[n] : ws.signals.statOf(signals, n) ?? extra(n));
+  for (const [name, d] of Object.entries(/** @type {Record<string, any>} */ (decl.signals ?? {}))) {
+    if (measured[name]) { signals[name] = measured[name]; fromRun.add(name); continue; }
+    const from = Object.entries(/** @type {Record<string, string>} */ (d.from ?? {}));
+    if (!from.length || !from.some(([, src]) => fromRun.has(src))) { signals[name] = formula[name]; continue; }
+    const sources = Object.fromEntries(from.map(([alias, src]) => [alias, signals[src]])), first = sources[from[0][0]];
+    if (from.some(([alias]) => !sources[alias])) { signals[name] = undefined; continue; }
+    if (from.some(([alias]) => sources[alias].series.length !== first.series.length)) { found.push(`signal ${name}: its sources do not have the same number of points`); signals[name] = formula[name]; continue; }
+    const floor = d.floor ?? 0;
+    const series = first.series.map((/** @type {number} */ _, /** @type {number} */ i) => { const v = Number(evaluate(String(d.is), (n) => (n in sources ? sources[n].series[i] : at(n)))); return Number.isFinite(v) ? Math.max(floor, v) : floor; });
+    signals[name] = recordOf(series, { label: formula[name]?.label ?? d.label, unit: formula[name]?.unit ?? d.unit, digits: d.digits ?? 1, span: first.span, end: first.end, step: first.step });
+    fromRun.add(name);
+  }
+  for (const [name, m] of Object.entries(/** @type {Record<string, any>} */ (decl.derived ?? {}))) {
+    try { const v = evaluate(m.is, at); if (typeof v !== 'number' || !Number.isFinite(v)) { found.push(`derived ${name}: ${m.is} comes to ${JSON.stringify(v)}, not a number`); derived[name] = 0; } else derived[name] = v; }
+    catch (e) { found.push(`derived ${name}: ${/** @type {Error} */ (e).message}`); derived[name] = 0; }
+  }
+  /** The signals a derived value reads, through the derived values and the combined signals it names: { run: [...], formula: [...] }. @param {string} name */
+  const readsOf = (name) => {
+    const seen = new Set(), sigs = new Set();
+    const signal = (/** @type {string} */ s) => { if (seen.has(`s:${s}`)) return; seen.add(`s:${s}`); const d = decl.signals?.[s]; if (d?.from) for (const src of Object.values(/** @type {Record<string, string>} */ (d.from))) signal(src); else sigs.add(s); };
+    const visit = (/** @type {string} */ f) => {
+      for (const [, n] of String(f).matchAll(/\{([a-z][a-z0-9-]*)\}/g)) {
+        if (seen.has(n)) continue;
+        seen.add(n);
+        if (decl.derived?.[n]) visit(decl.derived[n].is);
+        else if (STATS.test(n) && n.replace(STATS, '') in signals) signal(n.replace(STATS, ''));
+      }
+    };
+    visit(decl.derived?.[name]?.is ?? '');
+    const all = [...sigs].filter((s) => signals[s]);
+    return { run: all.filter((s) => fromRun.has(s)), formula: all.filter((s) => !fromRun.has(s)) };
+  };
+  return { signals, derived, fromRun, at, readsOf, decl, formula: { signals: formula, derived: data.derived }, found };
 }
 
 /**

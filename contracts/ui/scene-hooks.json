@@ -143,12 +143,16 @@
       "purpose": "The run card's Follow: the camera follows the member or item picked where the run moves it, until it is asked again or the camera is moved"
     },
     {
+      "selector": "[data-sl-open-run]",
+      "purpose": "The run card's Show its receipts: the receipts a batch carries laid out over its token, each the same receipt it was at its store, or put back"
+    },
+    {
       "selector": "[data-sl-find-go]",
       "purpose": "The find's button: what the field names is picked and framed once (the find is no form of its own, so a figure inside a page's form never submits it)"
     },
     {
       "selector": "[data-sl-find-input]",
-      "purpose": "The find's field: the name of a member (S-066) or the identity of an item (S-066·2)"
+      "purpose": "The find's field: a store, a batch, a receipt (S-066·T437), a status read (S-066·2·R17) or an attempt (S-066·2·A2), by its identity"
     },
     {
       "selector": "[data-sl-find-said]",
@@ -205,6 +209,10 @@
       "purpose": "Which thing a follow button has the camera follow"
     },
     {
+      "attribute": "data-sl-item",
+      "purpose": "Which batch the run card's Show its receipts opens, put there by the script as the card is drawn (-1 when the card's occurrence has none)"
+    },
+    {
       "attribute": "data-sl-label",
       "purpose": "Which thing a label is for"
     },
@@ -241,6 +249,10 @@
     {
       "attribute": "data-sl-failed",
       "purpose": "On a figure whose scene could not be drawn: the page says so"
+    },
+    {
+      "attribute": "data-sl-item",
+      "purpose": "On the run card's Show its receipts: the batch it opens, -1 when the card's occurrence carries none"
     },
     {
       "attribute": "data-sl-ready",

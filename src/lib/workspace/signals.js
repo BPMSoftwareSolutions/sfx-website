@@ -10,12 +10,16 @@
  * first source's span, step and end, and is nothing (without a finding) when a source is nothing; a source no earlier signal names is a finding.
  * Every number comes from a generator seeded by the signal's name, so the same situation draws the same series every time and a check reads the same
  * words; the generator's own constants (how many points, a spike's shape, a walk's bounds, the rows' spread) are the layer's policy (data/layer.json
- * signals), not literals here. Nothing here is measured: a design of what the dashboard would show, which the build replaces with the estate's own
- * telemetry under the same contract.
+ * signals), not literals here. A signal a run supplies (supply: the workspace's simulation names the model's measure for it) is not generated: it is
+ * the run's measure on the signal's own grid, so every statistic a formula names of it is the run's, and a quantile of observations (each reply a
+ * partner gave) takes its p95 from every observation in the window (the SRE spatial simulation product specification: the dashboard, the world, the
+ * report and the coach describe one run). What no run supplies is a design of what the dashboard would show, which the build replaces with the
+ * estate's own telemetry under the same contract.
  *
  *   import { signalsOf, statOf } from './signals.mjs';
- *   signalsOf(decl, at, finding, policy) -> Record<name, { label, unit, digits, span, end, step, series, hours, totals, rows?, rowHours?, names?, now, min,
- *                                   max, mean, p95, sum, change, change-share } | undefined>   (undefined: a signal whose `when` does not hold)
+ *   signalsOf(decl, at, finding, policy, supply?) -> Record<name, { label, unit, digits, span, end, step, series, hours, totals, rows?, rowHours?, names?,
+ *                                   now, min, max, mean, p95, sum, change, change-share, measure?, measure-label?, observed? } | undefined>
+ *                                   (undefined: a signal whose `when` does not hold); supply(name, grid) -> Supplied | undefined
  *   statOf(signals, name)        -> the statistic a formula names ({submissions-now}, -min, -max, -mean, -p95, -sum, -change, -change-share)
  */
 import { evaluate, truthy } from './math.js';
@@ -76,12 +80,21 @@ const stats = (xs) => {
 };
 
 /**
- * Every signal a workspace declares, generated from the situation, in order: a signal's formulas may name the statistics of the signals before it.
+ * What a run supplies for a signal: the measure's series (and rows) on the signal's grid, the measure (its id and label), and for a quantile of
+ * observations the p95 of every observation in the window and how many there were.
+ * @typedef {{ series: number[], rows?: number[][], measure: string, label: string, p95?: number, observed?: { from: number, to: number, count: number, rows: { name: string | null, count: number, p95: number }[] } }} Supplied
+ */
+
+/**
+ * Every signal a workspace declares, generated from the situation (or supplied by its run), in order: a signal's formulas may name the statistics
+ * of the signals before it, and a signal combined from supplied ones is combined from the run's points.
  * @param {Record<string, any>} decl @param {(name: string) => number | string | boolean | undefined} at @param {(f: string) => void} finding
  * @param {any} P the generator's policy (data/layer.json signals): the points a series has at most, a spike's shape, a walk's bounds, the rows' spread
+ * @param {(name: string, grid: { span: number, step: number, end: number, n: number }) => Supplied | undefined} [supply] the run's measure for a
+ *   signal on its grid (span and end in hours, step in minutes, n points), or nothing for a signal the run does not supply
  * @returns {Record<string, any>}
  */
-export function signalsOf(decl, at, finding, P) {
+export function signalsOf(decl, at, finding, P, supply) {
   /** @type {Record<string, any>} */
   const out = {};
   const look = (/** @type {string} */ name) => { const v = at(name); return v !== undefined ? v : statOf(out, name); };
@@ -101,6 +114,8 @@ export function signalsOf(decl, at, finding, P) {
     /** @type {number[][] | undefined} */
     let rows;
     let span, step, end, digits = d.digits ?? 1;
+    /** @type {Supplied | undefined} */
+    let measured;
     if (d.from !== undefined) {
       // A combined signal: its sources are earlier signals, each under its alias; every point is `is` over that point's values.
       const aliases = Object.entries(/** @type {Record<string, string>} */ (d.from));
@@ -128,10 +143,17 @@ export function signalsOf(decl, at, finding, P) {
       // The span (hours) and the step (minutes) may follow the situation too (a range the person picks); the step keeps a series under 600 points.
       span = Math.max(1, num(d.span, 24, 'span')); step = Math.max(num(d.step, 5, 'step'), (span * 60) / P.points); end = d.end ?? 24;
       const n = Math.max(2, Math.round((span * 60) / step));
-      const o = { share, spikeTo, span, growth, spikes: Math.max(0, Math.round(num(d.spikes, 0, 'spikes'))) }, rnd = random(hash(name) ^ (d.seed ?? 0));
-      series = seriesOf(d, level, n, o, rnd, P).map((v) => round(v, digits));
       const rowCount = Math.max(0, Math.round(num(d.rows, 0, 'rows')));
-      rows = rowCount ? Array.from({ length: rowCount }, (_, r) => seriesOf(d, level * (P.rows[0] + P.rows[1] * ((r * 7) % 5) / 4), n, o, random(hash(`${name}:${r}`)), P).map((v) => round(v, digits))) : undefined;
+      // A signal the run supplies is the run's measure on this same grid; else the generator draws it from its level and shape.
+      measured = supply ? supply(name, { span, step, end, n }) : undefined;
+      if (measured) {
+        series = measured.series.map((v) => round(v, digits));
+        rows = rowCount && measured.rows ? measured.rows.map((r) => r.map((v) => round(v, digits))) : undefined;
+      } else {
+        const o = { share, spikeTo, span, growth, spikes: Math.max(0, Math.round(num(d.spikes, 0, 'spikes'))) }, rnd = random(hash(name) ^ (d.seed ?? 0));
+        series = seriesOf(d, level, n, o, rnd, P).map((v) => round(v, digits));
+        rows = rowCount ? Array.from({ length: rowCount }, (_, r) => seriesOf(d, level * (P.rows[0] + P.rows[1] * ((r * 7) % 5) / 4), n, o, random(hash(`${name}:${r}`)), P).map((v) => round(v, digits))) : undefined;
+      }
     }
     const perHour = Math.max(1, Math.round(60 / step));
     /** Each hour's mean and sum of a series. @param {number[]} xs */
@@ -144,6 +166,11 @@ export function signalsOf(decl, at, finding, P) {
       now: round(s.now, digits), min: round(s.min, digits), max: round(s.max, digits), mean: round(s.mean, digits), p95: round(s.p95, digits), sum: round(s.sum, digits),
       // The change over the span: the last point against the first hour's mean, as a number and as a share of it.
       change: round(s.now - start, digits), 'change-share': start ? round(((s.now - start) / start) * 100, 1) : 0,
+      // A signal the run supplies says which measure (by the model's id and label); a quantile of observations takes its p95 from every observation
+      // in the window and says how many there were, each instance's too.
+      ...(measured ? { measure: measured.measure, 'measure-label': measured.label } : {}),
+      ...(measured?.p95 !== undefined ? { p95: round(measured.p95, digits) } : {}),
+      ...(measured?.observed ? { observed: { ...measured.observed, rows: measured.observed.rows.map((r) => ({ ...r, p95: round(r.p95, digits) })) } } : {}),
     };
   }
   return out;

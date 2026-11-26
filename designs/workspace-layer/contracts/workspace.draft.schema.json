@@ -254,8 +254,7 @@
             "label",
             "kind",
             "default",
-            "min",
-            "max"
+            "min"
           ],
           "properties": {
             "label": {
@@ -272,6 +271,10 @@
             },
             "max": {
               "type": "number"
+            },
+            "reach": {
+              "type": "number",
+              "description": "How far the range control reaches, for convenience only: the value has no most, and a number field beside the range takes any value from min up. A count of what the situation declares (stores, regions, partners, units, transactions) takes reach, never max, so no control caps it (the SRE spatial simulation product specification's POP08)."
             },
             "step": {
               "type": "number",
@@ -295,7 +298,19 @@
               "description": "An artwork asset the infographic layer's catalogs hold (a PhotoCraft tile), drawn beside the control; it stands in for the glyph."
             }
           },
-          "description": "A number in a range, set with a range control."
+          "description": "A number in a range, set with a range control.",
+          "oneOf": [
+            {
+              "required": [
+                "max"
+              ]
+            },
+            {
+              "required": [
+                "reach"
+              ]
+            }
+          ]
         },
         {
           "type": "object",

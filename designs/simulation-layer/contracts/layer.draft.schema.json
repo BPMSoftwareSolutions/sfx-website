@@ -102,7 +102,7 @@
     "pages": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Settings the pages draw by: the themes, the moment's steps (seconds), how many batches a list shows, the kinds of state that count as unresolved, the states and measures the run page charts, the stage numbers it shows (paths into a stage), the charts' size and the mark for a value that is absent.",
+      "description": "Settings the pages draw by: the themes, the moment's steps (seconds), how many batches a list shows, the kinds of state that count as unresolved, the states and measures the run page charts, the stage numbers it shows (paths into a stage), the charts' size and the mark for a value that is absent, and the dashboard as the run says it on a world's page.",
       "required": [
         "themes",
         "moves",
@@ -115,7 +115,8 @@
         "chart",
         "none",
         "worldDecisions",
-        "worldStyles"
+        "worldStyles",
+        "fromRun"
       ],
       "properties": {
         "themes": {
@@ -211,6 +212,44 @@
             "pattern": "^/(public|designs)/[A-Za-z0-9_./-]+\\.css$"
           },
           "description": "The stylesheets a world's page loads before the layer's own: the app's and the scene layer's, which style the scene's figure."
+        },
+        "fromRun": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "signals",
+            "derived"
+          ],
+          "description": "What a world's page shows of the dashboard as the run it plays says it: the signals (each the run's, over the dashboard's window; a reply's p95 of every reply the run recorded), the derived values worked again from the run beside the formula's, and the derived values written as one of the dashboard's own words by their value (a band: 1 the first word, 2 the second, and so on).",
+          "properties": {
+            "signals": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "derived": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "bands": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/id"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
         }
       }
     }

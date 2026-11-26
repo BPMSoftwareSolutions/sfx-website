@@ -1299,7 +1299,7 @@
       "description": "The Learning Studio's Spatial scene: the named colors (resolved to design tokens and the diagram theme), plate tints, world scale, base, rings, fading, light, plates, floor, arcs, dot and camera, held at load (src/policy/learning-spatial.js)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/policy/infographic/v5.json",
+      "schema": "https://www.sidefx.io/contracts/policy/infographic/v6.json",
       "file": "src/policy/infographic.json",
       "description": "The infographic layer's house settings (designs/infographic-layer): where its types, looks, artwork and the Learning Studio's diagrams are read, the layers parts are drawn in, the channels a tween moves, how a flow becomes time, the opening, direction, pacing and camera, the controls, the words, how an infographic is projected as a scene for its Spatial view, the layouts a Reveal flow offers, the themes and the sheet."
     },
@@ -1849,22 +1849,22 @@
       "description": "The look studio of the infographic layer: every color, size, face and paint an infographic is drawn with (src/policy/infographic.json reads every file of src/content/infographic/looks)."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v5.json",
       "file": "src/content/infographic/infographics/case-who-depends.json",
       "description": "The infographic case-who-depends: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v5.json",
       "file": "src/content/infographic/infographics/jdbc-distributed-effects.json",
       "description": "The infographic jdbc-distributed-effects: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v5.json",
       "file": "src/content/infographic/infographics/spring-module-04.json",
       "description": "The infographic spring-module-04: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v5.json",
       "file": "src/content/infographic/infographics/who-depends-on-settlement.json",
       "description": "The infographic who-depends-on-settlement: what stands where, what joins it, its named flows, what happens when, how the camera follows, its look and its artwork, drawn by the infographic layer from this file alone."
     },
@@ -2189,12 +2189,12 @@
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace/v3.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace/v4.json",
       "file": "src/content/workspaces/documents/retail-settlement-stack.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/workspace/v3.json",
+      "schema": "https://www.sidefx.io/contracts/content/workspace/v4.json",
       "file": "src/content/workspaces/documents/retail-settlement-sre.json",
       "description": "Contracted declarative workspace data loaded by the application."
     },
@@ -2224,12 +2224,12 @@
       "description": "The declarative workspace client and its DOM hooks."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v5.json",
       "file": "src/content/infographic/infographics/retail-closing-hour.json",
       "description": "The closing-hour work, its paths and physical objects. The SRE situation binds the values for the Flat drawing and the Spatial inspector."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/infographic/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/infographic/v5.json",
       "file": "src/content/infographic/infographics/retail-settlement-batch.json",
       "description": "The settlement workspace references this figure, its appearance, or its measured text."
     },
@@ -2916,7 +2916,7 @@
       "description": "A Reveal flow's Layout drop-down data (its diagram, its layouts in order and the one shown) is validated before the server draws the figure."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/content/scene/v4.json",
+      "schema": "https://www.sidefx.io/contracts/content/scene/v5.json",
       "out": "src/generated/validators/scene.js",
       "description": "A scene built at runtime from an infographic (its things, links, flows, tracks and camera) is validated before the page carries it."
     },

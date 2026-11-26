@@ -11,7 +11,8 @@ It was built beside the Retail closing hour world that another agent built at th
 ```
 node designs/simulation-layer/scripts/check.mjs                 every check, about 20 s, no browser, no estate
 node --watch designs/simulation-layer/scripts/serve.mjs         http://127.0.0.1:4189/designs/simulation-layer/  (the review, the run pages, the world in 3D)
-node designs/simulation-layer/scripts/look.mjs <out-dir> [--paths "<path>,…"] [--wait <ms>] [--tap "<x>,<y>;…"]   screenshots (CHROME names the browser)
+node designs/simulation-layer/scripts/look.mjs <out-dir> [--paths "<path>,…"] [--wait <ms>] [--tap "<x>,<y>;…"] [--webgl]   screenshots (CHROME names the browser)
+node designs/simulation-layer/scripts/walk.mjs <out-dir> [--only 1,2,3,4]   the world in 3D used as a person uses it, read back against the run, about 3.5 min
 ```
 
 The world in 3D is at `worlds/retail-closing-world?<situation>`: the form above it carries the situation, and Run draws it again.
@@ -149,6 +150,44 @@ The form above the world holds:
 
 The objects are the shared catalog's: the storefront and the clearing house of `src/content/retail-closing-objects.json`, the Learning Studio's pods and gates, and a crate (`designs/scene-layer/data/objects/run-tokens.json`).
 
+### Every occurrence its own
+
+A review of the application (2026-11-25) found:
+- a receipt picked before Play turned into another one when its batch carried it, recorded at a time still to come;
+- a batch's receipts could not be inspected;
+- a pick at 100 stores × 6,000 sales a day threw a RangeError;
+- status reads and partner attempts had no occurrence of their own;
+- the transactions field took steps of 50.
+
+The owner: “Implement this in the design surface so that I can review” and “Make sure it's granular”. In this world every receipt, read and attempt is now its own occurrence: its own name, its own moment, and the batch it belongs to. All of it is data in the world's scene, under the scene layer's contract.
+
+| Occurrence | Named | Its card |
+|---|---|---|
+| A receipt a store records | `S-068·T3` (its store, its number that day) | when it was recorded (or that it is not yet, and when it will be); its store; that it waits for the store's next batch, or the batch that carried it, when that batch was sent, and the batch's state as it moves on |
+| A batch | `S-068·2` | its store, region and partner; its first and last receipt and how many (`S-068·T1 to S-068·T4388, 4,388 of them`); its state, where it stands, when it was sent, every attempt, what happened to it |
+| A status read | `S-068·2·R3` (a pip at the kiosk) | when it was asked, its store, its batch, and the batch's state then |
+| A partner attempt | `S-068·2·A1`, a retry `S-100·1·A2` (a chip in its partner's lane; one past its deadline in the tray there) | its batch, its store, its partner, when it started, its deadline, and its outcome once it has one |
+
+How a person reaches them:
+- **Find** takes every name above.
+- **Show its receipts**, on a batch's card or a carried receipt's, lays the batch's receipts out over it, each still the receipt it was at its store.
+- **The arrow keys** step to the nearest occurrence that way, one receipt at a time among thousands. A click picks too. Neither gathers every candidate at once, so 100 stores × 6,000 a day picks as 10 stores do.
+- A store's held receipts and a batch's laid-out ones are shaded as a three-dimensional checkerboard, so thousands read as separate slips and never as one block.
+- The kiosk's pips are the reads asked in the last minute, so 84 reads a batch stand more than 20.
+- The transactions field takes any whole number (24 stands as 24), with no most.
+
+### The dashboard, from this run
+
+Under the world, the dashboard's values say what this run recorded over the dashboard's window, not what the situation's formulas estimate (`dashboardOf` in `scripts/layer.mjs`):
+- **Partner reply p95** is the p95 of every reply the partners gave in the window: for example, 1,715 ms from 179 replies, where the formula alone says 724 ms. Each partner's own p95 sits beside it, and the chart draws the run's points with the formula's.
+- **Health and its parts** are worked again, in the dashboard's own order and formulas, over the run's signals:
+  - every signal the binding maps to a measure is the run's;
+  - every signal combined from those is combined again;
+  - what the run does not model (CPU and memory) stays the formula's, and its icon says so.
+
+  At 100 stores and 6,000 sales a day the run says health 44 (poor), where the formulas said 85.
+- Each value's icon, and the icons of the signals it reads, open on hover or keyboard focus with what each one stands for.
+
 ## What it costs
 
 | Piece | Size |
@@ -175,7 +214,13 @@ There are no estate reads and no runs. Nothing is written: a run is recomputed f
   - at every hour every batch sent stands in exactly one state;
   - the views agree: a count read as a series ends where a picture of the moment stands, and arrivals read as a rate add up to the batches sent;
   - every measure is a number at every point.
-- **The binding, at 58 situations of the SRE dashboard** (its defaults; every input at its least, its most and each choice; every candidate of every decision): the workspace draws, every param comes to a value, the model resolves and runs with nothing found, and every run holds what the model's run holds. The six anchors hold at the review's situation.
+- **The binding, at 60 situations of the SRE dashboard** (its defaults; every input at its least, its most, or for a count with no most as far as its range reaches, and each choice; every candidate of every decision): the workspace draws, every param comes to a value, the model resolves and runs with nothing found, and every run holds what the model's run holds. The six anchors hold at the review's situation.
+- **Every occurrence,** at the review's situation and at 100 stores with 6,000 and with 24 sales a day:
+  - every receipt a store records waits at its store or is carried by exactly one of its batches;
+  - each batch carries exactly what its store recorded since its previous one, its last receipt recorded before it was sent and the next one after;
+  - every batch is asked after as many times as the situation's reads, each read after the batch arrived;
+  - every batch's attempts are numbered 1, 2, … in the order they start;
+  - the dashboard's partner reply p95 is the p95 of every reply the run recorded in its window, counted from the run's own requests, and every derived value that reads it is worked from it.
 - **Each experiment:** both runs hold, they share every batch, and every claim is borne out.
 - **The world:** every thing is one of the world's, every reading names something the model has, and every sentence is filled at every hour under every scenario.
 - **The pages:** every page builds; the review pages carry no script and no style attribute; the stylesheet and the pages agree on every class.
@@ -188,7 +233,14 @@ There are no estate reads and no runs. Nothing is written: a run is recomputed f
 
 ## Next
 
-1. **The owner tries the world in 3D and the review pages:** 100 stores, then 682, then the slow partner; the run at the review's situation; and the three experiments. They say what is off. Nothing more is built until then.
+1. **Promoted to the application on 2026-11-26, after the owner's review.** The owner: “Okay, integrate this into the app and close the gap.” The app's scene contract (v5: `polls`, `attempts`, a population's `holds.open` and `shade`, the run's words), its runtime (`public/js/scene.js`), the world (`src/content/infographic/infographics/retail-closing-hour.json`) and the dashboard (the workspace's `simulation.signals`, contract v4) carry each piece below, held by `test/contracts/simulation-world.test.js` and walked by `scripts/learning/walk-sre-world.mjs`:
+   - a receipt's identity (`@rec:<store>:<n>`), its card, and Show its receipts;
+   - selection that gathers nothing;
+   - reads and attempts as occurrences;
+   - the checkerboard shade;
+   - the dashboard's values from the run (`dashboardOf`).
+
+   The app's dashboard document gives `tx-reference`, `tx-fixed`, `tx-factor` and `work` their glyphs, as the design's does, and transactions take any whole number.
 2. **Then the build, wiring the run into the world and the dashboard:**
    - the engine and its contracts move into the app;
    - the SRE dashboard declares the model and takes the mapped signals from it, so its tiles, derived values, report and coach read the run;

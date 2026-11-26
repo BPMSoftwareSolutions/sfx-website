@@ -485,474 +485,37 @@
       "description": "How fast the scene plays and the limits its chapters and lines keep. Absent: the layer's house pacing."
     },
     "model": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "file",
-        "opens",
-        "pace",
-        "words"
-      ],
-      "description": "A scene that plays a run of a model. The page carries the model resolved at a situation (script[data-sl-model]), and the page runs it with the simulation layer's engine (public/js/simulation-model.js), so the scene stands what the run says at every moment: its time is the run's window, played at pace seconds of the run a second, opening at an hour of the run's last day; the clock says the time of day. Absent: the scene plays its own tracks only.",
-      "properties": {
-        "file": {
-          "type": "string",
-          "pattern": "^src/content/simulation/models/[a-z0-9-]+\\.json$",
-          "description": "The model the scene plays: the application's model file (src/content/simulation/models), read where it lives. A page of the scene alone runs it at its defaults; a page that holds the scene in a situation runs it at that situation."
-        },
-        "opens": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 24,
-          "description": "The hour of the last day the scene opens at (17.5 is 17:30), held to the window."
-        },
-        "pace": {
-          "type": "number",
-          "exclusiveMinimum": 0,
-          "maximum": 86400,
-          "description": "Seconds of the run a second of play takes."
-        },
-        "words": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "clock",
-            "since",
-            "group",
-            "today",
-            "none",
-            "unit",
-            "unitState",
-            "busy",
-            "pile",
-            "count",
-            "longest",
-            "unitStates"
-          ],
-          "description": "Every word the scene says of the run: the clock (the time of day, {time}), when an item came to stand where it is ({time}), and the rows of a card: a store's district, its batches today (or none), a unit ({at} its region, {n} its number), its state and the slots it has taken, a pile, a count ({n}) and the item there longest.",
-          "properties": {
-            "clock": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "since": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "group": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "today": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "none": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "unit": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "unitState": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "busy": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "pile": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "count": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "longest": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "unitStates": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "starting",
-                "ready",
-                "busy",
-                "draining"
-              ],
-              "properties": {
-                "starting": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                },
-                "ready": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                },
-                "busy": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                },
-                "draining": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                }
-              }
-            }
-          }
-        }
-      }
+      "$ref": "#/$defs/run"
     },
     "populations": {
       "type": "array",
       "x-ids": "populations",
-      "description": "Things that stand as many times as the run says: a member for every member of one of the model's populations, or for every unit a stage of the model has standing at the moment. Members stand in rows of columns, in groups (districts) when a group is given, at a member of another population when they stand per one (the units of each region); each takes the tone of what it is now (the state of its latest item, or its unit's state) on its marker and its parts painted tint. A population of any size is drawn at once.",
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "label",
-          "object",
-          "count",
-          "at",
-          "columns",
-          "spacing"
-        ],
-        "properties": {
-          "id": {
-            "$ref": "#/$defs/id"
-          },
-          "label": {
-            "$ref": "#/$defs/words"
-          },
-          "object": {
-            "type": "string",
-            "x-ref": "objects",
-            "description": "The type every member stands as."
-          },
-          "count": {
-            "type": "object",
-            "additionalProperties": false,
-            "description": "How many members: those of a population of the model, or the units a stage of the model has standing.",
-            "properties": {
-              "population": {
-                "$ref": "#/$defs/id"
-              },
-              "units": {
-                "$ref": "#/$defs/id"
-              }
-            },
-            "oneOf": [
-              {
-                "required": [
-                  "population"
-                ]
-              },
-              {
-                "required": [
-                  "units"
-                ]
-              }
-            ]
-          },
-          "at": {
-            "$ref": "#/$defs/vec3"
-          },
-          "facing": {
-            "type": "number",
-            "minimum": -360,
-            "maximum": 360
-          },
-          "scale": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "maximum": 100
-          },
-          "columns": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1000,
-            "description": "Members a row (of a group, when there are groups)."
-          },
-          "spacing": {
-            "type": "array",
-            "minItems": 2,
-            "maxItems": 2,
-            "items": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "maximum": 1000
-            },
-            "description": "Between members along x and z."
-          },
-          "group": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "columns",
-              "gap"
-            ],
-            "description": "Members in the groups the model gathers them in (a district of stores): each group its own block, the blocks as square as the most a row (columns) allows, a gap between.",
-            "properties": {
-              "columns": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 1000
-              },
-              "gap": {
-                "type": "array",
-                "minItems": 2,
-                "maxItems": 2,
-                "items": {
-                  "type": "number",
-                  "minimum": 0,
-                  "maximum": 1000
-                }
-              }
-            }
-          },
-          "per": {
-            "type": "string",
-            "x-ref": "populations",
-            "description": "The members stand at the member of this population they belong to (the units of a region stand in that region), at at from it."
-          },
-          "marker": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "mesh",
-              "at",
-              "size"
-            ],
-            "description": "A part every member wears in the tone of what it is now.",
-            "properties": {
-              "mesh": {
-                "enum": [
-                  "box",
-                  "cylinder",
-                  "sphere",
-                  "hex",
-                  "ring"
-                ]
-              },
-              "at": {
-                "$ref": "#/$defs/vec3"
-              },
-              "size": {
-                "$ref": "#/$defs/vec3"
-              },
-              "glow": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 1
-              }
-            }
-          },
-          "tones": {
-            "type": "object",
-            "description": "A unit's state (starting, ready, busy, draining) and the palette name it takes; an item's state takes its tone from the model.",
-            "propertyNames": {
-              "enum": [
-                "starting",
-                "ready",
-                "busy",
-                "draining"
-              ]
-            },
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "align": {
-            "enum": [
-              "start",
-              "center",
-              "end"
-            ],
-            "description": "Where the members stand from at along x: centred on it (absent), to its right (start) or to its left (end), so a population that grows grows away from what stands beside it."
-          }
-        }
-      }
+        "$ref": "#/$defs/population"
+      },
+      "description": "Things that stand as many times as the run says: every member its own object."
     },
     "piles": {
       "type": "array",
       "x-ids": "piles",
-      "description": "The items of the run standing in some states (at a stage, when one is named), one token for every item, in rows of columns and rows a layer, layer on layer, each in its state's tone: at at, or at the member of a population they belong to (a partner's own pile). Exact: a pile of 101 is 101 tokens.",
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "label",
-          "states",
-          "object",
-          "at",
-          "columns",
-          "rows",
-          "spacing"
-        ],
-        "properties": {
-          "id": {
-            "$ref": "#/$defs/id"
-          },
-          "label": {
-            "$ref": "#/$defs/words"
-          },
-          "states": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "$ref": "#/$defs/id"
-            }
-          },
-          "stage": {
-            "$ref": "#/$defs/id"
-          },
-          "object": {
-            "type": "string",
-            "x-ref": "objects"
-          },
-          "at": {
-            "$ref": "#/$defs/vec3"
-          },
-          "per": {
-            "type": "string",
-            "x-ref": "populations"
-          },
-          "columns": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1000
-          },
-          "rows": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1000
-          },
-          "spacing": {
-            "type": "array",
-            "minItems": 3,
-            "maxItems": 3,
-            "items": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "maximum": 100
-            },
-            "description": "Between tokens along x, y (a layer) and z."
-          },
-          "scale": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "maximum": 100
-          }
-        }
-      }
+        "$ref": "#/$defs/pile"
+      },
+      "description": "The run's items where they stand, a token each."
     },
     "flows": {
       "type": "array",
       "x-ids": "runFlows",
-      "description": "Items moving as the run moves them: a dot for every item that enters a stage of the model, travelling from where it was to where it goes over the seconds of play before it enters, so a busier minute sends more dots.",
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "stage",
-          "from",
-          "to",
-          "seconds"
-        ],
-        "properties": {
-          "id": {
-            "$ref": "#/$defs/id"
-          },
-          "stage": {
-            "$ref": "#/$defs/id"
-          },
-          "from": {
-            "type": "object",
-            "additionalProperties": false,
-            "description": "Where a dot of a flow goes from or to: a thing of the scene, or a population, the member of it the item went to.",
-            "properties": {
-              "thing": {
-                "$ref": "#/$defs/id",
-                "x-ref": "things"
-              },
-              "population": {
-                "$ref": "#/$defs/id",
-                "x-ref": "populations"
-              }
-            },
-            "oneOf": [
-              {
-                "required": [
-                  "thing"
-                ]
-              },
-              {
-                "required": [
-                  "population"
-                ]
-              }
-            ]
-          },
-          "to": {
-            "type": "object",
-            "additionalProperties": false,
-            "description": "Where a dot of a flow goes from or to: a thing of the scene, or a population, the member of it the item went to.",
-            "properties": {
-              "thing": {
-                "$ref": "#/$defs/id",
-                "x-ref": "things"
-              },
-              "population": {
-                "$ref": "#/$defs/id",
-                "x-ref": "populations"
-              }
-            },
-            "oneOf": [
-              {
-                "required": [
-                  "thing"
-                ]
-              },
-              {
-                "required": [
-                  "population"
-                ]
-              }
-            ]
-          },
-          "seconds": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "maximum": 60
-          },
-          "tone": {
-            "type": "string"
-          }
-        }
-      }
+        "$ref": "#/$defs/runFlow"
+      },
+      "description": "The run's items moving into a stage, a dot each."
+    },
+    "polls": {
+      "$ref": "#/$defs/polls"
+    },
+    "attempts": {
+      "$ref": "#/$defs/attempts"
     },
     "camera": {
       "type": "object",
@@ -1804,6 +1367,1029 @@
         }
       },
       "description": "A rule of the direction: when this happens, the camera turns to it."
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "opens",
+        "pace",
+        "around",
+        "words"
+      ],
+      "description": "A scene that plays a run of a model (the product specification for spatial simulation, designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md). The page carries the model resolved at its situation, and the simulation engine (public/js/simulation-model.js) runs it in the page, the same run every other view of the situation reads: its time is the run's window, played at pace seconds of the run a second, opening at an hour of the run's last day. Everything a population, a pile or a flow stands is what the run says at that moment. Absent: the scene plays its own tracks only.",
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^src/content/simulation/models/[a-z0-9-]+\\.json$",
+          "description": "The model the scene plays: the application's model file (src/content/simulation/models), read where it lives. A scene shown alone runs it at its defaults; one shown in a situation (a workspace's) runs it at that situation."
+        },
+        "opens": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "The hour of the run's last day the scene opens at (17.5 is 17:30), held to the window."
+        },
+        "pace": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 86400,
+          "description": "Seconds of the run a second of play takes. Playing faster never changes what the run says."
+        },
+        "stands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "description": "The things of the scene's source (an infographic's) that the run's items stand in place of: one illustrative item, where every item of the run now stands as its own token. The scene does not stand them, nor anything on them."
+        },
+        "around": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "description": "How far round a member or an item the camera frames it when the person finds it or follows it, in world units, so it is seen among its neighbors."
+        },
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clock",
+            "since",
+            "placement",
+            "illustrative",
+            "today",
+            "none",
+            "unit",
+            "unitState",
+            "busy",
+            "count",
+            "batch",
+            "now",
+            "arrived",
+            "attempt",
+            "anAttempt",
+            "here",
+            "history",
+            "find",
+            "findButton",
+            "notFound",
+            "unitStates",
+            "outcomes",
+            "carries",
+            "held",
+            "transaction",
+            "recorded",
+            "waits",
+            "read",
+            "asked",
+            "from",
+            "of",
+            "then",
+            "started",
+            "deadline",
+            "ended",
+            "to",
+            "carriedBy",
+            "receipts",
+            "show",
+            "hide",
+            "notYet"
+          ],
+          "description": "Every word the scene says of the run, on its clock and its cards.",
+          "properties": {
+            "clock": {
+              "$ref": "#/$defs/words",
+              "description": "The clock: the simulated time of day ({time}), said as simulated, so playback is never taken for observed time."
+            },
+            "since": {
+              "$ref": "#/$defs/words",
+              "description": "When an item came to stand where it is ({time})."
+            },
+            "placement": {
+              "$ref": "#/$defs/words",
+              "description": "The row that says where a member stands."
+            },
+            "illustrative": {
+              "$ref": "#/$defs/words",
+              "description": "What that row says of a population placed for legibility, not by supplied geography."
+            },
+            "today": {
+              "$ref": "#/$defs/words",
+              "description": "The row heading a member's batches today."
+            },
+            "none": {
+              "$ref": "#/$defs/words",
+              "description": "What a row says when there is nothing yet."
+            },
+            "unit": {
+              "$ref": "#/$defs/words",
+              "description": "A unit's name: {n} its number, {at} the member it stands at (its region)."
+            },
+            "unitState": {
+              "$ref": "#/$defs/words",
+              "description": "The row of a unit's state."
+            },
+            "busy": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the requests a unit holds."
+            },
+            "count": {
+              "$ref": "#/$defs/words",
+              "description": "A count ({n})."
+            },
+            "batch": {
+              "$ref": "#/$defs/words",
+              "description": "What an item is called on its card."
+            },
+            "now": {
+              "$ref": "#/$defs/words",
+              "description": "The row of an item's state now."
+            },
+            "arrived": {
+              "$ref": "#/$defs/words",
+              "description": "The row of when an item came."
+            },
+            "attempt": {
+              "$ref": "#/$defs/words",
+              "description": "The row of one attempt ({n} its number)."
+            },
+            "anAttempt": {
+              "$ref": "#/$defs/words",
+              "description": "The kind one attempt's card names (a partner attempt), beside the attempts' own label for all of them."
+            },
+            "here": {
+              "$ref": "#/$defs/words",
+              "description": "The row of where an item waits: {n} items there, {id} the one there longest."
+            },
+            "history": {
+              "$ref": "#/$defs/words",
+              "description": "The heading of an item's entries, each a time and a state."
+            },
+            "find": {
+              "$ref": "#/$defs/words",
+              "description": "The find field's label: a member or an item by its identity."
+            },
+            "findButton": {
+              "$ref": "#/$defs/words",
+              "description": "The find button's words."
+            },
+            "notFound": {
+              "$ref": "#/$defs/words",
+              "description": "What the find says when nothing is named {id}."
+            },
+            "carries": {
+              "$ref": "#/$defs/words",
+              "description": "The row of what an item carries (a batch's transactions)."
+            },
+            "held": {
+              "$ref": "#/$defs/words",
+              "description": "The row of what a member holds that no item carries yet ({n} of them, since {time})."
+            },
+            "transaction": {
+              "$ref": "#/$defs/words",
+              "description": "What one held thing is called on its card (a transaction)."
+            },
+            "recorded": {
+              "$ref": "#/$defs/words",
+              "description": "The row of when a held thing was recorded."
+            },
+            "waits": {
+              "$ref": "#/$defs/words",
+              "description": "What a held thing's card says it waits for (its member's next item)."
+            },
+            "unitStates": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "starting",
+                "ready",
+                "busy",
+                "draining"
+              ],
+              "description": "A unit's states as its card says them.",
+              "properties": {
+                "starting": {
+                  "$ref": "#/$defs/words"
+                },
+                "ready": {
+                  "$ref": "#/$defs/words"
+                },
+                "busy": {
+                  "$ref": "#/$defs/words"
+                },
+                "draining": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "outcomes": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "open",
+                "replied",
+                "expired"
+              ],
+              "description": "An attempt's outcomes as an item's card says them: still waiting, replied, or past its deadline (a timeout says nothing of whether the remote work was done).",
+              "properties": {
+                "open": {
+                  "$ref": "#/$defs/words"
+                },
+                "replied": {
+                  "$ref": "#/$defs/words"
+                },
+                "expired": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "read": {
+              "$ref": "#/$defs/words",
+              "description": "What one status read is called on its card."
+            },
+            "asked": {
+              "$ref": "#/$defs/words",
+              "description": "The row of when a read was asked."
+            },
+            "from": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the member an occurrence came from."
+            },
+            "of": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the item an occurrence is of."
+            },
+            "then": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the state the item stood in at the occurrence."
+            },
+            "started": {
+              "$ref": "#/$defs/words",
+              "description": "The row of when an attempt started."
+            },
+            "deadline": {
+              "$ref": "#/$defs/words",
+              "description": "The row of an attempt's deadline."
+            },
+            "ended": {
+              "$ref": "#/$defs/words",
+              "description": "The row of when an attempt ended."
+            },
+            "to": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the member an attempt went to."
+            },
+            "carriedBy": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the item that carries a record now."
+            },
+            "receipts": {
+              "$ref": "#/$defs/words",
+              "description": "The row of the records an item carries: {first} to {last}, {n} of them."
+            },
+            "show": {
+              "$ref": "#/$defs/words",
+              "description": "The words of the button that lays an item's records out beside it."
+            },
+            "hide": {
+              "$ref": "#/$defs/words",
+              "description": "The words of the button that puts them back."
+            },
+            "notYet": {
+              "$ref": "#/$defs/words",
+              "description": "What a record's card says before it is recorded: {time}."
+            }
+          }
+        }
+      }
+    },
+    "population": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "object",
+        "count",
+        "at",
+        "columns",
+        "spacing",
+        "placement"
+      ],
+      "description": "A member for every member of one of the model's populations, or for every unit a stage of the model has standing at the moment: exactly that many, each its own selectable object with its own identity, at every distance, never one object for several and never a sample. Members stand in rows, in blocks of a group's size when a group is given, or at the member of another population they belong to (each region's units in that region); each takes the tone of what it is now (the state of its latest item, or its unit's state) on its marker and on its parts painted tint. However many there are, they are drawn at once by instancing that keeps every member's identity and picking.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/words",
+          "description": "What a member is, on its card: the population's name."
+        },
+        "object": {
+          "type": "string",
+          "description": "The object type every member stands as, one of the scene's objects.",
+          "x-ref": "objects"
+        },
+        "count": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How many members: those of a population of the model, or the units a stage of the model has standing.",
+          "properties": {
+            "population": {
+              "$ref": "#/$defs/id"
+            },
+            "units": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "population"
+              ]
+            },
+            {
+              "required": [
+                "units"
+              ]
+            }
+          ]
+        },
+        "stands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "description": "The things of the scene's source (an infographic's) this population stands in place of: one object that stood for all its members. The scene does not stand them, nor anything on them, so no one object stands for many."
+        },
+        "holds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "carried",
+            "object",
+            "at",
+            "columns",
+            "rows",
+            "spacing"
+          ],
+          "description": "What each member has recorded and no item has carried yet (the run's carries: a store's transactions since its last batch), one token for each, every one its own, in rows of columns and rows a layer, layer on layer, on the member, in the member's own units: a busier member shows more, and its next item carries them away.",
+          "properties": {
+            "carried": {
+              "$ref": "#/$defs/id",
+              "description": "What is held: the run's carries id."
+            },
+            "object": {
+              "type": "string",
+              "description": "The object type every held token stands as, one of the scene's objects.",
+              "x-ref": "objects"
+            },
+            "at": {
+              "$ref": "#/$defs/vec3",
+              "description": "Where the tokens stand on a member, in its own units."
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "spacing": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              },
+              "description": "Between tokens along x, y (a layer) and z, in the member's own units."
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "description": "A token's size in the member's own units. Absent: 1."
+            },
+            "tone": {
+              "type": "string",
+              "description": "The palette name of the tokens. Absent: the tone of the member's latest item's state."
+            },
+            "stands": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true,
+              "description": "The things of the scene's source (an infographic's) these tokens stand in place of: the one object that stood for what is recorded. The scene does not stand them."
+            },
+            "open": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "columns",
+                "rows",
+                "spacing"
+              ],
+              "description": "How the records an item carries stand when its card lays them out: over its token, a token each, in rows of columns and rows a layer, layer on layer, in world units, each the same record (the same identity) it was while it waited at its member.",
+              "properties": {
+                "at": {
+                  "$ref": "#/$defs/vec3"
+                },
+                "columns": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "rows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "spacing": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  }
+                },
+                "scale": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 100
+                }
+              }
+            },
+            "shade": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "description": "How much darker every other held token is, as a checkerboard in three dimensions (each token unlike its neighbours beside, behind and above it, and the same for what an opened item carries), so thousands of tokens read as separate records and never as one block. Absent: 0."
+            }
+          }
+        },
+        "at": {
+          "$ref": "#/$defs/vec3",
+          "description": "Where the members stand from, or, per a holder, from each holder."
+        },
+        "facing": {
+          "type": "number",
+          "minimum": -360,
+          "maximum": 360
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "Members a row (of a block, when there are groups)."
+        },
+        "spacing": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1000
+          },
+          "description": "Between members along x and z."
+        },
+        "group": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size",
+            "gap"
+          ],
+          "description": "Members laid out in blocks of size, for legibility: each block rows of the population's columns, the blocks filling square shells (each shell adds a column, then a row, of blocks), so the whole stays square as it grows and no member ever moves when more are added; a gap between blocks. A block is a layout, never an entity: every member in it still stands.",
+          "properties": {
+            "size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "gap": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            }
+          }
+        },
+        "per": {
+          "$ref": "#/$defs/id",
+          "description": "The members stand at the member of this population (an earlier one of the scene's) they belong to: the units of a region stand in that region, at at from it.",
+          "x-ref": "populations"
+        },
+        "marker": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mesh",
+            "at",
+            "size"
+          ],
+          "description": "A part every member wears in the tone of what it is now.",
+          "properties": {
+            "mesh": {
+              "enum": [
+                "box",
+                "cylinder",
+                "sphere",
+                "hex",
+                "ring"
+              ]
+            },
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "size": {
+              "$ref": "#/$defs/vec3"
+            },
+            "glow": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "tones": {
+          "type": "object",
+          "description": "A unit's state (starting, ready, busy, draining) and the palette name it takes; an item's state takes its tone from the model.",
+          "propertyNames": {
+            "enum": [
+              "starting",
+              "ready",
+              "busy",
+              "draining"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "align": {
+          "enum": [
+            "start",
+            "center",
+            "end"
+          ],
+          "description": "Where the members stand from at along x: centred on it (absent), to its right (start) or to its left (end), so a population that grows grows away from what stands beside it."
+        },
+        "placement": {
+          "enum": [
+            "illustrative"
+          ],
+          "description": "What the members' places mean: illustrative, laid out for legibility, never a claim of supplied geography (one region does not put every store in one city). Each member's card says so."
+        }
+      }
+    },
+    "pile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "states",
+        "object",
+        "at",
+        "columns",
+        "rows",
+        "spacing"
+      ],
+      "description": "The items of the run standing in some states (at a stage, when one is named), one token for every item, each its own selectable identity: in rows of columns and rows a layer, layer on layer, each in its state's tone, at at, or at the member of a population they belong to (a partner's own). Exact: a pile of 101 is 101 tokens, and nothing caps it.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/words",
+          "description": "Where these items wait or stand, on an item's card."
+        },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "The model's states the pile holds."
+        },
+        "stage": {
+          "$ref": "#/$defs/id",
+          "description": "Only the items at this stage of the model."
+        },
+        "object": {
+          "type": "string",
+          "description": "The object type every token stands as, one of the scene's objects.",
+          "x-ref": "objects"
+        },
+        "at": {
+          "$ref": "#/$defs/vec3"
+        },
+        "per": {
+          "$ref": "#/$defs/id",
+          "description": "A pile at each member of this population (one of the scene's), holding the items of that member.",
+          "x-ref": "populations"
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "spacing": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "description": "Between tokens along x, y (a layer) and z."
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "runFlow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "stage",
+        "from",
+        "to",
+        "seconds"
+      ],
+      "description": "Items moving as the run moves them: a dot for every item that enters a stage of the model, each its own item, travelling from where it was to where it goes over the seconds of play before it enters, so a busier minute sends more dots.",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "stage": {
+          "$ref": "#/$defs/id"
+        },
+        "from": {
+          "$ref": "#/$defs/runEnd"
+        },
+        "to": {
+          "$ref": "#/$defs/runEnd"
+        },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "tone": {
+          "type": "string",
+          "description": "The palette name of its dots. Absent: the dot's."
+        }
+      }
+    },
+    "runEnd": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where a flow's dot goes from or to: a thing of the scene, or a population of it (the member the item went to).",
+      "properties": {
+        "thing": {
+          "$ref": "#/$defs/id",
+          "x-ref": "things"
+        },
+        "population": {
+          "$ref": "#/$defs/id",
+          "x-ref": "populations"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "thing"
+          ]
+        },
+        {
+          "required": [
+            "population"
+          ]
+        }
+      ]
+    },
+    "polls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "name",
+        "from",
+        "to",
+        "seconds",
+        "pile"
+      ],
+      "description": "Every request that asks after an item (the model's polls: a store's status reads of its batch), each its own occurrence: named for its item and its place among them, asked at its own moment, a dot from the item's member to the thing that answers over the seconds of play before it, then a token among those answered in the last window, so a busier read load stands more tokens. Each is picked by its identity and its card says its item, when it was asked and the state its item stood in then.",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "An occurrence's name: {item} its item's, {n} its place among its item's (S-066·2·R17)."
+        },
+        "from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "population"
+          ],
+          "properties": {
+            "population": {
+              "$ref": "#/$defs/id",
+              "x-ref": "populations"
+            }
+          },
+          "description": "Where its dot starts: the item's own member of this population."
+        },
+        "to": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thing"
+          ],
+          "properties": {
+            "thing": {
+              "$ref": "#/$defs/id",
+              "x-ref": "things"
+            }
+          },
+          "description": "The thing that answers it."
+        },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60,
+          "description": "Seconds of play its dot travels before it is asked."
+        },
+        "tone": {
+          "type": "string",
+          "description": "The palette name of its dot and token."
+        },
+        "pile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "object",
+            "at",
+            "columns",
+            "rows",
+            "spacing",
+            "window"
+          ],
+          "description": "The occurrences answered in the last window, a token each at the thing, the newest on top.",
+          "properties": {
+            "object": {
+              "type": "string",
+              "x-ref": "objects"
+            },
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "window": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 86400,
+              "description": "Seconds of the run a token stays."
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "spacing": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              },
+              "description": "Between tokens along x, y (a layer) and z."
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      }
+    },
+    "attempts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "name",
+        "stage",
+        "from",
+        "lane",
+        "expired",
+        "seconds",
+        "tones"
+      ],
+      "description": "Every attempt of a call of the model (a batch handed to its partner, and every retry), each its own occurrence: named for its item and its number, a dot from where calls leave to its member over the seconds of play before it starts, a token in that member's lane while it awaits the reply, a dot back when it is answered, and a token in the expired tray for a window when it passes its deadline. Each is picked by its identity and its card says its item, where it went, when it started, its deadline and its outcome.",
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "An attempt's name: {item} its item's, {n} its number (S-066·2·A2)."
+        },
+        "stage": {
+          "$ref": "#/$defs/id",
+          "description": "The call stage whose attempts these are."
+        },
+        "from": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thing"
+          ],
+          "properties": {
+            "thing": {
+              "$ref": "#/$defs/id",
+              "x-ref": "things"
+            }
+          },
+          "description": "Where calls leave from."
+        },
+        "lane": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "per",
+            "object",
+            "at",
+            "columns",
+            "rows",
+            "spacing"
+          ],
+          "description": "The attempts awaiting their reply, a token each in front of the member they went to, oldest first.",
+          "properties": {
+            "per": {
+              "$ref": "#/$defs/id",
+              "x-ref": "populations"
+            },
+            "object": {
+              "type": "string",
+              "x-ref": "objects"
+            },
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "spacing": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              },
+              "description": "Between tokens along x, y (a layer) and z."
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "expired": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "thing",
+            "at",
+            "columns",
+            "rows",
+            "spacing",
+            "window"
+          ],
+          "description": "The attempts that passed their deadline in the last window, a token each at the thing (the deadline), the newest on top.",
+          "properties": {
+            "thing": {
+              "$ref": "#/$defs/id",
+              "x-ref": "things"
+            },
+            "at": {
+              "$ref": "#/$defs/vec3"
+            },
+            "window": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 86400
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "spacing": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              },
+              "description": "Between tokens along x, y (a layer) and z."
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          }
+        },
+        "seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "tones": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "first",
+            "retry",
+            "expired"
+          ],
+          "properties": {
+            "first": {
+              "type": "string"
+            },
+            "retry": {
+              "type": "string"
+            },
+            "expired": {
+              "type": "string"
+            }
+          },
+          "description": "The palette names of a first attempt, a retry, and one past its deadline."
+        }
+      }
     }
   }
 }

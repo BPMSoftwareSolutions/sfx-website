@@ -5,6 +5,9 @@
   "workspace": { "design": "sre-dashboard", "id": "retail-settlement-sre" },
   "params": {
     "stores": "{stores}",
+    "transactions": "{transactions}",
+    "tx-reference": "{tx-reference}",
+    "tx-fixed": "{tx-fixed}",
     "batches": "{batches}",
     "peak": "{peak}",
     "reads": "{reads}",

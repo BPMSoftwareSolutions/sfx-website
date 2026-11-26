@@ -10,7 +10,8 @@
  * written.
  *
  * An infographic with a world (X.ig.world) stands the run of a model in its Spatial view (the SRE spatial simulation product specification,
- * designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md): its populations, piles and flows go into the scene as they are, every
+ * designs/simulation-layer/SRE-Spatial-Simulation-Product-Specification.md): its populations, piles and flows, its status reads (polls) and its
+ * attempts go into the scene as they are, every
  * label and object filled with the run's words, and the things they stand in place of (each population's stands, and the run's for its items), with
  * what stands on them, are not stood, so no one object stands for many. Its time is then the run's (the page sets its length from the model resolved
  * at the situation), so the traces, their captions, chapters, shots and choices stay the Flat view's.
@@ -136,7 +137,9 @@ export function sceneOf(L, X, time, catalog, artwork, words = {}) {
   // A world's members, with their labels and objects in the run's words.
   const populations = (world?.populations ?? []).map((/** @type {any} */ x) => ({ ...x, label: fillWords(x.label), object: fillWords(x.object) }));
   const piles = (world?.piles ?? []).map((/** @type {any} */ x) => ({ ...x, label: fillWords(x.label), object: fillWords(x.object) }));
-  const objects = [...new Set([...things.map((t) => t.object), ...populations.flatMap((/** @type {any} */ x) => [x.object, ...(x.holds ? [x.holds.object] : [])]), ...piles.map((/** @type {any} */ x) => x.object)])];
+  // Every status read and every attempt is its own occurrence: a pip at the thing that answers it, a chip in its partner's lane.
+  const polls = world?.polls ? { ...world.polls, label: fillWords(world.polls.label) } : null, attempts = world?.attempts ? { ...world.attempts, label: fillWords(world.attempts.label) } : null;
+  const objects = [...new Set([...things.map((t) => t.object), ...populations.flatMap((/** @type {any} */ x) => [x.object, ...(x.holds ? [x.holds.object] : [])]), ...piles.map((/** @type {any} */ x) => x.object), ...(polls ? [polls.pile.object] : []), ...(attempts ? [attempts.lane.object] : [])])];
   const spans = time.scene.choices.map((/** @type {any} */ c) => ({ ...c, options: c.options.map((/** @type {any} */ o) => ({ ...o, from: Number((o.from - shift).toFixed(4)), to: Number((o.to - shift).toFixed(4)) })) }));
   return {
     $schema: '../../contracts/scene.draft.schema.json',
@@ -153,7 +156,7 @@ export function sceneOf(L, X, time, catalog, artwork, words = {}) {
     tracks: tracks.filter((x) => !x.flow || x.flow.length),
     ...(!world && time.scene.chapters.length ? { chapters: time.scene.chapters.map((/** @type {any} */ c) => ({ ...c, start: Number(Math.max(0, c.start - shift).toFixed(4)) })) } : {}),
     ...(!world && spans.length && spans[0].options.length > 1 ? { choices: spans } : {}),
-    ...(world ? { model: { ...world.model, words: world.model.words }, populations, piles, ...(world.flows?.length ? { flows: world.flows } : {}) } : {}),
+    ...(world ? { model: { ...world.model, words: world.model.words }, populations, piles, ...(world.flows?.length ? { flows: world.flows } : {}), ...(polls ? { polls } : {}), ...(attempts ? { attempts } : {}) } : {}),
     camera: { view: P.view, frame: world?.frame ?? things.filter((t) => !t.ground && roles.has(t.id) && roles.get(t.id) !== 'note').map((t) => t.id) },
     // Traces playing together (a sheet) have no one part executing: all of it is, so the camera holds the whole and follows no flow.
     ...(X.together ? { direction: { rules: [] } } : {}),
