@@ -14,6 +14,12 @@
  *   SFXModel.evidence(run, from, to) -> where work waited most, the item waiting longest there, and where the time went
  *   SFXModel.compare(a, b, t)   -> two runs of one schedule at a moment: the piles of each, and the items whose state differs
  *   SFXModel.clock(run, t)      -> { day, hh, mm, ss } of the run's time; SFXModel.nameOf(run, population, n) a member's name
+ *   SFXModel.pending(run, m, t) -> { count, from, since }  what member m has recorded that no item carries yet (its transactions since its last batch)
+ *   SFXModel.recordOf(run, m, g) -> { day, n, at, name }  one of member m's records, by its index from the run's start
+ *
+ * An item may carry what its member records (arrivals.carries: transactions, recorded one by one over the member's open hours), and a stage's work may
+ * grow with it (a stage's work: its drawn time is for an item carrying the reference, a fixed share the same for any), so the load a member records
+ * becomes the time its items take and the units sized for them.
  *
  * Numbers that must come out the same everywhere are drawn with integer arithmetic (an FNV-1a hash of words seeds a mulberry32 generator) and every
  * distribution is a table read by straight lines, so no step depends on a JavaScript engine's own exp or log. Each random draw is named by the item, the
@@ -147,7 +153,10 @@ function resolve(decl, given, evaluate) {
 		curve: { peak: Math.round(num(A.curve.peak, 'arrivals peak', 18)) % 24, share: Math.min(1, Math.max(0, num(A.curve.share, 'arrivals share', 25) / 100)), base: num(A.curve.base, 'arrivals base', 0.05), spread: Math.max(0.1, num(A.curve.spread, 'arrivals spread', 3)) },
 		polls: A.polls ? { count: Math.max(0, Math.round(num(A.polls.count, 'arrivals polls', 0))), over: Math.max(1, num(A.polls.over, 'arrivals polls over', 1)) } : { count: 0, over: 1 },
 		requests: A.requests === undefined ? 1 : Math.max(0, num(A.requests, 'arrivals requests', 1)),
+		// What each item carries: what its member records over its open hours (transactions), since its previous item.
+		carries: A.carries ? { id: A.carries.id, label: A.carries.label, each: Math.max(0, Math.round(num(A.carries.each, 'arrivals carries each', 0))), opens: num(A.carries.opens, 'arrivals carries opens', 0) * HOUR, closes: num(A.carries.closes, 'arrivals carries closes', 24) * HOUR, name: A.carries.name } : null,
 	};
+	if (arrivals.carries && !(arrivals.carries.closes > arrivals.carries.opens)) found.push('arrivals carries: it closes no later than it opens');
 	const stages = [];
 	for (const s of decl.stages) {
 		if (s.when !== undefined && !flag(s.when, 'stage ' + s.id + ' when')) continue;
@@ -161,6 +170,8 @@ function resolve(decl, given, evaluate) {
 			} else r.servers = Math.max(1, Math.round(num(s.servers, w + ' servers', 1)));
 			r.service = dist(s.service, w + ' service');
 			if (s.again) r.again = dist(s.again, w + ' again');
+			// Work that grows with what an item carries: the drawn time is for an item carrying reference, fixed of it the same for any.
+			if (s.work) r.work = { carried: s.work.carried, reference: Math.max(1e-9, num(s.work.reference, w + ' work reference', 1)), fixed: Math.min(1, Math.max(0, num(s.work.fixed, w + ' work fixed', 1))) };
 			r.holds = s.holds && (s.holds.when === undefined || flag(s.holds.when, w + ' holds when')) ? s.holds.until : null;
 			r.waiting = s.waiting; r.serving = s.serving || s.waiting;
 			r.answers = s.answers === undefined ? false : flag(s.answers, w + ' answers');
@@ -197,6 +208,7 @@ function problemsOf(R) {
 		if (s.per && !pops[s.per]) out.push('stage ' + s.id + ': per ' + s.per + ' is no population');
 		state(s.waiting, 'stage ' + s.id + ' waiting'); state(s.serving, 'stage ' + s.id + ' serving'); state(s.awaiting, 'stage ' + s.id + ' awaiting'); state(s.expired, 'stage ' + s.id + ' expired'); state(s.state, 'stage ' + s.id + ' state');
 		if (s.callee && s.units) out.push('stage ' + s.id + ': a stage that takes calls has servers, not units');
+		if (s.work && (!R.arrivals.carries || R.arrivals.carries.id !== s.work.carried)) out.push('stage ' + s.id + ': its work grows with ' + s.work.carried + ', which the items do not carry');
 		if (s.kind === 'call') {
 			const to = R.stages.find((x) => x.id === s.to);
 			if (!to || !to.callee) out.push('stage ' + s.id + ': it calls ' + s.to + ', which is no stage that takes calls');
@@ -212,6 +224,14 @@ function problemsOf(R) {
 	if (R.scenario && !R.scenario.stages.some((s) => ids.has(s))) out.push('scenario ' + R.scenario.id + ': none of its stages (' + R.scenario.stages.join(', ') + ') is in this run, so it changes nothing');
 	return out;
 }
+
+/* How many a member had recorded by a moment, from the run's start: each day its each, one by one over its open hours from its own phase. */
+const recordedBy = (C, phase, x) => {
+	if (!C || C.each <= 0 || x <= 0) return 0;
+	const step = (C.closes - C.opens) / C.each, day = Math.floor(x / DAY), into = x - day * DAY - C.opens;
+	const today = into < phase * step ? 0 : Math.min(C.each, Math.floor((into - phase * step) / step) + 1);
+	return day * C.each + today;
+};
 
 /* ---------------------------------------------------------------- the run */
 /**
@@ -250,6 +270,16 @@ function run(R) {
 	}
 	const N = arrive.length, AT = arrive.trim(), SRC = member.trim();
 
+	// What each item carries: what its member recorded since its previous item (from the run's start for its first), one by one over the member's
+	// open hours from a moment of its own (a phase named by the member), so a member's records and the items that carry them are the same in every run.
+	const C = R.arrivals.carries, phase = new Float64Array(src.count), carried = new Int32Array(N);
+	if (C) {
+		for (let m = 0; m < src.count; m++) phase[m] = generator(hash(seed + '|carries|' + m))();
+		const last = new Float64Array(src.count);
+		for (let i = 0; i < N; i++) { const m = SRC[i]; carried[i] = recordedBy(C, phase[m], AT[i]) - recordedBy(C, phase[m], last[m]); last[m] = AT[i]; }
+	}
+	const workOf = (s, i) => (s.work ? s.work.fixed + ((1 - s.work.fixed) * carried[i]) / s.work.reference : 1);
+
 	// The stages' instances (one per member of the population a stage is per), their servers or units, and each unit's hours.
 	const inst = allStages.map((s) => {
 		const count = s.per ? pops[s.per].count : 1;
@@ -261,7 +291,8 @@ function run(R) {
 		const U = s.units, hours = R.time.days * 24;
 		// The load an instance takes each hour, as its arrivals say (each item as many requests as the model says), and the units it is sized for.
 		const load = inst[g].map(() => new Float64Array(hours));
-		for (let i = 0; i < N; i++) { const k = s.per ? memberOf(s.per, SRC[i]) : 0, h = Math.floor(AT[i] / HOUR); if (h < hours) load[k][h] += R.arrivals.requests; }
+		// An item whose work here grows with what it carries brings that much more of a request.
+		for (let i = 0; i < N; i++) { const k = s.per ? memberOf(s.per, SRC[i]) : 0, h = Math.floor(AT[i] / HOUR); if (h < hours) load[k][h] += R.arrivals.requests + workOf(s, i) - 1; }
 		inst[g].forEach((I, k) => {
 			I.plan = Array.from(load[k], (n) => Math.max(U.floor, Math.ceil((n / HOUR) * U.factor / (U.rate * U.target / 100) - 1e-9)));
 			I.units = [];
@@ -331,17 +362,19 @@ function run(R) {
 		}
 		if (I.head > 4096 && I.head * 2 > I.queue.length) { I.queue = I.queue.slice(I.head); I.head = 0; }
 	};
-	// The scenario in force changes how long a stage's work takes, for the members it names, over its hours of the last day (or of every day).
-	const serviceOf = (s, k, t) => {
+	// The scenario in force changes how long a stage's work takes, for the members it names, over its hours of the last day (or of every day): its time
+	// replaces the stage's whole (a reply held at 40 seconds stays 40 seconds, whatever the item carries); else the stage's own time, grown with what the
+	// item carries.
+	const timeOf = (s, k, t, i) => {
 		const sc = R.scenario, day = Math.floor(t / DAY), clock = t - day * DAY;
 		const under = sc && sc.stages.includes(s.id) && (!sc.members || sc.members.includes(k)) && clock >= sc.from && clock < sc.to && (sc.days === 'every' || t >= R.time.last);
-		return under ? sc.service : s.service;
+		return under ? sample(sc.service, draw(i + '|' + s.id + '|service')) : sample(s.service, draw(i + '|' + s.id + '|service')) * workOf(s, i);
 	};
 	const startServers = (g, k, i, got, t) => {
 		const s = allStages[g];
 		servedU[i] = got === true ? -1 : got.key;
 		show(i, t, g, s.serving, k);
-		E.push(t + sample(serviceOf(s, k, t), draw(i + '|' + s.id + '|service')), EV.served, i, g);
+		E.push(t + timeOf(s, k, t, i), EV.served, i, g);
 	};
 	// A request taken at the dependency: the first of the item's requests it takes is the work itself (its time drawn for the item, as the scenario in
 	// force says); a later one finds the work done or under way and is answered once it is done.
@@ -350,7 +383,7 @@ function run(R) {
 		let free, reply;
 		if (Number.isNaN(calleeStart[i])) {
 			calleeStart[i] = t;
-			const took = sample(serviceOf(s, k, t), draw(i + '|' + s.id + '|service'));
+			const took = timeOf(s, k, t, i);
 			free = reply = calleeDone[i] = t + took;
 			rqFirst.array[rq] = 1;
 		} else {
@@ -476,9 +509,16 @@ function run(R) {
 	for (let u = 0; u < U; u++) bcount[u + 1] += bcount[u];
 	const border = new Int32Array(B.u.length), bfill = bcount.slice(0, U);
 	for (let j = 0; j < B.u.length; j++) border[bfill[B.u[j]]++] = j;
+	// Each member's items in the order they came, found by the member.
+	const mcount = new Int32Array(src.count + 1);
+	for (let i = 0; i < N; i++) mcount[SRC[i] + 1]++;
+	for (let m = 0; m < src.count; m++) mcount[m + 1] += mcount[m];
+	const morder = new Int32Array(N), mfill = mcount.slice(0, src.count);
+	for (let i = 0; i < N; i++) morder[mfill[SRC[i]]++] = i;
 	return {
 		R, N, stages: allStages, pipe, stateIds, stateIndex, stageIndex, scheduled,
-		items: { arrive: AT, member: SRC, k: kth.trim(), day: dayOf.trim(), slot: slotOf.trim(), answerAt, answerOk, calleeDone },
+		items: { arrive: AT, member: SRC, k: kth.trim(), day: dayOf.trim(), slot: slotOf.trim(), answerAt, answerOk, calleeDone, carried },
+		memberFrom: mcount, memberOrder: morder, phase,
 		log: L, logFrom: counts, logOrder: order,
 		attempts: A, attemptsFrom: acount, attemptsOrder: aorder,
 		requests: { item: rqItem.trim(), attempt: rqAttempt.trim(), enq: rqEnq.trim(), reply: rqReply.trim(), first: rqFirst.trim() },
@@ -554,11 +594,26 @@ function item(run, i) {
 	const P = R.arrivals.polls, src = R.arrivals.from, m = I.member[i];
 	return {
 		index: i, id: idOf(run, i), member: { population: src, index: m, name: nameOf(run, src, m), group: R.populations[src].group ? { index: groupOf(run, src, m), name: groupName(run, src, groupOf(run, src, m)) } : null },
-		members: pops, day: I.day[i] - (R.time.days - 1), k: I.k[i], arrive: I.arrive[i], history, attempts,
+		members: pops, day: I.day[i] - (R.time.days - 1), k: I.k[i], arrive: I.arrive[i], history, attempts, carried: I.carried[i],
 		answer: Number.isNaN(I.answerAt[i]) ? null : { at: I.answerAt[i], ok: !!I.answerOk[i] }, workDone: Number.isNaN(I.calleeDone[i]) ? null : I.calleeDone[i],
 		polls: { count: P.count, over: P.over, first: I.arrive[i] + P.over / (2 * Math.max(1, P.count)), every: P.over / Math.max(1, P.count) },
 	};
 }
+/* What a member has recorded and no item has carried yet, at a moment: how many, from which of its records (its index from the run's start), and
+ * since when (its latest item's arrival, else the run's start). */
+const pending = (run, m, t) => {
+	const C = run.R.arrivals.carries;
+	if (!C) return { count: 0, from: 0, since: 0 };
+	let lo = run.memberFrom[m], hi = run.memberFrom[m + 1] - 1, since = 0;
+	while (lo <= hi) { const mid = (lo + hi) >> 1, i = run.memberOrder[mid]; if (run.items.arrive[i] <= t) { since = run.items.arrive[i]; lo = mid + 1; } else hi = mid - 1; }
+	const from = recordedBy(C, run.phase[m], since);
+	return { count: Math.max(0, recordedBy(C, run.phase[m], t) - from), from, since };
+};
+/* One of a member's records, by its index from the run's start: its day, its place in that day, when it was recorded and its name. */
+const recordOf = (run, m, g) => {
+	const C = run.R.arrivals.carries, day = Math.floor(g / C.each), j = g - day * C.each, step = (C.closes - C.opens) / C.each;
+	return { day: day - (run.R.time.days - 1), n: j + 1, at: day * DAY + C.opens + (j + run.phase[m]) * step, name: String(C.name).replace('{member}', nameOf(run, run.R.arrivals.from, m)).replace('{n}', String(j + 1)) };
+};
 /* The state an item stands in at a moment, where, and since when (null before it arrived). */
 const stateOf = (run, i, t) => { const j = entryAt(run, i, t); return j < 0 ? null : { state: run.stateIds[run.log.s[j]], stage: run.stages[run.log.g[j]].id, instance: run.log.k[j], since: run.log.t[j] }; };
 
@@ -753,5 +808,5 @@ function compare(a, b, t) {
 	return { t, before: A.states, after: B.states, differs, same, other, onlyBefore: Math.max(0, a.N - n), onlyAfter: Math.max(0, b.N - n) };
 }
 
-root.SFXModel = { resolve, run, at, item, stateOf, find, idOf, nameOf, groupOf, groupName, clock, measure, evidence, compare, hourShares, apportion, sample, hash, HOUR, DAY };
+root.SFXModel = { resolve, run, at, item, stateOf, find, idOf, nameOf, groupOf, groupName, clock, measure, evidence, compare, pending, recordOf, hourShares, apportion, sample, hash, HOUR, DAY };
 })(typeof window === 'undefined' ? globalThis : window);

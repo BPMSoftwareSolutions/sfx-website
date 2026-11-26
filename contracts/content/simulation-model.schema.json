@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/simulation-model/v1.json",
+  "$id": "https://www.sidefx.io/contracts/content/simulation-model/v2.json",
   "title": "A model of a situation's operation",
   "description": "What exists, what arrives and when, where each item goes, what each place is called and what is measured, played by the one simulation engine (public/js/simulation-model.js), in the application and in the simulation layer's design alike, as a seeded discrete-event simulation. The engine names no model: everything a model varies is here. A number may be a formula over the params and the values (the workspace layer's math: {name}, arithmetic, comparisons, and, or, not, min, max, round, ceil, floor, abs, sqrt, if(c, a, b), string literals in double quotes).",
   "type": "object",
@@ -133,7 +133,21 @@
           "description": "Requests that ask after an item (status reads): as many as count, spread evenly over its first seconds after it arrives.",
           "properties": { "count": { "$ref": "#/$defs/number" }, "over": { "$ref": "#/$defs/number" } }
         },
-        "requests": { "$ref": "#/$defs/number", "description": "The requests each item brings its first stage's units in the hour it arrives, which they are sized for. Absent: 1." }
+        "requests": { "$ref": "#/$defs/number", "description": "The requests each item brings its first stage's units in the hour it arrives, which they are sized for. Absent: 1." },
+        "carries": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "label", "each", "opens", "closes", "name"],
+          "description": "What each item carries: a count its member records each day (transactions), one by one and evenly over the member's open hours from a moment of its own, each item carrying what its member recorded since its previous item. What is recorded and not yet carried waits at the member. A stage's work may grow with it (a stage's work).",
+          "properties": {
+            "id": { "$ref": "#/$defs/id", "description": "What is carried, as a stage's work names it." },
+            "label": { "$ref": "#/$defs/words" },
+            "each": { "$ref": "#/$defs/number", "description": "How many a member records a day, in whole numbers." },
+            "opens": { "$ref": "#/$defs/number", "description": "The hour a member starts recording (8 is 08:00)." },
+            "closes": { "$ref": "#/$defs/number", "description": "The hour it stops, after opens." },
+            "name": { "$ref": "#/$defs/template", "description": "One recorded thing's name: {member} its member's, {n} its place in that member's day." }
+          }
+        }
       }
     },
     "stages": {
@@ -166,6 +180,17 @@
           },
           "service": { "$ref": "#/$defs/dist" },
           "again": { "$ref": "#/$defs/dist", "description": "A stage that takes calls: how long a request for work it already took keeps a server (it is answered once that work is done)." },
+          "work": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["carried", "reference", "fixed"],
+            "description": "A servers stage whose work grows with what an item carries: its drawn time is for an item carrying reference; fixed of it is the same for any item and the rest grows in proportion to what the item carries. A unit stage is sized for the work too.",
+            "properties": {
+              "carried": { "$ref": "#/$defs/id", "description": "What the items carry (the arrivals' carries id)." },
+              "reference": { "$ref": "#/$defs/number", "description": "What an item carries that the drawn time is for." },
+              "fixed": { "$ref": "#/$defs/number", "description": "The share of the work, from 0 to 1, that is the same whatever an item carries." }
+            }
+          },
           "holds": {
             "type": "object",
             "additionalProperties": false,

@@ -32,7 +32,7 @@ export function sceneOf(L, X, time, catalog, artwork, words = {}) {
   // A world's words fill its labels and objects ({units}): the run's over the world's own.
   const said = { ...(world?.words ?? {}), ...words }, fillWords = (/** @type {string} */ s) => String(s).replace(/\{([a-z0-9-]+)\}/g, (m, k) => (Object.hasOwn(said, k) ? said[k] : m));
   // The things a world's members stand in place of, and whatever stands on one of them, are not stood.
-  const replaced = new Set([...(world?.model.stands ?? []), ...(world?.populations ?? []).flatMap((/** @type {any} */ p) => p.stands ?? [])]), byId = new Map(X.things.map((/** @type {any} */ t) => [t.id, t]));
+  const replaced = new Set([...(world?.model.stands ?? []), ...(world?.populations ?? []).flatMap((/** @type {any} */ p) => [...(p.stands ?? []), ...(p.holds?.stands ?? [])])]), byId = new Map(X.things.map((/** @type {any} */ t) => [t.id, t]));
   const isReplaced = (/** @type {any} */ t) => { for (let x = t, seen = 0; x && seen < 64; x = byId.get(x.spatial?.on), seen++) if (replaced.has(x.id)) return true; return false; };
   // Each card stands as the object its own diagram's scene map names: the infographic's diagram, or, on a sheet, the diagram its panel reads.
   /** @type {Map<string, Record<string, string>>} */
@@ -77,6 +77,17 @@ export function sceneOf(L, X, time, catalog, artwork, words = {}) {
     else things.push({ id: t.id, object: objectOf(t), at: t.spatial?.at ?? at(t.box),
       ...(t.spatial?.on ? { on: t.spatial.on } : {}), ...(t.spatial?.facing !== undefined ? { facing: t.spatial.facing } : {}),
       ...(words ? { label: words } : {}), ...offTrace(t), ...(t.role === 'node' ? factsOf(t) : {}) });
+  }
+  // Every situation element reads in the world itself: a sign over its object, or where the members that stand in its place are, printing its name and
+  // the words of the face its plaque names (its value, as the workspace that places it says it). A sign is never picked: its element is.
+  for (const t of X.things) {
+    const pl = t.spatial?.plaque;
+    if (!pl) continue;
+    const said = t.faces?.[pl.face], value = Array.isArray(said) ? said.join(' ') : said, name = t.label ?? t.lines?.join(' ');
+    const lines = [...(name ? [{ text: name, height: 0.36, color: ink.ink }] : []), ...(value ? [{ text: value, height: 0.44, color: ink.ink }] : [])];
+    if (!lines.length) continue;
+    const s = pl.scale ?? 1;
+    things.push({ id: `${t.id}-plaque`, object: P.note, at: pl.at, scale: [s, s, s], ...(pl.facing !== undefined ? { facing: pl.facing } : {}), ground: true, faces: { [P.noteFace]: { ground: ink.ground, lines } } });
   }
   const kept = new Set(things.map((t) => t.id));
   const labelOf = (/** @type {string} */ lid) => X.things.find((/** @type {any} */ t) => t.id === X.labels.get(lid))?.label;
@@ -125,7 +136,7 @@ export function sceneOf(L, X, time, catalog, artwork, words = {}) {
   // A world's members, with their labels and objects in the run's words.
   const populations = (world?.populations ?? []).map((/** @type {any} */ x) => ({ ...x, label: fillWords(x.label), object: fillWords(x.object) }));
   const piles = (world?.piles ?? []).map((/** @type {any} */ x) => ({ ...x, label: fillWords(x.label), object: fillWords(x.object) }));
-  const objects = [...new Set([...things.map((t) => t.object), ...populations.map((/** @type {any} */ x) => x.object), ...piles.map((/** @type {any} */ x) => x.object)])];
+  const objects = [...new Set([...things.map((t) => t.object), ...populations.flatMap((/** @type {any} */ x) => [x.object, ...(x.holds ? [x.holds.object] : [])]), ...piles.map((/** @type {any} */ x) => x.object)])];
   const spans = time.scene.choices.map((/** @type {any} */ c) => ({ ...c, options: c.options.map((/** @type {any} */ o) => ({ ...o, from: Number((o.from - shift).toFixed(4)), to: Number((o.to - shift).toFixed(4)) })) }));
   return {
     $schema: '../../contracts/scene.draft.schema.json',

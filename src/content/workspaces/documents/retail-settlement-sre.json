@@ -14,6 +14,9 @@
       "file": "src/content/simulation/models/retail-closing-day.json",
       "params": {
         "stores": "{stores}",
+      "transactions": "{transactions}",
+      "tx-reference": "{tx-reference}",
+      "tx-fixed": "{tx-fixed}",
         "batches": "{batches}",
         "peak": "{peak}",
         "reads": "{reads}",
@@ -233,6 +236,10 @@
       "glyph": "eye",
       "basis": "calculated"
     },
+    "tx-reference": { "label": "Transactions a store records a day that the measured times are for", "is": "600", "unit": "a day", "digits": 0, "basis": "assumption", "about": "The service's times and the partner's replies were measured with stores recording this many transactions a day; more or fewer make a batch's work longer or shorter from there." },
+    "tx-fixed": { "label": "Share of a batch's work that is the same whatever it carries", "is": "0.2", "digits": 2, "basis": "judgment", "about": "The rest of a batch's work, validating, storing and matching each transaction, grows with the transactions it carries." },
+    "tx-factor": { "label": "A batch's work against the measured one", "is": "{tx-fixed} + (1 - {tx-fixed}) * {transactions} / {tx-reference}", "unit": "×", "digits": 2, "about": "How much longer a batch takes to admit and to settle for the transactions it carries: 1 at the measured volume." },
+    "work": { "label": "Work a second at the busiest hour, in requests", "is": "{peak-submissions} * {tx-factor} + {peak-reads}", "unit": "a second", "digits": 1, "about": "Each status read one request, each submission as many as its transactions make it." },
     "pod-rate": {
       "is": "25",
       "label": "Requests a pod serves",
@@ -252,7 +259,7 @@
       "basis": "judgment"
     },
     "pods-by-load": {
-      "is": "ceil({requests} * {scaling-factor} / ({pod-rate} * {pod-target} / 100))",
+      "is": "ceil({work} * {scaling-factor} / ({pod-rate} * {pod-target} / 100))",
       "label": "Pods the load needs",
       "unit": "pods",
       "digits": 0,
@@ -270,7 +277,7 @@
       "basis": "calculated"
     },
     "pod-utilization": {
-      "is": "100 * {requests} / ({pods} * {pod-rate})",
+      "is": "100 * {work} / ({pods} * {pod-rate})",
       "label": "Pod utilization, busiest-hour average",
       "unit": "%",
       "digits": 0,
@@ -279,7 +286,7 @@
       "basis": "calculated"
     },
     "capacity-a-minute": {
-      "is": "{pods} * {pod-rate} * 60 / (1 + {reads})",
+      "is": "{pods} * {pod-rate} * 60 / ({tx-factor} + {reads})",
       "label": "Submission capacity",
       "unit": "a minute",
       "digits": 0,
@@ -483,7 +490,7 @@
     },
     "latency": {
       "emitted-by": "partner",
-      "level": "min(420 + {in-flight} * 2, {timeout} * 600) * {retries-latency-factor}",
+      "level": "min((420 + {in-flight} * 2) * {tx-factor}, {timeout} * 600) * {retries-latency-factor}",
       "shape": "walk",
       "drift": 0.05,
       "noise": 0.08,
@@ -553,7 +560,7 @@
     },
     "cpu": {
       "emitted-by": "compute",
-      "level": "min(96, 12 + 85 * {requests} / ({pods} * {pod-rate}))",
+      "level": "min(96, 12 + 85 * {work} / ({pods} * {pod-rate}))",
       "shape": "day",
       "peak-hour": 18,
       "peak-share": "{peak}",
@@ -742,7 +749,7 @@
     },
     "partner-timeouts": {
       "emitted-by": "partner",
-      "level": "0.02 + {in-flight} / 1000",
+      "level": "(0.02 + {in-flight} / 1000) * {tx-factor}",
       "shape": "walk",
       "drift": 0.06,
       "noise": 0.25,
@@ -1197,7 +1204,13 @@
                   {
                     "id": "stores",
                     "faces": {
-                      "detail": "{@inputs/stores} stores represented"
+                      "detail": "{@inputs/stores} · each its own storefront"
+                    }
+                  },
+                  {
+                    "id": "transactions",
+                    "faces": {
+                      "detail": "{@inputs/transactions} a store a day · {@facts/tx-factor/words}× a batch's work"
                     }
                   },
                   {
@@ -1239,13 +1252,13 @@
                   {
                     "id": "regions",
                     "faces": {
-                      "detail": "Deployment regions · {@inputs/regions}"
+                      "detail": "{@inputs/regions} · each its own boundary and units"
                     }
                   },
                   {
                     "id": "partners",
                     "faces": {
-                      "detail": "Settlement partners · {@inputs/partners}"
+                      "detail": "{@inputs/partners} · each its own clearing house"
                     }
                   },
                   {
@@ -1272,7 +1285,7 @@
                   {
                     "id": "pod-floor",
                     "faces": {
-                      "detail": "{@platform/candidates/{@decisions/compute/pick}/short} · pod floor set to {@inputs/pod-floor}"
+                      "detail": "{@platform/candidates/{@decisions/compute/pick}/short} · at least {@inputs/pod-floor} in a region"
                     },
                     "spatial": {
                       "object": "@world-{@decisions/compute/pick}"

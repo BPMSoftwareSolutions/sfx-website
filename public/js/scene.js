@@ -623,7 +623,7 @@ const started = new WeakSet();
 		runState() {
 			if (!this.runNow) {
 				const t = this.runTime(), A = RUNNING.M.at(RUNNING.run, t, { items: true });
-				this.runNow = { t, A, tokens: this.tokensOf(A) };
+				this.runNow = { t, A, tokens: this.tokensOf(A), held: this.heldOf(t) };
 			}
 			return this.runNow;
 		}
@@ -658,7 +658,9 @@ const started = new WeakSet();
 						list.sort((a, b) => a.n - b.n).forEach((u) => slots.push({ m: u.n, k, at: place(u.n, base, null, p.columns, dx, dz, p.align), unit: u }));
 					}
 				}
-				pops.set(p.id, { p, slots, parts: this.runParts(p.object, p.scale, p.facing, p.marker), box: this.runBox(p.object, p.scale) });
+				const H = p.holds, hs = (p.scale || 1) * (H ? H.scale || 1 : 1);
+				pops.set(p.id, { p, slots, parts: this.runParts(p.object, p.scale, p.facing, p.marker), box: this.runBox(p.object, p.scale),
+					...(H ? { held: { q: H, parts: this.runParts(H.object, hs), box: this.runBox(H.object, hs) } } : {}) });
 			}
 			this.piles = (SC.piles || []).map((q) => {
 				const holder = q.per ? pops.get(q.per) : null;
@@ -700,6 +702,7 @@ const started = new WeakSet();
 			const [kind, a, b] = id.split(':');
 			if (kind === '@pop') { const pop = this.pops.get(a), s = pop && pop.slots[Number(b)]; return s && (!s.unit || this.runUnitState(s.unit, this.runState().t) !== 'gone') ? { at: s.at, box: pop.box } : null; }
 			if (kind === '@item') { const k = this.runState().tokens.find((x) => x.i === Number(a)); return k ? { at: k.at, box: k.box } : null; }
+			if (kind === '@held') { const pop = this.pops.get(a), x = Number(b), c = Number(id.split(':')[3]), h = this.runState().held.find((y) => y.pop === pop); return h && c < h.counts[x] ? { at: this.heldAt(pop, x, c), box: pop.held.box } : null; }
 			return null;
 		}
 		/* The corners of everything the run stands, for the opening shot and Fit: every member, and every pile's place. */
@@ -736,6 +739,24 @@ const started = new WeakSet();
 			}
 			return out;
 		}
+		/* What each member of a population that holds records has recorded and no item has carried yet, at a moment: for each such population, each
+		 * member's count, the index of the first of them among its records, and since when (a store's transactions since its last batch). */
+		heldOf(t) {
+			const { M, run } = RUNNING, out = [];
+			for (const pop of this.pops.values()) {
+				if (!pop.held || !pop.p.count.population) continue;
+				const n = pop.slots.length, counts = new Int32Array(n), from = new Float64Array(n), since = new Float64Array(n);
+				let total = 0;
+				pop.slots.forEach((s, x) => { const h = M.pending(run, s.m, t); counts[x] = h.count; from[x] = h.from; since[x] = h.since; total += h.count; });
+				out.push({ pop, counts, from, since, total });
+			}
+			return out;
+		}
+		/* Where the c-th held token of a member stands: on the member, in its own units (rows of the hold's columns and rows a layer, layer on layer). */
+		heldAt(pop, slot, c) {
+			const H = pop.held.q, s = pop.p.scale || 1, layer = H.columns * H.rows, w = c % layer, [sx, sy, sz] = H.spacing;
+			return add(pop.slots[slot].at, scale([H.at[0] + ((w % H.columns) - (H.columns - 1) / 2) * sx, H.at[1] + Math.floor(c / layer) * sy, H.at[2] + (Math.floor(w / H.columns) - (H.rows - 1) / 2) * sz], s));
+		}
 		/* Every member drawn in the tone of what it is now: a store in its latest batch's state, a unit in its own, the rest in the first tint; every token
 		 * in its state's tone; a dot for every item on its way into a flow's stage. The member or token picked is drawn lit. */
 		paintRun() {
@@ -754,6 +775,25 @@ const started = new WeakSet();
 			const byPile = new Map();
 			for (const k of tokens) { if (!byPile.has(k.pile)) byPile.set(k.pile, []); byPile.get(k.pile).push(k.at, lit === '@item:' + k.i ? this.runLit() : k.tone); }
 			for (const [pile, list] of byPile) this.runDraw(pile.parts, list);
+			// What every member holds, a token each: its transactions on its floor, in the hold's tone or its member's latest batch's. However many there
+			// are, they are written straight into one buffer the population keeps, and drawn at once.
+			for (const h of this.runState().held) {
+				const pop = h.pop, H = pop.held.q, ms = A.members[src], s0 = pop.p.scale || 1, layer = H.columns * H.rows, [sx, sy, sz] = H.spacing;
+				if (!pop.held.buf || pop.held.buf.length < h.total * 6) pop.held.buf = new Float32Array(Math.max(h.total * 6, 1024));
+				const buf = pop.held.buf, mine = lit && lit.startsWith('@held:' + pop.p.id + ':') ? lit.split(':') : null;
+				let j = 0;
+				pop.slots.forEach((s, x) => {
+					const tone = H.tone ? this.runTone(H.tone) : ms && ms[s.m] >= 0 ? this.runTone(R.states[run.stateIds[ms[s.m]]].tone) : this.runTone(), focus = mine && Number(mine[2]) === x ? Number(mine[3]) : -1;
+					for (let c = 0; c < h.counts[x]; c++, j += 6) {
+						const w = c % layer, k = c === focus ? this.runLit() : tone;
+						buf[j] = s.at[0] + (H.at[0] + ((w % H.columns) - (H.columns - 1) / 2) * sx) * s0;
+						buf[j + 1] = s.at[1] + (H.at[1] + Math.floor(c / layer) * sy) * s0;
+						buf[j + 2] = s.at[2] + (H.at[2] + (Math.floor(w / H.columns) - (H.rows - 1) / 2) * sz) * s0;
+						buf[j + 3] = k[0]; buf[j + 4] = k[1]; buf[j + 5] = k[2];
+					}
+				});
+				this.runDrawData(pop.held.parts, buf, h.total);
+			}
 			// The member or token picked, ringed at its foot in the focus color as well, so it is found at once among hundreds of its kind.
 			const picked = lit ? this.runAt(lit) : null;
 			if (picked) {
@@ -804,10 +844,16 @@ const started = new WeakSet();
 		runDraw(parts, list) {
 			const n = list.length / 2;
 			if (!n) return;
-			const G = this.runProgram();
-			if (!G) { for (let i = 0; i < list.length; i += 2) { const T = model(list[i], [1, 1, 1], [0, 0, 0]); for (const q of parts) this.draw(q.mesh, mul(T, q.m), q.color || list[i + 1], q.glow); } return; }
-			const gl = this.gl, ext = G.ext, data = new Float32Array(n * 6), L0 = this.lighting;
+			const data = new Float32Array(n * 6);
 			for (let i = 0, j = 0; i < list.length; i += 2, j += 6) { data.set(list[i], j); data.set(list[i + 1], j + 3); }
+			this.runDrawData(parts, data, n);
+		}
+		/* n members (a place and a tone each, six numbers a member in a buffer) drawn as one type: one instanced draw a part, else member by member. */
+		runDrawData(parts, buffer, n) {
+			if (!n) return;
+			const G = this.runProgram();
+			if (!G) { for (let j = 0; j < n * 6; j += 6) { const T = model([buffer[j], buffer[j + 1], buffer[j + 2]], [1, 1, 1], [0, 0, 0]), tone = [buffer[j + 3], buffer[j + 4], buffer[j + 5]]; for (const q of parts) this.draw(q.mesh, mul(T, q.m), q.color || tone, q.glow); } return; }
+			const gl = this.gl, ext = G.ext, data = buffer.length === n * 6 ? buffer : buffer.subarray(0, n * 6), L0 = this.lighting;
 			gl.useProgram(G.prog);
 			gl.uniformMatrix4fv(G.loc.uVP, false, this.vp); gl.uniform3fv(G.loc.uEye, this.eye); gl.uniform3fv(G.loc.uLight, this.light);
 			gl.uniform3fv(G.loc.uRim, P[L0.rim.color]); gl.uniform3fv(G.loc.uShade, [L0.ambient, L0.diffuse, L0.rim.power]);
@@ -833,6 +879,10 @@ const started = new WeakSet();
 				pop.slots.forEach((s, x) => { if (!s.unit || this.runUnitState(s.unit, t) !== 'gone') out.push({ id: '@pop:' + pop.p.id + ':' + x, at: add(s.at, mid) }); });
 			}
 			for (const k of tokens) out.push({ id: '@item:' + k.i, at: add(k.at, middleOf([k.box.lo, k.box.hi])) });
+			for (const h of this.runState().held) {
+				const mid = middleOf([h.pop.held.box.lo, h.pop.held.box.hi]);
+				h.pop.slots.forEach((s, x) => { for (let c = 0; c < h.counts[x]; c++) out.push({ id: '@held:' + h.pop.p.id + ':' + x + ':' + c, at: add(this.heldAt(h.pop, x, c), mid) }); });
+			}
 			return out;
 		}
 	}
@@ -970,6 +1020,9 @@ const started = new WeakSet();
 			} else {
 				title = M.nameOf(run, p.count.population, s.m);
 				if (p.count.population === src) {
+					// What it recorded and has not sent yet: its transactions since its last batch.
+					const h = pop.held ? scene.runState().held.find((y) => y.pop === pop) : null, x = Number(b);
+					if (h && R.arrivals.carries) rows.push([R.arrivals.carries.label, fill(Wm.held, { n: h.counts[x], time: dayClock(h.since[x]) })]);
 					const today = (scene.byMember.get(s.m) || []).filter((i) => run.items.day[i] === R.time.days - 1 && run.items.arrive[i] <= t);
 					rows.push([Wm.today, today.length ? fill(Wm.count, { n: today.length }) : Wm.none]);
 					for (const i of today) { const x = M.stateOf(run, i, t); rows.push([M.idOf(run, i), x ? `${R.states[x.state].label} ${since(x.since)}` : Wm.none]); }
@@ -979,11 +1032,17 @@ const started = new WeakSet();
 				}
 			}
 			rows.push([Wm.placement, Wm.illustrative]);
+		} else if (kind === '@held') {
+			const pop = scene.pops.get(a), x = Number(b), c = Number(id.split(':')[3]), s = pop.slots[x], h = scene.runState().held.find((y) => y.pop === pop);
+			const rec = M.recordOf(run, s.m, h.from[x] + c);
+			what = Wm.transaction; title = rec.name;
+			rows.push([Wm.recorded, dayClock(rec.at)], [pop.p.label, M.nameOf(run, pop.p.count.population, s.m)], [Wm.now, Wm.waits], [Wm.placement, Wm.illustrative]);
 		} else {
 			const i = Number(a), x = M.item(run, i), now = M.stateOf(run, i, t), here = tokens.find((k) => k.i === i);
 			what = Wm.batch; title = x.id;
 			rows.push([R.populations[src].label, x.member.name]);
 			for (const [pid, m] of Object.entries(x.members)) rows.push([R.populations[pid].label, m.name]);
+			if (R.arrivals.carries) rows.push([Wm.carries, fill(Wm.count, { n: x.carried })]);
 			rows.push([Wm.now, now ? `${R.states[now.state].label} ${since(now.since)}` : Wm.none]);
 			if (here) { const with_ = tokens.filter((k) => k.pile === here.pile && k.base === here.base).length; rows.push([Wm.here, `${here.pile.q.label} · ${fill(Wm.count, { n: with_ })}`]); }
 			rows.push([Wm.arrived, dayClock(x.arrive)]);

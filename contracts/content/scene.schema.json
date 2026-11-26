@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/content/scene/v3.json",
+  "$id": "https://www.sidefx.io/contracts/content/scene/v4.json",
   "title": "A scene",
   "description": "One scene, whatever it shows, as data: the object types it uses, the things placed in it, the links between things, the paths things move along, its time and the tracks that play on it, and the camera that opens on it; and the layers a scene may add: chapters, choices that branch its time, measured series with a readout and the rules they keep, and camera views of its own. The one runtime (scripts/scene.js) plays every scene under this contract; building a scene writes this and nothing else (docs/contract-driven-spatial.md, a scene is data). The x-ids and x-ref annotations declare the scene's references; scripts/layer.mjs resolves every one, so a new member that names something is checked by declaring it here, with no code.",
   "type": "object",
@@ -1481,7 +1481,12 @@
             "findButton",
             "notFound",
             "unitStates",
-            "outcomes"
+            "outcomes",
+            "carries",
+            "held",
+            "transaction",
+            "recorded",
+            "waits"
           ],
           "description": "Every word the scene says of the run, on its clock and its cards.",
           "properties": {
@@ -1560,6 +1565,26 @@
             "notFound": {
               "$ref": "#/$defs/words",
               "description": "What the find says when nothing is named {id}."
+            },
+            "carries": {
+              "$ref": "#/$defs/words",
+              "description": "The row of what an item carries (a batch's transactions)."
+            },
+            "held": {
+              "$ref": "#/$defs/words",
+              "description": "The row of what a member holds that no item carries yet ({n} of them, since {time})."
+            },
+            "transaction": {
+              "$ref": "#/$defs/words",
+              "description": "What one held thing is called on its card (a transaction)."
+            },
+            "recorded": {
+              "$ref": "#/$defs/words",
+              "description": "The row of when a held thing was recorded."
+            },
+            "waits": {
+              "$ref": "#/$defs/words",
+              "description": "What a held thing's card says it waits for (its member's next item)."
             },
             "unitStates": {
               "type": "object",
@@ -1669,6 +1694,72 @@
           },
           "uniqueItems": true,
           "description": "The things of the scene's source (an infographic's) this population stands in place of: one object that stood for all its members. The scene does not stand them, nor anything on them, so no one object stands for many."
+        },
+        "holds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "carried",
+            "object",
+            "at",
+            "columns",
+            "rows",
+            "spacing"
+          ],
+          "description": "What each member has recorded and no item has carried yet (the run's carries: a store's transactions since its last batch), one token for each, every one its own, in rows of columns and rows a layer, layer on layer, on the member, in the member's own units: a busier member shows more, and its next item carries them away.",
+          "properties": {
+            "carried": {
+              "$ref": "#/$defs/id",
+              "description": "What is held: the run's carries id."
+            },
+            "object": {
+              "type": "string",
+              "description": "The object type every held token stands as, one of the scene's objects."
+            },
+            "at": {
+              "$ref": "#/$defs/vec3",
+              "description": "Where the tokens stand on a member, in its own units."
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "spacing": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              },
+              "description": "Between tokens along x, y (a layer) and z, in the member's own units."
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100,
+              "description": "A token's size in the member's own units. Absent: 1."
+            },
+            "tone": {
+              "type": "string",
+              "description": "The palette name of the tokens. Absent: the tone of the member's latest item's state."
+            },
+            "stands": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id"
+              },
+              "uniqueItems": true,
+              "description": "The things of the scene's source (an infographic's) these tokens stand in place of: the one object that stood for what is recorded. The scene does not stand them."
+            }
+          }
         },
         "at": {
           "$ref": "#/$defs/vec3",

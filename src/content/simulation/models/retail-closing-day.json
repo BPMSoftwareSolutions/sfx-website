@@ -10,6 +10,11 @@
     "peak": { "label": "Share of a day's batches in the busiest hour", "default": 35, "unit": "%", "basis": "assumption" },
     "peak-hour": { "label": "The busiest hour starts at", "default": 18, "unit": "h", "basis": "assumption" },
     "reads": { "label": "Status reads per batch", "default": 84, "unit": "reads", "basis": "assumption" },
+    "transactions": { "label": "Transactions a store records a day", "default": 600, "unit": "a day", "basis": "assumption" },
+    "tx-reference": { "label": "Transactions a store records a day that the stages' measured times are for", "default": 600, "unit": "a day", "basis": "assumption" },
+    "tx-fixed": { "label": "Share of a batch's work that is the same whatever it carries", "default": 0.5, "basis": "judgment" },
+    "store-opens": { "label": "The hour stores open", "default": 8, "unit": "h", "basis": "assumption" },
+    "store-closes": { "label": "The hour stores close", "default": 21, "unit": "h", "basis": "assumption" },
     "read-minutes": { "label": "Minutes a store reads a batch's status after sending it", "default": 30, "unit": "min", "basis": "assumption" },
     "timeout": { "label": "Partner reply timeout", "default": 30, "unit": "s", "basis": "judgment" },
     "size": { "label": "Batch size", "default": 250, "unit": "KB", "basis": "assumption" },
@@ -46,6 +51,7 @@
     "reads-a-second": { "label": "Status reads a second, busiest-hour average", "is": "{submissions-a-second} * {reads}", "unit": "a second", "digits": 3 },
     "payload-mb-a-day": { "label": "Batch payload a day", "is": "{batches-a-day} * {size} / 1000", "unit": "MB", "digits": 1 },
     "retained-tb": { "label": "Raw batch payload kept over the retention", "is": "{payload-mb-a-day} * 365 * {retention} / 1000000", "unit": "TB", "digits": 3 },
+    "transactions-a-batch": { "label": "Transactions a batch carries, on average", "is": "{transactions} / {batches}", "unit": "transactions", "digits": 0 },
     "days": { "label": "Days the run covers", "is": "max(1, ceil(({span} - {end-hour}) / 24) + 1)", "unit": "days", "digits": 0 }
   },
   "time": { "days": "{days}", "end": "{end-hour}", "window": "{span}" },
@@ -75,7 +81,8 @@
     "name": "{member}·{k}",
     "earlier": "{member}·{k}, {ago} d ago",
     "polls": { "count": "{reads}", "over": "{read-minutes} * 60" },
-    "requests": "1 + {reads}"
+    "requests": "1 + {reads}",
+    "carries": { "id": "transactions", "label": "Transactions", "each": "{transactions}", "opens": "{store-opens}", "closes": "{store-closes}", "name": "{member}·T{n}" }
   },
   "stages": [
     {
@@ -83,6 +90,7 @@
       "about": "The service units of a region admit each batch: a slot for each request, a unit added when the hour's load needs it.",
       "units": { "label": "Service units", "name": "{n}", "floor": "{floor}", "slots": "{unit-slots}", "rate": "{unit-rate}", "target": "{unit-target}", "factor": "{factor}", "start": "{unit-start}" },
       "service": { "quantiles": [[0, 0.03], [0.5, 0.08], [0.95, 0.25], [1, 1]] },
+      "work": { "carried": "transactions", "reference": "{tx-reference} / {batches}", "fixed": "{tx-fixed}" },
       "holds": { "until": "call", "when": "{direct} and not {files}" },
       "waiting": "admitting", "serving": "admitting",
       "answers": "not {direct} or {files}"
@@ -126,6 +134,7 @@
       "id": "process", "label": "Partner processing", "kind": "servers", "per": "partners", "when": "{files}",
       "about": "The partner works on the batches it picked up and returns a receipt for each.",
       "servers": "{partner-slots}", "service": { "quantiles": [[0, 0.15], [0.5, 0.45], [0.9, 0.9], [0.99, 3], [1, 12]] },
+      "work": { "carried": "transactions", "reference": "{tx-reference} / {batches}", "fixed": "{tx-fixed}" },
       "waiting": "processing", "serving": "processing"
     },
     {
@@ -144,6 +153,7 @@
       "about": "The partner takes each batch, a few at once; asked again for a batch it already took, it says so quickly once that batch is done.",
       "servers": "{partner-slots}",
       "service": { "quantiles": [[0, 0.15], [0.5, 0.45], [0.9, 0.9], [0.99, 3], [1, 12]] },
+      "work": { "carried": "transactions", "reference": "{tx-reference} / {batches}", "fixed": "{tx-fixed}" },
       "again": { "quantiles": [[0, 0.05], [0.5, 0.1], [1, 0.4]] }
     },
     {

@@ -62,7 +62,7 @@ test('the closing-hour world projects every situation control and the selected e
     // does not stand (the SRE spatial simulation product specification, POP02).
     const world = /** @type {any} */ (source).world;
     /** @type {Map<string, string>} */
-    const standIns = new Map([...(world?.model.stands ?? []).map((/** @type {string} */ id) => [id, '']), ...(world?.populations ?? []).flatMap((/** @type {any} */ p) => (p.stands ?? []).map((/** @type {string} */ id) => [id, p.id]))]);
+    const standIns = new Map([...(world?.model.stands ?? []).map((/** @type {string} */ id) => [id, '']), ...(world?.populations ?? []).flatMap((/** @type {any} */ p) => [...(p.stands ?? []), ...(p.holds?.stands ?? [])].map((/** @type {string} */ id) => [id, p.id]))]);
     const stoodIn = (/** @type {any} */ thing) => { for (let x = thing, n = 0; x && n < 64; x = source.things.find((/** @type {any} */ t) => t.id === x.spatial?.on), n++) if (standIns.has(x.id)) return true; return false; };
     for (const control of Object.keys(ws.inputs)) {
       const by = standIns.get(control);

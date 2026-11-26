@@ -348,6 +348,8 @@ A member, a unit or a pile is picked like a thing, and its card (`[data-sl-model
 - every token is its own pick (`@item:<i>`), a batch with its card (its members, its state, where it stands and with how many, every attempt, what happened to it);
 - **Find** picks a member by its name or a batch by its identity and frames it once among its neighbors (the world's `around`), and **Follow** keeps it framed as the run moves it; the camera frames it clear of the open card;
 - labels never cross: a label that would overlap one already placed stays hidden;
+- a population may hold what its members record and no item carries yet (`holds`: a store's transactions since its last batch), a token each on the member, drawn from one buffer however many there are, each its own pick (`@held:<population>:<member>:<n>`) with its card;
+- an infographic's thing may print its value in the world (`spatial.plaque`: a sign over it with its name and one of its faces' words, the situation's value as the workspace gives it), so every situation element reads in the world, not only on its card;
 - the scene keeps the run's own moment: the page's trace time (an infographic's Flat clock) is another clock.
 
 ## What promotion moves

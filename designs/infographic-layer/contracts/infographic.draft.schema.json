@@ -532,6 +532,18 @@
             "on": { "$ref": "#/$defs/id", "x-ref": "things", "description": "The thing that carries this object in the world." },
             "at": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -1000, "maximum": 1000 } },
             "facing": { "type": "number", "minimum": -360, "maximum": 360, "description": "The turn about the vertical axis in degrees." },
+            "plaque": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["face", "at"],
+              "description": "A sign in Spatial that prints this node's name and the words of one of its faces (the situation's value, as the workspace that places it says it), so every situation element reads in the world itself (the application's member, contracts/content/infographic.schema.json).",
+              "properties": {
+                "face": { "$ref": "#/$defs/name" },
+                "at": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -1000, "maximum": 1000 } },
+                "facing": { "type": "number", "minimum": -360, "maximum": 360 },
+                "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 }
+              }
+            },
             "factFaces": {
               "type": "object",
               "minProperties": 1,

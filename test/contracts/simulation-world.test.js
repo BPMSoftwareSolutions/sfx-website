@@ -50,9 +50,10 @@ test('a world stands exactly what the run of its situation counts, each member i
       const sim = /** @type {any} */ (drawn.simulation);
       assert.equal(sim.file, ws.simulation.file, `${at}: the run is of the model its simulation names`);
       const figures = jsonAttributes(drawn.html, 'data-sl-data').filter((d) => d && d.scene?.model);
+      const drawnInputs = drawn.values;
       assert.ok(figures.length > 0, `${at}: a figure stands the world`);
       for (const D of figures) {
-        const { scene, model: R } = D, world = /** @type {any} */ (worlds.find((x) => /** @type {any} */ (x).world.model.file === scene.model.file)).world;
+        const { scene, model: R } = D, source = /** @type {any} */ (worlds.find((x) => /** @type {any} */ (x).world.model.file === scene.model.file)), world = source.world;
         // The figure's run is the situation's: the model resolved at the simulation's params, with nothing found.
         const { R: again } = resolveModel(sim.file, sim.params);
         assert.deepEqual(R, JSON.parse(JSON.stringify(again)), `${at}: the figure carries the run of the situation's params`);
@@ -66,9 +67,24 @@ test('a world stands exactly what the run of its situation counts, each member i
           const run = SFXModel.run(R), names = new Set(Array.from({ length: pop.count }, (_, m) => SFXModel.nameOf(run, p.count.population, m)));
           assert.equal(names.size, pop.count, `${at}: every member of ${p.id} has its own name`);
         }
+        // Every object the world stands (its things, its populations, what they hold, its piles) is one the figure carries the type of.
+        const named = [...scene.things.map((/** @type {any} */ t) => t.object), ...scene.populations.flatMap((/** @type {any} */ p) => [p.object, ...(p.holds ? [p.holds.object] : [])]), ...(scene.piles ?? []).map((/** @type {any} */ p) => p.object)];
+        for (const o of named) assert.ok(scene.objects.includes(o) && D.types[o], `${at}: the figure carries the type of ${o}`);
         // Nothing the world stands in place of stands, nor anything on it.
         const standing = new Set(scene.things.map((/** @type {any} */ t) => t.id));
-        for (const r of [...(world.model.stands ?? []), ...world.populations.flatMap((/** @type {any} */ p) => p.stands ?? [])]) assert.ok(!standing.has(r), `${at}: ${r}, which the world's members stand in place of, does not stand`);
+        const standIns = [...(world.model.stands ?? []), ...world.populations.flatMap((/** @type {any} */ p) => [...(p.stands ?? []), ...(p.holds?.stands ?? [])])];
+        for (const r of standIns) assert.ok(!standing.has(r), `${at}: ${r}, which the world's members stand in place of, does not stand`);
+        // Every situation element of the workspace stands in the world: its own object, or the members, tokens or held records that stand in its
+        // place; and its value reads in the world itself, on the plaque that prints the words the workspace gives its element.
+        const things = new Map(source.things.map((/** @type {any} */ t) => [t.id, t]));
+        for (const input of Object.keys(drawnInputs)) {
+          assert.ok(standing.has(input) || standIns.includes(input), `${at}: the situation's ${input} stands in the world`);
+          const plaque = scene.things.find((/** @type {any} */ t) => t.id === `${input}-plaque`), words = things.get(input)?.faces?.[things.get(input)?.spatial?.plaque?.face];
+          assert.ok(plaque, `${at}: the situation's ${input} has its plaque`);
+          const printed = plaque.faces[Object.keys(plaque.faces)[0]].lines.map((/** @type {any} */ l) => l.text);
+          assert.ok(printed.includes(things.get(input).label), `${at}: ${input}'s plaque names it`);
+          if (typeof words === 'string' && !/[{@]/.test(words)) assert.ok(printed.length === 2, `${at}: ${input}'s plaque prints its value`);
+        }
         // The find's words are the world's own.
         for (const word of [world.model.words.find, world.model.words.findButton]) assert.ok(drawn.html.includes(`>${word}<`), `${at}: the find says "${word}" as the world does`);
       }

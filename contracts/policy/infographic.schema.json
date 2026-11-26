@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/policy/infographic/v4.json",
+  "$id": "https://www.sidefx.io/contracts/policy/infographic/v5.json",
   "title": "The infographic layer's house settings",
   "description": "What every infographic page shares: where the types, looks, artwork catalogs and Learning Studio diagrams are read; the layers parts are drawn in, bottom first; the types a diagram's parts take; the channels a tween can move; how a flow's steps become time and what lights as the dot passes (timings named as the look's tokens, so a look sets the pace); the house opening, direction, pacing and camera; the controls with their glyphs; every word (read where the Learning Studio keeps its figure's words, then the layer's own); and how an infographic is projected as a scene for its Spatial view.",
   "type": "object",
@@ -279,16 +279,16 @@
       ],
       "properties": {
         "steps": {
-          "$ref": "https://www.sidefx.io/contracts/content/infographic/v3.json#/$defs/opening/properties/steps"
+          "$ref": "https://www.sidefx.io/contracts/content/infographic/v4.json#/$defs/opening/properties/steps"
         }
       },
       "description": "How an infographic comes in, unless it says otherwise: each step brings parts of one kind from their channel's away value to its home."
     },
     "direction": {
-      "$ref": "https://www.sidefx.io/contracts/content/infographic/v3.json#/properties/direction"
+      "$ref": "https://www.sidefx.io/contracts/content/infographic/v4.json#/properties/direction"
     },
     "pacing": {
-      "$ref": "https://www.sidefx.io/contracts/content/infographic/v3.json#/properties/pacing"
+      "$ref": "https://www.sidefx.io/contracts/content/infographic/v4.json#/properties/pacing"
     },
     "camera": {
       "type": "object",

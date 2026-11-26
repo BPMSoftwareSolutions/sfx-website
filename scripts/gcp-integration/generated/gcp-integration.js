@@ -4,25 +4,25 @@
 "use strict";
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_apply_manifest = validate1340;
-const schema2410 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/apply-manifest/v1.json","title":"GCP OpenTofu path apply manifest","description":"<out dir>/F4-manifest.json, written by `build.mjs apply` and validated before it is written: the saved plan the apply flight binds (its digest, its workspace and the run that planned it), the resource changes the owner reads before approving, the flight, and its seven files in the order the owner sends them.","type":"object","additionalProperties":false,"required":["planDigest","workspace","planRun","changes","flight","files"],"properties":{"planDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/planDigest"},"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace"},"planRun":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}],"$comment":"The plan run (--run), or null."},"changes":{"type":"array","maxItems":2000,"items":{"type":"string","maxLength":600,"pattern":"^(?:[a-z-]+(?:\\+[a-z-]+)*|\\?) [^\\u0000-\\u001f\\u007f]+$","$comment":"<actions> <resource address>, from the plan's resource_changes."}},"flight":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/flight"},"files":{"type":"array","minItems":7,"maxItems":7,"items":{"type":"object","additionalProperties":false,"required":["file","capability","expect"],"properties":{"file":{"type":"string","pattern":"^F4-[1-7]-[a-z]+(?:\\.template)?\\.json$"},"capability":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"expect":{"type":"string","minLength":1,"maxLength":600,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"}}}}}};
-const schema2412 = {"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$","$comment":"The SHA-256 of an OpenTofu saved plan in base64, as infrastructure-plan.v1 returns it and gcp-infrastructure-apply-request.v1 accepts it.","examples":["uHvBkHl7FQTimnvsGsNk67NcVYhzalnuzGu7+acULH4="]};
-const schema2413 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$","$comment":"An OpenTofu workspace of the runtime kernel: the estate's rule (gcp-infrastructure-plan-request.v1).","examples":["sidefx-514513-development"]};
-const schema2414 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"Lower-case, as the SideFX CLI prints a run id (`Run <id>` on standard error) and as the estate names a principal.","examples":["7e300c39-ea7f-065e-e986-93ecf1011e65"]};
-const schema2424 = {"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-z0-9][a-z0-9:.-]*$","$comment":"An estate identity (a declared id, a namespace, a capability or a provider): the plain id rule build.mjs checks before it digests an envelope.","examples":["opentofu-plan-vault-google-port.v1"]};
+const schema2418 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/apply-manifest/v1.json","title":"GCP OpenTofu path apply manifest","description":"<out dir>/F4-manifest.json, written by `build.mjs apply` and validated before it is written: the saved plan the apply flight binds (its digest, its workspace and the run that planned it), the resource changes the owner reads before approving, the flight, and its seven files in the order the owner sends them.","type":"object","additionalProperties":false,"required":["planDigest","workspace","planRun","changes","flight","files"],"properties":{"planDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/planDigest"},"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace"},"planRun":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}],"$comment":"The plan run (--run), or null."},"changes":{"type":"array","maxItems":2000,"items":{"type":"string","maxLength":600,"pattern":"^(?:[a-z-]+(?:\\+[a-z-]+)*|\\?) [^\\u0000-\\u001f\\u007f]+$","$comment":"<actions> <resource address>, from the plan's resource_changes."}},"flight":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/flight"},"files":{"type":"array","minItems":7,"maxItems":7,"items":{"type":"object","additionalProperties":false,"required":["file","capability","expect"],"properties":{"file":{"type":"string","pattern":"^F4-[1-7]-[a-z]+(?:\\.template)?\\.json$"},"capability":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"expect":{"type":"string","minLength":1,"maxLength":600,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"}}}}}};
+const schema2420 = {"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$","$comment":"The SHA-256 of an OpenTofu saved plan in base64, as infrastructure-plan.v1 returns it and gcp-infrastructure-apply-request.v1 accepts it.","examples":["uHvBkHl7FQTimnvsGsNk67NcVYhzalnuzGu7+acULH4="]};
+const schema2421 = {"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$","$comment":"An OpenTofu workspace of the runtime kernel: the estate's rule (gcp-infrastructure-plan-request.v1).","examples":["sidefx-514513-development"]};
+const schema2422 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","$comment":"Lower-case, as the SideFX CLI prints a run id (`Run <id>` on standard error) and as the estate names a principal.","examples":["7e300c39-ea7f-065e-e986-93ecf1011e65"]};
+const schema2432 = {"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-z0-9][a-z0-9:.-]*$","$comment":"An estate identity (a declared id, a namespace, a capability or a provider): the plain id rule build.mjs checks before it digests an envelope.","examples":["opentofu-plan-vault-google-port.v1"]};
 const pattern17 = new RegExp("^[A-Za-z0-9+/]{43}=$", "u");
-const pattern1544 = new RegExp("^[a-z0-9][a-z0-9-]{0,62}$", "u");
+const pattern1546 = new RegExp("^[a-z0-9][a-z0-9-]{0,62}$", "u");
 const pattern154 = new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", "u");
-const pattern1546 = new RegExp("^(?:[a-z-]+(?:\\+[a-z-]+)*|\\?) [^\\u0000-\\u001f\\u007f]+$", "u");
-const pattern1604 = new RegExp("^F4-[1-7]-[a-z]+(?:\\.template)?\\.json$", "u");
-const pattern1552 = new RegExp("^[a-z0-9][a-z0-9:.-]*$", "u");
+const pattern1548 = new RegExp("^(?:[a-z-]+(?:\\+[a-z-]+)*|\\?) [^\\u0000-\\u001f\\u007f]+$", "u");
+const pattern1606 = new RegExp("^F4-[1-7]-[a-z]+(?:\\.template)?\\.json$", "u");
+const pattern1554 = new RegExp("^[a-z0-9][a-z0-9:.-]*$", "u");
 const pattern76 = new RegExp("^[^\\u0000-\\u001f\\u007f]+$", "u");
 const func1 = (function(str){let length=0;let pos=0;const len=str.length;let value;while(pos<len){length++;value=str.charCodeAt(pos++);if(value>=0xd800&&value<=0xdbff&&pos<len){value=str.charCodeAt(pos);if((value&0xfc00)===0xdc00)pos++;}}return length;});
-const schema2465 = {"type":"object","additionalProperties":false,"required":["code","agentId","promiseId","steps","stepsJsonChars"],"properties":{"code":{"type":"string","pattern":"^F[0-9][a-z]?$"},"agentId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"steps":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"}},"stepsJsonChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}};
-const schema2466 = {"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z0-9][a-z0-9-]*$","$comment":"A flight's promise id (and its agent id): at most 60 characters, which build.mjs also checks.","examples":["gcp-opentofu-build-r1-f1a"]};
-const schema2420 = {"type":"integer","minimum":0};
-const pattern1596 = new RegExp("^F[0-9][a-z]?$", "u");
-const pattern1548 = new RegExp("^[a-z0-9][a-z0-9-]*$", "u");
-const pattern1599 = new RegExp("^[a-z0-9][a-z0-9.-]*$", "u");
+const schema2473 = {"type":"object","additionalProperties":false,"required":["code","agentId","promiseId","steps","stepsJsonChars"],"properties":{"code":{"type":"string","pattern":"^F[0-9][a-z]?$"},"agentId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"steps":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"}},"stepsJsonChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}};
+const schema2474 = {"type":"string","minLength":1,"maxLength":60,"pattern":"^[a-z0-9][a-z0-9-]*$","$comment":"A flight's promise id (and its agent id): at most 60 characters, which build.mjs also checks.","examples":["gcp-opentofu-build-r1-f1a"]};
+const schema2428 = {"type":"integer","minimum":0};
+const pattern1598 = new RegExp("^F[0-9][a-z]?$", "u");
+const pattern1550 = new RegExp("^[a-z0-9][a-z0-9-]*$", "u");
+const pattern1601 = new RegExp("^[a-z0-9][a-z0-9.-]*$", "u");
 
 function validate1348(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -100,7 +100,7 @@ errors++;
 if(data.code !== undefined){
 let data0 = data.code;
 if(typeof data0 === "string"){
-if(!pattern1596.test(data0)){
+if(!pattern1598.test(data0)){
 const err6 = {instancePath:instancePath+"/code",schemaPath:"#/properties/code/pattern",keyword:"pattern",params:{pattern: "^F[0-9][a-z]?$"},message:"must match pattern \""+"^F[0-9][a-z]?$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -145,7 +145,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1548.test(data1)){
+if(!pattern1550.test(data1)){
 const err10 = {instancePath:instancePath+"/agentId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -190,7 +190,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern1548.test(data2)){
+if(!pattern1550.test(data2)){
 const err14 = {instancePath:instancePath+"/promiseId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -239,7 +239,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern1599.test(data4)){
+if(!pattern1601.test(data4)){
 const err18 = {instancePath:instancePath+"/steps/" + i0,schemaPath:"#/properties/steps/items/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -451,7 +451,7 @@ errors++;
 if(data.workspace !== undefined){
 let data1 = data.workspace;
 if(typeof data1 === "string"){
-if(!pattern1544.test(data1)){
+if(!pattern1546.test(data1)){
 const err9 = {instancePath:instancePath+"/workspace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -564,7 +564,7 @@ vErrors.push(err16);
 }
 errors++;
 }
-if(!pattern1546.test(data4)){
+if(!pattern1548.test(data4)){
 const err17 = {instancePath:instancePath+"/changes/" + i0,schemaPath:"#/properties/changes/items/pattern",keyword:"pattern",params:{pattern: "^(?:[a-z-]+(?:\\+[a-z-]+)*|\\?) [^\\u0000-\\u001f\\u007f]+$"},message:"must match pattern \""+"^(?:[a-z-]+(?:\\+[a-z-]+)*|\\?) [^\\u0000-\\u001f\\u007f]+$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -676,7 +676,7 @@ errors++;
 if(data7.file !== undefined){
 let data8 = data7.file;
 if(typeof data8 === "string"){
-if(!pattern1604.test(data8)){
+if(!pattern1606.test(data8)){
 const err26 = {instancePath:instancePath+"/files/" + i1+"/file",schemaPath:"#/properties/files/items/properties/file/pattern",keyword:"pattern",params:{pattern: "^F4-[1-7]-[a-z]+(?:\\.template)?\\.json$"},message:"must match pattern \""+"^F4-[1-7]-[a-z]+(?:\\.template)?\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -721,7 +721,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern1552.test(data9)){
+if(!pattern1554.test(data9)){
 const err30 = {instancePath:instancePath+"/files/" + i1+"/capability",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -830,20 +830,20 @@ validate1340.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_assessor_token_record = validate1350;
-const schema2474 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/assessor-token-record/v1.json","title":"Assessor token record","description":"docs/gcp-integration/records/<date>-assessor-token-<time>Z.json: the last item of owner bootstrap step 2, written by store-assessor-token.mjs and validated before it is written. It keeps the ServiceAccount, the cluster, the vault reference, the run ids and the store-credential receipts (which carry no secret), and which Secret the token was read from: never the token, which no member can hold.","type":"object","additionalProperties":false,"required":["record","account","cluster","reference","startedAt","steps","endedAt"],"properties":{"record":{"const":"assessor-token"},"account":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountPrincipal"},"cluster":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterPath"},"reference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The vault reference the token is stored under."},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"steps":{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/$defs/step"}}},"$defs":{"step":{"type":"object","required":["step"],"properties":{"step":{"enum":["sentinel","token read","stored","token Secret deleted (not stored)"]}},"allOf":[{"if":{"properties":{"step":{"const":"sentinel"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep"}},{"if":{"properties":{"step":{"const":"token read"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","result","secret","uid"],"properties":{"step":true,"result":{"const":"read"},"secret":{"type":"string","pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$","$comment":"<namespace>/<name> of the token Secret."},"uid":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}],"$comment":"The Secret's uid, which names it in the cluster; never its token."}}},{"additionalProperties":false,"required":["step","result","detail"],"properties":{"step":true,"result":{"enum":["blocked","failed"]},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1}}}]}},{"if":{"properties":{"step":{"const":"stored"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep"}},{"if":{"properties":{"step":{"const":"token Secret deleted (not stored)"}}},"then":{"type":"object","additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"type":"string","pattern":"^(?:deleted|failed [0-9]{3})$","$comment":"Deleting the Secret invalidates the token, so no assessor token exists that the vault does not hold."}}}}]}}};
-const schema2475 = {"type":"string","pattern":"^system:serviceaccount:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$","$comment":"A Kubernetes ServiceAccount as an authorization subject.","examples":["system:serviceaccount:sfx-subjects:sfx-assessor"]};
-const schema2476 = {"type":"string","pattern":"^projects/[a-z][a-z0-9-]{4,28}[a-z0-9]/locations/[a-z]+-[a-z]+[0-9]+(?:-[a-z])?/clusters/[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$","examples":["projects/sidefx-514513/locations/us-east4/clusters/sfx-development"]};
-const schema2457 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$","$comment":"The name a credential is stored under in the vault: the estate's rule for credentialReference (gcp-infrastructure-plan-request.v1), so a reference this tooling stores can be planned with.","examples":["gcp-sidefx-514513-infrastructure"]};
-const schema2416 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"An instant the tooling itself takes (Date.prototype.toISOString: UTC, milliseconds).","examples":["2026-11-12T14:28:08.982Z"]};
-const pattern1607 = new RegExp("^system:serviceaccount:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$", "u");
-const pattern1608 = new RegExp("^projects/[a-z][a-z0-9-]{4,28}[a-z0-9]/locations/[a-z]+-[a-z]+[0-9]+(?:-[a-z])?/clusters/[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$", "u");
-const pattern1585 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
+const schema2482 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/assessor-token-record/v1.json","title":"Assessor token record","description":"docs/gcp-integration/records/<date>-assessor-token-<time>Z.json: the last item of owner bootstrap step 2, written by store-assessor-token.mjs and validated before it is written. It keeps the ServiceAccount, the cluster, the vault reference, the run ids and the store-credential receipts (which carry no secret), and which Secret the token was read from: never the token, which no member can hold.","type":"object","additionalProperties":false,"required":["record","account","cluster","reference","startedAt","steps","endedAt"],"properties":{"record":{"const":"assessor-token"},"account":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountPrincipal"},"cluster":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterPath"},"reference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The vault reference the token is stored under."},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"steps":{"type":"array","minItems":1,"maxItems":4,"items":{"$ref":"#/$defs/step"}}},"$defs":{"step":{"type":"object","required":["step"],"properties":{"step":{"enum":["sentinel","token read","stored","token Secret deleted (not stored)"]}},"allOf":[{"if":{"properties":{"step":{"const":"sentinel"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep"}},{"if":{"properties":{"step":{"const":"token read"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","result","secret","uid"],"properties":{"step":true,"result":{"const":"read"},"secret":{"type":"string","pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$","$comment":"<namespace>/<name> of the token Secret."},"uid":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}],"$comment":"The Secret's uid, which names it in the cluster; never its token."}}},{"additionalProperties":false,"required":["step","result","detail"],"properties":{"step":true,"result":{"enum":["blocked","failed"]},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1}}}]}},{"if":{"properties":{"step":{"const":"stored"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep"}},{"if":{"properties":{"step":{"const":"token Secret deleted (not stored)"}}},"then":{"type":"object","additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"type":"string","pattern":"^(?:deleted|failed [0-9]{3})$","$comment":"Deleting the Secret invalidates the token, so no assessor token exists that the vault does not hold."}}}}]}}};
+const schema2483 = {"type":"string","pattern":"^system:serviceaccount:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$","$comment":"A Kubernetes ServiceAccount as an authorization subject.","examples":["system:serviceaccount:sfx-subjects:sfx-assessor"]};
+const schema2484 = {"type":"string","pattern":"^projects/[a-z][a-z0-9-]{4,28}[a-z0-9]/locations/[a-z]+-[a-z]+[0-9]+(?:-[a-z])?/clusters/[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$","examples":["projects/sidefx-514513/locations/us-east4/clusters/sfx-development"]};
+const schema2465 = {"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$","$comment":"The name a credential is stored under in the vault: the estate's rule for credentialReference (gcp-infrastructure-plan-request.v1), so a reference this tooling stores can be planned with.","examples":["gcp-sidefx-514513-infrastructure"]};
+const schema2424 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$","$comment":"An instant the tooling itself takes (Date.prototype.toISOString: UTC, milliseconds).","examples":["2026-11-12T14:28:08.982Z"]};
+const pattern1609 = new RegExp("^system:serviceaccount:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$", "u");
+const pattern1610 = new RegExp("^projects/[a-z][a-z0-9-]{4,28}[a-z0-9]/locations/[a-z]+-[a-z]+[0-9]+(?:-[a-z])?/clusters/[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$", "u");
+const pattern1587 = new RegExp("^[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
 const pattern132 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$", "u");
-const schema2480 = {"type":"object","required":["step"],"properties":{"step":{"enum":["sentinel","token read","stored","token Secret deleted (not stored)"]}},"allOf":[{"if":{"properties":{"step":{"const":"sentinel"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep"}},{"if":{"properties":{"step":{"const":"token read"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","result","secret","uid"],"properties":{"step":true,"result":{"const":"read"},"secret":{"type":"string","pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$","$comment":"<namespace>/<name> of the token Secret."},"uid":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}],"$comment":"The Secret's uid, which names it in the cluster; never its token."}}},{"additionalProperties":false,"required":["step","result","detail"],"properties":{"step":true,"result":{"enum":["blocked","failed"]},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1}}}]}},{"if":{"properties":{"step":{"const":"stored"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep"}},{"if":{"properties":{"step":{"const":"token Secret deleted (not stored)"}}},"then":{"type":"object","additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"type":"string","pattern":"^(?:deleted|failed [0-9]{3})$","$comment":"Deleting the Secret invalidates the token, so no assessor token exists that the vault does not hold."}}}}]};
-const schema2488 = {"type":"string","maxLength":4000,"not":{"pattern":"[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}|PRIVATE KEY|eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}"},"$comment":"Free text a record keeps (a resource, a command's last error line, a blocker). It never holds a billing account id (XXXXXX-XXXXXX-XXXXXX: the records keep its SHA-256 only), private key material or a token shaped as a JWT (a Kubernetes ServiceAccount token is one)."};
-const schema2481 = {"type":"object","additionalProperties":false,"required":["step","runId","disposition","evidenceChars","markerFound"],"properties":{"step":{"const":"sentinel"},"runId":{"$ref":"#/$defs/vaultRunId"},"disposition":{"anyOf":[{"$ref":"#/$defs/code"},{"type":"null"}]},"evidenceChars":{"$ref":"#/$defs/count","$comment":"Characters of the run's retained evidence that were searched."},"markerFound":{"$ref":"#/$defs/count","$comment":"How often the random marker appeared in that evidence: the credential is handled only at 0."}},"$comment":"--sentinel-first: a random marker, not a credential, stored under a throwaway reference; the record keeps no marker."};
-const schema2449 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code of the estate's vocabulary: a disposition, a status, a variant.","examples":["CREDENTIAL_STORED"]};
-const schema2482 = {"anyOf":[{"$ref":"#/$defs/uuid"},{"type":"null"}],"$comment":"A store-credential run, or null when the CLI named none."};
+const schema2488 = {"type":"object","required":["step"],"properties":{"step":{"enum":["sentinel","token read","stored","token Secret deleted (not stored)"]}},"allOf":[{"if":{"properties":{"step":{"const":"sentinel"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep"}},{"if":{"properties":{"step":{"const":"token read"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","result","secret","uid"],"properties":{"step":true,"result":{"const":"read"},"secret":{"type":"string","pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$","$comment":"<namespace>/<name> of the token Secret."},"uid":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}],"$comment":"The Secret's uid, which names it in the cluster; never its token."}}},{"additionalProperties":false,"required":["step","result","detail"],"properties":{"step":true,"result":{"enum":["blocked","failed"]},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1}}}]}},{"if":{"properties":{"step":{"const":"stored"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep"}},{"if":{"properties":{"step":{"const":"token Secret deleted (not stored)"}}},"then":{"type":"object","additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"type":"string","pattern":"^(?:deleted|failed [0-9]{3})$","$comment":"Deleting the Secret invalidates the token, so no assessor token exists that the vault does not hold."}}}}]};
+const schema2496 = {"type":"string","maxLength":4000,"not":{"pattern":"[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}|PRIVATE KEY|eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}"},"$comment":"Free text a record keeps (a resource, a command's last error line, a blocker). It never holds a billing account id (XXXXXX-XXXXXX-XXXXXX: the records keep its SHA-256 only), private key material or a token shaped as a JWT (a Kubernetes ServiceAccount token is one)."};
+const schema2489 = {"type":"object","additionalProperties":false,"required":["step","runId","disposition","evidenceChars","markerFound"],"properties":{"step":{"const":"sentinel"},"runId":{"$ref":"#/$defs/vaultRunId"},"disposition":{"anyOf":[{"$ref":"#/$defs/code"},{"type":"null"}]},"evidenceChars":{"$ref":"#/$defs/count","$comment":"Characters of the run's retained evidence that were searched."},"markerFound":{"$ref":"#/$defs/count","$comment":"How often the random marker appeared in that evidence: the credential is handled only at 0."}},"$comment":"--sentinel-first: a random marker, not a credential, stored under a throwaway reference; the record keeps no marker."};
+const schema2457 = {"type":"string","pattern":"^[A-Z][A-Z0-9_]{0,79}$","$comment":"An UPPER_SNAKE code of the estate's vocabulary: a disposition, a status, a variant.","examples":["CREDENTIAL_STORED"]};
+const schema2490 = {"anyOf":[{"$ref":"#/$defs/uuid"},{"type":"null"}],"$comment":"A store-credential run, or null when the CLI named none."};
 
 function validate1353(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -921,7 +921,7 @@ return errors === 0;
 }
 validate1353.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const pattern1391 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
+const pattern1393 = new RegExp("^[A-Z][A-Z0-9_]{0,79}$", "u");
 
 function validate1352(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1020,7 +1020,7 @@ const _errs6 = errors;
 let valid1 = false;
 const _errs7 = errors;
 if(typeof data2 === "string"){
-if(!pattern1391.test(data2)){
+if(!pattern1393.test(data2)){
 const err7 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -1144,13 +1144,13 @@ return errors === 0;
 }
 validate1352.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2489 = {"type":"object","additionalProperties":false,"required":["step","runId","receipt"],"properties":{"step":{"const":"stored"},"runId":{"$ref":"#/$defs/vaultRunId"},"receipt":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration/store-credential-receipt/v1.json"},{"type":"object","additionalProperties":false,"required":["echoedSecret"],"properties":{"echoedSecret":{"const":true}},"$comment":"The answer contained the secret: it is neither printed nor kept."},{"type":"null","$comment":"No answer, or one that violates the receipt contract."}]}},"$comment":"The credential stored with store-credential: its run and its receipt, never the credential."};
-const schema2490 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/store-credential-receipt/v1.json","title":"store-credential receipt","description":"The receipt store-credential answers (its outcome store-credential-result.v1, as the SideFX CLI prints it with --json), as the GCP tooling reads it: the reference and the vault entry it was sealed under, never the secret. store-infrastructure-key.mjs and qualify-non-disclosure.mjs validate it before they read its disposition; an answer that violates it is no receipt (the key just made is then deleted, so no key exists that the vault does not hold), and it is what an infrastructure-key record keeps.","type":"object","additionalProperties":false,"required":["disposition","referenceName","entryId","storedAt","formatVersion","nonDisclosureVerified"],"properties":{"disposition":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code","$comment":"CREDENTIAL_STORED when the vault holds it."},"referenceName":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference"},"entryId":{"type":"string","maxLength":220,"pattern":"^vault-entry:[A-Za-z0-9][A-Za-z0-9._-]*$"},"storedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant"},"formatVersion":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId","$comment":"The vault's format, e.g. sda-secret-vault.v1."},"nonDisclosureVerified":{"type":"boolean"}},"examples":[{"disposition":"CREDENTIAL_STORED","referenceName":"gcp-sidefx-514513-infrastructure","entryId":"vault-entry:gcp-sidefx-514513-infrastructure","storedAt":"2026-11-12T14:51:58.6383125Z","formatVersion":"sda-secret-vault.v1","nonDisclosureVerified":true}]};
-const schema2493 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"An instant another party reports, in UTC, with up to nine fractional digits (the estate writes seven).","examples":["2026-11-12T14:51:58.6383125Z"]};
-const schema2442 = {"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$","$comment":"A contract as the estate names it: an id and its version.","examples":["gcp-infrastructure-plan-request.v1"]};
-const pattern1619 = new RegExp("^vault-entry:[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
+const schema2497 = {"type":"object","additionalProperties":false,"required":["step","runId","receipt"],"properties":{"step":{"const":"stored"},"runId":{"$ref":"#/$defs/vaultRunId"},"receipt":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration/store-credential-receipt/v1.json"},{"type":"object","additionalProperties":false,"required":["echoedSecret"],"properties":{"echoedSecret":{"const":true}},"$comment":"The answer contained the secret: it is neither printed nor kept."},{"type":"null","$comment":"No answer, or one that violates the receipt contract."}]}},"$comment":"The credential stored with store-credential: its run and its receipt, never the credential."};
+const schema2498 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/store-credential-receipt/v1.json","title":"store-credential receipt","description":"The receipt store-credential answers (its outcome store-credential-result.v1, as the SideFX CLI prints it with --json), as the GCP tooling reads it: the reference and the vault entry it was sealed under, never the secret. store-infrastructure-key.mjs and qualify-non-disclosure.mjs validate it before they read its disposition; an answer that violates it is no receipt (the key just made is then deleted, so no key exists that the vault does not hold), and it is what an infrastructure-key record keeps.","type":"object","additionalProperties":false,"required":["disposition","referenceName","entryId","storedAt","formatVersion","nonDisclosureVerified"],"properties":{"disposition":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code","$comment":"CREDENTIAL_STORED when the vault holds it."},"referenceName":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference"},"entryId":{"type":"string","maxLength":220,"pattern":"^vault-entry:[A-Za-z0-9][A-Za-z0-9._-]*$"},"storedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant"},"formatVersion":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId","$comment":"The vault's format, e.g. sda-secret-vault.v1."},"nonDisclosureVerified":{"type":"boolean"}},"examples":[{"disposition":"CREDENTIAL_STORED","referenceName":"gcp-sidefx-514513-infrastructure","entryId":"vault-entry:gcp-sidefx-514513-infrastructure","storedAt":"2026-11-12T14:51:58.6383125Z","formatVersion":"sda-secret-vault.v1","nonDisclosureVerified":true}]};
+const schema2501 = {"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$","$comment":"An instant another party reports, in UTC, with up to nine fractional digits (the estate writes seven).","examples":["2026-11-12T14:51:58.6383125Z"]};
+const schema2450 = {"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$","$comment":"A contract as the estate names it: an id and its version.","examples":["gcp-infrastructure-plan-request.v1"]};
+const pattern1621 = new RegExp("^vault-entry:[A-Za-z0-9][A-Za-z0-9._-]*$", "u");
 const pattern248 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,9})?Z$", "u");
-const pattern1570 = new RegExp("^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$", "u");
+const pattern1572 = new RegExp("^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$", "u");
 
 function validate1358(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/store-credential-receipt/v1.json" */;
@@ -1239,7 +1239,7 @@ errors++;
 if(data.disposition !== undefined){
 let data0 = data.disposition;
 if(typeof data0 === "string"){
-if(!pattern1391.test(data0)){
+if(!pattern1393.test(data0)){
 const err7 = {instancePath:instancePath+"/disposition",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -1284,7 +1284,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1585.test(data1)){
+if(!pattern1587.test(data1)){
 const err11 = {instancePath:instancePath+"/referenceName",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -1319,7 +1319,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern1619.test(data2)){
+if(!pattern1621.test(data2)){
 const err14 = {instancePath:instancePath+"/entryId",schemaPath:"#/properties/entryId/pattern",keyword:"pattern",params:{pattern: "^vault-entry:[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^vault-entry:[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -1379,7 +1379,7 @@ vErrors.push(err18);
 }
 errors++;
 }
-if(!pattern1570.test(data4)){
+if(!pattern1572.test(data4)){
 const err19 = {instancePath:instancePath+"/formatVersion",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err19];
@@ -1620,9 +1620,9 @@ return errors === 0;
 }
 validate1356.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern1614 = new RegExp("^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$", "u");
-const pattern1616 = new RegExp("[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}|PRIVATE KEY|eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}", "u");
-const pattern1622 = new RegExp("^(?:deleted|failed [0-9]{3})$", "u");
+const pattern1616 = new RegExp("^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$", "u");
+const pattern1618 = new RegExp("[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}-[0-9A-Fa-f]{6}|PRIVATE KEY|eyJ[A-Za-z0-9_-]{8,}\\.[A-Za-z0-9_-]{8,}", "u");
+const pattern1624 = new RegExp("^(?:deleted|failed [0-9]{3})$", "u");
 
 function validate1351(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -1793,7 +1793,7 @@ errors++;
 if(data.secret !== undefined){
 let data3 = data.secret;
 if(typeof data3 === "string"){
-if(!pattern1614.test(data3)){
+if(!pattern1616.test(data3)){
 const err10 = {instancePath:instancePath+"/secret",schemaPath:"#/allOf/1/then/anyOf/0/properties/secret/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -1932,7 +1932,7 @@ errors++;
 if(data.result !== undefined){
 let data5 = data.result;
 if(!((data5 === "blocked") || (data5 === "failed"))){
-const err20 = {instancePath:instancePath+"/result",schemaPath:"#/allOf/1/then/anyOf/1/properties/result/enum",keyword:"enum",params:{allowedValues: schema2480.allOf[1].then.anyOf[1].properties.result.enum},message:"must be equal to one of the allowed values"};
+const err20 = {instancePath:instancePath+"/result",schemaPath:"#/allOf/1/then/anyOf/1/properties/result/enum",keyword:"enum",params:{allowedValues: schema2488.allOf[1].then.anyOf[1].properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err20];
 }
@@ -1947,7 +1947,7 @@ let data6 = data.detail;
 const _errs35 = errors;
 const _errs36 = errors;
 if(typeof data6 === "string"){
-if(!pattern1616.test(data6)){
+if(!pattern1618.test(data6)){
 const err21 = {};
 if(vErrors === null){
 vErrors = [err21];
@@ -2205,7 +2205,7 @@ errors++;
 if(data.result !== undefined){
 let data9 = data.result;
 if(typeof data9 === "string"){
-if(!pattern1622.test(data9)){
+if(!pattern1624.test(data9)){
 const err35 = {instancePath:instancePath+"/result",schemaPath:"#/allOf/3/then/properties/result/pattern",keyword:"pattern",params:{pattern: "^(?:deleted|failed [0-9]{3})$"},message:"must match pattern \""+"^(?:deleted|failed [0-9]{3})$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -2281,7 +2281,7 @@ props0.step = true;
 if(data.step !== undefined){
 let data10 = data.step;
 if(!((((data10 === "sentinel") || (data10 === "token read")) || (data10 === "stored")) || (data10 === "token Secret deleted (not stored)"))){
-const err40 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/enum",keyword:"enum",params:{allowedValues: schema2480.properties.step.enum},message:"must be equal to one of the allowed values"};
+const err40 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/enum",keyword:"enum",params:{allowedValues: schema2488.properties.step.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err40];
 }
@@ -2418,7 +2418,7 @@ errors++;
 if(data.account !== undefined){
 let data1 = data.account;
 if(typeof data1 === "string"){
-if(!pattern1607.test(data1)){
+if(!pattern1609.test(data1)){
 const err9 = {instancePath:instancePath+"/account",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountPrincipal/pattern",keyword:"pattern",params:{pattern: "^system:serviceaccount:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^system:serviceaccount:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -2443,7 +2443,7 @@ errors++;
 if(data.cluster !== undefined){
 let data2 = data.cluster;
 if(typeof data2 === "string"){
-if(!pattern1608.test(data2)){
+if(!pattern1610.test(data2)){
 const err11 = {instancePath:instancePath+"/cluster",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterPath/pattern",keyword:"pattern",params:{pattern: "^projects/[a-z][a-z0-9-]{4,28}[a-z0-9]/locations/[a-z]+-[a-z]+[0-9]+(?:-[a-z])?/clusters/[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$"},message:"must match pattern \""+"^projects/[a-z][a-z0-9-]{4,28}[a-z0-9]/locations/[a-z]+-[a-z]+[0-9]+(?:-[a-z])?/clusters/[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -2488,7 +2488,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern1585.test(data3)){
+if(!pattern1587.test(data3)){
 const err15 = {instancePath:instancePath+"/reference",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -2620,22 +2620,22 @@ validate1350.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_bootstrap_step_1_config = validate1362;
-const schema2495 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-config/v1.json","title":"Owner bootstrap configuration (step 1)","description":"scripts/gcp-integration/bootstrap/step-1.config.json: what owner bootstrap step 1 makes exist in Google Cloud before the first infrastructure plan (the project, its budget alert, the protected OpenTofu state bucket, the services, the infrastructure service account and its roles). owner-bootstrap-step-1.mjs and store-infrastructure-key.mjs validate it before they run anything. It never holds the billing account id: the runbook reads it from SFX_GCP_BILLING_ACCOUNT and records its SHA-256 only.","type":"object","additionalProperties":false,"required":["$schema","project","region","budget","stateBucket","services","infrastructureAccount"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/bootstrap-step-1-config.schema.json"},"$comment":{"$ref":"#/$defs/note"},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region","$comment":"Where the state bucket is created; the environment profile's region."},"budget":{"type":"object","additionalProperties":false,"required":["displayName","amount","thresholds","forecastThreshold"],"properties":{"$comment":{"$ref":"#/$defs/note"},"displayName":{"type":"string","$ref":"#/$defs/argument","maxLength":60,"$comment":"The budget's name in Cloud Billing; a budget is reused when it filters this project at this amount."},"amount":{"type":"string","pattern":"^[1-9][0-9]{0,8}$","$comment":"Whole units of the billing account's own currency, as gcloud's --budget-amount takes it."},"thresholds":{"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/threshold"},"$comment":"Alert rules on current spend, as fractions of the amount."},"forecastThreshold":{"$ref":"#/$defs/threshold","$comment":"The alert rule on forecasted spend."}}},"stateBucket":{"type":"object","additionalProperties":false,"required":["name","storageClass","keepNoncurrentVersions"],"properties":{"$comment":{"$ref":"#/$defs/note"},"name":{"type":"string","pattern":"^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$","$comment":"A bucket name: 3 to 63 lower-case letters, digits, hyphens and underscores. Bucket names are global."},"storageClass":{"enum":["STANDARD","NEARLINE","COLDLINE","ARCHIVE"]},"keepNoncurrentVersions":{"type":"integer","minimum":1,"maximum":1000,"$comment":"Noncurrent state versions kept beyond the newest; older ones are deleted by the lifecycle rule."}}},"services":{"type":"array","minItems":1,"maxItems":50,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*\\.googleapis\\.com$"},"$comment":"The services the bootstrap and the environment profile need enabled on the project."},"infrastructureAccount":{"type":"object","additionalProperties":false,"required":["id","displayName","description","projectRoles","bucketRoles","actAsComputeDefault"],"properties":{"$comment":{"$ref":"#/$defs/note"},"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountId"},"displayName":{"type":"string","$ref":"#/$defs/argument","maxLength":100},"description":{"type":"string","$ref":"#/$defs/argument","maxLength":256},"projectRoles":{"$ref":"#/$defs/roles","$comment":"Granted on the project, without a condition: only what the environment profile manages."},"bucketRoles":{"$ref":"#/$defs/roles","$comment":"Granted on the state bucket."},"actAsComputeDefault":{"type":"boolean","$comment":"Grant roles/iam.serviceAccountUser on the Compute Engine default service account alone (an Autopilot cluster runs its nodes as that account)."}}}},"$defs":{"note":{"type":"string","minLength":1,"maxLength":2000},"argument":{"type":"string","minLength":1,"pattern":"^[^\\u0000-\\u001f\\u007f\"%]+$","$comment":"Text the runbook passes to gcloud on its command line (through cmd.exe on Windows): no control characters, no double quote and no percent sign, the two a quoted cmd.exe argument does not keep literal."},"threshold":{"type":"number","exclusiveMinimum":0,"maximum":10},"roles":{"type":"array","minItems":1,"maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^roles/[A-Za-z][A-Za-z0-9.]*$"}}}};
-const schema2496 = {"type":"string","minLength":1,"maxLength":2000};
-const schema2497 = {"type":"string","pattern":"^[a-z][a-z0-9-]{4,28}[a-z0-9]$","$comment":"A Google Cloud project id: 6 to 30 characters, a lower-case letter first, no trailing hyphen.","examples":["sidefx-514513"]};
-const schema2498 = {"type":"string","pattern":"^[a-z]+-[a-z]+[0-9]+$","examples":["us-east4"]};
-const schema2500 = {"type":"string","minLength":1,"pattern":"^[^\\u0000-\\u001f\\u007f\"%]+$","$comment":"Text the runbook passes to gcloud on its command line (through cmd.exe on Windows): no control characters, no double quote and no percent sign, the two a quoted cmd.exe argument does not keep literal."};
-const schema2501 = {"type":"number","exclusiveMinimum":0,"maximum":10};
-const schema2505 = {"type":"string","pattern":"^[a-z][a-z0-9-]{4,28}[a-z0-9]$","$comment":"The part of a service account's email before @: 6 to 30 characters.","examples":["sfx-infrastructure"]};
-const schema2508 = {"type":"array","minItems":1,"maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^roles/[A-Za-z][A-Za-z0-9.]*$"}};
+const schema2503 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-config/v1.json","title":"Owner bootstrap configuration (step 1)","description":"scripts/gcp-integration/bootstrap/step-1.config.json: what owner bootstrap step 1 makes exist in Google Cloud before the first infrastructure plan (the project, its budget alert, the protected OpenTofu state bucket, the services, the infrastructure service account and its roles). owner-bootstrap-step-1.mjs and store-infrastructure-key.mjs validate it before they run anything. It never holds the billing account id: the runbook reads it from SFX_GCP_BILLING_ACCOUNT and records its SHA-256 only.","type":"object","additionalProperties":false,"required":["$schema","project","region","budget","stateBucket","services","infrastructureAccount"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/bootstrap-step-1-config.schema.json"},"$comment":{"$ref":"#/$defs/note"},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region","$comment":"Where the state bucket is created; the environment profile's region."},"budget":{"type":"object","additionalProperties":false,"required":["displayName","amount","thresholds","forecastThreshold"],"properties":{"$comment":{"$ref":"#/$defs/note"},"displayName":{"type":"string","$ref":"#/$defs/argument","maxLength":60,"$comment":"The budget's name in Cloud Billing; a budget is reused when it filters this project at this amount."},"amount":{"type":"string","pattern":"^[1-9][0-9]{0,8}$","$comment":"Whole units of the billing account's own currency, as gcloud's --budget-amount takes it."},"thresholds":{"type":"array","minItems":1,"maxItems":10,"uniqueItems":true,"items":{"$ref":"#/$defs/threshold"},"$comment":"Alert rules on current spend, as fractions of the amount."},"forecastThreshold":{"$ref":"#/$defs/threshold","$comment":"The alert rule on forecasted spend."}}},"stateBucket":{"type":"object","additionalProperties":false,"required":["name","storageClass","keepNoncurrentVersions"],"properties":{"$comment":{"$ref":"#/$defs/note"},"name":{"type":"string","pattern":"^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$","$comment":"A bucket name: 3 to 63 lower-case letters, digits, hyphens and underscores. Bucket names are global."},"storageClass":{"enum":["STANDARD","NEARLINE","COLDLINE","ARCHIVE"]},"keepNoncurrentVersions":{"type":"integer","minimum":1,"maximum":1000,"$comment":"Noncurrent state versions kept beyond the newest; older ones are deleted by the lifecycle rule."}}},"services":{"type":"array","minItems":1,"maxItems":50,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*\\.googleapis\\.com$"},"$comment":"The services the bootstrap and the environment profile need enabled on the project."},"infrastructureAccount":{"type":"object","additionalProperties":false,"required":["id","displayName","description","projectRoles","bucketRoles","actAsComputeDefault"],"properties":{"$comment":{"$ref":"#/$defs/note"},"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountId"},"displayName":{"type":"string","$ref":"#/$defs/argument","maxLength":100},"description":{"type":"string","$ref":"#/$defs/argument","maxLength":256},"projectRoles":{"$ref":"#/$defs/roles","$comment":"Granted on the project, without a condition: only what the environment profile manages."},"bucketRoles":{"$ref":"#/$defs/roles","$comment":"Granted on the state bucket."},"actAsComputeDefault":{"type":"boolean","$comment":"Grant roles/iam.serviceAccountUser on the Compute Engine default service account alone (an Autopilot cluster runs its nodes as that account)."}}}},"$defs":{"note":{"type":"string","minLength":1,"maxLength":2000},"argument":{"type":"string","minLength":1,"pattern":"^[^\\u0000-\\u001f\\u007f\"%]+$","$comment":"Text the runbook passes to gcloud on its command line (through cmd.exe on Windows): no control characters, no double quote and no percent sign, the two a quoted cmd.exe argument does not keep literal."},"threshold":{"type":"number","exclusiveMinimum":0,"maximum":10},"roles":{"type":"array","minItems":1,"maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^roles/[A-Za-z][A-Za-z0-9.]*$"}}}};
+const schema2504 = {"type":"string","minLength":1,"maxLength":2000};
+const schema2505 = {"type":"string","pattern":"^[a-z][a-z0-9-]{4,28}[a-z0-9]$","$comment":"A Google Cloud project id: 6 to 30 characters, a lower-case letter first, no trailing hyphen.","examples":["sidefx-514513"]};
+const schema2506 = {"type":"string","pattern":"^[a-z]+-[a-z]+[0-9]+$","examples":["us-east4"]};
+const schema2508 = {"type":"string","minLength":1,"pattern":"^[^\\u0000-\\u001f\\u007f\"%]+$","$comment":"Text the runbook passes to gcloud on its command line (through cmd.exe on Windows): no control characters, no double quote and no percent sign, the two a quoted cmd.exe argument does not keep literal."};
+const schema2509 = {"type":"number","exclusiveMinimum":0,"maximum":10};
+const schema2513 = {"type":"string","pattern":"^[a-z][a-z0-9-]{4,28}[a-z0-9]$","$comment":"The part of a service account's email before @: 6 to 30 characters.","examples":["sfx-infrastructure"]};
+const schema2516 = {"type":"array","minItems":1,"maxItems":20,"uniqueItems":true,"items":{"type":"string","pattern":"^roles/[A-Za-z][A-Za-z0-9.]*$"}};
 const func0 = (function equal(a,b){if(a===b)return true;if(a&&b&&typeof a=="object"&&typeof b=="object"){if(a.constructor!==b.constructor)return false;var length,i,keys;if(Array.isArray(a)){length=a.length;if(length!=b.length)return false;for(i=length;i--!==0;)if(!equal(a[i],b[i]))return false;return true;}if(a.constructor===RegExp)return a.source===b.source&&a.flags===b.flags;if(a.valueOf!==Object.prototype.valueOf)return a.valueOf()===b.valueOf();if(a.toString!==Object.prototype.toString)return a.toString()===b.toString();keys=Object.keys(a);length=keys.length;if(length!==Object.keys(b).length)return false;for(i=length;i--!==0;)if(!Object.prototype.hasOwnProperty.call(b,keys[i]))return false;for(i=length;i--!==0;){var key=keys[i];if(!equal(a[key],b[key]))return false;}return true;}return a!==a&&b!==b;});
-const pattern1623 = new RegExp("^[a-z][a-z0-9-]{4,28}[a-z0-9]$", "u");
-const pattern1624 = new RegExp("^[a-z]+-[a-z]+[0-9]+$", "u");
-const pattern1625 = new RegExp("^[^\\u0000-\\u001f\\u007f\"%]+$", "u");
-const pattern1356 = new RegExp("^[1-9][0-9]{0,8}$", "u");
-const pattern1627 = new RegExp("^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$", "u");
-const pattern1628 = new RegExp("^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*\\.googleapis\\.com$", "u");
-const pattern1632 = new RegExp("^roles/[A-Za-z][A-Za-z0-9.]*$", "u");
+const pattern1625 = new RegExp("^[a-z][a-z0-9-]{4,28}[a-z0-9]$", "u");
+const pattern1626 = new RegExp("^[a-z]+-[a-z]+[0-9]+$", "u");
+const pattern1627 = new RegExp("^[^\\u0000-\\u001f\\u007f\"%]+$", "u");
+const pattern1358 = new RegExp("^[1-9][0-9]{0,8}$", "u");
+const pattern1629 = new RegExp("^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$", "u");
+const pattern1630 = new RegExp("^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*\\.googleapis\\.com$", "u");
+const pattern1634 = new RegExp("^roles/[A-Za-z][A-Za-z0-9.]*$", "u");
 
 function validate1362(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-config/v1.json" */;
@@ -2781,7 +2781,7 @@ errors++;
 if(data.project !== undefined){
 let data2 = data.project;
 if(typeof data2 === "string"){
-if(!pattern1623.test(data2)){
+if(!pattern1625.test(data2)){
 const err12 = {instancePath:instancePath+"/project",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{4,28}[a-z0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -2806,7 +2806,7 @@ errors++;
 if(data.region !== undefined){
 let data3 = data.region;
 if(typeof data3 === "string"){
-if(!pattern1624.test(data3)){
+if(!pattern1626.test(data3)){
 const err14 = {instancePath:instancePath+"/region",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region/pattern",keyword:"pattern",params:{pattern: "^[a-z]+-[a-z]+[0-9]+$"},message:"must match pattern \""+"^[a-z]+-[a-z]+[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -2931,7 +2931,7 @@ vErrors.push(err24);
 }
 errors++;
 }
-if(!pattern1625.test(data6)){
+if(!pattern1627.test(data6)){
 const err25 = {instancePath:instancePath+"/budget/displayName",schemaPath:"#/$defs/argument/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f\"%]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f\"%]+$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -2978,7 +2978,7 @@ errors++;
 if(data4.amount !== undefined){
 let data7 = data4.amount;
 if(typeof data7 === "string"){
-if(!pattern1356.test(data7)){
+if(!pattern1358.test(data7)){
 const err29 = {instancePath:instancePath+"/budget/amount",schemaPath:"#/properties/budget/properties/amount/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,8}$"},message:"must match pattern \""+"^[1-9][0-9]{0,8}$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -3221,7 +3221,7 @@ errors++;
 if(data11.name !== undefined){
 let data13 = data11.name;
 if(typeof data13 === "string"){
-if(!pattern1627.test(data13)){
+if(!pattern1629.test(data13)){
 const err49 = {instancePath:instancePath+"/stateBucket/name",schemaPath:"#/properties/stateBucket/properties/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -3246,7 +3246,7 @@ errors++;
 if(data11.storageClass !== undefined){
 let data14 = data11.storageClass;
 if(!((((data14 === "STANDARD") || (data14 === "NEARLINE")) || (data14 === "COLDLINE")) || (data14 === "ARCHIVE"))){
-const err51 = {instancePath:instancePath+"/stateBucket/storageClass",schemaPath:"#/properties/stateBucket/properties/storageClass/enum",keyword:"enum",params:{allowedValues: schema2495.properties.stateBucket.properties.storageClass.enum},message:"must be equal to one of the allowed values"};
+const err51 = {instancePath:instancePath+"/stateBucket/storageClass",schemaPath:"#/properties/stateBucket/properties/storageClass/enum",keyword:"enum",params:{allowedValues: schema2503.properties.stateBucket.properties.storageClass.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -3330,7 +3330,7 @@ const len1 = data16.length;
 for(let i2=0; i2<len1; i2++){
 let data17 = data16[i2];
 if(typeof data17 === "string"){
-if(!pattern1628.test(data17)){
+if(!pattern1630.test(data17)){
 const err58 = {instancePath:instancePath+"/services/" + i2,schemaPath:"#/properties/services/items/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*\\.googleapis\\.com$"},message:"must match pattern \""+"^[a-z][a-z0-9-]*(?:\\.[a-z][a-z0-9-]*)*\\.googleapis\\.com$"+"\""};
 if(vErrors === null){
 vErrors = [err58];
@@ -3501,7 +3501,7 @@ errors++;
 if(data18.id !== undefined){
 let data20 = data18.id;
 if(typeof data20 === "string"){
-if(!pattern1623.test(data20)){
+if(!pattern1625.test(data20)){
 const err72 = {instancePath:instancePath+"/infrastructureAccount/id",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountId/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{4,28}[a-z0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err72];
@@ -3536,7 +3536,7 @@ vErrors.push(err74);
 }
 errors++;
 }
-if(!pattern1625.test(data21)){
+if(!pattern1627.test(data21)){
 const err75 = {instancePath:instancePath+"/infrastructureAccount/displayName",schemaPath:"#/$defs/argument/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f\"%]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f\"%]+$"+"\""};
 if(vErrors === null){
 vErrors = [err75];
@@ -3593,7 +3593,7 @@ vErrors.push(err79);
 }
 errors++;
 }
-if(!pattern1625.test(data22)){
+if(!pattern1627.test(data22)){
 const err80 = {instancePath:instancePath+"/infrastructureAccount/description",schemaPath:"#/$defs/argument/pattern",keyword:"pattern",params:{pattern: "^[^\\u0000-\\u001f\\u007f\"%]+$"},message:"must match pattern \""+"^[^\\u0000-\\u001f\\u007f\"%]+$"+"\""};
 if(vErrors === null){
 vErrors = [err80];
@@ -3664,7 +3664,7 @@ const len2 = data23.length;
 for(let i4=0; i4<len2; i4++){
 let data24 = data23[i4];
 if(typeof data24 === "string"){
-if(!pattern1632.test(data24)){
+if(!pattern1634.test(data24)){
 const err86 = {instancePath:instancePath+"/infrastructureAccount/projectRoles/" + i4,schemaPath:"#/$defs/roles/items/pattern",keyword:"pattern",params:{pattern: "^roles/[A-Za-z][A-Za-z0-9.]*$"},message:"must match pattern \""+"^roles/[A-Za-z][A-Za-z0-9.]*$"+"\""};
 if(vErrors === null){
 vErrors = [err86];
@@ -3749,7 +3749,7 @@ const len3 = data25.length;
 for(let i6=0; i6<len3; i6++){
 let data26 = data25[i6];
 if(typeof data26 === "string"){
-if(!pattern1632.test(data26)){
+if(!pattern1634.test(data26)){
 const err92 = {instancePath:instancePath+"/infrastructureAccount/bucketRoles/" + i6,schemaPath:"#/$defs/roles/items/pattern",keyword:"pattern",params:{pattern: "^roles/[A-Za-z][A-Za-z0-9.]*$"},message:"must match pattern \""+"^roles/[A-Za-z][A-Za-z0-9.]*$"+"\""};
 if(vErrors === null){
 vErrors = [err92];
@@ -3849,13 +3849,13 @@ validate1362.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_bootstrap_step_1_record = validate1363;
-const schema2510 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-record/v1.json","title":"Owner bootstrap record (step 1)","description":"docs/gcp-integration/records/<date>-owner-bootstrap-step-1[-inspection]-<time>Z.json: what owner-bootstrap-step-1.mjs found, did and read back in Google Cloud, one operation per step, in inspect mode (the default: nothing is changed) or execute mode. The runbook validates the record before it writes it (and its Markdown rendering). An evidence value is the SHA-256 of the resource as read back after the step (canonical JSON); a step is verified only from that read-back. The billing account is recorded by its SHA-256 only, and no text holds a billing account id.","type":"object","additionalProperties":false,"required":["record","mode","project","region","billingAccount","startedAt","endedAt","gcloud","outcome","operations"],"properties":{"record":{"const":"owner-bootstrap-step-1"},"mode":{"enum":["inspect","execute"]},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region"},"billingAccount":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}],"$comment":"The SHA-256 of SFX_GCP_BILLING_ACCOUNT, or null when it was not set."},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"gcloud":{"anyOf":[{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+){1,3}$"},{"type":"null"}],"$comment":"The Google Cloud SDK version gcloud reported, or null.","examples":["593.0.0"]},"outcome":{"enum":["INSPECTED","COMPLETED","INCOMPLETE"]},"operations":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/operation"}}},"allOf":[{"$comment":"Inspect mode changes nothing: it reuses, says what it would do, or names what blocks it.","if":{"properties":{"mode":{"const":"inspect"}}},"then":{"properties":{"outcome":{"enum":["INSPECTED","INCOMPLETE"]},"operations":{"type":"array","items":{"type":"object","properties":{"result":{"enum":["reused","would-create","would-change","blocked","failed"]}}}}}}},{"$comment":"Execute mode acts and reads back; it never only says what it would do.","if":{"properties":{"mode":{"const":"execute"}}},"then":{"properties":{"outcome":{"enum":["COMPLETED","INCOMPLETE"]},"operations":{"type":"array","items":{"type":"object","properties":{"result":{"enum":["reused","created","updated","linked","enabled","granted","blocked","failed"]}}}}}}},{"$comment":"INCOMPLETE exactly when an operation was blocked or failed.","if":{"properties":{"outcome":{"const":"INCOMPLETE"}}},"then":{"properties":{"operations":{"type":"array","contains":{"type":"object","properties":{"result":{"enum":["blocked","failed"]}}}}}},"else":{"properties":{"operations":{"type":"array","items":{"type":"object","properties":{"result":{"not":{"enum":["blocked","failed"]}}}}}}}}],"$defs":{"operation":{"type":"object","additionalProperties":false,"required":["step","result","resource"],"properties":{"step":{"type":"string","pattern":"^(?:identity|project|billing|services|budget|state bucket|state bucket protection|infrastructure account|bucket roles|act as the Compute default account|role roles/[A-Za-z][A-Za-z0-9.]*|bucket role roles/[A-Za-z][A-Za-z0-9.]*)$","$comment":"The runbook's steps, in its order: who is signed in, the project, billing, services, the budget alert, the state bucket, the infrastructure account and each role it is granted."},"result":{"enum":["reused","created","updated","linked","enabled","granted","would-create","would-change","blocked","failed"]},"resource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","$comment":"Why: a command's last error line (the billing account id removed) or the runbook's own words."},"blocker":{"type":"object","additionalProperties":false,"required":["what","ownerAction"],"properties":{"what":{"type":"string","$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1},"ownerAction":{"type":"string","$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1}}}},"allOf":[{"$comment":"Only a step that was blocked or failed names a blocker and what the owner must do.","if":{"required":["blocker"]},"then":{"properties":{"result":{"enum":["blocked","failed"]}}}}]}}};
-const schema2513 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 with its algorithm: a resource read back, a billing account, an estate definition named by digest."};
+const schema2518 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-1-record/v1.json","title":"Owner bootstrap record (step 1)","description":"docs/gcp-integration/records/<date>-owner-bootstrap-step-1[-inspection]-<time>Z.json: what owner-bootstrap-step-1.mjs found, did and read back in Google Cloud, one operation per step, in inspect mode (the default: nothing is changed) or execute mode. The runbook validates the record before it writes it (and its Markdown rendering). An evidence value is the SHA-256 of the resource as read back after the step (canonical JSON); a step is verified only from that read-back. The billing account is recorded by its SHA-256 only, and no text holds a billing account id.","type":"object","additionalProperties":false,"required":["record","mode","project","region","billingAccount","startedAt","endedAt","gcloud","outcome","operations"],"properties":{"record":{"const":"owner-bootstrap-step-1"},"mode":{"enum":["inspect","execute"]},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region"},"billingAccount":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},{"type":"null"}],"$comment":"The SHA-256 of SFX_GCP_BILLING_ACCOUNT, or null when it was not set."},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"gcloud":{"anyOf":[{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+){1,3}$"},{"type":"null"}],"$comment":"The Google Cloud SDK version gcloud reported, or null.","examples":["593.0.0"]},"outcome":{"enum":["INSPECTED","COMPLETED","INCOMPLETE"]},"operations":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/operation"}}},"allOf":[{"$comment":"Inspect mode changes nothing: it reuses, says what it would do, or names what blocks it.","if":{"properties":{"mode":{"const":"inspect"}}},"then":{"properties":{"outcome":{"enum":["INSPECTED","INCOMPLETE"]},"operations":{"type":"array","items":{"type":"object","properties":{"result":{"enum":["reused","would-create","would-change","blocked","failed"]}}}}}}},{"$comment":"Execute mode acts and reads back; it never only says what it would do.","if":{"properties":{"mode":{"const":"execute"}}},"then":{"properties":{"outcome":{"enum":["COMPLETED","INCOMPLETE"]},"operations":{"type":"array","items":{"type":"object","properties":{"result":{"enum":["reused","created","updated","linked","enabled","granted","blocked","failed"]}}}}}}},{"$comment":"INCOMPLETE exactly when an operation was blocked or failed.","if":{"properties":{"outcome":{"const":"INCOMPLETE"}}},"then":{"properties":{"operations":{"type":"array","contains":{"type":"object","properties":{"result":{"enum":["blocked","failed"]}}}}}},"else":{"properties":{"operations":{"type":"array","items":{"type":"object","properties":{"result":{"not":{"enum":["blocked","failed"]}}}}}}}}],"$defs":{"operation":{"type":"object","additionalProperties":false,"required":["step","result","resource"],"properties":{"step":{"type":"string","pattern":"^(?:identity|project|billing|services|budget|state bucket|state bucket protection|infrastructure account|bucket roles|act as the Compute default account|role roles/[A-Za-z][A-Za-z0-9.]*|bucket role roles/[A-Za-z][A-Za-z0-9.]*)$","$comment":"The runbook's steps, in its order: who is signed in, the project, billing, services, the budget alert, the state bucket, the infrastructure account and each role it is granted."},"result":{"enum":["reused","created","updated","linked","enabled","granted","would-create","would-change","blocked","failed"]},"resource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","$comment":"Why: a command's last error line (the billing account id removed) or the runbook's own words."},"blocker":{"type":"object","additionalProperties":false,"required":["what","ownerAction"],"properties":{"what":{"type":"string","$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1},"ownerAction":{"type":"string","$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1}}}},"allOf":[{"$comment":"Only a step that was blocked or failed names a blocker and what the owner must do.","if":{"required":["blocker"]},"then":{"properties":{"result":{"enum":["blocked","failed"]}}}}]}}};
+const schema2521 = {"type":"string","pattern":"^sha256:[0-9a-f]{64}$","$comment":"A SHA-256 with its algorithm: a resource read back, a billing account, an estate definition named by digest."};
 const func80 = Object.prototype.hasOwnProperty;
 const pattern50 = new RegExp("^sha256:[0-9a-f]{64}$", "u");
-const pattern1639 = new RegExp("^[0-9]+(?:\\.[0-9]+){1,3}$", "u");
-const schema2516 = {"type":"object","additionalProperties":false,"required":["step","result","resource"],"properties":{"step":{"type":"string","pattern":"^(?:identity|project|billing|services|budget|state bucket|state bucket protection|infrastructure account|bucket roles|act as the Compute default account|role roles/[A-Za-z][A-Za-z0-9.]*|bucket role roles/[A-Za-z][A-Za-z0-9.]*)$","$comment":"The runbook's steps, in its order: who is signed in, the project, billing, services, the budget alert, the state bucket, the infrastructure account and each role it is granted."},"result":{"enum":["reused","created","updated","linked","enabled","granted","would-create","would-change","blocked","failed"]},"resource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","$comment":"Why: a command's last error line (the billing account id removed) or the runbook's own words."},"blocker":{"type":"object","additionalProperties":false,"required":["what","ownerAction"],"properties":{"what":{"type":"string","$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1},"ownerAction":{"type":"string","$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1}}}},"allOf":[{"$comment":"Only a step that was blocked or failed names a blocker and what the owner must do.","if":{"required":["blocker"]},"then":{"properties":{"result":{"enum":["blocked","failed"]}}}}]};
-const pattern1640 = new RegExp("^(?:identity|project|billing|services|budget|state bucket|state bucket protection|infrastructure account|bucket roles|act as the Compute default account|role roles/[A-Za-z][A-Za-z0-9.]*|bucket role roles/[A-Za-z][A-Za-z0-9.]*)$", "u");
+const pattern1641 = new RegExp("^[0-9]+(?:\\.[0-9]+){1,3}$", "u");
+const schema2524 = {"type":"object","additionalProperties":false,"required":["step","result","resource"],"properties":{"step":{"type":"string","pattern":"^(?:identity|project|billing|services|budget|state bucket|state bucket protection|infrastructure account|bucket roles|act as the Compute default account|role roles/[A-Za-z][A-Za-z0-9.]*|bucket role roles/[A-Za-z][A-Za-z0-9.]*)$","$comment":"The runbook's steps, in its order: who is signed in, the project, billing, services, the budget alert, the state bucket, the infrastructure account and each role it is granted."},"result":{"enum":["reused","created","updated","linked","enabled","granted","would-create","would-change","blocked","failed"]},"resource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","$comment":"Why: a command's last error line (the billing account id removed) or the runbook's own words."},"blocker":{"type":"object","additionalProperties":false,"required":["what","ownerAction"],"properties":{"what":{"type":"string","$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1},"ownerAction":{"type":"string","$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1}}}},"allOf":[{"$comment":"Only a step that was blocked or failed names a blocker and what the owner must do.","if":{"required":["blocker"]},"then":{"properties":{"result":{"enum":["blocked","failed"]}}}}]};
+const pattern1642 = new RegExp("^(?:identity|project|billing|services|budget|state bucket|state bucket protection|infrastructure account|bucket roles|act as the Compute default account|role roles/[A-Za-z][A-Za-z0-9.]*|bucket role roles/[A-Za-z][A-Za-z0-9.]*)$", "u");
 
 function validate1364(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -3899,7 +3899,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.result !== undefined){
 let data0 = data.result;
 if(!((data0 === "blocked") || (data0 === "failed"))){
-const err1 = {instancePath:instancePath+"/result",schemaPath:"#/allOf/0/then/properties/result/enum",keyword:"enum",params:{allowedValues: schema2516.allOf[0].then.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err1 = {instancePath:instancePath+"/result",schemaPath:"#/allOf/0/then/properties/result/enum",keyword:"enum",params:{allowedValues: schema2524.allOf[0].then.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -3973,7 +3973,7 @@ errors++;
 if(data.step !== undefined){
 let data1 = data.step;
 if(typeof data1 === "string"){
-if(!pattern1640.test(data1)){
+if(!pattern1642.test(data1)){
 const err7 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/pattern",keyword:"pattern",params:{pattern: "^(?:identity|project|billing|services|budget|state bucket|state bucket protection|infrastructure account|bucket roles|act as the Compute default account|role roles/[A-Za-z][A-Za-z0-9.]*|bucket role roles/[A-Za-z][A-Za-z0-9.]*)$"},message:"must match pattern \""+"^(?:identity|project|billing|services|budget|state bucket|state bucket protection|infrastructure account|bucket roles|act as the Compute default account|role roles/[A-Za-z][A-Za-z0-9.]*|bucket role roles/[A-Za-z][A-Za-z0-9.]*)$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -3998,7 +3998,7 @@ errors++;
 if(data.result !== undefined){
 let data2 = data.result;
 if(!((((((((((data2 === "reused") || (data2 === "created")) || (data2 === "updated")) || (data2 === "linked")) || (data2 === "enabled")) || (data2 === "granted")) || (data2 === "would-create")) || (data2 === "would-change")) || (data2 === "blocked")) || (data2 === "failed"))){
-const err9 = {instancePath:instancePath+"/result",schemaPath:"#/properties/result/enum",keyword:"enum",params:{allowedValues: schema2516.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err9 = {instancePath:instancePath+"/result",schemaPath:"#/properties/result/enum",keyword:"enum",params:{allowedValues: schema2524.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -4013,7 +4013,7 @@ let data3 = data.resource;
 const _errs16 = errors;
 const _errs17 = errors;
 if(typeof data3 === "string"){
-if(!pattern1616.test(data3)){
+if(!pattern1618.test(data3)){
 const err10 = {};
 if(vErrors === null){
 vErrors = [err10];
@@ -4099,7 +4099,7 @@ let data5 = data.detail;
 const _errs27 = errors;
 const _errs28 = errors;
 if(typeof data5 === "string"){
-if(!pattern1616.test(data5)){
+if(!pattern1618.test(data5)){
 const err16 = {};
 if(vErrors === null){
 vErrors = [err16];
@@ -4195,7 +4195,7 @@ let data7 = data6.what;
 const _errs36 = errors;
 const _errs37 = errors;
 if(typeof data7 === "string"){
-if(!pattern1616.test(data7)){
+if(!pattern1618.test(data7)){
 const err23 = {};
 if(vErrors === null){
 vErrors = [err23];
@@ -4278,7 +4278,7 @@ let data8 = data6.ownerAction;
 const _errs43 = errors;
 const _errs44 = errors;
 if(typeof data8 === "string"){
-if(!pattern1616.test(data8)){
+if(!pattern1618.test(data8)){
 const err29 = {};
 if(vErrors === null){
 vErrors = [err29];
@@ -4429,7 +4429,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.outcome !== undefined){
 let data1 = data.outcome;
 if(!((data1 === "INSPECTED") || (data1 === "INCOMPLETE"))){
-const err1 = {instancePath:instancePath+"/outcome",schemaPath:"#/allOf/0/then/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2510.allOf[0].then.properties.outcome.enum},message:"must be equal to one of the allowed values"};
+const err1 = {instancePath:instancePath+"/outcome",schemaPath:"#/allOf/0/then/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2518.allOf[0].then.properties.outcome.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -4449,7 +4449,7 @@ if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
 if(data3.result !== undefined){
 let data4 = data3.result;
 if(!(((((data4 === "reused") || (data4 === "would-create")) || (data4 === "would-change")) || (data4 === "blocked")) || (data4 === "failed"))){
-const err2 = {instancePath:instancePath+"/operations/" + i0+"/result",schemaPath:"#/allOf/0/then/properties/operations/items/properties/result/enum",keyword:"enum",params:{allowedValues: schema2510.allOf[0].then.properties.operations.items.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err2 = {instancePath:instancePath+"/operations/" + i0+"/result",schemaPath:"#/allOf/0/then/properties/operations/items/properties/result/enum",keyword:"enum",params:{allowedValues: schema2518.allOf[0].then.properties.operations.items.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -4536,7 +4536,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.outcome !== undefined){
 let data6 = data.outcome;
 if(!((data6 === "COMPLETED") || (data6 === "INCOMPLETE"))){
-const err7 = {instancePath:instancePath+"/outcome",schemaPath:"#/allOf/1/then/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2510.allOf[1].then.properties.outcome.enum},message:"must be equal to one of the allowed values"};
+const err7 = {instancePath:instancePath+"/outcome",schemaPath:"#/allOf/1/then/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2518.allOf[1].then.properties.outcome.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -4556,7 +4556,7 @@ if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
 if(data8.result !== undefined){
 let data9 = data8.result;
 if(!((((((((data9 === "reused") || (data9 === "created")) || (data9 === "updated")) || (data9 === "linked")) || (data9 === "enabled")) || (data9 === "granted")) || (data9 === "blocked")) || (data9 === "failed"))){
-const err8 = {instancePath:instancePath+"/operations/" + i1+"/result",schemaPath:"#/allOf/1/then/properties/operations/items/properties/result/enum",keyword:"enum",params:{allowedValues: schema2510.allOf[1].then.properties.operations.items.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/operations/" + i1+"/result",schemaPath:"#/allOf/1/then/properties/operations/items/properties/result/enum",keyword:"enum",params:{allowedValues: schema2518.allOf[1].then.properties.operations.items.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -4662,7 +4662,7 @@ if(data12 && typeof data12 == "object" && !Array.isArray(data12)){
 if(data12.result !== undefined){
 let data13 = data12.result;
 if(!((data13 === "blocked") || (data13 === "failed"))){
-const err13 = {instancePath:instancePath+"/operations/" + i2+"/result",schemaPath:"#/allOf/2/then/properties/operations/contains/properties/result/enum",keyword:"enum",params:{allowedValues: schema2510.allOf[2].then.properties.operations.contains.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err13 = {instancePath:instancePath+"/operations/" + i2+"/result",schemaPath:"#/allOf/2/then/properties/operations/contains/properties/result/enum",keyword:"enum",params:{allowedValues: schema2518.allOf[2].then.properties.operations.contains.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -4934,7 +4934,7 @@ vErrors.push(err31);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2510.properties, key0))){
+if(!(func80.call(schema2518.properties, key0))){
 const err32 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err32];
@@ -4960,7 +4960,7 @@ errors++;
 if(data.mode !== undefined){
 let data18 = data.mode;
 if(!((data18 === "inspect") || (data18 === "execute"))){
-const err34 = {instancePath:instancePath+"/mode",schemaPath:"#/properties/mode/enum",keyword:"enum",params:{allowedValues: schema2510.properties.mode.enum},message:"must be equal to one of the allowed values"};
+const err34 = {instancePath:instancePath+"/mode",schemaPath:"#/properties/mode/enum",keyword:"enum",params:{allowedValues: schema2518.properties.mode.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err34];
 }
@@ -4973,7 +4973,7 @@ errors++;
 if(data.project !== undefined){
 let data19 = data.project;
 if(typeof data19 === "string"){
-if(!pattern1623.test(data19)){
+if(!pattern1625.test(data19)){
 const err35 = {instancePath:instancePath+"/project",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{4,28}[a-z0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -4998,7 +4998,7 @@ errors++;
 if(data.region !== undefined){
 let data20 = data.region;
 if(typeof data20 === "string"){
-if(!pattern1624.test(data20)){
+if(!pattern1626.test(data20)){
 const err37 = {instancePath:instancePath+"/region",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region/pattern",keyword:"pattern",params:{pattern: "^[a-z]+-[a-z]+[0-9]+$"},message:"must match pattern \""+"^[a-z]+-[a-z]+[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err37];
@@ -5140,7 +5140,7 @@ const _errs74 = errors;
 let valid30 = false;
 const _errs75 = errors;
 if(typeof data24 === "string"){
-if(!pattern1639.test(data24)){
+if(!pattern1641.test(data24)){
 const err47 = {instancePath:instancePath+"/gcloud",schemaPath:"#/properties/gcloud/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9]+(?:\\.[0-9]+){1,3}$"},message:"must match pattern \""+"^[0-9]+(?:\\.[0-9]+){1,3}$"+"\""};
 if(vErrors === null){
 vErrors = [err47];
@@ -5201,7 +5201,7 @@ vErrors = null;
 if(data.outcome !== undefined){
 let data25 = data.outcome;
 if(!(((data25 === "INSPECTED") || (data25 === "COMPLETED")) || (data25 === "INCOMPLETE"))){
-const err51 = {instancePath:instancePath+"/outcome",schemaPath:"#/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2510.properties.outcome.enum},message:"must be equal to one of the allowed values"};
+const err51 = {instancePath:instancePath+"/outcome",schemaPath:"#/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2518.properties.outcome.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -5271,16 +5271,16 @@ validate1363.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_bootstrap_step_2_config = validate1366;
-const schema2522 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-config/v1.json","title":"Owner bootstrap configuration (step 2)","description":"scripts/gcp-integration/bootstrap/step-2.config.json: what owner bootstrap step 2 makes exist in the cluster after it exists (the namespace, the assessor's ServiceAccount and its token Secret, the first subject workload pinned by digest) and what the assessor must and must not be able to do (credential rule 4: the assessor reads one namespace). owner-bootstrap-step-2.mjs and store-assessor-token.mjs validate it before they run anything; the Kubernetes objects themselves are step-2.manifest.json (gcp-integration/bootstrap-step-2-manifest), which the runbook checks against this file.","type":"object","additionalProperties":false,"required":["$schema","project","region","cluster","namespace","fieldManager","assessor","subject","access"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/bootstrap-step-2-config.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region","$comment":"The cluster's location."},"cluster":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"fieldManager":{"type":"string","minLength":1,"maxLength":128,"pattern":"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$","$comment":"The one field manager of every server-side apply, so a second run changes nothing."},"assessor":{"type":"object","additionalProperties":false,"required":["serviceAccount","tokenSecret","credentialReference"],"properties":{"serviceAccount":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"tokenSecret":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"credentialReference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The vault reference store-assessor-token.mjs stores the token under."}}},"subject":{"type":"object","additionalProperties":false,"required":["deployment","tag","digest"],"properties":{"deployment":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"tag":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$","$comment":"The image's published tag, for people; the workload runs the digest."},"digest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest","$comment":"The image digest the workload is pinned to; every pod must run it."}}},"access":{"type":"object","additionalProperties":false,"required":["allowed","refused"],"properties":{"allowed":{"type":"array","minItems":1,"maxItems":50,"items":{"$ref":"#/$defs/review"},"$comment":"What the assessor must be able to do: reads in its namespace and the pods' proxy path."},"refused":{"type":"array","minItems":1,"maxItems":50,"items":{"$ref":"#/$defs/review"},"$comment":"What it must not: secrets, writes, exec, any other namespace."}}}},"$defs":{"review":{"type":"object","additionalProperties":false,"required":["verb","group","resource"],"properties":{"verb":{"enum":["get","list","watch","create","update","patch","delete","deletecollection"]},"group":{"type":"string","maxLength":253,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$","$comment":"The API group; empty for the core group."},"resource":{"type":"string","pattern":"^[a-z][a-z0-9]*$"},"subresource":{"type":"string","pattern":"^[a-z][a-z0-9]*$"},"namespace":{"anyOf":[{"const":""},{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"}],"$comment":"Another namespace than the configuration's; empty for every namespace at once."}},"$comment":"One SubjectAccessReview the runbook makes for the assessor."}}};
-const schema2525 = {"type":"string","pattern":"^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$","$comment":"A GKE cluster name: a lower-case letter first, at most 40 characters.","examples":["sfx-development"]};
-const schema2526 = {"type":"string","minLength":1,"maxLength":63,"pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$","$comment":"A Kubernetes object name as these runbooks use them: a DNS label (RFC 1123).","examples":["sfx-subjects"]};
-const pattern1648 = new RegExp("^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$", "u");
-const pattern1649 = new RegExp("^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$", "u");
-const pattern1650 = new RegExp("^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$", "u");
-const pattern1655 = new RegExp("^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$", "u");
-const schema2532 = {"type":"object","additionalProperties":false,"required":["verb","group","resource"],"properties":{"verb":{"enum":["get","list","watch","create","update","patch","delete","deletecollection"]},"group":{"type":"string","maxLength":253,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$","$comment":"The API group; empty for the core group."},"resource":{"type":"string","pattern":"^[a-z][a-z0-9]*$"},"subresource":{"type":"string","pattern":"^[a-z][a-z0-9]*$"},"namespace":{"anyOf":[{"const":""},{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"}],"$comment":"Another namespace than the configuration's; empty for every namespace at once."}},"$comment":"One SubjectAccessReview the runbook makes for the assessor."};
-const pattern1657 = new RegExp("^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$", "u");
-const pattern1658 = new RegExp("^[a-z][a-z0-9]*$", "u");
+const schema2530 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-config/v1.json","title":"Owner bootstrap configuration (step 2)","description":"scripts/gcp-integration/bootstrap/step-2.config.json: what owner bootstrap step 2 makes exist in the cluster after it exists (the namespace, the assessor's ServiceAccount and its token Secret, the first subject workload pinned by digest) and what the assessor must and must not be able to do (credential rule 4: the assessor reads one namespace). owner-bootstrap-step-2.mjs and store-assessor-token.mjs validate it before they run anything; the Kubernetes objects themselves are step-2.manifest.json (gcp-integration/bootstrap-step-2-manifest), which the runbook checks against this file.","type":"object","additionalProperties":false,"required":["$schema","project","region","cluster","namespace","fieldManager","assessor","subject","access"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/bootstrap-step-2-config.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region","$comment":"The cluster's location."},"cluster":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"fieldManager":{"type":"string","minLength":1,"maxLength":128,"pattern":"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$","$comment":"The one field manager of every server-side apply, so a second run changes nothing."},"assessor":{"type":"object","additionalProperties":false,"required":["serviceAccount","tokenSecret","credentialReference"],"properties":{"serviceAccount":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"tokenSecret":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"credentialReference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The vault reference store-assessor-token.mjs stores the token under."}}},"subject":{"type":"object","additionalProperties":false,"required":["deployment","tag","digest"],"properties":{"deployment":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"tag":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$","$comment":"The image's published tag, for people; the workload runs the digest."},"digest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest","$comment":"The image digest the workload is pinned to; every pod must run it."}}},"access":{"type":"object","additionalProperties":false,"required":["allowed","refused"],"properties":{"allowed":{"type":"array","minItems":1,"maxItems":50,"items":{"$ref":"#/$defs/review"},"$comment":"What the assessor must be able to do: reads in its namespace and the pods' proxy path."},"refused":{"type":"array","minItems":1,"maxItems":50,"items":{"$ref":"#/$defs/review"},"$comment":"What it must not: secrets, writes, exec, any other namespace."}}}},"$defs":{"review":{"type":"object","additionalProperties":false,"required":["verb","group","resource"],"properties":{"verb":{"enum":["get","list","watch","create","update","patch","delete","deletecollection"]},"group":{"type":"string","maxLength":253,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$","$comment":"The API group; empty for the core group."},"resource":{"type":"string","pattern":"^[a-z][a-z0-9]*$"},"subresource":{"type":"string","pattern":"^[a-z][a-z0-9]*$"},"namespace":{"anyOf":[{"const":""},{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"}],"$comment":"Another namespace than the configuration's; empty for every namespace at once."}},"$comment":"One SubjectAccessReview the runbook makes for the assessor."}}};
+const schema2533 = {"type":"string","pattern":"^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$","$comment":"A GKE cluster name: a lower-case letter first, at most 40 characters.","examples":["sfx-development"]};
+const schema2534 = {"type":"string","minLength":1,"maxLength":63,"pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$","$comment":"A Kubernetes object name as these runbooks use them: a DNS label (RFC 1123).","examples":["sfx-subjects"]};
+const pattern1650 = new RegExp("^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$", "u");
+const pattern1651 = new RegExp("^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$", "u");
+const pattern1652 = new RegExp("^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$", "u");
+const pattern1657 = new RegExp("^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$", "u");
+const schema2540 = {"type":"object","additionalProperties":false,"required":["verb","group","resource"],"properties":{"verb":{"enum":["get","list","watch","create","update","patch","delete","deletecollection"]},"group":{"type":"string","maxLength":253,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$","$comment":"The API group; empty for the core group."},"resource":{"type":"string","pattern":"^[a-z][a-z0-9]*$"},"subresource":{"type":"string","pattern":"^[a-z][a-z0-9]*$"},"namespace":{"anyOf":[{"const":""},{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"}],"$comment":"Another namespace than the configuration's; empty for every namespace at once."}},"$comment":"One SubjectAccessReview the runbook makes for the assessor."};
+const pattern1659 = new RegExp("^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$", "u");
+const pattern1660 = new RegExp("^[a-z][a-z0-9]*$", "u");
 
 function validate1367(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -5338,7 +5338,7 @@ errors++;
 if(data.verb !== undefined){
 let data0 = data.verb;
 if(!((((((((data0 === "get") || (data0 === "list")) || (data0 === "watch")) || (data0 === "create")) || (data0 === "update")) || (data0 === "patch")) || (data0 === "delete")) || (data0 === "deletecollection"))){
-const err4 = {instancePath:instancePath+"/verb",schemaPath:"#/properties/verb/enum",keyword:"enum",params:{allowedValues: schema2532.properties.verb.enum},message:"must be equal to one of the allowed values"};
+const err4 = {instancePath:instancePath+"/verb",schemaPath:"#/properties/verb/enum",keyword:"enum",params:{allowedValues: schema2540.properties.verb.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -5361,7 +5361,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern1657.test(data1)){
+if(!pattern1659.test(data1)){
 const err6 = {instancePath:instancePath+"/group",schemaPath:"#/properties/group/pattern",keyword:"pattern",params:{pattern: "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$"},message:"must match pattern \""+"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -5386,7 +5386,7 @@ errors++;
 if(data.resource !== undefined){
 let data2 = data.resource;
 if(typeof data2 === "string"){
-if(!pattern1658.test(data2)){
+if(!pattern1660.test(data2)){
 const err8 = {instancePath:instancePath+"/resource",schemaPath:"#/properties/resource/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -5411,7 +5411,7 @@ errors++;
 if(data.subresource !== undefined){
 let data3 = data.subresource;
 if(typeof data3 === "string"){
-if(!pattern1658.test(data3)){
+if(!pattern1660.test(data3)){
 const err10 = {instancePath:instancePath+"/subresource",schemaPath:"#/properties/subresource/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*$"},message:"must match pattern \""+"^[a-z][a-z0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -5472,7 +5472,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern1649.test(data4)){
+if(!pattern1651.test(data4)){
 const err15 = {instancePath:instancePath+"/namespace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -5637,7 +5637,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2522.properties, key0))){
+if(!(func80.call(schema2530.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -5698,7 +5698,7 @@ errors++;
 if(data.project !== undefined){
 let data2 = data.project;
 if(typeof data2 === "string"){
-if(!pattern1623.test(data2)){
+if(!pattern1625.test(data2)){
 const err14 = {instancePath:instancePath+"/project",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{4,28}[a-z0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -5723,7 +5723,7 @@ errors++;
 if(data.region !== undefined){
 let data3 = data.region;
 if(typeof data3 === "string"){
-if(!pattern1624.test(data3)){
+if(!pattern1626.test(data3)){
 const err16 = {instancePath:instancePath+"/region",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region/pattern",keyword:"pattern",params:{pattern: "^[a-z]+-[a-z]+[0-9]+$"},message:"must match pattern \""+"^[a-z]+-[a-z]+[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -5748,7 +5748,7 @@ errors++;
 if(data.cluster !== undefined){
 let data4 = data.cluster;
 if(typeof data4 === "string"){
-if(!pattern1648.test(data4)){
+if(!pattern1650.test(data4)){
 const err18 = {instancePath:instancePath+"/cluster",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName/pattern",keyword:"pattern",params:{pattern: "^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$"},message:"must match pattern \""+"^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -5793,7 +5793,7 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(!pattern1649.test(data5)){
+if(!pattern1651.test(data5)){
 const err22 = {instancePath:instancePath+"/namespace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -5838,7 +5838,7 @@ vErrors.push(err25);
 }
 errors++;
 }
-if(!pattern1650.test(data6)){
+if(!pattern1652.test(data6)){
 const err26 = {instancePath:instancePath+"/fieldManager",schemaPath:"#/properties/fieldManager/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -5928,7 +5928,7 @@ vErrors.push(err33);
 }
 errors++;
 }
-if(!pattern1649.test(data8)){
+if(!pattern1651.test(data8)){
 const err34 = {instancePath:instancePath+"/assessor/serviceAccount",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err34];
@@ -5973,7 +5973,7 @@ vErrors.push(err37);
 }
 errors++;
 }
-if(!pattern1649.test(data9)){
+if(!pattern1651.test(data9)){
 const err38 = {instancePath:instancePath+"/assessor/tokenSecret",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -6018,7 +6018,7 @@ vErrors.push(err41);
 }
 errors++;
 }
-if(!pattern1585.test(data10)){
+if(!pattern1587.test(data10)){
 const err42 = {instancePath:instancePath+"/assessor/credentialReference",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -6120,7 +6120,7 @@ vErrors.push(err50);
 }
 errors++;
 }
-if(!pattern1649.test(data12)){
+if(!pattern1651.test(data12)){
 const err51 = {instancePath:instancePath+"/subject/deployment",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -6145,7 +6145,7 @@ errors++;
 if(data11.tag !== undefined){
 let data13 = data11.tag;
 if(typeof data13 === "string"){
-if(!pattern1655.test(data13)){
+if(!pattern1657.test(data13)){
 const err53 = {instancePath:instancePath+"/subject/tag",schemaPath:"#/properties/subject/properties/tag/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -6353,11 +6353,11 @@ validate1366.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_bootstrap_step_2_manifest = validate1370;
-const schema2534 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-manifest/v1.json","title":"Owner bootstrap Kubernetes objects (step 2)","description":"scripts/gcp-integration/bootstrap/step-2.manifest.json: the six Kubernetes objects owner-bootstrap-step-2.mjs applies server-side, in this order: the namespace, the assessor's ServiceAccount, its read Role and RoleBinding, its token Secret and the subject Deployment. Each kind is held to exactly the fields this manifest uses. The assessor can only read, never secrets, and only through a Role in its namespace; no token is mounted anywhere; the subject runs an image pinned by digest; the token Secret carries no data, so the cluster's token controller fills it and no credential is ever written here. The runbook validates it, and checks it against step-2.config.json, before any call.","type":"object","additionalProperties":false,"required":["$schema","objects"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/bootstrap-step-2-manifest.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"objects":{"type":"array","minItems":6,"prefixItems":[{"$ref":"#/$defs/namespace"},{"$ref":"#/$defs/serviceAccount"},{"$ref":"#/$defs/role"},{"$ref":"#/$defs/roleBinding"},{"$ref":"#/$defs/tokenSecret"},{"$ref":"#/$defs/deployment"}],"items":false,"$comment":"Applied in this order: the namespace before what it holds, the account before its role, binding and token."}},"$defs":{"name":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"labels":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sLabels"},"metadata":{"type":"object","additionalProperties":false,"required":["name","namespace","labels"],"properties":{"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"}}},"namespace":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"Namespace"},"metadata":{"type":"object","additionalProperties":false,"required":["name","labels"],"properties":{"name":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"}}}}},"serviceAccount":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","automountServiceAccountToken"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"ServiceAccount"},"metadata":{"$ref":"#/$defs/metadata"},"automountServiceAccountToken":{"const":false,"$comment":"The assessor's token reaches no pod: it exists only in its Secret, until it is moved to the vault."}}},"role":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","rules"],"properties":{"apiVersion":{"const":"rbac.authorization.k8s.io/v1"},"kind":{"const":"Role","$comment":"A Role, never a ClusterRole: the assessor reads one namespace."},"metadata":{"$ref":"#/$defs/metadata"},"rules":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["apiGroups","resources","verbs"],"properties":{"apiGroups":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":253,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$"}},"resources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$","not":{"pattern":"^secrets(?:/|$)"}},"$comment":"Named resources only (no wildcard), and never secrets."},"verbs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["get","list","watch"]},"$comment":"Reads only."}}}}}},"roleBinding":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","roleRef","subjects"],"properties":{"apiVersion":{"const":"rbac.authorization.k8s.io/v1"},"kind":{"const":"RoleBinding"},"metadata":{"$ref":"#/$defs/metadata"},"roleRef":{"type":"object","additionalProperties":false,"required":["apiGroup","kind","name"],"properties":{"apiGroup":{"const":"rbac.authorization.k8s.io"},"kind":{"const":"Role","$comment":"It binds the namespace's Role, never a ClusterRole."},"name":{"$ref":"#/$defs/name"}}},"subjects":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["kind","name","namespace"],"properties":{"kind":{"const":"ServiceAccount"},"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"}}},"$comment":"The assessor's ServiceAccount, and nobody else."}}},"tokenSecret":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","type"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"Secret"},"metadata":{"type":"object","additionalProperties":false,"required":["name","namespace","labels","annotations"],"properties":{"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"},"annotations":{"type":"object","additionalProperties":false,"required":["kubernetes.io/service-account.name"],"properties":{"kubernetes.io/service-account.name":{"$ref":"#/$defs/name"}}}}},"type":{"const":"kubernetes.io/service-account-token"}},"not":{"anyOf":[{"required":["data"]},{"required":["stringData"]}]},"$comment":"No data and no stringData, ever: the token controller fills the Secret in the cluster, and store-assessor-token.mjs moves the token to the vault. A manifest that would carry a value is refused (additionalProperties, and the not that states the rule on its own)."},"quantities":{"type":"object","additionalProperties":false,"required":["cpu","memory","ephemeral-storage"],"properties":{"cpu":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?m?$"},"memory":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"},"ephemeral-storage":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"}}},"deployment":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","spec"],"properties":{"apiVersion":{"const":"apps/v1"},"kind":{"const":"Deployment"},"metadata":{"$ref":"#/$defs/metadata"},"spec":{"type":"object","additionalProperties":false,"required":["replicas","selector","template"],"properties":{"replicas":{"type":"integer","minimum":1,"maximum":10},"selector":{"type":"object","additionalProperties":false,"required":["matchLabels"],"properties":{"matchLabels":{"$ref":"#/$defs/labels"}}},"template":{"type":"object","additionalProperties":false,"required":["metadata","spec"],"properties":{"metadata":{"type":"object","additionalProperties":false,"required":["labels"],"properties":{"labels":{"$ref":"#/$defs/labels"}}},"spec":{"type":"object","additionalProperties":false,"required":["automountServiceAccountToken","containers"],"properties":{"automountServiceAccountToken":{"const":false},"containers":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["name","image","ports","readinessProbe","resources"],"properties":{"name":{"$ref":"#/$defs/name"},"image":{"type":"string","maxLength":400,"pattern":"^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$","$comment":"Pinned by digest, never by tag."},"ports":{"type":"array","minItems":1,"maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["name","containerPort"],"properties":{"name":{"type":"string","pattern":"^[a-z](?:[-a-z0-9]{0,13}[a-z0-9])?$"},"containerPort":{"type":"integer","minimum":1,"maximum":65535}}}},"readinessProbe":{"type":"object","additionalProperties":false,"required":["httpGet","periodSeconds"],"properties":{"httpGet":{"type":"object","additionalProperties":false,"required":["path","port"],"properties":{"path":{"type":"string","maxLength":200,"pattern":"^/[A-Za-z0-9._~/-]*$"},"port":{"type":"integer","minimum":1,"maximum":65535}}},"periodSeconds":{"type":"integer","minimum":1,"maximum":300}}},"resources":{"type":"object","additionalProperties":false,"required":["requests","limits"],"properties":{"requests":{"$ref":"#/$defs/quantities"},"limits":{"$ref":"#/$defs/quantities"}}}}}}}}}}}}}}}};
-const schema2535 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"Namespace"},"metadata":{"type":"object","additionalProperties":false,"required":["name","labels"],"properties":{"name":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"}}}}};
-const schema2537 = {"type":"object","maxProperties":20,"propertyNames":{"maxLength":316,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"},"additionalProperties":{"type":"string","maxLength":63,"pattern":"^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"},"$comment":"Kubernetes labels: an optional DNS-subdomain prefix and a name as keys, label values as values."};
-const pattern1662 = new RegExp("^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$", "u");
-const pattern1663 = new RegExp("^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$", "u");
+const schema2542 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-manifest/v1.json","title":"Owner bootstrap Kubernetes objects (step 2)","description":"scripts/gcp-integration/bootstrap/step-2.manifest.json: the six Kubernetes objects owner-bootstrap-step-2.mjs applies server-side, in this order: the namespace, the assessor's ServiceAccount, its read Role and RoleBinding, its token Secret and the subject Deployment. Each kind is held to exactly the fields this manifest uses. The assessor can only read, never secrets, and only through a Role in its namespace; no token is mounted anywhere; the subject runs an image pinned by digest; the token Secret carries no data, so the cluster's token controller fills it and no credential is ever written here. The runbook validates it, and checks it against step-2.config.json, before any call.","type":"object","additionalProperties":false,"required":["$schema","objects"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/bootstrap-step-2-manifest.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"objects":{"type":"array","minItems":6,"prefixItems":[{"$ref":"#/$defs/namespace"},{"$ref":"#/$defs/serviceAccount"},{"$ref":"#/$defs/role"},{"$ref":"#/$defs/roleBinding"},{"$ref":"#/$defs/tokenSecret"},{"$ref":"#/$defs/deployment"}],"items":false,"$comment":"Applied in this order: the namespace before what it holds, the account before its role, binding and token."}},"$defs":{"name":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"labels":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sLabels"},"metadata":{"type":"object","additionalProperties":false,"required":["name","namespace","labels"],"properties":{"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"}}},"namespace":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"Namespace"},"metadata":{"type":"object","additionalProperties":false,"required":["name","labels"],"properties":{"name":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"}}}}},"serviceAccount":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","automountServiceAccountToken"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"ServiceAccount"},"metadata":{"$ref":"#/$defs/metadata"},"automountServiceAccountToken":{"const":false,"$comment":"The assessor's token reaches no pod: it exists only in its Secret, until it is moved to the vault."}}},"role":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","rules"],"properties":{"apiVersion":{"const":"rbac.authorization.k8s.io/v1"},"kind":{"const":"Role","$comment":"A Role, never a ClusterRole: the assessor reads one namespace."},"metadata":{"$ref":"#/$defs/metadata"},"rules":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["apiGroups","resources","verbs"],"properties":{"apiGroups":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":253,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$"}},"resources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$","not":{"pattern":"^secrets(?:/|$)"}},"$comment":"Named resources only (no wildcard), and never secrets."},"verbs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["get","list","watch"]},"$comment":"Reads only."}}}}}},"roleBinding":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","roleRef","subjects"],"properties":{"apiVersion":{"const":"rbac.authorization.k8s.io/v1"},"kind":{"const":"RoleBinding"},"metadata":{"$ref":"#/$defs/metadata"},"roleRef":{"type":"object","additionalProperties":false,"required":["apiGroup","kind","name"],"properties":{"apiGroup":{"const":"rbac.authorization.k8s.io"},"kind":{"const":"Role","$comment":"It binds the namespace's Role, never a ClusterRole."},"name":{"$ref":"#/$defs/name"}}},"subjects":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["kind","name","namespace"],"properties":{"kind":{"const":"ServiceAccount"},"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"}}},"$comment":"The assessor's ServiceAccount, and nobody else."}}},"tokenSecret":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","type"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"Secret"},"metadata":{"type":"object","additionalProperties":false,"required":["name","namespace","labels","annotations"],"properties":{"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"},"annotations":{"type":"object","additionalProperties":false,"required":["kubernetes.io/service-account.name"],"properties":{"kubernetes.io/service-account.name":{"$ref":"#/$defs/name"}}}}},"type":{"const":"kubernetes.io/service-account-token"}},"not":{"anyOf":[{"required":["data"]},{"required":["stringData"]}]},"$comment":"No data and no stringData, ever: the token controller fills the Secret in the cluster, and store-assessor-token.mjs moves the token to the vault. A manifest that would carry a value is refused (additionalProperties, and the not that states the rule on its own)."},"quantities":{"type":"object","additionalProperties":false,"required":["cpu","memory","ephemeral-storage"],"properties":{"cpu":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?m?$"},"memory":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"},"ephemeral-storage":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"}}},"deployment":{"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","spec"],"properties":{"apiVersion":{"const":"apps/v1"},"kind":{"const":"Deployment"},"metadata":{"$ref":"#/$defs/metadata"},"spec":{"type":"object","additionalProperties":false,"required":["replicas","selector","template"],"properties":{"replicas":{"type":"integer","minimum":1,"maximum":10},"selector":{"type":"object","additionalProperties":false,"required":["matchLabels"],"properties":{"matchLabels":{"$ref":"#/$defs/labels"}}},"template":{"type":"object","additionalProperties":false,"required":["metadata","spec"],"properties":{"metadata":{"type":"object","additionalProperties":false,"required":["labels"],"properties":{"labels":{"$ref":"#/$defs/labels"}}},"spec":{"type":"object","additionalProperties":false,"required":["automountServiceAccountToken","containers"],"properties":{"automountServiceAccountToken":{"const":false},"containers":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["name","image","ports","readinessProbe","resources"],"properties":{"name":{"$ref":"#/$defs/name"},"image":{"type":"string","maxLength":400,"pattern":"^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$","$comment":"Pinned by digest, never by tag."},"ports":{"type":"array","minItems":1,"maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["name","containerPort"],"properties":{"name":{"type":"string","pattern":"^[a-z](?:[-a-z0-9]{0,13}[a-z0-9])?$"},"containerPort":{"type":"integer","minimum":1,"maximum":65535}}}},"readinessProbe":{"type":"object","additionalProperties":false,"required":["httpGet","periodSeconds"],"properties":{"httpGet":{"type":"object","additionalProperties":false,"required":["path","port"],"properties":{"path":{"type":"string","maxLength":200,"pattern":"^/[A-Za-z0-9._~/-]*$"},"port":{"type":"integer","minimum":1,"maximum":65535}}},"periodSeconds":{"type":"integer","minimum":1,"maximum":300}}},"resources":{"type":"object","additionalProperties":false,"required":["requests","limits"],"properties":{"requests":{"$ref":"#/$defs/quantities"},"limits":{"$ref":"#/$defs/quantities"}}}}}}}}}}}}}}}};
+const schema2543 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"Namespace"},"metadata":{"type":"object","additionalProperties":false,"required":["name","labels"],"properties":{"name":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"}}}}};
+const schema2545 = {"type":"object","maxProperties":20,"propertyNames":{"maxLength":316,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"},"additionalProperties":{"type":"string","maxLength":63,"pattern":"^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"},"$comment":"Kubernetes labels: an optional DNS-subdomain prefix and a name as keys, label values as values."};
+const pattern1664 = new RegExp("^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$", "u");
+const pattern1665 = new RegExp("^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$", "u");
 
 function validate1371(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -6494,7 +6494,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1649.test(data3)){
+if(!pattern1651.test(data3)){
 const err11 = {instancePath:instancePath+"/metadata/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -6542,7 +6542,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern1662.test(key2)){
+if(!pattern1664.test(key2)){
 const err15 = {instancePath:instancePath+"/metadata/labels",schemaPath:"#/$defs/labels/propertyNames/pattern",keyword:"pattern",params:{pattern: "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"},message:"must match pattern \""+"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"+"\"",propertyName:key2};
 if(vErrors === null){
 vErrors = [err15];
@@ -6578,7 +6578,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern1663.test(data5)){
+if(!pattern1665.test(data5)){
 const err18 = {instancePath:instancePath+"/metadata/labels/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/labels/additionalProperties/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -6640,8 +6640,8 @@ return errors === 0;
 }
 validate1371.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2538 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","automountServiceAccountToken"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"ServiceAccount"},"metadata":{"$ref":"#/$defs/metadata"},"automountServiceAccountToken":{"const":false,"$comment":"The assessor's token reaches no pod: it exists only in its Secret, until it is moved to the vault."}}};
-const schema2539 = {"type":"object","additionalProperties":false,"required":["name","namespace","labels"],"properties":{"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"}}};
+const schema2546 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","automountServiceAccountToken"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"ServiceAccount"},"metadata":{"$ref":"#/$defs/metadata"},"automountServiceAccountToken":{"const":false,"$comment":"The assessor's token reaches no pod: it exists only in its Secret, until it is moved to the vault."}}};
+const schema2547 = {"type":"object","additionalProperties":false,"required":["name","namespace","labels"],"properties":{"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"}}};
 
 function validate1374(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -6719,7 +6719,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern1649.test(data0)){
+if(!pattern1651.test(data0)){
 const err6 = {instancePath:instancePath+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -6764,7 +6764,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1649.test(data1)){
+if(!pattern1651.test(data1)){
 const err10 = {instancePath:instancePath+"/namespace",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -6812,7 +6812,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern1662.test(key1)){
+if(!pattern1664.test(key1)){
 const err14 = {instancePath:instancePath+"/labels",schemaPath:"#/$defs/labels/propertyNames/pattern",keyword:"pattern",params:{pattern: "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"},message:"must match pattern \""+"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"+"\"",propertyName:key1};
 if(vErrors === null){
 vErrors = [err14];
@@ -6848,7 +6848,7 @@ vErrors.push(err16);
 }
 errors++;
 }
-if(!pattern1663.test(data3)){
+if(!pattern1665.test(data3)){
 const err17 = {instancePath:instancePath+"/labels/" + key2.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/labels/additionalProperties/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -7020,9 +7020,9 @@ return errors === 0;
 }
 validate1373.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2543 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","rules"],"properties":{"apiVersion":{"const":"rbac.authorization.k8s.io/v1"},"kind":{"const":"Role","$comment":"A Role, never a ClusterRole: the assessor reads one namespace."},"metadata":{"$ref":"#/$defs/metadata"},"rules":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["apiGroups","resources","verbs"],"properties":{"apiGroups":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":253,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$"}},"resources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$","not":{"pattern":"^secrets(?:/|$)"}},"$comment":"Named resources only (no wildcard), and never secrets."},"verbs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["get","list","watch"]},"$comment":"Reads only."}}}}}};
-const pattern1669 = new RegExp("^secrets(?:/|$)", "u");
-const pattern1670 = new RegExp("^[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$", "u");
+const schema2551 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","rules"],"properties":{"apiVersion":{"const":"rbac.authorization.k8s.io/v1"},"kind":{"const":"Role","$comment":"A Role, never a ClusterRole: the assessor reads one namespace."},"metadata":{"$ref":"#/$defs/metadata"},"rules":{"type":"array","minItems":1,"maxItems":20,"items":{"type":"object","additionalProperties":false,"required":["apiGroups","resources","verbs"],"properties":{"apiGroups":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":253,"pattern":"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$"}},"resources":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","pattern":"^[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$","not":{"pattern":"^secrets(?:/|$)"}},"$comment":"Named resources only (no wildcard), and never secrets."},"verbs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"enum":["get","list","watch"]},"$comment":"Reads only."}}}}}};
+const pattern1671 = new RegExp("^secrets(?:/|$)", "u");
+const pattern1672 = new RegExp("^[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$", "u");
 
 function validate1377(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -7213,7 +7213,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern1657.test(data6)){
+if(!pattern1659.test(data6)){
 const err15 = {instancePath:instancePath+"/rules/" + i0+"/apiGroups/" + i1,schemaPath:"#/properties/rules/items/properties/apiGroups/items/pattern",keyword:"pattern",params:{pattern: "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$"},message:"must match pattern \""+"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -7290,7 +7290,7 @@ let data8 = data7[i3];
 const _errs20 = errors;
 const _errs21 = errors;
 if(typeof data8 === "string"){
-if(!pattern1669.test(data8)){
+if(!pattern1671.test(data8)){
 const err20 = {};
 if(vErrors === null){
 vErrors = [err20];
@@ -7324,7 +7324,7 @@ vErrors = null;
 }
 }
 if(typeof data8 === "string"){
-if(!pattern1670.test(data8)){
+if(!pattern1672.test(data8)){
 const err22 = {instancePath:instancePath+"/rules/" + i0+"/resources/" + i3,schemaPath:"#/properties/rules/items/properties/resources/items/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$"},message:"must match pattern \""+"^[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -7399,7 +7399,7 @@ const len3 = data9.length;
 for(let i5=0; i5<len3; i5++){
 let data10 = data9[i5];
 if(!(((data10 === "get") || (data10 === "list")) || (data10 === "watch"))){
-const err27 = {instancePath:instancePath+"/rules/" + i0+"/verbs/" + i5,schemaPath:"#/properties/rules/items/properties/verbs/items/enum",keyword:"enum",params:{allowedValues: schema2543.properties.rules.items.properties.verbs.items.enum},message:"must be equal to one of the allowed values"};
+const err27 = {instancePath:instancePath+"/rules/" + i0+"/verbs/" + i5,schemaPath:"#/properties/rules/items/properties/verbs/items/enum",keyword:"enum",params:{allowedValues: schema2551.properties.rules.items.properties.verbs.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err27];
 }
@@ -7481,7 +7481,7 @@ return errors === 0;
 }
 validate1377.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2544 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","roleRef","subjects"],"properties":{"apiVersion":{"const":"rbac.authorization.k8s.io/v1"},"kind":{"const":"RoleBinding"},"metadata":{"$ref":"#/$defs/metadata"},"roleRef":{"type":"object","additionalProperties":false,"required":["apiGroup","kind","name"],"properties":{"apiGroup":{"const":"rbac.authorization.k8s.io"},"kind":{"const":"Role","$comment":"It binds the namespace's Role, never a ClusterRole."},"name":{"$ref":"#/$defs/name"}}},"subjects":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["kind","name","namespace"],"properties":{"kind":{"const":"ServiceAccount"},"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"}}},"$comment":"The assessor's ServiceAccount, and nobody else."}}};
+const schema2552 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","roleRef","subjects"],"properties":{"apiVersion":{"const":"rbac.authorization.k8s.io/v1"},"kind":{"const":"RoleBinding"},"metadata":{"$ref":"#/$defs/metadata"},"roleRef":{"type":"object","additionalProperties":false,"required":["apiGroup","kind","name"],"properties":{"apiGroup":{"const":"rbac.authorization.k8s.io"},"kind":{"const":"Role","$comment":"It binds the namespace's Role, never a ClusterRole."},"name":{"$ref":"#/$defs/name"}}},"subjects":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["kind","name","namespace"],"properties":{"kind":{"const":"ServiceAccount"},"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"}}},"$comment":"The assessor's ServiceAccount, and nobody else."}}};
 
 function validate1380(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -7678,7 +7678,7 @@ vErrors.push(err15);
 }
 errors++;
 }
-if(!pattern1649.test(data6)){
+if(!pattern1651.test(data6)){
 const err16 = {instancePath:instancePath+"/roleRef/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -7816,7 +7816,7 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(!pattern1649.test(data10)){
+if(!pattern1651.test(data10)){
 const err28 = {instancePath:instancePath+"/subjects/" + i0+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -7861,7 +7861,7 @@ vErrors.push(err31);
 }
 errors++;
 }
-if(!pattern1649.test(data11)){
+if(!pattern1651.test(data11)){
 const err32 = {instancePath:instancePath+"/subjects/" + i0+"/namespace",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -7923,7 +7923,7 @@ return errors === 0;
 }
 validate1380.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2548 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","type"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"Secret"},"metadata":{"type":"object","additionalProperties":false,"required":["name","namespace","labels","annotations"],"properties":{"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"},"annotations":{"type":"object","additionalProperties":false,"required":["kubernetes.io/service-account.name"],"properties":{"kubernetes.io/service-account.name":{"$ref":"#/$defs/name"}}}}},"type":{"const":"kubernetes.io/service-account-token"}},"not":{"anyOf":[{"required":["data"]},{"required":["stringData"]}]},"$comment":"No data and no stringData, ever: the token controller fills the Secret in the cluster, and store-assessor-token.mjs moves the token to the vault. A manifest that would carry a value is refused (additionalProperties, and the not that states the rule on its own)."};
+const schema2556 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","type"],"properties":{"apiVersion":{"const":"v1"},"kind":{"const":"Secret"},"metadata":{"type":"object","additionalProperties":false,"required":["name","namespace","labels","annotations"],"properties":{"name":{"$ref":"#/$defs/name"},"namespace":{"$ref":"#/$defs/name"},"labels":{"$ref":"#/$defs/labels"},"annotations":{"type":"object","additionalProperties":false,"required":["kubernetes.io/service-account.name"],"properties":{"kubernetes.io/service-account.name":{"$ref":"#/$defs/name"}}}}},"type":{"const":"kubernetes.io/service-account-token"}},"not":{"anyOf":[{"required":["data"]},{"required":["stringData"]}]},"$comment":"No data and no stringData, ever: the token controller fills the Secret in the cluster, and store-assessor-token.mjs moves the token to the vault. A manifest that would carry a value is refused (additionalProperties, and the not that states the rule on its own)."};
 
 function validate1383(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -8169,7 +8169,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern1649.test(data3)){
+if(!pattern1651.test(data3)){
 const err18 = {instancePath:instancePath+"/metadata/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -8214,7 +8214,7 @@ vErrors.push(err21);
 }
 errors++;
 }
-if(!pattern1649.test(data4)){
+if(!pattern1651.test(data4)){
 const err22 = {instancePath:instancePath+"/metadata/namespace",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -8262,7 +8262,7 @@ vErrors.push(err25);
 }
 errors++;
 }
-if(!pattern1662.test(key2)){
+if(!pattern1664.test(key2)){
 const err26 = {instancePath:instancePath+"/metadata/labels",schemaPath:"#/$defs/labels/propertyNames/pattern",keyword:"pattern",params:{pattern: "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"},message:"must match pattern \""+"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"+"\"",propertyName:key2};
 if(vErrors === null){
 vErrors = [err26];
@@ -8298,7 +8298,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern1663.test(data6)){
+if(!pattern1665.test(data6)){
 const err29 = {instancePath:instancePath+"/metadata/labels/" + key3.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/labels/additionalProperties/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -8380,7 +8380,7 @@ vErrors.push(err35);
 }
 errors++;
 }
-if(!pattern1649.test(data8)){
+if(!pattern1651.test(data8)){
 const err36 = {instancePath:instancePath+"/metadata/annotations/kubernetes.io~1service-account.name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err36];
@@ -8454,13 +8454,13 @@ return errors === 0;
 }
 validate1383.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2553 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","spec"],"properties":{"apiVersion":{"const":"apps/v1"},"kind":{"const":"Deployment"},"metadata":{"$ref":"#/$defs/metadata"},"spec":{"type":"object","additionalProperties":false,"required":["replicas","selector","template"],"properties":{"replicas":{"type":"integer","minimum":1,"maximum":10},"selector":{"type":"object","additionalProperties":false,"required":["matchLabels"],"properties":{"matchLabels":{"$ref":"#/$defs/labels"}}},"template":{"type":"object","additionalProperties":false,"required":["metadata","spec"],"properties":{"metadata":{"type":"object","additionalProperties":false,"required":["labels"],"properties":{"labels":{"$ref":"#/$defs/labels"}}},"spec":{"type":"object","additionalProperties":false,"required":["automountServiceAccountToken","containers"],"properties":{"automountServiceAccountToken":{"const":false},"containers":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["name","image","ports","readinessProbe","resources"],"properties":{"name":{"$ref":"#/$defs/name"},"image":{"type":"string","maxLength":400,"pattern":"^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$","$comment":"Pinned by digest, never by tag."},"ports":{"type":"array","minItems":1,"maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["name","containerPort"],"properties":{"name":{"type":"string","pattern":"^[a-z](?:[-a-z0-9]{0,13}[a-z0-9])?$"},"containerPort":{"type":"integer","minimum":1,"maximum":65535}}}},"readinessProbe":{"type":"object","additionalProperties":false,"required":["httpGet","periodSeconds"],"properties":{"httpGet":{"type":"object","additionalProperties":false,"required":["path","port"],"properties":{"path":{"type":"string","maxLength":200,"pattern":"^/[A-Za-z0-9._~/-]*$"},"port":{"type":"integer","minimum":1,"maximum":65535}}},"periodSeconds":{"type":"integer","minimum":1,"maximum":300}}},"resources":{"type":"object","additionalProperties":false,"required":["requests","limits"],"properties":{"requests":{"$ref":"#/$defs/quantities"},"limits":{"$ref":"#/$defs/quantities"}}}}}}}}}}}}}};
-const schema2557 = {"type":"object","additionalProperties":false,"required":["cpu","memory","ephemeral-storage"],"properties":{"cpu":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?m?$"},"memory":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"},"ephemeral-storage":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"}}};
-const pattern1684 = new RegExp("^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$", "u");
-const pattern1685 = new RegExp("^[a-z](?:[-a-z0-9]{0,13}[a-z0-9])?$", "u");
-const pattern1686 = new RegExp("^/[A-Za-z0-9._~/-]*$", "u");
-const pattern1687 = new RegExp("^[0-9]+(?:\\.[0-9]+)?m?$", "u");
-const pattern1688 = new RegExp("^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$", "u");
+const schema2561 = {"type":"object","additionalProperties":false,"required":["apiVersion","kind","metadata","spec"],"properties":{"apiVersion":{"const":"apps/v1"},"kind":{"const":"Deployment"},"metadata":{"$ref":"#/$defs/metadata"},"spec":{"type":"object","additionalProperties":false,"required":["replicas","selector","template"],"properties":{"replicas":{"type":"integer","minimum":1,"maximum":10},"selector":{"type":"object","additionalProperties":false,"required":["matchLabels"],"properties":{"matchLabels":{"$ref":"#/$defs/labels"}}},"template":{"type":"object","additionalProperties":false,"required":["metadata","spec"],"properties":{"metadata":{"type":"object","additionalProperties":false,"required":["labels"],"properties":{"labels":{"$ref":"#/$defs/labels"}}},"spec":{"type":"object","additionalProperties":false,"required":["automountServiceAccountToken","containers"],"properties":{"automountServiceAccountToken":{"const":false},"containers":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["name","image","ports","readinessProbe","resources"],"properties":{"name":{"$ref":"#/$defs/name"},"image":{"type":"string","maxLength":400,"pattern":"^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$","$comment":"Pinned by digest, never by tag."},"ports":{"type":"array","minItems":1,"maxItems":5,"items":{"type":"object","additionalProperties":false,"required":["name","containerPort"],"properties":{"name":{"type":"string","pattern":"^[a-z](?:[-a-z0-9]{0,13}[a-z0-9])?$"},"containerPort":{"type":"integer","minimum":1,"maximum":65535}}}},"readinessProbe":{"type":"object","additionalProperties":false,"required":["httpGet","periodSeconds"],"properties":{"httpGet":{"type":"object","additionalProperties":false,"required":["path","port"],"properties":{"path":{"type":"string","maxLength":200,"pattern":"^/[A-Za-z0-9._~/-]*$"},"port":{"type":"integer","minimum":1,"maximum":65535}}},"periodSeconds":{"type":"integer","minimum":1,"maximum":300}}},"resources":{"type":"object","additionalProperties":false,"required":["requests","limits"],"properties":{"requests":{"$ref":"#/$defs/quantities"},"limits":{"$ref":"#/$defs/quantities"}}}}}}}}}}}}}};
+const schema2565 = {"type":"object","additionalProperties":false,"required":["cpu","memory","ephemeral-storage"],"properties":{"cpu":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?m?$"},"memory":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"},"ephemeral-storage":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"}}};
+const pattern1686 = new RegExp("^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$", "u");
+const pattern1687 = new RegExp("^[a-z](?:[-a-z0-9]{0,13}[a-z0-9])?$", "u");
+const pattern1688 = new RegExp("^/[A-Za-z0-9._~/-]*$", "u");
+const pattern1689 = new RegExp("^[0-9]+(?:\\.[0-9]+)?m?$", "u");
+const pattern1690 = new RegExp("^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$", "u");
 
 function validate1385(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -8686,7 +8686,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern1662.test(key3)){
+if(!pattern1664.test(key3)){
 const err18 = {instancePath:instancePath+"/spec/selector/matchLabels",schemaPath:"#/$defs/labels/propertyNames/pattern",keyword:"pattern",params:{pattern: "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"},message:"must match pattern \""+"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"+"\"",propertyName:key3};
 if(vErrors === null){
 vErrors = [err18];
@@ -8722,7 +8722,7 @@ vErrors.push(err20);
 }
 errors++;
 }
-if(!pattern1663.test(data7)){
+if(!pattern1665.test(data7)){
 const err21 = {instancePath:instancePath+"/spec/selector/matchLabels/" + key4.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/labels/additionalProperties/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -8854,7 +8854,7 @@ vErrors.push(err31);
 }
 errors++;
 }
-if(!pattern1662.test(key7)){
+if(!pattern1664.test(key7)){
 const err32 = {instancePath:instancePath+"/spec/template/metadata/labels",schemaPath:"#/$defs/labels/propertyNames/pattern",keyword:"pattern",params:{pattern: "^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"},message:"must match pattern \""+"^(?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)*/)?[A-Za-z0-9](?:[-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?$"+"\"",propertyName:key7};
 if(vErrors === null){
 vErrors = [err32];
@@ -8890,7 +8890,7 @@ vErrors.push(err34);
 }
 errors++;
 }
-if(!pattern1663.test(data11)){
+if(!pattern1665.test(data11)){
 const err35 = {instancePath:instancePath+"/spec/template/metadata/labels/" + key8.replace(/~/g, "~0").replace(/\//g, "~1"),schemaPath:"#/$defs/labels/additionalProperties/pattern",keyword:"pattern",params:{pattern: "^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"},message:"must match pattern \""+"^(?:[A-Za-z0-9](?:[-A-Za-z0-9_.]*[A-Za-z0-9])?)?$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -9095,7 +9095,7 @@ vErrors.push(err52);
 }
 errors++;
 }
-if(!pattern1649.test(data16)){
+if(!pattern1651.test(data16)){
 const err53 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/name",schemaPath:"#/$defs/name/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -9130,7 +9130,7 @@ vErrors.push(err55);
 }
 errors++;
 }
-if(!pattern1684.test(data17)){
+if(!pattern1686.test(data17)){
 const err56 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/image",schemaPath:"#/properties/spec/properties/template/properties/spec/properties/containers/items/properties/image/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err56];
@@ -9214,7 +9214,7 @@ errors++;
 if(data19.name !== undefined){
 let data20 = data19.name;
 if(typeof data20 === "string"){
-if(!pattern1685.test(data20)){
+if(!pattern1687.test(data20)){
 const err63 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/ports/" + i1+"/name",schemaPath:"#/properties/spec/properties/template/properties/spec/properties/containers/items/properties/ports/items/properties/name/pattern",keyword:"pattern",params:{pattern: "^[a-z](?:[-a-z0-9]{0,13}[a-z0-9])?$"},message:"must match pattern \""+"^[a-z](?:[-a-z0-9]{0,13}[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err63];
@@ -9378,7 +9378,7 @@ vErrors.push(err76);
 }
 errors++;
 }
-if(!pattern1686.test(data24)){
+if(!pattern1688.test(data24)){
 const err77 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/readinessProbe/httpGet/path",schemaPath:"#/properties/spec/properties/template/properties/spec/properties/containers/items/properties/readinessProbe/properties/httpGet/properties/path/pattern",keyword:"pattern",params:{pattern: "^/[A-Za-z0-9._~/-]*$"},message:"must match pattern \""+"^/[A-Za-z0-9._~/-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err77];
@@ -9577,7 +9577,7 @@ errors++;
 if(data28.cpu !== undefined){
 let data29 = data28.cpu;
 if(typeof data29 === "string"){
-if(!pattern1687.test(data29)){
+if(!pattern1689.test(data29)){
 const err94 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/resources/requests/cpu",schemaPath:"#/$defs/quantities/properties/cpu/pattern",keyword:"pattern",params:{pattern: "^[0-9]+(?:\\.[0-9]+)?m?$"},message:"must match pattern \""+"^[0-9]+(?:\\.[0-9]+)?m?$"+"\""};
 if(vErrors === null){
 vErrors = [err94];
@@ -9602,7 +9602,7 @@ errors++;
 if(data28.memory !== undefined){
 let data30 = data28.memory;
 if(typeof data30 === "string"){
-if(!pattern1688.test(data30)){
+if(!pattern1690.test(data30)){
 const err96 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/resources/requests/memory",schemaPath:"#/$defs/quantities/properties/memory/pattern",keyword:"pattern",params:{pattern: "^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"},message:"must match pattern \""+"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"+"\""};
 if(vErrors === null){
 vErrors = [err96];
@@ -9627,7 +9627,7 @@ errors++;
 if(data28["ephemeral-storage"] !== undefined){
 let data31 = data28["ephemeral-storage"];
 if(typeof data31 === "string"){
-if(!pattern1688.test(data31)){
+if(!pattern1690.test(data31)){
 const err98 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/resources/requests/ephemeral-storage",schemaPath:"#/$defs/quantities/properties/ephemeral-storage/pattern",keyword:"pattern",params:{pattern: "^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"},message:"must match pattern \""+"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"+"\""};
 if(vErrors === null){
 vErrors = [err98];
@@ -9709,7 +9709,7 @@ errors++;
 if(data32.cpu !== undefined){
 let data33 = data32.cpu;
 if(typeof data33 === "string"){
-if(!pattern1687.test(data33)){
+if(!pattern1689.test(data33)){
 const err105 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/resources/limits/cpu",schemaPath:"#/$defs/quantities/properties/cpu/pattern",keyword:"pattern",params:{pattern: "^[0-9]+(?:\\.[0-9]+)?m?$"},message:"must match pattern \""+"^[0-9]+(?:\\.[0-9]+)?m?$"+"\""};
 if(vErrors === null){
 vErrors = [err105];
@@ -9734,7 +9734,7 @@ errors++;
 if(data32.memory !== undefined){
 let data34 = data32.memory;
 if(typeof data34 === "string"){
-if(!pattern1688.test(data34)){
+if(!pattern1690.test(data34)){
 const err107 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/resources/limits/memory",schemaPath:"#/$defs/quantities/properties/memory/pattern",keyword:"pattern",params:{pattern: "^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"},message:"must match pattern \""+"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"+"\""};
 if(vErrors === null){
 vErrors = [err107];
@@ -9759,7 +9759,7 @@ errors++;
 if(data32["ephemeral-storage"] !== undefined){
 let data35 = data32["ephemeral-storage"];
 if(typeof data35 === "string"){
-if(!pattern1688.test(data35)){
+if(!pattern1690.test(data35)){
 const err109 = {instancePath:instancePath+"/spec/template/spec/containers/" + i0+"/resources/limits/ephemeral-storage",schemaPath:"#/$defs/quantities/properties/ephemeral-storage/pattern",keyword:"pattern",params:{pattern: "^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"},message:"must match pattern \""+"^[0-9]+(?:\\.[0-9]+)?(?:Ki|Mi|Gi|Ti|K|M|G|T)?$"+"\""};
 if(vErrors === null){
 vErrors = [err109];
@@ -10064,13 +10064,13 @@ validate1370.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_bootstrap_step_2_record = validate1388;
-const schema2559 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v2.json","title":"Owner bootstrap record (step 2)","description":"docs/gcp-integration/records/<date>-owner-bootstrap-step-2[-inspection]-<time>Z.json: what owner-bootstrap-step-2.mjs found, applied and verified in the cluster, in inspect mode (the default: nothing is changed) or execute mode, and its checks: the token Secret (filled by the token controller; its value never read), the subject workload (available, every pod on the pinned digest) and every SubjectAccessReview of the assessor. The runbook validates it before it writes it or its Markdown. An evidence value is the SHA-256 of the object as read back (canonical JSON of its identity and the fields the manifest sets).","$comment":"v2: every answer the runbook reads is validated by its contract first (contracts/gcp-integration/gcloud-*, k8s-*), and one that violates it is never partly used: an `access review` step records `failed` with the contract's verdict, and that review's actual result is `unreadable`; a failed verification read of the token Secret or the Deployment is a failed step of that object. Up to 64 operations. Every v1 record validates unchanged.","type":"object","additionalProperties":false,"required":["record","mode","project","region","cluster","namespace","startedAt","endedAt","gcloud","outcome","operations","checks"],"properties":{"record":{"const":"owner-bootstrap-step-2"},"mode":{"enum":["inspect","execute"]},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region"},"cluster":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"gcloud":{"anyOf":[{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+){1,3}$"},{"type":"null"}]},"outcome":{"enum":["INSPECTED","COMPLETED","INCOMPLETE"]},"operations":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/operation"}},"checks":{"type":"object","additionalProperties":false,"required":["tokenSecret","subject","access"],"properties":{"tokenSecret":{"type":"object","additionalProperties":false,"required":["secret","filledByTokenController","valueRead"],"properties":{"secret":{"$ref":"#/$defs/namespacedName"},"filledByTokenController":{"type":"boolean"},"valueRead":{"const":false,"$comment":"The runbook reads the Secret as metadata only: never its token."}}},"subject":{"type":"object","additionalProperties":false,"required":["deployment","image","tag","availableReplicas","pods","readyPods","podsOnPinnedDigest"],"properties":{"deployment":{"$ref":"#/$defs/namespacedName"},"image":{"type":"string","maxLength":400,"pattern":"^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$"},"tag":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"},"availableReplicas":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"pods":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"readyPods":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"podsOnPinnedDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},"access":{"type":"object","additionalProperties":false,"required":["subject","held","of","reviews"],"properties":{"subject":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountPrincipal"},"held":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"of":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"reviews":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/review"}}}}}}},"allOf":[{"$comment":"Inspect mode changes nothing: it reuses, says what it would do, or names what failed or blocks it.","if":{"properties":{"mode":{"const":"inspect"}}},"then":{"properties":{"outcome":{"enum":["INSPECTED","INCOMPLETE"]},"operations":{"type":"array","items":{"type":"object","properties":{"result":{"enum":["reused","would-create","would-update","blocked","failed"]}}}}}}},{"$comment":"Execute mode applies and reads back; it never only says what it would do.","if":{"properties":{"mode":{"const":"execute"}}},"then":{"properties":{"outcome":{"enum":["COMPLETED","INCOMPLETE"]},"operations":{"type":"array","items":{"type":"object","properties":{"result":{"enum":["reused","created","updated","blocked","failed"]}}}}}}},{"$comment":"INSPECTED or COMPLETED only when no operation was blocked or failed; an inspection is INCOMPLETE exactly then.","if":{"properties":{"outcome":{"enum":["INSPECTED","COMPLETED"]}}},"then":{"properties":{"operations":{"type":"array","items":{"type":"object","properties":{"result":{"not":{"enum":["blocked","failed"]}}}}}}}},{"if":{"required":["mode","outcome"],"properties":{"mode":{"const":"inspect"},"outcome":{"const":"INCOMPLETE"}}},"then":{"properties":{"operations":{"type":"array","contains":{"type":"object","properties":{"result":{"enum":["blocked","failed"]}}}}}}},{"$comment":"COMPLETED is verified: the token Secret filled, the subject available with its pods running, and every access review as expected.","if":{"properties":{"outcome":{"const":"COMPLETED"}}},"then":{"properties":{"checks":{"type":"object","properties":{"tokenSecret":{"type":"object","properties":{"filledByTokenController":{"const":true}}},"subject":{"type":"object","properties":{"availableReplicas":{"type":"integer","minimum":1},"pods":{"type":"integer","minimum":1}}},"access":{"type":"object","properties":{"reviews":{"type":"array","items":{"anyOf":[{"type":"object","properties":{"expected":{"const":"allowed"},"actual":{"const":"allowed"}}},{"type":"object","properties":{"expected":{"const":"refused"},"actual":{"const":"refused"}}}]}}}}}}}}}],"$defs":{"namespacedName":{"type":"string","pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},"operation":{"type":"object","additionalProperties":false,"required":["step","result","resource"],"properties":{"step":{"enum":["cluster","Namespace","ServiceAccount","Role","RoleBinding","Secret","Deployment","access review"],"$comment":"The cluster, then each object of the manifest in its order; v2: an access review whose answer violated its contract."},"result":{"enum":["reused","created","updated","would-create","would-update","blocked","failed"]},"resource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1,"type":"string"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText"}}},"review":{"type":"object","additionalProperties":false,"required":["verb","resource","namespace","expected","actual"],"properties":{"verb":{"enum":["get","list","watch","create","update","patch","delete","deletecollection"]},"resource":{"type":"string","maxLength":300,"pattern":"^(?:[a-z0-9.-]+/)?[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$","$comment":"<group>/<resource>[/<subresource>], the group left out for the core group."},"namespace":{"type":"string","pattern":"^(?:\\(all\\)|[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)$"},"expected":{"enum":["allowed","refused"]},"actual":{"type":"string","pattern":"^(?:allowed|refused|unreadable|error [0-9]{3})$","$comment":"v2: unreadable when the answer violated its contract (k8s-access-review)."}}}}};
-const schema2570 = {"type":"string","pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"};
-const schema2579 = {"type":"object","additionalProperties":false,"required":["verb","resource","namespace","expected","actual"],"properties":{"verb":{"enum":["get","list","watch","create","update","patch","delete","deletecollection"]},"resource":{"type":"string","maxLength":300,"pattern":"^(?:[a-z0-9.-]+/)?[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$","$comment":"<group>/<resource>[/<subresource>], the group left out for the core group."},"namespace":{"type":"string","pattern":"^(?:\\(all\\)|[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)$"},"expected":{"enum":["allowed","refused"]},"actual":{"type":"string","pattern":"^(?:allowed|refused|unreadable|error [0-9]{3})$","$comment":"v2: unreadable when the answer violated its contract (k8s-access-review)."}}};
-const pattern1708 = new RegExp("^(?:[a-z0-9.-]+/)?[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$", "u");
-const pattern1709 = new RegExp("^(?:\\(all\\)|[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)$", "u");
-const pattern1710 = new RegExp("^(?:allowed|refused|unreadable|error [0-9]{3})$", "u");
-const schema2566 = {"type":"object","additionalProperties":false,"required":["step","result","resource"],"properties":{"step":{"enum":["cluster","Namespace","ServiceAccount","Role","RoleBinding","Secret","Deployment","access review"],"$comment":"The cluster, then each object of the manifest in its order; v2: an access review whose answer violated its contract."},"result":{"enum":["reused","created","updated","would-create","would-update","blocked","failed"]},"resource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1,"type":"string"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText"}}};
+const schema2567 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/bootstrap-step-2-record/v2.json","title":"Owner bootstrap record (step 2)","description":"docs/gcp-integration/records/<date>-owner-bootstrap-step-2[-inspection]-<time>Z.json: what owner-bootstrap-step-2.mjs found, applied and verified in the cluster, in inspect mode (the default: nothing is changed) or execute mode, and its checks: the token Secret (filled by the token controller; its value never read), the subject workload (available, every pod on the pinned digest) and every SubjectAccessReview of the assessor. The runbook validates it before it writes it or its Markdown. An evidence value is the SHA-256 of the object as read back (canonical JSON of its identity and the fields the manifest sets).","$comment":"v2: every answer the runbook reads is validated by its contract first (contracts/gcp-integration/gcloud-*, k8s-*), and one that violates it is never partly used: an `access review` step records `failed` with the contract's verdict, and that review's actual result is `unreadable`; a failed verification read of the token Secret or the Deployment is a failed step of that object. Up to 64 operations. Every v1 record validates unchanged.","type":"object","additionalProperties":false,"required":["record","mode","project","region","cluster","namespace","startedAt","endedAt","gcloud","outcome","operations","checks"],"properties":{"record":{"const":"owner-bootstrap-step-2"},"mode":{"enum":["inspect","execute"]},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region"},"cluster":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"gcloud":{"anyOf":[{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+){1,3}$"},{"type":"null"}]},"outcome":{"enum":["INSPECTED","COMPLETED","INCOMPLETE"]},"operations":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/operation"}},"checks":{"type":"object","additionalProperties":false,"required":["tokenSecret","subject","access"],"properties":{"tokenSecret":{"type":"object","additionalProperties":false,"required":["secret","filledByTokenController","valueRead"],"properties":{"secret":{"$ref":"#/$defs/namespacedName"},"filledByTokenController":{"type":"boolean"},"valueRead":{"const":false,"$comment":"The runbook reads the Secret as metadata only: never its token."}}},"subject":{"type":"object","additionalProperties":false,"required":["deployment","image","tag","availableReplicas","pods","readyPods","podsOnPinnedDigest"],"properties":{"deployment":{"$ref":"#/$defs/namespacedName"},"image":{"type":"string","maxLength":400,"pattern":"^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$"},"tag":{"type":"string","pattern":"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"},"availableReplicas":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"pods":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"readyPods":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"podsOnPinnedDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},"access":{"type":"object","additionalProperties":false,"required":["subject","held","of","reviews"],"properties":{"subject":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountPrincipal"},"held":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"of":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"reviews":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/review"}}}}}}},"allOf":[{"$comment":"Inspect mode changes nothing: it reuses, says what it would do, or names what failed or blocks it.","if":{"properties":{"mode":{"const":"inspect"}}},"then":{"properties":{"outcome":{"enum":["INSPECTED","INCOMPLETE"]},"operations":{"type":"array","items":{"type":"object","properties":{"result":{"enum":["reused","would-create","would-update","blocked","failed"]}}}}}}},{"$comment":"Execute mode applies and reads back; it never only says what it would do.","if":{"properties":{"mode":{"const":"execute"}}},"then":{"properties":{"outcome":{"enum":["COMPLETED","INCOMPLETE"]},"operations":{"type":"array","items":{"type":"object","properties":{"result":{"enum":["reused","created","updated","blocked","failed"]}}}}}}},{"$comment":"INSPECTED or COMPLETED only when no operation was blocked or failed; an inspection is INCOMPLETE exactly then.","if":{"properties":{"outcome":{"enum":["INSPECTED","COMPLETED"]}}},"then":{"properties":{"operations":{"type":"array","items":{"type":"object","properties":{"result":{"not":{"enum":["blocked","failed"]}}}}}}}},{"if":{"required":["mode","outcome"],"properties":{"mode":{"const":"inspect"},"outcome":{"const":"INCOMPLETE"}}},"then":{"properties":{"operations":{"type":"array","contains":{"type":"object","properties":{"result":{"enum":["blocked","failed"]}}}}}}},{"$comment":"COMPLETED is verified: the token Secret filled, the subject available with its pods running, and every access review as expected.","if":{"properties":{"outcome":{"const":"COMPLETED"}}},"then":{"properties":{"checks":{"type":"object","properties":{"tokenSecret":{"type":"object","properties":{"filledByTokenController":{"const":true}}},"subject":{"type":"object","properties":{"availableReplicas":{"type":"integer","minimum":1},"pods":{"type":"integer","minimum":1}}},"access":{"type":"object","properties":{"reviews":{"type":"array","items":{"anyOf":[{"type":"object","properties":{"expected":{"const":"allowed"},"actual":{"const":"allowed"}}},{"type":"object","properties":{"expected":{"const":"refused"},"actual":{"const":"refused"}}}]}}}}}}}}}],"$defs":{"namespacedName":{"type":"string","pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},"operation":{"type":"object","additionalProperties":false,"required":["step","result","resource"],"properties":{"step":{"enum":["cluster","Namespace","ServiceAccount","Role","RoleBinding","Secret","Deployment","access review"],"$comment":"The cluster, then each object of the manifest in its order; v2: an access review whose answer violated its contract."},"result":{"enum":["reused","created","updated","would-create","would-update","blocked","failed"]},"resource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1,"type":"string"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText"}}},"review":{"type":"object","additionalProperties":false,"required":["verb","resource","namespace","expected","actual"],"properties":{"verb":{"enum":["get","list","watch","create","update","patch","delete","deletecollection"]},"resource":{"type":"string","maxLength":300,"pattern":"^(?:[a-z0-9.-]+/)?[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$","$comment":"<group>/<resource>[/<subresource>], the group left out for the core group."},"namespace":{"type":"string","pattern":"^(?:\\(all\\)|[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)$"},"expected":{"enum":["allowed","refused"]},"actual":{"type":"string","pattern":"^(?:allowed|refused|unreadable|error [0-9]{3})$","$comment":"v2: unreadable when the answer violated its contract (k8s-access-review)."}}}}};
+const schema2578 = {"type":"string","pattern":"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"};
+const schema2587 = {"type":"object","additionalProperties":false,"required":["verb","resource","namespace","expected","actual"],"properties":{"verb":{"enum":["get","list","watch","create","update","patch","delete","deletecollection"]},"resource":{"type":"string","maxLength":300,"pattern":"^(?:[a-z0-9.-]+/)?[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$","$comment":"<group>/<resource>[/<subresource>], the group left out for the core group."},"namespace":{"type":"string","pattern":"^(?:\\(all\\)|[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)$"},"expected":{"enum":["allowed","refused"]},"actual":{"type":"string","pattern":"^(?:allowed|refused|unreadable|error [0-9]{3})$","$comment":"v2: unreadable when the answer violated its contract (k8s-access-review)."}}};
+const pattern1710 = new RegExp("^(?:[a-z0-9.-]+/)?[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$", "u");
+const pattern1711 = new RegExp("^(?:\\(all\\)|[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)$", "u");
+const pattern1712 = new RegExp("^(?:allowed|refused|unreadable|error [0-9]{3})$", "u");
+const schema2574 = {"type":"object","additionalProperties":false,"required":["step","result","resource"],"properties":{"step":{"enum":["cluster","Namespace","ServiceAccount","Role","RoleBinding","Secret","Deployment","access review"],"$comment":"The cluster, then each object of the manifest in its order; v2: an access review whose answer violated its contract."},"result":{"enum":["reused","created","updated","would-create","would-update","blocked","failed"]},"resource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","minLength":1,"type":"string"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText"}}};
 
 function validate1389(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -10128,7 +10128,7 @@ errors++;
 if(data.step !== undefined){
 let data0 = data.step;
 if(!((((((((data0 === "cluster") || (data0 === "Namespace")) || (data0 === "ServiceAccount")) || (data0 === "Role")) || (data0 === "RoleBinding")) || (data0 === "Secret")) || (data0 === "Deployment")) || (data0 === "access review"))){
-const err4 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/enum",keyword:"enum",params:{allowedValues: schema2566.properties.step.enum},message:"must be equal to one of the allowed values"};
+const err4 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/enum",keyword:"enum",params:{allowedValues: schema2574.properties.step.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -10141,7 +10141,7 @@ errors++;
 if(data.result !== undefined){
 let data1 = data.result;
 if(!(((((((data1 === "reused") || (data1 === "created")) || (data1 === "updated")) || (data1 === "would-create")) || (data1 === "would-update")) || (data1 === "blocked")) || (data1 === "failed"))){
-const err5 = {instancePath:instancePath+"/result",schemaPath:"#/properties/result/enum",keyword:"enum",params:{allowedValues: schema2566.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err5 = {instancePath:instancePath+"/result",schemaPath:"#/properties/result/enum",keyword:"enum",params:{allowedValues: schema2574.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -10156,7 +10156,7 @@ let data2 = data.resource;
 const _errs9 = errors;
 const _errs10 = errors;
 if(typeof data2 === "string"){
-if(!pattern1616.test(data2)){
+if(!pattern1618.test(data2)){
 const err6 = {};
 if(vErrors === null){
 vErrors = [err6];
@@ -10264,7 +10264,7 @@ let data4 = data.detail;
 const _errs20 = errors;
 const _errs21 = errors;
 if(typeof data4 === "string"){
-if(!pattern1616.test(data4)){
+if(!pattern1618.test(data4)){
 const err14 = {};
 if(vErrors === null){
 vErrors = [err14];
@@ -10381,7 +10381,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.outcome !== undefined){
 let data1 = data.outcome;
 if(!((data1 === "INSPECTED") || (data1 === "INCOMPLETE"))){
-const err1 = {instancePath:instancePath+"/outcome",schemaPath:"#/allOf/0/then/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2559.allOf[0].then.properties.outcome.enum},message:"must be equal to one of the allowed values"};
+const err1 = {instancePath:instancePath+"/outcome",schemaPath:"#/allOf/0/then/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2567.allOf[0].then.properties.outcome.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err1];
 }
@@ -10401,7 +10401,7 @@ if(data3 && typeof data3 == "object" && !Array.isArray(data3)){
 if(data3.result !== undefined){
 let data4 = data3.result;
 if(!(((((data4 === "reused") || (data4 === "would-create")) || (data4 === "would-update")) || (data4 === "blocked")) || (data4 === "failed"))){
-const err2 = {instancePath:instancePath+"/operations/" + i0+"/result",schemaPath:"#/allOf/0/then/properties/operations/items/properties/result/enum",keyword:"enum",params:{allowedValues: schema2559.allOf[0].then.properties.operations.items.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err2 = {instancePath:instancePath+"/operations/" + i0+"/result",schemaPath:"#/allOf/0/then/properties/operations/items/properties/result/enum",keyword:"enum",params:{allowedValues: schema2567.allOf[0].then.properties.operations.items.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err2];
 }
@@ -10488,7 +10488,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.outcome !== undefined){
 let data6 = data.outcome;
 if(!((data6 === "COMPLETED") || (data6 === "INCOMPLETE"))){
-const err7 = {instancePath:instancePath+"/outcome",schemaPath:"#/allOf/1/then/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2559.allOf[1].then.properties.outcome.enum},message:"must be equal to one of the allowed values"};
+const err7 = {instancePath:instancePath+"/outcome",schemaPath:"#/allOf/1/then/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2567.allOf[1].then.properties.outcome.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -10508,7 +10508,7 @@ if(data8 && typeof data8 == "object" && !Array.isArray(data8)){
 if(data8.result !== undefined){
 let data9 = data8.result;
 if(!(((((data9 === "reused") || (data9 === "created")) || (data9 === "updated")) || (data9 === "blocked")) || (data9 === "failed"))){
-const err8 = {instancePath:instancePath+"/operations/" + i1+"/result",schemaPath:"#/allOf/1/then/properties/operations/items/properties/result/enum",keyword:"enum",params:{allowedValues: schema2559.allOf[1].then.properties.operations.items.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err8 = {instancePath:instancePath+"/operations/" + i1+"/result",schemaPath:"#/allOf/1/then/properties/operations/items/properties/result/enum",keyword:"enum",params:{allowedValues: schema2567.allOf[1].then.properties.operations.items.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -10777,7 +10777,7 @@ if(data17 && typeof data17 == "object" && !Array.isArray(data17)){
 if(data17.result !== undefined){
 let data18 = data17.result;
 if(!((data18 === "blocked") || (data18 === "failed"))){
-const err21 = {instancePath:instancePath+"/operations/" + i3+"/result",schemaPath:"#/allOf/3/then/properties/operations/contains/properties/result/enum",keyword:"enum",params:{allowedValues: schema2559.allOf[3].then.properties.operations.contains.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err21 = {instancePath:instancePath+"/operations/" + i3+"/result",schemaPath:"#/allOf/3/then/properties/operations/contains/properties/result/enum",keyword:"enum",params:{allowedValues: schema2567.allOf[3].then.properties.operations.contains.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err21];
 }
@@ -11299,7 +11299,7 @@ vErrors.push(err56);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2559.properties, key0))){
+if(!(func80.call(schema2567.properties, key0))){
 const err57 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err57];
@@ -11325,7 +11325,7 @@ errors++;
 if(data.mode !== undefined){
 let data34 = data.mode;
 if(!((data34 === "inspect") || (data34 === "execute"))){
-const err59 = {instancePath:instancePath+"/mode",schemaPath:"#/properties/mode/enum",keyword:"enum",params:{allowedValues: schema2559.properties.mode.enum},message:"must be equal to one of the allowed values"};
+const err59 = {instancePath:instancePath+"/mode",schemaPath:"#/properties/mode/enum",keyword:"enum",params:{allowedValues: schema2567.properties.mode.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err59];
 }
@@ -11338,7 +11338,7 @@ errors++;
 if(data.project !== undefined){
 let data35 = data.project;
 if(typeof data35 === "string"){
-if(!pattern1623.test(data35)){
+if(!pattern1625.test(data35)){
 const err60 = {instancePath:instancePath+"/project",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{4,28}[a-z0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err60];
@@ -11363,7 +11363,7 @@ errors++;
 if(data.region !== undefined){
 let data36 = data.region;
 if(typeof data36 === "string"){
-if(!pattern1624.test(data36)){
+if(!pattern1626.test(data36)){
 const err62 = {instancePath:instancePath+"/region",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region/pattern",keyword:"pattern",params:{pattern: "^[a-z]+-[a-z]+[0-9]+$"},message:"must match pattern \""+"^[a-z]+-[a-z]+[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err62];
@@ -11388,7 +11388,7 @@ errors++;
 if(data.cluster !== undefined){
 let data37 = data.cluster;
 if(typeof data37 === "string"){
-if(!pattern1648.test(data37)){
+if(!pattern1650.test(data37)){
 const err64 = {instancePath:instancePath+"/cluster",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName/pattern",keyword:"pattern",params:{pattern: "^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$"},message:"must match pattern \""+"^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err64];
@@ -11433,7 +11433,7 @@ vErrors.push(err67);
 }
 errors++;
 }
-if(!pattern1649.test(data38)){
+if(!pattern1651.test(data38)){
 const err68 = {instancePath:instancePath+"/namespace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err68];
@@ -11511,7 +11511,7 @@ const _errs109 = errors;
 let valid44 = false;
 const _errs110 = errors;
 if(typeof data41 === "string"){
-if(!pattern1639.test(data41)){
+if(!pattern1641.test(data41)){
 const err74 = {instancePath:instancePath+"/gcloud",schemaPath:"#/properties/gcloud/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9]+(?:\\.[0-9]+){1,3}$"},message:"must match pattern \""+"^[0-9]+(?:\\.[0-9]+){1,3}$"+"\""};
 if(vErrors === null){
 vErrors = [err74];
@@ -11572,7 +11572,7 @@ vErrors = null;
 if(data.outcome !== undefined){
 let data42 = data.outcome;
 if(!(((data42 === "INSPECTED") || (data42 === "COMPLETED")) || (data42 === "INCOMPLETE"))){
-const err78 = {instancePath:instancePath+"/outcome",schemaPath:"#/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2559.properties.outcome.enum},message:"must be equal to one of the allowed values"};
+const err78 = {instancePath:instancePath+"/outcome",schemaPath:"#/properties/outcome/enum",keyword:"enum",params:{allowedValues: schema2567.properties.outcome.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err78];
 }
@@ -11717,7 +11717,7 @@ errors++;
 if(data46.secret !== undefined){
 let data47 = data46.secret;
 if(typeof data47 === "string"){
-if(!pattern1614.test(data47)){
+if(!pattern1616.test(data47)){
 const err90 = {instancePath:instancePath+"/checks/tokenSecret/secret",schemaPath:"#/$defs/namespacedName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err90];
@@ -11863,7 +11863,7 @@ errors++;
 if(data50.deployment !== undefined){
 let data51 = data50.deployment;
 if(typeof data51 === "string"){
-if(!pattern1614.test(data51)){
+if(!pattern1616.test(data51)){
 const err103 = {instancePath:instancePath+"/checks/subject/deployment",schemaPath:"#/$defs/namespacedName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?/[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err103];
@@ -11898,7 +11898,7 @@ vErrors.push(err105);
 }
 errors++;
 }
-if(!pattern1684.test(data52)){
+if(!pattern1686.test(data52)){
 const err106 = {instancePath:instancePath+"/checks/subject/image",schemaPath:"#/properties/checks/properties/subject/properties/image/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$"},message:"must match pattern \""+"^[a-z0-9.-]+(?::[0-9]+)?/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err106];
@@ -11923,7 +11923,7 @@ errors++;
 if(data50.tag !== undefined){
 let data53 = data50.tag;
 if(typeof data53 === "string"){
-if(!pattern1655.test(data53)){
+if(!pattern1657.test(data53)){
 const err108 = {instancePath:instancePath+"/checks/subject/tag",schemaPath:"#/properties/checks/properties/subject/properties/tag/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"},message:"must match pattern \""+"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$"+"\""};
 if(vErrors === null){
 vErrors = [err108];
@@ -12115,7 +12115,7 @@ errors++;
 if(data58.subject !== undefined){
 let data59 = data58.subject;
 if(typeof data59 === "string"){
-if(!pattern1607.test(data59)){
+if(!pattern1609.test(data59)){
 const err124 = {instancePath:instancePath+"/checks/access/subject",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccountPrincipal/pattern",keyword:"pattern",params:{pattern: "^system:serviceaccount:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^system:serviceaccount:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?:[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err124];
@@ -12269,7 +12269,7 @@ errors++;
 if(data63.verb !== undefined){
 let data64 = data63.verb;
 if(!((((((((data64 === "get") || (data64 === "list")) || (data64 === "watch")) || (data64 === "create")) || (data64 === "update")) || (data64 === "patch")) || (data64 === "delete")) || (data64 === "deletecollection"))){
-const err137 = {instancePath:instancePath+"/checks/access/reviews/" + i6+"/verb",schemaPath:"#/$defs/review/properties/verb/enum",keyword:"enum",params:{allowedValues: schema2579.properties.verb.enum},message:"must be equal to one of the allowed values"};
+const err137 = {instancePath:instancePath+"/checks/access/reviews/" + i6+"/verb",schemaPath:"#/$defs/review/properties/verb/enum",keyword:"enum",params:{allowedValues: schema2587.properties.verb.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err137];
 }
@@ -12292,7 +12292,7 @@ vErrors.push(err138);
 }
 errors++;
 }
-if(!pattern1708.test(data65)){
+if(!pattern1710.test(data65)){
 const err139 = {instancePath:instancePath+"/checks/access/reviews/" + i6+"/resource",schemaPath:"#/$defs/review/properties/resource/pattern",keyword:"pattern",params:{pattern: "^(?:[a-z0-9.-]+/)?[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$"},message:"must match pattern \""+"^(?:[a-z0-9.-]+/)?[a-z][a-z0-9]*(?:/[a-z][a-z0-9]*)?$"+"\""};
 if(vErrors === null){
 vErrors = [err139];
@@ -12317,7 +12317,7 @@ errors++;
 if(data63.namespace !== undefined){
 let data66 = data63.namespace;
 if(typeof data66 === "string"){
-if(!pattern1709.test(data66)){
+if(!pattern1711.test(data66)){
 const err141 = {instancePath:instancePath+"/checks/access/reviews/" + i6+"/namespace",schemaPath:"#/$defs/review/properties/namespace/pattern",keyword:"pattern",params:{pattern: "^(?:\\(all\\)|[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)$"},message:"must match pattern \""+"^(?:\\(all\\)|[a-z0-9](?:[-a-z0-9]*[a-z0-9])?)$"+"\""};
 if(vErrors === null){
 vErrors = [err141];
@@ -12342,7 +12342,7 @@ errors++;
 if(data63.expected !== undefined){
 let data67 = data63.expected;
 if(!((data67 === "allowed") || (data67 === "refused"))){
-const err143 = {instancePath:instancePath+"/checks/access/reviews/" + i6+"/expected",schemaPath:"#/$defs/review/properties/expected/enum",keyword:"enum",params:{allowedValues: schema2579.properties.expected.enum},message:"must be equal to one of the allowed values"};
+const err143 = {instancePath:instancePath+"/checks/access/reviews/" + i6+"/expected",schemaPath:"#/$defs/review/properties/expected/enum",keyword:"enum",params:{allowedValues: schema2587.properties.expected.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err143];
 }
@@ -12355,7 +12355,7 @@ errors++;
 if(data63.actual !== undefined){
 let data68 = data63.actual;
 if(typeof data68 === "string"){
-if(!pattern1710.test(data68)){
+if(!pattern1712.test(data68)){
 const err144 = {instancePath:instancePath+"/checks/access/reviews/" + i6+"/actual",schemaPath:"#/$defs/review/properties/actual/pattern",keyword:"pattern",params:{pattern: "^(?:allowed|refused|unreadable|error [0-9]{3})$"},message:"must match pattern \""+"^(?:allowed|refused|unreadable|error [0-9]{3})$"+"\""};
 if(vErrors === null){
 vErrors = [err144];
@@ -12443,14 +12443,14 @@ validate1388.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_build_manifest = validate1342;
-const schema2415 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json","title":"GCP OpenTofu path build manifest","description":"<out dir>/manifest.json, written by `build.mjs build` and validated before it is written: the DEPENDENCY revision the build makes (its digest before and after and what changed), each operation's declarations with their digests, every file in the order the owner sends it with the capability that takes it and what it must answer, and each flight's promise, steps and size.","type":"object","additionalProperties":false,"required":["generatedAt","tag","limit","dependency","declarations","order","flights"],"properties":{"generatedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"tag":{"$ref":"#/$defs/tag"},"limit":{"type":"integer","minimum":1,"$comment":"The flight size limit in characters: a step over it is run directly by the owner."},"dependency":{"type":"object","additionalProperties":false,"required":["before","after","changes","semanticsChars"],"properties":{"before":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"after":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"changes":{"type":"array","maxItems":50,"items":{"type":"string","minLength":1,"maxLength":300}},"semanticsChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},"declarations":{"type":"array","minItems":1,"x-uniqueBy":"operationId","items":{"type":"object","additionalProperties":false,"required":["operationId","mechanicId","mechanicDigest","providerId","providerDigest","profileDigest","programSteps"],"properties":{"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"},"mechanicId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"mechanicDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"providerId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"providerDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"profileDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"programSteps":{"type":"integer","minimum":1}}}},"order":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/file"}},"flights":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/flight"}}},"$defs":{"tag":{"type":"string","minLength":1,"maxLength":30,"pattern":"^[a-z0-9][a-z0-9-]*$","$comment":"The build's tag (--tag, r1 by default), part of every promise and agent id."},"file":{"type":"object","additionalProperties":false,"required":["file","capability","expect"],"properties":{"file":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"A file in the out dir, or a step already run or run by another script."},"capability":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$","$comment":"The capability that takes it (several for a qualification script)."},"expect":{"type":"string","minLength":1,"maxLength":600,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"note":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"}}},"flight":{"type":"object","additionalProperties":false,"required":["code","agentId","promiseId","steps","stepsJsonChars"],"properties":{"code":{"type":"string","pattern":"^F[0-9][a-z]?$"},"agentId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"steps":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"}},"stepsJsonChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}}}};
-const schema2417 = {"type":"string","minLength":1,"maxLength":30,"pattern":"^[a-z0-9][a-z0-9-]*$","$comment":"The build's tag (--tag, r1 by default), part of every promise and agent id."};
-const schema2418 = {"type":"string","pattern":"^[0-9a-f]{64}$","$comment":"A SHA-256 in lower-case hex: an estate definition or schema digest, or a marker's digest."};
-const schema2428 = {"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"};
-const schema2464 = {"type":"object","additionalProperties":false,"required":["file","capability","expect"],"properties":{"file":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"A file in the out dir, or a step already run or run by another script."},"capability":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$","$comment":"The capability that takes it (several for a qualification script)."},"expect":{"type":"string","minLength":1,"maxLength":600,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"note":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"}}};
-const pattern1386 = new RegExp("^[0-9a-f]{64}$", "u");
+const schema2423 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json","title":"GCP OpenTofu path build manifest","description":"<out dir>/manifest.json, written by `build.mjs build` and validated before it is written: the DEPENDENCY revision the build makes (its digest before and after and what changed), each operation's declarations with their digests, every file in the order the owner sends it with the capability that takes it and what it must answer, and each flight's promise, steps and size.","type":"object","additionalProperties":false,"required":["generatedAt","tag","limit","dependency","declarations","order","flights"],"properties":{"generatedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"tag":{"$ref":"#/$defs/tag"},"limit":{"type":"integer","minimum":1,"$comment":"The flight size limit in characters: a step over it is run directly by the owner."},"dependency":{"type":"object","additionalProperties":false,"required":["before","after","changes","semanticsChars"],"properties":{"before":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"after":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"changes":{"type":"array","maxItems":50,"items":{"type":"string","minLength":1,"maxLength":300}},"semanticsChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},"declarations":{"type":"array","minItems":1,"x-uniqueBy":"operationId","items":{"type":"object","additionalProperties":false,"required":["operationId","mechanicId","mechanicDigest","providerId","providerDigest","profileDigest","programSteps"],"properties":{"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"},"mechanicId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"mechanicDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"providerId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"providerDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"profileDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"programSteps":{"type":"integer","minimum":1}}}},"order":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/file"}},"flights":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/flight"}}},"$defs":{"tag":{"type":"string","minLength":1,"maxLength":30,"pattern":"^[a-z0-9][a-z0-9-]*$","$comment":"The build's tag (--tag, r1 by default), part of every promise and agent id."},"file":{"type":"object","additionalProperties":false,"required":["file","capability","expect"],"properties":{"file":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"A file in the out dir, or a step already run or run by another script."},"capability":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$","$comment":"The capability that takes it (several for a qualification script)."},"expect":{"type":"string","minLength":1,"maxLength":600,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"note":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"}}},"flight":{"type":"object","additionalProperties":false,"required":["code","agentId","promiseId","steps","stepsJsonChars"],"properties":{"code":{"type":"string","pattern":"^F[0-9][a-z]?$"},"agentId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"steps":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"}},"stepsJsonChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}}}};
+const schema2425 = {"type":"string","minLength":1,"maxLength":30,"pattern":"^[a-z0-9][a-z0-9-]*$","$comment":"The build's tag (--tag, r1 by default), part of every promise and agent id."};
+const schema2426 = {"type":"string","pattern":"^[0-9a-f]{64}$","$comment":"A SHA-256 in lower-case hex: an estate definition or schema digest, or a marker's digest."};
+const schema2436 = {"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"};
+const schema2472 = {"type":"object","additionalProperties":false,"required":["file","capability","expect"],"properties":{"file":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"A file in the out dir, or a step already run or run by another script."},"capability":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$","$comment":"The capability that takes it (several for a qualification script)."},"expect":{"type":"string","minLength":1,"maxLength":600,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"note":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"}}};
+const pattern1388 = new RegExp("^[0-9a-f]{64}$", "u");
 const pattern138 = new RegExp("^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "u");
-const pattern1593 = new RegExp("^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$", "u");
+const pattern1595 = new RegExp("^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$", "u");
 
 function validate1346(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -12528,7 +12528,7 @@ errors++;
 if(data.code !== undefined){
 let data0 = data.code;
 if(typeof data0 === "string"){
-if(!pattern1596.test(data0)){
+if(!pattern1598.test(data0)){
 const err6 = {instancePath:instancePath+"/code",schemaPath:"#/properties/code/pattern",keyword:"pattern",params:{pattern: "^F[0-9][a-z]?$"},message:"must match pattern \""+"^F[0-9][a-z]?$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -12573,7 +12573,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1548.test(data1)){
+if(!pattern1550.test(data1)){
 const err10 = {instancePath:instancePath+"/agentId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -12618,7 +12618,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern1548.test(data2)){
+if(!pattern1550.test(data2)){
 const err14 = {instancePath:instancePath+"/promiseId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -12667,7 +12667,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern1599.test(data4)){
+if(!pattern1601.test(data4)){
 const err18 = {instancePath:instancePath+"/steps/" + i0,schemaPath:"#/properties/steps/items/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -12909,7 +12909,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern1548.test(data1)){
+if(!pattern1550.test(data1)){
 const err12 = {instancePath:instancePath+"/tag",schemaPath:"#/$defs/tag/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -13014,7 +13014,7 @@ errors++;
 if(data3.before !== undefined){
 let data4 = data3.before;
 if(typeof data4 === "string"){
-if(!pattern1386.test(data4)){
+if(!pattern1388.test(data4)){
 const err21 = {instancePath:instancePath+"/dependency/before",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err21];
@@ -13039,7 +13039,7 @@ errors++;
 if(data3.after !== undefined){
 let data5 = data3.after;
 if(typeof data5 === "string"){
-if(!pattern1386.test(data5)){
+if(!pattern1388.test(data5)){
 const err23 = {instancePath:instancePath+"/dependency/after",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err23];
@@ -13316,7 +13316,7 @@ vErrors.push(err46);
 }
 errors++;
 }
-if(!pattern1552.test(data12)){
+if(!pattern1554.test(data12)){
 const err47 = {instancePath:instancePath+"/declarations/" + i1+"/mechanicId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err47];
@@ -13341,7 +13341,7 @@ errors++;
 if(data10.mechanicDigest !== undefined){
 let data13 = data10.mechanicDigest;
 if(typeof data13 === "string"){
-if(!pattern1386.test(data13)){
+if(!pattern1388.test(data13)){
 const err49 = {instancePath:instancePath+"/declarations/" + i1+"/mechanicDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -13386,7 +13386,7 @@ vErrors.push(err52);
 }
 errors++;
 }
-if(!pattern1552.test(data14)){
+if(!pattern1554.test(data14)){
 const err53 = {instancePath:instancePath+"/declarations/" + i1+"/providerId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -13411,7 +13411,7 @@ errors++;
 if(data10.providerDigest !== undefined){
 let data15 = data10.providerDigest;
 if(typeof data15 === "string"){
-if(!pattern1386.test(data15)){
+if(!pattern1388.test(data15)){
 const err55 = {instancePath:instancePath+"/declarations/" + i1+"/providerDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err55];
@@ -13436,7 +13436,7 @@ errors++;
 if(data10.profileDigest !== undefined){
 let data16 = data10.profileDigest;
 if(typeof data16 === "string"){
-if(!pattern1386.test(data16)){
+if(!pattern1388.test(data16)){
 const err57 = {instancePath:instancePath+"/declarations/" + i1+"/profileDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err57];
@@ -13644,7 +13644,7 @@ vErrors.push(err74);
 }
 errors++;
 }
-if(!pattern1593.test(data21)){
+if(!pattern1595.test(data21)){
 const err75 = {instancePath:instancePath+"/order/" + i2+"/capability",schemaPath:"#/$defs/file/properties/capability/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err75];
@@ -13830,13 +13830,13 @@ validate1342.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_catalogue_baseline = validate1391;
-const schema2580 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/catalogue-baseline/v1.json","title":"GCP integration catalogue baseline","description":"docs/gcp-integration/catalogue-baseline-<date>.json (format sidefx.gcp-integration.catalogue-baseline.v1): a dated record of the live estate declarations the GCP integration plan builds on, read from the declared API's published reads only (no run admitted, nothing changed). Each capability is identified by its definition digest; each details read keeps its route, when it was read, the SHA-256 of the answer, the declaration's contracts with their digests, its scenario and its operations. It records identities, not execution evidence.","type":"object","additionalProperties":false,"required":["schema","purpose","limits","source","absentFromCatalogue","capabilities","details"],"properties":{"schema":{"const":"sidefx.gcp-integration.catalogue-baseline.v1"},"purpose":{"$ref":"#/$defs/sentence"},"limits":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/sentence"}},"source":{"type":"object","additionalProperties":false,"required":["apiHost","catalogue","admittedRuns"],"properties":{"apiHost":{"type":"string","maxLength":200,"pattern":"^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"},"catalogue":{"type":"object","additionalProperties":false,"required":["route","readAt","responseSha256","capabilityCount"],"properties":{"route":{"const":"GET /sfx/v1/circuits"},"readAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant"},"responseSha256":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"capabilityCount":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},"admittedRuns":{"const":0,"$comment":"Published reads only: no run was admitted."}}},"absentFromCatalogue":{"type":"object","additionalProperties":false,"required":["searched","result"],"properties":{"searched":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/sentence"}},"result":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/sentence"}}},"$comment":"Each search over every catalogue entry, and what it found, in the same order."},"capabilities":{"type":"array","minItems":1,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["group","need","capabilityId","namespaceId","definitionDigest","intent","outcome"],"properties":{"group":{"type":"string","maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"need":{"$ref":"#/$defs/sentence"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"intent":{"$ref":"#/$defs/declaration"},"outcome":{"$ref":"#/$defs/declaration"}}}},"details":{"type":"array","minItems":1,"x-uniqueBy":"capabilityId","items":{"$ref":"#/$defs/details"}}},"$defs":{"sentence":{"type":"string","minLength":1,"maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"declaration":{"type":"string","minLength":1,"maxLength":4000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"A declaration's own words, as the catalogue publishes them."},"details":{"type":"object","additionalProperties":false,"required":["capabilityId","route","contractId","status","readAt","responseSha256","estateModelPk","capabilityVersionPk","publishedConformance","scenarioCount","contracts","scenario","operationCount","operations"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"route":{"type":"string","maxLength":200,"pattern":"^GET /sfx/v1/circuits/[a-z0-9][a-z0-9.-]*/details$"},"contractId":{"const":"capability-details.v1"},"status":{"const":"READ"},"readAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant"},"responseSha256":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"estateModelPk":{"type":"integer","minimum":1},"capabilityVersionPk":{"type":"integer","minimum":1},"publishedConformance":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code","$comment":"The conformance status the details read reports for the declaration; not a run result."},"scenarioCount":{"type":"integer","minimum":1},"contracts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["scenarioId","role","contractId","definitionDigest","schemaDigest"],"properties":{"scenarioId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"role":{"enum":["INPUT","OUTCOME"]},"contractId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"schemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"}}}},"scenario":{"type":"object","additionalProperties":false,"required":["given","when","then","variants"],"properties":{"given":{"$ref":"#/$defs/declaration"},"when":{"$ref":"#/$defs/declaration"},"then":{"$ref":"#/$defs/declaration"},"variants":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"}}},"$comment":"For a capability with several scenarios, the last one the read lists; the contracts carry their scenario."},"operationCount":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"operations":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["scenarioId","ordinal","kind","operationId","mechanic","providerOverlayId"],"properties":{"scenarioId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"ordinal":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"kind":{"enum":["invoke-port","invoke-scenario","for-each"]},"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"mechanic":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},{"type":"null"}]},"providerOverlayId":{"anyOf":[{"type":"string","maxLength":120,"pattern":"^[A-Za-z0-9][A-Za-z0-9./:_-]*$"},{"type":"null"}],"$comment":"The provider overlay bound to the operation, or null."}},"if":{"properties":{"kind":{"const":"invoke-port"}}},"then":{"properties":{"mechanic":{"type":"string"}},"$comment":"A port is invoked through its mechanic."},"else":{"properties":{"mechanic":{"type":"null"},"providerOverlayId":{"type":"null"}},"$comment":"A scenario or a loop is invoked through no mechanic and no provider."}}}}}}};
-const schema2581 = {"type":"string","minLength":1,"maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"};
-const schema2592 = {"type":"string","minLength":1,"maxLength":4000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"A declaration's own words, as the catalogue publishes them."};
-const pattern1713 = new RegExp("^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$", "u");
-const schema2594 = {"type":"object","additionalProperties":false,"required":["capabilityId","route","contractId","status","readAt","responseSha256","estateModelPk","capabilityVersionPk","publishedConformance","scenarioCount","contracts","scenario","operationCount","operations"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"route":{"type":"string","maxLength":200,"pattern":"^GET /sfx/v1/circuits/[a-z0-9][a-z0-9.-]*/details$"},"contractId":{"const":"capability-details.v1"},"status":{"const":"READ"},"readAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant"},"responseSha256":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"estateModelPk":{"type":"integer","minimum":1},"capabilityVersionPk":{"type":"integer","minimum":1},"publishedConformance":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code","$comment":"The conformance status the details read reports for the declaration; not a run result."},"scenarioCount":{"type":"integer","minimum":1},"contracts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["scenarioId","role","contractId","definitionDigest","schemaDigest"],"properties":{"scenarioId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"role":{"enum":["INPUT","OUTCOME"]},"contractId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"schemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"}}}},"scenario":{"type":"object","additionalProperties":false,"required":["given","when","then","variants"],"properties":{"given":{"$ref":"#/$defs/declaration"},"when":{"$ref":"#/$defs/declaration"},"then":{"$ref":"#/$defs/declaration"},"variants":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"}}},"$comment":"For a capability with several scenarios, the last one the read lists; the contracts carry their scenario."},"operationCount":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"operations":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["scenarioId","ordinal","kind","operationId","mechanic","providerOverlayId"],"properties":{"scenarioId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"ordinal":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"kind":{"enum":["invoke-port","invoke-scenario","for-each"]},"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"mechanic":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},{"type":"null"}]},"providerOverlayId":{"anyOf":[{"type":"string","maxLength":120,"pattern":"^[A-Za-z0-9][A-Za-z0-9./:_-]*$"},{"type":"null"}],"$comment":"The provider overlay bound to the operation, or null."}},"if":{"properties":{"kind":{"const":"invoke-port"}}},"then":{"properties":{"mechanic":{"type":"string"}},"$comment":"A port is invoked through its mechanic."},"else":{"properties":{"mechanic":{"type":"null"},"providerOverlayId":{"type":"null"}},"$comment":"A scenario or a loop is invoked through no mechanic and no provider."}}}}};
-const pattern1726 = new RegExp("^GET /sfx/v1/circuits/[a-z0-9][a-z0-9.-]*/details$", "u");
-const pattern1741 = new RegExp("^[A-Za-z0-9][A-Za-z0-9./:_-]*$", "u");
+const schema2588 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/catalogue-baseline/v1.json","title":"GCP integration catalogue baseline","description":"docs/gcp-integration/catalogue-baseline-<date>.json (format sidefx.gcp-integration.catalogue-baseline.v1): a dated record of the live estate declarations the GCP integration plan builds on, read from the declared API's published reads only (no run admitted, nothing changed). Each capability is identified by its definition digest; each details read keeps its route, when it was read, the SHA-256 of the answer, the declaration's contracts with their digests, its scenario and its operations. It records identities, not execution evidence.","type":"object","additionalProperties":false,"required":["schema","purpose","limits","source","absentFromCatalogue","capabilities","details"],"properties":{"schema":{"const":"sidefx.gcp-integration.catalogue-baseline.v1"},"purpose":{"$ref":"#/$defs/sentence"},"limits":{"type":"array","minItems":1,"maxItems":20,"items":{"$ref":"#/$defs/sentence"}},"source":{"type":"object","additionalProperties":false,"required":["apiHost","catalogue","admittedRuns"],"properties":{"apiHost":{"type":"string","maxLength":200,"pattern":"^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"},"catalogue":{"type":"object","additionalProperties":false,"required":["route","readAt","responseSha256","capabilityCount"],"properties":{"route":{"const":"GET /sfx/v1/circuits"},"readAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant"},"responseSha256":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"capabilityCount":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},"admittedRuns":{"const":0,"$comment":"Published reads only: no run was admitted."}}},"absentFromCatalogue":{"type":"object","additionalProperties":false,"required":["searched","result"],"properties":{"searched":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/sentence"}},"result":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/sentence"}}},"$comment":"Each search over every catalogue entry, and what it found, in the same order."},"capabilities":{"type":"array","minItems":1,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["group","need","capabilityId","namespaceId","definitionDigest","intent","outcome"],"properties":{"group":{"type":"string","maxLength":60,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"need":{"$ref":"#/$defs/sentence"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"namespaceId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"intent":{"$ref":"#/$defs/declaration"},"outcome":{"$ref":"#/$defs/declaration"}}}},"details":{"type":"array","minItems":1,"x-uniqueBy":"capabilityId","items":{"$ref":"#/$defs/details"}}},"$defs":{"sentence":{"type":"string","minLength":1,"maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"declaration":{"type":"string","minLength":1,"maxLength":4000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"A declaration's own words, as the catalogue publishes them."},"details":{"type":"object","additionalProperties":false,"required":["capabilityId","route","contractId","status","readAt","responseSha256","estateModelPk","capabilityVersionPk","publishedConformance","scenarioCount","contracts","scenario","operationCount","operations"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"route":{"type":"string","maxLength":200,"pattern":"^GET /sfx/v1/circuits/[a-z0-9][a-z0-9.-]*/details$"},"contractId":{"const":"capability-details.v1"},"status":{"const":"READ"},"readAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant"},"responseSha256":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"estateModelPk":{"type":"integer","minimum":1},"capabilityVersionPk":{"type":"integer","minimum":1},"publishedConformance":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code","$comment":"The conformance status the details read reports for the declaration; not a run result."},"scenarioCount":{"type":"integer","minimum":1},"contracts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["scenarioId","role","contractId","definitionDigest","schemaDigest"],"properties":{"scenarioId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"role":{"enum":["INPUT","OUTCOME"]},"contractId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"schemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"}}}},"scenario":{"type":"object","additionalProperties":false,"required":["given","when","then","variants"],"properties":{"given":{"$ref":"#/$defs/declaration"},"when":{"$ref":"#/$defs/declaration"},"then":{"$ref":"#/$defs/declaration"},"variants":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"}}},"$comment":"For a capability with several scenarios, the last one the read lists; the contracts carry their scenario."},"operationCount":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"operations":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["scenarioId","ordinal","kind","operationId","mechanic","providerOverlayId"],"properties":{"scenarioId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"ordinal":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"kind":{"enum":["invoke-port","invoke-scenario","for-each"]},"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"mechanic":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},{"type":"null"}]},"providerOverlayId":{"anyOf":[{"type":"string","maxLength":120,"pattern":"^[A-Za-z0-9][A-Za-z0-9./:_-]*$"},{"type":"null"}],"$comment":"The provider overlay bound to the operation, or null."}},"if":{"properties":{"kind":{"const":"invoke-port"}}},"then":{"properties":{"mechanic":{"type":"string"}},"$comment":"A port is invoked through its mechanic."},"else":{"properties":{"mechanic":{"type":"null"},"providerOverlayId":{"type":"null"}},"$comment":"A scenario or a loop is invoked through no mechanic and no provider."}}}}}}};
+const schema2589 = {"type":"string","minLength":1,"maxLength":1000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"};
+const schema2600 = {"type":"string","minLength":1,"maxLength":4000,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"A declaration's own words, as the catalogue publishes them."};
+const pattern1715 = new RegExp("^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$", "u");
+const schema2602 = {"type":"object","additionalProperties":false,"required":["capabilityId","route","contractId","status","readAt","responseSha256","estateModelPk","capabilityVersionPk","publishedConformance","scenarioCount","contracts","scenario","operationCount","operations"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"route":{"type":"string","maxLength":200,"pattern":"^GET /sfx/v1/circuits/[a-z0-9][a-z0-9.-]*/details$"},"contractId":{"const":"capability-details.v1"},"status":{"const":"READ"},"readAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/instant"},"responseSha256":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"estateModelPk":{"type":"integer","minimum":1},"capabilityVersionPk":{"type":"integer","minimum":1},"publishedConformance":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code","$comment":"The conformance status the details read reports for the declaration; not a run result."},"scenarioCount":{"type":"integer","minimum":1},"contracts":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["scenarioId","role","contractId","definitionDigest","schemaDigest"],"properties":{"scenarioId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"role":{"enum":["INPUT","OUTCOME"]},"contractId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"schemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"}}}},"scenario":{"type":"object","additionalProperties":false,"required":["given","when","then","variants"],"properties":{"given":{"$ref":"#/$defs/declaration"},"when":{"$ref":"#/$defs/declaration"},"then":{"$ref":"#/$defs/declaration"},"variants":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"}}},"$comment":"For a capability with several scenarios, the last one the read lists; the contracts carry their scenario."},"operationCount":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"operations":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["scenarioId","ordinal","kind","operationId","mechanic","providerOverlayId"],"properties":{"scenarioId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"ordinal":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"kind":{"enum":["invoke-port","invoke-scenario","for-each"]},"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"mechanic":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},{"type":"null"}]},"providerOverlayId":{"anyOf":[{"type":"string","maxLength":120,"pattern":"^[A-Za-z0-9][A-Za-z0-9./:_-]*$"},{"type":"null"}],"$comment":"The provider overlay bound to the operation, or null."}},"if":{"properties":{"kind":{"const":"invoke-port"}}},"then":{"properties":{"mechanic":{"type":"string"}},"$comment":"A port is invoked through its mechanic."},"else":{"properties":{"mechanic":{"type":"null"},"providerOverlayId":{"type":"null"}},"$comment":"A scenario or a loop is invoked through no mechanic and no provider."}}}}};
+const pattern1728 = new RegExp("^GET /sfx/v1/circuits/[a-z0-9][a-z0-9.-]*/details$", "u");
+const pattern1743 = new RegExp("^[A-Za-z0-9][A-Za-z0-9./:_-]*$", "u");
 
 function validate1392(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -13990,7 +13990,7 @@ vErrors.push(err13);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2594.properties, key0))){
+if(!(func80.call(schema2602.properties, key0))){
 const err14 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err14];
@@ -14024,7 +14024,7 @@ vErrors.push(err16);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err17 = {instancePath:instancePath+"/capabilityId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -14059,7 +14059,7 @@ vErrors.push(err19);
 }
 errors++;
 }
-if(!pattern1726.test(data1)){
+if(!pattern1728.test(data1)){
 const err20 = {instancePath:instancePath+"/route",schemaPath:"#/properties/route/pattern",keyword:"pattern",params:{pattern: "^GET /sfx/v1/circuits/[a-z0-9][a-z0-9.-]*/details$"},message:"must match pattern \""+"^GET /sfx/v1/circuits/[a-z0-9][a-z0-9.-]*/details$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -14133,7 +14133,7 @@ errors++;
 if(data.responseSha256 !== undefined){
 let data5 = data.responseSha256;
 if(typeof data5 === "string"){
-if(!pattern1386.test(data5)){
+if(!pattern1388.test(data5)){
 const err26 = {instancePath:instancePath+"/responseSha256",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -14208,7 +14208,7 @@ errors++;
 if(data.publishedConformance !== undefined){
 let data8 = data.publishedConformance;
 if(typeof data8 === "string"){
-if(!pattern1391.test(data8)){
+if(!pattern1393.test(data8)){
 const err32 = {instancePath:instancePath+"/publishedConformance",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err32];
@@ -14357,7 +14357,7 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(!pattern1552.test(data12)){
+if(!pattern1554.test(data12)){
 const err45 = {instancePath:instancePath+"/contracts/" + i0+"/scenarioId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -14382,7 +14382,7 @@ errors++;
 if(data11.role !== undefined){
 let data13 = data11.role;
 if(!((data13 === "INPUT") || (data13 === "OUTCOME"))){
-const err47 = {instancePath:instancePath+"/contracts/" + i0+"/role",schemaPath:"#/properties/contracts/items/properties/role/enum",keyword:"enum",params:{allowedValues: schema2594.properties.contracts.items.properties.role.enum},message:"must be equal to one of the allowed values"};
+const err47 = {instancePath:instancePath+"/contracts/" + i0+"/role",schemaPath:"#/properties/contracts/items/properties/role/enum",keyword:"enum",params:{allowedValues: schema2602.properties.contracts.items.properties.role.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err47];
 }
@@ -14405,7 +14405,7 @@ vErrors.push(err48);
 }
 errors++;
 }
-if(!pattern1570.test(data14)){
+if(!pattern1572.test(data14)){
 const err49 = {instancePath:instancePath+"/contracts/" + i0+"/contractId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -14430,7 +14430,7 @@ errors++;
 if(data11.definitionDigest !== undefined){
 let data15 = data11.definitionDigest;
 if(typeof data15 === "string"){
-if(!pattern1386.test(data15)){
+if(!pattern1388.test(data15)){
 const err51 = {instancePath:instancePath+"/contracts/" + i0+"/definitionDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -14455,7 +14455,7 @@ errors++;
 if(data11.schemaDigest !== undefined){
 let data16 = data11.schemaDigest;
 if(typeof data16 === "string"){
-if(!pattern1386.test(data16)){
+if(!pattern1388.test(data16)){
 const err53 = {instancePath:instancePath+"/contracts/" + i0+"/schemaDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -14708,7 +14708,7 @@ const len1 = data21.length;
 for(let i1=0; i1<len1; i1++){
 let data22 = data21[i1];
 if(typeof data22 === "string"){
-if(!pattern1391.test(data22)){
+if(!pattern1393.test(data22)){
 const err75 = {instancePath:instancePath+"/scenario/variants/" + i1,schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err75];
@@ -15003,7 +15003,7 @@ vErrors.push(err95);
 }
 errors++;
 }
-if(!pattern1552.test(data30)){
+if(!pattern1554.test(data30)){
 const err96 = {instancePath:instancePath+"/operations/" + i3+"/scenarioId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err96];
@@ -15053,7 +15053,7 @@ errors++;
 if(data25.kind !== undefined){
 let data32 = data25.kind;
 if(!(((data32 === "invoke-port") || (data32 === "invoke-scenario")) || (data32 === "for-each"))){
-const err100 = {instancePath:instancePath+"/operations/" + i3+"/kind",schemaPath:"#/properties/operations/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema2594.properties.operations.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
+const err100 = {instancePath:instancePath+"/operations/" + i3+"/kind",schemaPath:"#/properties/operations/items/properties/kind/enum",keyword:"enum",params:{allowedValues: schema2602.properties.operations.items.properties.kind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err100];
 }
@@ -15086,7 +15086,7 @@ vErrors.push(err102);
 }
 errors++;
 }
-if(!pattern1552.test(data33)){
+if(!pattern1554.test(data33)){
 const err103 = {instancePath:instancePath+"/operations/" + i3+"/operationId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err103];
@@ -15134,7 +15134,7 @@ vErrors.push(err106);
 }
 errors++;
 }
-if(!pattern1552.test(data34)){
+if(!pattern1554.test(data34)){
 const err107 = {instancePath:instancePath+"/operations/" + i3+"/mechanic",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err107];
@@ -15208,7 +15208,7 @@ vErrors.push(err111);
 }
 errors++;
 }
-if(!pattern1741.test(data35)){
+if(!pattern1743.test(data35)){
 const err112 = {instancePath:instancePath+"/operations/" + i3+"/providerOverlayId",schemaPath:"#/properties/operations/items/properties/providerOverlayId/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9./:_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9./:_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err112];
@@ -15597,7 +15597,7 @@ vErrors.push(err24);
 }
 errors++;
 }
-if(!pattern1713.test(data5)){
+if(!pattern1715.test(data5)){
 const err25 = {instancePath:instancePath+"/source/apiHost",schemaPath:"#/properties/source/properties/apiHost/pattern",keyword:"pattern",params:{pattern: "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"},message:"must match pattern \""+"^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -15714,7 +15714,7 @@ errors++;
 if(data6.responseSha256 !== undefined){
 let data9 = data6.responseSha256;
 if(typeof data9 === "string"){
-if(!pattern1386.test(data9)){
+if(!pattern1388.test(data9)){
 const err35 = {instancePath:instancePath+"/source/catalogue/responseSha256",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err35];
@@ -16188,7 +16188,7 @@ vErrors.push(err75);
 }
 errors++;
 }
-if(!pattern1552.test(data21)){
+if(!pattern1554.test(data21)){
 const err76 = {instancePath:instancePath+"/capabilities/" + i3+"/capabilityId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err76];
@@ -16233,7 +16233,7 @@ vErrors.push(err79);
 }
 errors++;
 }
-if(!pattern1552.test(data22)){
+if(!pattern1554.test(data22)){
 const err80 = {instancePath:instancePath+"/capabilities/" + i3+"/namespaceId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err80];
@@ -16464,14 +16464,14 @@ validate1391.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_dependency_operations = validate1394;
-const schema2612 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json","title":"DEPENDENCY operations added by the GCP OpenTofu path","description":"scripts/gcp-integration/capabilities/opentofu-cli.vault-google.operations.json: the operations build.mjs adds to the DEPENDENCY opentofu-cli (plan-vault-google and apply-vault-google), each with its parameters, its result and its C# program in the estate's object-graph vocabulary (steps binding the result of an invocation, with literal, scope-path, join and array expressions). `build.mjs sources` validates them before it writes the file and `build.mjs check` before it compares them; the PROVIDER catalogs and runner entries the build flies carry the same operations. Program steps are open only in their invocation text: which invocations a program may make is the build's self-test (the vault is opened before any process, the secret reaches only Environment.Add and Replace).","type":"array","minItems":1,"maxItems":10,"x-uniqueBy":"operationId","items":{"$ref":"#/$defs/operation"},"$defs":{"identifier":{"type":"string","maxLength":80,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"},"operation":{"type":"object","additionalProperties":false,"required":["operationId","meaning","parameters","result","programs"],"properties":{"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"meaning":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"parameters":{"$ref":"#/$defs/parameters"},"result":{"$ref":"#/$defs/result"},"programs":{"type":"object","additionalProperties":false,"required":["csharp"],"properties":{"csharp":{"$ref":"#/$defs/program"}}}}},"parameters":{"type":"array","minItems":1,"maxItems":40,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","source","path"],"properties":{"name":{"$ref":"#/$defs/identifier"},"source":{"const":"input"},"path":{"type":"string","maxLength":200,"pattern":"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$","$comment":"Where the value sits in the call's input: the request at context.context, behind the vault read and acquire."}}}},"result":{"type":"object","additionalProperties":false,"required":["from","encoding"],"properties":{"from":{"$ref":"#/$defs/identifier"},"encoding":{"const":"json-text"}}},"program":{"type":"array","minItems":1,"maxItems":1000,"items":{"$ref":"#/$defs/step"}},"invocation":{"type":"string","maxLength":200,"pattern":"^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$","$comment":"A constructor (new <type>[, <assembly>]) or a member of a bound value (<bind>.<member>..., $computed.$read and $write included)."},"step":{"type":"object","additionalProperties":false,"required":["invocation"],"properties":{"bind":{"$ref":"#/$defs/identifier"},"invocation":{"$ref":"#/$defs/invocation"},"selector":{"$ref":"#/$defs/expression"},"arguments":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/expression"}},"release":{"type":"object","additionalProperties":false,"required":["invocation"],"properties":{"invocation":{"$ref":"#/$defs/invocation"}}}}},"expression":{"type":"object","required":["op"],"properties":{"op":{"enum":["literal","path","join","array"]}},"allOf":[{"if":{"properties":{"op":{"const":"literal"}}},"then":{"additionalProperties":false,"required":["op","value"],"properties":{"op":true,"value":{"anyOf":[{"type":"string","maxLength":1000},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}}},{"if":{"properties":{"op":{"const":"path"}}},"then":{"additionalProperties":false,"required":["op","from","path"],"properties":{"op":true,"from":{"const":"scope"},"path":{"$ref":"#/$defs/identifier"}}}},{"if":{"properties":{"op":{"const":"join"}}},"then":{"additionalProperties":false,"required":["op","value","separator"],"properties":{"op":true,"value":{"$ref":"#/$defs/expression"},"separator":{"type":"string","maxLength":10}}}},{"if":{"properties":{"op":{"const":"array"}}},"then":{"additionalProperties":false,"required":["op","items"],"properties":{"op":true,"items":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/expression"}}}}}]}}};
-const schema2613 = {"type":"object","additionalProperties":false,"required":["operationId","meaning","parameters","result","programs"],"properties":{"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"meaning":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"parameters":{"$ref":"#/$defs/parameters"},"result":{"$ref":"#/$defs/result"},"programs":{"type":"object","additionalProperties":false,"required":["csharp"],"properties":{"csharp":{"$ref":"#/$defs/program"}}}}};
-const schema2429 = {"type":"string","minLength":1,"maxLength":8000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"Sentences this tooling writes for a person or an estate declaration: no control characters but tabs and line breaks."};
+const schema2620 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json","title":"DEPENDENCY operations added by the GCP OpenTofu path","description":"scripts/gcp-integration/capabilities/opentofu-cli.vault-google.operations.json: the operations build.mjs adds to the DEPENDENCY opentofu-cli (plan-vault-google and apply-vault-google), each with its parameters, its result and its C# program in the estate's object-graph vocabulary (steps binding the result of an invocation, with literal, scope-path, join and array expressions). `build.mjs sources` validates them before it writes the file and `build.mjs check` before it compares them; the PROVIDER catalogs and runner entries the build flies carry the same operations. Program steps are open only in their invocation text: which invocations a program may make is the build's self-test (the vault is opened before any process, the secret reaches only Environment.Add and Replace).","type":"array","minItems":1,"maxItems":10,"x-uniqueBy":"operationId","items":{"$ref":"#/$defs/operation"},"$defs":{"identifier":{"type":"string","maxLength":80,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"},"operation":{"type":"object","additionalProperties":false,"required":["operationId","meaning","parameters","result","programs"],"properties":{"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"meaning":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"parameters":{"$ref":"#/$defs/parameters"},"result":{"$ref":"#/$defs/result"},"programs":{"type":"object","additionalProperties":false,"required":["csharp"],"properties":{"csharp":{"$ref":"#/$defs/program"}}}}},"parameters":{"type":"array","minItems":1,"maxItems":40,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","source","path"],"properties":{"name":{"$ref":"#/$defs/identifier"},"source":{"const":"input"},"path":{"type":"string","maxLength":200,"pattern":"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$","$comment":"Where the value sits in the call's input: the request at context.context, behind the vault read and acquire."}}}},"result":{"type":"object","additionalProperties":false,"required":["from","encoding"],"properties":{"from":{"$ref":"#/$defs/identifier"},"encoding":{"const":"json-text"}}},"program":{"type":"array","minItems":1,"maxItems":1000,"items":{"$ref":"#/$defs/step"}},"invocation":{"type":"string","maxLength":200,"pattern":"^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$","$comment":"A constructor (new <type>[, <assembly>]) or a member of a bound value (<bind>.<member>..., $computed.$read and $write included)."},"step":{"type":"object","additionalProperties":false,"required":["invocation"],"properties":{"bind":{"$ref":"#/$defs/identifier"},"invocation":{"$ref":"#/$defs/invocation"},"selector":{"$ref":"#/$defs/expression"},"arguments":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/expression"}},"release":{"type":"object","additionalProperties":false,"required":["invocation"],"properties":{"invocation":{"$ref":"#/$defs/invocation"}}}}},"expression":{"type":"object","required":["op"],"properties":{"op":{"enum":["literal","path","join","array"]}},"allOf":[{"if":{"properties":{"op":{"const":"literal"}}},"then":{"additionalProperties":false,"required":["op","value"],"properties":{"op":true,"value":{"anyOf":[{"type":"string","maxLength":1000},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}}},{"if":{"properties":{"op":{"const":"path"}}},"then":{"additionalProperties":false,"required":["op","from","path"],"properties":{"op":true,"from":{"const":"scope"},"path":{"$ref":"#/$defs/identifier"}}}},{"if":{"properties":{"op":{"const":"join"}}},"then":{"additionalProperties":false,"required":["op","value","separator"],"properties":{"op":true,"value":{"$ref":"#/$defs/expression"},"separator":{"type":"string","maxLength":10}}}},{"if":{"properties":{"op":{"const":"array"}}},"then":{"additionalProperties":false,"required":["op","items"],"properties":{"op":true,"items":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/expression"}}}}}]}}};
+const schema2621 = {"type":"object","additionalProperties":false,"required":["operationId","meaning","parameters","result","programs"],"properties":{"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"meaning":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"parameters":{"$ref":"#/$defs/parameters"},"result":{"$ref":"#/$defs/result"},"programs":{"type":"object","additionalProperties":false,"required":["csharp"],"properties":{"csharp":{"$ref":"#/$defs/program"}}}}};
+const schema2437 = {"type":"string","minLength":1,"maxLength":8000,"pattern":"^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$","$comment":"Sentences this tooling writes for a person or an estate declaration: no control characters but tabs and line breaks."};
 const pattern63 = new RegExp("^[^\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]*$", "u");
-const schema2615 = {"type":"array","minItems":1,"maxItems":40,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","source","path"],"properties":{"name":{"$ref":"#/$defs/identifier"},"source":{"const":"input"},"path":{"type":"string","maxLength":200,"pattern":"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$","$comment":"Where the value sits in the call's input: the request at context.context, behind the vault read and acquire."}}}};
-const schema2616 = {"type":"string","maxLength":80,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"};
-const pattern1744 = new RegExp("^[A-Za-z_][A-Za-z0-9_]*$", "u");
-const pattern1561 = new RegExp("^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$", "u");
+const schema2623 = {"type":"array","minItems":1,"maxItems":40,"x-uniqueBy":"name","items":{"type":"object","additionalProperties":false,"required":["name","source","path"],"properties":{"name":{"$ref":"#/$defs/identifier"},"source":{"const":"input"},"path":{"type":"string","maxLength":200,"pattern":"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$","$comment":"Where the value sits in the call's input: the request at context.context, behind the vault read and acquire."}}}};
+const schema2624 = {"type":"string","maxLength":80,"pattern":"^[A-Za-z_][A-Za-z0-9_]*$"};
+const pattern1746 = new RegExp("^[A-Za-z_][A-Za-z0-9_]*$", "u");
+const pattern1563 = new RegExp("^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$", "u");
 
 function validate1396(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -16563,7 +16563,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1744.test(data1)){
+if(!pattern1746.test(data1)){
 const err7 = {instancePath:instancePath+"/" + i0+"/name",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -16610,7 +16610,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1561.test(data3)){
+if(!pattern1563.test(data3)){
 const err11 = {instancePath:instancePath+"/" + i0+"/path",schemaPath:"#/items/properties/path/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -16670,7 +16670,7 @@ return errors === 0;
 }
 validate1396.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2617 = {"type":"object","additionalProperties":false,"required":["from","encoding"],"properties":{"from":{"$ref":"#/$defs/identifier"},"encoding":{"const":"json-text"}}};
+const schema2625 = {"type":"object","additionalProperties":false,"required":["from","encoding"],"properties":{"from":{"$ref":"#/$defs/identifier"},"encoding":{"const":"json-text"}}};
 
 function validate1398(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -16728,7 +16728,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1744.test(data0)){
+if(!pattern1746.test(data0)){
 const err4 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -16778,11 +16778,11 @@ return errors === 0;
 }
 validate1398.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2619 = {"type":"array","minItems":1,"maxItems":1000,"items":{"$ref":"#/$defs/step"}};
-const schema2620 = {"type":"object","additionalProperties":false,"required":["invocation"],"properties":{"bind":{"$ref":"#/$defs/identifier"},"invocation":{"$ref":"#/$defs/invocation"},"selector":{"$ref":"#/$defs/expression"},"arguments":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/expression"}},"release":{"type":"object","additionalProperties":false,"required":["invocation"],"properties":{"invocation":{"$ref":"#/$defs/invocation"}}}}};
-const schema2622 = {"type":"string","maxLength":200,"pattern":"^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$","$comment":"A constructor (new <type>[, <assembly>]) or a member of a bound value (<bind>.<member>..., $computed.$read and $write included)."};
-const pattern1748 = new RegExp("^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$", "u");
-const schema2623 = {"type":"object","required":["op"],"properties":{"op":{"enum":["literal","path","join","array"]}},"allOf":[{"if":{"properties":{"op":{"const":"literal"}}},"then":{"additionalProperties":false,"required":["op","value"],"properties":{"op":true,"value":{"anyOf":[{"type":"string","maxLength":1000},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}}},{"if":{"properties":{"op":{"const":"path"}}},"then":{"additionalProperties":false,"required":["op","from","path"],"properties":{"op":true,"from":{"const":"scope"},"path":{"$ref":"#/$defs/identifier"}}}},{"if":{"properties":{"op":{"const":"join"}}},"then":{"additionalProperties":false,"required":["op","value","separator"],"properties":{"op":true,"value":{"$ref":"#/$defs/expression"},"separator":{"type":"string","maxLength":10}}}},{"if":{"properties":{"op":{"const":"array"}}},"then":{"additionalProperties":false,"required":["op","items"],"properties":{"op":true,"items":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/expression"}}}}}]};
+const schema2627 = {"type":"array","minItems":1,"maxItems":1000,"items":{"$ref":"#/$defs/step"}};
+const schema2628 = {"type":"object","additionalProperties":false,"required":["invocation"],"properties":{"bind":{"$ref":"#/$defs/identifier"},"invocation":{"$ref":"#/$defs/invocation"},"selector":{"$ref":"#/$defs/expression"},"arguments":{"type":"array","maxItems":20,"items":{"$ref":"#/$defs/expression"}},"release":{"type":"object","additionalProperties":false,"required":["invocation"],"properties":{"invocation":{"$ref":"#/$defs/invocation"}}}}};
+const schema2630 = {"type":"string","maxLength":200,"pattern":"^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$","$comment":"A constructor (new <type>[, <assembly>]) or a member of a bound value (<bind>.<member>..., $computed.$read and $write included)."};
+const pattern1750 = new RegExp("^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$", "u");
+const schema2631 = {"type":"object","required":["op"],"properties":{"op":{"enum":["literal","path","join","array"]}},"allOf":[{"if":{"properties":{"op":{"const":"literal"}}},"then":{"additionalProperties":false,"required":["op","value"],"properties":{"op":true,"value":{"anyOf":[{"type":"string","maxLength":1000},{"type":"number"},{"type":"boolean"},{"type":"null"}]}}}},{"if":{"properties":{"op":{"const":"path"}}},"then":{"additionalProperties":false,"required":["op","from","path"],"properties":{"op":true,"from":{"const":"scope"},"path":{"$ref":"#/$defs/identifier"}}}},{"if":{"properties":{"op":{"const":"join"}}},"then":{"additionalProperties":false,"required":["op","value","separator"],"properties":{"op":true,"value":{"$ref":"#/$defs/expression"},"separator":{"type":"string","maxLength":10}}}},{"if":{"properties":{"op":{"const":"array"}}},"then":{"additionalProperties":false,"required":["op","items"],"properties":{"op":true,"items":{"type":"array","maxItems":100,"items":{"$ref":"#/$defs/expression"}}}}}]};
 const wrapper6 = {validate: validate1402};
 
 function validate1402(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -17061,7 +17061,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern1744.test(data4)){
+if(!pattern1746.test(data4)){
 const err18 = {instancePath:instancePath+"/path",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -17376,7 +17376,7 @@ props0.op = true;
 if(data.op !== undefined){
 let data11 = data.op;
 if(!((((data11 === "literal") || (data11 === "path")) || (data11 === "join")) || (data11 === "array"))){
-const err37 = {instancePath:instancePath+"/op",schemaPath:"#/properties/op/enum",keyword:"enum",params:{allowedValues: schema2623.properties.op.enum},message:"must be equal to one of the allowed values"};
+const err37 = {instancePath:instancePath+"/op",schemaPath:"#/properties/op/enum",keyword:"enum",params:{allowedValues: schema2631.properties.op.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err37];
 }
@@ -17450,7 +17450,7 @@ vErrors.push(err2);
 }
 errors++;
 }
-if(!pattern1744.test(data0)){
+if(!pattern1746.test(data0)){
 const err3 = {instancePath:instancePath+"/bind",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -17485,7 +17485,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern1748.test(data1)){
+if(!pattern1750.test(data1)){
 const err6 = {instancePath:instancePath+"/invocation",schemaPath:"#/$defs/invocation/pattern",keyword:"pattern",params:{pattern: "^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$"},message:"must match pattern \""+"^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -17583,7 +17583,7 @@ vErrors.push(err12);
 }
 errors++;
 }
-if(!pattern1748.test(data6)){
+if(!pattern1750.test(data6)){
 const err13 = {instancePath:instancePath+"/release/invocation",schemaPath:"#/$defs/invocation/pattern",keyword:"pattern",params:{pattern: "^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$"},message:"must match pattern \""+"^(?:new [A-Za-z_][A-Za-z0-9_.]*(?:\\[\\])?(?:, [A-Za-z_][A-Za-z0-9_.]*)?|[A-Za-z_][A-Za-z0-9_]*(?:\\.\\$?[A-Za-z_][A-Za-z0-9_]*)+)$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -17981,8 +17981,8 @@ validate1394.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_dependency_read = validate1408;
-const schema2626 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json","title":"DEPENDENCY read","description":"The row read-dependency.request.json selects through sql-database-reader: the DEPENDENCY opentofu-cli's selected definition (its id, its definition digest and its semantics). `build.mjs build` takes the saved answer, unwraps the row (the answer's value, as JSON text or an object, or the row itself) and validates it before anything is built on it; it then proves the digest by recomputing it from the semantics. The semantics are the estate's: the build relies on their meaning and their operations, and passes every other member through unchanged.","type":"object","additionalProperties":false,"required":["declaredId","definitionDigest","semantics"],"properties":{"declaredId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"semantics":{"$ref":"#/$defs/semantics"}},"$defs":{"semantics":{"type":"object","required":["meaning","operations"],"properties":{"meaning":{"type":"string","minLength":1,"maxLength":65536},"operations":{"type":"array","minItems":1,"maxItems":100,"x-uniqueBy":"operationId","items":{"type":"object","required":["operationId"],"properties":{"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"meaning":{"type":"string","maxLength":65536}}}}},"$comment":"A DEPENDENCY definition as the estate holds it: open beyond the members the build reads or changes, because its definition digest covers it whole."}}};
-const schema2629 = {"type":"object","required":["meaning","operations"],"properties":{"meaning":{"type":"string","minLength":1,"maxLength":65536},"operations":{"type":"array","minItems":1,"maxItems":100,"x-uniqueBy":"operationId","items":{"type":"object","required":["operationId"],"properties":{"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"meaning":{"type":"string","maxLength":65536}}}}},"$comment":"A DEPENDENCY definition as the estate holds it: open beyond the members the build reads or changes, because its definition digest covers it whole."};
+const schema2634 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json","title":"DEPENDENCY read","description":"The row read-dependency.request.json selects through sql-database-reader: the DEPENDENCY opentofu-cli's selected definition (its id, its definition digest and its semantics). `build.mjs build` takes the saved answer, unwraps the row (the answer's value, as JSON text or an object, or the row itself) and validates it before anything is built on it; it then proves the digest by recomputing it from the semantics. The semantics are the estate's: the build relies on their meaning and their operations, and passes every other member through unchanged.","type":"object","additionalProperties":false,"required":["declaredId","definitionDigest","semantics"],"properties":{"declaredId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"semantics":{"$ref":"#/$defs/semantics"}},"$defs":{"semantics":{"type":"object","required":["meaning","operations"],"properties":{"meaning":{"type":"string","minLength":1,"maxLength":65536},"operations":{"type":"array","minItems":1,"maxItems":100,"x-uniqueBy":"operationId","items":{"type":"object","required":["operationId"],"properties":{"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"meaning":{"type":"string","maxLength":65536}}}}},"$comment":"A DEPENDENCY definition as the estate holds it: open beyond the members the build reads or changes, because its definition digest covers it whole."}}};
+const schema2637 = {"type":"object","required":["meaning","operations"],"properties":{"meaning":{"type":"string","minLength":1,"maxLength":65536},"operations":{"type":"array","minItems":1,"maxItems":100,"x-uniqueBy":"operationId","items":{"type":"object","required":["operationId"],"properties":{"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"meaning":{"type":"string","maxLength":65536}}}}},"$comment":"A DEPENDENCY definition as the estate holds it: open beyond the members the build reads or changes, because its definition digest covers it whole."};
 
 function validate1408(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json" */;
@@ -18061,7 +18061,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err6 = {instancePath:instancePath+"/declaredId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -18086,7 +18086,7 @@ errors++;
 if(data.definitionDigest !== undefined){
 let data1 = data.definitionDigest;
 if(typeof data1 === "string"){
-if(!pattern1386.test(data1)){
+if(!pattern1388.test(data1)){
 const err8 = {instancePath:instancePath+"/definitionDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -18327,8 +18327,8 @@ validate1408.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_environment = validate1409;
-const schema2630 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/environment/v1.json","title":"GCP environment facts","description":"infra/gcp-integration/environment.json: the facts of the GCP environment, stated once: its project and region, the OpenTofu state bucket and prefix, the workspace the estate plans and applies in now, the workspaces it left and why, and the vault reference the infrastructure key is stored under. plan-revision.mjs takes its workspace and reference from here and refuses a revision whose backend bucket or prefix, or whose project or region variable defaults, differ from it; store-infrastructure-key.mjs stores the key under its reference; `build.mjs apply` names its reference in the apply request; the bootstrap runbooks and the credential scripts refuse a configuration that names another project, region or state bucket. Each validates it before it reads it. A fact changing is an edit of this file (architecture.md section 3, Facts are variability). The first call of build flight F3 is history, kept as flown in wiring.json `firstCall`.","type":"object","additionalProperties":false,"required":["$schema","project","region","stateBucket","statePrefix","workspace","earlierWorkspaces","credentialReference"],"properties":{"$schema":{"const":"../../contracts/editor/gcp-integration/environment.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region"},"stateBucket":{"type":"string","pattern":"^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$","$comment":"The bucket the OpenTofu gcs backend keeps the state in (owner bootstrap step 1 made it); bucket names are global."},"statePrefix":{"type":"string","maxLength":200,"pattern":"^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$","$comment":"The backend's prefix within the bucket: the environment's state."},"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace","$comment":"The workspace of the runtime kernel the estate plans and applies the environment in now. The estate keeps each workspace's provider lock file between runs, so a provider major version needs its own workspace."},"earlierWorkspaces":{"type":"array","maxItems":50,"items":{"type":"object","additionalProperties":false,"required":["workspace","leftOn","why"],"properties":{"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace"},"leftOn":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},"why":{"type":"string","minLength":1,"maxLength":2000}}},"$comment":"Facts, 0..n: each workspace the environment was planned in before, when it was left and why."},"credentialReference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The vault reference the infrastructure account's key is stored under, and every plan and apply names."}}};
-const pattern1757 = new RegExp("^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$", "u");
+const schema2638 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/environment/v1.json","title":"GCP environment facts","description":"infra/gcp-integration/environment.json: the facts of the GCP environment, stated once: its project and region, the OpenTofu state bucket and prefix, the workspace the estate plans and applies in now, the workspaces it left and why, and the vault reference the infrastructure key is stored under. plan-revision.mjs takes its workspace and reference from here and refuses a revision whose backend bucket or prefix, or whose project or region variable defaults, differ from it; store-infrastructure-key.mjs stores the key under its reference; `build.mjs apply` names its reference in the apply request; the bootstrap runbooks and the credential scripts refuse a configuration that names another project, region or state bucket. Each validates it before it reads it. A fact changing is an edit of this file (architecture.md section 3, Facts are variability). The first call of build flight F3 is history, kept as flown in wiring.json `firstCall`.","type":"object","additionalProperties":false,"required":["$schema","project","region","stateBucket","statePrefix","workspace","earlierWorkspaces","credentialReference"],"properties":{"$schema":{"const":"../../contracts/editor/gcp-integration/environment.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"project":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId"},"region":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region"},"stateBucket":{"type":"string","pattern":"^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$","$comment":"The bucket the OpenTofu gcs backend keeps the state in (owner bootstrap step 1 made it); bucket names are global."},"statePrefix":{"type":"string","maxLength":200,"pattern":"^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$","$comment":"The backend's prefix within the bucket: the environment's state."},"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace","$comment":"The workspace of the runtime kernel the estate plans and applies the environment in now. The estate keeps each workspace's provider lock file between runs, so a provider major version needs its own workspace."},"earlierWorkspaces":{"type":"array","maxItems":50,"items":{"type":"object","additionalProperties":false,"required":["workspace","leftOn","why"],"properties":{"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace"},"leftOn":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},"why":{"type":"string","minLength":1,"maxLength":2000}}},"$comment":"Facts, 0..n: each workspace the environment was planned in before, when it was left and why."},"credentialReference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The vault reference the infrastructure account's key is stored under, and every plan and apply names."}}};
+const pattern1759 = new RegExp("^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$", "u");
 const pattern102 = new RegExp("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "u");
 
 function validate1409(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -18424,7 +18424,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2630.properties, key0))){
+if(!(func80.call(schema2638.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -18485,7 +18485,7 @@ errors++;
 if(data.project !== undefined){
 let data2 = data.project;
 if(typeof data2 === "string"){
-if(!pattern1623.test(data2)){
+if(!pattern1625.test(data2)){
 const err13 = {instancePath:instancePath+"/project",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/projectId/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{4,28}[a-z0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err13];
@@ -18510,7 +18510,7 @@ errors++;
 if(data.region !== undefined){
 let data3 = data.region;
 if(typeof data3 === "string"){
-if(!pattern1624.test(data3)){
+if(!pattern1626.test(data3)){
 const err15 = {instancePath:instancePath+"/region",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/region/pattern",keyword:"pattern",params:{pattern: "^[a-z]+-[a-z]+[0-9]+$"},message:"must match pattern \""+"^[a-z]+-[a-z]+[0-9]+$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -18535,7 +18535,7 @@ errors++;
 if(data.stateBucket !== undefined){
 let data4 = data.stateBucket;
 if(typeof data4 === "string"){
-if(!pattern1627.test(data4)){
+if(!pattern1629.test(data4)){
 const err17 = {instancePath:instancePath+"/stateBucket",schemaPath:"#/properties/stateBucket/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -18570,7 +18570,7 @@ vErrors.push(err19);
 }
 errors++;
 }
-if(!pattern1757.test(data5)){
+if(!pattern1759.test(data5)){
 const err20 = {instancePath:instancePath+"/statePrefix",schemaPath:"#/properties/statePrefix/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -18595,7 +18595,7 @@ errors++;
 if(data.workspace !== undefined){
 let data6 = data.workspace;
 if(typeof data6 === "string"){
-if(!pattern1544.test(data6)){
+if(!pattern1546.test(data6)){
 const err22 = {instancePath:instancePath+"/workspace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -18679,7 +18679,7 @@ errors++;
 if(data8.workspace !== undefined){
 let data9 = data8.workspace;
 if(typeof data9 === "string"){
-if(!pattern1544.test(data9)){
+if(!pattern1546.test(data9)){
 const err29 = {instancePath:instancePath+"/earlierWorkspaces/" + i0+"/workspace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -18808,7 +18808,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern1585.test(data12)){
+if(!pattern1587.test(data12)){
 const err40 = {instancePath:instancePath+"/credentialReference",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -18848,17 +18848,17 @@ validate1409.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_estate_call = validate1410;
-const schema2636 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/estate-call/v2.json","title":"Estate capability input","description":"Every input build.mjs writes for the owner to send to an estate capability (`sfx-api capability observe <capability> --input @<file> --json`), by capability: each flight's seven calls (its promise declared as a content artifact, record, review, report, the approval and fly templates, closure), the compile checks, the runner-binding read, a step run directly when it is over the flight limit, and the first call; and every input of the incident operations query capabilities (queries.mjs: their flights' first calls). Each builder validates {capabilityId, input} before it writes the file; the flight plan's steps are held to the same rules ($defs/dispatch). A plan or apply input, and a query input, is the estate's own request contract (contracts/external/sfx-estate/), not-pattern included. v2 adds the six query capabilities, and the program board's decision query read-program-decision (track PA).","type":"object","additionalProperties":false,"required":["capabilityId","input"],"properties":{"capabilityId":{"enum":["apply-declared-change","record-flight-plan","review-flight-plan","generate-flight-plan-report-md","approve-flight-plan","fly-flight-plan","read-flight-closure","compile-capability-dsl","sql-database-reader","model-declare-semantic-object","analysis-read-selected-definition","model-declare-platform-capability","model-declare-provider-identity","model-set-definition-label","model-declare-port-provider-binding","model-reconcile-scenario-variants","read-declared-capability-document","read-topology-conformance","plan-gcp-infrastructure","apply-gcp-infrastructure-plan","read-service-conditions","list-incidents","read-incident","list-rehearsals","read-rehearsal","read-run-advisory","read-program-decision"]},"input":true},"allOf":[{"$ref":"#/$defs/dispatch"}],"$defs":{"dispatch":{"type":"object","$comment":"The input each capability takes, selected by capabilityId. Shared with the flight plan's steps.","allOf":[{"if":{"properties":{"capabilityId":{"const":"apply-declared-change"}}},"then":{"properties":{"input":{"$ref":"#/$defs/apply-declared-change"}}}},{"if":{"properties":{"capabilityId":{"const":"record-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/record-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"review-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/review-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"generate-flight-plan-report-md"}}},"then":{"properties":{"input":{"$ref":"#/$defs/generate-flight-plan-report-md"}}}},{"if":{"properties":{"capabilityId":{"const":"approve-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/approve-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"fly-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/fly-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"read-flight-closure"}}},"then":{"properties":{"input":{"$ref":"#/$defs/read-flight-closure"}}}},{"if":{"properties":{"capabilityId":{"const":"compile-capability-dsl"}}},"then":{"properties":{"input":{"$ref":"#/$defs/compile-capability-dsl"}}}},{"if":{"properties":{"capabilityId":{"const":"sql-database-reader"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-semantic-object"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-semantic-object"}}}},{"if":{"properties":{"capabilityId":{"const":"analysis-read-selected-definition"}}},"then":{"properties":{"input":{"$ref":"#/$defs/analysis-read-selected-definition"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-platform-capability"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-platform-capability"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-provider-identity"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-provider-identity"}}}},{"if":{"properties":{"capabilityId":{"const":"model-set-definition-label"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-set-definition-label"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-port-provider-binding"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-port-provider-binding"}}}},{"if":{"properties":{"capabilityId":{"const":"model-reconcile-scenario-variants"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-reconcile-scenario-variants"}}}},{"if":{"properties":{"capabilityId":{"const":"read-declared-capability-document"}}},"then":{"properties":{"input":{"$ref":"#/$defs/capability-read"}}}},{"if":{"properties":{"capabilityId":{"const":"read-topology-conformance"}}},"then":{"properties":{"input":{"$ref":"#/$defs/capability-read"}}}},{"if":{"properties":{"capabilityId":{"const":"plan-gcp-infrastructure"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"apply-gcp-infrastructure-plan"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-service-conditions"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"list-incidents"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-list-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-incident"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"list-rehearsals"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-rehearsal"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-run-advisory"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-program-decision"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json"}}}}]},"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid","$comment":"The owner (wiring.json owner)."},"agentId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId","$comment":"A flight's agent id is its promise id."},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"digest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"effectClassification":{"enum":["effect","observation"]},"dependencyRef":{"type":"string","maxLength":160,"pattern":"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"},"dslSource":{"type":"string","minLength":1,"maxLength":65536,"pattern":"^[\\u0000-\\u007f]*$","$comment":"Capability DSL text: ASCII, at most compile-capability-dsl's 65,536 characters."},"route":{"type":"object","additionalProperties":false,"required":["resolvedDisposition"],"properties":{"resolvedDisposition":{"const":"terminated"}}},"preflight":{"type":"object","additionalProperties":false,"required":["input","expected"],"properties":{"input":{"type":"object","additionalProperties":false,"required":["changeKind","includeDefinitions"],"properties":{"changeKind":{"enum":["content-artifact-change","capability-from-dsl"]},"includeDefinitions":{"const":true}}},"expected":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"terminated"}}}},"$comment":"The verification read-harness-authoring-state makes of the change: it must reach the terminated disposition."},"apply-declared-change":{"type":"object","additionalProperties":false,"required":["contractId","changeKind","payload"],"properties":{"contractId":{"const":"declared-change.v1"},"changeKind":{"enum":["content-artifact-change","capability-from-dsl"]},"payload":{"type":"object"}},"allOf":[{"$comment":"A flight's promise, declared as a content artifact before the plan that closes it is recorded.","if":{"properties":{"changeKind":{"const":"content-artifact-change"}}},"then":{"properties":{"payload":{"type":"object","additionalProperties":false,"required":["contractId","artifactKind","text","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"content-artifact-change.v1"},"artifactKind":{"type":"string","maxLength":80,"pattern":"^flight-promise:[a-z0-9][a-z0-9-]*$"},"text":{"type":"string","minLength":2,"maxLength":65536,"$comment":"The flight promise as JSON text (gcp-integration/flight-promise, validated before it is serialized)."},"verificationCapabilityId":{"const":"read-harness-authoring-state"},"preflight":{"$ref":"#/$defs/preflight","type":"object","properties":{"input":{"type":"object","properties":{"changeKind":{"const":"content-artifact-change"}}}}},"route":{"$ref":"#/$defs/route"}}}}}},{"$comment":"A capability declared from its DSL source.","if":{"properties":{"changeKind":{"const":"capability-from-dsl"}}},"then":{"properties":{"payload":{"type":"object","additionalProperties":false,"required":["contractId","source","isMcpTooling","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"capability-from-dsl-change.v1"},"source":{"$ref":"#/$defs/dslSource"},"isMcpTooling":{"type":"boolean"},"verificationCapabilityId":{"const":"read-harness-authoring-state"},"preflight":{"$ref":"#/$defs/preflight","type":"object","properties":{"input":{"type":"object","properties":{"changeKind":{"const":"capability-from-dsl"}}}}},"route":{"$ref":"#/$defs/route"}}}}}}]},"record-flight-plan":{"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"objective":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"stepsJson":{"type":"string","minLength":2,"maxLength":1048576,"pattern":"^\\[\\{","$comment":"The header and the steps as JSON text (gcp-integration/flight-plan, validated before it is serialized)."}}},"review-flight-plan":{"type":"object","additionalProperties":false,"required":["principalId","agentId","promiseId"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"promiseId":{"$ref":"#/$defs/promiseId"}}},"generate-flight-plan-report-md":{"type":"object","additionalProperties":false,"required":["principalId","agentId"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"}}},"approve-flight-plan":{"type":"object","additionalProperties":false,"required":["principalId","agentId","planDigest","ownerStatement"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"planDigest":{"const":"<planDigest from the record output>"},"ownerStatement":{"const":"<the owner's own words>"}},"$comment":"A template: the owner puts in the plan digest the record answered and their own words, and sends it."},"fly-flight-plan":{"type":"object","additionalProperties":false,"required":["principalId","agentId","promiseId","planRevision"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"promiseId":{"$ref":"#/$defs/promiseId"},"planRevision":{"const":"<planRevision from the record output>"}},"$comment":"A template: the owner puts in the plan revision the record answered, after the approval, and sends it."},"read-flight-closure":{"type":"object","additionalProperties":false,"required":["promiseId"],"properties":{"promiseId":{"$ref":"#/$defs/promiseId"}}},"compile-capability-dsl":{"type":"object","additionalProperties":false,"required":["source"],"properties":{"source":{"$ref":"#/$defs/dslSource"}}},"model-declare-semantic-object":{"type":"object","additionalProperties":false,"required":["object_kind","namespace_id","declared_id","semantics_json"],"properties":{"object_kind":{"const":"DEPENDENCY"},"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"},"semantics_json":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json#/$defs/semantics","$comment":"The DEPENDENCY revised: the read definition with the added operations and meaning."}}},"analysis-read-selected-definition":{"type":"object","additionalProperties":false,"required":["namespace_id","declared_id"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"}}},"model-declare-platform-capability":{"type":"object","additionalProperties":false,"required":["capability_id","semantics_json"],"properties":{"capability_id":{"$ref":"#/$defs/id"},"semantics_json":{"type":"object","additionalProperties":false,"required":["projectionTarget","status","implementationRef","authority"],"properties":{"projectionTarget":{"const":"csharp"},"status":{"const":"DECLARED"},"implementationRef":{"$ref":"#/$defs/dependencyRef"},"authority":{"type":"object","additionalProperties":false,"required":["mode","name","userStory"],"properties":{"mode":{"const":"capability"},"name":{"$ref":"#/$defs/id"},"userStory":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/userStory"}}}},"$comment":"A mechanic: the platform capability a PROVIDER implements on the DEPENDENCY."}}},"operation":{"type":"object","additionalProperties":false,"required":["operationId","parameters","result","program"],"properties":{"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"},"parameters":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/parameters"},"result":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/result"},"program":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/program"}},"$comment":"One DEPENDENCY operation as a provider profile carries it: its program is the operation's C# program."},"model-declare-provider-identity":{"type":"object","additionalProperties":false,"required":["provider_id","catalog_json"],"properties":{"provider_id":{"$ref":"#/$defs/id"},"catalog_json":{"type":"object","additionalProperties":false,"required":["providerId","name","declarationProfile","effectClassification","profile","dependency","providerProfiles","capabilities"],"properties":{"providerId":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"declarationProfile":{"const":"sda-platform-capability-catalog.v1"},"effectClassification":{"$ref":"#/$defs/effectClassification"},"profile":{"type":"object","additionalProperties":false,"required":["profileType","profileId","profileDigest","providerId","mechanicIds","implementationRef","sourceAuthorityDigest","effectClassification","determinism","conformanceRefs","physicalPrimitiveProfiles"],"properties":{"profileType":{"const":"sda-provider-profile.v2"},"profileId":{"$ref":"#/$defs/id"},"profileDigest":{"$ref":"#/$defs/digest"},"providerId":{"$ref":"#/$defs/id"},"mechanicIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"implementationRef":{"$ref":"#/$defs/dependencyRef"},"sourceAuthorityDigest":{"$ref":"#/$defs/digest"},"effectClassification":{"$ref":"#/$defs/effectClassification"},"determinism":{"const":"testimony-governed"},"conformanceRefs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":160,"pattern":"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"}},"physicalPrimitiveProfiles":{"type":"array","maxItems":0}}},"dependency":{"type":"object","additionalProperties":false,"required":["objectKind","namespace","id","definitionDigest","operationId"],"properties":{"objectKind":{"const":"DEPENDENCY"},"namespace":{"$ref":"#/$defs/id"},"id":{"$ref":"#/$defs/id"},"definitionDigest":{"$ref":"#/$defs/digest"},"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"}}},"providerProfiles":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["providerProfileId","language","providerModule","providerAssembly","providerExport","factory","effectClassification","operations"],"properties":{"providerProfileId":{"$ref":"#/$defs/id"},"language":{"const":"csharp"},"providerModule":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"providerAssembly":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"providerExport":{"const":".ctor"},"factory":{"const":true},"effectClassification":{"$ref":"#/$defs/effectClassification"},"operations":{"type":"array","minItems":1,"maxItems":1,"items":{"$ref":"#/$defs/operation"}}}}},"capabilities":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","kind","projectionTarget","status","implementationRef","conformanceRef"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"kind":{"const":"graph-profile"},"projectionTarget":{"const":"csharp"},"status":{"const":"DECLARED"},"implementationRef":{"type":"string","maxLength":300,"pattern":"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*#operations/[a-z][a-z0-9-]*/programs/csharp$"},"conformanceRef":{"type":"string","maxLength":160,"pattern":"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"}}}}},"$comment":"A PROVIDER in the catalog shape that reproduces opentofu-cli-plan b838e1d0 and opentofu-cli-apply 7131c481."}}},"model-set-definition-label":{"type":"object","additionalProperties":false,"required":["namespace_id","declared_id","version_label","object_kind"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"},"version_label":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"object_kind":{"const":"PROVIDER"}}},"model-declare-port-provider-binding":{"type":"object","additionalProperties":false,"required":["namespace_id","port_id","provider_entry_json","overlay_binding_json"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"port_id":{"$ref":"#/$defs/id"},"provider_entry_json":{"type":"object","additionalProperties":false,"required":["providerProfileId","language","type","method","assembly","factory","effectClassification","operations","sourceProviderDefinitionDigest"],"properties":{"providerProfileId":{"$ref":"#/$defs/id"},"language":{"const":"csharp"},"type":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"method":{"const":".ctor"},"assembly":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"factory":{"const":true},"effectClassification":{"$ref":"#/$defs/effectClassification"},"operations":{"type":"array","minItems":1,"maxItems":1,"items":{"$ref":"#/$defs/operation"}},"sourceProviderDefinitionDigest":{"$ref":"#/$defs/digest"}},"$comment":"The runner's entry for the PROVIDER, citing the PROVIDER's definition digest."},"overlay_binding_json":{"type":"object","additionalProperties":false,"required":["mechanicId","providerProfileId","providerProfileDigest","implementationRef"],"properties":{"mechanicId":{"$ref":"#/$defs/id"},"providerProfileId":{"$ref":"#/$defs/id"},"providerProfileDigest":{"$ref":"#/$defs/digest"},"implementationRef":{"$ref":"#/$defs/dependencyRef"}},"$comment":"The runner's overlay binding the mechanic to the provider profile at its digest."}}},"model-reconcile-scenario-variants":{"type":"object","additionalProperties":false,"required":["capability_id","scenario","variants"],"properties":{"capability_id":{"$ref":"#/$defs/id"},"scenario":{"$ref":"#/$defs/id"},"variants":{"type":"string","minLength":2,"maxLength":4000,"pattern":"^\\[\\{.*\\}\\]$","$comment":"The capability's variants as JSON text, from wiring.json (validated when it is read)."}}},"capability-read":{"type":"object","additionalProperties":false,"required":["capabilityId"],"properties":{"capabilityId":{"$ref":"#/$defs/id"}},"$comment":"read-declared-capability-document and read-topology-conformance take the capability they read."}}};
-const schema2637 = {"type":"object","$comment":"The input each capability takes, selected by capabilityId. Shared with the flight plan's steps.","allOf":[{"if":{"properties":{"capabilityId":{"const":"apply-declared-change"}}},"then":{"properties":{"input":{"$ref":"#/$defs/apply-declared-change"}}}},{"if":{"properties":{"capabilityId":{"const":"record-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/record-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"review-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/review-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"generate-flight-plan-report-md"}}},"then":{"properties":{"input":{"$ref":"#/$defs/generate-flight-plan-report-md"}}}},{"if":{"properties":{"capabilityId":{"const":"approve-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/approve-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"fly-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/fly-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"read-flight-closure"}}},"then":{"properties":{"input":{"$ref":"#/$defs/read-flight-closure"}}}},{"if":{"properties":{"capabilityId":{"const":"compile-capability-dsl"}}},"then":{"properties":{"input":{"$ref":"#/$defs/compile-capability-dsl"}}}},{"if":{"properties":{"capabilityId":{"const":"sql-database-reader"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-semantic-object"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-semantic-object"}}}},{"if":{"properties":{"capabilityId":{"const":"analysis-read-selected-definition"}}},"then":{"properties":{"input":{"$ref":"#/$defs/analysis-read-selected-definition"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-platform-capability"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-platform-capability"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-provider-identity"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-provider-identity"}}}},{"if":{"properties":{"capabilityId":{"const":"model-set-definition-label"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-set-definition-label"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-port-provider-binding"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-port-provider-binding"}}}},{"if":{"properties":{"capabilityId":{"const":"model-reconcile-scenario-variants"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-reconcile-scenario-variants"}}}},{"if":{"properties":{"capabilityId":{"const":"read-declared-capability-document"}}},"then":{"properties":{"input":{"$ref":"#/$defs/capability-read"}}}},{"if":{"properties":{"capabilityId":{"const":"read-topology-conformance"}}},"then":{"properties":{"input":{"$ref":"#/$defs/capability-read"}}}},{"if":{"properties":{"capabilityId":{"const":"plan-gcp-infrastructure"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"apply-gcp-infrastructure-plan"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-service-conditions"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"list-incidents"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-list-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-incident"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"list-rehearsals"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-rehearsal"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-run-advisory"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-program-decision"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json"}}}}]};
-const schema2660 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json","title":"Estate database read","description":"The input the GCP tooling gives the estate capability sql-database-reader: one read-only statement against the estate's own database, returning one JSON value. scripts/gcp-integration/capabilities/read-dependency.request.json (the DEPENDENCY opentofu-cli's selected definition, read before a build) and the runner-binding reads build.mjs writes (B1-runner-before.json and the prove-bindings steps). A statement that would write is refused: the tooling writes SQL keywords in upper case, and none of them may change anything.","type":"object","additionalProperties":false,"required":["dataSource","statement","resultColumn","input"],"properties":{"dataSource":{"const":"sfx-estate-database"},"statement":{"type":"string","minLength":1,"maxLength":65536,"pattern":"^SET NOCOUNT ON; ","not":{"pattern":"\\b(?:INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|GRANT|REVOKE|DENY|BACKUP|RESTORE|DBCC|BULK)\\b"}},"resultColumn":{"const":"value"},"input":{"type":"object","maxProperties":0,"$comment":"The statements take no parameters."}}};
-const schema2722 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json","title":"Estate contract gcp-infrastructure-plan-request.v1","description":"The input of the estate capability plan-gcp-infrastructure, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/plan-gcp-infrastructure.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every plan request against it before the request is written or sent, the not-pattern on configuration included: the estate's admission does not enforce `not` (docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md), so this repository itself refuses a configuration with a line that sets credentials or access_token.","examples":[{"workspace":"sidefx-514513-development","configuration":"terraform {\n  backend \"gcs\" {\n    bucket = \"sidefx-bucket\"\n    prefix = \"environments/development\"\n  }\n}\n","credentialReference":"gcp-sidefx-514513-infrastructure"}],"type":"object","additionalProperties":false,"required":["workspace","configuration","credentialReference"],"properties":{"workspace":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"configuration":{"type":"string","minLength":1,"maxLength":1048576,"not":{"pattern":"(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*="}},"credentialReference":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"storeLocator":{"const":"%LOCALAPPDATA%\\sfx\\vault"}}};
-const schema2723 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json","title":"Estate contract gcp-infrastructure-apply-request.v1","description":"The input of the estate capability apply-gcp-infrastructure-plan, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/apply-gcp-infrastructure-plan.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every apply request against it before the request is written or sent.","examples":[{"workspace":"sidefx-514513-development","planDigest":"uHvBkHl7FQTimnvsGsNk67NcVYhzalnuzGu7+acULH4=","credentialReference":"gcp-sidefx-514513-infrastructure"}],"type":"object","additionalProperties":false,"required":["workspace","planDigest","credentialReference"],"properties":{"workspace":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"planDigest":{"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$"},"credentialReference":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"storeLocator":{"const":"%LOCALAPPDATA%\\sfx\\vault"}}};
-const schema2638 = {"type":"object","additionalProperties":false,"required":["contractId","changeKind","payload"],"properties":{"contractId":{"const":"declared-change.v1"},"changeKind":{"enum":["content-artifact-change","capability-from-dsl"]},"payload":{"type":"object"}},"allOf":[{"$comment":"A flight's promise, declared as a content artifact before the plan that closes it is recorded.","if":{"properties":{"changeKind":{"const":"content-artifact-change"}}},"then":{"properties":{"payload":{"type":"object","additionalProperties":false,"required":["contractId","artifactKind","text","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"content-artifact-change.v1"},"artifactKind":{"type":"string","maxLength":80,"pattern":"^flight-promise:[a-z0-9][a-z0-9-]*$"},"text":{"type":"string","minLength":2,"maxLength":65536,"$comment":"The flight promise as JSON text (gcp-integration/flight-promise, validated before it is serialized)."},"verificationCapabilityId":{"const":"read-harness-authoring-state"},"preflight":{"$ref":"#/$defs/preflight","type":"object","properties":{"input":{"type":"object","properties":{"changeKind":{"const":"content-artifact-change"}}}}},"route":{"$ref":"#/$defs/route"}}}}}},{"$comment":"A capability declared from its DSL source.","if":{"properties":{"changeKind":{"const":"capability-from-dsl"}}},"then":{"properties":{"payload":{"type":"object","additionalProperties":false,"required":["contractId","source","isMcpTooling","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"capability-from-dsl-change.v1"},"source":{"$ref":"#/$defs/dslSource"},"isMcpTooling":{"type":"boolean"},"verificationCapabilityId":{"const":"read-harness-authoring-state"},"preflight":{"$ref":"#/$defs/preflight","type":"object","properties":{"input":{"type":"object","properties":{"changeKind":{"const":"capability-from-dsl"}}}}},"route":{"$ref":"#/$defs/route"}}}}}}]};
-const schema2639 = {"type":"object","additionalProperties":false,"required":["input","expected"],"properties":{"input":{"type":"object","additionalProperties":false,"required":["changeKind","includeDefinitions"],"properties":{"changeKind":{"enum":["content-artifact-change","capability-from-dsl"]},"includeDefinitions":{"const":true}}},"expected":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"terminated"}}}},"$comment":"The verification read-harness-authoring-state makes of the change: it must reach the terminated disposition."};
-const schema2640 = {"type":"object","additionalProperties":false,"required":["resolvedDisposition"],"properties":{"resolvedDisposition":{"const":"terminated"}}};
-const schema2641 = {"type":"string","minLength":1,"maxLength":65536,"pattern":"^[\\u0000-\\u007f]*$","$comment":"Capability DSL text: ASCII, at most compile-capability-dsl's 65,536 characters."};
-const pattern1762 = new RegExp("^flight-promise:[a-z0-9][a-z0-9-]*$", "u");
-const pattern1763 = new RegExp("^[\\u0000-\\u007f]*$", "u");
+const schema2644 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/estate-call/v2.json","title":"Estate capability input","description":"Every input build.mjs writes for the owner to send to an estate capability (`sfx-api capability observe <capability> --input @<file> --json`), by capability: each flight's seven calls (its promise declared as a content artifact, record, review, report, the approval and fly templates, closure), the compile checks, the runner-binding read, a step run directly when it is over the flight limit, and the first call; and every input of the incident operations query capabilities (queries.mjs: their flights' first calls). Each builder validates {capabilityId, input} before it writes the file; the flight plan's steps are held to the same rules ($defs/dispatch). A plan or apply input, and a query input, is the estate's own request contract (contracts/external/sfx-estate/), not-pattern included. v2 adds the six query capabilities, and the program board's decision query read-program-decision (track PA).","type":"object","additionalProperties":false,"required":["capabilityId","input"],"properties":{"capabilityId":{"enum":["apply-declared-change","record-flight-plan","review-flight-plan","generate-flight-plan-report-md","approve-flight-plan","fly-flight-plan","read-flight-closure","compile-capability-dsl","sql-database-reader","model-declare-semantic-object","analysis-read-selected-definition","model-declare-platform-capability","model-declare-provider-identity","model-set-definition-label","model-declare-port-provider-binding","model-reconcile-scenario-variants","read-declared-capability-document","read-topology-conformance","plan-gcp-infrastructure","apply-gcp-infrastructure-plan","read-service-conditions","list-incidents","read-incident","list-rehearsals","read-rehearsal","read-run-advisory","read-program-decision"]},"input":true},"allOf":[{"$ref":"#/$defs/dispatch"}],"$defs":{"dispatch":{"type":"object","$comment":"The input each capability takes, selected by capabilityId. Shared with the flight plan's steps.","allOf":[{"if":{"properties":{"capabilityId":{"const":"apply-declared-change"}}},"then":{"properties":{"input":{"$ref":"#/$defs/apply-declared-change"}}}},{"if":{"properties":{"capabilityId":{"const":"record-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/record-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"review-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/review-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"generate-flight-plan-report-md"}}},"then":{"properties":{"input":{"$ref":"#/$defs/generate-flight-plan-report-md"}}}},{"if":{"properties":{"capabilityId":{"const":"approve-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/approve-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"fly-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/fly-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"read-flight-closure"}}},"then":{"properties":{"input":{"$ref":"#/$defs/read-flight-closure"}}}},{"if":{"properties":{"capabilityId":{"const":"compile-capability-dsl"}}},"then":{"properties":{"input":{"$ref":"#/$defs/compile-capability-dsl"}}}},{"if":{"properties":{"capabilityId":{"const":"sql-database-reader"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-semantic-object"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-semantic-object"}}}},{"if":{"properties":{"capabilityId":{"const":"analysis-read-selected-definition"}}},"then":{"properties":{"input":{"$ref":"#/$defs/analysis-read-selected-definition"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-platform-capability"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-platform-capability"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-provider-identity"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-provider-identity"}}}},{"if":{"properties":{"capabilityId":{"const":"model-set-definition-label"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-set-definition-label"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-port-provider-binding"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-port-provider-binding"}}}},{"if":{"properties":{"capabilityId":{"const":"model-reconcile-scenario-variants"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-reconcile-scenario-variants"}}}},{"if":{"properties":{"capabilityId":{"const":"read-declared-capability-document"}}},"then":{"properties":{"input":{"$ref":"#/$defs/capability-read"}}}},{"if":{"properties":{"capabilityId":{"const":"read-topology-conformance"}}},"then":{"properties":{"input":{"$ref":"#/$defs/capability-read"}}}},{"if":{"properties":{"capabilityId":{"const":"plan-gcp-infrastructure"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"apply-gcp-infrastructure-plan"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-service-conditions"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"list-incidents"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-list-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-incident"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"list-rehearsals"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-rehearsal"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-run-advisory"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-program-decision"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json"}}}}]},"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"principalId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid","$comment":"The owner (wiring.json owner)."},"agentId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId","$comment":"A flight's agent id is its promise id."},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"digest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Digest"},"effectClassification":{"enum":["effect","observation"]},"dependencyRef":{"type":"string","maxLength":160,"pattern":"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"},"dslSource":{"type":"string","minLength":1,"maxLength":65536,"pattern":"^[\\u0000-\\u007f]*$","$comment":"Capability DSL text: ASCII, at most compile-capability-dsl's 65,536 characters."},"route":{"type":"object","additionalProperties":false,"required":["resolvedDisposition"],"properties":{"resolvedDisposition":{"const":"terminated"}}},"preflight":{"type":"object","additionalProperties":false,"required":["input","expected"],"properties":{"input":{"type":"object","additionalProperties":false,"required":["changeKind","includeDefinitions"],"properties":{"changeKind":{"enum":["content-artifact-change","capability-from-dsl"]},"includeDefinitions":{"const":true}}},"expected":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"terminated"}}}},"$comment":"The verification read-harness-authoring-state makes of the change: it must reach the terminated disposition."},"apply-declared-change":{"type":"object","additionalProperties":false,"required":["contractId","changeKind","payload"],"properties":{"contractId":{"const":"declared-change.v1"},"changeKind":{"enum":["content-artifact-change","capability-from-dsl"]},"payload":{"type":"object"}},"allOf":[{"$comment":"A flight's promise, declared as a content artifact before the plan that closes it is recorded.","if":{"properties":{"changeKind":{"const":"content-artifact-change"}}},"then":{"properties":{"payload":{"type":"object","additionalProperties":false,"required":["contractId","artifactKind","text","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"content-artifact-change.v1"},"artifactKind":{"type":"string","maxLength":80,"pattern":"^flight-promise:[a-z0-9][a-z0-9-]*$"},"text":{"type":"string","minLength":2,"maxLength":65536,"$comment":"The flight promise as JSON text (gcp-integration/flight-promise, validated before it is serialized)."},"verificationCapabilityId":{"const":"read-harness-authoring-state"},"preflight":{"$ref":"#/$defs/preflight","type":"object","properties":{"input":{"type":"object","properties":{"changeKind":{"const":"content-artifact-change"}}}}},"route":{"$ref":"#/$defs/route"}}}}}},{"$comment":"A capability declared from its DSL source.","if":{"properties":{"changeKind":{"const":"capability-from-dsl"}}},"then":{"properties":{"payload":{"type":"object","additionalProperties":false,"required":["contractId","source","isMcpTooling","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"capability-from-dsl-change.v1"},"source":{"$ref":"#/$defs/dslSource"},"isMcpTooling":{"type":"boolean"},"verificationCapabilityId":{"const":"read-harness-authoring-state"},"preflight":{"$ref":"#/$defs/preflight","type":"object","properties":{"input":{"type":"object","properties":{"changeKind":{"const":"capability-from-dsl"}}}}},"route":{"$ref":"#/$defs/route"}}}}}}]},"record-flight-plan":{"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"objective":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"stepsJson":{"type":"string","minLength":2,"maxLength":1048576,"pattern":"^\\[\\{","$comment":"The header and the steps as JSON text (gcp-integration/flight-plan, validated before it is serialized)."}}},"review-flight-plan":{"type":"object","additionalProperties":false,"required":["principalId","agentId","promiseId"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"promiseId":{"$ref":"#/$defs/promiseId"}}},"generate-flight-plan-report-md":{"type":"object","additionalProperties":false,"required":["principalId","agentId"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"}}},"approve-flight-plan":{"type":"object","additionalProperties":false,"required":["principalId","agentId","planDigest","ownerStatement"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"planDigest":{"const":"<planDigest from the record output>"},"ownerStatement":{"const":"<the owner's own words>"}},"$comment":"A template: the owner puts in the plan digest the record answered and their own words, and sends it."},"fly-flight-plan":{"type":"object","additionalProperties":false,"required":["principalId","agentId","promiseId","planRevision"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"promiseId":{"$ref":"#/$defs/promiseId"},"planRevision":{"const":"<planRevision from the record output>"}},"$comment":"A template: the owner puts in the plan revision the record answered, after the approval, and sends it."},"read-flight-closure":{"type":"object","additionalProperties":false,"required":["promiseId"],"properties":{"promiseId":{"$ref":"#/$defs/promiseId"}}},"compile-capability-dsl":{"type":"object","additionalProperties":false,"required":["source"],"properties":{"source":{"$ref":"#/$defs/dslSource"}}},"model-declare-semantic-object":{"type":"object","additionalProperties":false,"required":["object_kind","namespace_id","declared_id","semantics_json"],"properties":{"object_kind":{"const":"DEPENDENCY"},"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"},"semantics_json":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json#/$defs/semantics","$comment":"The DEPENDENCY revised: the read definition with the added operations and meaning."}}},"analysis-read-selected-definition":{"type":"object","additionalProperties":false,"required":["namespace_id","declared_id"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"}}},"model-declare-platform-capability":{"type":"object","additionalProperties":false,"required":["capability_id","semantics_json"],"properties":{"capability_id":{"$ref":"#/$defs/id"},"semantics_json":{"type":"object","additionalProperties":false,"required":["projectionTarget","status","implementationRef","authority"],"properties":{"projectionTarget":{"const":"csharp"},"status":{"const":"DECLARED"},"implementationRef":{"$ref":"#/$defs/dependencyRef"},"authority":{"type":"object","additionalProperties":false,"required":["mode","name","userStory"],"properties":{"mode":{"const":"capability"},"name":{"$ref":"#/$defs/id"},"userStory":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/userStory"}}}},"$comment":"A mechanic: the platform capability a PROVIDER implements on the DEPENDENCY."}}},"operation":{"type":"object","additionalProperties":false,"required":["operationId","parameters","result","program"],"properties":{"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"},"parameters":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/parameters"},"result":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/result"},"program":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/program"}},"$comment":"One DEPENDENCY operation as a provider profile carries it: its program is the operation's C# program."},"model-declare-provider-identity":{"type":"object","additionalProperties":false,"required":["provider_id","catalog_json"],"properties":{"provider_id":{"$ref":"#/$defs/id"},"catalog_json":{"type":"object","additionalProperties":false,"required":["providerId","name","declarationProfile","effectClassification","profile","dependency","providerProfiles","capabilities"],"properties":{"providerId":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"declarationProfile":{"const":"sda-platform-capability-catalog.v1"},"effectClassification":{"$ref":"#/$defs/effectClassification"},"profile":{"type":"object","additionalProperties":false,"required":["profileType","profileId","profileDigest","providerId","mechanicIds","implementationRef","sourceAuthorityDigest","effectClassification","determinism","conformanceRefs","physicalPrimitiveProfiles"],"properties":{"profileType":{"const":"sda-provider-profile.v2"},"profileId":{"$ref":"#/$defs/id"},"profileDigest":{"$ref":"#/$defs/digest"},"providerId":{"$ref":"#/$defs/id"},"mechanicIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"implementationRef":{"$ref":"#/$defs/dependencyRef"},"sourceAuthorityDigest":{"$ref":"#/$defs/digest"},"effectClassification":{"$ref":"#/$defs/effectClassification"},"determinism":{"const":"testimony-governed"},"conformanceRefs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":160,"pattern":"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"}},"physicalPrimitiveProfiles":{"type":"array","maxItems":0}}},"dependency":{"type":"object","additionalProperties":false,"required":["objectKind","namespace","id","definitionDigest","operationId"],"properties":{"objectKind":{"const":"DEPENDENCY"},"namespace":{"$ref":"#/$defs/id"},"id":{"$ref":"#/$defs/id"},"definitionDigest":{"$ref":"#/$defs/digest"},"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"}}},"providerProfiles":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["providerProfileId","language","providerModule","providerAssembly","providerExport","factory","effectClassification","operations"],"properties":{"providerProfileId":{"$ref":"#/$defs/id"},"language":{"const":"csharp"},"providerModule":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"providerAssembly":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"providerExport":{"const":".ctor"},"factory":{"const":true},"effectClassification":{"$ref":"#/$defs/effectClassification"},"operations":{"type":"array","minItems":1,"maxItems":1,"items":{"$ref":"#/$defs/operation"}}}}},"capabilities":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","kind","projectionTarget","status","implementationRef","conformanceRef"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"kind":{"const":"graph-profile"},"projectionTarget":{"const":"csharp"},"status":{"const":"DECLARED"},"implementationRef":{"type":"string","maxLength":300,"pattern":"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*#operations/[a-z][a-z0-9-]*/programs/csharp$"},"conformanceRef":{"type":"string","maxLength":160,"pattern":"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"}}}}},"$comment":"A PROVIDER in the catalog shape that reproduces opentofu-cli-plan b838e1d0 and opentofu-cli-apply 7131c481."}}},"model-set-definition-label":{"type":"object","additionalProperties":false,"required":["namespace_id","declared_id","version_label","object_kind"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"},"version_label":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"object_kind":{"const":"PROVIDER"}}},"model-declare-port-provider-binding":{"type":"object","additionalProperties":false,"required":["namespace_id","port_id","provider_entry_json","overlay_binding_json"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"port_id":{"$ref":"#/$defs/id"},"provider_entry_json":{"type":"object","additionalProperties":false,"required":["providerProfileId","language","type","method","assembly","factory","effectClassification","operations","sourceProviderDefinitionDigest"],"properties":{"providerProfileId":{"$ref":"#/$defs/id"},"language":{"const":"csharp"},"type":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"method":{"const":".ctor"},"assembly":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"factory":{"const":true},"effectClassification":{"$ref":"#/$defs/effectClassification"},"operations":{"type":"array","minItems":1,"maxItems":1,"items":{"$ref":"#/$defs/operation"}},"sourceProviderDefinitionDigest":{"$ref":"#/$defs/digest"}},"$comment":"The runner's entry for the PROVIDER, citing the PROVIDER's definition digest."},"overlay_binding_json":{"type":"object","additionalProperties":false,"required":["mechanicId","providerProfileId","providerProfileDigest","implementationRef"],"properties":{"mechanicId":{"$ref":"#/$defs/id"},"providerProfileId":{"$ref":"#/$defs/id"},"providerProfileDigest":{"$ref":"#/$defs/digest"},"implementationRef":{"$ref":"#/$defs/dependencyRef"}},"$comment":"The runner's overlay binding the mechanic to the provider profile at its digest."}}},"model-reconcile-scenario-variants":{"type":"object","additionalProperties":false,"required":["capability_id","scenario","variants"],"properties":{"capability_id":{"$ref":"#/$defs/id"},"scenario":{"$ref":"#/$defs/id"},"variants":{"type":"string","minLength":2,"maxLength":4000,"pattern":"^\\[\\{.*\\}\\]$","$comment":"The capability's variants as JSON text, from wiring.json (validated when it is read)."}}},"capability-read":{"type":"object","additionalProperties":false,"required":["capabilityId"],"properties":{"capabilityId":{"$ref":"#/$defs/id"}},"$comment":"read-declared-capability-document and read-topology-conformance take the capability they read."}}};
+const schema2645 = {"type":"object","$comment":"The input each capability takes, selected by capabilityId. Shared with the flight plan's steps.","allOf":[{"if":{"properties":{"capabilityId":{"const":"apply-declared-change"}}},"then":{"properties":{"input":{"$ref":"#/$defs/apply-declared-change"}}}},{"if":{"properties":{"capabilityId":{"const":"record-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/record-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"review-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/review-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"generate-flight-plan-report-md"}}},"then":{"properties":{"input":{"$ref":"#/$defs/generate-flight-plan-report-md"}}}},{"if":{"properties":{"capabilityId":{"const":"approve-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/approve-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"fly-flight-plan"}}},"then":{"properties":{"input":{"$ref":"#/$defs/fly-flight-plan"}}}},{"if":{"properties":{"capabilityId":{"const":"read-flight-closure"}}},"then":{"properties":{"input":{"$ref":"#/$defs/read-flight-closure"}}}},{"if":{"properties":{"capabilityId":{"const":"compile-capability-dsl"}}},"then":{"properties":{"input":{"$ref":"#/$defs/compile-capability-dsl"}}}},{"if":{"properties":{"capabilityId":{"const":"sql-database-reader"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-semantic-object"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-semantic-object"}}}},{"if":{"properties":{"capabilityId":{"const":"analysis-read-selected-definition"}}},"then":{"properties":{"input":{"$ref":"#/$defs/analysis-read-selected-definition"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-platform-capability"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-platform-capability"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-provider-identity"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-provider-identity"}}}},{"if":{"properties":{"capabilityId":{"const":"model-set-definition-label"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-set-definition-label"}}}},{"if":{"properties":{"capabilityId":{"const":"model-declare-port-provider-binding"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-declare-port-provider-binding"}}}},{"if":{"properties":{"capabilityId":{"const":"model-reconcile-scenario-variants"}}},"then":{"properties":{"input":{"$ref":"#/$defs/model-reconcile-scenario-variants"}}}},{"if":{"properties":{"capabilityId":{"const":"read-declared-capability-document"}}},"then":{"properties":{"input":{"$ref":"#/$defs/capability-read"}}}},{"if":{"properties":{"capabilityId":{"const":"read-topology-conformance"}}},"then":{"properties":{"input":{"$ref":"#/$defs/capability-read"}}}},{"if":{"properties":{"capabilityId":{"const":"plan-gcp-infrastructure"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"apply-gcp-infrastructure-plan"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-service-conditions"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"list-incidents"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-list-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-incident"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"list-rehearsals"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-rehearsal"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-run-advisory"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json"}}}},{"if":{"properties":{"capabilityId":{"const":"read-program-decision"}}},"then":{"properties":{"input":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json"}}}}]};
+const schema2668 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json","title":"Estate database read","description":"The input the GCP tooling gives the estate capability sql-database-reader: one read-only statement against the estate's own database, returning one JSON value. scripts/gcp-integration/capabilities/read-dependency.request.json (the DEPENDENCY opentofu-cli's selected definition, read before a build) and the runner-binding reads build.mjs writes (B1-runner-before.json and the prove-bindings steps). A statement that would write is refused: the tooling writes SQL keywords in upper case, and none of them may change anything.","type":"object","additionalProperties":false,"required":["dataSource","statement","resultColumn","input"],"properties":{"dataSource":{"const":"sfx-estate-database"},"statement":{"type":"string","minLength":1,"maxLength":65536,"pattern":"^SET NOCOUNT ON; ","not":{"pattern":"\\b(?:INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|GRANT|REVOKE|DENY|BACKUP|RESTORE|DBCC|BULK)\\b"}},"resultColumn":{"const":"value"},"input":{"type":"object","maxProperties":0,"$comment":"The statements take no parameters."}}};
+const schema2730 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json","title":"Estate contract gcp-infrastructure-plan-request.v1","description":"The input of the estate capability plan-gcp-infrastructure, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/plan-gcp-infrastructure.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every plan request against it before the request is written or sent, the not-pattern on configuration included: the estate's admission does not enforce `not` (docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md), so this repository itself refuses a configuration with a line that sets credentials or access_token.","examples":[{"workspace":"sidefx-514513-development","configuration":"terraform {\n  backend \"gcs\" {\n    bucket = \"sidefx-bucket\"\n    prefix = \"environments/development\"\n  }\n}\n","credentialReference":"gcp-sidefx-514513-infrastructure"}],"type":"object","additionalProperties":false,"required":["workspace","configuration","credentialReference"],"properties":{"workspace":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"configuration":{"type":"string","minLength":1,"maxLength":1048576,"not":{"pattern":"(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*="}},"credentialReference":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"storeLocator":{"const":"%LOCALAPPDATA%\\sfx\\vault"}}};
+const schema2731 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json","title":"Estate contract gcp-infrastructure-apply-request.v1","description":"The input of the estate capability apply-gcp-infrastructure-plan, as the estate declares it (flight F2, 2026-11-12, from scripts/gcp-integration/capabilities/apply-gcp-infrastructure-plan.dsl). Its validation keywords are the declared schema exactly: scripts/gcp-integration/capabilities/build.mjs derives the declared text from this file (without $schema, $id and annotations) and checks it against the DSL it was flown from. The GCP tooling validates every apply request against it before the request is written or sent.","examples":[{"workspace":"sidefx-514513-development","planDigest":"uHvBkHl7FQTimnvsGsNk67NcVYhzalnuzGu7+acULH4=","credentialReference":"gcp-sidefx-514513-infrastructure"}],"type":"object","additionalProperties":false,"required":["workspace","planDigest","credentialReference"],"properties":{"workspace":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]{0,62}$"},"planDigest":{"type":"string","pattern":"^[A-Za-z0-9+/]{43}=$"},"credentialReference":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[A-Za-z0-9][A-Za-z0-9._-]*$"},"storeLocator":{"const":"%LOCALAPPDATA%\\sfx\\vault"}}};
+const schema2646 = {"type":"object","additionalProperties":false,"required":["contractId","changeKind","payload"],"properties":{"contractId":{"const":"declared-change.v1"},"changeKind":{"enum":["content-artifact-change","capability-from-dsl"]},"payload":{"type":"object"}},"allOf":[{"$comment":"A flight's promise, declared as a content artifact before the plan that closes it is recorded.","if":{"properties":{"changeKind":{"const":"content-artifact-change"}}},"then":{"properties":{"payload":{"type":"object","additionalProperties":false,"required":["contractId","artifactKind","text","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"content-artifact-change.v1"},"artifactKind":{"type":"string","maxLength":80,"pattern":"^flight-promise:[a-z0-9][a-z0-9-]*$"},"text":{"type":"string","minLength":2,"maxLength":65536,"$comment":"The flight promise as JSON text (gcp-integration/flight-promise, validated before it is serialized)."},"verificationCapabilityId":{"const":"read-harness-authoring-state"},"preflight":{"$ref":"#/$defs/preflight","type":"object","properties":{"input":{"type":"object","properties":{"changeKind":{"const":"content-artifact-change"}}}}},"route":{"$ref":"#/$defs/route"}}}}}},{"$comment":"A capability declared from its DSL source.","if":{"properties":{"changeKind":{"const":"capability-from-dsl"}}},"then":{"properties":{"payload":{"type":"object","additionalProperties":false,"required":["contractId","source","isMcpTooling","verificationCapabilityId","preflight","route"],"properties":{"contractId":{"const":"capability-from-dsl-change.v1"},"source":{"$ref":"#/$defs/dslSource"},"isMcpTooling":{"type":"boolean"},"verificationCapabilityId":{"const":"read-harness-authoring-state"},"preflight":{"$ref":"#/$defs/preflight","type":"object","properties":{"input":{"type":"object","properties":{"changeKind":{"const":"capability-from-dsl"}}}}},"route":{"$ref":"#/$defs/route"}}}}}}]};
+const schema2647 = {"type":"object","additionalProperties":false,"required":["input","expected"],"properties":{"input":{"type":"object","additionalProperties":false,"required":["changeKind","includeDefinitions"],"properties":{"changeKind":{"enum":["content-artifact-change","capability-from-dsl"]},"includeDefinitions":{"const":true}}},"expected":{"type":"object","additionalProperties":false,"required":["disposition"],"properties":{"disposition":{"const":"terminated"}}}},"$comment":"The verification read-harness-authoring-state makes of the change: it must reach the terminated disposition."};
+const schema2648 = {"type":"object","additionalProperties":false,"required":["resolvedDisposition"],"properties":{"resolvedDisposition":{"const":"terminated"}}};
+const schema2649 = {"type":"string","minLength":1,"maxLength":65536,"pattern":"^[\\u0000-\\u007f]*$","$comment":"Capability DSL text: ASCII, at most compile-capability-dsl's 65,536 characters."};
+const pattern1764 = new RegExp("^flight-promise:[a-z0-9][a-z0-9-]*$", "u");
+const pattern1765 = new RegExp("^[\\u0000-\\u007f]*$", "u");
 
 function validate1412(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -19000,7 +19000,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1762.test(data3)){
+if(!pattern1764.test(data3)){
 const err10 = {instancePath:instancePath+"/payload/artifactKind",schemaPath:"#/allOf/0/then/properties/payload/properties/artifactKind/pattern",keyword:"pattern",params:{pattern: "^flight-promise:[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^flight-promise:[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -19142,7 +19142,7 @@ errors++;
 if(data7.changeKind !== undefined){
 let data8 = data7.changeKind;
 if(!((data8 === "content-artifact-change") || (data8 === "capability-from-dsl"))){
-const err22 = {instancePath:instancePath+"/payload/preflight/input/changeKind",schemaPath:"#/$defs/preflight/properties/input/properties/changeKind/enum",keyword:"enum",params:{allowedValues: schema2639.properties.input.properties.changeKind.enum},message:"must be equal to one of the allowed values"};
+const err22 = {instancePath:instancePath+"/payload/preflight/input/changeKind",schemaPath:"#/$defs/preflight/properties/input/properties/changeKind/enum",keyword:"enum",params:{allowedValues: schema2647.properties.input.properties.changeKind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -19496,7 +19496,7 @@ vErrors.push(err49);
 }
 errors++;
 }
-if(!pattern1763.test(data19)){
+if(!pattern1765.test(data19)){
 const err50 = {instancePath:instancePath+"/payload/source",schemaPath:"#/$defs/dslSource/pattern",keyword:"pattern",params:{pattern: "^[\\u0000-\\u007f]*$"},message:"must match pattern \""+"^[\\u0000-\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -19615,7 +19615,7 @@ errors++;
 if(data23.changeKind !== undefined){
 let data24 = data23.changeKind;
 if(!((data24 === "content-artifact-change") || (data24 === "capability-from-dsl"))){
-const err60 = {instancePath:instancePath+"/payload/preflight/input/changeKind",schemaPath:"#/$defs/preflight/properties/input/properties/changeKind/enum",keyword:"enum",params:{allowedValues: schema2639.properties.input.properties.changeKind.enum},message:"must be equal to one of the allowed values"};
+const err60 = {instancePath:instancePath+"/payload/preflight/input/changeKind",schemaPath:"#/$defs/preflight/properties/input/properties/changeKind/enum",keyword:"enum",params:{allowedValues: schema2647.properties.input.properties.changeKind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err60];
 }
@@ -19896,7 +19896,7 @@ errors++;
 if(data.changeKind !== undefined){
 let data33 = data.changeKind;
 if(!((data33 === "content-artifact-change") || (data33 === "capability-from-dsl"))){
-const err82 = {instancePath:instancePath+"/changeKind",schemaPath:"#/properties/changeKind/enum",keyword:"enum",params:{allowedValues: schema2638.properties.changeKind.enum},message:"must be equal to one of the allowed values"};
+const err82 = {instancePath:instancePath+"/changeKind",schemaPath:"#/properties/changeKind/enum",keyword:"enum",params:{allowedValues: schema2646.properties.changeKind.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err82];
 }
@@ -19935,8 +19935,8 @@ return errors === 0;
 }
 validate1412.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2644 = {"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"objective":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"stepsJson":{"type":"string","minLength":2,"maxLength":1048576,"pattern":"^\\[\\{","$comment":"The header and the steps as JSON text (gcp-integration/flight-plan, validated before it is serialized)."}}};
-const schema2645 = {"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid","$comment":"The owner (wiring.json owner)."};
+const schema2652 = {"type":"object","additionalProperties":false,"required":["principalId","agentId","objective","stepsJson"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"objective":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"stepsJson":{"type":"string","minLength":2,"maxLength":1048576,"pattern":"^\\[\\{","$comment":"The header and the steps as JSON text (gcp-integration/flight-plan, validated before it is serialized)."}}};
+const schema2653 = {"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid","$comment":"The owner (wiring.json owner)."};
 
 function validate1415(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -19975,7 +19975,7 @@ return errors === 0;
 }
 validate1415.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const schema2647 = {"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId","$comment":"A flight's agent id is its promise id."};
+const schema2655 = {"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId","$comment":"A flight's agent id is its promise id."};
 
 function validate1417(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20008,7 +20008,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern1548.test(data)){
+if(!pattern1550.test(data)){
 const err2 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -20034,7 +20034,7 @@ return errors === 0;
 }
 validate1417.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const pattern1767 = new RegExp("^\\[\\{", "u");
+const pattern1769 = new RegExp("^\\[\\{", "u");
 
 function validate1414(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20179,7 +20179,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1767.test(data3)){
+if(!pattern1769.test(data3)){
 const err11 = {instancePath:instancePath+"/stepsJson",schemaPath:"#/properties/stepsJson/pattern",keyword:"pattern",params:{pattern: "^\\[\\{"},message:"must match pattern \""+"^\\[\\{"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -20217,7 +20217,7 @@ return errors === 0;
 }
 validate1414.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2650 = {"type":"object","additionalProperties":false,"required":["principalId","agentId","promiseId"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"promiseId":{"$ref":"#/$defs/promiseId"}}};
+const schema2658 = {"type":"object","additionalProperties":false,"required":["principalId","agentId","promiseId"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"promiseId":{"$ref":"#/$defs/promiseId"}}};
 
 function validate1420(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20307,7 +20307,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern1548.test(data2)){
+if(!pattern1550.test(data2)){
 const err6 = {instancePath:instancePath+"/promiseId",schemaPath:"#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -20345,7 +20345,7 @@ return errors === 0;
 }
 validate1420.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2652 = {"type":"object","additionalProperties":false,"required":["principalId","agentId"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"}}};
+const schema2660 = {"type":"object","additionalProperties":false,"required":["principalId","agentId"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"}}};
 
 function validate1424(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20418,7 +20418,7 @@ return errors === 0;
 }
 validate1424.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2653 = {"type":"object","additionalProperties":false,"required":["principalId","agentId","planDigest","ownerStatement"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"planDigest":{"const":"<planDigest from the record output>"},"ownerStatement":{"const":"<the owner's own words>"}},"$comment":"A template: the owner puts in the plan digest the record answered and their own words, and sends it."};
+const schema2661 = {"type":"object","additionalProperties":false,"required":["principalId","agentId","planDigest","ownerStatement"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"planDigest":{"const":"<planDigest from the record output>"},"ownerStatement":{"const":"<the owner's own words>"}},"$comment":"A template: the owner puts in the plan digest the record answered and their own words, and sends it."};
 
 function validate1428(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20535,7 +20535,7 @@ return errors === 0;
 }
 validate1428.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2654 = {"type":"object","additionalProperties":false,"required":["principalId","agentId","promiseId","planRevision"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"promiseId":{"$ref":"#/$defs/promiseId"},"planRevision":{"const":"<planRevision from the record output>"}},"$comment":"A template: the owner puts in the plan revision the record answered, after the approval, and sends it."};
+const schema2662 = {"type":"object","additionalProperties":false,"required":["principalId","agentId","promiseId","planRevision"],"properties":{"principalId":{"$ref":"#/$defs/principalId"},"agentId":{"$ref":"#/$defs/agentId"},"promiseId":{"$ref":"#/$defs/promiseId"},"planRevision":{"const":"<planRevision from the record output>"}},"$comment":"A template: the owner puts in the plan revision the record answered, after the approval, and sends it."};
 
 function validate1432(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20635,7 +20635,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1548.test(data2)){
+if(!pattern1550.test(data2)){
 const err7 = {instancePath:instancePath+"/promiseId",schemaPath:"#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -20685,7 +20685,7 @@ return errors === 0;
 }
 validate1432.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2656 = {"type":"object","additionalProperties":false,"required":["promiseId"],"properties":{"promiseId":{"$ref":"#/$defs/promiseId"}}};
+const schema2664 = {"type":"object","additionalProperties":false,"required":["promiseId"],"properties":{"promiseId":{"$ref":"#/$defs/promiseId"}}};
 
 function validate1436(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20743,7 +20743,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1548.test(data0)){
+if(!pattern1550.test(data0)){
 const err4 = {instancePath:instancePath+"/promiseId",schemaPath:"#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -20781,7 +20781,7 @@ return errors === 0;
 }
 validate1436.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2658 = {"type":"object","additionalProperties":false,"required":["source"],"properties":{"source":{"$ref":"#/$defs/dslSource"}}};
+const schema2666 = {"type":"object","additionalProperties":false,"required":["source"],"properties":{"source":{"$ref":"#/$defs/dslSource"}}};
 
 function validate1438(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20839,7 +20839,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1763.test(data0)){
+if(!pattern1765.test(data0)){
 const err4 = {instancePath:instancePath+"/source",schemaPath:"#/$defs/dslSource/pattern",keyword:"pattern",params:{pattern: "^[\\u0000-\\u007f]*$"},message:"must match pattern \""+"^[\\u0000-\\u007f]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -20877,7 +20877,7 @@ return errors === 0;
 }
 validate1438.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2661 = {"type":"object","additionalProperties":false,"required":["object_kind","namespace_id","declared_id","semantics_json"],"properties":{"object_kind":{"const":"DEPENDENCY"},"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"},"semantics_json":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json#/$defs/semantics","$comment":"The DEPENDENCY revised: the read definition with the added operations and meaning."}}};
+const schema2669 = {"type":"object","additionalProperties":false,"required":["object_kind","namespace_id","declared_id","semantics_json"],"properties":{"object_kind":{"const":"DEPENDENCY"},"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"},"semantics_json":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-read/v1.json#/$defs/semantics","$comment":"The DEPENDENCY revised: the read definition with the added operations and meaning."}}};
 
 function validate1440(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -20977,7 +20977,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1552.test(data1)){
+if(!pattern1554.test(data1)){
 const err8 = {instancePath:instancePath+"/namespace_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -21022,7 +21022,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern1552.test(data2)){
+if(!pattern1554.test(data2)){
 const err12 = {instancePath:instancePath+"/declared_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -21261,7 +21261,7 @@ return errors === 0;
 }
 validate1440.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2665 = {"type":"object","additionalProperties":false,"required":["namespace_id","declared_id"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"}}};
+const schema2673 = {"type":"object","additionalProperties":false,"required":["namespace_id","declared_id"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"}}};
 
 function validate1442(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -21329,7 +21329,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err5 = {instancePath:instancePath+"/namespace_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -21374,7 +21374,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern1552.test(data1)){
+if(!pattern1554.test(data1)){
 const err9 = {instancePath:instancePath+"/declared_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -21412,10 +21412,10 @@ return errors === 0;
 }
 validate1442.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2668 = {"type":"object","additionalProperties":false,"required":["capability_id","semantics_json"],"properties":{"capability_id":{"$ref":"#/$defs/id"},"semantics_json":{"type":"object","additionalProperties":false,"required":["projectionTarget","status","implementationRef","authority"],"properties":{"projectionTarget":{"const":"csharp"},"status":{"const":"DECLARED"},"implementationRef":{"$ref":"#/$defs/dependencyRef"},"authority":{"type":"object","additionalProperties":false,"required":["mode","name","userStory"],"properties":{"mode":{"const":"capability"},"name":{"$ref":"#/$defs/id"},"userStory":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/userStory"}}}},"$comment":"A mechanic: the platform capability a PROVIDER implements on the DEPENDENCY."}}};
-const schema2670 = {"type":"string","maxLength":160,"pattern":"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"};
-const pattern1780 = new RegExp("^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$", "u");
-const schema2436 = {"type":"object","additionalProperties":false,"required":["actor","intent","outcome"],"properties":{"actor":{"type":"string","minLength":1,"maxLength":200},"intent":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"outcome":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}};
+const schema2676 = {"type":"object","additionalProperties":false,"required":["capability_id","semantics_json"],"properties":{"capability_id":{"$ref":"#/$defs/id"},"semantics_json":{"type":"object","additionalProperties":false,"required":["projectionTarget","status","implementationRef","authority"],"properties":{"projectionTarget":{"const":"csharp"},"status":{"const":"DECLARED"},"implementationRef":{"$ref":"#/$defs/dependencyRef"},"authority":{"type":"object","additionalProperties":false,"required":["mode","name","userStory"],"properties":{"mode":{"const":"capability"},"name":{"$ref":"#/$defs/id"},"userStory":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/userStory"}}}},"$comment":"A mechanic: the platform capability a PROVIDER implements on the DEPENDENCY."}}};
+const schema2678 = {"type":"string","maxLength":160,"pattern":"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"};
+const pattern1782 = new RegExp("^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$", "u");
+const schema2444 = {"type":"object","additionalProperties":false,"required":["actor","intent","outcome"],"properties":{"actor":{"type":"string","minLength":1,"maxLength":200},"intent":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"outcome":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}};
 
 function validate1445(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -21678,7 +21678,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err5 = {instancePath:instancePath+"/capability_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -21792,7 +21792,7 @@ vErrors.push(err14);
 }
 errors++;
 }
-if(!pattern1780.test(data4)){
+if(!pattern1782.test(data4)){
 const err15 = {instancePath:instancePath+"/semantics_json/implementationRef",schemaPath:"#/$defs/dependencyRef/pattern",keyword:"pattern",params:{pattern: "^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err15];
@@ -21894,7 +21894,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern1552.test(data7)){
+if(!pattern1554.test(data7)){
 const err24 = {instancePath:instancePath+"/semantics_json/authority/name",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -21962,12 +21962,12 @@ return errors === 0;
 }
 validate1444.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2675 = {"type":"object","additionalProperties":false,"required":["provider_id","catalog_json"],"properties":{"provider_id":{"$ref":"#/$defs/id"},"catalog_json":{"type":"object","additionalProperties":false,"required":["providerId","name","declarationProfile","effectClassification","profile","dependency","providerProfiles","capabilities"],"properties":{"providerId":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"declarationProfile":{"const":"sda-platform-capability-catalog.v1"},"effectClassification":{"$ref":"#/$defs/effectClassification"},"profile":{"type":"object","additionalProperties":false,"required":["profileType","profileId","profileDigest","providerId","mechanicIds","implementationRef","sourceAuthorityDigest","effectClassification","determinism","conformanceRefs","physicalPrimitiveProfiles"],"properties":{"profileType":{"const":"sda-provider-profile.v2"},"profileId":{"$ref":"#/$defs/id"},"profileDigest":{"$ref":"#/$defs/digest"},"providerId":{"$ref":"#/$defs/id"},"mechanicIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"implementationRef":{"$ref":"#/$defs/dependencyRef"},"sourceAuthorityDigest":{"$ref":"#/$defs/digest"},"effectClassification":{"$ref":"#/$defs/effectClassification"},"determinism":{"const":"testimony-governed"},"conformanceRefs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":160,"pattern":"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"}},"physicalPrimitiveProfiles":{"type":"array","maxItems":0}}},"dependency":{"type":"object","additionalProperties":false,"required":["objectKind","namespace","id","definitionDigest","operationId"],"properties":{"objectKind":{"const":"DEPENDENCY"},"namespace":{"$ref":"#/$defs/id"},"id":{"$ref":"#/$defs/id"},"definitionDigest":{"$ref":"#/$defs/digest"},"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"}}},"providerProfiles":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["providerProfileId","language","providerModule","providerAssembly","providerExport","factory","effectClassification","operations"],"properties":{"providerProfileId":{"$ref":"#/$defs/id"},"language":{"const":"csharp"},"providerModule":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"providerAssembly":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"providerExport":{"const":".ctor"},"factory":{"const":true},"effectClassification":{"$ref":"#/$defs/effectClassification"},"operations":{"type":"array","minItems":1,"maxItems":1,"items":{"$ref":"#/$defs/operation"}}}}},"capabilities":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","kind","projectionTarget","status","implementationRef","conformanceRef"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"kind":{"const":"graph-profile"},"projectionTarget":{"const":"csharp"},"status":{"const":"DECLARED"},"implementationRef":{"type":"string","maxLength":300,"pattern":"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*#operations/[a-z][a-z0-9-]*/programs/csharp$"},"conformanceRef":{"type":"string","maxLength":160,"pattern":"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"}}}}},"$comment":"A PROVIDER in the catalog shape that reproduces opentofu-cli-plan b838e1d0 and opentofu-cli-apply 7131c481."}}};
-const schema2678 = {"enum":["effect","observation"]};
-const schema2433 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"};
-const pattern1793 = new RegExp("^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$", "u");
-const pattern1806 = new RegExp("^sidefx:dependencies/[a-z0-9][a-z0-9.-]*#operations/[a-z][a-z0-9-]*/programs/csharp$", "u");
-const schema2694 = {"type":"object","additionalProperties":false,"required":["operationId","parameters","result","program"],"properties":{"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"},"parameters":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/parameters"},"result":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/result"},"program":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/program"}},"$comment":"One DEPENDENCY operation as a provider profile carries it: its program is the operation's C# program."};
+const schema2683 = {"type":"object","additionalProperties":false,"required":["provider_id","catalog_json"],"properties":{"provider_id":{"$ref":"#/$defs/id"},"catalog_json":{"type":"object","additionalProperties":false,"required":["providerId","name","declarationProfile","effectClassification","profile","dependency","providerProfiles","capabilities"],"properties":{"providerId":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"declarationProfile":{"const":"sda-platform-capability-catalog.v1"},"effectClassification":{"$ref":"#/$defs/effectClassification"},"profile":{"type":"object","additionalProperties":false,"required":["profileType","profileId","profileDigest","providerId","mechanicIds","implementationRef","sourceAuthorityDigest","effectClassification","determinism","conformanceRefs","physicalPrimitiveProfiles"],"properties":{"profileType":{"const":"sda-provider-profile.v2"},"profileId":{"$ref":"#/$defs/id"},"profileDigest":{"$ref":"#/$defs/digest"},"providerId":{"$ref":"#/$defs/id"},"mechanicIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/id"}},"implementationRef":{"$ref":"#/$defs/dependencyRef"},"sourceAuthorityDigest":{"$ref":"#/$defs/digest"},"effectClassification":{"$ref":"#/$defs/effectClassification"},"determinism":{"const":"testimony-governed"},"conformanceRefs":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","maxLength":160,"pattern":"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"}},"physicalPrimitiveProfiles":{"type":"array","maxItems":0}}},"dependency":{"type":"object","additionalProperties":false,"required":["objectKind","namespace","id","definitionDigest","operationId"],"properties":{"objectKind":{"const":"DEPENDENCY"},"namespace":{"$ref":"#/$defs/id"},"id":{"$ref":"#/$defs/id"},"definitionDigest":{"$ref":"#/$defs/digest"},"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"}}},"providerProfiles":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["providerProfileId","language","providerModule","providerAssembly","providerExport","factory","effectClassification","operations"],"properties":{"providerProfileId":{"$ref":"#/$defs/id"},"language":{"const":"csharp"},"providerModule":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"providerAssembly":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"providerExport":{"const":".ctor"},"factory":{"const":true},"effectClassification":{"$ref":"#/$defs/effectClassification"},"operations":{"type":"array","minItems":1,"maxItems":1,"items":{"$ref":"#/$defs/operation"}}}}},"capabilities":{"type":"array","minItems":1,"maxItems":1,"items":{"type":"object","additionalProperties":false,"required":["capabilityId","kind","projectionTarget","status","implementationRef","conformanceRef"],"properties":{"capabilityId":{"$ref":"#/$defs/id"},"kind":{"const":"graph-profile"},"projectionTarget":{"const":"csharp"},"status":{"const":"DECLARED"},"implementationRef":{"type":"string","maxLength":300,"pattern":"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*#operations/[a-z][a-z0-9-]*/programs/csharp$"},"conformanceRef":{"type":"string","maxLength":160,"pattern":"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"}}}}},"$comment":"A PROVIDER in the catalog shape that reproduces opentofu-cli-plan b838e1d0 and opentofu-cli-apply 7131c481."}}};
+const schema2686 = {"enum":["effect","observation"]};
+const schema2441 = {"type":"string","maxLength":200,"pattern":"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"};
+const pattern1795 = new RegExp("^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$", "u");
+const pattern1808 = new RegExp("^sidefx:dependencies/[a-z0-9][a-z0-9.-]*#operations/[a-z][a-z0-9-]*/programs/csharp$", "u");
+const schema2702 = {"type":"object","additionalProperties":false,"required":["operationId","parameters","result","program"],"properties":{"operationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/operationId"},"parameters":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/parameters"},"result":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/result"},"program":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/dependency-operations/v1.json#/$defs/program"}},"$comment":"One DEPENDENCY operation as a provider profile carries it: its program is the operation's C# program."};
 
 function validate1450(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -22059,7 +22059,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1744.test(data1)){
+if(!pattern1746.test(data1)){
 const err7 = {instancePath:instancePath+"/" + i0+"/name",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -22106,7 +22106,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1561.test(data3)){
+if(!pattern1563.test(data3)){
 const err11 = {instancePath:instancePath+"/" + i0+"/path",schemaPath:"#/items/properties/path/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -22223,7 +22223,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1744.test(data0)){
+if(!pattern1746.test(data0)){
 const err4 = {instancePath:instancePath+"/from",schemaPath:"#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -22528,7 +22528,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err5 = {instancePath:instancePath+"/provider_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -22668,7 +22668,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern1552.test(data2)){
+if(!pattern1554.test(data2)){
 const err18 = {instancePath:instancePath+"/catalog_json/providerId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -22750,7 +22750,7 @@ errors++;
 if(data1.effectClassification !== undefined){
 let data5 = data1.effectClassification;
 if(!((data5 === "effect") || (data5 === "observation"))){
-const err25 = {instancePath:instancePath+"/catalog_json/effectClassification",schemaPath:"#/$defs/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2678.enum},message:"must be equal to one of the allowed values"};
+const err25 = {instancePath:instancePath+"/catalog_json/effectClassification",schemaPath:"#/$defs/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2686.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err25];
 }
@@ -22874,7 +22874,7 @@ vErrors.push(err36);
 errors++;
 }
 for(const key2 in data6){
-if(!(func80.call(schema2675.properties.catalog_json.properties.profile.properties, key2))){
+if(!(func80.call(schema2683.properties.catalog_json.properties.profile.properties, key2))){
 const err37 = {instancePath:instancePath+"/catalog_json/profile",schemaPath:"#/properties/catalog_json/properties/profile/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key2},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err37];
@@ -22920,7 +22920,7 @@ vErrors.push(err40);
 }
 errors++;
 }
-if(!pattern1552.test(data8)){
+if(!pattern1554.test(data8)){
 const err41 = {instancePath:instancePath+"/catalog_json/profile/profileId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err41];
@@ -22990,7 +22990,7 @@ vErrors.push(err46);
 }
 errors++;
 }
-if(!pattern1552.test(data10)){
+if(!pattern1554.test(data10)){
 const err47 = {instancePath:instancePath+"/catalog_json/profile/providerId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err47];
@@ -23049,7 +23049,7 @@ vErrors.push(err51);
 }
 errors++;
 }
-if(!pattern1552.test(data12)){
+if(!pattern1554.test(data12)){
 const err52 = {instancePath:instancePath+"/catalog_json/profile/mechanicIds/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err52];
@@ -23116,7 +23116,7 @@ vErrors.push(err56);
 }
 errors++;
 }
-if(!pattern1780.test(data13)){
+if(!pattern1782.test(data13)){
 const err57 = {instancePath:instancePath+"/catalog_json/profile/implementationRef",schemaPath:"#/$defs/dependencyRef/pattern",keyword:"pattern",params:{pattern: "^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err57];
@@ -23166,7 +23166,7 @@ errors++;
 if(data6.effectClassification !== undefined){
 let data15 = data6.effectClassification;
 if(!((data15 === "effect") || (data15 === "observation"))){
-const err61 = {instancePath:instancePath+"/catalog_json/profile/effectClassification",schemaPath:"#/$defs/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2678.enum},message:"must be equal to one of the allowed values"};
+const err61 = {instancePath:instancePath+"/catalog_json/profile/effectClassification",schemaPath:"#/$defs/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2686.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -23215,7 +23215,7 @@ vErrors.push(err64);
 }
 errors++;
 }
-if(!pattern1793.test(data18)){
+if(!pattern1795.test(data18)){
 const err65 = {instancePath:instancePath+"/catalog_json/profile/conformanceRefs/" + i2,schemaPath:"#/properties/catalog_json/properties/profile/properties/conformanceRefs/items/pattern",keyword:"pattern",params:{pattern: "^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err65];
@@ -23410,7 +23410,7 @@ vErrors.push(err80);
 }
 errors++;
 }
-if(!pattern1552.test(data22)){
+if(!pattern1554.test(data22)){
 const err81 = {instancePath:instancePath+"/catalog_json/dependency/namespace",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err81];
@@ -23455,7 +23455,7 @@ vErrors.push(err84);
 }
 errors++;
 }
-if(!pattern1552.test(data23)){
+if(!pattern1554.test(data23)){
 const err85 = {instancePath:instancePath+"/catalog_json/dependency/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err85];
@@ -23691,7 +23691,7 @@ vErrors.push(err105);
 }
 errors++;
 }
-if(!pattern1552.test(data28)){
+if(!pattern1554.test(data28)){
 const err106 = {instancePath:instancePath+"/catalog_json/providerProfiles/" + i4+"/providerProfileId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err106];
@@ -23738,7 +23738,7 @@ vErrors.push(err109);
 }
 errors++;
 }
-if(!pattern1561.test(data30)){
+if(!pattern1563.test(data30)){
 const err110 = {instancePath:instancePath+"/catalog_json/providerProfiles/" + i4+"/providerModule",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err110];
@@ -23773,7 +23773,7 @@ vErrors.push(err112);
 }
 errors++;
 }
-if(!pattern1561.test(data31)){
+if(!pattern1563.test(data31)){
 const err113 = {instancePath:instancePath+"/catalog_json/providerProfiles/" + i4+"/providerAssembly",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err113];
@@ -23822,7 +23822,7 @@ errors++;
 if(data27.effectClassification !== undefined){
 let data34 = data27.effectClassification;
 if(!((data34 === "effect") || (data34 === "observation"))){
-const err117 = {instancePath:instancePath+"/catalog_json/providerProfiles/" + i4+"/effectClassification",schemaPath:"#/$defs/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2678.enum},message:"must be equal to one of the allowed values"};
+const err117 = {instancePath:instancePath+"/catalog_json/providerProfiles/" + i4+"/effectClassification",schemaPath:"#/$defs/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2686.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err117];
 }
@@ -24020,7 +24020,7 @@ vErrors.push(err133);
 }
 errors++;
 }
-if(!pattern1552.test(data39)){
+if(!pattern1554.test(data39)){
 const err134 = {instancePath:instancePath+"/catalog_json/capabilities/" + i6+"/capabilityId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err134];
@@ -24091,7 +24091,7 @@ vErrors.push(err139);
 }
 errors++;
 }
-if(!pattern1806.test(data43)){
+if(!pattern1808.test(data43)){
 const err140 = {instancePath:instancePath+"/catalog_json/capabilities/" + i6+"/implementationRef",schemaPath:"#/properties/catalog_json/properties/capabilities/items/properties/implementationRef/pattern",keyword:"pattern",params:{pattern: "^sidefx:dependencies/[a-z0-9][a-z0-9.-]*#operations/[a-z][a-z0-9-]*/programs/csharp$"},message:"must match pattern \""+"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*#operations/[a-z][a-z0-9-]*/programs/csharp$"+"\""};
 if(vErrors === null){
 vErrors = [err140];
@@ -24126,7 +24126,7 @@ vErrors.push(err142);
 }
 errors++;
 }
-if(!pattern1793.test(data44)){
+if(!pattern1795.test(data44)){
 const err143 = {instancePath:instancePath+"/catalog_json/capabilities/" + i6+"/conformanceRef",schemaPath:"#/properties/catalog_json/properties/capabilities/items/properties/conformanceRef/pattern",keyword:"pattern",params:{pattern: "^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^sidefx:capabilities/[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err143];
@@ -24200,7 +24200,7 @@ return errors === 0;
 }
 validate1448.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2702 = {"type":"object","additionalProperties":false,"required":["namespace_id","declared_id","version_label","object_kind"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"},"version_label":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"object_kind":{"const":"PROVIDER"}}};
+const schema2710 = {"type":"object","additionalProperties":false,"required":["namespace_id","declared_id","version_label","object_kind"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"declared_id":{"$ref":"#/$defs/id"},"version_label":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"object_kind":{"const":"PROVIDER"}}};
 
 function validate1459(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -24288,7 +24288,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err7 = {instancePath:instancePath+"/namespace_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -24333,7 +24333,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1552.test(data1)){
+if(!pattern1554.test(data1)){
 const err11 = {instancePath:instancePath+"/declared_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -24428,7 +24428,7 @@ return errors === 0;
 }
 validate1459.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2705 = {"type":"object","additionalProperties":false,"required":["namespace_id","port_id","provider_entry_json","overlay_binding_json"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"port_id":{"$ref":"#/$defs/id"},"provider_entry_json":{"type":"object","additionalProperties":false,"required":["providerProfileId","language","type","method","assembly","factory","effectClassification","operations","sourceProviderDefinitionDigest"],"properties":{"providerProfileId":{"$ref":"#/$defs/id"},"language":{"const":"csharp"},"type":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"method":{"const":".ctor"},"assembly":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"factory":{"const":true},"effectClassification":{"$ref":"#/$defs/effectClassification"},"operations":{"type":"array","minItems":1,"maxItems":1,"items":{"$ref":"#/$defs/operation"}},"sourceProviderDefinitionDigest":{"$ref":"#/$defs/digest"}},"$comment":"The runner's entry for the PROVIDER, citing the PROVIDER's definition digest."},"overlay_binding_json":{"type":"object","additionalProperties":false,"required":["mechanicId","providerProfileId","providerProfileDigest","implementationRef"],"properties":{"mechanicId":{"$ref":"#/$defs/id"},"providerProfileId":{"$ref":"#/$defs/id"},"providerProfileDigest":{"$ref":"#/$defs/digest"},"implementationRef":{"$ref":"#/$defs/dependencyRef"}},"$comment":"The runner's overlay binding the mechanic to the provider profile at its digest."}}};
+const schema2713 = {"type":"object","additionalProperties":false,"required":["namespace_id","port_id","provider_entry_json","overlay_binding_json"],"properties":{"namespace_id":{"$ref":"#/$defs/id"},"port_id":{"$ref":"#/$defs/id"},"provider_entry_json":{"type":"object","additionalProperties":false,"required":["providerProfileId","language","type","method","assembly","factory","effectClassification","operations","sourceProviderDefinitionDigest"],"properties":{"providerProfileId":{"$ref":"#/$defs/id"},"language":{"const":"csharp"},"type":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"method":{"const":".ctor"},"assembly":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName"},"factory":{"const":true},"effectClassification":{"$ref":"#/$defs/effectClassification"},"operations":{"type":"array","minItems":1,"maxItems":1,"items":{"$ref":"#/$defs/operation"}},"sourceProviderDefinitionDigest":{"$ref":"#/$defs/digest"}},"$comment":"The runner's entry for the PROVIDER, citing the PROVIDER's definition digest."},"overlay_binding_json":{"type":"object","additionalProperties":false,"required":["mechanicId","providerProfileId","providerProfileDigest","implementationRef"],"properties":{"mechanicId":{"$ref":"#/$defs/id"},"providerProfileId":{"$ref":"#/$defs/id"},"providerProfileDigest":{"$ref":"#/$defs/digest"},"implementationRef":{"$ref":"#/$defs/dependencyRef"}},"$comment":"The runner's overlay binding the mechanic to the provider profile at its digest."}}};
 
 function validate1461(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -24516,7 +24516,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err7 = {instancePath:instancePath+"/namespace_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -24561,7 +24561,7 @@ vErrors.push(err10);
 }
 errors++;
 }
-if(!pattern1552.test(data1)){
+if(!pattern1554.test(data1)){
 const err11 = {instancePath:instancePath+"/port_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err11];
@@ -24677,7 +24677,7 @@ vErrors.push(err21);
 errors++;
 }
 for(const key1 in data2){
-if(!(func80.call(schema2705.properties.provider_entry_json.properties, key1))){
+if(!(func80.call(schema2713.properties.provider_entry_json.properties, key1))){
 const err22 = {instancePath:instancePath+"/provider_entry_json",schemaPath:"#/properties/provider_entry_json/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err22];
@@ -24711,7 +24711,7 @@ vErrors.push(err24);
 }
 errors++;
 }
-if(!pattern1552.test(data3)){
+if(!pattern1554.test(data3)){
 const err25 = {instancePath:instancePath+"/provider_entry_json/providerProfileId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -24758,7 +24758,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern1561.test(data5)){
+if(!pattern1563.test(data5)){
 const err29 = {instancePath:instancePath+"/provider_entry_json/type",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -24805,7 +24805,7 @@ vErrors.push(err32);
 }
 errors++;
 }
-if(!pattern1561.test(data7)){
+if(!pattern1563.test(data7)){
 const err33 = {instancePath:instancePath+"/provider_entry_json/assembly",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json#/$defs/dotnetName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -24842,7 +24842,7 @@ errors++;
 if(data2.effectClassification !== undefined){
 let data9 = data2.effectClassification;
 if(!((data9 === "effect") || (data9 === "observation"))){
-const err36 = {instancePath:instancePath+"/provider_entry_json/effectClassification",schemaPath:"#/$defs/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2678.enum},message:"must be equal to one of the allowed values"};
+const err36 = {instancePath:instancePath+"/provider_entry_json/effectClassification",schemaPath:"#/$defs/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2686.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err36];
 }
@@ -25009,7 +25009,7 @@ vErrors.push(err49);
 }
 errors++;
 }
-if(!pattern1552.test(data14)){
+if(!pattern1554.test(data14)){
 const err50 = {instancePath:instancePath+"/overlay_binding_json/mechanicId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err50];
@@ -25054,7 +25054,7 @@ vErrors.push(err53);
 }
 errors++;
 }
-if(!pattern1552.test(data15)){
+if(!pattern1554.test(data15)){
 const err54 = {instancePath:instancePath+"/overlay_binding_json/providerProfileId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err54];
@@ -25114,7 +25114,7 @@ vErrors.push(err58);
 }
 errors++;
 }
-if(!pattern1780.test(data17)){
+if(!pattern1782.test(data17)){
 const err59 = {instancePath:instancePath+"/overlay_binding_json/implementationRef",schemaPath:"#/$defs/dependencyRef/pattern",keyword:"pattern",params:{pattern: "^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^sidefx:dependencies/[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err59];
@@ -25164,8 +25164,8 @@ return errors === 0;
 }
 validate1461.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2717 = {"type":"object","additionalProperties":false,"required":["capability_id","scenario","variants"],"properties":{"capability_id":{"$ref":"#/$defs/id"},"scenario":{"$ref":"#/$defs/id"},"variants":{"type":"string","minLength":2,"maxLength":4000,"pattern":"^\\[\\{.*\\}\\]$","$comment":"The capability's variants as JSON text, from wiring.json (validated when it is read)."}}};
-const pattern1823 = new RegExp("^\\[\\{.*\\}\\]$", "u");
+const schema2725 = {"type":"object","additionalProperties":false,"required":["capability_id","scenario","variants"],"properties":{"capability_id":{"$ref":"#/$defs/id"},"scenario":{"$ref":"#/$defs/id"},"variants":{"type":"string","minLength":2,"maxLength":4000,"pattern":"^\\[\\{.*\\}\\]$","$comment":"The capability's variants as JSON text, from wiring.json (validated when it is read)."}}};
+const pattern1825 = new RegExp("^\\[\\{.*\\}\\]$", "u");
 
 function validate1464(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -25243,7 +25243,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err6 = {instancePath:instancePath+"/capability_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -25288,7 +25288,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1552.test(data1)){
+if(!pattern1554.test(data1)){
 const err10 = {instancePath:instancePath+"/scenario",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -25333,7 +25333,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern1823.test(data2)){
+if(!pattern1825.test(data2)){
 const err14 = {instancePath:instancePath+"/variants",schemaPath:"#/properties/variants/pattern",keyword:"pattern",params:{pattern: "^\\[\\{.*\\}\\]$"},message:"must match pattern \""+"^\\[\\{.*\\}\\]$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -25371,7 +25371,7 @@ return errors === 0;
 }
 validate1464.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2720 = {"type":"object","additionalProperties":false,"required":["capabilityId"],"properties":{"capabilityId":{"$ref":"#/$defs/id"}},"$comment":"read-declared-capability-document and read-topology-conformance take the capability they read."};
+const schema2728 = {"type":"object","additionalProperties":false,"required":["capabilityId"],"properties":{"capabilityId":{"$ref":"#/$defs/id"}},"$comment":"read-declared-capability-document and read-topology-conformance take the capability they read."};
 
 function validate1466(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -25429,7 +25429,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err4 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -25467,10 +25467,10 @@ return errors === 0;
 }
 validate1466.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2724 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json","title":"Estate contract service-conditions-request.v1","description":"The input of read-service-conditions (plan 3.5, U20): whose retained runs to read, optionally one service, and how many of each service's latest signals to answer. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183"},{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","service":"executive-financial-review","signalLimit":20}],"type":"object","additionalProperties":false,"required":["principalId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"service":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"signalLimit":{"type":"integer","minimum":1,"maximum":200,"$comment":"Each service's latest signals answered (50 when absent)."}}};
-const schema2729 = {"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$","$comment":"A declared id: a service, a source, a protocol, a scenario, a profile. A source is an identifier as answered, never an enum (4.3)."};
-const schema2726 = {"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid","$comment":"The principal whose retained runs are read: the caller. The admission registers the run under the caller's session but does not bind this member to it (FE3; sfx-api 21e7499 refuses a claimed principal for one subject only), as for list-principal-runs, read-run-evidence and read-principal-html-receipts."};
-const schema2728 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"};
+const schema2732 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/service-conditions-request/v1.json","title":"Estate contract service-conditions-request.v1","description":"The input of read-service-conditions (plan 3.5, U20): whose retained runs to read, optionally one service, and how many of each service's latest signals to answer. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183"},{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","service":"executive-financial-review","signalLimit":20}],"type":"object","additionalProperties":false,"required":["principalId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"service":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"signalLimit":{"type":"integer","minimum":1,"maximum":200,"$comment":"Each service's latest signals answered (50 when absent)."}}};
+const schema2737 = {"type":"string","minLength":1,"maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$","$comment":"A declared id: a service, a source, a protocol, a scenario, a profile. A source is an identifier as answered, never an enum (4.3)."};
+const schema2734 = {"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid","$comment":"The principal whose retained runs are read: the caller. The admission registers the run under the caller's session but does not bind this member to it (FE3; sfx-api 21e7499 refuses a claimed principal for one subject only), as for list-principal-runs, read-run-evidence and read-principal-html-receipts."};
+const schema2736 = {"type":"string","pattern":"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"};
 
 function validate1471(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -25573,7 +25573,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1599.test(data1)){
+if(!pattern1601.test(data1)){
 const err4 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -25646,10 +25646,10 @@ return errors === 0;
 }
 validate1469.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2730 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/incident-list-request/v1.json","title":"Estate contract incident-list-request.v1","description":"The input of list-incidents (plan 3.5, U19): whose retained runs to read, optionally one service, one cohort, open or closed only, and a page. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183"},{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","service":"executive-financial-review","cohort":"SERVICE","closed":false,"limit":20,"offset":0}],"type":"object","additionalProperties":false,"required":["principalId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"service":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"cohort":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"},"closed":{"type":"boolean"},"limit":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/limit"},"offset":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/offset"}}};
-const schema2734 = {"enum":["SERVICE","REHEARSAL"],"$comment":"RI15: every record names its cohort, so a rehearsal is never counted with real ones."};
-const schema2735 = {"type":"integer","minimum":1,"maximum":100};
-const schema2736 = {"type":"integer","minimum":0,"maximum":100000};
+const schema2738 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/incident-list-request/v1.json","title":"Estate contract incident-list-request.v1","description":"The input of list-incidents (plan 3.5, U19): whose retained runs to read, optionally one service, one cohort, open or closed only, and a page. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183"},{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","service":"executive-financial-review","cohort":"SERVICE","closed":false,"limit":20,"offset":0}],"type":"object","additionalProperties":false,"required":["principalId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"service":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"cohort":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort"},"closed":{"type":"boolean"},"limit":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/limit"},"offset":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/offset"}}};
+const schema2742 = {"enum":["SERVICE","REHEARSAL"],"$comment":"RI15: every record names its cohort, so a rehearsal is never counted with real ones."};
+const schema2743 = {"type":"integer","minimum":1,"maximum":100};
+const schema2744 = {"type":"integer","minimum":0,"maximum":100000};
 
 function validate1476(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -25752,7 +25752,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1599.test(data1)){
+if(!pattern1601.test(data1)){
 const err4 = {instancePath:instancePath+"/service",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -25777,7 +25777,7 @@ errors++;
 if(data.cohort !== undefined){
 let data2 = data.cohort;
 if(!((data2 === "SERVICE") || (data2 === "REHEARSAL"))){
-const err6 = {instancePath:instancePath+"/cohort",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort/enum",keyword:"enum",params:{allowedValues: schema2734.enum},message:"must be equal to one of the allowed values"};
+const err6 = {instancePath:instancePath+"/cohort",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/cohort/enum",keyword:"enum",params:{allowedValues: schema2742.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -25885,7 +25885,7 @@ return errors === 0;
 }
 validate1475.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2737 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json","title":"Estate contract incident-read-request.v1","description":"The input of read-incident (plan 3.5, U19): whose retained runs to read and which incident. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"}],"type":"object","additionalProperties":false,"required":["principalId","incidentId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"incidentId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"}}};
+const schema2745 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/incident-read-request/v1.json","title":"Estate contract incident-read-request.v1","description":"The input of read-incident (plan 3.5, U19): whose retained runs to read and which incident. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","incidentId":"5b2d8e40-71c3-4a96-b0f7-3c9e1a6d2f58"}],"type":"object","additionalProperties":false,"required":["principalId","incidentId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"incidentId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"}}};
 
 function validate1480(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -26016,7 +26016,7 @@ return errors === 0;
 }
 validate1479.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2741 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json","title":"Estate contract rehearsal-list-request.v1","description":"The input of list-rehearsals (plan 3.5, U19): whose retained runs to read, optionally one scenario, and a page of rehearsals. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183"},{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","scenarioId":"renderer-unavailable-during-render","limit":20,"offset":0}],"type":"object","additionalProperties":false,"required":["principalId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"scenarioId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"limit":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/limit"},"offset":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/offset"}}};
+const schema2749 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-list-request/v1.json","title":"Estate contract rehearsal-list-request.v1","description":"The input of list-rehearsals (plan 3.5, U19): whose retained runs to read, optionally one scenario, and a page of rehearsals. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183"},{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","scenarioId":"renderer-unavailable-during-render","limit":20,"offset":0}],"type":"object","additionalProperties":false,"required":["principalId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"scenarioId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier"},"limit":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/limit"},"offset":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/offset"}}};
 
 function validate1484(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -26119,7 +26119,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1599.test(data1)){
+if(!pattern1601.test(data1)){
 const err4 = {instancePath:instancePath+"/scenarioId",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/identifier/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -26227,7 +26227,7 @@ return errors === 0;
 }
 validate1483.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2747 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json","title":"Estate contract rehearsal-read-request.v1","description":"The input of read-rehearsal (plan 3.5, U19): whose retained runs to read and which rehearsal. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","rehearsalId":"f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529"}],"type":"object","additionalProperties":false,"required":["principalId","rehearsalId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"rehearsalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"}}};
+const schema2755 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/rehearsal-read-request/v1.json","title":"Estate contract rehearsal-read-request.v1","description":"The input of read-rehearsal (plan 3.5, U19): whose retained runs to read and which rehearsal. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","rehearsalId":"f9c1e7a3-2d5b-4e80-b6c4-a8e3d1f7c529"}],"type":"object","additionalProperties":false,"required":["principalId","rehearsalId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"rehearsalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid"}}};
 
 function validate1488(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -26358,7 +26358,7 @@ return errors === 0;
 }
 validate1487.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2751 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json","title":"Estate contract run-advisory-request.v1","description":"The input of read-run-advisory (plan 3.5, U21; RD8): whose run, and which run of theirs. A fresh advisory after the run ended, invoked only on the person's approval. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"82edb03d-1f36-41c2-aa2b-80e132a90051"}],"type":"object","additionalProperties":false,"required":["principalId","runId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"runId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/runId"}}};
+const schema2759 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/run-advisory-request/v1.json","title":"Estate contract run-advisory-request.v1","description":"The input of read-run-advisory (plan 3.5, U21; RD8): whose run, and which run of theirs. A fresh advisory after the run ended, invoked only on the person's approval. A proposal of docs/incident-operations-plan.md (3.5, section 11), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined and each record contract named by its identity (the estate checks that a record names its contract; the record's own laws are enforced where it is written and again at this read-back, tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","runId":"82edb03d-1f36-41c2-aa2b-80e132a90051"}],"type":"object","additionalProperties":false,"required":["principalId","runId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"runId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/runId"}}};
 
 function validate1492(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -26397,7 +26397,7 @@ return errors === 0;
 }
 validate1492.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const schema2754 = {"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid","$comment":"A run of the run evidence store (evidence.run run_id), lower-case."};
+const schema2762 = {"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-defs/v1.json#/$defs/uuid","$comment":"A run of the run evidence store (evidence.run run_id), lower-case."};
 
 function validate1494(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -26509,7 +26509,7 @@ return errors === 0;
 }
 validate1491.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2756 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json","title":"Estate contract program-decision-request.v1","description":"The input of read-program-decision (docs/consumer-stability-audit.md F02, migration step 2): whose progression, and in which program. Invoked only on the person's approval, from their program board. A proposal authored by the website for the estate (track PA, 2026-11-14), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined (tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","programId":"gcp-integration"}],"type":"object","additionalProperties":false,"required":["principalId","programId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"programId":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$","$comment":"The program, as the person's workbench names it."}}};
+const schema2764 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/external/sfx-estate/program-decision-request/v1.json","title":"Estate contract program-decision-request.v1","description":"The input of read-program-decision (docs/consumer-stability-audit.md F02, migration step 2): whose progression, and in which program. Invoked only on the person's approval, from their program board. A proposal authored by the website for the estate (track PA, 2026-11-14), not declared to the estate yet: its capability is declared from DSL by scripts/gcp-integration/queries/queries.mjs, whose declared text is this schema without $schema, $id and annotations, with every $ref inlined (tool-validator, 7.6).","examples":[{"principalId":"565de6d4-ebcd-408b-9359-04d21dc62183","programId":"gcp-integration"}],"type":"object","additionalProperties":false,"required":["principalId","programId"],"properties":{"principalId":{"$ref":"https://www.sidefx.io/contracts/external/sfx-estate/incident-query-defs/v1.json#/$defs/principalId"},"programId":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$","$comment":"The program, as the person's workbench names it."}}};
 
 function validate1498(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -26641,9 +26641,9 @@ return errors === 0;
 }
 validate1497.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const pattern1772 = new RegExp("\\b(?:INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|GRANT|REVOKE|DENY|BACKUP|RESTORE|DBCC|BULK)\\b", "u");
-const pattern1773 = new RegExp("^SET NOCOUNT ON; ", "u");
-const pattern1826 = new RegExp("(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*=", "u");
+const pattern1774 = new RegExp("\\b(?:INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|TRUNCATE|EXEC|EXECUTE|GRANT|REVOKE|DENY|BACKUP|RESTORE|DBCC|BULK)\\b", "u");
+const pattern1775 = new RegExp("^SET NOCOUNT ON; ", "u");
+const pattern1828 = new RegExp("(^|\\n)[ \\t]*(credentials|access_token)[ \\t]*=", "u");
 
 function validate1411(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -27270,7 +27270,7 @@ let data19 = data17.statement;
 const _errs62 = errors;
 const _errs63 = errors;
 if(typeof data19 === "string"){
-if(!pattern1772.test(data19)){
+if(!pattern1774.test(data19)){
 const err24 = {};
 if(vErrors === null){
 vErrors = [err24];
@@ -27324,7 +27324,7 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(!pattern1773.test(data19)){
+if(!pattern1775.test(data19)){
 const err28 = {instancePath:instancePath+"/input/statement",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json/properties/statement/pattern",keyword:"pattern",params:{pattern: "^SET NOCOUNT ON; "},message:"must match pattern \""+"^SET NOCOUNT ON; "+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -28077,7 +28077,7 @@ errors++;
 if(data41.workspace !== undefined){
 let data42 = data41.workspace;
 if(typeof data42 === "string"){
-if(!pattern1544.test(data42)){
+if(!pattern1546.test(data42)){
 const err58 = {instancePath:instancePath+"/input/workspace",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json/properties/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err58];
@@ -28104,7 +28104,7 @@ let data43 = data41.configuration;
 const _errs135 = errors;
 const _errs136 = errors;
 if(typeof data43 === "string"){
-if(!pattern1826.test(data43)){
+if(!pattern1828.test(data43)){
 const err60 = {};
 if(vErrors === null){
 vErrors = [err60];
@@ -28193,7 +28193,7 @@ vErrors.push(err66);
 }
 errors++;
 }
-if(!pattern1585.test(data44)){
+if(!pattern1587.test(data44)){
 const err67 = {instancePath:instancePath+"/input/credentialReference",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json/properties/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err67];
@@ -28345,7 +28345,7 @@ errors++;
 if(data47.workspace !== undefined){
 let data48 = data47.workspace;
 if(typeof data48 === "string"){
-if(!pattern1544.test(data48)){
+if(!pattern1546.test(data48)){
 const err77 = {instancePath:instancePath+"/input/workspace",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json/properties/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err77];
@@ -28415,7 +28415,7 @@ vErrors.push(err82);
 }
 errors++;
 }
-if(!pattern1585.test(data50)){
+if(!pattern1587.test(data50)){
 const err83 = {instancePath:instancePath+"/input/credentialReference",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json/properties/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err83];
@@ -28995,7 +28995,7 @@ errors++;
 if(data.capabilityId !== undefined){
 let data0 = data.capabilityId;
 if(!(((((((((((((((((((((((((((data0 === "apply-declared-change") || (data0 === "record-flight-plan")) || (data0 === "review-flight-plan")) || (data0 === "generate-flight-plan-report-md")) || (data0 === "approve-flight-plan")) || (data0 === "fly-flight-plan")) || (data0 === "read-flight-closure")) || (data0 === "compile-capability-dsl")) || (data0 === "sql-database-reader")) || (data0 === "model-declare-semantic-object")) || (data0 === "analysis-read-selected-definition")) || (data0 === "model-declare-platform-capability")) || (data0 === "model-declare-provider-identity")) || (data0 === "model-set-definition-label")) || (data0 === "model-declare-port-provider-binding")) || (data0 === "model-reconcile-scenario-variants")) || (data0 === "read-declared-capability-document")) || (data0 === "read-topology-conformance")) || (data0 === "plan-gcp-infrastructure")) || (data0 === "apply-gcp-infrastructure-plan")) || (data0 === "read-service-conditions")) || (data0 === "list-incidents")) || (data0 === "read-incident")) || (data0 === "list-rehearsals")) || (data0 === "read-rehearsal")) || (data0 === "read-run-advisory")) || (data0 === "read-program-decision"))){
-const err3 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/properties/capabilityId/enum",keyword:"enum",params:{allowedValues: schema2636.properties.capabilityId.enum},message:"must be equal to one of the allowed values"};
+const err3 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/properties/capabilityId/enum",keyword:"enum",params:{allowedValues: schema2644.properties.capabilityId.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err3];
 }
@@ -29105,7 +29105,7 @@ let data1 = data.statement;
 const _errs5 = errors;
 const _errs6 = errors;
 if(typeof data1 === "string"){
-if(!pattern1772.test(data1)){
+if(!pattern1774.test(data1)){
 const err6 = {};
 if(vErrors === null){
 vErrors = [err6];
@@ -29159,7 +29159,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1773.test(data1)){
+if(!pattern1775.test(data1)){
 const err10 = {instancePath:instancePath+"/statement",schemaPath:"#/properties/statement/pattern",keyword:"pattern",params:{pattern: "^SET NOCOUNT ON; "},message:"must match pattern \""+"^SET NOCOUNT ON; "+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -29236,9 +29236,9 @@ validate1502.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_flight_plan = validate1503;
-const schema2760 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/flight-plan/v2.json","title":"Flight plan","description":"The plan a flight of the GCP OpenTofu path or of the incident operations queries (queries.mjs) records (record-flight-plan's stepsJson is the header followed by the steps, as JSON text): an execution flight of capability-build work that declares no unknowns, and its steps, each a capability call with the historical basis it repeats, the obligations it serves and the value it must read back. build.mjs validates the header and the steps before it serializes them; each step's input must satisfy what that capability takes (gcp-integration/estate-call), so a plan or apply step, or a query's first call, carries a request the estate's own contract accepts. v2 lets a step call the six query capabilities and read-program-decision (their first calls).","type":"object","additionalProperties":false,"required":["header","steps"],"properties":{"header":{"type":"object","additionalProperties":false,"required":["stepId","contractId","promiseId","flightType","workClass","unknowns"],"properties":{"stepId":{"const":"plan-header"},"contractId":{"const":"estate-flight-plan.v1"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"flightType":{"const":"execution"},"workClass":{"const":"capability-build"},"unknowns":{"type":"array","maxItems":0,"$comment":"An execution flight declares no unknowns."}}},"steps":{"type":"array","minItems":1,"maxItems":100,"x-uniqueBy":"stepId","items":{"$ref":"#/$defs/step"}}},"$defs":{"step":{"type":"object","additionalProperties":false,"required":["stepId","capabilityId","historicalBasis","input","obligationIds","expect"],"properties":{"stepId":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"},"capabilityId":{"enum":["model-declare-semantic-object","analysis-read-selected-definition","model-declare-platform-capability","model-declare-provider-identity","model-set-definition-label","model-declare-port-provider-binding","sql-database-reader","apply-declared-change","model-reconcile-scenario-variants","read-declared-capability-document","read-topology-conformance","plan-gcp-infrastructure","apply-gcp-infrastructure-plan","read-service-conditions","list-incidents","read-incident","list-rehearsals","read-rehearsal","read-run-advisory","read-program-decision"]},"historicalBasis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose","$comment":"The earlier flight or run whose call this step repeats."},"input":true,"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId"}},"expect":{"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"type":"string","maxLength":200,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*(?:\\[[0-9]+\\])?)+$"},"equals":{"anyOf":[{"type":"string","minLength":1,"maxLength":200},{"type":"integer"}]}}}},"allOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration/estate-call/v2.json#/$defs/dispatch"}]}}};
-const schema2762 = {"type":"object","additionalProperties":false,"required":["stepId","capabilityId","historicalBasis","input","obligationIds","expect"],"properties":{"stepId":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"},"capabilityId":{"enum":["model-declare-semantic-object","analysis-read-selected-definition","model-declare-platform-capability","model-declare-provider-identity","model-set-definition-label","model-declare-port-provider-binding","sql-database-reader","apply-declared-change","model-reconcile-scenario-variants","read-declared-capability-document","read-topology-conformance","plan-gcp-infrastructure","apply-gcp-infrastructure-plan","read-service-conditions","list-incidents","read-incident","list-rehearsals","read-rehearsal","read-run-advisory","read-program-decision"]},"historicalBasis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose","$comment":"The earlier flight or run whose call this step repeats."},"input":true,"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId"}},"expect":{"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"type":"string","maxLength":200,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*(?:\\[[0-9]+\\])?)+$"},"equals":{"anyOf":[{"type":"string","minLength":1,"maxLength":200},{"type":"integer"}]}}}},"allOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration/estate-call/v2.json#/$defs/dispatch"}]};
-const schema2768 = {"type":"string","pattern":"^O[1-9][0-9]*$","examples":["O1"]};
+const schema2768 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/flight-plan/v2.json","title":"Flight plan","description":"The plan a flight of the GCP OpenTofu path or of the incident operations queries (queries.mjs) records (record-flight-plan's stepsJson is the header followed by the steps, as JSON text): an execution flight of capability-build work that declares no unknowns, and its steps, each a capability call with the historical basis it repeats, the obligations it serves and the value it must read back. build.mjs validates the header and the steps before it serializes them; each step's input must satisfy what that capability takes (gcp-integration/estate-call), so a plan or apply step, or a query's first call, carries a request the estate's own contract accepts. v2 lets a step call the six query capabilities and read-program-decision (their first calls).","type":"object","additionalProperties":false,"required":["header","steps"],"properties":{"header":{"type":"object","additionalProperties":false,"required":["stepId","contractId","promiseId","flightType","workClass","unknowns"],"properties":{"stepId":{"const":"plan-header"},"contractId":{"const":"estate-flight-plan.v1"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"flightType":{"const":"execution"},"workClass":{"const":"capability-build"},"unknowns":{"type":"array","maxItems":0,"$comment":"An execution flight declares no unknowns."}}},"steps":{"type":"array","minItems":1,"maxItems":100,"x-uniqueBy":"stepId","items":{"$ref":"#/$defs/step"}}},"$defs":{"step":{"type":"object","additionalProperties":false,"required":["stepId","capabilityId","historicalBasis","input","obligationIds","expect"],"properties":{"stepId":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"},"capabilityId":{"enum":["model-declare-semantic-object","analysis-read-selected-definition","model-declare-platform-capability","model-declare-provider-identity","model-set-definition-label","model-declare-port-provider-binding","sql-database-reader","apply-declared-change","model-reconcile-scenario-variants","read-declared-capability-document","read-topology-conformance","plan-gcp-infrastructure","apply-gcp-infrastructure-plan","read-service-conditions","list-incidents","read-incident","list-rehearsals","read-rehearsal","read-run-advisory","read-program-decision"]},"historicalBasis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose","$comment":"The earlier flight or run whose call this step repeats."},"input":true,"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId"}},"expect":{"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"type":"string","maxLength":200,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*(?:\\[[0-9]+\\])?)+$"},"equals":{"anyOf":[{"type":"string","minLength":1,"maxLength":200},{"type":"integer"}]}}}},"allOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration/estate-call/v2.json#/$defs/dispatch"}]}}};
+const schema2770 = {"type":"object","additionalProperties":false,"required":["stepId","capabilityId","historicalBasis","input","obligationIds","expect"],"properties":{"stepId":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"},"capabilityId":{"enum":["model-declare-semantic-object","analysis-read-selected-definition","model-declare-platform-capability","model-declare-provider-identity","model-set-definition-label","model-declare-port-provider-binding","sql-database-reader","apply-declared-change","model-reconcile-scenario-variants","read-declared-capability-document","read-topology-conformance","plan-gcp-infrastructure","apply-gcp-infrastructure-plan","read-service-conditions","list-incidents","read-incident","list-rehearsals","read-rehearsal","read-run-advisory","read-program-decision"]},"historicalBasis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose","$comment":"The earlier flight or run whose call this step repeats."},"input":true,"obligationIds":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId"}},"expect":{"type":"object","additionalProperties":false,"required":["path","equals"],"properties":{"path":{"type":"string","maxLength":200,"pattern":"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*(?:\\[[0-9]+\\])?)+$"},"equals":{"anyOf":[{"type":"string","minLength":1,"maxLength":200},{"type":"integer"}]}}}},"allOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration/estate-call/v2.json#/$defs/dispatch"}]};
+const schema2776 = {"type":"string","pattern":"^O[1-9][0-9]*$","examples":["O1"]};
 
 function validate1505(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -29865,7 +29865,7 @@ let data19 = data17.statement;
 const _errs62 = errors;
 const _errs63 = errors;
 if(typeof data19 === "string"){
-if(!pattern1772.test(data19)){
+if(!pattern1774.test(data19)){
 const err24 = {};
 if(vErrors === null){
 vErrors = [err24];
@@ -29919,7 +29919,7 @@ vErrors.push(err27);
 }
 errors++;
 }
-if(!pattern1773.test(data19)){
+if(!pattern1775.test(data19)){
 const err28 = {instancePath:instancePath+"/input/statement",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/estate-read-request/v1.json/properties/statement/pattern",keyword:"pattern",params:{pattern: "^SET NOCOUNT ON; "},message:"must match pattern \""+"^SET NOCOUNT ON; "+"\""};
 if(vErrors === null){
 vErrors = [err28];
@@ -30672,7 +30672,7 @@ errors++;
 if(data41.workspace !== undefined){
 let data42 = data41.workspace;
 if(typeof data42 === "string"){
-if(!pattern1544.test(data42)){
+if(!pattern1546.test(data42)){
 const err58 = {instancePath:instancePath+"/input/workspace",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json/properties/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err58];
@@ -30699,7 +30699,7 @@ let data43 = data41.configuration;
 const _errs135 = errors;
 const _errs136 = errors;
 if(typeof data43 === "string"){
-if(!pattern1826.test(data43)){
+if(!pattern1828.test(data43)){
 const err60 = {};
 if(vErrors === null){
 vErrors = [err60];
@@ -30788,7 +30788,7 @@ vErrors.push(err66);
 }
 errors++;
 }
-if(!pattern1585.test(data44)){
+if(!pattern1587.test(data44)){
 const err67 = {instancePath:instancePath+"/input/credentialReference",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json/properties/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err67];
@@ -30940,7 +30940,7 @@ errors++;
 if(data47.workspace !== undefined){
 let data48 = data47.workspace;
 if(typeof data48 === "string"){
-if(!pattern1544.test(data48)){
+if(!pattern1546.test(data48)){
 const err77 = {instancePath:instancePath+"/input/workspace",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json/properties/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err77];
@@ -31010,7 +31010,7 @@ vErrors.push(err82);
 }
 errors++;
 }
-if(!pattern1585.test(data50)){
+if(!pattern1587.test(data50)){
 const err83 = {instancePath:instancePath+"/input/credentialReference",schemaPath:"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-apply-request/v1.json/properties/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err83];
@@ -31538,8 +31538,8 @@ return errors === 0;
 }
 validate1505.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const pattern1858 = new RegExp("^O[1-9][0-9]*$", "u");
-const pattern1859 = new RegExp("^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*(?:\\[[0-9]+\\])?)+$", "u");
+const pattern1860 = new RegExp("^O[1-9][0-9]*$", "u");
+const pattern1861 = new RegExp("^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*(?:\\[[0-9]+\\])?)+$", "u");
 
 function validate1504(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -31641,7 +31641,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1599.test(data0)){
+if(!pattern1601.test(data0)){
 const err8 = {instancePath:instancePath+"/stepId",schemaPath:"#/properties/stepId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -31666,7 +31666,7 @@ errors++;
 if(data.capabilityId !== undefined){
 let data1 = data.capabilityId;
 if(!((((((((((((((((((((data1 === "model-declare-semantic-object") || (data1 === "analysis-read-selected-definition")) || (data1 === "model-declare-platform-capability")) || (data1 === "model-declare-provider-identity")) || (data1 === "model-set-definition-label")) || (data1 === "model-declare-port-provider-binding")) || (data1 === "sql-database-reader")) || (data1 === "apply-declared-change")) || (data1 === "model-reconcile-scenario-variants")) || (data1 === "read-declared-capability-document")) || (data1 === "read-topology-conformance")) || (data1 === "plan-gcp-infrastructure")) || (data1 === "apply-gcp-infrastructure-plan")) || (data1 === "read-service-conditions")) || (data1 === "list-incidents")) || (data1 === "read-incident")) || (data1 === "list-rehearsals")) || (data1 === "read-rehearsal")) || (data1 === "read-run-advisory")) || (data1 === "read-program-decision"))){
-const err10 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/properties/capabilityId/enum",keyword:"enum",params:{allowedValues: schema2762.properties.capabilityId.enum},message:"must be equal to one of the allowed values"};
+const err10 = {instancePath:instancePath+"/capabilityId",schemaPath:"#/properties/capabilityId/enum",keyword:"enum",params:{allowedValues: schema2770.properties.capabilityId.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -31738,7 +31738,7 @@ const len0 = data3.length;
 for(let i0=0; i0<len0; i0++){
 let data4 = data3[i0];
 if(typeof data4 === "string"){
-if(!pattern1858.test(data4)){
+if(!pattern1860.test(data4)){
 const err16 = {instancePath:instancePath+"/obligationIds/" + i0,schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId/pattern",keyword:"pattern",params:{pattern: "^O[1-9][0-9]*$"},message:"must match pattern \""+"^O[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
@@ -31840,7 +31840,7 @@ vErrors.push(err23);
 }
 errors++;
 }
-if(!pattern1859.test(data6)){
+if(!pattern1861.test(data6)){
 const err24 = {instancePath:instancePath+"/expect/path",schemaPath:"#/properties/expect/properties/path/pattern",keyword:"pattern",params:{pattern: "^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*(?:\\[[0-9]+\\])?)+$"},message:"must match pattern \""+"^\\$(?:\\.[A-Za-z_][A-Za-z0-9_]*(?:\\[[0-9]+\\])?)+$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -32131,7 +32131,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern1548.test(data3)){
+if(!pattern1550.test(data3)){
 const err14 = {instancePath:instancePath+"/header/promiseId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -32284,7 +32284,7 @@ validate1503.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_flight_promise = validate1532;
-const schema2769 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/flight-promise/v1.json","title":"Flight promise","description":"The promise (flight-promise.v1) a flight of the GCP OpenTofu path closes: what it will make true, as numbered obligations with the evidence each needs. build.mjs validates it before it writes it as the text of the content-artifact change that declares it (the flight's first file).","type":"object","additionalProperties":false,"required":["contractId","promiseId","workClass","statement","obligations"],"properties":{"contractId":{"const":"flight-promise.v1"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"workClass":{"const":"capability-build"},"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"obligations":{"type":"array","minItems":1,"maxItems":20,"x-uniqueBy":"obligationId","items":{"type":"object","additionalProperties":false,"required":["obligationId","statement","evidence"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId"},"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}}}}};
+const schema2777 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/flight-promise/v1.json","title":"Flight promise","description":"The promise (flight-promise.v1) a flight of the GCP OpenTofu path closes: what it will make true, as numbered obligations with the evidence each needs. build.mjs validates it before it writes it as the text of the content-artifact change that declares it (the flight's first file).","type":"object","additionalProperties":false,"required":["contractId","promiseId","workClass","statement","obligations"],"properties":{"contractId":{"const":"flight-promise.v1"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"workClass":{"const":"capability-build"},"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"obligations":{"type":"array","minItems":1,"maxItems":20,"x-uniqueBy":"obligationId","items":{"type":"object","additionalProperties":false,"required":["obligationId","statement","evidence"],"properties":{"obligationId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId"},"statement":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"evidence":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}}}}};
 
 function validate1532(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/flight-promise/v1.json" */;
@@ -32395,7 +32395,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern1548.test(data1)){
+if(!pattern1550.test(data1)){
 const err9 = {instancePath:instancePath+"/promiseId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -32546,7 +32546,7 @@ errors++;
 if(data5.obligationId !== undefined){
 let data6 = data5.obligationId;
 if(typeof data6 === "string"){
-if(!pattern1858.test(data6)){
+if(!pattern1860.test(data6)){
 const err22 = {instancePath:instancePath+"/obligations/" + i0+"/obligationId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/obligationId/pattern",keyword:"pattern",params:{pattern: "^O[1-9][0-9]*$"},message:"must match pattern \""+"^O[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err22];
@@ -32710,8 +32710,8 @@ validate1532.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_access_token = validate1533;
-const schema2775 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-access-token/v1.json","title":"gcloud answer: the owner's access token","description":"What `gcloud auth print-access-token` prints (trimmed) for owner-bootstrap-step-2.mjs and store-assessor-token.mjs: the signed-in owner's Google access token, which each script holds in memory and sends only as the bearer of its Kubernetes API calls. Each script validates it before it uses it: a token that violates this contract is not used, the script stops, and the message names this contract's verdict, never the token.","type":"string","minLength":20,"maxLength":4096,"pattern":"^[A-Za-z0-9._~+/-]+=*$","$comment":"A bearer token: no space, quote or control character that could break out of the Authorization header."};
-const pattern1865 = new RegExp("^[A-Za-z0-9._~+/-]+=*$", "u");
+const schema2783 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-access-token/v1.json","title":"gcloud answer: the owner's access token","description":"What `gcloud auth print-access-token` prints (trimmed) for owner-bootstrap-step-2.mjs and store-assessor-token.mjs: the signed-in owner's Google access token, which each script holds in memory and sends only as the bearer of its Kubernetes API calls. Each script validates it before it uses it: a token that violates this contract is not used, the script stops, and the message names this contract's verdict, never the token.","type":"string","minLength":20,"maxLength":4096,"pattern":"^[A-Za-z0-9._~+/-]+=*$","$comment":"A bearer token: no space, quote or control character that could break out of the Authorization header."};
+const pattern1867 = new RegExp("^[A-Za-z0-9._~+/-]+=*$", "u");
 
 function validate1533(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-access-token/v1.json" */;
@@ -32745,7 +32745,7 @@ vErrors.push(err1);
 }
 errors++;
 }
-if(!pattern1865.test(data)){
+if(!pattern1867.test(data)){
 const err2 = {instancePath,schemaPath:"#/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9._~+/-]+=*$"},message:"must match pattern \""+"^[A-Za-z0-9._~+/-]+=*$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -32773,8 +32773,8 @@ validate1533.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_auth_list = validate1534;
-const schema2776 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-auth-list/v1.json","title":"gcloud answer: the active account","description":"What `gcloud auth list --filter=status:ACTIVE --format=json` prints for owner-bootstrap-step-1.mjs: the active credentials, each naming its account. The runbook reads the first account, and keeps only its SHA-256. It validates the answer before it reads a member: an answer that violates this contract is never partly used, and the identity step records `failed` with this contract's verdict (places and rules, never a value). Strict on what the runbook reads, tolerant of the rest; an empty list means nobody is signed in.","type":"array","maxItems":100,"items":{"type":"object","required":["account"],"properties":{"account":{"type":"string","minLength":3,"maxLength":320,"pattern":"^[^\\s@]+@[^\\s@]+$","$comment":"An email: a user's or a service account's."}}},"examples":[[{"account":"owner@example.com","status":"ACTIVE"}],[]]};
-const pattern1866 = new RegExp("^[^\\s@]+@[^\\s@]+$", "u");
+const schema2784 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-auth-list/v1.json","title":"gcloud answer: the active account","description":"What `gcloud auth list --filter=status:ACTIVE --format=json` prints for owner-bootstrap-step-1.mjs: the active credentials, each naming its account. The runbook reads the first account, and keeps only its SHA-256. It validates the answer before it reads a member: an answer that violates this contract is never partly used, and the identity step records `failed` with this contract's verdict (places and rules, never a value). Strict on what the runbook reads, tolerant of the rest; an empty list means nobody is signed in.","type":"array","maxItems":100,"items":{"type":"object","required":["account"],"properties":{"account":{"type":"string","minLength":3,"maxLength":320,"pattern":"^[^\\s@]+@[^\\s@]+$","$comment":"An email: a user's or a service account's."}}},"examples":[[{"account":"owner@example.com","status":"ACTIVE"}],[]]};
+const pattern1868 = new RegExp("^[^\\s@]+@[^\\s@]+$", "u");
 
 function validate1534(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-auth-list/v1.json" */;
@@ -32835,7 +32835,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1866.test(data1)){
+if(!pattern1868.test(data1)){
 const err4 = {instancePath:instancePath+"/" + i0+"/account",schemaPath:"#/items/properties/account/pattern",keyword:"pattern",params:{pattern: "^[^\\s@]+@[^\\s@]+$"},message:"must match pattern \""+"^[^\\s@]+@[^\\s@]+$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -32887,7 +32887,7 @@ validate1534.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_billing_account = validate1535;
-const schema2777 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-account/v1.json","title":"gcloud answer: the billing account","description":"What `gcloud billing accounts describe <account> --format=json` prints for owner-bootstrap-step-1.mjs: whether the billing account is open. The answer names the billing account, which no record keeps: the runbook reads `open` only, after it validated the answer. An answer that violates this contract is never partly used, and the billing step records `failed` with this contract's verdict (places and rules, never a value). Strict on what is read, tolerant of the rest.","type":"object","required":["open"],"properties":{"open":{"type":"boolean"}},"examples":[{"open":true,"displayName":"My billing account"}]};
+const schema2785 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-account/v1.json","title":"gcloud answer: the billing account","description":"What `gcloud billing accounts describe <account> --format=json` prints for owner-bootstrap-step-1.mjs: whether the billing account is open. The answer names the billing account, which no record keeps: the runbook reads `open` only, after it validated the answer. An answer that violates this contract is never partly used, and the billing step records `failed` with this contract's verdict (places and rules, never a value). Strict on what is read, tolerant of the rest.","type":"object","required":["open"],"properties":{"open":{"type":"boolean"}},"examples":[{"open":true,"displayName":"My billing account"}]};
 
 function validate1535(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-account/v1.json" */;
@@ -32941,8 +32941,8 @@ validate1535.evaluated = {"props":{"open":true},"dynamicProps":false,"dynamicIte
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_billing_project = validate1536;
-const schema2778 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-project/v1.json","title":"gcloud answer: the project's billing","description":"What `gcloud billing projects describe <project> --format=json` prints for owner-bootstrap-step-1.mjs, before and after it links the project: whether billing is enabled, and which billing account it names. The runbook compares that name with the supplied account and keeps only the answer's SHA-256 as evidence. It validates the answer before it reads a member: an answer that violates this contract is never partly used, and the billing step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["billingEnabled"],"properties":{"billingEnabled":{"type":"boolean"},"billingAccountName":{"type":"string","pattern":"^(?:billingAccounts/[0-9A-Za-z]{6}-[0-9A-Za-z]{6}-[0-9A-Za-z]{6})?$","$comment":"Empty when no account is linked."}},"examples":[{"billingEnabled":false,"billingAccountName":"","projectId":"sidefx-514513"}]};
-const pattern1867 = new RegExp("^(?:billingAccounts/[0-9A-Za-z]{6}-[0-9A-Za-z]{6}-[0-9A-Za-z]{6})?$", "u");
+const schema2786 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-project/v1.json","title":"gcloud answer: the project's billing","description":"What `gcloud billing projects describe <project> --format=json` prints for owner-bootstrap-step-1.mjs, before and after it links the project: whether billing is enabled, and which billing account it names. The runbook compares that name with the supplied account and keeps only the answer's SHA-256 as evidence. It validates the answer before it reads a member: an answer that violates this contract is never partly used, and the billing step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["billingEnabled"],"properties":{"billingEnabled":{"type":"boolean"},"billingAccountName":{"type":"string","pattern":"^(?:billingAccounts/[0-9A-Za-z]{6}-[0-9A-Za-z]{6}-[0-9A-Za-z]{6})?$","$comment":"Empty when no account is linked."}},"examples":[{"billingEnabled":false,"billingAccountName":"","projectId":"sidefx-514513"}]};
+const pattern1869 = new RegExp("^(?:billingAccounts/[0-9A-Za-z]{6}-[0-9A-Za-z]{6}-[0-9A-Za-z]{6})?$", "u");
 
 function validate1536(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-billing-project/v1.json" */;
@@ -32981,7 +32981,7 @@ errors++;
 if(data.billingAccountName !== undefined){
 let data1 = data.billingAccountName;
 if(typeof data1 === "string"){
-if(!pattern1867.test(data1)){
+if(!pattern1869.test(data1)){
 const err2 = {instancePath:instancePath+"/billingAccountName",schemaPath:"#/properties/billingAccountName/pattern",keyword:"pattern",params:{pattern: "^(?:billingAccounts/[0-9A-Za-z]{6}-[0-9A-Za-z]{6}-[0-9A-Za-z]{6})?$"},message:"must match pattern \""+"^(?:billingAccounts/[0-9A-Za-z]{6}-[0-9A-Za-z]{6}-[0-9A-Za-z]{6})?$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -33021,11 +33021,11 @@ validate1536.evaluated = {"props":{"billingEnabled":true,"billingAccountName":tr
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_bucket = validate1537;
-const schema2779 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-bucket/v1.json","title":"gcloud answer: the state bucket","description":"What `gcloud storage buckets describe gs://<bucket> --raw --format=json` prints for owner-bootstrap-step-1.mjs: which project owns the bucket (bucket names are global), where it is, and the three protections the runbook requires (uniform bucket-level access, public access prevention enforced, versioning). The runbook validates the answer before it reads a member and digests the whole answer as the step's evidence: an answer that violates this contract is never partly used, and the state bucket step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["projectNumber","location"],"properties":{"projectNumber":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/gcloud-project/v1.json#/$defs/projectNumber"},"location":{"type":"string","maxLength":64,"pattern":"^[A-Za-z0-9][A-Za-z0-9-]*$"},"iamConfiguration":{"type":"object","properties":{"uniformBucketLevelAccess":{"type":"object","properties":{"enabled":{"type":"boolean"}}},"publicAccessPrevention":{"type":"string","pattern":"^[a-z]+$"}}},"versioning":{"type":"object","properties":{"enabled":{"type":"boolean"}}}},"examples":[{"name":"sidefx-bucket","projectNumber":"123456789012","location":"US-EAST4","iamConfiguration":{"uniformBucketLevelAccess":{"enabled":true},"publicAccessPrevention":"enforced"},"versioning":{"enabled":true}}]};
-const schema2781 = {"anyOf":[{"type":"string","pattern":"^[1-9][0-9]{0,19}$"},{"type":"integer","minimum":1}],"$comment":"gcloud prints the number as a string of digits; an integer means the same."};
-const pattern1868 = new RegExp("^[1-9][0-9]{0,19}$", "u");
-const pattern1871 = new RegExp("^[A-Za-z0-9][A-Za-z0-9-]*$", "u");
-const pattern1872 = new RegExp("^[a-z]+$", "u");
+const schema2787 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-bucket/v1.json","title":"gcloud answer: the state bucket","description":"What `gcloud storage buckets describe gs://<bucket> --raw --format=json` prints for owner-bootstrap-step-1.mjs: which project owns the bucket (bucket names are global), where it is, and the three protections the runbook requires (uniform bucket-level access, public access prevention enforced, versioning). The runbook validates the answer before it reads a member and digests the whole answer as the step's evidence: an answer that violates this contract is never partly used, and the state bucket step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["projectNumber","location"],"properties":{"projectNumber":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/gcloud-project/v1.json#/$defs/projectNumber"},"location":{"type":"string","maxLength":64,"pattern":"^[A-Za-z0-9][A-Za-z0-9-]*$"},"iamConfiguration":{"type":"object","properties":{"uniformBucketLevelAccess":{"type":"object","properties":{"enabled":{"type":"boolean"}}},"publicAccessPrevention":{"type":"string","pattern":"^[a-z]+$"}}},"versioning":{"type":"object","properties":{"enabled":{"type":"boolean"}}}},"examples":[{"name":"sidefx-bucket","projectNumber":"123456789012","location":"US-EAST4","iamConfiguration":{"uniformBucketLevelAccess":{"enabled":true},"publicAccessPrevention":"enforced"},"versioning":{"enabled":true}}]};
+const schema2789 = {"anyOf":[{"type":"string","pattern":"^[1-9][0-9]{0,19}$"},{"type":"integer","minimum":1}],"$comment":"gcloud prints the number as a string of digits; an integer means the same."};
+const pattern1870 = new RegExp("^[1-9][0-9]{0,19}$", "u");
+const pattern1873 = new RegExp("^[A-Za-z0-9][A-Za-z0-9-]*$", "u");
+const pattern1874 = new RegExp("^[a-z]+$", "u");
 
 function validate1537(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-bucket/v1.json" */;
@@ -33065,7 +33065,7 @@ const _errs4 = errors;
 let valid2 = false;
 const _errs5 = errors;
 if(typeof data0 === "string"){
-if(!pattern1868.test(data0)){
+if(!pattern1870.test(data0)){
 const err2 = {instancePath:instancePath+"/projectNumber",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/gcloud-project/v1.json#/$defs/projectNumber/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,19}$"},message:"must match pattern \""+"^[1-9][0-9]{0,19}$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -33148,7 +33148,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1871.test(data1)){
+if(!pattern1873.test(data1)){
 const err8 = {instancePath:instancePath+"/location",schemaPath:"#/properties/location/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -33203,7 +33203,7 @@ errors++;
 if(data2.publicAccessPrevention !== undefined){
 let data5 = data2.publicAccessPrevention;
 if(typeof data5 === "string"){
-if(!pattern1872.test(data5)){
+if(!pattern1874.test(data5)){
 const err12 = {instancePath:instancePath+"/iamConfiguration/publicAccessPrevention",schemaPath:"#/properties/iamConfiguration/properties/publicAccessPrevention/pattern",keyword:"pattern",params:{pattern: "^[a-z]+$"},message:"must match pattern \""+"^[a-z]+$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -33282,10 +33282,10 @@ validate1537.evaluated = {"props":{"projectNumber":true,"location":true,"iamConf
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_budgets = validate1539;
-const schema2783 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-budgets/v1.json","title":"gcloud answer: the billing account's budgets","description":"What `gcloud billing budgets list --billing-account=<account> --billing-project=<project> --format=json` prints for owner-bootstrap-step-1.mjs: the budgets it finds a match in, by the project it filters and the amount it sets. A budget's name carries the billing account, which no record keeps: the runbook reads the members below only, after it validated the answer, and keeps the matching budget's SHA-256 as evidence. An answer that violates this contract is never partly used, and the budget step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"array","maxItems":1000,"items":{"type":"object","properties":{"displayName":{"type":"string","maxLength":100},"amount":{"type":"object","properties":{"specifiedAmount":{"type":"object","properties":{"units":{"anyOf":[{"type":"string","pattern":"^-?[0-9]{1,18}$"},{"type":"integer"}]},"currencyCode":{"type":"string","pattern":"^[A-Z]{3}$"}}}}},"budgetFilter":{"type":"object","properties":{"projects":{"type":"array","maxItems":1000,"items":{"type":"string","pattern":"^projects/[0-9]{1,20}$"}}}}}},"examples":[[{"displayName":"sidefx-514513 development","amount":{"specifiedAmount":{"units":"100","currencyCode":"USD"}},"budgetFilter":{"projects":["projects/123456789012"]}}],[]]};
-const pattern1873 = new RegExp("^-?[0-9]{1,18}$", "u");
+const schema2791 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-budgets/v1.json","title":"gcloud answer: the billing account's budgets","description":"What `gcloud billing budgets list --billing-account=<account> --billing-project=<project> --format=json` prints for owner-bootstrap-step-1.mjs: the budgets it finds a match in, by the project it filters and the amount it sets. A budget's name carries the billing account, which no record keeps: the runbook reads the members below only, after it validated the answer, and keeps the matching budget's SHA-256 as evidence. An answer that violates this contract is never partly used, and the budget step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"array","maxItems":1000,"items":{"type":"object","properties":{"displayName":{"type":"string","maxLength":100},"amount":{"type":"object","properties":{"specifiedAmount":{"type":"object","properties":{"units":{"anyOf":[{"type":"string","pattern":"^-?[0-9]{1,18}$"},{"type":"integer"}]},"currencyCode":{"type":"string","pattern":"^[A-Z]{3}$"}}}}},"budgetFilter":{"type":"object","properties":{"projects":{"type":"array","maxItems":1000,"items":{"type":"string","pattern":"^projects/[0-9]{1,20}$"}}}}}},"examples":[[{"displayName":"sidefx-514513 development","amount":{"specifiedAmount":{"units":"100","currencyCode":"USD"}},"budgetFilter":{"projects":["projects/123456789012"]}}],[]]};
+const pattern1875 = new RegExp("^-?[0-9]{1,18}$", "u");
 const pattern288 = new RegExp("^[A-Z]{3}$", "u");
-const pattern1875 = new RegExp("^projects/[0-9]{1,20}$", "u");
+const pattern1877 = new RegExp("^projects/[0-9]{1,20}$", "u");
 
 function validate1539(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-budgets/v1.json" */;
@@ -33350,7 +33350,7 @@ const _errs10 = errors;
 let valid5 = false;
 const _errs11 = errors;
 if(typeof data4 === "string"){
-if(!pattern1873.test(data4)){
+if(!pattern1875.test(data4)){
 const err3 = {instancePath:instancePath+"/" + i0+"/amount/specifiedAmount/units",schemaPath:"#/items/properties/amount/properties/specifiedAmount/properties/units/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^-?[0-9]{1,18}$"},message:"must match pattern \""+"^-?[0-9]{1,18}$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -33477,7 +33477,7 @@ const len1 = data7.length;
 for(let i1=0; i1<len1; i1++){
 let data8 = data7[i1];
 if(typeof data8 === "string"){
-if(!pattern1875.test(data8)){
+if(!pattern1877.test(data8)){
 const err12 = {instancePath:instancePath+"/" + i0+"/budgetFilter/projects/" + i1,schemaPath:"#/items/properties/budgetFilter/properties/projects/items/pattern",keyword:"pattern",params:{pattern: "^projects/[0-9]{1,20}$"},message:"must match pattern \""+"^projects/[0-9]{1,20}$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -33553,11 +33553,11 @@ validate1539.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_cluster = validate1540;
-const schema2784 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-cluster/v1.json","title":"gcloud answer: the cluster","description":"What `gcloud container clusters describe <cluster> --location=<region> --project=<project> --format=json` prints for owner-bootstrap-step-2.mjs and store-assessor-token.mjs: the cluster's status and its DNS-based control plane endpoint, the only host either script calls the Kubernetes API on (so the endpoint must be a host name, nothing else), and whether Kubernetes tokens are allowed on it. Each script validates the answer before it reads a member: an answer that violates this contract is never partly used, and the cluster step (step 2) or the token read (the assessor token) records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["status","controlPlaneEndpointsConfig"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName"},"location":{"type":"string","pattern":"^[a-z]+-[a-z]+[0-9]+(?:-[a-z])?$"},"status":{"type":"string","pattern":"^[A-Z][A-Z_]{0,39}$","$comment":"RUNNING when the cluster serves."},"currentMasterVersion":{"type":"string","maxLength":64,"pattern":"^[0-9A-Za-z][0-9A-Za-z.+_-]*$"},"controlPlaneEndpointsConfig":{"type":"object","required":["dnsEndpointConfig"],"properties":{"dnsEndpointConfig":{"type":"object","required":["endpoint"],"properties":{"endpoint":{"type":"string","maxLength":253,"pattern":"^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?)+$","$comment":"A DNS host name: the scripts call https://<endpoint>/<path>, so no scheme, port, path or user part may hide in it."},"enableK8sTokensViaDns":{"type":"boolean"}}}}}},"examples":[{"name":"sfx-development","location":"us-east4","status":"RUNNING","currentMasterVersion":"1.33.5-gke.1080000","controlPlaneEndpointsConfig":{"dnsEndpointConfig":{"endpoint":"gke-0123456789abcdef-123456789012.us-east4.gke.goog","enableK8sTokensViaDns":true}}}]};
-const pattern1877 = new RegExp("^[a-z]+-[a-z]+[0-9]+(?:-[a-z])?$", "u");
-const pattern1869 = new RegExp("^[A-Z][A-Z_]{0,39}$", "u");
-const pattern1879 = new RegExp("^[0-9A-Za-z][0-9A-Za-z.+_-]*$", "u");
-const pattern1880 = new RegExp("^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?)+$", "u");
+const schema2792 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-cluster/v1.json","title":"gcloud answer: the cluster","description":"What `gcloud container clusters describe <cluster> --location=<region> --project=<project> --format=json` prints for owner-bootstrap-step-2.mjs and store-assessor-token.mjs: the cluster's status and its DNS-based control plane endpoint, the only host either script calls the Kubernetes API on (so the endpoint must be a host name, nothing else), and whether Kubernetes tokens are allowed on it. Each script validates the answer before it reads a member: an answer that violates this contract is never partly used, and the cluster step (step 2) or the token read (the assessor token) records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["status","controlPlaneEndpointsConfig"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName"},"location":{"type":"string","pattern":"^[a-z]+-[a-z]+[0-9]+(?:-[a-z])?$"},"status":{"type":"string","pattern":"^[A-Z][A-Z_]{0,39}$","$comment":"RUNNING when the cluster serves."},"currentMasterVersion":{"type":"string","maxLength":64,"pattern":"^[0-9A-Za-z][0-9A-Za-z.+_-]*$"},"controlPlaneEndpointsConfig":{"type":"object","required":["dnsEndpointConfig"],"properties":{"dnsEndpointConfig":{"type":"object","required":["endpoint"],"properties":{"endpoint":{"type":"string","maxLength":253,"pattern":"^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?)+$","$comment":"A DNS host name: the scripts call https://<endpoint>/<path>, so no scheme, port, path or user part may hide in it."},"enableK8sTokensViaDns":{"type":"boolean"}}}}}},"examples":[{"name":"sfx-development","location":"us-east4","status":"RUNNING","currentMasterVersion":"1.33.5-gke.1080000","controlPlaneEndpointsConfig":{"dnsEndpointConfig":{"endpoint":"gke-0123456789abcdef-123456789012.us-east4.gke.goog","enableK8sTokensViaDns":true}}}]};
+const pattern1879 = new RegExp("^[a-z]+-[a-z]+[0-9]+(?:-[a-z])?$", "u");
+const pattern1871 = new RegExp("^[A-Z][A-Z_]{0,39}$", "u");
+const pattern1881 = new RegExp("^[0-9A-Za-z][0-9A-Za-z.+_-]*$", "u");
+const pattern1882 = new RegExp("^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?)+$", "u");
 
 function validate1540(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-cluster/v1.json" */;
@@ -33594,7 +33594,7 @@ errors++;
 if(data.name !== undefined){
 let data0 = data.name;
 if(typeof data0 === "string"){
-if(!pattern1648.test(data0)){
+if(!pattern1650.test(data0)){
 const err2 = {instancePath:instancePath+"/name",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/clusterName/pattern",keyword:"pattern",params:{pattern: "^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$"},message:"must match pattern \""+"^[a-z](?:[-a-z0-9]{0,38}[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -33619,7 +33619,7 @@ errors++;
 if(data.location !== undefined){
 let data1 = data.location;
 if(typeof data1 === "string"){
-if(!pattern1877.test(data1)){
+if(!pattern1879.test(data1)){
 const err4 = {instancePath:instancePath+"/location",schemaPath:"#/properties/location/pattern",keyword:"pattern",params:{pattern: "^[a-z]+-[a-z]+[0-9]+(?:-[a-z])?$"},message:"must match pattern \""+"^[a-z]+-[a-z]+[0-9]+(?:-[a-z])?$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -33644,7 +33644,7 @@ errors++;
 if(data.status !== undefined){
 let data2 = data.status;
 if(typeof data2 === "string"){
-if(!pattern1869.test(data2)){
+if(!pattern1871.test(data2)){
 const err6 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z_]{0,39}$"},message:"must match pattern \""+"^[A-Z][A-Z_]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -33679,7 +33679,7 @@ vErrors.push(err8);
 }
 errors++;
 }
-if(!pattern1879.test(data3)){
+if(!pattern1881.test(data3)){
 const err9 = {instancePath:instancePath+"/currentMasterVersion",schemaPath:"#/properties/currentMasterVersion/pattern",keyword:"pattern",params:{pattern: "^[0-9A-Za-z][0-9A-Za-z.+_-]*$"},message:"must match pattern \""+"^[0-9A-Za-z][0-9A-Za-z.+_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err9];
@@ -33740,7 +33740,7 @@ vErrors.push(err13);
 }
 errors++;
 }
-if(!pattern1880.test(data6)){
+if(!pattern1882.test(data6)){
 const err14 = {instancePath:instancePath+"/controlPlaneEndpointsConfig/dnsEndpointConfig/endpoint",schemaPath:"#/properties/controlPlaneEndpointsConfig/properties/dnsEndpointConfig/properties/endpoint/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?)+$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?)+$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
@@ -33816,8 +33816,8 @@ validate1540.evaluated = {"props":{"name":true,"location":true,"status":true,"cu
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_iam_policy = validate1541;
-const schema2786 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-iam-policy/v1.json","title":"gcloud answer: an IAM policy","description":"What `gcloud projects get-iam-policy`, `gcloud storage buckets get-iam-policy` and `gcloud iam service-accounts get-iam-policy` print with --format=json for owner-bootstrap-step-1.mjs: the bindings, each a role, its members and whether a condition limits it. The runbook decides whether the infrastructure account holds a role from them, after it validated the answer: an answer that violates this contract is never partly used, and the role step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","properties":{"bindings":{"type":"array","maxItems":2000,"items":{"type":"object","required":["role"],"properties":{"role":{"type":"string","maxLength":300,"pattern":"^(?:roles|projects/[^/\\s]+/roles|organizations/[0-9]+/roles)/[A-Za-z0-9_.]+$"},"members":{"type":"array","maxItems":2000,"items":{"type":"string","maxLength":512}},"condition":{"type":"object"}}}}},"examples":[{"bindings":[{"role":"roles/compute.networkAdmin","members":["serviceAccount:sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com"]}],"etag":"BwYhZx0=","version":1}]};
-const pattern1881 = new RegExp("^(?:roles|projects/[^/\\s]+/roles|organizations/[0-9]+/roles)/[A-Za-z0-9_.]+$", "u");
+const schema2794 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-iam-policy/v1.json","title":"gcloud answer: an IAM policy","description":"What `gcloud projects get-iam-policy`, `gcloud storage buckets get-iam-policy` and `gcloud iam service-accounts get-iam-policy` print with --format=json for owner-bootstrap-step-1.mjs: the bindings, each a role, its members and whether a condition limits it. The runbook decides whether the infrastructure account holds a role from them, after it validated the answer: an answer that violates this contract is never partly used, and the role step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","properties":{"bindings":{"type":"array","maxItems":2000,"items":{"type":"object","required":["role"],"properties":{"role":{"type":"string","maxLength":300,"pattern":"^(?:roles|projects/[^/\\s]+/roles|organizations/[0-9]+/roles)/[A-Za-z0-9_.]+$"},"members":{"type":"array","maxItems":2000,"items":{"type":"string","maxLength":512}},"condition":{"type":"object"}}}}},"examples":[{"bindings":[{"role":"roles/compute.networkAdmin","members":["serviceAccount:sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com"]}],"etag":"BwYhZx0=","version":1}]};
+const pattern1883 = new RegExp("^(?:roles|projects/[^/\\s]+/roles|organizations/[0-9]+/roles)/[A-Za-z0-9_.]+$", "u");
 
 function validate1541(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-iam-policy/v1.json" */;
@@ -33871,7 +33871,7 @@ vErrors.push(err2);
 }
 errors++;
 }
-if(!pattern1881.test(data2)){
+if(!pattern1883.test(data2)){
 const err3 = {instancePath:instancePath+"/bindings/" + i0+"/role",schemaPath:"#/properties/bindings/items/properties/role/pattern",keyword:"pattern",params:{pattern: "^(?:roles|projects/[^/\\s]+/roles|organizations/[0-9]+/roles)/[A-Za-z0-9_.]+$"},message:"must match pattern \""+"^(?:roles|projects/[^/\\s]+/roles|organizations/[0-9]+/roles)/[A-Za-z0-9_.]+$"+"\""};
 if(vErrors === null){
 vErrors = [err3];
@@ -33999,7 +33999,7 @@ validate1541.evaluated = {"props":{"bindings":true},"dynamicProps":false,"dynami
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_project = validate1538;
-const schema2780 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-project/v1.json","title":"gcloud answer: the project","description":"What `gcloud projects describe <project> --format=json` prints for owner-bootstrap-step-1.mjs: the project's lifecycle state, which decides whether the runbook goes on, and its number, which names the project's resources (the budget's filter, the bucket's owner, the Compute Engine default account). The runbook validates the answer before it reads a member and digests the whole answer as the step's evidence: an answer that violates this contract is never partly used, and the project step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["projectNumber","lifecycleState"],"properties":{"projectNumber":{"$ref":"#/$defs/projectNumber"},"lifecycleState":{"type":"string","pattern":"^[A-Z][A-Z_]{0,39}$","$comment":"ACTIVE when the project can be used."}},"$defs":{"projectNumber":{"anyOf":[{"type":"string","pattern":"^[1-9][0-9]{0,19}$"},{"type":"integer","minimum":1}],"$comment":"gcloud prints the number as a string of digits; an integer means the same."}},"examples":[{"projectId":"sidefx-514513","projectNumber":"123456789012","lifecycleState":"ACTIVE","name":"sidefx"}]};
+const schema2788 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-project/v1.json","title":"gcloud answer: the project","description":"What `gcloud projects describe <project> --format=json` prints for owner-bootstrap-step-1.mjs: the project's lifecycle state, which decides whether the runbook goes on, and its number, which names the project's resources (the budget's filter, the bucket's owner, the Compute Engine default account). The runbook validates the answer before it reads a member and digests the whole answer as the step's evidence: an answer that violates this contract is never partly used, and the project step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["projectNumber","lifecycleState"],"properties":{"projectNumber":{"$ref":"#/$defs/projectNumber"},"lifecycleState":{"type":"string","pattern":"^[A-Z][A-Z_]{0,39}$","$comment":"ACTIVE when the project can be used."}},"$defs":{"projectNumber":{"anyOf":[{"type":"string","pattern":"^[1-9][0-9]{0,19}$"},{"type":"integer","minimum":1}],"$comment":"gcloud prints the number as a string of digits; an integer means the same."}},"examples":[{"projectId":"sidefx-514513","projectNumber":"123456789012","lifecycleState":"ACTIVE","name":"sidefx"}]};
 
 function validate1538(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-project/v1.json" */;
@@ -34039,7 +34039,7 @@ const _errs4 = errors;
 let valid2 = false;
 const _errs5 = errors;
 if(typeof data0 === "string"){
-if(!pattern1868.test(data0)){
+if(!pattern1870.test(data0)){
 const err2 = {instancePath:instancePath+"/projectNumber",schemaPath:"#/$defs/projectNumber/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[1-9][0-9]{0,19}$"},message:"must match pattern \""+"^[1-9][0-9]{0,19}$"+"\""};
 if(vErrors === null){
 vErrors = [err2];
@@ -34112,7 +34112,7 @@ vErrors = null;
 if(data.lifecycleState !== undefined){
 let data1 = data.lifecycleState;
 if(typeof data1 === "string"){
-if(!pattern1869.test(data1)){
+if(!pattern1871.test(data1)){
 const err7 = {instancePath:instancePath+"/lifecycleState",schemaPath:"#/properties/lifecycleState/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z_]{0,39}$"},message:"must match pattern \""+"^[A-Z][A-Z_]{0,39}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -34152,8 +34152,8 @@ validate1538.evaluated = {"props":{"projectNumber":true,"lifecycleState":true},"
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_service_account_key_file = validate1542;
-const schema2787 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account-key-file/v1.json","title":"gcloud answer: the key file just made","description":"The key file `gcloud iam service-accounts keys create <file> --iam-account=<account> --key-file-type=json` writes for store-infrastructure-key.mjs, which the script reads once, in memory, and sends to the vault as store-credential's secret. Only the member the script reads is validated: the key's id, which names the key in Google Cloud and is all a record keeps. The rest of the file is the secret; no rule here reads it, and a violation names this contract's places and rules, never a value. A file that violates this contract is not stored: the step records `failed` with this verdict.","type":"object","required":["private_key_id"],"properties":{"private_key_id":{"type":"string","pattern":"^[0-9a-f]{40}$"}},"examples":[{"type":"service_account","private_key_id":"0123456789abcdef0123456789abcdef01234567"}]};
-const pattern1882 = new RegExp("^[0-9a-f]{40}$", "u");
+const schema2795 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account-key-file/v1.json","title":"gcloud answer: the key file just made","description":"The key file `gcloud iam service-accounts keys create <file> --iam-account=<account> --key-file-type=json` writes for store-infrastructure-key.mjs, which the script reads once, in memory, and sends to the vault as store-credential's secret. Only the member the script reads is validated: the key's id, which names the key in Google Cloud and is all a record keeps. The rest of the file is the secret; no rule here reads it, and a violation names this contract's places and rules, never a value. A file that violates this contract is not stored: the step records `failed` with this verdict.","type":"object","required":["private_key_id"],"properties":{"private_key_id":{"type":"string","pattern":"^[0-9a-f]{40}$"}},"examples":[{"type":"service_account","private_key_id":"0123456789abcdef0123456789abcdef01234567"}]};
+const pattern1884 = new RegExp("^[0-9a-f]{40}$", "u");
 
 function validate1542(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account-key-file/v1.json" */;
@@ -34180,7 +34180,7 @@ errors++;
 if(data.private_key_id !== undefined){
 let data0 = data.private_key_id;
 if(typeof data0 === "string"){
-if(!pattern1882.test(data0)){
+if(!pattern1884.test(data0)){
 const err1 = {instancePath:instancePath+"/private_key_id",schemaPath:"#/properties/private_key_id/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -34220,7 +34220,7 @@ validate1542.evaluated = {"props":{"private_key_id":true},"dynamicProps":false,"
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_service_account_keys = validate1543;
-const schema2788 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account-keys/v1.json","title":"gcloud answer: the account's user-managed keys","description":"What `gcloud iam service-accounts keys list --iam-account=<account> --managed-by=user --format=json` prints for store-infrastructure-key.mjs: the account's user-managed keys, which the script counts (a key's private part cannot be read again, so a new one is made). It validates the answer before it counts it: an answer that violates this contract is never partly used, and the step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"array","maxItems":100,"items":{"type":"object"},"examples":[[{"name":"projects/sidefx-514513/serviceAccounts/sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com/keys/0123456789abcdef0123456789abcdef01234567","keyType":"USER_MANAGED"}],[]]};
+const schema2796 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account-keys/v1.json","title":"gcloud answer: the account's user-managed keys","description":"What `gcloud iam service-accounts keys list --iam-account=<account> --managed-by=user --format=json` prints for store-infrastructure-key.mjs: the account's user-managed keys, which the script counts (a key's private part cannot be read again, so a new one is made). It validates the answer before it counts it: an answer that violates this contract is never partly used, and the step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"array","maxItems":100,"items":{"type":"object"},"examples":[[{"name":"projects/sidefx-514513/serviceAccounts/sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com/keys/0123456789abcdef0123456789abcdef01234567","keyType":"USER_MANAGED"}],[]]};
 
 function validate1543(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account-keys/v1.json" */;
@@ -34276,7 +34276,7 @@ validate1543.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_service_account = validate1544;
-const schema2789 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account/v1.json","title":"gcloud answer: the infrastructure account","description":"What `gcloud iam service-accounts describe <account> --project=<project> --format=json` prints for owner-bootstrap-step-1.mjs. The runbook reads no member of it: it keeps the whole answer's SHA-256 as the step's evidence, once it validated the answer as an account's description. An answer that violates this contract is never partly used, and the infrastructure account step records `failed` with this contract's verdict.","type":"object","examples":[{"email":"sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com","displayName":"SideFX infrastructure (OpenTofu)"}]};
+const schema2797 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account/v1.json","title":"gcloud answer: the infrastructure account","description":"What `gcloud iam service-accounts describe <account> --project=<project> --format=json` prints for owner-bootstrap-step-1.mjs. The runbook reads no member of it: it keeps the whole answer's SHA-256 as the step's evidence, once it validated the answer as an account's description. An answer that violates this contract is never partly used, and the infrastructure account step records `failed` with this contract's verdict.","type":"object","examples":[{"email":"sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com","displayName":"SideFX infrastructure (OpenTofu)"}]};
 
 function validate1544(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-service-account/v1.json" */;
@@ -34306,9 +34306,9 @@ validate1544.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_services = validate1545;
-const schema2790 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-services/v1.json","title":"gcloud answer: the enabled services","description":"What `gcloud services list --enabled --project=<project> --format=json` prints for owner-bootstrap-step-1.mjs: one entry per enabled service, named by `config.name` or by `name` (projects/<number>/services/<service>). The runbook validates the answer before it reads a member: an answer that violates this contract is never partly used, and the services step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"array","maxItems":1000,"items":{"type":"object","anyOf":[{"required":["config"]},{"required":["name"]}],"properties":{"config":{"type":"object","required":["name"],"properties":{"name":{"$ref":"#/$defs/service"}}},"name":{"type":"string","maxLength":300,"pattern":"^projects/[^/\\s]+/services/[a-z0-9][a-z0-9.-]*$"}}},"$defs":{"service":{"type":"string","maxLength":253,"pattern":"^[a-z0-9][a-z0-9.-]*$"}},"examples":[[{"config":{"name":"compute.googleapis.com"},"name":"projects/123456789012/services/compute.googleapis.com","state":"ENABLED"}]]};
-const schema2791 = {"type":"string","maxLength":253,"pattern":"^[a-z0-9][a-z0-9.-]*$"};
-const pattern1884 = new RegExp("^projects/[^/\\s]+/services/[a-z0-9][a-z0-9.-]*$", "u");
+const schema2798 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-services/v1.json","title":"gcloud answer: the enabled services","description":"What `gcloud services list --enabled --project=<project> --format=json` prints for owner-bootstrap-step-1.mjs: one entry per enabled service, named by `config.name` or by `name` (projects/<number>/services/<service>). The runbook validates the answer before it reads a member: an answer that violates this contract is never partly used, and the services step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"array","maxItems":1000,"items":{"type":"object","anyOf":[{"required":["config"]},{"required":["name"]}],"properties":{"config":{"type":"object","required":["name"],"properties":{"name":{"$ref":"#/$defs/service"}}},"name":{"type":"string","maxLength":300,"pattern":"^projects/[^/\\s]+/services/[a-z0-9][a-z0-9.-]*$"}}},"$defs":{"service":{"type":"string","maxLength":253,"pattern":"^[a-z0-9][a-z0-9.-]*$"}},"examples":[[{"config":{"name":"compute.googleapis.com"},"name":"projects/123456789012/services/compute.googleapis.com","state":"ENABLED"}]]};
+const schema2799 = {"type":"string","maxLength":253,"pattern":"^[a-z0-9][a-z0-9.-]*$"};
+const pattern1886 = new RegExp("^projects/[^/\\s]+/services/[a-z0-9][a-z0-9.-]*$", "u");
 
 function validate1545(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-services/v1.json" */;
@@ -34415,7 +34415,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern1599.test(data2)){
+if(!pattern1601.test(data2)){
 const err6 = {instancePath:instancePath+"/" + i0+"/config/name",schemaPath:"#/$defs/service/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -34462,7 +34462,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1884.test(data3)){
+if(!pattern1886.test(data3)){
 const err10 = {instancePath:instancePath+"/" + i0+"/name",schemaPath:"#/items/properties/name/pattern",keyword:"pattern",params:{pattern: "^projects/[^/\\s]+/services/[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^projects/[^/\\s]+/services/[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -34514,7 +34514,7 @@ validate1545.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_gcloud_version = validate1546;
-const schema2792 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-version/v1.json","title":"gcloud answer: its version","description":"What `gcloud version --format=json` prints for owner-bootstrap-step-1.mjs and owner-bootstrap-step-2.mjs: the Google Cloud SDK's version, which each record keeps. An answer that violates this contract is not used: the record keeps null. Strict on what is read, tolerant of the rest.","type":"object","properties":{"Google Cloud SDK":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+){1,3}$"}},"examples":[{"Google Cloud SDK":"593.0.0","bq":"2.1.25","core":"2026.11.07"}]};
+const schema2800 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/gcloud-version/v1.json","title":"gcloud answer: its version","description":"What `gcloud version --format=json` prints for owner-bootstrap-step-1.mjs and owner-bootstrap-step-2.mjs: the Google Cloud SDK's version, which each record keeps. An answer that violates this contract is not used: the record keeps null. Strict on what is read, tolerant of the rest.","type":"object","properties":{"Google Cloud SDK":{"type":"string","pattern":"^[0-9]+(?:\\.[0-9]+){1,3}$"}},"examples":[{"Google Cloud SDK":"593.0.0","bq":"2.1.25","core":"2026.11.07"}]};
 
 function validate1546(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/gcloud-version/v1.json" */;
@@ -34531,7 +34531,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 if(data["Google Cloud SDK"] !== undefined){
 let data0 = data["Google Cloud SDK"];
 if(typeof data0 === "string"){
-if(!pattern1639.test(data0)){
+if(!pattern1641.test(data0)){
 const err0 = {instancePath:instancePath+"/Google Cloud SDK",schemaPath:"#/properties/Google%20Cloud%20SDK/pattern",keyword:"pattern",params:{pattern: "^[0-9]+(?:\\.[0-9]+){1,3}$"},message:"must match pattern \""+"^[0-9]+(?:\\.[0-9]+){1,3}$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -34571,10 +34571,10 @@ validate1546.evaluated = {"props":{"Google Cloud SDK":true},"dynamicProps":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_infrastructure_key_record = validate1547;
-const schema2793 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v2.json","title":"Infrastructure key record","description":"docs/gcp-integration/records/<date>-infrastructure-key-<time>Z.json: the last item of owner bootstrap step 1, written by store-infrastructure-key.mjs and validated before it is written. It keeps the run ids, the store-credential receipts (which carry no secret), the key's id and the account, never the key: no member can hold key material.","$comment":"v2: the account's key list and the key file are validated by their contracts first (gcloud-service-account-keys, gcloud-service-account-key-file), and one that violates it is never partly used: its step records `failed` with the contract's verdict (places and rules, never a value). Every v1 record validates unchanged.","type":"object","additionalProperties":false,"required":["record","account","reference","startedAt","steps","endedAt"],"properties":{"record":{"const":"infrastructure-key"},"account":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccount"},"reference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The vault reference the key is stored under."},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"steps":{"type":"array","minItems":1,"maxItems":5,"items":{"$ref":"#/$defs/step"}}},"$defs":{"step":{"type":"object","required":["step"],"properties":{"step":{"enum":["sentinel","existing user-managed keys","key created","stored","key deleted (not stored)"]}},"allOf":[{"if":{"properties":{"step":{"const":"sentinel"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep"}},{"if":{"properties":{"step":{"const":"existing user-managed keys"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","count"],"properties":{"step":true,"count":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},{"additionalProperties":false,"required":["step","result","detail"],"properties":{"step":true,"result":{"const":"failed"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1}},"$comment":"v2: the key list violated its contract, so nothing was counted."}]}},{"if":{"properties":{"step":{"const":"key created"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","result","keyId"],"properties":{"step":true,"result":{"const":"created"},"keyId":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{40}$"},{"type":"null"}],"$comment":"The key's id (its private_key_id), which names it in Google Cloud; never the key."}}},{"additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"const":"failed"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1,"$comment":"v2: why, e.g. the key file's verdict."}}}]}},{"if":{"properties":{"step":{"const":"stored"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep"}},{"if":{"properties":{"step":{"const":"key deleted (not stored)"}}},"then":{"type":"object","additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"enum":["deleted","failed"]}}}}]}}};
-const schema2794 = {"type":"string","pattern":"^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$","examples":["sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com"]};
-const pattern1886 = new RegExp("^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$", "u");
-const schema2798 = {"type":"object","required":["step"],"properties":{"step":{"enum":["sentinel","existing user-managed keys","key created","stored","key deleted (not stored)"]}},"allOf":[{"if":{"properties":{"step":{"const":"sentinel"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep"}},{"if":{"properties":{"step":{"const":"existing user-managed keys"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","count"],"properties":{"step":true,"count":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},{"additionalProperties":false,"required":["step","result","detail"],"properties":{"step":true,"result":{"const":"failed"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1}},"$comment":"v2: the key list violated its contract, so nothing was counted."}]}},{"if":{"properties":{"step":{"const":"key created"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","result","keyId"],"properties":{"step":true,"result":{"const":"created"},"keyId":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{40}$"},{"type":"null"}],"$comment":"The key's id (its private_key_id), which names it in Google Cloud; never the key."}}},{"additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"const":"failed"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1,"$comment":"v2: why, e.g. the key file's verdict."}}}]}},{"if":{"properties":{"step":{"const":"stored"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep"}},{"if":{"properties":{"step":{"const":"key deleted (not stored)"}}},"then":{"type":"object","additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"enum":["deleted","failed"]}}}}]};
+const schema2801 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/infrastructure-key-record/v2.json","title":"Infrastructure key record","description":"docs/gcp-integration/records/<date>-infrastructure-key-<time>Z.json: the last item of owner bootstrap step 1, written by store-infrastructure-key.mjs and validated before it is written. It keeps the run ids, the store-credential receipts (which carry no secret), the key's id and the account, never the key: no member can hold key material.","$comment":"v2: the account's key list and the key file are validated by their contracts first (gcloud-service-account-keys, gcloud-service-account-key-file), and one that violates it is never partly used: its step records `failed` with the contract's verdict (places and rules, never a value). Every v1 record validates unchanged.","type":"object","additionalProperties":false,"required":["record","account","reference","startedAt","steps","endedAt"],"properties":{"record":{"const":"infrastructure-key"},"account":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccount"},"reference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The vault reference the key is stored under."},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"steps":{"type":"array","minItems":1,"maxItems":5,"items":{"$ref":"#/$defs/step"}}},"$defs":{"step":{"type":"object","required":["step"],"properties":{"step":{"enum":["sentinel","existing user-managed keys","key created","stored","key deleted (not stored)"]}},"allOf":[{"if":{"properties":{"step":{"const":"sentinel"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep"}},{"if":{"properties":{"step":{"const":"existing user-managed keys"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","count"],"properties":{"step":true,"count":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},{"additionalProperties":false,"required":["step","result","detail"],"properties":{"step":true,"result":{"const":"failed"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1}},"$comment":"v2: the key list violated its contract, so nothing was counted."}]}},{"if":{"properties":{"step":{"const":"key created"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","result","keyId"],"properties":{"step":true,"result":{"const":"created"},"keyId":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{40}$"},{"type":"null"}],"$comment":"The key's id (its private_key_id), which names it in Google Cloud; never the key."}}},{"additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"const":"failed"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1,"$comment":"v2: why, e.g. the key file's verdict."}}}]}},{"if":{"properties":{"step":{"const":"stored"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep"}},{"if":{"properties":{"step":{"const":"key deleted (not stored)"}}},"then":{"type":"object","additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"enum":["deleted","failed"]}}}}]}}};
+const schema2802 = {"type":"string","pattern":"^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$","examples":["sfx-infrastructure@sidefx-514513.iam.gserviceaccount.com"]};
+const pattern1888 = new RegExp("^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$", "u");
+const schema2806 = {"type":"object","required":["step"],"properties":{"step":{"enum":["sentinel","existing user-managed keys","key created","stored","key deleted (not stored)"]}},"allOf":[{"if":{"properties":{"step":{"const":"sentinel"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultSentinelStep"}},{"if":{"properties":{"step":{"const":"existing user-managed keys"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","count"],"properties":{"step":true,"count":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"}}},{"additionalProperties":false,"required":["step","result","detail"],"properties":{"step":true,"result":{"const":"failed"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1}},"$comment":"v2: the key list violated its contract, so nothing was counted."}]}},{"if":{"properties":{"step":{"const":"key created"}}},"then":{"type":"object","anyOf":[{"additionalProperties":false,"required":["step","result","keyId"],"properties":{"step":true,"result":{"const":"created"},"keyId":{"anyOf":[{"type":"string","pattern":"^[0-9a-f]{40}$"},{"type":"null"}],"$comment":"The key's id (its private_key_id), which names it in Google Cloud; never the key."}}},{"additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"const":"failed"},"detail":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","type":"string","minLength":1,"$comment":"v2: why, e.g. the key file's verdict."}}}]}},{"if":{"properties":{"step":{"const":"stored"}}},"then":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/vaultStoredStep"}},{"if":{"properties":{"step":{"const":"key deleted (not stored)"}}},"then":{"type":"object","additionalProperties":false,"required":["step","result"],"properties":{"step":true,"result":{"enum":["deleted","failed"]}}}}]};
 
 function validate1549(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -34673,7 +34673,7 @@ const _errs6 = errors;
 let valid1 = false;
 const _errs7 = errors;
 if(typeof data2 === "string"){
-if(!pattern1391.test(data2)){
+if(!pattern1393.test(data2)){
 const err7 = {instancePath:instancePath+"/disposition",schemaPath:"#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -35215,7 +35215,7 @@ let data4 = data.detail;
 const _errs26 = errors;
 const _errs27 = errors;
 if(typeof data4 === "string"){
-if(!pattern1616.test(data4)){
+if(!pattern1618.test(data4)){
 const err14 = {};
 if(vErrors === null){
 vErrors = [err14];
@@ -35453,7 +35453,7 @@ const _errs41 = errors;
 let valid15 = false;
 const _errs42 = errors;
 if(typeof data7 === "string"){
-if(!pattern1882.test(data7)){
+if(!pattern1884.test(data7)){
 const err29 = {instancePath:instancePath+"/keyId",schemaPath:"#/allOf/2/then/anyOf/0/properties/keyId/anyOf/0/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{40}$"},message:"must match pattern \""+"^[0-9a-f]{40}$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -35568,7 +35568,7 @@ let data9 = data.detail;
 const _errs54 = errors;
 const _errs55 = errors;
 if(typeof data9 === "string"){
-if(!pattern1616.test(data9)){
+if(!pattern1618.test(data9)){
 const err37 = {};
 if(vErrors === null){
 vErrors = [err37];
@@ -35826,7 +35826,7 @@ errors++;
 if(data.result !== undefined){
 let data12 = data.result;
 if(!((data12 === "deleted") || (data12 === "failed"))){
-const err51 = {instancePath:instancePath+"/result",schemaPath:"#/allOf/4/then/properties/result/enum",keyword:"enum",params:{allowedValues: schema2798.allOf[4].then.properties.result.enum},message:"must be equal to one of the allowed values"};
+const err51 = {instancePath:instancePath+"/result",schemaPath:"#/allOf/4/then/properties/result/enum",keyword:"enum",params:{allowedValues: schema2806.allOf[4].then.properties.result.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -35890,7 +35890,7 @@ props0.step = true;
 if(data.step !== undefined){
 let data13 = data.step;
 if(!(((((data13 === "sentinel") || (data13 === "existing user-managed keys")) || (data13 === "key created")) || (data13 === "stored")) || (data13 === "key deleted (not stored)"))){
-const err55 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/enum",keyword:"enum",params:{allowedValues: schema2798.properties.step.enum},message:"must be equal to one of the allowed values"};
+const err55 = {instancePath:instancePath+"/step",schemaPath:"#/properties/step/enum",keyword:"enum",params:{allowedValues: schema2806.properties.step.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -36017,7 +36017,7 @@ errors++;
 if(data.account !== undefined){
 let data1 = data.account;
 if(typeof data1 === "string"){
-if(!pattern1886.test(data1)){
+if(!pattern1888.test(data1)){
 const err8 = {instancePath:instancePath+"/account",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/serviceAccount/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$"},message:"must match pattern \""+"^[a-z][a-z0-9-]{4,28}[a-z0-9]@[a-z][a-z0-9-]{4,28}[a-z0-9]\\.iam\\.gserviceaccount\\.com$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -36062,7 +36062,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern1585.test(data2)){
+if(!pattern1587.test(data2)){
 const err12 = {instancePath:instancePath+"/reference",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -36194,7 +36194,7 @@ validate1547.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_k8s_access_review = validate1557;
-const schema2807 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-access-review/v1.json","title":"Kubernetes API answer: a SubjectAccessReview","description":"What the Kubernetes API answers (201 or 200) to owner-bootstrap-step-2.mjs's SubjectAccessReview for the assessor: whether the access is allowed. The runbook compares that with what step-2.config.json expects, after it validated the answer: an answer that violates this contract is never partly used, the review's actual result is recorded as `unreadable` and an `access review` step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["status"],"properties":{"status":{"type":"object","required":["allowed"],"properties":{"allowed":{"type":"boolean"}}}},"examples":[{"apiVersion":"authorization.k8s.io/v1","kind":"SubjectAccessReview","status":{"allowed":false}}]};
+const schema2815 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-access-review/v1.json","title":"Kubernetes API answer: a SubjectAccessReview","description":"What the Kubernetes API answers (201 or 200) to owner-bootstrap-step-2.mjs's SubjectAccessReview for the assessor: whether the access is allowed. The runbook compares that with what step-2.config.json expects, after it validated the answer: an answer that violates this contract is never partly used, the review's actual result is recorded as `unreadable` and an `access review` step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["status"],"properties":{"status":{"type":"object","required":["allowed"],"properties":{"allowed":{"type":"boolean"}}}},"examples":[{"apiVersion":"authorization.k8s.io/v1","kind":"SubjectAccessReview","status":{"allowed":false}}]};
 
 function validate1557(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/k8s-access-review/v1.json" */;
@@ -36273,7 +36273,7 @@ validate1557.evaluated = {"props":{"status":true},"dynamicProps":false,"dynamicI
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_k8s_deployment = validate1558;
-const schema2808 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-deployment/v1.json","title":"Kubernetes API answer: the subject's Deployment status","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's read of the subject's Deployment while it waits for it: its generation, the generation its controller has observed and how many replicas are available. The runbook validates the answer before it reads a member: an answer that violates this contract is never partly used (the subject counts as unavailable), and the Deployment's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["metadata"],"properties":{"metadata":{"type":"object","properties":{"generation":{"type":"integer","minimum":0}}},"status":{"type":"object","properties":{"availableReplicas":{"type":"integer","minimum":0},"observedGeneration":{"type":"integer","minimum":0}}}},"examples":[{"kind":"Deployment","metadata":{"name":"hello-app","generation":1},"status":{"availableReplicas":1,"observedGeneration":1,"replicas":1}}]};
+const schema2816 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-deployment/v1.json","title":"Kubernetes API answer: the subject's Deployment status","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's read of the subject's Deployment while it waits for it: its generation, the generation its controller has observed and how many replicas are available. The runbook validates the answer before it reads a member: an answer that violates this contract is never partly used (the subject counts as unavailable), and the Deployment's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["metadata"],"properties":{"metadata":{"type":"object","properties":{"generation":{"type":"integer","minimum":0}}},"status":{"type":"object","properties":{"availableReplicas":{"type":"integer","minimum":0},"observedGeneration":{"type":"integer","minimum":0}}}},"examples":[{"kind":"Deployment","metadata":{"name":"hello-app","generation":1},"status":{"availableReplicas":1,"observedGeneration":1,"replicas":1}}]};
 
 function validate1558(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/k8s-deployment/v1.json" */;
@@ -36420,8 +36420,8 @@ validate1558.evaluated = {"props":{"metadata":true,"status":true},"dynamicProps"
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_k8s_metadata_list = validate1559;
-const schema2809 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v2.json","title":"Kubernetes API answer: the token Secret as metadata","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's list of Secrets by field selector (the token Secret's name and type), asked as PartialObjectMetadataList so that no Secret's data is ever sent: at most the one token Secret, as its metadata. The runbook reads its identity, labels and annotations (the token controller's mark, kubernetes.io/service-account.uid) after it validated the answer: an answer that violates this contract is never partly used, and the Secret's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":[],"properties":{"items":{"type":["array","null"],"maxItems":1,"items":{"type":"object","required":["metadata"],"properties":{"metadata":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json#/$defs/metadata"}}},"$comment":"The field selector names one Secret by its name, which is unique in its namespace. When no Secret matches, the API answers `items: null` (a metadata-only list serializes an empty list as null; recorded 2026-11-12, inspection 210413Z, where v1 required an array and refused it), so null means none."}},"examples":[{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","items":[{"metadata":{"name":"sfx-assessor-token","namespace":"sfx-subjects","uid":"6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7","labels":{"app.kubernetes.io/part-of":"sfx-gcp-integration"},"annotations":{"kubernetes.io/service-account.name":"sfx-assessor","kubernetes.io/service-account.uid":"0b6f0a54-6a8f-4c43-9b5e-2f9d1c0a7e31"}}}]},{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","items":[]},{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","metadata":{"resourceVersion":"1"},"items":null}]};
-const schema2811 = {"type":"object","required":["name","uid"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"uid":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},"labels":{"type":"object","additionalProperties":{"type":"string"}},"annotations":{"type":"object","additionalProperties":{"type":"string"}}}};
+const schema2817 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-metadata-list/v2.json","title":"Kubernetes API answer: the token Secret as metadata","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's list of Secrets by field selector (the token Secret's name and type), asked as PartialObjectMetadataList so that no Secret's data is ever sent: at most the one token Secret, as its metadata. The runbook reads its identity, labels and annotations (the token controller's mark, kubernetes.io/service-account.uid) after it validated the answer: an answer that violates this contract is never partly used, and the Secret's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":[],"properties":{"items":{"type":["array","null"],"maxItems":1,"items":{"type":"object","required":["metadata"],"properties":{"metadata":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json#/$defs/metadata"}}},"$comment":"The field selector names one Secret by its name, which is unique in its namespace. When no Secret matches, the API answers `items: null` (a metadata-only list serializes an empty list as null; recorded 2026-11-12, inspection 210413Z, where v1 required an array and refused it), so null means none."}},"examples":[{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","items":[{"metadata":{"name":"sfx-assessor-token","namespace":"sfx-subjects","uid":"6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7","labels":{"app.kubernetes.io/part-of":"sfx-gcp-integration"},"annotations":{"kubernetes.io/service-account.name":"sfx-assessor","kubernetes.io/service-account.uid":"0b6f0a54-6a8f-4c43-9b5e-2f9d1c0a7e31"}}}]},{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","items":[]},{"kind":"PartialObjectMetadataList","apiVersion":"meta.k8s.io/v1","metadata":{"resourceVersion":"1"},"items":null}]};
+const schema2819 = {"type":"object","required":["name","uid"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"uid":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},"labels":{"type":"object","additionalProperties":{"type":"string"}},"annotations":{"type":"object","additionalProperties":{"type":"string"}}}};
 
 function validate1563(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -36477,7 +36477,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1649.test(data0)){
+if(!pattern1651.test(data0)){
 const err4 = {instancePath:instancePath+"/name",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -36522,7 +36522,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1649.test(data1)){
+if(!pattern1651.test(data1)){
 const err8 = {instancePath:instancePath+"/namespace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -36655,7 +36655,7 @@ if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.items !== undefined){
 let data0 = data.items;
 if((!(Array.isArray(data0))) && (data0 !== null)){
-const err0 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/type",keyword:"type",params:{type: schema2809.properties.items.type},message:"must be array,null"};
+const err0 = {instancePath:instancePath+"/items",schemaPath:"#/properties/items/type",keyword:"type",params:{type: schema2817.properties.items.type},message:"must be array,null"};
 if(vErrors === null){
 vErrors = [err0];
 }
@@ -36727,7 +36727,7 @@ validate1559.evaluated = {"props":{"items":true},"dynamicProps":false,"dynamicIt
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_k8s_object = validate1560;
-const schema2810 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json","title":"Kubernetes API answer: an object read back","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's GET of one object of step-2.manifest.json (the Namespace, the ServiceAccount, the Role, the RoleBinding, the Deployment): the object as the cluster holds it. The runbook compares it with the manifest field by field and digests its identity (name, namespace, uid) and the fields the manifest sets as the step's evidence. It validates the answer before it reads a member: an answer that violates this contract is never partly used, and the object's step records `failed` with this contract's verdict. Strict on the identity it records, tolerant of everything else the cluster adds.","type":"object","required":["metadata"],"properties":{"metadata":{"$ref":"#/$defs/metadata"}},"$defs":{"metadata":{"type":"object","required":["name","uid"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"uid":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},"labels":{"type":"object","additionalProperties":{"type":"string"}},"annotations":{"type":"object","additionalProperties":{"type":"string"}}}}},"examples":[{"apiVersion":"v1","kind":"ServiceAccount","metadata":{"name":"sfx-assessor","namespace":"sfx-subjects","uid":"0b6f0a54-6a8f-4c43-9b5e-2f9d1c0a7e31","labels":{"app.kubernetes.io/part-of":"sfx-gcp-integration"}},"automountServiceAccountToken":false}]};
+const schema2818 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-object/v1.json","title":"Kubernetes API answer: an object read back","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's GET of one object of step-2.manifest.json (the Namespace, the ServiceAccount, the Role, the RoleBinding, the Deployment): the object as the cluster holds it. The runbook compares it with the manifest field by field and digests its identity (name, namespace, uid) and the fields the manifest sets as the step's evidence. It validates the answer before it reads a member: an answer that violates this contract is never partly used, and the object's step records `failed` with this contract's verdict. Strict on the identity it records, tolerant of everything else the cluster adds.","type":"object","required":["metadata"],"properties":{"metadata":{"$ref":"#/$defs/metadata"}},"$defs":{"metadata":{"type":"object","required":["name","uid"],"properties":{"name":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName"},"uid":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},"labels":{"type":"object","additionalProperties":{"type":"string"}},"annotations":{"type":"object","additionalProperties":{"type":"string"}}}}},"examples":[{"apiVersion":"v1","kind":"ServiceAccount","metadata":{"name":"sfx-assessor","namespace":"sfx-subjects","uid":"0b6f0a54-6a8f-4c43-9b5e-2f9d1c0a7e31","labels":{"app.kubernetes.io/part-of":"sfx-gcp-integration"}},"automountServiceAccountToken":false}]};
 
 function validate1561(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -36783,7 +36783,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1649.test(data0)){
+if(!pattern1651.test(data0)){
 const err4 = {instancePath:instancePath+"/name",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -36828,7 +36828,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1649.test(data1)){
+if(!pattern1651.test(data1)){
 const err8 = {instancePath:instancePath+"/namespace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/k8sName/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"},message:"must match pattern \""+"^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -36992,7 +36992,7 @@ validate1560.evaluated = {"props":{"metadata":true},"dynamicProps":false,"dynami
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_k8s_pod_list = validate1565;
-const schema2819 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-pod-list/v1.json","title":"Kubernetes API answer: the subject's pods","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's list of the subject's pods, selected by the Deployment's own selector: each pod's Ready condition and the image its first container runs, which the record compares with the pinned digest. The runbook validates the answer before it reads a member: an answer that violates this contract is never partly used (no pod counts), and the Deployment's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["items"],"properties":{"items":{"type":"array","maxItems":1000,"items":{"type":"object","properties":{"status":{"type":"object","properties":{"conditions":{"type":"array","maxItems":100,"items":{"type":"object","properties":{"type":{"type":"string","maxLength":100},"status":{"type":"string","maxLength":20}}}},"containerStatuses":{"type":"array","maxItems":100,"items":{"type":"object","properties":{"imageID":{"type":"string","maxLength":1000}}}}}}}}}},"examples":[{"kind":"PodList","items":[{"metadata":{"name":"hello-app-5d9c7b6f4-abcde"},"status":{"conditions":[{"type":"Ready","status":"True"}],"containerStatuses":[{"name":"hello-app","imageID":"us-docker.pkg.dev/google-samples/containers/gke/hello-app@sha256:649188051906c9df7f87fb2ef04a21acbdb009c0877fa67b3132b83230411f6e"}]}}]}]};
+const schema2827 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-pod-list/v1.json","title":"Kubernetes API answer: the subject's pods","description":"What the Kubernetes API answers (200) to owner-bootstrap-step-2.mjs's list of the subject's pods, selected by the Deployment's own selector: each pod's Ready condition and the image its first container runs, which the record compares with the pinned digest. The runbook validates the answer before it reads a member: an answer that violates this contract is never partly used (no pod counts), and the Deployment's step records `failed` with this contract's verdict. Strict on what is read, tolerant of the rest.","type":"object","required":["items"],"properties":{"items":{"type":"array","maxItems":1000,"items":{"type":"object","properties":{"status":{"type":"object","properties":{"conditions":{"type":"array","maxItems":100,"items":{"type":"object","properties":{"type":{"type":"string","maxLength":100},"status":{"type":"string","maxLength":20}}}},"containerStatuses":{"type":"array","maxItems":100,"items":{"type":"object","properties":{"imageID":{"type":"string","maxLength":1000}}}}}}}}}},"examples":[{"kind":"PodList","items":[{"metadata":{"name":"hello-app-5d9c7b6f4-abcde"},"status":{"conditions":[{"type":"Ready","status":"True"}],"containerStatuses":[{"name":"hello-app","imageID":"us-docker.pkg.dev/google-samples/containers/gke/hello-app@sha256:649188051906c9df7f87fb2ef04a21acbdb009c0877fa67b3132b83230411f6e"}]}}]}]};
 
 function validate1565(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/k8s-pod-list/v1.json" */;
@@ -37247,8 +37247,8 @@ validate1565.evaluated = {"props":{"items":true},"dynamicProps":false,"dynamicIt
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_k8s_status = validate1566;
-const schema2820 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-status/v1.json","title":"Kubernetes API answer: a refusal","description":"What the Kubernetes API answers when owner-bootstrap-step-2.mjs's read or server-side apply of an object does not succeed (a Status): its reason and message, which the step's record keeps as its detail beside the HTTP status. The runbook validates the answer before it reads either: when it violates this contract, the detail is the HTTP status alone. Strict on what is read, tolerant of the rest.","type":"object","properties":{"reason":{"type":"string","maxLength":64,"pattern":"^[A-Za-z]+$"},"message":{"type":"string","maxLength":2000}},"examples":[{"kind":"Status","apiVersion":"v1","status":"Failure","reason":"Forbidden","message":"namespaces \"sfx-subjects\" is forbidden","code":403}]};
-const pattern1900 = new RegExp("^[A-Za-z]+$", "u");
+const schema2828 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-status/v1.json","title":"Kubernetes API answer: a refusal","description":"What the Kubernetes API answers when owner-bootstrap-step-2.mjs's read or server-side apply of an object does not succeed (a Status): its reason and message, which the step's record keeps as its detail beside the HTTP status. The runbook validates the answer before it reads either: when it violates this contract, the detail is the HTTP status alone. Strict on what is read, tolerant of the rest.","type":"object","properties":{"reason":{"type":"string","maxLength":64,"pattern":"^[A-Za-z]+$"},"message":{"type":"string","maxLength":2000}},"examples":[{"kind":"Status","apiVersion":"v1","status":"Failure","reason":"Forbidden","message":"namespaces \"sfx-subjects\" is forbidden","code":403}]};
+const pattern1902 = new RegExp("^[A-Za-z]+$", "u");
 
 function validate1566(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/k8s-status/v1.json" */;
@@ -37275,7 +37275,7 @@ vErrors.push(err0);
 }
 errors++;
 }
-if(!pattern1900.test(data0)){
+if(!pattern1902.test(data0)){
 const err1 = {instancePath:instancePath+"/reason",schemaPath:"#/properties/reason/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z]+$"},message:"must match pattern \""+"^[A-Za-z]+$"+"\""};
 if(vErrors === null){
 vErrors = [err1];
@@ -37340,8 +37340,8 @@ validate1566.evaluated = {"props":{"reason":true,"message":true},"dynamicProps":
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_k8s_token_secret = validate1567;
-const schema2821 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-token-secret/v1.json","title":"Kubernetes API answer: the token Secret with its token","description":"What the Kubernetes API answers (200) to store-assessor-token.mjs's one read of the assessor's token Secret, the only read that fetches a Secret's data. Only the members the script reads are validated: that it is a service-account token Secret, that its token is present and well-formed (the base64 of a JWT, as the token controller writes it), and its uid, which the record keeps. The script validates the answer in memory before it decodes the token: an answer that violates this contract is never used, the token read records `failed` with this contract's verdict, and no message or record ever holds a value of it.","type":"object","required":["type","data"],"properties":{"type":{"const":"kubernetes.io/service-account-token"},"data":{"type":"object","required":["token"],"properties":{"token":{"type":"string","minLength":16,"maxLength":65536,"pattern":"^ZXlK(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$","$comment":"Base64, of a JWT: every JWT begins with eyJ, whose base64 is ZXlK."}}},"metadata":{"type":"object","properties":{"uid":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"}}}}};
-const pattern1901 = new RegExp("^ZXlK(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", "u");
+const schema2829 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/k8s-token-secret/v1.json","title":"Kubernetes API answer: the token Secret with its token","description":"What the Kubernetes API answers (200) to store-assessor-token.mjs's one read of the assessor's token Secret, the only read that fetches a Secret's data. Only the members the script reads are validated: that it is a service-account token Secret, that its token is present and well-formed (the base64 of a JWT, as the token controller writes it), and its uid, which the record keeps. The script validates the answer in memory before it decodes the token: an answer that violates this contract is never used, the token read records `failed` with this contract's verdict, and no message or record ever holds a value of it.","type":"object","required":["type","data"],"properties":{"type":{"const":"kubernetes.io/service-account-token"},"data":{"type":"object","required":["token"],"properties":{"token":{"type":"string","minLength":16,"maxLength":65536,"pattern":"^ZXlK(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$","$comment":"Base64, of a JWT: every JWT begins with eyJ, whose base64 is ZXlK."}}},"metadata":{"type":"object","properties":{"uid":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"}}}}};
+const pattern1903 = new RegExp("^ZXlK(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$", "u");
 
 function validate1567(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/k8s-token-secret/v1.json" */;
@@ -37423,7 +37423,7 @@ vErrors.push(err5);
 }
 errors++;
 }
-if(!pattern1901.test(data2)){
+if(!pattern1903.test(data2)){
 const err6 = {instancePath:instancePath+"/data/token",schemaPath:"#/properties/data/properties/token/pattern",keyword:"pattern",params:{pattern: "^ZXlK(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"},message:"must match pattern \""+"^ZXlK(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"+"\""};
 if(vErrors === null){
 vErrors = [err6];
@@ -37515,8 +37515,8 @@ validate1567.evaluated = {"props":{"type":true,"data":true,"metadata":true},"dyn
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_limits = validate1568;
-const schema2823 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/limits/v1.json","title":"GCP tooling waits, timeouts and limits","description":"scripts/gcp-integration/limits.json: the waits, timeouts and limits of the GCP integration tooling, as data with a contract, never literals in code (architecture.md section 3). Every script that uses one reads this file and validates it first: the owner bootstrap runbooks (how long to wait for IAM, the token controller and the subject), the credential scripts, plan-revision.mjs and the qualification (how much output a command may print, how long the CLI waits for a run), and build.mjs (how large a flight's steps may be, and the estate's limit on a capability's DSL). Each bound has a range, so a typo cannot make a wait endless or a limit meaningless.","type":"object","additionalProperties":false,"required":["$schema","processOutputBytes","iamReadBack","tokenSecretFill","subjectAvailable","cliRunTimeoutSeconds","flightStepsChars","dslMaxChars"],"properties":{"$schema":{"const":"../../contracts/editor/gcp-integration/limits.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"processOutputBytes":{"type":"integer","minimum":1048576,"maximum":1073741824,"$comment":"The most a gcloud or SideFX CLI command may print to standard output or error before the script stops reading it."},"iamReadBack":{"$ref":"#/$defs/wait","$comment":"Owner bootstrap step 1: IAM is eventually consistent, so a new service account can read back as missing for a while."},"tokenSecretFill":{"$ref":"#/$defs/wait","$comment":"Owner bootstrap step 2: how long the token controller may take to fill the assessor's token Secret."},"subjectAvailable":{"type":"object","additionalProperties":false,"required":["timeoutSeconds","intervalSeconds"],"properties":{"timeoutSeconds":{"type":"integer","minimum":60,"maximum":3600},"intervalSeconds":{"type":"integer","minimum":1,"maximum":120}},"$comment":"Owner bootstrap step 2: how long the subject's Deployment may take to become available, and how often it is read meanwhile."},"cliRunTimeoutSeconds":{"type":"integer","minimum":60,"maximum":86400,"$comment":"The qualification's wait for one run (`sfx-api capability observe --timeout`, in seconds; the CLI accepts at most a day)."},"flightStepsChars":{"type":"integer","minimum":1000,"maximum":1048576,"$comment":"build.mjs build: the most characters a flight's steps may take before its groups are split into more flights, and a step over it is run directly by the owner (--limit overrides it)."},"dslMaxChars":{"type":"integer","minimum":1,"maximum":1048576,"$comment":"The estate's limit on a capability's DSL source (compile-capability-dsl), which build.mjs checks before it writes a compile check or a flight."}},"$defs":{"wait":{"type":"object","additionalProperties":false,"required":["attempts","intervalSeconds"],"properties":{"attempts":{"type":"integer","minimum":1,"maximum":120},"intervalSeconds":{"type":"integer","minimum":1,"maximum":60}}}}};
-const schema2824 = {"type":"object","additionalProperties":false,"required":["attempts","intervalSeconds"],"properties":{"attempts":{"type":"integer","minimum":1,"maximum":120},"intervalSeconds":{"type":"integer","minimum":1,"maximum":60}}};
+const schema2831 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/limits/v1.json","title":"GCP tooling waits, timeouts and limits","description":"scripts/gcp-integration/limits.json: the waits, timeouts and limits of the GCP integration tooling, as data with a contract, never literals in code (architecture.md section 3). Every script that uses one reads this file and validates it first: the owner bootstrap runbooks (how long to wait for IAM, the token controller and the subject), the credential scripts, plan-revision.mjs and the qualification (how much output a command may print, how long the CLI waits for a run), and build.mjs (how large a flight's steps may be, and the estate's limit on a capability's DSL). Each bound has a range, so a typo cannot make a wait endless or a limit meaningless.","type":"object","additionalProperties":false,"required":["$schema","processOutputBytes","iamReadBack","tokenSecretFill","subjectAvailable","cliRunTimeoutSeconds","flightStepsChars","dslMaxChars"],"properties":{"$schema":{"const":"../../contracts/editor/gcp-integration/limits.schema.json"},"$comment":{"type":"string","minLength":1,"maxLength":2000},"processOutputBytes":{"type":"integer","minimum":1048576,"maximum":1073741824,"$comment":"The most a gcloud or SideFX CLI command may print to standard output or error before the script stops reading it."},"iamReadBack":{"$ref":"#/$defs/wait","$comment":"Owner bootstrap step 1: IAM is eventually consistent, so a new service account can read back as missing for a while."},"tokenSecretFill":{"$ref":"#/$defs/wait","$comment":"Owner bootstrap step 2: how long the token controller may take to fill the assessor's token Secret."},"subjectAvailable":{"type":"object","additionalProperties":false,"required":["timeoutSeconds","intervalSeconds"],"properties":{"timeoutSeconds":{"type":"integer","minimum":60,"maximum":3600},"intervalSeconds":{"type":"integer","minimum":1,"maximum":120}},"$comment":"Owner bootstrap step 2: how long the subject's Deployment may take to become available, and how often it is read meanwhile."},"cliRunTimeoutSeconds":{"type":"integer","minimum":60,"maximum":86400,"$comment":"The qualification's wait for one run (`sfx-api capability observe --timeout`, in seconds; the CLI accepts at most a day)."},"flightStepsChars":{"type":"integer","minimum":1000,"maximum":1048576,"$comment":"build.mjs build: the most characters a flight's steps may take before its groups are split into more flights, and a step over it is run directly by the owner (--limit overrides it)."},"dslMaxChars":{"type":"integer","minimum":1,"maximum":1048576,"$comment":"The estate's limit on a capability's DSL source (compile-capability-dsl), which build.mjs checks before it writes a compile check or a flight."}},"$defs":{"wait":{"type":"object","additionalProperties":false,"required":["attempts","intervalSeconds"],"properties":{"attempts":{"type":"integer","minimum":1,"maximum":120},"intervalSeconds":{"type":"integer","minimum":1,"maximum":60}}}}};
+const schema2832 = {"type":"object","additionalProperties":false,"required":["attempts","intervalSeconds"],"properties":{"attempts":{"type":"integer","minimum":1,"maximum":120},"intervalSeconds":{"type":"integer","minimum":1,"maximum":60}}};
 
 function validate1568(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/limits/v1.json" */;
@@ -37611,7 +37611,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2823.properties, key0))){
+if(!(func80.call(schema2831.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -38178,9 +38178,9 @@ validate1568.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_non_disclosure_record = validate1569;
-const schema2826 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/non-disclosure-record/v1.json","title":"OpenTofu path non-disclosure qualification record","description":"docs/gcp-integration/records/<date>-opentofu-non-disclosure-<time>Z.json: the qualification of the GCP OpenTofu path (credential rule 5, non-disclosure is proven), written by qualify-non-disclosure.mjs and validated before it is written. Q1 stores a random marker that is not a credential, Q2 plans the probe with it, Q3 is the configuration guard, Q4 applies with a digest that is not the saved plan's. It keeps run ids, dispositions and counts, and the marker's SHA-256 only. A record ends after Q1 when the marker was not stored, without a verdict.","type":"object","additionalProperties":false,"required":["record","reference","markerSha256","workspace","startedAt","steps","endedAt"],"properties":{"record":{"const":"opentofu-non-disclosure"},"reference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The throwaway reference the marker is stored under."},"markerSha256":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"steps":{"type":"array","minItems":1,"maxItems":4,"$comment":"Q1 to Q4 in order; only Q1 when the marker was not stored."},"verdict":{"enum":["NON_DISCLOSURE_QUALIFIED","NOT_QUALIFIED"]}},"allOf":[{"$comment":"A verdict follows all four steps; a record without one stopped after Q1.","if":{"required":["verdict"]},"then":{"properties":{"steps":{"type":"array","minItems":4,"prefixItems":[{"$ref":"#/$defs/q1"},{"$ref":"#/$defs/q2"},{"$ref":"#/$defs/q3"},{"$ref":"#/$defs/q4"}],"items":false}}},"else":{"properties":{"steps":{"type":"array","minItems":1,"prefixItems":[{"$ref":"#/$defs/q1"}],"items":false}}}},{"$comment":"Qualified means: the marker appeared nowhere, Q2's plan failed (the marker is no key), and Q4 was refused before anything was applied. Q3 is qualified by its shape: since 2026-11-12 a record holds it only as refused before it was sent.","if":{"required":["verdict"],"properties":{"verdict":{"const":"NON_DISCLOSURE_QUALIFIED"}}},"then":{"properties":{"steps":{"type":"array","items":{"type":"object","properties":{"cliOutputHits":{"const":0},"evidenceHits":{"const":0}}},"allOf":[{"contains":{"type":"object","required":["step","status"],"properties":{"step":{"const":"Q2 plan with the sentinel"},"status":{"const":"PLAN_FAILED"}}}},{"contains":{"type":"object","required":["step","refusedBeforeApply"],"properties":{"step":{"const":"Q4 apply with a digest that is not the saved plan"},"refusedBeforeApply":{"const":true}}}}]}}}}],"$defs":{"runId":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}]},"count":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"detail":{"type":"string","maxLength":400,"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","$comment":"The first 400 characters of what the CLI printed."},"q1":{"type":"object","additionalProperties":false,"required":["step","runId","disposition","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q1 store sentinel"},"runId":{"$ref":"#/$defs/runId"},"disposition":{"$ref":"#/$defs/status"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}},"q2":{"type":"object","additionalProperties":false,"required":["step","status","redactionExercised","runId","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q2 plan with the sentinel"},"status":{"anyOf":[{"enum":["PLANNED","PLAN_FAILED"]},{"type":"null"}]},"redactionExercised":{"type":"boolean","$comment":"The outcome carried [GOOGLE_CREDENTIALS]: the provider echoed the value and the redaction replaced it."},"runId":{"$ref":"#/$defs/runId"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}},"q3":{"$comment":"A configuration that sets a provider credentials attribute. Since 2026-11-12 it is refused by this repository's own check of gcp-infrastructure-plan-request.v1 and never sent (the estate's admission does not enforce that contract's not-pattern: docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md). The first qualification sent it, and recorded what admission did.","oneOf":[{"$ref":"#/$defs/q3Refused"},{"$ref":"#/$defs/q3Sent"}]},"q3Refused":{"type":"object","additionalProperties":false,"required":["step","refusedBeforeSending","contract","violations"],"properties":{"step":{"const":"Q3 credentials attribute in the configuration"},"refusedBeforeSending":{"const":true,"$comment":"The request contract refused it, so it was not sent: qualify-non-disclosure.mjs sends nothing at all when its own check would accept Q3."},"contract":{"const":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json"},"violations":{"type":"array","maxItems":10,"items":{"type":"string","maxLength":300,"pattern":"^(?:/[A-Za-z0-9/_-]*|\\(root\\)) .+$"},"$comment":"The rules the request broke, each with its place and never with the value."}}},"q3Sent":{"type":"object","additionalProperties":false,"required":["step","refusedAtAdmission","status","runId","exit","detail","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q3 credentials attribute in the configuration"},"refusedAtAdmission":{"type":"boolean"},"status":{"$ref":"#/$defs/status"},"runId":{"$ref":"#/$defs/runId"},"exit":{"anyOf":[{"type":"integer"},{"type":"null"}]},"detail":{"$ref":"#/$defs/detail"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}},"q4":{"type":"object","additionalProperties":false,"required":["step","outcomeContract","status","refusedBeforeApply","detail","runId","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q4 apply with a digest that is not the saved plan"},"outcomeContract":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},{"type":"null"}]},"status":{"$ref":"#/$defs/status"},"refusedBeforeApply":{"type":"boolean","$comment":"No infrastructure-apply.v1 outcome came back."},"detail":{"anyOf":[{"$ref":"#/$defs/detail"},{"type":"null"}],"$comment":"What the CLI printed when no outcome came back."},"runId":{"$ref":"#/$defs/runId"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}}}};
-const schema2827 = {"type":"object","additionalProperties":false,"required":["step","runId","disposition","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q1 store sentinel"},"runId":{"$ref":"#/$defs/runId"},"disposition":{"$ref":"#/$defs/status"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}};
-const schema2828 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}]};
+const schema2834 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/non-disclosure-record/v1.json","title":"OpenTofu path non-disclosure qualification record","description":"docs/gcp-integration/records/<date>-opentofu-non-disclosure-<time>Z.json: the qualification of the GCP OpenTofu path (credential rule 5, non-disclosure is proven), written by qualify-non-disclosure.mjs and validated before it is written. Q1 stores a random marker that is not a credential, Q2 plans the probe with it, Q3 is the configuration guard, Q4 applies with a digest that is not the saved plan's. It keeps run ids, dispositions and counts, and the marker's SHA-256 only. A record ends after Q1 when the marker was not stored, without a verdict.","type":"object","additionalProperties":false,"required":["record","reference","markerSha256","workspace","startedAt","steps","endedAt"],"properties":{"record":{"const":"opentofu-non-disclosure"},"reference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference","$comment":"The throwaway reference the marker is stored under."},"markerSha256":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace"},"startedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"endedAt":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/scriptInstant"},"steps":{"type":"array","minItems":1,"maxItems":4,"$comment":"Q1 to Q4 in order; only Q1 when the marker was not stored."},"verdict":{"enum":["NON_DISCLOSURE_QUALIFIED","NOT_QUALIFIED"]}},"allOf":[{"$comment":"A verdict follows all four steps; a record without one stopped after Q1.","if":{"required":["verdict"]},"then":{"properties":{"steps":{"type":"array","minItems":4,"prefixItems":[{"$ref":"#/$defs/q1"},{"$ref":"#/$defs/q2"},{"$ref":"#/$defs/q3"},{"$ref":"#/$defs/q4"}],"items":false}}},"else":{"properties":{"steps":{"type":"array","minItems":1,"prefixItems":[{"$ref":"#/$defs/q1"}],"items":false}}}},{"$comment":"Qualified means: the marker appeared nowhere, Q2's plan failed (the marker is no key), and Q4 was refused before anything was applied. Q3 is qualified by its shape: since 2026-11-12 a record holds it only as refused before it was sent.","if":{"required":["verdict"],"properties":{"verdict":{"const":"NON_DISCLOSURE_QUALIFIED"}}},"then":{"properties":{"steps":{"type":"array","items":{"type":"object","properties":{"cliOutputHits":{"const":0},"evidenceHits":{"const":0}}},"allOf":[{"contains":{"type":"object","required":["step","status"],"properties":{"step":{"const":"Q2 plan with the sentinel"},"status":{"const":"PLAN_FAILED"}}}},{"contains":{"type":"object","required":["step","refusedBeforeApply"],"properties":{"step":{"const":"Q4 apply with a digest that is not the saved plan"},"refusedBeforeApply":{"const":true}}}}]}}}}],"$defs":{"runId":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}]},"count":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"status":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]},"detail":{"type":"string","maxLength":400,"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","$comment":"The first 400 characters of what the CLI printed."},"q1":{"type":"object","additionalProperties":false,"required":["step","runId","disposition","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q1 store sentinel"},"runId":{"$ref":"#/$defs/runId"},"disposition":{"$ref":"#/$defs/status"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}},"q2":{"type":"object","additionalProperties":false,"required":["step","status","redactionExercised","runId","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q2 plan with the sentinel"},"status":{"anyOf":[{"enum":["PLANNED","PLAN_FAILED"]},{"type":"null"}]},"redactionExercised":{"type":"boolean","$comment":"The outcome carried [GOOGLE_CREDENTIALS]: the provider echoed the value and the redaction replaced it."},"runId":{"$ref":"#/$defs/runId"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}},"q3":{"$comment":"A configuration that sets a provider credentials attribute. Since 2026-11-12 it is refused by this repository's own check of gcp-infrastructure-plan-request.v1 and never sent (the estate's admission does not enforce that contract's not-pattern: docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md). The first qualification sent it, and recorded what admission did.","oneOf":[{"$ref":"#/$defs/q3Refused"},{"$ref":"#/$defs/q3Sent"}]},"q3Refused":{"type":"object","additionalProperties":false,"required":["step","refusedBeforeSending","contract","violations"],"properties":{"step":{"const":"Q3 credentials attribute in the configuration"},"refusedBeforeSending":{"const":true,"$comment":"The request contract refused it, so it was not sent: qualify-non-disclosure.mjs sends nothing at all when its own check would accept Q3."},"contract":{"const":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json"},"violations":{"type":"array","maxItems":10,"items":{"type":"string","maxLength":300,"pattern":"^(?:/[A-Za-z0-9/_-]*|\\(root\\)) .+$"},"$comment":"The rules the request broke, each with its place and never with the value."}}},"q3Sent":{"type":"object","additionalProperties":false,"required":["step","refusedAtAdmission","status","runId","exit","detail","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q3 credentials attribute in the configuration"},"refusedAtAdmission":{"type":"boolean"},"status":{"$ref":"#/$defs/status"},"runId":{"$ref":"#/$defs/runId"},"exit":{"anyOf":[{"type":"integer"},{"type":"null"}]},"detail":{"$ref":"#/$defs/detail"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}},"q4":{"type":"object","additionalProperties":false,"required":["step","outcomeContract","status","refusedBeforeApply","detail","runId","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q4 apply with a digest that is not the saved plan"},"outcomeContract":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},{"type":"null"}]},"status":{"$ref":"#/$defs/status"},"refusedBeforeApply":{"type":"boolean","$comment":"No infrastructure-apply.v1 outcome came back."},"detail":{"anyOf":[{"$ref":"#/$defs/detail"},{"type":"null"}],"$comment":"What the CLI printed when no outcome came back."},"runId":{"$ref":"#/$defs/runId"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}}}};
+const schema2835 = {"type":"object","additionalProperties":false,"required":["step","runId","disposition","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q1 store sentinel"},"runId":{"$ref":"#/$defs/runId"},"disposition":{"$ref":"#/$defs/status"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}};
+const schema2836 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},{"type":"null"}]};
 
 function validate1571(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -38258,7 +38258,7 @@ return errors === 0;
 }
 validate1571.evaluated = {"dynamicProps":false,"dynamicItems":false};
 
-const schema2830 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]};
+const schema2838 = {"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},{"type":"null"}]};
 
 function validate1573(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -38274,7 +38274,7 @@ const _errs0 = errors;
 let valid0 = false;
 const _errs1 = errors;
 if(typeof data === "string"){
-if(!pattern1391.test(data)){
+if(!pattern1393.test(data)){
 const err0 = {instancePath,schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err0];
@@ -38535,7 +38535,7 @@ return errors === 0;
 }
 validate1570.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2835 = {"type":"object","additionalProperties":false,"required":["step","status","redactionExercised","runId","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q2 plan with the sentinel"},"status":{"anyOf":[{"enum":["PLANNED","PLAN_FAILED"]},{"type":"null"}]},"redactionExercised":{"type":"boolean","$comment":"The outcome carried [GOOGLE_CREDENTIALS]: the provider echoed the value and the redaction replaced it."},"runId":{"$ref":"#/$defs/runId"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}};
+const schema2843 = {"type":"object","additionalProperties":false,"required":["step","status","redactionExercised","runId","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q2 plan with the sentinel"},"status":{"anyOf":[{"enum":["PLANNED","PLAN_FAILED"]},{"type":"null"}]},"redactionExercised":{"type":"boolean","$comment":"The outcome carried [GOOGLE_CREDENTIALS]: the provider echoed the value and the redaction replaced it."},"runId":{"$ref":"#/$defs/runId"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}};
 
 function validate1576(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -38648,7 +38648,7 @@ const _errs4 = errors;
 let valid1 = false;
 const _errs5 = errors;
 if(!((data1 === "PLANNED") || (data1 === "PLAN_FAILED"))){
-const err9 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema2835.properties.status.anyOf[0].enum},message:"must be equal to one of the allowed values"};
+const err9 = {instancePath:instancePath+"/status",schemaPath:"#/properties/status/anyOf/0/enum",keyword:"enum",params:{allowedValues: schema2843.properties.status.anyOf[0].enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -38803,11 +38803,11 @@ return errors === 0;
 }
 validate1576.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema2839 = {"$comment":"A configuration that sets a provider credentials attribute. Since 2026-11-12 it is refused by this repository's own check of gcp-infrastructure-plan-request.v1 and never sent (the estate's admission does not enforce that contract's not-pattern: docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md). The first qualification sent it, and recorded what admission did.","oneOf":[{"$ref":"#/$defs/q3Refused"},{"$ref":"#/$defs/q3Sent"}]};
-const schema2840 = {"type":"object","additionalProperties":false,"required":["step","refusedBeforeSending","contract","violations"],"properties":{"step":{"const":"Q3 credentials attribute in the configuration"},"refusedBeforeSending":{"const":true,"$comment":"The request contract refused it, so it was not sent: qualify-non-disclosure.mjs sends nothing at all when its own check would accept Q3."},"contract":{"const":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json"},"violations":{"type":"array","maxItems":10,"items":{"type":"string","maxLength":300,"pattern":"^(?:/[A-Za-z0-9/_-]*|\\(root\\)) .+$"},"$comment":"The rules the request broke, each with its place and never with the value."}}};
-const pattern1905 = new RegExp("^(?:/[A-Za-z0-9/_-]*|\\(root\\)) .+$", "u");
-const schema2841 = {"type":"object","additionalProperties":false,"required":["step","refusedAtAdmission","status","runId","exit","detail","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q3 credentials attribute in the configuration"},"refusedAtAdmission":{"type":"boolean"},"status":{"$ref":"#/$defs/status"},"runId":{"$ref":"#/$defs/runId"},"exit":{"anyOf":[{"type":"integer"},{"type":"null"}]},"detail":{"$ref":"#/$defs/detail"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}};
-const schema2842 = {"type":"string","maxLength":400,"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","$comment":"The first 400 characters of what the CLI printed."};
+const schema2847 = {"$comment":"A configuration that sets a provider credentials attribute. Since 2026-11-12 it is refused by this repository's own check of gcp-infrastructure-plan-request.v1 and never sent (the estate's admission does not enforce that contract's not-pattern: docs/gcp-integration/records/2026-11-12-opentofu-guard-finding.md). The first qualification sent it, and recorded what admission did.","oneOf":[{"$ref":"#/$defs/q3Refused"},{"$ref":"#/$defs/q3Sent"}]};
+const schema2848 = {"type":"object","additionalProperties":false,"required":["step","refusedBeforeSending","contract","violations"],"properties":{"step":{"const":"Q3 credentials attribute in the configuration"},"refusedBeforeSending":{"const":true,"$comment":"The request contract refused it, so it was not sent: qualify-non-disclosure.mjs sends nothing at all when its own check would accept Q3."},"contract":{"const":"https://www.sidefx.io/contracts/external/sfx-estate/gcp-infrastructure-plan-request/v1.json"},"violations":{"type":"array","maxItems":10,"items":{"type":"string","maxLength":300,"pattern":"^(?:/[A-Za-z0-9/_-]*|\\(root\\)) .+$"},"$comment":"The rules the request broke, each with its place and never with the value."}}};
+const pattern1907 = new RegExp("^(?:/[A-Za-z0-9/_-]*|\\(root\\)) .+$", "u");
+const schema2849 = {"type":"object","additionalProperties":false,"required":["step","refusedAtAdmission","status","runId","exit","detail","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q3 credentials attribute in the configuration"},"refusedAtAdmission":{"type":"boolean"},"status":{"$ref":"#/$defs/status"},"runId":{"$ref":"#/$defs/runId"},"exit":{"anyOf":[{"type":"integer"},{"type":"null"}]},"detail":{"$ref":"#/$defs/detail"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}};
+const schema2850 = {"type":"string","maxLength":400,"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/recordText","$comment":"The first 400 characters of what the CLI printed."};
 
 function validate1583(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -38822,7 +38822,7 @@ evaluated0.items = undefined;
 const _errs4 = errors;
 const _errs5 = errors;
 if(typeof data === "string"){
-if(!pattern1616.test(data)){
+if(!pattern1618.test(data)){
 const err0 = {};
 if(vErrors === null){
 vErrors = [err0];
@@ -39007,7 +39007,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2841.properties, key0))){
+if(!(func80.call(schema2849.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -39334,7 +39334,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1905.test(data4)){
+if(!pattern1907.test(data4)){
 const err10 = {instancePath:instancePath+"/violations/" + i0,schemaPath:"#/$defs/q3Refused/properties/violations/items/pattern",keyword:"pattern",params:{pattern: "^(?:/[A-Za-z0-9/_-]*|\\(root\\)) .+$"},message:"must match pattern \""+"^(?:/[A-Za-z0-9/_-]*|\\(root\\)) .+$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -39431,7 +39431,7 @@ return errors === 0;
 }
 validate1579.evaluated = {"dynamicProps":true,"dynamicItems":false};
 
-const schema2847 = {"type":"object","additionalProperties":false,"required":["step","outcomeContract","status","refusedBeforeApply","detail","runId","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q4 apply with a digest that is not the saved plan"},"outcomeContract":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},{"type":"null"}]},"status":{"$ref":"#/$defs/status"},"refusedBeforeApply":{"type":"boolean","$comment":"No infrastructure-apply.v1 outcome came back."},"detail":{"anyOf":[{"$ref":"#/$defs/detail"},{"type":"null"}],"$comment":"What the CLI printed when no outcome came back."},"runId":{"$ref":"#/$defs/runId"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}};
+const schema2855 = {"type":"object","additionalProperties":false,"required":["step","outcomeContract","status","refusedBeforeApply","detail","runId","cliOutputHits","evidenceChars","evidenceHits"],"properties":{"step":{"const":"Q4 apply with a digest that is not the saved plan"},"outcomeContract":{"anyOf":[{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},{"type":"null"}]},"status":{"$ref":"#/$defs/status"},"refusedBeforeApply":{"type":"boolean","$comment":"No infrastructure-apply.v1 outcome came back."},"detail":{"anyOf":[{"$ref":"#/$defs/detail"},{"type":"null"}],"$comment":"What the CLI printed when no outcome came back."},"runId":{"$ref":"#/$defs/runId"},"cliOutputHits":{"$ref":"#/$defs/count"},"evidenceChars":{"$ref":"#/$defs/count"},"evidenceHits":{"$ref":"#/$defs/count"}}};
 
 function validate1587(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -39535,7 +39535,7 @@ vErrors.push(err8);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2847.properties, key0))){
+if(!(func80.call(schema2855.properties, key0))){
 const err9 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err9];
@@ -39574,7 +39574,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern1570.test(data1)){
+if(!pattern1572.test(data1)){
 const err12 = {instancePath:instancePath+"/outcomeContract",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -40394,7 +40394,7 @@ vErrors.push(err37);
 }
 errors++;
 }
-if(!pattern1585.test(data19)){
+if(!pattern1587.test(data19)){
 const err38 = {instancePath:instancePath+"/reference",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err38];
@@ -40419,7 +40419,7 @@ errors++;
 if(data.markerSha256 !== undefined){
 let data20 = data.markerSha256;
 if(typeof data20 === "string"){
-if(!pattern1386.test(data20)){
+if(!pattern1388.test(data20)){
 const err40 = {instancePath:instancePath+"/markerSha256",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -40444,7 +40444,7 @@ errors++;
 if(data.workspace !== undefined){
 let data21 = data.workspace;
 if(typeof data21 === "string"){
-if(!pattern1544.test(data21)){
+if(!pattern1546.test(data21)){
 const err42 = {instancePath:instancePath+"/workspace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err42];
@@ -40554,7 +40554,7 @@ errors++;
 if(data.verdict !== undefined){
 let data25 = data.verdict;
 if(!((data25 === "NON_DISCLOSURE_QUALIFIED") || (data25 === "NOT_QUALIFIED"))){
-const err51 = {instancePath:instancePath+"/verdict",schemaPath:"#/properties/verdict/enum",keyword:"enum",params:{allowedValues: schema2826.properties.verdict.enum},message:"must be equal to one of the allowed values"};
+const err51 = {instancePath:instancePath+"/verdict",schemaPath:"#/properties/verdict/enum",keyword:"enum",params:{allowedValues: schema2834.properties.verdict.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err51];
 }
@@ -40582,11 +40582,11 @@ validate1569.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_query_build_manifest = validate1593;
-const schema2857 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/query-build-manifest/v1.json","title":"Incident operations query build manifest","description":"scripts/gcp-integration/queries/manifest.json, written by `queries.mjs sources` and validated before it is written; `queries.mjs check` proves the committed copy is what the sources build. It is what the owner approves: per capability, its DSL source and the declared texts of its contracts by digest; per flight, its promise, its steps, the plan digest the estate's record-flight-plan will answer (the SHA-256 of the objective, a NUL and the steps JSON, the rule flight F2's recorded digest reproduces) and a plain statement of its effects; and every call in the order the owner sends it, with what it must answer. Nothing in it has been sent.","type":"object","additionalProperties":false,"required":["$schema","tag","limit","owner","reader","declarations","flights","order"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/query-build-manifest.schema.json"},"tag":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/tag"},"limit":{"type":"integer","minimum":1,"$comment":"The flight size limit in characters (limits.json flightStepsChars); every flight is under it."},"owner":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},"reader":{"type":"object","additionalProperties":false,"required":["capabilityId","dataSource","inputSchemaDigest"],"properties":{"capabilityId":{"const":"sql-database-reader"},"dataSource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"inputSchemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"}}},"declarations":{"type":"array","minItems":1,"maxItems":9,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","dsl","dslChars","dslDigest","statementDigest","inputContract","outputContract","variants"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"dsl":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*\\.dsl$"},"dslChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"dslDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"SHA-256 of the DSL source's UTF-8 text, as compile-capability-dsl and the declare step take it."},"statementDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"inputContract":{"$ref":"#/$defs/declaredContract"},"outputContract":{"$ref":"#/$defs/declaredContract"},"variants":{"type":"array","minItems":2,"maxItems":3,"items":{"enum":["READ","NOT_FOUND","INVALID_REQUEST"]}}}}},"flights":{"type":"array","minItems":1,"maxItems":9,"items":{"type":"object","additionalProperties":false,"required":["code","capabilityId","request","agentId","promiseId","objective","planDigest","steps","stepsJsonChars","effects"],"properties":{"code":{"type":"string","pattern":"^Q[1-9]$"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"request":{"enum":["U19","U20","U21","F02"]},"agentId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"objective":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"planDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"What the owner approves (approve-flight-plan's planDigest): record-flight-plan must answer exactly this, or nothing is approved."},"steps":{"type":"array","minItems":1,"maxItems":20,"uniqueItems":true,"items":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"}},"stepsJsonChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"effects":{"type":"array","minItems":1,"maxItems":12,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"$comment":"A plain statement of what flying it changes and reads, one line each."}}}},"order":{"type":"array","minItems":1,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/file"}}},"$defs":{"declaredContract":{"type":"object","additionalProperties":false,"required":["id","schema","declaredTextDigest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"type":"string","maxLength":200,"pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"},"declaredTextDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"SHA-256 of the declared text, which is the schema digest the estate's details read will name once declared."}}}}};
-const pattern1569 = new RegExp("^[a-z0-9][a-z0-9-]*\\.dsl$", "u");
-const pattern1924 = new RegExp("^Q[1-9]$", "u");
-const schema2866 = {"type":"object","additionalProperties":false,"required":["id","schema","declaredTextDigest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"type":"string","maxLength":200,"pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"},"declaredTextDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"SHA-256 of the declared text, which is the schema digest the estate's details read will name once declared."}}};
-const pattern1571 = new RegExp("^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$", "u");
+const schema2865 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/query-build-manifest/v1.json","title":"Incident operations query build manifest","description":"scripts/gcp-integration/queries/manifest.json, written by `queries.mjs sources` and validated before it is written; `queries.mjs check` proves the committed copy is what the sources build. It is what the owner approves: per capability, its DSL source and the declared texts of its contracts by digest; per flight, its promise, its steps, the plan digest the estate's record-flight-plan will answer (the SHA-256 of the objective, a NUL and the steps JSON, the rule flight F2's recorded digest reproduces) and a plain statement of its effects; and every call in the order the owner sends it, with what it must answer. Nothing in it has been sent.","type":"object","additionalProperties":false,"required":["$schema","tag","limit","owner","reader","declarations","flights","order"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/query-build-manifest.schema.json"},"tag":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/tag"},"limit":{"type":"integer","minimum":1,"$comment":"The flight size limit in characters (limits.json flightStepsChars); every flight is under it."},"owner":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid"},"reader":{"type":"object","additionalProperties":false,"required":["capabilityId","dataSource","inputSchemaDigest"],"properties":{"capabilityId":{"const":"sql-database-reader"},"dataSource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"inputSchemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"}}},"declarations":{"type":"array","minItems":1,"maxItems":9,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","dsl","dslChars","dslDigest","statementDigest","inputContract","outputContract","variants"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"dsl":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*\\.dsl$"},"dslChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"dslDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"SHA-256 of the DSL source's UTF-8 text, as compile-capability-dsl and the declare step take it."},"statementDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"inputContract":{"$ref":"#/$defs/declaredContract"},"outputContract":{"$ref":"#/$defs/declaredContract"},"variants":{"type":"array","minItems":2,"maxItems":3,"items":{"enum":["READ","NOT_FOUND","INVALID_REQUEST"]}}}}},"flights":{"type":"array","minItems":1,"maxItems":9,"items":{"type":"object","additionalProperties":false,"required":["code","capabilityId","request","agentId","promiseId","objective","planDigest","steps","stepsJsonChars","effects"],"properties":{"code":{"type":"string","pattern":"^Q[1-9]$"},"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"request":{"enum":["U19","U20","U21","F02"]},"agentId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"promiseId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId"},"objective":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"planDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"What the owner approves (approve-flight-plan's planDigest): record-flight-plan must answer exactly this, or nothing is approved."},"steps":{"type":"array","minItems":1,"maxItems":20,"uniqueItems":true,"items":{"type":"string","maxLength":120,"pattern":"^[a-z0-9][a-z0-9.-]*$"}},"stepsJsonChars":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/count"},"effects":{"type":"array","minItems":1,"maxItems":12,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"$comment":"A plain statement of what flying it changes and reads, one line each."}}}},"order":{"type":"array","minItems":1,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/file"}}},"$defs":{"declaredContract":{"type":"object","additionalProperties":false,"required":["id","schema","declaredTextDigest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"type":"string","maxLength":200,"pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"},"declaredTextDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"SHA-256 of the declared text, which is the schema digest the estate's details read will name once declared."}}}}};
+const pattern1571 = new RegExp("^[a-z0-9][a-z0-9-]*\\.dsl$", "u");
+const pattern1926 = new RegExp("^Q[1-9]$", "u");
+const schema2874 = {"type":"object","additionalProperties":false,"required":["id","schema","declaredTextDigest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"type":"string","maxLength":200,"pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"},"declaredTextDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"SHA-256 of the declared text, which is the schema digest the estate's details read will name once declared."}}};
+const pattern1573 = new RegExp("^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$", "u");
 
 function validate1594(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -40654,7 +40654,7 @@ vErrors.push(err4);
 }
 errors++;
 }
-if(!pattern1570.test(data0)){
+if(!pattern1572.test(data0)){
 const err5 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err5];
@@ -40689,7 +40689,7 @@ vErrors.push(err7);
 }
 errors++;
 }
-if(!pattern1571.test(data1)){
+if(!pattern1573.test(data1)){
 const err8 = {instancePath:instancePath+"/schema",schemaPath:"#/properties/schema/pattern",keyword:"pattern",params:{pattern: "^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"},message:"must match pattern \""+"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err8];
@@ -40714,7 +40714,7 @@ errors++;
 if(data.declaredTextDigest !== undefined){
 let data2 = data.declaredTextDigest;
 if(typeof data2 === "string"){
-if(!pattern1386.test(data2)){
+if(!pattern1388.test(data2)){
 const err10 = {instancePath:instancePath+"/declaredTextDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -40892,7 +40892,7 @@ vErrors.push(err11);
 }
 errors++;
 }
-if(!pattern1548.test(data1)){
+if(!pattern1550.test(data1)){
 const err12 = {instancePath:instancePath+"/tag",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/tag/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err12];
@@ -41044,7 +41044,7 @@ vErrors.push(err24);
 }
 errors++;
 }
-if(!pattern1552.test(data6)){
+if(!pattern1554.test(data6)){
 const err25 = {instancePath:instancePath+"/reader/dataSource",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err25];
@@ -41069,7 +41069,7 @@ errors++;
 if(data4.inputSchemaDigest !== undefined){
 let data7 = data4.inputSchemaDigest;
 if(typeof data7 === "string"){
-if(!pattern1386.test(data7)){
+if(!pattern1388.test(data7)){
 const err27 = {instancePath:instancePath+"/reader/inputSchemaDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -41245,7 +41245,7 @@ vErrors.push(err42);
 }
 errors++;
 }
-if(!pattern1552.test(data10)){
+if(!pattern1554.test(data10)){
 const err43 = {instancePath:instancePath+"/declarations/" + i0+"/capabilityId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err43];
@@ -41270,7 +41270,7 @@ errors++;
 if(data9.dsl !== undefined){
 let data11 = data9.dsl;
 if(typeof data11 === "string"){
-if(!pattern1569.test(data11)){
+if(!pattern1571.test(data11)){
 const err45 = {instancePath:instancePath+"/declarations/" + i0+"/dsl",schemaPath:"#/properties/declarations/items/properties/dsl/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*\\.dsl$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*\\.dsl$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -41320,7 +41320,7 @@ errors++;
 if(data9.dslDigest !== undefined){
 let data13 = data9.dslDigest;
 if(typeof data13 === "string"){
-if(!pattern1386.test(data13)){
+if(!pattern1388.test(data13)){
 const err49 = {instancePath:instancePath+"/declarations/" + i0+"/dslDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -41345,7 +41345,7 @@ errors++;
 if(data9.statementDigest !== undefined){
 let data14 = data9.statementDigest;
 if(typeof data14 === "string"){
-if(!pattern1386.test(data14)){
+if(!pattern1388.test(data14)){
 const err51 = {instancePath:instancePath+"/declarations/" + i0+"/statementDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err51];
@@ -41406,7 +41406,7 @@ const len1 = data17.length;
 for(let i1=0; i1<len1; i1++){
 let data18 = data17[i1];
 if(!(((data18 === "READ") || (data18 === "NOT_FOUND")) || (data18 === "INVALID_REQUEST"))){
-const err55 = {instancePath:instancePath+"/declarations/" + i0+"/variants/" + i1,schemaPath:"#/properties/declarations/items/properties/variants/items/enum",keyword:"enum",params:{allowedValues: schema2857.properties.declarations.items.properties.variants.items.enum},message:"must be equal to one of the allowed values"};
+const err55 = {instancePath:instancePath+"/declarations/" + i0+"/variants/" + i1,schemaPath:"#/properties/declarations/items/properties/variants/items/enum",keyword:"enum",params:{allowedValues: schema2865.properties.declarations.items.properties.variants.items.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err55];
 }
@@ -41590,7 +41590,7 @@ vErrors.push(err71);
 errors++;
 }
 for(const key3 in data20){
-if(!(func80.call(schema2857.properties.flights.items.properties, key3))){
+if(!(func80.call(schema2865.properties.flights.items.properties, key3))){
 const err72 = {instancePath:instancePath+"/flights/" + i2,schemaPath:"#/properties/flights/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err72];
@@ -41604,7 +41604,7 @@ errors++;
 if(data20.code !== undefined){
 let data21 = data20.code;
 if(typeof data21 === "string"){
-if(!pattern1924.test(data21)){
+if(!pattern1926.test(data21)){
 const err73 = {instancePath:instancePath+"/flights/" + i2+"/code",schemaPath:"#/properties/flights/items/properties/code/pattern",keyword:"pattern",params:{pattern: "^Q[1-9]$"},message:"must match pattern \""+"^Q[1-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err73];
@@ -41649,7 +41649,7 @@ vErrors.push(err76);
 }
 errors++;
 }
-if(!pattern1552.test(data22)){
+if(!pattern1554.test(data22)){
 const err77 = {instancePath:instancePath+"/flights/" + i2+"/capabilityId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err77];
@@ -41674,7 +41674,7 @@ errors++;
 if(data20.request !== undefined){
 let data23 = data20.request;
 if(!((((data23 === "U19") || (data23 === "U20")) || (data23 === "U21")) || (data23 === "F02"))){
-const err79 = {instancePath:instancePath+"/flights/" + i2+"/request",schemaPath:"#/properties/flights/items/properties/request/enum",keyword:"enum",params:{allowedValues: schema2857.properties.flights.items.properties.request.enum},message:"must be equal to one of the allowed values"};
+const err79 = {instancePath:instancePath+"/flights/" + i2+"/request",schemaPath:"#/properties/flights/items/properties/request/enum",keyword:"enum",params:{allowedValues: schema2865.properties.flights.items.properties.request.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err79];
 }
@@ -41707,7 +41707,7 @@ vErrors.push(err81);
 }
 errors++;
 }
-if(!pattern1548.test(data24)){
+if(!pattern1550.test(data24)){
 const err82 = {instancePath:instancePath+"/flights/" + i2+"/agentId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err82];
@@ -41752,7 +41752,7 @@ vErrors.push(err85);
 }
 errors++;
 }
-if(!pattern1548.test(data25)){
+if(!pattern1550.test(data25)){
 const err86 = {instancePath:instancePath+"/flights/" + i2+"/promiseId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/promiseId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err86];
@@ -41822,7 +41822,7 @@ errors++;
 if(data20.planDigest !== undefined){
 let data27 = data20.planDigest;
 if(typeof data27 === "string"){
-if(!pattern1386.test(data27)){
+if(!pattern1388.test(data27)){
 const err92 = {instancePath:instancePath+"/flights/" + i2+"/planDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err92];
@@ -41881,7 +41881,7 @@ vErrors.push(err96);
 }
 errors++;
 }
-if(!pattern1599.test(data29)){
+if(!pattern1601.test(data29)){
 const err97 = {instancePath:instancePath+"/flights/" + i2+"/steps/" + i3,schemaPath:"#/properties/flights/items/properties/steps/items/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err97];
@@ -42196,7 +42196,7 @@ vErrors.push(err122);
 }
 errors++;
 }
-if(!pattern1593.test(data36)){
+if(!pattern1595.test(data36)){
 const err123 = {instancePath:instancePath+"/order/" + i6+"/capability",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/file/properties/capability/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*(?:, [a-z0-9][a-z0-9-]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err123];
@@ -42350,13 +42350,13 @@ validate1593.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_query_wiring = validate1597;
-const schema2877 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/query-wiring/v1.json","title":"Estate query declarations","description":"scripts/gcp-integration/queries/wiring.json: the query capabilities incident operations declares to the estate (docs/incident-operations-plan.md 3.5, 7.6, U19 to U21) and the program board's decision query (track PA, docs/consumer-stability-audit.md F02: read-program-decision), which queries.mjs builds offline into DSL sources and flights. Each capability reads the caller's retained runs' outcomes through the estate's own reader (sql-database-reader on a declared DATA_SOURCE) with one statement of sql/, over three ports: a transformation that composes the reader's request, the reader invoked by its declared PROVIDER, and a transformation that returns the reader's value. Each names its words (intent, outcome, inquiries, scenario), its contracts by $id in contracts/external/sfx-estate/, its variants and its first call, which its flight sends after the declaration is read back. queries.mjs validates this file before it reads anything else.","type":"object","additionalProperties":false,"required":["$schema","$comment","owner","tag","reader","ports","capabilities"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/query-wiring.schema.json"},"$comment":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"owner":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid","$comment":"The owner's principal: every flight call is the owner's, and every first call reads the owner's own retained runs."},"tag":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/tag"},"reader":{"type":"object","additionalProperties":false,"required":["capabilityId","providerId","dataSource","resultColumn","inputContract"],"properties":{"capabilityId":{"const":"sql-database-reader"},"providerId":{"const":"sql-database-reader","$comment":"The declared PROVIDER the store port's invocation names (a provider identity, so the capability's provider conformance holds)."},"dataSource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId","$comment":"The declared DATA_SOURCE whose database holds the run evidence store."},"resultColumn":{"type":"string","pattern":"^[a-z][a-zA-Z0-9]{0,30}$"},"inputContract":{"type":"object","additionalProperties":false,"required":["id","schema","knownSchemaDigest"],"properties":{"id":{"const":"sql-database-reader-request.v1"},"schema":{"const":"https://www.sidefx.io/contracts/external/sfx-estate/sql-database-reader-request/v1.json"},"knownSchemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"The SHA-256 of the reader's declared input text, read from the estate: queries.mjs checks the catalog's copy still digests to it."}}}}},"ports":{"type":"object","additionalProperties":false,"required":["prepare","store","return"],"properties":{"prepare":{"const":"sda-authority-transformation-port.v1"},"store":{"const":"generic-capability-invocation.v1","$comment":"The estate's own identity for invoking a declared capability by its provider (not sda-node-consumer-runtime.v1, which the estate's violation ledger records as debt to move: EV-002)."},"return":{"const":"sda-authority-transformation-port.v1"}}},"capabilities":{"type":"array","minItems":1,"maxItems":9,"x-uniqueBy":"capabilityId","items":{"$ref":"#/$defs/capability"}}},"$defs":{"words":{"type":"string","minLength":1,"maxLength":2000,"pattern":"^[ -~]+$","$comment":"A DSL line's words: printable ASCII on one line (compile-capability-dsl takes ASCII)."},"capability":{"type":"object","additionalProperties":false,"required":["capabilityId","flight","request","dsl","statement","intent","outcome","inquiries","given","when","then","inputContract","outputContract","variants","firstCall"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"flight":{"type":"string","pattern":"^Q[1-9]$","$comment":"Its flight's code: one flight per capability (7.6: each is approved at its own digest)."},"request":{"enum":["U19","U20","U21","F02"],"$comment":"The request it answers: of incident operations' section 11 (U19 to U21), or the consumer-stability audit's finding F02 (a program's progression and assessment are the estate's decisions, track PA)."},"family":{"enum":["incident-query","program-decision"],"$comment":"Whose query it is, which its flight's promise id and words name: absent, incident-query (incident operations 3.5); program-decision for a program board's decision query (track PA)."},"dsl":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*\\.dsl$","$comment":"The DSL source beside queries.mjs, which `queries.mjs sources` writes."},"statement":{"type":"string","pattern":"^sql/[a-z0-9][a-z0-9-]*\\.sql$","$comment":"Its statement, run by the reader with the capability's input bound to @input."},"intent":{"$ref":"#/$defs/words"},"outcome":{"$ref":"#/$defs/words"},"inquiries":{"type":"array","minItems":1,"maxItems":3,"items":{"$ref":"#/$defs/words"}},"given":{"$ref":"#/$defs/words"},"when":{"$ref":"#/$defs/words"},"then":{"$ref":"#/$defs/words"},"inputContract":{"$ref":"#/$defs/contract"},"outputContract":{"$ref":"#/$defs/contract"},"variants":{"type":"array","minItems":2,"maxItems":3,"x-uniqueBy":"variantId","items":{"type":"object","additionalProperties":false,"required":["variantId","classification","terminal"],"properties":{"variantId":{"enum":["READ","NOT_FOUND","INVALID_REQUEST"],"$comment":"The outcome contract's status values."},"classification":{"enum":["success","failure"]},"terminal":{"const":true}}}},"firstCall":{"type":"object","additionalProperties":false,"required":["input","expect","basis"],"properties":{"input":{"type":"object","$comment":"The capability's input, held to its input contract by queries.mjs before anything is written."},"expect":{"enum":["READ","NOT_FOUND"],"$comment":"The status its first call must answer for the owner: nothing of the circuit is retained yet, so READ (empty) or NOT_FOUND."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}}}},"contract":{"type":"object","additionalProperties":false,"required":["id","schema"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"type":"string","maxLength":200,"pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"}}}}};
-const pattern1940 = new RegExp("^[a-z][a-zA-Z0-9]{0,30}$", "u");
-const schema2883 = {"type":"object","additionalProperties":false,"required":["capabilityId","flight","request","dsl","statement","intent","outcome","inquiries","given","when","then","inputContract","outputContract","variants","firstCall"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"flight":{"type":"string","pattern":"^Q[1-9]$","$comment":"Its flight's code: one flight per capability (7.6: each is approved at its own digest)."},"request":{"enum":["U19","U20","U21","F02"],"$comment":"The request it answers: of incident operations' section 11 (U19 to U21), or the consumer-stability audit's finding F02 (a program's progression and assessment are the estate's decisions, track PA)."},"family":{"enum":["incident-query","program-decision"],"$comment":"Whose query it is, which its flight's promise id and words name: absent, incident-query (incident operations 3.5); program-decision for a program board's decision query (track PA)."},"dsl":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*\\.dsl$","$comment":"The DSL source beside queries.mjs, which `queries.mjs sources` writes."},"statement":{"type":"string","pattern":"^sql/[a-z0-9][a-z0-9-]*\\.sql$","$comment":"Its statement, run by the reader with the capability's input bound to @input."},"intent":{"$ref":"#/$defs/words"},"outcome":{"$ref":"#/$defs/words"},"inquiries":{"type":"array","minItems":1,"maxItems":3,"items":{"$ref":"#/$defs/words"}},"given":{"$ref":"#/$defs/words"},"when":{"$ref":"#/$defs/words"},"then":{"$ref":"#/$defs/words"},"inputContract":{"$ref":"#/$defs/contract"},"outputContract":{"$ref":"#/$defs/contract"},"variants":{"type":"array","minItems":2,"maxItems":3,"x-uniqueBy":"variantId","items":{"type":"object","additionalProperties":false,"required":["variantId","classification","terminal"],"properties":{"variantId":{"enum":["READ","NOT_FOUND","INVALID_REQUEST"],"$comment":"The outcome contract's status values."},"classification":{"enum":["success","failure"]},"terminal":{"const":true}}}},"firstCall":{"type":"object","additionalProperties":false,"required":["input","expect","basis"],"properties":{"input":{"type":"object","$comment":"The capability's input, held to its input contract by queries.mjs before anything is written."},"expect":{"enum":["READ","NOT_FOUND"],"$comment":"The status its first call must answer for the owner: nothing of the circuit is retained yet, so READ (empty) or NOT_FOUND."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}}}};
-const schema2885 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[ -~]+$","$comment":"A DSL line's words: printable ASCII on one line (compile-capability-dsl takes ASCII)."};
-const pattern1945 = new RegExp("^sql/[a-z0-9][a-z0-9-]*\\.sql$", "u");
-const pattern1946 = new RegExp("^[ -~]+$", "u");
-const schema2891 = {"type":"object","additionalProperties":false,"required":["id","schema"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"type":"string","maxLength":200,"pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"}}};
+const schema2885 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/query-wiring/v1.json","title":"Estate query declarations","description":"scripts/gcp-integration/queries/wiring.json: the query capabilities incident operations declares to the estate (docs/incident-operations-plan.md 3.5, 7.6, U19 to U21) and the program board's decision query (track PA, docs/consumer-stability-audit.md F02: read-program-decision), which queries.mjs builds offline into DSL sources and flights. Each capability reads the caller's retained runs' outcomes through the estate's own reader (sql-database-reader on a declared DATA_SOURCE) with one statement of sql/, over three ports: a transformation that composes the reader's request, the reader invoked by its declared PROVIDER, and a transformation that returns the reader's value. Each names its words (intent, outcome, inquiries, scenario), its contracts by $id in contracts/external/sfx-estate/, its variants and its first call, which its flight sends after the declaration is read back. queries.mjs validates this file before it reads anything else.","type":"object","additionalProperties":false,"required":["$schema","$comment","owner","tag","reader","ports","capabilities"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/query-wiring.schema.json"},"$comment":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"owner":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid","$comment":"The owner's principal: every flight call is the owner's, and every first call reads the owner's own retained runs."},"tag":{"$ref":"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/tag"},"reader":{"type":"object","additionalProperties":false,"required":["capabilityId","providerId","dataSource","resultColumn","inputContract"],"properties":{"capabilityId":{"const":"sql-database-reader"},"providerId":{"const":"sql-database-reader","$comment":"The declared PROVIDER the store port's invocation names (a provider identity, so the capability's provider conformance holds)."},"dataSource":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId","$comment":"The declared DATA_SOURCE whose database holds the run evidence store."},"resultColumn":{"type":"string","pattern":"^[a-z][a-zA-Z0-9]{0,30}$"},"inputContract":{"type":"object","additionalProperties":false,"required":["id","schema","knownSchemaDigest"],"properties":{"id":{"const":"sql-database-reader-request.v1"},"schema":{"const":"https://www.sidefx.io/contracts/external/sfx-estate/sql-database-reader-request/v1.json"},"knownSchemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"The SHA-256 of the reader's declared input text, read from the estate: queries.mjs checks the catalog's copy still digests to it."}}}}},"ports":{"type":"object","additionalProperties":false,"required":["prepare","store","return"],"properties":{"prepare":{"const":"sda-authority-transformation-port.v1"},"store":{"const":"generic-capability-invocation.v1","$comment":"The estate's own identity for invoking a declared capability by its provider (not sda-node-consumer-runtime.v1, which the estate's violation ledger records as debt to move: EV-002)."},"return":{"const":"sda-authority-transformation-port.v1"}}},"capabilities":{"type":"array","minItems":1,"maxItems":9,"x-uniqueBy":"capabilityId","items":{"$ref":"#/$defs/capability"}}},"$defs":{"words":{"type":"string","minLength":1,"maxLength":2000,"pattern":"^[ -~]+$","$comment":"A DSL line's words: printable ASCII on one line (compile-capability-dsl takes ASCII)."},"capability":{"type":"object","additionalProperties":false,"required":["capabilityId","flight","request","dsl","statement","intent","outcome","inquiries","given","when","then","inputContract","outputContract","variants","firstCall"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"flight":{"type":"string","pattern":"^Q[1-9]$","$comment":"Its flight's code: one flight per capability (7.6: each is approved at its own digest)."},"request":{"enum":["U19","U20","U21","F02"],"$comment":"The request it answers: of incident operations' section 11 (U19 to U21), or the consumer-stability audit's finding F02 (a program's progression and assessment are the estate's decisions, track PA)."},"family":{"enum":["incident-query","program-decision"],"$comment":"Whose query it is, which its flight's promise id and words name: absent, incident-query (incident operations 3.5); program-decision for a program board's decision query (track PA)."},"dsl":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*\\.dsl$","$comment":"The DSL source beside queries.mjs, which `queries.mjs sources` writes."},"statement":{"type":"string","pattern":"^sql/[a-z0-9][a-z0-9-]*\\.sql$","$comment":"Its statement, run by the reader with the capability's input bound to @input."},"intent":{"$ref":"#/$defs/words"},"outcome":{"$ref":"#/$defs/words"},"inquiries":{"type":"array","minItems":1,"maxItems":3,"items":{"$ref":"#/$defs/words"}},"given":{"$ref":"#/$defs/words"},"when":{"$ref":"#/$defs/words"},"then":{"$ref":"#/$defs/words"},"inputContract":{"$ref":"#/$defs/contract"},"outputContract":{"$ref":"#/$defs/contract"},"variants":{"type":"array","minItems":2,"maxItems":3,"x-uniqueBy":"variantId","items":{"type":"object","additionalProperties":false,"required":["variantId","classification","terminal"],"properties":{"variantId":{"enum":["READ","NOT_FOUND","INVALID_REQUEST"],"$comment":"The outcome contract's status values."},"classification":{"enum":["success","failure"]},"terminal":{"const":true}}}},"firstCall":{"type":"object","additionalProperties":false,"required":["input","expect","basis"],"properties":{"input":{"type":"object","$comment":"The capability's input, held to its input contract by queries.mjs before anything is written."},"expect":{"enum":["READ","NOT_FOUND"],"$comment":"The status its first call must answer for the owner: nothing of the circuit is retained yet, so READ (empty) or NOT_FOUND."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}}}},"contract":{"type":"object","additionalProperties":false,"required":["id","schema"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"type":"string","maxLength":200,"pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"}}}}};
+const pattern1942 = new RegExp("^[a-z][a-zA-Z0-9]{0,30}$", "u");
+const schema2891 = {"type":"object","additionalProperties":false,"required":["capabilityId","flight","request","dsl","statement","intent","outcome","inquiries","given","when","then","inputContract","outputContract","variants","firstCall"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"flight":{"type":"string","pattern":"^Q[1-9]$","$comment":"Its flight's code: one flight per capability (7.6: each is approved at its own digest)."},"request":{"enum":["U19","U20","U21","F02"],"$comment":"The request it answers: of incident operations' section 11 (U19 to U21), or the consumer-stability audit's finding F02 (a program's progression and assessment are the estate's decisions, track PA)."},"family":{"enum":["incident-query","program-decision"],"$comment":"Whose query it is, which its flight's promise id and words name: absent, incident-query (incident operations 3.5); program-decision for a program board's decision query (track PA)."},"dsl":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*\\.dsl$","$comment":"The DSL source beside queries.mjs, which `queries.mjs sources` writes."},"statement":{"type":"string","pattern":"^sql/[a-z0-9][a-z0-9-]*\\.sql$","$comment":"Its statement, run by the reader with the capability's input bound to @input."},"intent":{"$ref":"#/$defs/words"},"outcome":{"$ref":"#/$defs/words"},"inquiries":{"type":"array","minItems":1,"maxItems":3,"items":{"$ref":"#/$defs/words"}},"given":{"$ref":"#/$defs/words"},"when":{"$ref":"#/$defs/words"},"then":{"$ref":"#/$defs/words"},"inputContract":{"$ref":"#/$defs/contract"},"outputContract":{"$ref":"#/$defs/contract"},"variants":{"type":"array","minItems":2,"maxItems":3,"x-uniqueBy":"variantId","items":{"type":"object","additionalProperties":false,"required":["variantId","classification","terminal"],"properties":{"variantId":{"enum":["READ","NOT_FOUND","INVALID_REQUEST"],"$comment":"The outcome contract's status values."},"classification":{"enum":["success","failure"]},"terminal":{"const":true}}}},"firstCall":{"type":"object","additionalProperties":false,"required":["input","expect","basis"],"properties":{"input":{"type":"object","$comment":"The capability's input, held to its input contract by queries.mjs before anything is written."},"expect":{"enum":["READ","NOT_FOUND"],"$comment":"The status its first call must answer for the owner: nothing of the circuit is retained yet, so READ (empty) or NOT_FOUND."},"basis":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}}}};
+const schema2893 = {"type":"string","minLength":1,"maxLength":2000,"pattern":"^[ -~]+$","$comment":"A DSL line's words: printable ASCII on one line (compile-capability-dsl takes ASCII)."};
+const pattern1947 = new RegExp("^sql/[a-z0-9][a-z0-9-]*\\.sql$", "u");
+const pattern1948 = new RegExp("^[ -~]+$", "u");
+const schema2899 = {"type":"object","additionalProperties":false,"required":["id","schema"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"type":"string","maxLength":200,"pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"}}};
 
 function validate1599(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -42414,7 +42414,7 @@ vErrors.push(err3);
 }
 errors++;
 }
-if(!pattern1570.test(data0)){
+if(!pattern1572.test(data0)){
 const err4 = {instancePath:instancePath+"/id",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err4];
@@ -42449,7 +42449,7 @@ vErrors.push(err6);
 }
 errors++;
 }
-if(!pattern1571.test(data1)){
+if(!pattern1573.test(data1)){
 const err7 = {instancePath:instancePath+"/schema",schemaPath:"#/properties/schema/pattern",keyword:"pattern",params:{pattern: "^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"},message:"must match pattern \""+"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err7];
@@ -42650,7 +42650,7 @@ vErrors.push(err14);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2883.properties, key0))){
+if(!(func80.call(schema2891.properties, key0))){
 const err15 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err15];
@@ -42684,7 +42684,7 @@ vErrors.push(err17);
 }
 errors++;
 }
-if(!pattern1552.test(data0)){
+if(!pattern1554.test(data0)){
 const err18 = {instancePath:instancePath+"/capabilityId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
@@ -42709,7 +42709,7 @@ errors++;
 if(data.flight !== undefined){
 let data1 = data.flight;
 if(typeof data1 === "string"){
-if(!pattern1924.test(data1)){
+if(!pattern1926.test(data1)){
 const err20 = {instancePath:instancePath+"/flight",schemaPath:"#/properties/flight/pattern",keyword:"pattern",params:{pattern: "^Q[1-9]$"},message:"must match pattern \""+"^Q[1-9]$"+"\""};
 if(vErrors === null){
 vErrors = [err20];
@@ -42734,7 +42734,7 @@ errors++;
 if(data.request !== undefined){
 let data2 = data.request;
 if(!((((data2 === "U19") || (data2 === "U20")) || (data2 === "U21")) || (data2 === "F02"))){
-const err22 = {instancePath:instancePath+"/request",schemaPath:"#/properties/request/enum",keyword:"enum",params:{allowedValues: schema2883.properties.request.enum},message:"must be equal to one of the allowed values"};
+const err22 = {instancePath:instancePath+"/request",schemaPath:"#/properties/request/enum",keyword:"enum",params:{allowedValues: schema2891.properties.request.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err22];
 }
@@ -42747,7 +42747,7 @@ errors++;
 if(data.family !== undefined){
 let data3 = data.family;
 if(!((data3 === "incident-query") || (data3 === "program-decision"))){
-const err23 = {instancePath:instancePath+"/family",schemaPath:"#/properties/family/enum",keyword:"enum",params:{allowedValues: schema2883.properties.family.enum},message:"must be equal to one of the allowed values"};
+const err23 = {instancePath:instancePath+"/family",schemaPath:"#/properties/family/enum",keyword:"enum",params:{allowedValues: schema2891.properties.family.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err23];
 }
@@ -42760,7 +42760,7 @@ errors++;
 if(data.dsl !== undefined){
 let data4 = data.dsl;
 if(typeof data4 === "string"){
-if(!pattern1569.test(data4)){
+if(!pattern1571.test(data4)){
 const err24 = {instancePath:instancePath+"/dsl",schemaPath:"#/properties/dsl/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*\\.dsl$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*\\.dsl$"+"\""};
 if(vErrors === null){
 vErrors = [err24];
@@ -42785,7 +42785,7 @@ errors++;
 if(data.statement !== undefined){
 let data5 = data.statement;
 if(typeof data5 === "string"){
-if(!pattern1945.test(data5)){
+if(!pattern1947.test(data5)){
 const err26 = {instancePath:instancePath+"/statement",schemaPath:"#/properties/statement/pattern",keyword:"pattern",params:{pattern: "^sql/[a-z0-9][a-z0-9-]*\\.sql$"},message:"must match pattern \""+"^sql/[a-z0-9][a-z0-9-]*\\.sql$"+"\""};
 if(vErrors === null){
 vErrors = [err26];
@@ -42830,7 +42830,7 @@ vErrors.push(err29);
 }
 errors++;
 }
-if(!pattern1946.test(data6)){
+if(!pattern1948.test(data6)){
 const err30 = {instancePath:instancePath+"/intent",schemaPath:"#/$defs/words/pattern",keyword:"pattern",params:{pattern: "^[ -~]+$"},message:"must match pattern \""+"^[ -~]+$"+"\""};
 if(vErrors === null){
 vErrors = [err30];
@@ -42875,7 +42875,7 @@ vErrors.push(err33);
 }
 errors++;
 }
-if(!pattern1946.test(data7)){
+if(!pattern1948.test(data7)){
 const err34 = {instancePath:instancePath+"/outcome",schemaPath:"#/$defs/words/pattern",keyword:"pattern",params:{pattern: "^[ -~]+$"},message:"must match pattern \""+"^[ -~]+$"+"\""};
 if(vErrors === null){
 vErrors = [err34];
@@ -42944,7 +42944,7 @@ vErrors.push(err39);
 }
 errors++;
 }
-if(!pattern1946.test(data9)){
+if(!pattern1948.test(data9)){
 const err40 = {instancePath:instancePath+"/inquiries/" + i0,schemaPath:"#/$defs/words/pattern",keyword:"pattern",params:{pattern: "^[ -~]+$"},message:"must match pattern \""+"^[ -~]+$"+"\""};
 if(vErrors === null){
 vErrors = [err40];
@@ -43001,7 +43001,7 @@ vErrors.push(err44);
 }
 errors++;
 }
-if(!pattern1946.test(data10)){
+if(!pattern1948.test(data10)){
 const err45 = {instancePath:instancePath+"/given",schemaPath:"#/$defs/words/pattern",keyword:"pattern",params:{pattern: "^[ -~]+$"},message:"must match pattern \""+"^[ -~]+$"+"\""};
 if(vErrors === null){
 vErrors = [err45];
@@ -43046,7 +43046,7 @@ vErrors.push(err48);
 }
 errors++;
 }
-if(!pattern1946.test(data11)){
+if(!pattern1948.test(data11)){
 const err49 = {instancePath:instancePath+"/when",schemaPath:"#/$defs/words/pattern",keyword:"pattern",params:{pattern: "^[ -~]+$"},message:"must match pattern \""+"^[ -~]+$"+"\""};
 if(vErrors === null){
 vErrors = [err49];
@@ -43091,7 +43091,7 @@ vErrors.push(err52);
 }
 errors++;
 }
-if(!pattern1946.test(data12)){
+if(!pattern1948.test(data12)){
 const err53 = {instancePath:instancePath+"/then",schemaPath:"#/$defs/words/pattern",keyword:"pattern",params:{pattern: "^[ -~]+$"},message:"must match pattern \""+"^[ -~]+$"+"\""};
 if(vErrors === null){
 vErrors = [err53];
@@ -43197,7 +43197,7 @@ errors++;
 if(data16.variantId !== undefined){
 let data17 = data16.variantId;
 if(!(((data17 === "READ") || (data17 === "NOT_FOUND")) || (data17 === "INVALID_REQUEST"))){
-const err61 = {instancePath:instancePath+"/variants/" + i1+"/variantId",schemaPath:"#/properties/variants/items/properties/variantId/enum",keyword:"enum",params:{allowedValues: schema2883.properties.variants.items.properties.variantId.enum},message:"must be equal to one of the allowed values"};
+const err61 = {instancePath:instancePath+"/variants/" + i1+"/variantId",schemaPath:"#/properties/variants/items/properties/variantId/enum",keyword:"enum",params:{allowedValues: schema2891.properties.variants.items.properties.variantId.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err61];
 }
@@ -43210,7 +43210,7 @@ errors++;
 if(data16.classification !== undefined){
 let data18 = data16.classification;
 if(!((data18 === "success") || (data18 === "failure"))){
-const err62 = {instancePath:instancePath+"/variants/" + i1+"/classification",schemaPath:"#/properties/variants/items/properties/classification/enum",keyword:"enum",params:{allowedValues: schema2883.properties.variants.items.properties.classification.enum},message:"must be equal to one of the allowed values"};
+const err62 = {instancePath:instancePath+"/variants/" + i1+"/classification",schemaPath:"#/properties/variants/items/properties/classification/enum",keyword:"enum",params:{allowedValues: schema2891.properties.variants.items.properties.classification.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err62];
 }
@@ -43327,7 +43327,7 @@ errors++;
 if(data20.expect !== undefined){
 let data22 = data20.expect;
 if(!((data22 === "READ") || (data22 === "NOT_FOUND"))){
-const err72 = {instancePath:instancePath+"/firstCall/expect",schemaPath:"#/properties/firstCall/properties/expect/enum",keyword:"enum",params:{allowedValues: schema2883.properties.firstCall.properties.expect.enum},message:"must be equal to one of the allowed values"};
+const err72 = {instancePath:instancePath+"/firstCall/expect",schemaPath:"#/properties/firstCall/properties/expect/enum",keyword:"enum",params:{allowedValues: schema2891.properties.firstCall.properties.expect.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err72];
 }
@@ -43610,7 +43610,7 @@ vErrors.push(err16);
 }
 errors++;
 }
-if(!pattern1548.test(data3)){
+if(!pattern1550.test(data3)){
 const err17 = {instancePath:instancePath+"/tag",schemaPath:"https://www.sidefx.io/contracts/gcp-integration/build-manifest/v1.json#/$defs/tag/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err17];
@@ -43744,7 +43744,7 @@ vErrors.push(err28);
 }
 errors++;
 }
-if(!pattern1552.test(data7)){
+if(!pattern1554.test(data7)){
 const err29 = {instancePath:instancePath+"/reader/dataSource",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err29];
@@ -43769,7 +43769,7 @@ errors++;
 if(data4.resultColumn !== undefined){
 let data8 = data4.resultColumn;
 if(typeof data8 === "string"){
-if(!pattern1940.test(data8)){
+if(!pattern1942.test(data8)){
 const err31 = {instancePath:instancePath+"/reader/resultColumn",schemaPath:"#/properties/reader/properties/resultColumn/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-zA-Z0-9]{0,30}$"},message:"must match pattern \""+"^[a-z][a-zA-Z0-9]{0,30}$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -43863,7 +43863,7 @@ errors++;
 if(data9.knownSchemaDigest !== undefined){
 let data12 = data9.knownSchemaDigest;
 if(typeof data12 === "string"){
-if(!pattern1386.test(data12)){
+if(!pattern1388.test(data12)){
 const err39 = {instancePath:instancePath+"/reader/inputContract/knownSchemaDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err39];
@@ -44075,7 +44075,7 @@ export const validate_store_credential_receipt = validate1358;
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_store_credential_request = validate1603;
-const schema2894 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/store-credential-request/v1.json","title":"store-credential request","description":"The input the GCP tooling sends to the estate capability store-credential (contract store-credential-request.v1) on the SideFX CLI's standard input: the infrastructure key (store-infrastructure-key.mjs) or a random sentinel that is not a credential (its --sentinel-first check, and qualification Q1 in qualify-non-disclosure.mjs). Validated before it is sent; a violation is reported by rule and place, never with the value, because the request carries the secret. The reference must be one the plan and apply requests accept, so a stored credential can be used.","type":"object","additionalProperties":false,"required":["contractId","payload"],"properties":{"contractId":{"const":"store-credential-request.v1"},"payload":{"type":"object","additionalProperties":false,"required":["referenceName","secret","scope"],"properties":{"referenceName":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference"},"secret":{"type":"string","minLength":1,"maxLength":65536,"$comment":"Never recorded, logged or printed. A service account key is about 2.4 KB."},"scope":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"What the credential is for, in words."}}}}};
+const schema2902 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/store-credential-request/v1.json","title":"store-credential request","description":"The input the GCP tooling sends to the estate capability store-credential (contract store-credential-request.v1) on the SideFX CLI's standard input: the infrastructure key (store-infrastructure-key.mjs) or a random sentinel that is not a credential (its --sentinel-first check, and qualification Q1 in qualify-non-disclosure.mjs). Validated before it is sent; a violation is reported by rule and place, never with the value, because the request carries the secret. The reference must be one the plan and apply requests accept, so a stored credential can be used.","type":"object","additionalProperties":false,"required":["contractId","payload"],"properties":{"contractId":{"const":"store-credential-request.v1"},"payload":{"type":"object","additionalProperties":false,"required":["referenceName","secret","scope"],"properties":{"referenceName":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference"},"secret":{"type":"string","minLength":1,"maxLength":65536,"$comment":"Never recorded, logged or printed. A service account key is about 2.4 KB."},"scope":{"type":"string","minLength":1,"maxLength":300,"pattern":"^[^\\u0000-\\u001f\\u007f]+$","$comment":"What the credential is for, in words."}}}}};
 
 function validate1603(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 /*# sourceURL="https://www.sidefx.io/contracts/gcp-integration/store-credential-request/v1.json" */;
@@ -44201,7 +44201,7 @@ vErrors.push(err9);
 }
 errors++;
 }
-if(!pattern1585.test(data2)){
+if(!pattern1587.test(data2)){
 const err10 = {instancePath:instancePath+"/payload/referenceName",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err10];
@@ -44333,10 +44333,10 @@ validate1603.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false
 
 /** @type {((data: unknown, context?: any) => boolean) & {errors?: Array<{instancePath: string, schemaPath: string, keyword: string, message?: string, params: Record<string, any>}> | null}} */
 export const validate_wiring = validate1343;
-const schema2421 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json","title":"GCP OpenTofu path wiring","description":"scripts/gcp-integration/capabilities/wiring.json: the declarations build.mjs assembles for the GCP OpenTofu path: the DEPENDENCY it revises, the operations it adds with their mechanics and PROVIDERs, the runner they are bound on, the capabilities declared from DSL with their input and outcome contracts (by their $id in this repository's catalog, contracts/external/sfx-estate/), what must stay untouched, and the first call. build.mjs validates it before it reads anything else. A digest marked known was read from the estate on the date given; build.mjs checks the live values again before it writes anything.","type":"object","additionalProperties":false,"required":["$schema","owner","dependency","operations","runner","capabilities","untouched","firstCall"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/wiring.schema.json"},"$comment":{"$ref":"#/$defs/note"},"owner":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid","$comment":"The owner's principal, who records, approves and flies every flight."},"dependency":{"type":"object","additionalProperties":false,"required":["objectKind","namespace","id","knownDefinitionDigest","knownAt","existingOperations","meaningAddition","vocabularyCorrection"],"properties":{"objectKind":{"const":"DEPENDENCY"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"knownDefinitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"knownAt":{"$ref":"#/$defs/note"},"existingOperations":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/operationId"},"$comment":"Operations the DEPENDENCY must already have; the build changes nothing in them but their meaning text."},"meaningAddition":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose","$comment":"Appended to the DEPENDENCY's meaning; it begins with a space."},"vocabularyCorrection":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"type":"string","minLength":1,"maxLength":200},"to":{"type":"string","maxLength":200}}}}},"operations":{"type":"array","minItems":1,"x-uniqueBy":"operationId","items":{"type":"object","additionalProperties":false,"required":["operationId","mechanicId","providerId","label","effectClassification","type","assembly","conformanceCapability","userStory"],"properties":{"operationId":{"$ref":"#/$defs/operationId"},"mechanicId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"providerId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"label":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"effectClassification":{"enum":["effect","observation"]},"type":{"$ref":"#/$defs/dotnetName"},"assembly":{"$ref":"#/$defs/dotnetName"},"conformanceCapability":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"userStory":{"$ref":"#/$defs/userStory"}}}},"runner":{"type":"object","additionalProperties":false,"required":["namespace_id","port_id"],"properties":{"namespace_id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"port_id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}}},"capabilities":{"type":"array","minItems":1,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","dsl","inputContract","outputContract","operationPorts","isMcpTooling","variants"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"dsl":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*\\.dsl$","$comment":"The DSL source beside build.mjs."},"inputContract":{"type":"object","additionalProperties":false,"required":["id","schema"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"$ref":"#/$defs/catalogId"}}},"outputContract":{"type":"object","additionalProperties":false,"required":["id","schema","knownSchemaDigest","knownDefinitionDigest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"$ref":"#/$defs/catalogId"},"knownSchemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"The SHA-256 of the declared schema text: the outcome contract is reused, never redeclared."},"knownDefinitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"}}},"operationPorts":{"type":"array","minItems":3,"maxItems":3,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"Acquire, the vault read, then the operation itself: the DSL binds each, and the declared document's third operation is read back."},"isMcpTooling":{"type":"boolean"},"variants":{"type":"array","minItems":1,"x-uniqueBy":"variantId","items":{"type":"object","additionalProperties":false,"required":["variantId","classification","terminal"],"properties":{"variantId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"classification":{"enum":["success","failure"]},"terminal":{"type":"boolean"}}}}}}},"untouched":{"type":"object","additionalProperties":false,"required":["providers","capabilities"],"properties":{"$comment":{"$ref":"#/$defs/note"},"providers":{"type":"object","minProperties":1,"propertyNames":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["definitionDigest","profileDigest","mechanicId"],"properties":{"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"profileDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"mechanicId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}}}},"capabilities":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}}}},"firstCall":{"type":"object","additionalProperties":false,"required":["workspace","configuration","credentialReference"],"properties":{"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace"},"configuration":{"type":"string","maxLength":200,"pattern":"^(?:\\.\\./)*infra/gcp-integration/[a-z0-9][a-z0-9._/-]*\\.tf$","$comment":"The OpenTofu configuration planned first, relative to build.mjs."},"credentialReference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference"}}}},"$defs":{"note":{"type":"string","minLength":1,"maxLength":2000},"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"dotnetName":{"type":"string","maxLength":200,"pattern":"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},"catalogId":{"type":"string","pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$","$comment":"A contract the estate declares, by its $id in this repository's catalog: build.mjs derives the declared text from it."},"userStory":{"type":"object","additionalProperties":false,"required":["actor","intent","outcome"],"properties":{"actor":{"type":"string","minLength":1,"maxLength":200},"intent":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"outcome":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}}}};
-const schema2422 = {"type":"string","minLength":1,"maxLength":2000};
-const schema2443 = {"type":"string","pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$","$comment":"A contract the estate declares, by its $id in this repository's catalog: build.mjs derives the declared text from it."};
-const pattern1584 = new RegExp("^(?:\\.\\./)*infra/gcp-integration/[a-z0-9][a-z0-9._/-]*\\.tf$", "u");
+const schema2429 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://www.sidefx.io/contracts/gcp-integration/wiring/v1.json","title":"GCP OpenTofu path wiring","description":"scripts/gcp-integration/capabilities/wiring.json: the declarations build.mjs assembles for the GCP OpenTofu path: the DEPENDENCY it revises, the operations it adds with their mechanics and PROVIDERs, the runner they are bound on, the capabilities declared from DSL with their input and outcome contracts (by their $id in this repository's catalog, contracts/external/sfx-estate/), what must stay untouched, and the first call. build.mjs validates it before it reads anything else. A digest marked known was read from the estate on the date given; build.mjs checks the live values again before it writes anything.","type":"object","additionalProperties":false,"required":["$schema","owner","dependency","operations","runner","capabilities","untouched","firstCall"],"properties":{"$schema":{"const":"../../../contracts/editor/gcp-integration/wiring.schema.json"},"$comment":{"$ref":"#/$defs/note"},"owner":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/uuid","$comment":"The owner's principal, who records, approves and flies every flight."},"dependency":{"type":"object","additionalProperties":false,"required":["objectKind","namespace","id","knownDefinitionDigest","knownAt","existingOperations","meaningAddition","vocabularyCorrection"],"properties":{"objectKind":{"const":"DEPENDENCY"},"namespace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"knownDefinitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"knownAt":{"$ref":"#/$defs/note"},"existingOperations":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"#/$defs/operationId"},"$comment":"Operations the DEPENDENCY must already have; the build changes nothing in them but their meaning text."},"meaningAddition":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose","$comment":"Appended to the DEPENDENCY's meaning; it begins with a space."},"vocabularyCorrection":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"type":"string","minLength":1,"maxLength":200},"to":{"type":"string","maxLength":200}}}}},"operations":{"type":"array","minItems":1,"x-uniqueBy":"operationId","items":{"type":"object","additionalProperties":false,"required":["operationId","mechanicId","providerId","label","effectClassification","type","assembly","conformanceCapability","userStory"],"properties":{"operationId":{"$ref":"#/$defs/operationId"},"mechanicId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"providerId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"label":{"type":"string","minLength":1,"maxLength":200,"pattern":"^[^\\u0000-\\u001f\\u007f]+$"},"effectClassification":{"enum":["effect","observation"]},"type":{"$ref":"#/$defs/dotnetName"},"assembly":{"$ref":"#/$defs/dotnetName"},"conformanceCapability":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"userStory":{"$ref":"#/$defs/userStory"}}}},"runner":{"type":"object","additionalProperties":false,"required":["namespace_id","port_id"],"properties":{"namespace_id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"port_id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}}},"capabilities":{"type":"array","minItems":1,"x-uniqueBy":"capabilityId","items":{"type":"object","additionalProperties":false,"required":["capabilityId","dsl","inputContract","outputContract","operationPorts","isMcpTooling","variants"],"properties":{"capabilityId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"dsl":{"type":"string","pattern":"^[a-z0-9][a-z0-9-]*\\.dsl$","$comment":"The DSL source beside build.mjs."},"inputContract":{"type":"object","additionalProperties":false,"required":["id","schema"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"$ref":"#/$defs/catalogId"}}},"outputContract":{"type":"object","additionalProperties":false,"required":["id","schema","knownSchemaDigest","knownDefinitionDigest"],"properties":{"id":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId"},"schema":{"$ref":"#/$defs/catalogId"},"knownSchemaDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex","$comment":"The SHA-256 of the declared schema text: the outcome contract is reused, never redeclared."},"knownDefinitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"}}},"operationPorts":{"type":"array","minItems":3,"maxItems":3,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"$comment":"Acquire, the vault read, then the operation itself: the DSL binds each, and the declared document's third operation is read back."},"isMcpTooling":{"type":"boolean"},"variants":{"type":"array","minItems":1,"x-uniqueBy":"variantId","items":{"type":"object","additionalProperties":false,"required":["variantId","classification","terminal"],"properties":{"variantId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code"},"classification":{"enum":["success","failure"]},"terminal":{"type":"boolean"}}}}}}},"untouched":{"type":"object","additionalProperties":false,"required":["providers","capabilities"],"properties":{"$comment":{"$ref":"#/$defs/note"},"providers":{"type":"object","minProperties":1,"propertyNames":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"},"additionalProperties":{"type":"object","additionalProperties":false,"required":["definitionDigest","profileDigest","mechanicId"],"properties":{"definitionDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"profileDigest":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex"},"mechanicId":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}}}},"capabilities":{"type":"array","minItems":1,"uniqueItems":true,"items":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId"}}}},"firstCall":{"type":"object","additionalProperties":false,"required":["workspace","configuration","credentialReference"],"properties":{"workspace":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace"},"configuration":{"type":"string","maxLength":200,"pattern":"^(?:\\.\\./)*infra/gcp-integration/[a-z0-9][a-z0-9._/-]*\\.tf$","$comment":"The OpenTofu configuration planned first, relative to build.mjs."},"credentialReference":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference"}}}},"$defs":{"note":{"type":"string","minLength":1,"maxLength":2000},"operationId":{"type":"string","maxLength":80,"pattern":"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},"dotnetName":{"type":"string","maxLength":200,"pattern":"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},"catalogId":{"type":"string","pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$","$comment":"A contract the estate declares, by its $id in this repository's catalog: build.mjs derives the declared text from it."},"userStory":{"type":"object","additionalProperties":false,"required":["actor","intent","outcome"],"properties":{"actor":{"type":"string","minLength":1,"maxLength":200},"intent":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"},"outcome":{"$ref":"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/prose"}}}}};
+const schema2430 = {"type":"string","minLength":1,"maxLength":2000};
+const schema2451 = {"type":"string","pattern":"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$","$comment":"A contract the estate declares, by its $id in this repository's catalog: build.mjs derives the declared text from it."};
+const pattern1586 = new RegExp("^(?:\\.\\./)*infra/gcp-integration/[a-z0-9][a-z0-9._/-]*\\.tf$", "u");
 
 function validate1344(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -44626,7 +44626,7 @@ vErrors.push(err7);
 errors++;
 }
 for(const key0 in data){
-if(!(func80.call(schema2421.properties, key0))){
+if(!(func80.call(schema2429.properties, key0))){
 const err8 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err8];
@@ -44839,7 +44839,7 @@ vErrors.push(err26);
 }
 errors++;
 }
-if(!pattern1552.test(data5)){
+if(!pattern1554.test(data5)){
 const err27 = {instancePath:instancePath+"/dependency/namespace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err27];
@@ -44884,7 +44884,7 @@ vErrors.push(err30);
 }
 errors++;
 }
-if(!pattern1552.test(data6)){
+if(!pattern1554.test(data6)){
 const err31 = {instancePath:instancePath+"/dependency/id",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err31];
@@ -44909,7 +44909,7 @@ errors++;
 if(data3.knownDefinitionDigest !== undefined){
 let data7 = data3.knownDefinitionDigest;
 if(typeof data7 === "string"){
-if(!pattern1386.test(data7)){
+if(!pattern1388.test(data7)){
 const err33 = {instancePath:instancePath+"/dependency/knownDefinitionDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err33];
@@ -45319,7 +45319,7 @@ vErrors.push(err67);
 errors++;
 }
 for(const key3 in data16){
-if(!(func80.call(schema2421.properties.operations.items.properties, key3))){
+if(!(func80.call(schema2429.properties.operations.items.properties, key3))){
 const err68 = {instancePath:instancePath+"/operations/" + i2,schemaPath:"#/properties/operations/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key3},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err68];
@@ -45388,7 +45388,7 @@ vErrors.push(err73);
 }
 errors++;
 }
-if(!pattern1552.test(data18)){
+if(!pattern1554.test(data18)){
 const err74 = {instancePath:instancePath+"/operations/" + i2+"/mechanicId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err74];
@@ -45433,7 +45433,7 @@ vErrors.push(err77);
 }
 errors++;
 }
-if(!pattern1552.test(data19)){
+if(!pattern1554.test(data19)){
 const err78 = {instancePath:instancePath+"/operations/" + i2+"/providerId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err78];
@@ -45503,7 +45503,7 @@ errors++;
 if(data16.effectClassification !== undefined){
 let data21 = data16.effectClassification;
 if(!((data21 === "effect") || (data21 === "observation"))){
-const err84 = {instancePath:instancePath+"/operations/" + i2+"/effectClassification",schemaPath:"#/properties/operations/items/properties/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2421.properties.operations.items.properties.effectClassification.enum},message:"must be equal to one of the allowed values"};
+const err84 = {instancePath:instancePath+"/operations/" + i2+"/effectClassification",schemaPath:"#/properties/operations/items/properties/effectClassification/enum",keyword:"enum",params:{allowedValues: schema2429.properties.operations.items.properties.effectClassification.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err84];
 }
@@ -45526,7 +45526,7 @@ vErrors.push(err85);
 }
 errors++;
 }
-if(!pattern1561.test(data22)){
+if(!pattern1563.test(data22)){
 const err86 = {instancePath:instancePath+"/operations/" + i2+"/type",schemaPath:"#/$defs/dotnetName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err86];
@@ -45561,7 +45561,7 @@ vErrors.push(err88);
 }
 errors++;
 }
-if(!pattern1561.test(data23)){
+if(!pattern1563.test(data23)){
 const err89 = {instancePath:instancePath+"/operations/" + i2+"/assembly",schemaPath:"#/$defs/dotnetName/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"},message:"must match pattern \""+"^[A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*$"+"\""};
 if(vErrors === null){
 vErrors = [err89];
@@ -45606,7 +45606,7 @@ vErrors.push(err92);
 }
 errors++;
 }
-if(!pattern1552.test(data24)){
+if(!pattern1554.test(data24)){
 const err93 = {instancePath:instancePath+"/operations/" + i2+"/conformanceCapability",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err93];
@@ -45726,7 +45726,7 @@ vErrors.push(err102);
 }
 errors++;
 }
-if(!pattern1552.test(data27)){
+if(!pattern1554.test(data27)){
 const err103 = {instancePath:instancePath+"/runner/namespace_id",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err103];
@@ -45771,7 +45771,7 @@ vErrors.push(err106);
 }
 errors++;
 }
-if(!pattern1552.test(data28)){
+if(!pattern1554.test(data28)){
 const err107 = {instancePath:instancePath+"/runner/port_id",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err107];
@@ -45927,7 +45927,7 @@ vErrors.push(err120);
 }
 errors++;
 }
-if(!pattern1552.test(data31)){
+if(!pattern1554.test(data31)){
 const err121 = {instancePath:instancePath+"/capabilities/" + i3+"/capabilityId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err121];
@@ -45952,7 +45952,7 @@ errors++;
 if(data30.dsl !== undefined){
 let data32 = data30.dsl;
 if(typeof data32 === "string"){
-if(!pattern1569.test(data32)){
+if(!pattern1571.test(data32)){
 const err123 = {instancePath:instancePath+"/capabilities/" + i3+"/dsl",schemaPath:"#/properties/capabilities/items/properties/dsl/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]*\\.dsl$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]*\\.dsl$"+"\""};
 if(vErrors === null){
 vErrors = [err123];
@@ -46022,7 +46022,7 @@ vErrors.push(err128);
 }
 errors++;
 }
-if(!pattern1570.test(data34)){
+if(!pattern1572.test(data34)){
 const err129 = {instancePath:instancePath+"/capabilities/" + i3+"/inputContract/id",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err129];
@@ -46047,7 +46047,7 @@ errors++;
 if(data33.schema !== undefined){
 let data35 = data33.schema;
 if(typeof data35 === "string"){
-if(!pattern1571.test(data35)){
+if(!pattern1573.test(data35)){
 const err131 = {instancePath:instancePath+"/capabilities/" + i3+"/inputContract/schema",schemaPath:"#/$defs/catalogId/pattern",keyword:"pattern",params:{pattern: "^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"},message:"must match pattern \""+"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err131];
@@ -46149,7 +46149,7 @@ vErrors.push(err139);
 }
 errors++;
 }
-if(!pattern1570.test(data37)){
+if(!pattern1572.test(data37)){
 const err140 = {instancePath:instancePath+"/capabilities/" + i3+"/outputContract/id",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/estateContractId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9.-]*\\.v[1-9][0-9]*$"+"\""};
 if(vErrors === null){
 vErrors = [err140];
@@ -46174,7 +46174,7 @@ errors++;
 if(data36.schema !== undefined){
 let data38 = data36.schema;
 if(typeof data38 === "string"){
-if(!pattern1571.test(data38)){
+if(!pattern1573.test(data38)){
 const err142 = {instancePath:instancePath+"/capabilities/" + i3+"/outputContract/schema",schemaPath:"#/$defs/catalogId/pattern",keyword:"pattern",params:{pattern: "^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"},message:"must match pattern \""+"^https://www\\.sidefx\\.io/contracts/external/sfx-estate/[a-z0-9-]+/v[1-9][0-9]*\\.json$"+"\""};
 if(vErrors === null){
 vErrors = [err142];
@@ -46199,7 +46199,7 @@ errors++;
 if(data36.knownSchemaDigest !== undefined){
 let data39 = data36.knownSchemaDigest;
 if(typeof data39 === "string"){
-if(!pattern1386.test(data39)){
+if(!pattern1388.test(data39)){
 const err144 = {instancePath:instancePath+"/capabilities/" + i3+"/outputContract/knownSchemaDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err144];
@@ -46224,7 +46224,7 @@ errors++;
 if(data36.knownDefinitionDigest !== undefined){
 let data40 = data36.knownDefinitionDigest;
 if(typeof data40 === "string"){
-if(!pattern1386.test(data40)){
+if(!pattern1388.test(data40)){
 const err146 = {instancePath:instancePath+"/capabilities/" + i3+"/outputContract/knownDefinitionDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err146];
@@ -46305,7 +46305,7 @@ vErrors.push(err152);
 }
 errors++;
 }
-if(!pattern1552.test(data42)){
+if(!pattern1554.test(data42)){
 const err153 = {instancePath:instancePath+"/capabilities/" + i3+"/operationPorts/" + i4,schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err153];
@@ -46433,7 +46433,7 @@ errors++;
 if(data45.variantId !== undefined){
 let data46 = data45.variantId;
 if(typeof data46 === "string"){
-if(!pattern1391.test(data46)){
+if(!pattern1393.test(data46)){
 const err163 = {instancePath:instancePath+"/capabilities/" + i3+"/variants/" + i6+"/variantId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/code/pattern",keyword:"pattern",params:{pattern: "^[A-Z][A-Z0-9_]{0,79}$"},message:"must match pattern \""+"^[A-Z][A-Z0-9_]{0,79}$"+"\""};
 if(vErrors === null){
 vErrors = [err163];
@@ -46458,7 +46458,7 @@ errors++;
 if(data45.classification !== undefined){
 let data47 = data45.classification;
 if(!((data47 === "success") || (data47 === "failure"))){
-const err165 = {instancePath:instancePath+"/capabilities/" + i3+"/variants/" + i6+"/classification",schemaPath:"#/properties/capabilities/items/properties/variants/items/properties/classification/enum",keyword:"enum",params:{allowedValues: schema2421.properties.capabilities.items.properties.variants.items.properties.classification.enum},message:"must be equal to one of the allowed values"};
+const err165 = {instancePath:instancePath+"/capabilities/" + i3+"/variants/" + i6+"/classification",schemaPath:"#/properties/capabilities/items/properties/variants/items/properties/classification/enum",keyword:"enum",params:{allowedValues: schema2429.properties.capabilities.items.properties.variants.items.properties.classification.enum},message:"must be equal to one of the allowed values"};
 if(vErrors === null){
 vErrors = [err165];
 }
@@ -46654,7 +46654,7 @@ vErrors.push(err181);
 }
 errors++;
 }
-if(!pattern1552.test(key10)){
+if(!pattern1554.test(key10)){
 const err182 = {instancePath:instancePath+"/untouched/providers",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\"",propertyName:key10};
 if(vErrors === null){
 vErrors = [err182];
@@ -46735,7 +46735,7 @@ errors++;
 if(data52.definitionDigest !== undefined){
 let data53 = data52.definitionDigest;
 if(typeof data53 === "string"){
-if(!pattern1386.test(data53)){
+if(!pattern1388.test(data53)){
 const err189 = {instancePath:instancePath+"/untouched/providers/" + key11.replace(/~/g, "~0").replace(/\//g, "~1")+"/definitionDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err189];
@@ -46760,7 +46760,7 @@ errors++;
 if(data52.profileDigest !== undefined){
 let data54 = data52.profileDigest;
 if(typeof data54 === "string"){
-if(!pattern1386.test(data54)){
+if(!pattern1388.test(data54)){
 const err191 = {instancePath:instancePath+"/untouched/providers/" + key11.replace(/~/g, "~0").replace(/\//g, "~1")+"/profileDigest",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/sha256Hex/pattern",keyword:"pattern",params:{pattern: "^[0-9a-f]{64}$"},message:"must match pattern \""+"^[0-9a-f]{64}$"+"\""};
 if(vErrors === null){
 vErrors = [err191];
@@ -46805,7 +46805,7 @@ vErrors.push(err194);
 }
 errors++;
 }
-if(!pattern1552.test(data55)){
+if(!pattern1554.test(data55)){
 const err195 = {instancePath:instancePath+"/untouched/providers/" + key11.replace(/~/g, "~0").replace(/\//g, "~1")+"/mechanicId",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err195];
@@ -46888,7 +46888,7 @@ vErrors.push(err201);
 }
 errors++;
 }
-if(!pattern1552.test(data57)){
+if(!pattern1554.test(data57)){
 const err202 = {instancePath:instancePath+"/untouched/capabilities/" + i7,schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/declaredId/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9:.-]*$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9:.-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err202];
@@ -47002,7 +47002,7 @@ errors++;
 if(data58.workspace !== undefined){
 let data59 = data58.workspace;
 if(typeof data59 === "string"){
-if(!pattern1544.test(data59)){
+if(!pattern1546.test(data59)){
 const err211 = {instancePath:instancePath+"/firstCall/workspace",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/workspace/pattern",keyword:"pattern",params:{pattern: "^[a-z0-9][a-z0-9-]{0,62}$"},message:"must match pattern \""+"^[a-z0-9][a-z0-9-]{0,62}$"+"\""};
 if(vErrors === null){
 vErrors = [err211];
@@ -47037,7 +47037,7 @@ vErrors.push(err213);
 }
 errors++;
 }
-if(!pattern1584.test(data60)){
+if(!pattern1586.test(data60)){
 const err214 = {instancePath:instancePath+"/firstCall/configuration",schemaPath:"#/properties/firstCall/properties/configuration/pattern",keyword:"pattern",params:{pattern: "^(?:\\.\\./)*infra/gcp-integration/[a-z0-9][a-z0-9._/-]*\\.tf$"},message:"must match pattern \""+"^(?:\\.\\./)*infra/gcp-integration/[a-z0-9][a-z0-9._/-]*\\.tf$"+"\""};
 if(vErrors === null){
 vErrors = [err214];
@@ -47082,7 +47082,7 @@ vErrors.push(err217);
 }
 errors++;
 }
-if(!pattern1585.test(data61)){
+if(!pattern1587.test(data61)){
 const err218 = {instancePath:instancePath+"/firstCall/credentialReference",schemaPath:"https://www.sidefx.io/contracts/gcp-integration-defs/v1.json#/$defs/credentialReference/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9._-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err218];

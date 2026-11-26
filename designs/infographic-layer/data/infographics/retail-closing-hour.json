@@ -92,6 +92,15 @@
         ],
         "factFaces": {
           "detail": "Stores"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -9.0,
+            0.9,
+            -4.0
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -154,6 +163,15 @@
         ],
         "factFaces": {
           "detail": "Daily schedule"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -6.64,
+            2.05,
+            -1.8
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -188,6 +206,15 @@
         ],
         "factFaces": {
           "detail": "Arrival concentration"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -5.0,
+            0.85,
+            -2.9
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -223,6 +250,15 @@
         "facing": 12,
         "factFaces": {
           "detail": "Inquiry workload"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -8.1,
+            1.85,
+            2.0
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -254,6 +290,15 @@
         "facing": -12,
         "factFaces": {
           "detail": "Lookback interval"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -5.15,
+            1.05,
+            2.4
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -273,7 +318,7 @@
         "tone": "orange"
       },
       "faces": {
-        "detail": "The route one batch takes; in Spatial every batch of the run stands as its own"
+        "detail": "Every batch of the run, each its own token"
       },
       "spatial": {
         "object": "record",
@@ -284,6 +329,54 @@
         ],
         "factFaces": {
           "detail": "Identity"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -3.3,
+            0.6,
+            -1.9
+          ],
+          "scale": 0.7
+        }
+      }
+    },
+    {
+      "id": "transactions",
+      "role": "node",
+      "object": "stack-node",
+      "box": [
+        46,
+        879,
+        652,
+        74
+      ],
+      "label": "Transactions",
+      "glyph": "document",
+      "vars": {
+        "tone": "teal"
+      },
+      "faces": {
+        "detail": "Transactions a store records a day"
+      },
+      "spatial": {
+        "object": "transaction-chip",
+        "at": [
+          -9.0,
+          0,
+          -3.2
+        ],
+        "factFaces": {
+          "detail": "Transactions a store records a day"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -9.0,
+            0.9,
+            -3.1
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -314,6 +407,15 @@
         ],
         "factFaces": {
           "detail": "Availability objective"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -1.77,
+            1.15,
+            -2.65
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -378,6 +480,15 @@
         ],
         "factFaces": {
           "detail": "Payload"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            1.98,
+            1.05,
+            -2.65
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -468,6 +579,15 @@
         ],
         "factFaces": {
           "detail": "Logical capacity"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -1.6,
+            1.2,
+            -0.9
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -502,6 +622,15 @@
         ],
         "factFaces": {
           "detail": "Regions"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            -3.4,
+            0.6,
+            0.6
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -536,6 +665,15 @@
         ],
         "factFaces": {
           "detail": "Attempt timeout"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            1.48,
+            1.5,
+            2.37
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -570,6 +708,15 @@
         ],
         "factFaces": {
           "detail": "Configured interface"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            4.72,
+            1.2,
+            -0.22
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -634,6 +781,15 @@
         ],
         "factFaces": {
           "detail": "Settlement partners"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            6.7,
+            2.6,
+            -3.6
+          ],
+          "scale": 0.7
         }
       }
     },
@@ -758,6 +914,15 @@
         ],
         "factFaces": {
           "detail": "Historical evidence"
+        },
+        "plaque": {
+          "face": "detail",
+          "at": [
+            4.74,
+            1.85,
+            3.16
+          ],
+          "scale": 0.7
         }
       }
     }
@@ -1128,7 +1293,12 @@
           "open": "awaiting the reply",
           "replied": "replied in time",
           "expired": "past its deadline; the partner may still do the work"
-        }
+        },
+        "carries": "Transactions in it",
+        "held": "{n} since {time}",
+        "transaction": "Transaction",
+        "recorded": "Recorded",
+        "waits": "Waits for its store's next batch"
       }
     },
     "words": {
@@ -1169,15 +1339,35 @@
           "mesh": "box",
           "at": [
             0,
-            3.3,
-            0
+            2.62,
+            -1.48
           ],
           "size": [
-            1.6,
-            0.6,
-            1.6
+            4.4,
+            0.16,
+            0.24
           ],
-          "glow": 0.55
+          "glow": 0.6
+        },
+        "holds": {
+          "carried": "transactions",
+          "object": "transaction-chip",
+          "at": [
+            0.1,
+            0.12,
+            -0.1
+          ],
+          "columns": 10,
+          "rows": 8,
+          "spacing": [
+            0.4,
+            0.08,
+            0.3
+          ],
+          "scale": 1.8,
+          "stands": [
+            "transactions"
+          ]
         },
         "placement": "illustrative"
       },

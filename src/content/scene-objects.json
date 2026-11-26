@@ -628,6 +628,89 @@
         }
       ]
     },
+    "transaction-chip": {
+      "label": "Transaction",
+      "meaning": "One transaction a store recorded and has not yet sent: a slip on the store's floor in the tone of its store's latest batch, until the store's next batch carries it away.",
+      "labelHeight": 0.3,
+      "parts": [
+        {
+          "mesh": "box",
+          "at": [
+            0,
+            0.02,
+            0
+          ],
+          "size": [
+            0.2,
+            0.04,
+            0.14
+          ],
+          "color": "tint",
+          "glow": 0.2
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "slip",
+            "label": "Slip",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              0,
+              0.04,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "box",
+                "at": [
+                  0,
+                  0.045,
+                  0
+                ],
+                "size": [
+                  0.16,
+                  0.01,
+                  0.1
+                ],
+                "color": "white",
+                "glow": 0.1
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "The slip lifts and settles",
+            "seconds": 1.0,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "slip": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "slip": 0.12
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "slip": 0
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
     "work-token": {
       "label": "Batch",
       "meaning": "One item of a run: a batch, in the tone of the state it stands in. A pile of them is exact: one crate a batch.",
