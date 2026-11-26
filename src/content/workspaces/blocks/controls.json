@@ -177,7 +177,6 @@
                 },
                 {
                   "tag": "input",
-                  "class": "ws-control-reach",
                   "attrs": {
                     "type": "range",
                     "min": "@f/min",

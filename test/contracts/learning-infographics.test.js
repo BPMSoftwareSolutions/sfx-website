@@ -28,12 +28,13 @@ import { sheetOf } from '../../src/lib/infographic/sheet.js';
 import { sceneOf } from '../../src/lib/infographic/spatial.js';
 import { validate as validScene } from '../../src/generated/validators/scene.js';
 import { assertContract, contractId } from '../helpers/contracts.js';
-import { assertClientHooks, renderedHookTargets } from '../helpers/markup.js';
+import { assertClientHooks, renderedClasses, renderedHookTargets } from '../helpers/markup.js';
 import { bootIdentity, signIn } from '../helpers/identity.js';
 import { startApp } from '../helpers/server-harness.js';
 import { figureAddresses, figurePageFacts, figurePages, jsonAttributes, layoutsObserved, learningViews, workspaceFigurePage, workspacePageHolds } from '../helpers/workbench-learning.js';
 
 const pageContext = contractId('page-context.schema.json');
+const classesSeen = contractId('observed/rendered-classes.schema.json');
 const layoutsView = contractId('workbench/learning-flow-layouts.schema.json');
 const layoutsSeen = contractId('observed/learning-flow-layouts.schema.json');
 const paths = workbenchPaths(endpoints.adminWorkbench);
@@ -148,6 +149,7 @@ test('every placement draws the one figure, as the observation tests hold it', a
     for (const at of [href, workspaceFigurePage(placement)].filter(Boolean)) {
       const page = await get(at);
       assert.ok(workspacePageHolds(placement, at, page), `${at}: the workspace draws and loads its declared figures`);
+      assertContract(classesSeen, { source: 'page', classes: [...renderedClasses(page)] }, at);
       markup.push(page);
     }
   }
