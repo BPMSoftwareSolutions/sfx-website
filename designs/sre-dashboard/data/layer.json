@@ -18,7 +18,8 @@
     "/public/css/workbench-learning.css",
     "/designs/infographic-layer/styles/infographic.css",
     "/designs/workspace-layer/styles/workspace.css",
-    "/designs/sre-dashboard/styles/dashboard.css"
+    "/designs/sre-dashboard/styles/dashboard.css",
+    "/designs/sre-dashboard/styles/photo-plates.css"
   ],
   "scripts": [
     "/public/js/workspace.js"
@@ -36,6 +37,7 @@
         "workspaces": "Dashboards",
         "workspacesAbout": "Each is one JSON document under the workspace contract, taking its situation from the workspace it watches. Its page is built when it is asked for, after every check, and nothing else exists for it.",
         "proves": [
+          "The four business questions follow a batch from submission through settlement, reconciliation and recovery. Each step links to its evidence. The next six cards pair a photograph and the current reading with a question about interpreting that indicator.",
           "A dashboard is a workspace and nothing else: a JSON document that names the situation it watches (another workspace's file, read where it lives) and declares only what is its own: a time range, the signals, what is derived, and the tiles.",
           "The situation drives the signals: each signal's level, peak share, rows, spikes and span are formulas over the inputs, the math and the decisions, so moving a control on the left moves every chart; the architecture on the right follows the same situation.",
           "Five chart kinds serve every tile (a gauge, a stat with its change and sparkline, a series with its reference, bars, a heatmap), each drawn as inline SVG from values, every color a class of the stylesheet, every word it says recorded and read back by the check.",
@@ -43,7 +45,8 @@
           "The look is the clean finance look: airy rounded tiles, one accent, large numbers with their change in green or red, thin lines over soft gradients, a dotted reference, pill tabs for the range, small muted labels, in Dark and Light.",
           "Everything is native and cheap: the range is a radio group, the situation is a form, the page is a few kilobytes of JSON built in milliseconds, and no page or page data is written for it.",
           "A change lights what it reaches: every tile carries the controls that reach it, from the same impact map, and a change on either panel lights those tiles for five seconds and brings the first into view, so the eye goes to the telemetry the control impacts.",
-          "A tile tells its key drivers: on hover or focus, the situation's controls and the configuration's decisions that reach it, the most direct first, from the same impact map, with no script."
+          "A tile tells its key drivers: on hover or focus, the situation's controls and the configuration's decisions that reach it, the most direct first, from the same impact map, with no script.",
+          "Scaling is configuration: the card of what scales carries the settings its pick offers, in its product's words (the fewest and the most pods or instances, the share busy it scales out at, its size, the requests one holds at once, a queue's workers), each in the page's form with its suggestion; the replicas, CPU, memory and what overflows follow them point by point, so a coach's proposal is a configuration a person sets on the right and sees Health answer."
         ]
       }
     }

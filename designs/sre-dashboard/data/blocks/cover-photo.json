@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "cover-photo",
+  "label": "Cover photograph",
+  "meaning": "A retained photograph that illustrates the subject of a metric. The title and readings remain text from the workspace.",
+  "slots": {
+    "photo": { "kind": "value", "required": true, "about": "The retained photographic plate." },
+    "alt": { "kind": "text", "required": true, "about": "A description of what the photograph shows." }
+  },
+  "parts": [
+    { "tag": "div", "class": "sd-cover-photo", "attrs": { "data-photo": "@photo", "role": "img", "aria-label": "@alt" } }
+  ]
+}

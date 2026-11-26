@@ -1,0 +1,61 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-target",
+  "kind": "mark",
+  "label": "Step: held to the objective",
+  "meaning": "A step held to its objective: an arrow flies in and strikes the bullseye, the target jolts, the arrow quivers, the bullseye flashes and sparks burst out; the arrow stays in. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "stand", "path": {"d": "M46 78 L38 94 M70 78 L78 94", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 4.5, "cap": "round"},
+    {"id": "fletch-up", "joint": "arrow-on", "path": {"d": "M2.5 70.2 L-0.9 60.8 L14.1 55.3 L17.5 64.7 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red"},
+    {"id": "fletch-down", "joint": "arrow-on", "path": {"d": "M2.5 70.2 L5.9 79.6 L20.9 74.1 L17.5 64.7 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red-deep"},
+    {"id": "shaft", "joint": "arrow-on", "path": {"d": "M-0.3 71.2 L58 50", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.ink", "width": 6, "cap": "round"},
+    {"id": "head", "joint": "arrow-on", "path": {"d": "M58 50 L41.4 47.4 L47.1 63 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.ink"},
+    {"id": "ring-1", "joint": "shake", "path": {"d": "M24 50 A34 34 0 1 0 92 50 A34 34 0 1 0 24 50 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "ring-2", "joint": "shake", "path": {"d": "M31 50 A27 27 0 1 0 85 50 A27 27 0 1 0 31 50 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white"},
+    {"id": "ring-3", "joint": "shake", "path": {"d": "M38 50 A20 20 0 1 0 78 50 A20 20 0 1 0 38 50 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge"},
+    {"id": "ring-4", "joint": "shake", "path": {"d": "M45 50 A13 13 0 1 0 71 50 A13 13 0 1 0 45 50 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white"},
+    {"id": "bullseye", "joint": "shake", "path": {"d": "M52 50 A6 6 0 1 0 64 50 A6 6 0 1 0 52 50 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red"},
+    {"id": "gloss", "joint": "shake", "path": {"d": "M31 40 A28 28 0 0 1 52 22", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 3, "opacity": 0.55, "cap": "round"},
+    {"id": "flash", "joint": "flash", "path": {"d": "M44 50 A14 14 0 1 0 72 50 A14 14 0 1 0 44 50 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@spark"},
+    {"id": "burst", "joint": "burst-on", "path": {"d": "M96 50 L104 50 M84.87 23.13 L90.53 17.47 M58 12 L58 4 M31.13 23.13 L25.47 17.47 M20 50 L12 50 M31.13 76.87 L25.47 82.53 M58 88 L58 96 M84.87 76.87 L90.53 82.53", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.spark", "width": 4.5, "cap": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "arrow-x", "label": "Arrow flies across", "type": "prismatic", "axis": "x", "min": -70, "max": 0, "home": 0},
+      {"id": "arrow-y", "label": "Arrow flies up", "type": "prismatic", "axis": "y", "min": 0, "max": 25.5, "home": 0, "parent": "arrow-x"},
+      {"id": "quiver", "label": "Arrow quivers", "type": "revolute", "at": ["w / 2 + 6.4", 52], "min": -9, "max": 9, "home": 0, "parent": "arrow-y"},
+      {"id": "arrow-on", "label": "Arrow shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "quiver"},
+      {"id": "shake", "label": "Target jolts", "type": "scale", "at": ["w / 2 + 6.4", 52], "min": 0.95, "max": 1.12, "home": 1},
+      {"id": "flash", "label": "Bullseye flashes", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "burst", "label": "Sparks spread", "type": "scale", "at": ["w / 2 + 6.4", 52], "min": 0.5, "max": 1.6, "home": 0.5},
+      {"id": "burst-on", "label": "Sparks shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "burst"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Hit the objective",
+        "seconds": 2.2,
+        "keys": [
+          {"at": 0, "joints": {"arrow-x": -70, "arrow-y": 25.5, "quiver": 0, "arrow-on": 0, "shake": 1, "flash": 0, "burst": 0.5, "burst-on": 0}},
+          {"at": 0.06, "joints": {"arrow-x": -70, "arrow-y": 25.5, "arrow-on": 1}},
+          {"at": 0.22, "joints": {"arrow-x": -52, "arrow-y": 18.9}},
+          {"at": 0.32, "joints": {"arrow-x": -18, "arrow-y": 6.6}},
+          {"at": 0.36, "joints": {"arrow-x": 0, "arrow-y": 0, "shake": 1, "flash": 0, "burst": 0.5, "burst-on": 0, "quiver": 0}},
+          {"at": 0.42, "joints": {"shake": 1.1, "flash": 1, "quiver": 9}},
+          {"at": 0.46, "joints": {"burst": 1.1, "burst-on": 1}},
+          {"at": 0.49, "joints": {"shake": 0.96, "quiver": -7}},
+          {"at": 0.56, "joints": {"shake": 1, "quiver": 5}},
+          {"at": 0.63, "joints": {"quiver": -3}},
+          {"at": 0.7, "joints": {"quiver": 1.5}},
+          {"at": 0.76, "joints": {"quiver": 0, "flash": 0, "burst": 1.6, "burst-on": 0}},
+          {"at": 1, "joints": {"burst": 0.5}}
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-balance",
+  "kind": "mark",
+  "label": "Step: weigh one side against the other",
+  "meaning": "A step that weighs one share against another: tokens drop onto the right pan of a balance, the beam tips toward them, overshoots and settles, and both pans stay level as they hang. On a lit disc in its tone; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "post", "path": {"d": "M50 30 V82 M36 85 H64", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 5, "cap": "round"},
+    {"id": "beam", "joint": "beam", "path": {"d": "M18 30 H82", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 5, "cap": "round"},
+    {"id": "pivot", "path": {"d": "M45 30 A5 5 0 1 0 55 30 A5 5 0 1 0 45 30 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@gold", "stroke": "$feature.tones.{tone}.icon", "width": 2},
+    {"id": "left-strings", "joint": "pan-left", "path": {"d": "M18 30 L9 54 M18 30 L27 54", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 2},
+    {"id": "left-token", "joint": "pan-left", "path": {"d": "M13 45 H23 V54 H13 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@crate"},
+    {"id": "left-pan", "joint": "pan-left", "path": {"d": "M4 54 H32 Q30 62 18 62 Q6 62 4 54 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glow", "stroke": "$feature.tones.{tone}.icon", "width": 2.5, "join": "round"},
+    {"id": "right-strings", "joint": "pan-right", "path": {"d": "M82 30 L73 54 M82 30 L91 54", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 2},
+    {"id": "right-tokens", "joint": "tokens-on", "path": {"d": "M71 47 H79 V54 H71 Z M80 47 H88 V54 H80 Z M89 47 H95 V54 H89 Z M75 40 H83 V47 H75 Z M84 40 H92 V47 H84 Z M79 33 H87 V40 H79 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge", "stroke": "$feature.white", "width": 1},
+    {"id": "right-pan", "joint": "pan-right", "path": {"d": "M68 54 H96 Q94 62 82 62 Q70 62 68 54 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glow", "stroke": "$feature.tones.{tone}.icon", "width": 2.5, "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "beam", "label": "Beam tips", "type": "revolute", "at": ["w / 2", 36], "min": 0, "max": 17, "home": 0},
+      {"id": "pan-left", "label": "Left pan hangs", "type": "revolute", "at": ["w / 2 - 25.6", 36], "min": -17, "max": 0, "home": 0, "parent": "beam"},
+      {"id": "pan-right", "label": "Right pan hangs", "type": "revolute", "at": ["w / 2 + 25.6", 36], "min": -17, "max": 0, "home": 0, "parent": "beam"},
+      {"id": "tokens", "label": "Tokens drop", "type": "prismatic", "axis": "y", "min": -26, "max": 0, "home": 0, "parent": "pan-right"},
+      {"id": "tokens-on", "label": "Tokens shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "tokens"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Weigh the shares",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "beam": 0, "pan-left": 0, "pan-right": 0, "tokens": -26, "tokens-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1, "tokens-on": 1}},
+          {"at": 0.4, "joints": {"tokens": 0, "beam": 0, "pan-left": 0, "pan-right": 0}},
+          {"at": 0.6, "joints": {"beam": 17, "pan-left": -17, "pan-right": -17}},
+          {"at": 0.7, "joints": {"beam": 11, "pan-left": -11, "pan-right": -11}},
+          {"at": 0.8, "joints": {"beam": 14, "pan-left": -14, "pan-right": -14}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

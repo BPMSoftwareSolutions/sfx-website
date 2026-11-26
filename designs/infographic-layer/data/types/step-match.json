@@ -1,0 +1,59 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-match",
+  "kind": "mark",
+  "label": "Step: the lines match",
+  "meaning": "A step where two records are matched line by line: a ruler slides down a store receipt and a partner statement side by side, each pair of lines lights green and joins as it passes, and an equals badge pops. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "receipt", "path": {"d": "M14 18 H44 V76 L40 79 L36 76 L32 79 L28 76 L24 79 L20 76 L16 79 L14 76 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.2, "join": "round"},
+    {"id": "statement", "path": {"d": "M56 18 H86 V78 H56 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.2},
+    {"id": "lines", "path": {"d": "M19 32 H39 M19 46 H39 M19 60 H39 M61 32 H81 M61 46 H81 M61 60 H81", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 3, "cap": "round"},
+    {"id": "pair-1", "joint": "pair-1", "path": {"d": "M19 32 H39 M61 32 H81 M43 32 H57", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.green", "width": 3.5, "cap": "round"},
+    {"id": "pair-2", "joint": "pair-2", "path": {"d": "M19 46 H39 M61 46 H81 M43 46 H57", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.green", "width": 3.5, "cap": "round"},
+    {"id": "pair-3", "joint": "pair-3", "path": {"d": "M19 60 H39 M61 60 H81 M43 60 H57", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.green", "width": 3.5, "cap": "round"},
+    {"id": "ruler", "joint": "ruler", "path": {"d": "M8 24 H92 V36 H8 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glint", "fillOpacity": 0.6, "stroke": "$feature.tones.{tone}.edge", "width": 1.5},
+    {"id": "ruler-ticks", "joint": "ruler", "path": {"d": "M14 24 V28 M22 24 V30 M30 24 V28 M38 24 V30 M46 24 V28 M54 24 V30 M62 24 V28 M70 24 V30 M78 24 V28 M86 24 V30", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 1.5},
+    {"id": "equal-disc", "joint": "equal-on", "path": {"d": "M39 86 A11 11 0 1 0 61 86 A11 11 0 1 0 39 86 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go", "stroke": "$feature.white", "width": 2.5},
+    {"id": "equal-sign", "joint": "equal-on", "path": {"d": "M44.5 83 H55.5 M44.5 89 H55.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 3.5, "cap": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "ruler", "label": "Ruler slides down", "type": "prismatic", "axis": "y", "min": 0, "max": 28, "home": 0},
+      {"id": "pair-1", "label": "First lines match", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "pair-2", "label": "Second lines match", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "pair-3", "label": "Third lines match", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "equal", "label": "Equal", "type": "scale", "at": ["w / 2", 80.8], "min": 0.01, "max": 1.25, "home": 0.01},
+      {"id": "equal-on", "label": "Equal shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "equal"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Match line by line",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "ruler": 0, "pair-1": 0, "pair-2": 0, "pair-3": 0, "equal": 0.01, "equal-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.1, "joints": {"ruler": 0}},
+          {"at": 0.14, "joints": {"pair-1": 0}},
+          {"at": 0.2, "joints": {"pair-1": 1}},
+          {"at": 0.36, "joints": {"pair-2": 0}},
+          {"at": 0.42, "joints": {"pair-2": 1}},
+          {"at": 0.54, "joints": {"pair-3": 0}},
+          {"at": 0.6, "joints": {"pair-3": 1}},
+          {"at": 0.7, "joints": {"ruler": 28}},
+          {"at": 0.74, "joints": {"equal": 0.01, "equal-on": 0}},
+          {"at": 0.84, "joints": {"equal": 1.25, "equal-on": 1}},
+          {"at": 0.9, "joints": {"equal": 1}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-gate",
+  "kind": "mark",
+  "label": "Step: the gateway admits",
+  "meaning": "A step where a gateway admits work: a batch slides up to a shield's barrier, it lifts, the batch passes, it drops, and a green check pops with a spreading ring. On a lit disc, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "shield", "path": {"d": "M50 8 L84 20 V46 C84 68 70 82 50 92 C30 82 16 68 16 46 V20 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@liquid", "stroke": "$feature.tones.{tone}.icon", "width": 3.5, "join": "round"},
+    {"id": "shield-inner", "path": {"d": "M50 17 L76 26 V46 C76 63 65 74 50 82 C35 74 24 63 24 46 V26 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "fillOpacity": 0.93},
+    {"id": "shield-gloss", "path": {"d": "M50 12 L80 23", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 2.5, "opacity": 0.6, "cap": "round"},
+    {"id": "batch", "joint": "batch-on", "path": {"d": "M-16 38 H4 V64 H-16 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.5, "join": "round"},
+    {"id": "batch-lines", "joint": "batch-on", "path": {"d": "M-12 45 H0 M-12 51 H0 M-12 57 H-4", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2.5, "cap": "round"},
+    {"id": "post", "path": {"d": "M24 47 H32 V60 H24 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "arm", "joint": "arm", "path": {"d": "M26 48 H76 Q78 48 78 50 V54 Q78 56 76 56 H26 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red", "stroke": "$anim.red-deep", "width": 1.5},
+    {"id": "arm-stripes", "joint": "arm", "path": {"d": "M38 48 L34 56 M50 48 L46 56 M62 48 L58 56 M74 48 L70 56", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 3.5},
+    {"id": "ring", "joint": "ring-on", "path": {"d": "M28 46 A22 22 0 1 0 72 46 A22 22 0 1 0 28 46 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.green", "width": 3.5},
+    {"id": "check-disc", "joint": "check-on", "path": {"d": "M35 46 A15 15 0 1 0 65 46 A15 15 0 1 0 35 46 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go", "stroke": "$feature.white", "width": 2.5},
+    {"id": "check", "joint": "check-on", "path": {"d": "M43 46.5 L48 51.5 L58 40.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 4.5, "cap": "round", "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "arm", "label": "Barrier", "type": "revolute", "at": ["w / 2 - 17.6", 53.6], "min": -80, "max": 0, "home": 0},
+      {"id": "batch", "label": "Batch", "type": "prismatic", "axis": "x", "min": 0, "max": 92, "home": 0},
+      {"id": "batch-on", "label": "Batch shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "batch"},
+      {"id": "check", "label": "Check", "type": "scale", "at": ["w / 2", 48.8], "min": 0.01, "max": 1.25, "home": 0.01},
+      {"id": "check-on", "label": "Check shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "check"},
+      {"id": "ring", "label": "Ring spreads", "type": "scale", "at": ["w / 2", 48.8], "min": 0.6, "max": 1.8, "home": 0.6},
+      {"id": "ring-on", "label": "Ring shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "ring"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Admit the batch",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "arm": 0, "batch": 0, "batch-on": 0, "check": 0.01, "check-on": 0, "ring": 0.6, "ring-on": 0}},
+          {"at": 0.05, "joints": {"glow": 1, "batch-on": 1}},
+          {"at": 0.28, "joints": {"batch": 20, "arm": 0}},
+          {"at": 0.4, "joints": {"arm": -80, "batch": 20}},
+          {"at": 0.62, "joints": {"batch": 92, "arm": -80, "batch-on": 1}},
+          {"at": 0.66, "joints": {"batch-on": 0}},
+          {"at": 0.72, "joints": {"check": 0.01, "check-on": 0}},
+          {"at": 0.76, "joints": {"arm": 0, "ring-on": 0}},
+          {"at": 0.8, "joints": {"ring": 0.6, "ring-on": 1}},
+          {"at": 0.82, "joints": {"check": 1.25, "check-on": 1}},
+          {"at": 0.9, "joints": {"check": 1}},
+          {"at": 1, "joints": {"glow": 0, "batch": 0, "ring": 1.8, "ring-on": 0}}
+        ]
+      }
+    }
+  }
+}

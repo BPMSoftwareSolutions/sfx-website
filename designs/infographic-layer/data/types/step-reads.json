@@ -1,0 +1,58 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-reads",
+  "kind": "mark",
+  "label": "Step: status reads pour in",
+  "meaning": "A step where status reads pour in: two waves of read requests stream into a status screen and vanish behind it, the screen's eye pulses with each wave, and its status line lights green. On a lit disc in its tone; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "wave-1", "joint": "wave-1-on", "path": {"d": "M0.5 40 A3.5 3.5 0 1 0 7.5 40 A3.5 3.5 0 1 0 0.5 40 Z M-9.5 50 A3.5 3.5 0 1 0 -2.5 50 A3.5 3.5 0 1 0 -9.5 50 Z M-19.5 60 A3.5 3.5 0 1 0 -12.5 60 A3.5 3.5 0 1 0 -19.5 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge"},
+    {"id": "wave-2", "joint": "wave-2-on", "path": {"d": "M0.5 46 A3.5 3.5 0 1 0 7.5 46 A3.5 3.5 0 1 0 0.5 46 Z M-9.5 56 A3.5 3.5 0 1 0 -2.5 56 A3.5 3.5 0 1 0 -9.5 56 Z M-19.5 36 A3.5 3.5 0 1 0 -12.5 36 A3.5 3.5 0 1 0 -19.5 36 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "stand", "path": {"d": "M44 72 H56 V82 H44 Z M32 82 H68 Q70 82 70 84 V86 H30 V84 Q30 82 32 82 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "screen", "path": {"d": "M18 22 H82 Q87 22 87 27 V67 Q87 72 82 72 H18 Q13 72 13 67 V27 Q13 22 18 22 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "glass", "path": {"d": "M19 28 H81 V66 H19 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo"},
+    {"id": "rows", "path": {"d": "M25 36 H54 M25 46 H50 M25 56 H46", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 4, "cap": "round"},
+    {"id": "status", "joint": "status", "path": {"d": "M25 36 H54", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.green", "width": 4.5, "cap": "round"},
+    {"id": "eye", "joint": "eye", "path": {"d": "M58 52 Q67 42 76 52 Q67 62 58 52 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.icon", "width": 2.5, "join": "round"},
+    {"id": "pupil", "joint": "eye", "path": {"d": "M63.5 52 A3.5 3.5 0 1 0 70.5 52 A3.5 3.5 0 1 0 63.5 52 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "wave-1", "label": "First reads arrive", "type": "prismatic", "axis": "x", "min": 0, "max": 34, "home": 0},
+      {"id": "wave-1-on", "label": "First reads shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "wave-1"},
+      {"id": "wave-2", "label": "More reads arrive", "type": "prismatic", "axis": "x", "min": 0, "max": 34, "home": 0},
+      {"id": "wave-2-on", "label": "More reads shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "wave-2"},
+      {"id": "eye", "label": "Eye pulses", "type": "scale", "at": ["w / 2 + 13.6", 53.6], "min": 1, "max": 1.3, "home": 1},
+      {"id": "status", "label": "Status shown", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Pour the status reads in",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "wave-1": 0, "wave-1-on": 0, "wave-2": 0, "wave-2-on": 0, "eye": 1, "status": 0}},
+          {"at": 0.05, "joints": {"glow": 1, "wave-1-on": 1}},
+          {"at": 0.3, "joints": {"eye": 1}},
+          {"at": 0.36, "joints": {"eye": 1.3}},
+          {"at": 0.4, "joints": {"wave-2": 0, "wave-2-on": 0}},
+          {"at": 0.42, "joints": {"wave-2-on": 1}},
+          {"at": 0.44, "joints": {"eye": 1}},
+          {"at": 0.45, "joints": {"wave-1": 34}},
+          {"at": 0.5, "joints": {"status": 0}},
+          {"at": 0.56, "joints": {"status": 1}},
+          {"at": 0.66, "joints": {"eye": 1}},
+          {"at": 0.72, "joints": {"eye": 1.3}},
+          {"at": 0.8, "joints": {"wave-2": 34, "eye": 1}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-pods",
+  "kind": "mark",
+  "label": "Step: pods give capacity",
+  "meaning": "A step where running units give capacity: scale-out arrows rise, three pods pop up one on another with their lamps lit, and the capacity line they give lights above them. On a lit disc in its tone, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "capacity", "joint": "capacity", "path": {"d": "M10 18 H90", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.green", "width": 3.5, "dash": [5, 4], "cap": "round"},
+    {"id": "floor", "path": {"d": "M14 84 H86", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 3.5, "cap": "round"},
+    {"id": "pod-1", "joint": "pod-1", "path": {"d": "M24 66 H72 Q76 66 76 70 V78 Q76 82 72 82 H24 Q20 82 20 78 V70 Q20 66 24 66 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@crate", "stroke": "$feature.tones.{tone}.icon", "width": 1.5},
+    {"id": "pod-1-lamp", "joint": "pod-1", "path": {"d": "M64 74 A3 3 0 1 0 70 74 A3 3 0 1 0 64 74 Z M26 72 H50 M26 76 H44", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.green-light", "stroke": "$feature.tones.{tone}.glint", "width": 1.5},
+    {"id": "pod-2", "joint": "pod-2", "path": {"d": "M24 48 H72 Q76 48 76 52 V60 Q76 64 72 64 H24 Q20 64 20 60 V52 Q20 48 24 48 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@crate", "stroke": "$feature.tones.{tone}.icon", "width": 1.5},
+    {"id": "pod-2-lamp", "joint": "pod-2", "path": {"d": "M64 56 A3 3 0 1 0 70 56 A3 3 0 1 0 64 56 Z M26 54 H50 M26 58 H44", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.green-light", "stroke": "$feature.tones.{tone}.glint", "width": 1.5},
+    {"id": "pod-3", "joint": "pod-3", "path": {"d": "M24 30 H72 Q76 30 76 34 V42 Q76 46 72 46 H24 Q20 46 20 42 V34 Q20 30 24 30 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@crate", "stroke": "$feature.tones.{tone}.icon", "width": 1.5},
+    {"id": "pod-3-lamp", "joint": "pod-3", "path": {"d": "M64 38 A3 3 0 1 0 70 38 A3 3 0 1 0 64 38 Z M26 36 H50 M26 40 H44", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.green-light", "stroke": "$feature.tones.{tone}.glint", "width": 1.5},
+    {"id": "scale-out", "joint": "scale-out", "path": {"d": "M86 70 V44 M80 50 L86 44 L92 50 M86 40 V30 M80 36 L86 30 L92 36", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 3.5, "cap": "round", "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "pod-1", "label": "First pod", "type": "scale", "at": ["w / 2 - 1.6", 71.2], "min": 0.01, "max": 1.15, "home": 1},
+      {"id": "pod-2", "label": "Second pod", "type": "scale", "at": ["w / 2 - 1.6", 56.8], "min": 0.01, "max": 1.15, "home": 1},
+      {"id": "pod-3", "label": "Third pod", "type": "scale", "at": ["w / 2 - 1.6", 42.4], "min": 0.01, "max": 1.15, "home": 1},
+      {"id": "scale-out", "label": "Scaling out", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "capacity", "label": "Capacity line", "type": "light", "min": 0, "max": 1, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "Scale out to capacity",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "pod-1": 0.01, "pod-2": 0.01, "pod-3": 0.01, "scale-out": 0, "capacity": 0}},
+          {"at": 0.06, "joints": {"glow": 1, "scale-out": 1}},
+          {"at": 0.1, "joints": {"pod-1": 0.01}},
+          {"at": 0.2, "joints": {"pod-1": 1.15}},
+          {"at": 0.26, "joints": {"pod-1": 1, "pod-2": 0.01}},
+          {"at": 0.36, "joints": {"pod-2": 1.15}},
+          {"at": 0.42, "joints": {"pod-2": 1, "pod-3": 0.01}},
+          {"at": 0.52, "joints": {"pod-3": 1.15}},
+          {"at": 0.58, "joints": {"pod-3": 1, "scale-out": 1}},
+          {"at": 0.62, "joints": {"capacity": 0}},
+          {"at": 0.64, "joints": {"scale-out": 0}},
+          {"at": 0.7, "joints": {"capacity": 1}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

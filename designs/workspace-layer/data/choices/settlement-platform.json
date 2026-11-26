@@ -73,6 +73,37 @@
           "glyph": "layers"
         }
       },
+      "settings": {
+        "pod-floor": {
+          "label": "Fewest pods",
+          "unit": "pods",
+          "glyph": "layers",
+          "about": "The autoscaler's minimum replicas: it never scales in below this many, whatever the load."
+        },
+        "pod-max": {
+          "label": "Most pods",
+          "unit": "pods",
+          "glyph": "stages",
+          "about": "The autoscaler's maximum replicas: it never scales out past this many; past it the load waits, then fails."
+        },
+        "pod-target": {
+          "label": "Scale out at CPU",
+          "unit": "% busy",
+          "glyph": "target",
+          "about": "The autoscaler's target: it adds a pod when the pods' average CPU passes this share, and removes one when the load falls back."
+        },
+        "pod-size": {
+          "label": "Pod size",
+          "glyph": "blocks",
+          "about": "The CPU and memory each pod requests: its CPU sets what it serves, its memory what it can hold."
+        },
+        "pod-slots": {
+          "label": "Requests a pod holds at once",
+          "unit": "requests",
+          "glyph": "parallel",
+          "about": "The server's concurrency: a request past it waits for a slot, and a direct partner call holds its slot until the reply."
+        }
+      },
       "short": "GKE"
     },
     "cloud-run": {
@@ -102,6 +133,37 @@
           "digits": 0,
           "about": "Of what runs the service, at the moment.",
           "glyph": "layers"
+        }
+      },
+      "settings": {
+        "pod-floor": {
+          "label": "Fewest instances",
+          "unit": "instances",
+          "glyph": "layers",
+          "about": "Minimum instances: kept warm whatever the load, so a closing never waits for one to start."
+        },
+        "pod-max": {
+          "label": "Most instances",
+          "unit": "instances",
+          "glyph": "stages",
+          "about": "Maximum instances: Cloud Run never starts more; past it a request waits, then fails."
+        },
+        "pod-target": {
+          "label": "Scale out at",
+          "unit": "% busy",
+          "glyph": "target",
+          "about": "Cloud Run starts an instance when the instances' CPU or concurrency passes this share, and stops one when the load falls back."
+        },
+        "pod-size": {
+          "label": "Instance size",
+          "glyph": "blocks",
+          "about": "The CPU and memory each instance is given: its CPU sets what it serves, its memory what it can hold."
+        },
+        "pod-slots": {
+          "label": "Requests an instance holds at once",
+          "unit": "requests",
+          "glyph": "parallel",
+          "about": "Concurrency: Cloud Run sends an instance no more than this many requests at once, and scales on it."
         }
       },
       "short": "Cloud Run"
@@ -364,6 +426,14 @@
           "glyph": "hourglass",
           "about": "Batches waiting in the queue for a partner."
         }
+      },
+      "settings": {
+        "workers": {
+          "label": "Workers calling the partner",
+          "unit": "workers",
+          "glyph": "loop",
+          "about": "How many dispatchers take batches off the queue at once in a region, each waiting for its partner's reply."
+        }
       }
     },
     "sized-pods": {
@@ -371,7 +441,7 @@
       "short": "Sized",
       "kind": "design",
       "glyph": "cube",
-      "role": "Pods for the busiest-hour average at 77 % of what a pod serves (23 % unused), never fewer than two.",
+      "role": "Pods for the busiest-hour average at the share they scale out at, never fewer than the fewest.",
       "qualification": "Holds while the busiest hour holds the share the situation says, and bursts inside it stay small.",
       "values": {
         "factor": 1

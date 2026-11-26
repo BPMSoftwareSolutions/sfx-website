@@ -1,0 +1,63 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-gauge",
+  "kind": "mark",
+  "label": "Step: the count dials up",
+  "meaning": "A step where successes are counted: a dial's needle sweeps from empty to full, overshoots and settles, the arc filling behind it, three counted batches lighting and a spark at the top. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "plate", "path": {"d": "M10 60 A40 40 0 1 1 90 60 A40 40 0 1 1 10 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.icon", "width": 3.5},
+    {"id": "track", "path": {"d": "M16 60 A34 34 0 0 1 84 60 H70 A20 20 0 0 0 30 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo"},
+    {"id": "fill", "joint": "fill", "path": {"d": "M16 60 A34 34 0 0 1 84 60 H70 A20 20 0 0 0 30 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@dial"},
+    {"id": "cover", "path": {"d": "M12.5 60 H87.5 A37.5 37.5 0 0 1 12.5 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white"},
+    {"id": "ticks", "path": {"d": "M32.68 50 L20.56 43 M40 42.68 L33 30.56 M50 40 L50 26 M60 42.68 L67 30.56 M67.32 50 L79.44 43", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 2.5},
+    {"id": "base", "path": {"d": "M30 74 H70 Q72 74 72 76 V82 Q72 84 70 84 H30 Q28 84 28 82 V76 Q28 74 30 74 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo", "stroke": "$feature.tones.{tone}.rule", "width": 1.5},
+    {"id": "pip-1", "joint": "pip-1", "path": {"d": "M34 77 H42 V81 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.green"},
+    {"id": "pip-2", "joint": "pip-2", "path": {"d": "M46 77 H54 V81 H46 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.green"},
+    {"id": "pip-3", "joint": "pip-3", "path": {"d": "M58 77 H66 V81 H58 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.green"},
+    {"id": "needle", "joint": "needle", "path": {"d": "M46.5 60 L50 23 L53.5 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red", "stroke": "$anim.red-deep", "width": 1, "join": "round"},
+    {"id": "hub", "path": {"d": "M43 60 A7 7 0 1 0 57 60 A7 7 0 1 0 43 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "hub-dot", "path": {"d": "M47.5 60 A2.5 2.5 0 1 0 52.5 60 A2.5 2.5 0 1 0 47.5 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white"},
+    {"id": "spark", "joint": "spark-on", "path": {"d": "M86 38 L88.5 46.5 L97 49 L88.5 51.5 L86 60 L83.5 51.5 L75 49 L83.5 46.5 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@spark", "stroke": "$anim.spark", "width": 1},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "fill", "label": "Arc filled", "type": "revolute", "at": ["w / 2", 60], "min": -180, "max": 8, "home": -180},
+      {"id": "needle", "label": "Needle", "type": "revolute", "at": ["w / 2", 60], "min": -90, "max": 98, "home": -90},
+      {"id": "pip-1", "label": "First counted", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "pip-2", "label": "Second counted", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "pip-3", "label": "Third counted", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "spark", "label": "Spark grows", "type": "scale", "at": ["w / 2 + 28.8", 51.2], "min": 0.3, "max": 1.6, "home": 0.3},
+      {"id": "spark-on", "label": "Spark shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "spark"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Count the successes up",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "fill": -180, "needle": -90, "pip-1": 0, "pip-2": 0, "pip-3": 0, "spark": 0.3, "spark-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.1, "joints": {"fill": -180, "needle": -90}},
+          {"at": 0.26, "joints": {"pip-1": 0}},
+          {"at": 0.31, "joints": {"pip-1": 1}},
+          {"at": 0.42, "joints": {"pip-2": 0}},
+          {"at": 0.47, "joints": {"pip-2": 1}},
+          {"at": 0.58, "joints": {"pip-3": 0}},
+          {"at": 0.63, "joints": {"pip-3": 1}},
+          {"at": 0.7, "joints": {"fill": 8, "needle": 98, "spark": 0.3, "spark-on": 0}},
+          {"at": 0.78, "joints": {"spark": 1.15, "spark-on": 1}},
+          {"at": 0.8, "joints": {"fill": -4, "needle": 86}},
+          {"at": 0.9, "joints": {"fill": 0, "needle": 90}},
+          {"at": 1, "joints": {"glow": 0, "spark": 1.6, "spark-on": 0}}
+        ]
+      }
+    }
+  }
+}

@@ -918,12 +918,12 @@
         },
         {
           "pick": "sized-pods",
-          "because": "Pods for the busiest-hour average at 77 % of what a pod serves fit {requests} requests a second."
+          "because": "Pods for the busiest-hour average at the share they scale out at fit {requests} requests a second."
         }
       ],
       "assessment": {
         "sized-pods": {
-          "requirement": "Pods for the busiest-hour average at the target utilization, never fewer than two.",
+          "requirement": "Pods for the busiest-hour average at the share they scale out at, never fewer than the fewest.",
           "envelope": "The busiest hour holds {peak} % of the day.",
           "operability": "Nothing more to run; bursts inside the hour use the unused share.",
           "cost": "The least compute of the three.",

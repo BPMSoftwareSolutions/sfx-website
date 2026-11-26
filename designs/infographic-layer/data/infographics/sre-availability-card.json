@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-availability-card",
+  "title": "REQ · Request availability",
+  "about": "The SRE dashboard's request availability as a card that teaches its number. Each step acts out what it does: a batch is submitted, status reads pour in, the gateway serves both, all are counted, and the reads outweigh the submissions. Then what it counts and what it can hide, the number and its formula, and the myth it corrects. The values are the reference situation's.",
+  "source": {
+    "description": "The SRE dashboard's KPI tile kpi-availability (its question and answer), its derived value availability and the fact read-share (designs/sre-dashboard/data/workspaces/retail-settlement-sre.json); laid out as the CPU card of the processor poster.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [1223, 896]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "REQ", "vars": {"tone": "navy"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A status screen on a stand, its readers around it", "artwork": {"picture": {"asset": "sketch-tile-reads"}}},
+    {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "REQ", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Request availability", "descriptor": "Every gateway request · Submissions and reads", "claim": "Every Request"}, "vars": {"tone": "navy"}},
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "navy"}},
+    {"id": "submit", "role": "node", "object": "step-send", "box": [512.6, 193.5, 130, 165], "label": "Batch submitted", "lines": ["Batch", "submitted"], "vars": {"tone": "navy"}},
+    {"id": "reads", "role": "node", "object": "step-reads", "box": [649.8, 193.5, 130, 165], "label": "Status reads", "lines": ["Status", "reads"], "vars": {"tone": "navy"}},
+    {"id": "serve", "role": "node", "object": "step-gate", "box": [787, 193.5, 130, 165], "label": "Gateway serves", "lines": ["Gateway", "serves"], "vars": {"tone": "navy"}},
+    {"id": "count", "role": "node", "object": "step-gauge", "box": [924.2, 193.5, 130, 165], "label": "All counted", "lines": ["All", "counted"], "vars": {"tone": "navy"}},
+    {"id": "outweigh", "role": "node", "object": "step-balance", "box": [1061.4, 193.5, 130, 165], "label": "Reads outweigh", "lines": ["Reads", "outweigh"], "vars": {"tone": "navy"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [631.2, 236.5, 30, 18], "label": "then", "vars": {"tone": "navy"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [768.4, 236.5, 30, 18], "label": "then", "vars": {"tone": "navy"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [905.6, 236.5, 30, 18], "label": "then", "vars": {"tone": "navy"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1042.8, 236.5, 30, 18], "label": "then", "vars": {"tone": "navy"}},
+    {"id": "counts", "role": "group", "object": "feature-panel", "box": [517, 385, 340, 173.5], "label": "Counts", "vars": {"tone": "pros"}},
+    {"id": "hides", "role": "group", "object": "feature-panel", "box": [873.5, 385, 316.5, 173.5], "label": "Can Hide", "vars": {"tone": "cons"}},
+    {"id": "yes-1", "role": "note", "object": "comparison-point", "box": [541, 436.5, 310, 37.5], "label": "Batch submissions", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-2", "role": "note", "object": "comparison-point", "box": [541, 474, 310, 37.5], "label": "Status reads", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-3", "role": "note", "object": "comparison-point", "box": [541, 511.5, 310, 37.5], "label": "Every gateway request", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "no-1", "role": "note", "object": "comparison-point", "box": [897, 436.5, 288, 37.5], "label": "Failed submissions", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-2", "role": "note", "object": "comparison-point", "box": [897, 474, 288, 37.5], "label": "Which requests failed", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-3", "role": "note", "object": "comparison-point", "box": [897, 511.5, 288, 37.5], "label": "Whether stores can submit", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "number", "role": "node", "object": "sre-measure", "box": [24, 572, 590, 300], "label": "Request availability", "faces": {"value": "99.998", "unit": "% of every gateway request served", "formula": "100 − 100 × failed requests ÷ requests", "caption": ["95.2 % of them are status reads,", "so it can hold while submissions fail."]}, "vars": {"tone": "green"}},
+    {"id": "myth-panel", "role": "group", "object": "steps-panel", "box": [632, 572, 563, 300], "label": "Myth or Truth?", "vars": {"tone": "navy"}},
+    {"id": "myth", "role": "note", "object": "stack-myth", "box": [658, 646, 520, 167], "label": "It counts status reads with submissions. Frequent successful reads can keep it high while stores struggle to submit. Compare it with submission success.", "lines": ["It counts status reads with submissions.", "Frequent successful reads can keep it", "high while stores struggle to submit.", "Compare it with submission success."], "faces": {"title": "“A healthy gateway means stores submit.”"}, "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "submit--reads", "object": "flow-path", "from": "submit", "to": "reads", "route": [[626.6, 245.5], [665.8, 245.5]]},
+    {"id": "reads--serve", "object": "flow-path", "from": "reads", "to": "serve", "route": [[763.8, 245.5], [803, 245.5]]},
+    {"id": "serve--count", "object": "flow-path", "from": "serve", "to": "count", "route": [[901, 245.5], [940.2, 245.5]]},
+    {"id": "count--outweigh", "object": "flow-path", "from": "count", "to": "outweigh", "route": [[1038.2, 245.5], [1077.4, 245.5]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How request availability is measured", "rest": 8.1, "steps": [["submit--reads"], ["reads--serve"], ["serve--count"], ["count--outweigh"]]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "counts", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
+    {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
+    {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},
+    {"act": "yes-3", "action": "pop", "start": 13.8, "repeat": "once", "trace": "how"},
+    {"act": "hides", "action": "pop", "start": 14.2, "repeat": "once", "trace": "how"},
+    {"act": "no-1", "action": "pop", "start": 14.4, "repeat": "once", "trace": "how"},
+    {"act": "no-2", "action": "pop", "start": 14.6, "repeat": "once", "trace": "how"},
+    {"act": "no-3", "action": "pop", "start": 14.8, "repeat": "once", "trace": "how"},
+    {"act": "number", "action": "run", "start": 15.4, "repeat": "once", "trace": "how"},
+    {"act": "myth", "action": "pop", "start": 17.2, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

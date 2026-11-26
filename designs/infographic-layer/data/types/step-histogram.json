@@ -1,0 +1,54 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-histogram",
+  "kind": "mark",
+  "label": "Step: sorted, the 95th marked",
+  "meaning": "A step that sorts observations: a histogram's bars light from the fastest up, a dashed marker slides in from the left and stops at the 95th percentile, and the slow tail beyond it turns red. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "bars", "path": {"d": "M18 80 V60 H26 V80 Z M28 80 V42 H36 V80 Z M38 80 V30 H46 V80 Z M48 80 V46 H56 V80 Z M58 80 V62 H66 V80 Z M68 80 V70 H76 V80 Z M78 80 V75 H86 V80 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo"},
+    {"id": "fast", "joint": "fast", "path": {"d": "M18 80 V60 H26 V80 Z M28 80 V42 H36 V80 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@liquid"},
+    {"id": "middle", "joint": "middle", "path": {"d": "M38 80 V30 H46 V80 Z M48 80 V46 H56 V80 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@liquid"},
+    {"id": "slower", "joint": "slower", "path": {"d": "M58 80 V62 H66 V80 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@liquid"},
+    {"id": "tail", "joint": "tail", "path": {"d": "M68 80 V70 H76 V80 Z M78 80 V75 H86 V80 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red"},
+    {"id": "axis", "path": {"d": "M14 80 H90", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 3, "cap": "round"},
+    {"id": "marker", "joint": "marker-on", "path": {"d": "M67 20 V84", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.ink", "width": 3, "dash": [4, 3]},
+    {"id": "marker-flag", "joint": "marker-on", "path": {"d": "M67 16 H83 Q85 16 85 18 V24 Q85 26 83 26 H67 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.ink"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "fast", "label": "Fastest replies", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "middle", "label": "Most replies", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "slower", "label": "Slower replies", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "marker", "label": "Marker slides", "type": "prismatic", "axis": "x", "min": -40, "max": 0, "home": 0},
+      {"id": "marker-on", "label": "Marker shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "marker"},
+      {"id": "tail", "label": "Slowest five in a hundred", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Sort the replies and mark the 95th",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "fast": 0, "middle": 0, "slower": 0, "marker": -40, "marker-on": 0, "tail": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.1, "joints": {"fast": 0}},
+          {"at": 0.16, "joints": {"fast": 1, "middle": 0}},
+          {"at": 0.26, "joints": {"middle": 1, "slower": 0}},
+          {"at": 0.36, "joints": {"slower": 1}},
+          {"at": 0.42, "joints": {"marker": -40, "marker-on": 0}},
+          {"at": 0.47, "joints": {"marker-on": 1}},
+          {"at": 0.7, "joints": {"marker": 0, "tail": 0}},
+          {"at": 0.76, "joints": {"tail": 1}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

@@ -14,7 +14,29 @@ node --watch designs/sre-dashboard/scripts/serve.mjs         http://127.0.0.1:41
 node designs/sre-dashboard/scripts/look.mjs retail-settlement-sre <out-dir> [--theme light] [--inputs "stores=3000&regions=2&partners=4&range=d7"] [--change protocol=files] [--focus ".sd-tile"]
 ```
 
-The address is this machine's, fixture data with no identity: nothing is measured and no system is connected. The three scripts are the workspace layer's own, run with this design's folder as their root; this design holds no code of its own.
+The address serves fixture data on this machine without sign-in. The check, preview and browser walk use the workspace layer with this design’s folder as their root.
+
+## Photographic cards to try
+
+Open the [retail dashboard preview](http://127.0.0.1:4183/designs/sre-dashboard/workspaces/retail-settlement-sre?theme=light). The four business cards follow a store’s sales into a batch, track the settlement deadline, match the partner’s result to the ledger and replay delayed work. A different photograph anchors each lesson. The readings, deadlines, notes and trends come from the dashboard’s selected situation and time window.
+
+Hover or focus a step to read what it means. Select it to open the corresponding control or chart. Each card ends with a question students can answer before revealing the explanation.
+
+The six KPI cards use a shorter format. The reading and its trend stay in view. Open the question to interpret the metric and jump to the chart or business question that puts it in context. For example, compare request availability with submission success, or burn rate with the budget remaining.
+
+The decision assessment opens as a compact overview of the selected products. The gateway, compute runtime and authoritative store have photographic cues. Open a card to inspect the assumptions and thresholds for its current selection. Expand **Design rationale, workload and cost** for the remaining evidence. Each product mark links to its configuration. [Try the decision cards](http://127.0.0.1:4183/designs/sre-dashboard/workspaces/retail-settlement-sre?range=h6&theme=dark#assessment-gateway).
+
+The business cards use the [photographic lesson block](data/blocks/photo-lesson.json). The KPI tiles place a [cover photograph](data/blocks/cover-photo.json) on their headers and use the workspace’s native disclosures below their stats. Their subjects, text alternatives, evidence links and answers are in the [dashboard declaration](data/workspaces/retail-settlement-sre.json). The generated photographs are retained once as card-size AVIF plates in [one external stylesheet](styles/photo-plates.css).
+
+<details>
+<summary>Image generation prompts for the decision cards</summary>
+
+The gateway reuses the existing network-ports photograph. The built-in image generator produced the following two photographs, retained at 720 pixels wide as AVIFs in the design’s [photo stylesheet](styles/photo-plates.css).
+
+- **Compute runtime.** A photorealistic macro editorial photograph for a small SRE teaching card about compute runtime. An unbranded brushed silver processor seated in a dark graphite server motherboard, flanked by fine copper heat sink fins, amber practical light skimming metal with a subtle teal reflection. Real machined textures. Landscape composition, the chip and fins extend horizontally through the middle third so a very shallow banner crop will still read. Sharp enough to recognize instantly at thumbnail size. Documentary product photography, no people, labels, writing, logos, diagrams or graphic overlays.
+- **Authoritative store.** A photorealistic editorial photograph for a small SRE teaching card about the authoritative record of a transaction. A charcoal fountain pen resting on a warm cream, ruled, open financial ledger, orderly rows of small handwritten entries, softly blurred enough that no words are legible. Dark green clothbound spine, soft daylight across paper fibers. Tight landscape composition, strong horizontal lines, pen nib and open book in middle third so that a shallow banner crop will read. Real documentary still life, restrained warm color, no overlay, no logos or decoration.
+
+</details>
 
 ## What it shows
 
@@ -105,9 +127,53 @@ The review asked the experience to tell three things apart, so every input, deri
 
 The basis shows as a small icon and a popup (hover or keyboard focus, themed, no script) on the tile heads, the controls, the map's icons, the assessment and the change decision, and the report has a Basis column. A tile's popup lists the bases of the values it draws, each with its own label, so one tile can say it rests on a calculation and two assumptions. An input says its basis only when the data declares one; the policy gives no default for inputs, so none is made up.
 
-## The pod floor is a control
+## Scaling is configuration
 
-In this design the fewest pods is no longer a constant of the math: it is a control in the left panel, "Fewest pods", from 1 to 12 with a default of 2 (so one pod can fail or roll out while the other serves). Every formula that names it keeps working, because the controls resolve first, and the impact check holds that it reaches the pod count, the CPU-per-pod signals and the capacity tiles. It is there for the coach's capacity experiments (a learner can ask what holding more pods in reserve does to Health). The build moves it into the app; the app's copy of the workspace is not changed here.
+The owner, 2026-11-26: “The architecture/configuration does not have the ability to control scale-up/scale-down as it relates to drivers that determine health. For instance, when I ask the SRE coach to propose a way to reach 90% health, the coeach will propose, but I don't have a way to validate the proposition by simply configuring the architecture according to the proposal.”
+
+What was missing, measured at the reach-90 situation (682 stores, 3 batches, 35 % peak, 84 reads): the one control that moved Health was the fewest pods, in the situation panel, so the only way to 90 was ten pods idling at 7 %. Memory had no pod in its formula, so saturation stayed near 60 whatever ran. Pod headroom multiplied a need the floor already covered, so all three of its choices scored the same. The pods tile and the parts of Health read different pod counts. And the ceiling, the target, the pod's size, its concurrency and the queue's workers were constants, or not there at all.
+
+Now the card of what scales carries its settings, on the right, in its product's words:
+
+| Setting | On GKE | On Cloud Run | Default | What it moves |
+|---|---|---|---|---|
+| The fewest | Fewest pods | Fewest instances | 2 | how far the autoscaler scales in: the replicas off-peak, compute a day |
+| The most | Most pods | Most instances | 10 | how far it scales out: past it the work overflows and fails (submissions past what the pods serve), CPU runs hot, headroom goes |
+| The target | Scale out at CPU | Scale out at | 77 % busy | the share it holds the pods to: lower keeps headroom and CPU down, at more pods |
+| The size | Pod size | Instance size | 1 vCPU · 2 GiB | what a pod serves (25 requests a second a vCPU) and the memory it holds: CPU and memory both |
+| Concurrency | Requests a pod holds at once | Requests an instance holds at once | 80 | the pods the held requests need (a direct partner call holds its batch until the reply), memory |
+| Workers | Workers calling the partner (on Queued partner calls) | | 8 | how fast the queue drains: queue depth, reconciliation lag |
+
+Each setting with a suggestion that follows the situation says it under its field: the fewest (two a region), the most (twice what the busiest hour needs) and the workers (half again what the busiest hour keeps busy). Each icon opens a popup with what the product does with the setting and its basis. A map link to a setting lands on it and lights it.
+
+**The model follows the settings point by point.** The replicas are a signal combined from the submissions and the status reads: at each point, the work over what a replica serves at the target, and the held requests over what it holds at the target, the more of the two, held between the fewest and the most. So the pods by hour scale out into the busiest hour and back in after. CPU, memory and the overflow are combined from the replicas at each point. Memory is the service at rest (760 MiB, an assumption) and the requests each pod holds (four times its batch, an assumption), over the pod's memory: more pods share the held requests, and a larger pod holds the same in less of itself. Failed submissions are the calls' failures plus the overflow. The pods at the busiest hour, which the capacity and the headroom read, are the same formula at the busiest-hour average. Compute a day is the replicas' mean times 24 times the vCPU of each, the configuration's cost in structure, never a price.
+
+**The remedies name the setting to change.** The most holds the pods back: raise it to the suggestion. The fewest is above the most. Headroom is low: scale out sooner. CPU or memory leaves little: the setting for whichever runs hotter (more pods do not lower memory; a larger pod does). The workers fall behind. And the fewest runs far above what the busiest hour needs: lower it and let the autoscaler scale out when the load comes. The two availability remedies that blamed the timeout and the direct calls now hold only while the pods are not short.
+
+**The coach proposes settings, and the engine checks them.** Every setting is an engineering control in [the coach's levers](../sre-coach/data/coach.json), so a proposal names them as it names a decision, the leverage tells the coach what each does alone, and a proposal's experiment is the dashboard's own address. At the reach-90 situation, by the coach's evaluator (`node designs/sre-coach/scripts/evaluate.mjs <proposal.json> --scenario "stores=682&batches=3&peak=35&reads=84&range=h6"`), on this design's generated signals (the app reads the run, so its numbers differ):
+
+| Proposal | Health | Compute a day |
+|---|---|---|
+| As configured | 77 | 48 vCPU-hours |
+| Fewest pods 10, the old way up | 84 | 240 vCPU-hours |
+| Pod size 2 vCPU · 4 GiB | 84 | 96 vCPU-hours |
+| Pod size 2 vCPU · 4 GiB and queued partner calls | 91, the goal reached | 96 vCPU-hours |
+
+Try it, with the server running (`node --watch designs/sre-dashboard/scripts/serve.mjs`):
+
+- The reach-90 situation as configured: http://127.0.0.1:4183/designs/sre-dashboard/workspaces/retail-settlement-sre?stores=682&batches=3&peak=35&reads=84&range=h6
+- The proposal that reaches 90, set on the compute and partner-calls cards: http://127.0.0.1:4183/designs/sre-dashboard/workspaces/retail-settlement-sre?stores=682&batches=3&peak=35&reads=84&range=h6&pod-size=two&choose-calls=queued-calls
+- The ceiling holding the pods back (5,000 stores, at most 10 pods), then raised to 40: http://127.0.0.1:4183/designs/sre-dashboard/workspaces/retail-settlement-sre?stores=5000&batches=6&peak=60&range=h24&choose-compute=gke and the same with `&pod-max=40`
+- Queued calls with two workers: http://127.0.0.1:4183/designs/sre-dashboard/workspaces/retail-settlement-sre?stores=5000&batches=6&peak=60&range=h24&choose-calls=queued-calls&workers=2&pod-max=40
+
+**How it is data.** A candidate of the catalog declares the settings it offers (`settings`, beside the `signals` it emits), each in its product's words. The workspace holds each setting's value as an input of the same name, placed inline (`placement: inline`), so the situation panel does not draw it. The choices block draws a pick's settings on its card with their fields, in the same form as every other control. A setting a pick offers that the workspace holds no input for is a finding. The stack's Pod headroom keeps its three choices and stopped saying 77 %.
+
+**What the build adds.** The engine is the app's (`src/lib/workspace`), so this design changes data only, and three things wait for the build:
+
+1. A setting is configuration. An input a pick's settings name counts as configuration in the impact, as a signal a pick emits follows the configuration: violet chips among the key drivers, the configuration level of the map and the report's configuration section, and it exists only while the pick offers it. Here the settings still read as situation in the drivers, the map and the report.
+2. The run takes the settings. The simulation's params bind the fewest (`floor`), a ceiling the model does not have yet, the rate from the size (`unit-rate`), the target (`unit-target`), the concurrency (`unit-slots`) and the workers (`dispatchers`); and the capacity and CPU parts of Health read the run's units.
+3. The coach's state grows from 22.9 KB to 32.5 KB with the new levers and values (the context budget was already open).
+4. Each value's words are formatted once. The impact formats a value's popup words again for every input that reaches it, so five more inputs and the values they reach took a render from about 83 ms to about 145 ms (records only, a week's range, measured against HEAD's copy on 2026-11-26) and the design check from about 33 s to about 68 s. Formatting each value once, whatever reaches it, removes the growth.
 
 ## The window and the compliance period
 
@@ -129,7 +195,7 @@ For every decision, the dashboard holds the pick to six questions the review lis
 
 Between them stand the **assumptions** the selection rests on. Each holds while its formula holds in the situation, and says "Not verified: it needs evidence" when nothing in the model can check it. A threshold is reached or not reached by its own formula. The assumptions that fail and the thresholds reached are counted as the assumptions that do not hold, which feed the remedy: "Resolve the unsupported assumptions in these decisions."
 
-A suggestion's own assumptions hold whenever its rule picks it, so nothing is flagged at the defaults. A person's override onto a candidate whose assumptions fail is what gets flagged, on the decision's card in the right panel (with a "Does not hold here" list under the two reasons) and on the assessment tile. A decision counts as chosen only when the person's pick differs from the suggestion: the old "Helm (chosen over Helm)" is gone.
+The overview flags missing evidence even at the defaults. Cloud Run needs a cold-start measurement at closing. A failed assumption or reached threshold takes priority and marks the choice **Reconsider**. Its open assessment lists each condition and its state. A decision counts as chosen only when the person's pick differs from the suggestion: the old "Helm (chosen over Helm)" is gone.
 
 ## A change, and how much it may reach
 
@@ -180,14 +246,17 @@ The signals are a design of what the dashboard would show. The build replaces th
 |---|---|---|
 | Submissions a minute | busiest-hour average submissions a second × 60 | a day's curve, the busiest hour holding the share the situation says |
 | Status reads a minute | busiest-hour average reads × 60 | a day's curve |
+| Replicas | at each point, the work over what a replica serves at the target, or the held requests over what it holds at the target, the more of the two, held between the fewest and the most | follows its sources |
 | Partner reply, ms, a row per partner (emitted by the partner interface) | 420 + 2 × batches in flight, capped at 60 % of the timeout; a spike a day, to the timeout | a walk |
-| Failed submissions, % | 0.02 + batches in flight / 4000; a spike a day, up to 0.2 + timeout / 60 | a walk |
+| Failed submissions from the calls, % | 0.02 + batches in flight / 4000; a spike a day, up to 0.2 + timeout / 60 | a walk |
+| Submissions past what the pods serve, % | at each point, the work beyond what the replicas then running serve | follows its sources |
+| Failed submissions, % | those from the calls plus those past what the pods serve, point by point | follows its sources |
 | Failed status reads, % | 0.002, assumed small and steady | a walk |
 | Failed submissions, as an hourly rate | submissions a minute × the failed share × 60 / 100 (combined point by point) | follows its sources |
 | Failed status reads, as an hourly rate | status reads a minute × the failed share × 60 / 100 (combined point by point) | follows its sources |
-| CPU, % (emitted by the compute) | 12 + 85 × requests / what the pods serve | a day's curve, 30 % between peaks |
-| Memory, % (emitted by the compute) | 38 + batches in flight / 40 | a walk |
-| Pods (GKE) or instances (Cloud Run) | the pods the load needs, never fewer than the floor of two | a day's curve, half between peaks; instances nearly none between |
+| CPU, % (emitted by the compute) | at each point, 12 + 85 × the work / what the replicas then running serve | follows its sources |
+| Memory, % (emitted by the compute) | at each point, (760 MiB at rest + the requests a replica holds × four times a batch) / the pod's memory | follows its sources |
+| Pods (GKE) or instances (Cloud Run) | the replicas | follows its sources: the floor between closings, scaled out into the busiest hour |
 | Database connections (Cloud SQL) or Spanner sessions | 7 a pod of a pool of 10 | a day's curve |
 | Cache hits, % (Memorystore) | 80 + reads a batch / 12 | a walk |
 | Gateway requests a minute (emitted by the gateway) | submissions + status reads, point by point | follows its sources |
@@ -199,14 +268,14 @@ The signals are a design of what the dashboard would show. The build replaces th
 | Duplicate postings, unexplained differences | zero: the design asserts none | flat |
 | Oldest unresolved batch, min | (confirmation delay + reconciliation lag p95) / 60; a spike when a partner stalls | a walk |
 | Replays that fail, % | as likely as a first call's timeout | a walk |
-| Queue depth | batches in flight at the busiest-hour average | a day's curve, a spike every two days |
-| Reconciliation lag, s | timeout / 2 + batches in flight / 20; a spike every two days, to twice the timeout | a walk |
+| Queue depth | batches in flight at the busiest-hour average, and half of what piles up when the workers fall behind | a day's curve, a spike every two days |
+| Reconciliation lag, s | timeout / 2 + batches in flight / 20, and the wait behind a queue the workers fall behind on; a spike every two days, to twice the timeout | a walk |
 | Claims kept, GB | the claims kept, growing by the range's share of the retention | a growth |
 | Evidence events an hour (emitted by OpenTelemetry) | events a day × peak share | a day's curve |
 
 The capacity line is what the pods can take a minute with the status reads that come with each batch counted; the range sets every signal's span, the telemetry decision its step, and every series ends at 19:00, an hour past the busiest, so “now” is the busy evening. Gateway requests are the point-by-point sum of submissions and status reads, so the three always agree (in the review's report they did not: 744 status reads and 9.1 submissions a minute against 735 gateway requests, where the sum is 753.1). The retained claims are in decimal units: the kilobytes of a batch times the batches kept, over 1,000,000 for gigabytes, where the old formula divided by 1,048,576 and called the result GB.
 
-**Pod sizing says what it assumes.** A pod serves 25 requests a second (an assumption: a load test at the busiest minute would replace it). Pods are sized so the busiest-hour average uses 77 % of that, leaving 23 % for bursts inside the hour (a judgment), and never fewer than two so one can fail or roll out while the other serves (a judgment). The pods the load needs, the pods drawn and the pods' utilization at the busiest-hour average are three values, each with its formula; at the review's situation the floor sets the count, and the utilization says how far under the target that leaves it.
+**Pod sizing says what it assumes.** A vCPU serves 25 requests a second (an assumption: a load test at the busiest minute would replace it), so a pod serves that times its size's vCPU. The autoscaler holds the pods to the share they scale out at (77 % by default), never fewer than the fewest (two, so one can fail or roll out while the other serves) and never more than the most; all three are settings on the compute card, each a judgment ([scaling is configuration](#scaling-is-configuration)). The pods the work needs, the pods the held requests need, the pods drawn, the pods the most holds back and the pods' utilization at the busiest-hour average are values, each with its formula; at the review's situation the floor sets the count, and the utilization says how far under the target that leaves it.
 
 **"Peak" is gone from the words.** Dividing an hour's volume by 3,600 gives an average, so the rate is labeled the busiest-hour average request rate (and its siblings, submissions and status reads, say the same). Synchronized closings, retries or shorter bursts could need much more, and the remedies that cite the busiest minute say so. **Status reads' share of the modeled requests** is a named value now (95.2 % at the defaults, 98.8 % at the review's situation), and when it reaches 95 % a remedy says to examine status polling before scaling for it: why that many reads a batch, what each costs, and what freshness the stores need.
 
@@ -216,11 +285,11 @@ The capacity line is what the pods can take a minute with the status reads that 
 
 | Piece | Size |
 |---|---|
-| The dashboard | 95 KB of JSON (95,285 bytes), measured 2026-11-25: twenty-nine signals of up to 600 points each, drawn inline, twenty-three derived values, the decision assessment and the change decision as data; the page was not re-measured |
-| The catalog of choices, in the workspace layer | 16 KB over twenty-nine candidates, with the signals each emits |
+| The dashboard | 115 KB of JSON (115,471 bytes), measured 2026-11-26: thirty-two signals of up to 600 points each, drawn inline, twenty-four derived values, the decision assessment, the change decision and the six scaling settings as data (the settings, their math, signals and remedies added 13 KB); the page at the defaults, in Dark, 1.1 MB (1,143,466 bytes), built in about 0.3 s |
+| The catalog of choices, in the workspace layer | 19 KB over twenty-nine candidates, with the signals each emits and the settings GKE, Cloud Run and queued calls offer |
 | The sixteen block types | 85 KB in all, the impact map the largest at 48 KB |
 | The stylesheet | 20 KB |
-| Building a page | milliseconds; the check, the dashboard at every extreme of its situation, every range, every objective and every candidate, about 31 s |
+| Building a page | about 0.3 s; the check, the dashboard at every extreme of its situation, every range, every objective and every candidate (71 situations, twelve more for the settings), about 68 s |
 
 Every read is a file the designs already keep; there are no estate reads and no runs. A signal is at most 600 numbers whatever the range, and nothing of a signal is written anywhere. A combined signal costs a loop over its source's points and stores nothing more than any other signal; the basis, the assessment and the related links add words to the records and no reads.
 
@@ -230,6 +299,6 @@ The workspace layer's check, with this folder as its root: the layer, the block 
 
 ## Next
 
-1. **The owner tries it**: the range, the situation (watch the capacity line, the pods, the cache gauge appear at 3,000 stores), a candidate chosen on the right, the panels collapsed and resized, Dark and Light, and says what is off. Nothing more is built until then (the two-pages rule, [sdlc.md](../../docs/sdlc.md#who-does-what)).
+1. **The owner tries it**: the range, the situation (watch the capacity line, the pods, the cache gauge appear at 3,000 stores), a candidate chosen on the right, the compute card's settings ([scaling is configuration](#scaling-is-configuration): the links there open each case), the panels collapsed and resized, Dark and Light, and says what is off. Nothing more is built until then (the two-pages rule, [sdlc.md](../../docs/sdlc.md#who-does-what)).
 2. **Then the signals from the estate**: a signal declared as a read of retained telemetry under the same contract (series, hours, rows, statistics), with the live verification plan first ([sdlc.md](../../docs/sdlc.md#who-does-what)); the generator stays for a situation nobody has run yet.
 3. **Then every operations view is a dashboard**: a case study's, a flight's, a promoted capability's, each its data under the same contract, a block type added only where a view has a kind of tile no type draws yet.

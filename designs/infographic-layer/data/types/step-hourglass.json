@@ -1,0 +1,48 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-hourglass",
+  "kind": "mark",
+  "label": "Step: time runs",
+  "meaning": "A step where waiting time runs: an hourglass rocks as it is set down, a stream of sand starts, the top empties into the bottom, which fills into a mound, and the stream stops. On a lit disc in its tone, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "glass", "joint": "tilt", "path": {"d": "M30 18 C30 36 46 44 46 50 C46 56 30 64 30 82 H70 C70 64 54 56 54 50 C54 44 70 36 70 18 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@glass", "stroke": "$feature.tones.{tone}.icon", "width": 3, "join": "round"},
+    {"id": "sand-top", "joint": "top", "path": {"d": "M34 22 H66 C64 34 52 42 50 49 C48 42 36 34 34 22 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@gold"},
+    {"id": "stream", "joint": "stream", "path": {"d": "M50 49 V80", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.spark", "width": 2.5, "cap": "round"},
+    {"id": "sand-bottom", "joint": "bottom", "path": {"d": "M32 80 C36 70 44 66 50 64 C56 66 64 70 68 80 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@gold"},
+    {"id": "frame", "joint": "tilt", "path": {"d": "M22 12 H78 Q80 12 80 14 V18 H20 V14 Q20 12 22 12 Z M20 82 H80 V86 Q80 88 78 88 H22 Q20 88 20 86 Z M25 18 V82 M75 18 V82", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon", "stroke": "$feature.tones.{tone}.icon", "width": 3, "join": "round"},
+    {"id": "gloss", "joint": "tilt", "path": {"d": "M35 24 C36 32 40 37 43 40", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 2.5, "opacity": 0.8, "cap": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "tilt", "label": "Hourglass rocks", "type": "revolute", "at": ["w / 2", 52], "min": -10, "max": 6, "home": 0},
+      {"id": "top", "label": "Top empties", "type": "scale", "at": ["w / 2", 51.2], "min": 0.05, "max": 1, "home": 1, "parent": "tilt"},
+      {"id": "bottom", "label": "Bottom fills", "type": "scale", "at": ["w / 2", 76], "min": 0.05, "max": 1, "home": 0.05, "parent": "tilt"},
+      {"id": "stream", "label": "Sand runs", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "tilt"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Let the time run",
+        "seconds": 2.6,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "tilt": 0, "top": 1, "bottom": 0.05, "stream": 0}},
+          {"at": 0.06, "joints": {"glow": 1, "tilt": -10}},
+          {"at": 0.14, "joints": {"tilt": 6}},
+          {"at": 0.2, "joints": {"tilt": 0, "top": 1, "bottom": 0.05, "stream": 0}},
+          {"at": 0.24, "joints": {"stream": 1}},
+          {"at": 0.86, "joints": {"top": 0.05, "bottom": 1}},
+          {"at": 0.9, "joints": {"stream": 1}},
+          {"at": 0.95, "joints": {"stream": 0}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

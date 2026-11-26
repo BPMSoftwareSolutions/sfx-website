@@ -1,0 +1,59 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-chart",
+  "kind": "mark",
+  "label": "Step: plotted over time",
+  "meaning": "A step where a measure is plotted over the window: a line draws itself segment by segment across a chart, the area under it fills, and its last point pops and pulses green: the value now. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "panel", "path": {"d": "M16 18 H84 Q90 18 90 24 V78 Q90 84 84 84 H16 Q10 84 10 78 V24 Q10 18 16 18 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "gridlines", "path": {"d": "M20 40 H84 M20 56 H84", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.halo", "width": 2},
+    {"id": "area", "joint": "area", "path": {"d": "M20 68 L36 64 L52 66 L68 46 L82 30 V76 H20 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glow", "fillOpacity": 0.7},
+    {"id": "axes", "path": {"d": "M20 24 V76 H86", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 3, "cap": "round", "join": "round"},
+    {"id": "segment-1", "joint": "segment-1", "path": {"d": "M20 68 L36 64", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4.5, "cap": "round"},
+    {"id": "segment-2", "joint": "segment-2", "path": {"d": "M36 64 L52 66", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4.5, "cap": "round"},
+    {"id": "segment-3", "joint": "segment-3", "path": {"d": "M52 66 L68 46", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4.5, "cap": "round"},
+    {"id": "segment-4", "joint": "segment-4", "path": {"d": "M68 46 L82 30", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4.5, "cap": "round"},
+    {"id": "now-ring", "joint": "now-on", "path": {"d": "M72 30 A10 10 0 1 0 92 30 A10 10 0 1 0 72 30 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.green", "width": 2.5},
+    {"id": "now-dot", "joint": "now-on", "path": {"d": "M76.5 30 A5.5 5.5 0 1 0 87.5 30 A5.5 5.5 0 1 0 76.5 30 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.green", "stroke": "$feature.white", "width": 2},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "segment-1", "label": "First stretch", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "segment-2", "label": "Second stretch", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "segment-3", "label": "Third stretch", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "segment-4", "label": "Last stretch", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "area", "label": "Area fills", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "now", "label": "Now pops", "type": "scale", "at": ["w / 2 + 25.6", 36], "min": 0.01, "max": 1.4, "home": 0.01},
+      {"id": "now-on", "label": "Now shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "now"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Plot the line to now",
+        "seconds": 2.2,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "segment-1": 0, "segment-2": 0, "segment-3": 0, "segment-4": 0, "area": 0, "now": 0.01, "now-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.1, "joints": {"segment-1": 0}},
+          {"at": 0.18, "joints": {"segment-1": 1, "segment-2": 0}},
+          {"at": 0.26, "joints": {"segment-2": 1, "segment-3": 0}},
+          {"at": 0.36, "joints": {"segment-3": 1, "segment-4": 0}},
+          {"at": 0.46, "joints": {"segment-4": 1, "area": 0}},
+          {"at": 0.6, "joints": {"area": 1, "now": 0.01, "now-on": 0}},
+          {"at": 0.7, "joints": {"now": 1.4, "now-on": 1}},
+          {"at": 0.78, "joints": {"now": 0.9}},
+          {"at": 0.86, "joints": {"now": 1.15}},
+          {"at": 0.94, "joints": {"now": 1}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

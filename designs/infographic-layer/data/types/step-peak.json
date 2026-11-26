@@ -1,0 +1,51 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-peak",
+  "kind": "mark",
+  "label": "Step: find the busiest point",
+  "meaning": "A step that finds the busiest point: a flag drops onto the highest summit of a mountain range and plants itself, sparks burst from the peak, and the flag waves and settles. On a lit disc in its tone; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "far-peak", "path": {"d": "M8 82 L32 46 L54 82 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glow", "stroke": "$feature.tones.{tone}.edge", "width": 2, "join": "round"},
+    {"id": "peak", "path": {"d": "M26 82 L56 28 L92 82 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@liquid", "stroke": "$feature.tones.{tone}.icon", "width": 2.5, "join": "round"},
+    {"id": "snow", "path": {"d": "M48 42 L56 28 L64 42 L60 39 L56 44 L52 39 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white"},
+    {"id": "ground", "path": {"d": "M6 82 H94", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 3, "cap": "round"},
+    {"id": "burst", "joint": "burst-on", "path": {"d": "M56 18 V12 M44 22 L40 18 M68 22 L72 18 M40 32 H34 M72 32 H78", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.spark", "width": 4, "cap": "round"},
+    {"id": "pole", "joint": "flag", "path": {"d": "M56 28 V6", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.ink", "width": 3, "cap": "round"},
+    {"id": "cloth", "joint": "wave", "path": {"d": "M56 6 Q65 4 74 10 Q65 16 56 16 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red", "stroke": "$anim.red-deep", "width": 1.5, "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "flag", "label": "Flag drops", "type": "prismatic", "axis": "y", "min": -26, "max": 0, "home": 0},
+      {"id": "wave", "label": "Flag waves", "type": "revolute", "at": ["w / 2 + 4.8", 20.8], "min": -12, "max": 9, "home": 0, "parent": "flag"},
+      {"id": "burst", "label": "Sparks spread", "type": "scale", "at": ["w / 2 + 4.8", 37.6], "min": 0.5, "max": 1.5, "home": 0.5},
+      {"id": "burst-on", "label": "Sparks shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "burst"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Plant the flag on the peak",
+        "seconds": 2.2,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "flag": -26, "wave": 0, "burst": 0.5, "burst-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.12, "joints": {"flag": -26}},
+          {"at": 0.4, "joints": {"flag": 0, "burst": 0.5, "burst-on": 0, "wave": 0}},
+          {"at": 0.5, "joints": {"burst": 1.1, "burst-on": 1}},
+          {"at": 0.58, "joints": {"wave": -12}},
+          {"at": 0.66, "joints": {"wave": 9}},
+          {"at": 0.74, "joints": {"wave": -6, "burst": 1.5, "burst-on": 0}},
+          {"at": 0.82, "joints": {"wave": 4}},
+          {"at": 0.9, "joints": {"wave": 0}},
+          {"at": 1, "joints": {"glow": 0, "burst": 0.5}}
+        ]
+      }
+    }
+  }
+}

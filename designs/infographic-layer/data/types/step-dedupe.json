@@ -1,0 +1,57 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-dedupe",
+  "kind": "mark",
+  "label": "Step: posted once",
+  "meaning": "A step where a key keeps a posting single: a dashed copy slides up to the posting that carries the key, strikes a barrier, takes a red cross and bounces away, and a green check pops on the original. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "copy", "joint": "copy-on", "path": {"d": "M58 24 H88 V72 H58 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.5, "dash": [4, 3]},
+    {"id": "copy-lines", "joint": "copy-on", "path": {"d": "M63 34 H83 M63 42 H83 M63 50 H76", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2.5, "cap": "round"},
+    {"id": "cross", "joint": "cross", "path": {"d": "M64 40 L82 58 M82 40 L64 58", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.red", "width": 5.5, "cap": "round"},
+    {"id": "posting", "path": {"d": "M24 24 H54 V72 H24 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.5},
+    {"id": "posting-lines", "path": {"d": "M29 34 H49 M29 42 H49 M29 50 H42", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2.5, "cap": "round"},
+    {"id": "key", "path": {"d": "M29 62 A5 5 0 1 0 39 62 A5 5 0 1 0 29 62 Z M39 62 H51 M47 62 V67 M51 62 V66", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$stamp.glyph", "width": 3, "cap": "round", "join": "round"},
+    {"id": "barrier", "joint": "flash", "path": {"d": "M56 18 V78", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.spark", "width": 5, "cap": "round"},
+    {"id": "badge-disc", "joint": "badge-on", "path": {"d": "M16 26 A10 10 0 1 0 36 26 A10 10 0 1 0 16 26 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go", "stroke": "$feature.white", "width": 2.5},
+    {"id": "badge-check", "joint": "badge-on", "path": {"d": "M21 26 L24.5 29.5 L31 22.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 3.5, "cap": "round", "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "copy", "label": "Copy slides in", "type": "prismatic", "axis": "x", "min": 0, "max": 20, "home": 20},
+      {"id": "copy-on", "label": "Copy shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "copy"},
+      {"id": "cross", "label": "Copy refused", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "copy"},
+      {"id": "flash", "label": "Barrier flashes", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "badge", "label": "Posted once", "type": "scale", "at": ["w / 2 - 19.2", 32.8], "min": 0.01, "max": 1.25, "home": 0.01},
+      {"id": "badge-on", "label": "Posted once shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "badge"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Refuse the second posting",
+        "seconds": 2.2,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "copy": 20, "copy-on": 0, "cross": 0, "flash": 0, "badge": 0.01, "badge-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1, "copy-on": 1}},
+          {"at": 0.36, "joints": {"copy": 0, "flash": 0, "cross": 0}},
+          {"at": 0.4, "joints": {"flash": 1}},
+          {"at": 0.46, "joints": {"cross": 1}},
+          {"at": 0.56, "joints": {"copy": 0, "flash": 1}},
+          {"at": 0.62, "joints": {"flash": 0}},
+          {"at": 0.72, "joints": {"copy": 16, "copy-on": 1, "cross": 1}},
+          {"at": 0.78, "joints": {"badge": 0.01, "badge-on": 0}},
+          {"at": 0.82, "joints": {"copy-on": 0, "cross": 0}},
+          {"at": 0.88, "joints": {"badge": 1.25, "badge-on": 1}},
+          {"at": 0.94, "joints": {"badge": 1}},
+          {"at": 1, "joints": {"glow": 0, "copy": 20}}
+        ]
+      }
+    }
+  }
+}

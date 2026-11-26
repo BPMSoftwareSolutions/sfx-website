@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-headroom-card",
+  "title": "PEAK · Headroom at peak",
+  "about": "The SRE dashboard's headroom at peak as a card that teaches its number. Each step acts out what it does: the pods scale out to their capacity, the arrivals are plotted, a flag marks the busiest minute, the peak is weighed against capacity, and the dial shows the room left. Then what it counts and leaves out, the number and its formula, and the myth it corrects.",
+  "source": {
+    "description": "The SRE dashboard's KPI tile kpi-headroom (its question and answer) and its derived value headroom (designs/sre-dashboard/data/workspaces/retail-settlement-sre.json); laid out as the CPU card of the processor poster.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [1223, 896]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "PEAK", "vars": {"tone": "purple"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A clock face, the busiest hour a wedge at its rim", "artwork": {"picture": {"asset": "sketch-tile-peak"}}},
+    {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "PEAK", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Headroom at peak", "descriptor": "Busiest minute · Capacity · Room left", "claim": "The Surge"}, "vars": {"tone": "purple"}},
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "purple"}},
+    {"id": "pods", "role": "node", "object": "step-pods", "box": [512.6, 193.5, 130, 165], "label": "Pods give capacity", "lines": ["Pods give", "capacity"], "vars": {"tone": "purple"}},
+    {"id": "plotted", "role": "node", "object": "step-chart", "box": [649.8, 193.5, 130, 165], "label": "Arrivals plotted", "lines": ["Arrivals", "plotted"], "vars": {"tone": "purple"}},
+    {"id": "busiest", "role": "node", "object": "step-peak", "box": [787, 193.5, 130, 165], "label": "Busiest minute", "lines": ["Busiest", "minute"], "vars": {"tone": "purple"}},
+    {"id": "weigh", "role": "node", "object": "step-balance", "box": [924.2, 193.5, 130, 165], "label": "Peak vs capacity", "lines": ["Peak vs", "capacity"], "vars": {"tone": "purple"}},
+    {"id": "room", "role": "node", "object": "step-gauge", "box": [1061.4, 193.5, 130, 165], "label": "Room left", "lines": ["Room", "left"], "vars": {"tone": "purple"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [631.2, 236.5, 30, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [768.4, 236.5, 30, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [905.6, 236.5, 30, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1042.8, 236.5, 30, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "counts", "role": "group", "object": "feature-panel", "box": [517, 385, 340, 173.5], "label": "Counts", "vars": {"tone": "pros"}},
+    {"id": "leaves-out", "role": "group", "object": "feature-panel", "box": [873.5, 385, 316.5, 173.5], "label": "Leaves Out", "vars": {"tone": "cons"}},
+    {"id": "yes-1", "role": "note", "object": "comparison-point", "box": [541, 436.5, 310, 37.5], "label": "The busiest minute", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-2", "role": "note", "object": "comparison-point", "box": [541, 474, 310, 37.5], "label": "Capacity the pods give", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-3", "role": "note", "object": "comparison-point", "box": [541, 511.5, 310, 37.5], "label": "In the window shown", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "no-1", "role": "note", "object": "comparison-point", "box": [897, 436.5, 288, 37.5], "label": "The average minute", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-2", "role": "note", "object": "comparison-point", "box": [897, 474, 288, 37.5], "label": "Partner reply time", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-3", "role": "note", "object": "comparison-point", "box": [897, 511.5, 288, 37.5], "label": "Failed submissions", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "number", "role": "node", "object": "sre-measure", "box": [24, 572, 590, 300], "label": "Headroom at peak", "faces": {"value": "98", "unit": "% of capacity unused at the busiest minute", "formula": "100 − 100 × busiest minute ÷ capacity", "caption": ["Against the capacity the pods give,", "in the window shown."]}, "vars": {"tone": "green"}},
+    {"id": "myth-panel", "role": "group", "object": "steps-panel", "box": [632, 572, 563, 300], "label": "Myth or Truth?", "vars": {"tone": "purple"}},
+    {"id": "myth", "role": "note", "object": "stack-myth", "box": [658, 646, 520, 167], "label": "An average can hide a surge. Compare the highest submission rate with the capacity line: the unused share at that peak is the headroom.", "lines": ["An average can hide a surge. Compare", "the highest submission rate with the", "capacity line: the unused share at", "that peak is the headroom."], "faces": {"title": "“The average shows if we can cope.”"}, "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "pods--plotted", "object": "flow-path", "from": "pods", "to": "plotted", "route": [[626.6, 245.5], [665.8, 245.5]]},
+    {"id": "plotted--busiest", "object": "flow-path", "from": "plotted", "to": "busiest", "route": [[763.8, 245.5], [803, 245.5]]},
+    {"id": "busiest--weigh", "object": "flow-path", "from": "busiest", "to": "weigh", "route": [[901, 245.5], [940.2, 245.5]]},
+    {"id": "weigh--room", "object": "flow-path", "from": "weigh", "to": "room", "route": [[1038.2, 245.5], [1077.4, 245.5]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How headroom at peak is measured", "rest": 8.1, "steps": [["pods--plotted"], ["plotted--busiest"], ["busiest--weigh"], ["weigh--room"]]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "counts", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
+    {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
+    {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},
+    {"act": "yes-3", "action": "pop", "start": 13.8, "repeat": "once", "trace": "how"},
+    {"act": "leaves-out", "action": "pop", "start": 14.2, "repeat": "once", "trace": "how"},
+    {"act": "no-1", "action": "pop", "start": 14.4, "repeat": "once", "trace": "how"},
+    {"act": "no-2", "action": "pop", "start": 14.6, "repeat": "once", "trace": "how"},
+    {"act": "no-3", "action": "pop", "start": 14.8, "repeat": "once", "trace": "how"},
+    {"act": "number", "action": "run", "start": 15.4, "repeat": "once", "trace": "how"},
+    {"act": "myth", "action": "pop", "start": 17.2, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

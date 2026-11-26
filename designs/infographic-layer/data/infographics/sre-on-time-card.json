@@ -1,0 +1,96 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-on-time-card",
+  "title": "Q2 · Does an accepted batch finish on time?",
+  "about": "Q2 of the SRE dashboard as a card that teaches its number. Each step acts out what it does: the batch is accepted, the partner's envelope opens with its acknowledgment and is sealed, its stamp confirms, the ledger fills and reconciles, the clock runs four hours. Then when a batch is on time, the number and its formula, and the myth it corrects.",
+  "source": {
+    "description": "The SRE dashboard's business tile biz-on-time, its derived value on-time and the reconciliation deadline (designs/sre-dashboard/data/workspaces/retail-settlement-sre.json), with the README's business questions; laid out as the CPU card of the processor poster.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [1223, 896]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "Q2", "vars": {"tone": "purple"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "An hourglass: how long a partner's reply is waited for", "artwork": {"picture": {"asset": "sketch-tile-timeout"}}},
+    {
+      "id": "banner",
+      "role": "header",
+      "object": "feature-banner",
+      "box": [12, 12, 1199, 104],
+      "label": "Q2",
+      "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]},
+      "faces": {"headline": "Does an accepted batch finish on time?", "descriptor": "Confirmed · Reconciled · Within 4 hours", "claim": "The Deadline"},
+      "vars": {"tone": "purple"}
+    },
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "purple"}},
+    {"id": "accepted", "role": "node", "object": "step-accept", "box": [512.6, 193.5, 130, 165], "label": "Batch accepted", "lines": ["Batch", "accepted"], "vars": {"tone": "purple"}},
+    {"id": "acknowledged", "role": "node", "object": "step-envelope", "box": [649.8, 193.5, 130, 165], "label": "Partner acknowledges", "lines": ["Partner", "acknowledges"], "vars": {"tone": "purple"}},
+    {"id": "confirmed", "role": "node", "object": "step-stamp", "box": [787, 193.5, 130, 165], "label": "Partner confirms", "lines": ["Partner", "confirms"], "artwork": {"seal": {"asset": "seal-ring"}}, "vars": {"tone": "purple"}},
+    {"id": "reconciled", "role": "node", "object": "step-ledger", "box": [924.2, 193.5, 130, 165], "label": "Ledger reconciles", "lines": ["Ledger", "reconciles"], "vars": {"tone": "purple"}},
+    {"id": "deadline", "role": "node", "object": "step-clock", "box": [1061.4, 193.5, 130, 165], "label": "Within 4 hours", "lines": ["Within", "4 hours"], "vars": {"tone": "purple"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [631.2, 236.5, 30, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [768.4, 236.5, 30, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [905.6, 236.5, 30, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1042.8, 236.5, 30, 18], "label": "then", "vars": {"tone": "purple"}},
+    {"id": "on-time", "role": "group", "object": "feature-panel", "box": [517, 385, 340, 173.5], "label": "On Time", "vars": {"tone": "pros"}},
+    {"id": "not-on-time", "role": "group", "object": "feature-panel", "box": [873.5, 385, 316.5, 173.5], "label": "Not on Time", "vars": {"tone": "cons"}},
+    {"id": "yes-1", "role": "note", "object": "comparison-point", "box": [541, 436.5, 310, 37.5], "label": "Confirmed by the partner", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-2", "role": "note", "object": "comparison-point", "box": [541, 474, 310, 37.5], "label": "Reconciled in the ledger", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-3", "role": "note", "object": "comparison-point", "box": [541, 511.5, 310, 37.5], "label": "Within the 4-hour deadline", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "no-1", "role": "note", "object": "comparison-point", "box": [897, 436.5, 288, 37.5], "label": "Acknowledged only", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-2", "role": "note", "object": "comparison-point", "box": [897, 474, 288, 37.5], "label": "Confirmed after 4 hours", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-3", "role": "note", "object": "comparison-point", "box": [897, 511.5, 288, 37.5], "label": "Not yet reconciled", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {
+      "id": "number",
+      "role": "node",
+      "object": "sre-measure",
+      "box": [24, 572, 590, 300],
+      "label": "On time",
+      "faces": {
+        "value": "100.000",
+        "unit": "% confirmed and reconciled within 4 h",
+        "formula": "100 − batches past the deadline (%)",
+        "caption": ["Also: 22 batches acknowledged", "and not yet confirmed."]
+      },
+      "vars": {"tone": "green"}
+    },
+    {"id": "myth-panel", "role": "group", "object": "steps-panel", "box": [632, 572, 563, 300], "label": "Myth or Truth?", "vars": {"tone": "purple"}},
+    {
+      "id": "myth",
+      "role": "note",
+      "object": "stack-myth",
+      "box": [658, 646, 520, 167],
+      "label": "An acknowledgment is not a confirmation. A batch is on time when the partner confirms it and the ledger reconciles it within 4 hours of its submission.",
+      "lines": ["An acknowledgment is not a confirmation.", "A batch is on time when the partner", "confirms it and the ledger reconciles it", "within 4 hours of its submission."],
+      "faces": {"title": "“Acknowledged means done.”"},
+      "glyph": "cross-mark",
+      "vars": {"tone": "cons"}
+    }
+  ],
+  "links": [
+    {"id": "accepted--acknowledged", "object": "flow-path", "from": "accepted", "to": "acknowledged", "route": [[626.6, 245.5], [665.8, 245.5]]},
+    {"id": "acknowledged--confirmed", "object": "flow-path", "from": "acknowledged", "to": "confirmed", "route": [[763.8, 245.5], [803, 245.5]]},
+    {"id": "confirmed--reconciled", "object": "flow-path", "from": "confirmed", "to": "reconciled", "route": [[901, 245.5], [940.2, 245.5]]},
+    {"id": "reconciled--deadline", "object": "flow-path", "from": "reconciled", "to": "deadline", "route": [[1038.2, 245.5], [1077.4, 245.5]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How on-time settlement is measured", "rest": 8.1, "steps": [["accepted--acknowledged"], ["acknowledged--confirmed"], ["confirmed--reconciled"], ["reconciled--deadline"]]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "on-time", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
+    {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
+    {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},
+    {"act": "yes-3", "action": "pop", "start": 13.8, "repeat": "once", "trace": "how"},
+    {"act": "not-on-time", "action": "pop", "start": 14.2, "repeat": "once", "trace": "how"},
+    {"act": "no-1", "action": "pop", "start": 14.4, "repeat": "once", "trace": "how"},
+    {"act": "no-2", "action": "pop", "start": 14.6, "repeat": "once", "trace": "how"},
+    {"act": "no-3", "action": "pop", "start": 14.8, "repeat": "once", "trace": "how"},
+    {"act": "number", "action": "run", "start": 15.4, "repeat": "once", "trace": "how"},
+    {"act": "myth", "action": "pop", "start": 17.2, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

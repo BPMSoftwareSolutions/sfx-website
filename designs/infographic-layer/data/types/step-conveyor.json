@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-conveyor",
+  "kind": "mark",
+  "label": "Step: batches arrive",
+  "meaning": "A step where work arrives: three batches ride a moving belt into a counting gate, whose lamp blinks green as each one passes, and the belt ticks along under them. On a lit disc in its tone, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "belt", "path": {"d": "M10 62 H86 A6 6 0 0 1 86 74 H10 A6 6 0 0 1 10 62 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "tread", "joint": "belt", "path": {"d": "M8 68 H82", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.glint", "width": 2.5, "dash": [4, 4]},
+    {"id": "rollers", "path": {"d": "M7 68 A3 3 0 1 0 13 68 A3 3 0 1 0 7 68 Z M83 68 A3 3 0 1 0 89 68 A3 3 0 1 0 83 68 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo"},
+    {"id": "legs", "path": {"d": "M18 74 V86 M78 74 V86", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 3.5, "cap": "round"},
+    {"id": "batches", "joint": "batches-on", "path": {"d": "M-26 48 H-12 V62 H-26 Z M-8 48 H6 V62 H-8 Z M10 48 H24 V62 H10 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@crate", "stroke": "$feature.tones.{tone}.icon", "width": 1.5},
+    {"id": "batch-tape", "joint": "batches-on", "path": {"d": "M-19 48 V55 M-1 48 V55 M17 48 V55", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.spark", "width": 2.5},
+    {"id": "gate", "path": {"d": "M70 26 H90 V62 H70 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo", "stroke": "$feature.tones.{tone}.icon", "width": 3, "join": "round"},
+    {"id": "gate-mouth", "path": {"d": "M70 44 H78 V62 H70 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "lamp-base", "path": {"d": "M76 34 A4 4 0 1 0 84 34 A4 4 0 1 0 76 34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.rule"},
+    {"id": "lamp", "joint": "lamp", "path": {"d": "M75 34 A5 5 0 1 0 85 34 A5 5 0 1 0 75 34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.green", "stroke": "$anim.green-light", "width": 2},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "belt", "label": "Belt ticks", "type": "prismatic", "axis": "x", "min": 0, "max": 6.4, "home": 0},
+      {"id": "batches", "label": "Batches ride", "type": "prismatic", "axis": "x", "min": 0, "max": 50, "home": 0},
+      {"id": "batches-on", "label": "Batches shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "batches"},
+      {"id": "lamp", "label": "Counted", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Carry the batches in",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "belt": 0, "batches": 0, "batches-on": 0, "lamp": 0}},
+          {"at": 0.05, "joints": {"glow": 1, "batches-on": 1}},
+          {"at": 0.1, "joints": {"belt": 0, "batches": 0}},
+          {"at": 0.25, "joints": {"belt": 6.4}},
+          {"at": 0.251, "joints": {"belt": 0}},
+          {"at": 0.4, "joints": {"belt": 6.4}},
+          {"at": 0.401, "joints": {"belt": 0}},
+          {"at": 0.44, "joints": {"lamp": 0}},
+          {"at": 0.47, "joints": {"lamp": 1}},
+          {"at": 0.52, "joints": {"lamp": 0}},
+          {"at": 0.55, "joints": {"belt": 6.4}},
+          {"at": 0.551, "joints": {"belt": 0}},
+          {"at": 0.6, "joints": {"lamp": 0}},
+          {"at": 0.63, "joints": {"lamp": 1}},
+          {"at": 0.68, "joints": {"lamp": 0}},
+          {"at": 0.7, "joints": {"belt": 6.4}},
+          {"at": 0.701, "joints": {"belt": 0}},
+          {"at": 0.78, "joints": {"lamp": 0}},
+          {"at": 0.8, "joints": {"batches": 50, "batches-on": 1, "lamp": 1}},
+          {"at": 0.86, "joints": {"batches-on": 0}},
+          {"at": 1, "joints": {"glow": 0, "batches": 0}}
+        ]
+      }
+    }
+  }
+}

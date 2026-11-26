@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-recover-card",
+  "title": "Q4 · Can operators recover delayed work?",
+  "about": "Q4 of the SRE dashboard as a card that teaches its number. Each step acts out what it does: the hourglass finds the delay, the claim is found, the batch is replayed under its identity, a second posting is refused, the ledger match is verified. Then when work is recovered and when not yet, the number and its formula, and the myth it corrects.",
+  "source": {
+    "description": "The SRE dashboard's business tile biz-recover (its How it works path, question and answer), the signal oldest-unresolved and the facts replay-success and recovery-minutes (designs/sre-dashboard/data/workspaces/retail-settlement-sre.json); laid out as the CPU card of the processor poster.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [1223, 896]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "Q4", "vars": {"tone": "orange"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "An operations room: an operator completes a task at the console", "artwork": {"picture": {"asset": "sketch-operations-room"}}},
+    {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "Q4", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Can operators recover delayed work?", "descriptor": "Oldest unresolved · Replay · Verify", "claim": "The Replay"}, "vars": {"tone": "orange"}},
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Recovered", "vars": {"tone": "orange"}},
+    {"id": "delay", "role": "node", "object": "step-hourglass", "box": [512.6, 193.5, 130, 165], "label": "Find the delay", "lines": ["Find the", "delay"], "vars": {"tone": "orange"}},
+    {"id": "claim", "role": "node", "object": "step-find", "box": [649.8, 193.5, 130, 165], "label": "Take its claim", "lines": ["Take its", "claim"], "vars": {"tone": "orange"}},
+    {"id": "replay", "role": "node", "object": "step-replay", "box": [787, 193.5, 130, 165], "label": "Replay with its identity", "lines": ["Replay with", "its identity"], "vars": {"tone": "orange"}},
+    {"id": "once", "role": "node", "object": "step-dedupe", "box": [924.2, 193.5, 130, 165], "label": "No second posting", "lines": ["No second", "posting"], "vars": {"tone": "orange"}},
+    {"id": "verify", "role": "node", "object": "step-match", "box": [1061.4, 193.5, 130, 165], "label": "Verify the match", "lines": ["Verify the", "match"], "vars": {"tone": "orange"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [631.2, 236.5, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [768.4, 236.5, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [905.6, 236.5, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1042.8, 236.5, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "recovered", "role": "group", "object": "feature-panel", "box": [517, 385, 340, 173.5], "label": "Recovered When", "vars": {"tone": "pros"}},
+    {"id": "not-yet", "role": "group", "object": "feature-panel", "box": [873.5, 385, 316.5, 173.5], "label": "Not Yet If", "vars": {"tone": "cons"}},
+    {"id": "yes-1", "role": "note", "object": "comparison-point", "box": [541, 436.5, 310, 37.5], "label": "Replayed with its identity", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-2", "role": "note", "object": "comparison-point", "box": [541, 474, 310, 37.5], "label": "Confirmed by the partner", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-3", "role": "note", "object": "comparison-point", "box": [541, 511.5, 310, 37.5], "label": "Matched in the ledger", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "no-1", "role": "note", "object": "comparison-point", "box": [897, 436.5, 288, 37.5], "label": "Replayed, not confirmed", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-2", "role": "note", "object": "comparison-point", "box": [897, 474, 288, 37.5], "label": "Confirmed, not matched", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-3", "role": "note", "object": "comparison-point", "box": [897, 511.5, 288, 37.5], "label": "Posted a second time", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "number", "role": "node", "object": "sre-measure", "box": [24, 572, 590, 300], "label": "Oldest unresolved", "faces": {"value": "2", "unit": "min: the oldest batch not yet resolved", "formula": "confirmation delay + ledger lag (p95)", "caption": ["Replays confirm 99.96 % · 0.0 min", "to replay what is in flight."]}, "vars": {"tone": "green"}},
+    {"id": "myth-panel", "role": "group", "object": "steps-panel", "box": [632, 572, 563, 300], "label": "Myth or Truth?", "vars": {"tone": "orange"}},
+    {"id": "myth", "role": "note", "object": "stack-myth", "box": [658, 646, 520, 167], "label": "Age is how long the batch has waited. The replay estimate uses spare capacity for what is in flight, and recovery also needs a confirmation and a ledger match.", "lines": ["Age is how long the batch has waited.", "The replay estimate uses spare capacity", "for what is in flight, and recovery also", "needs a confirmation and a ledger match."], "faces": {"title": "“Its age is how long a replay takes.”"}, "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "delay--claim", "object": "flow-path", "from": "delay", "to": "claim", "route": [[626.6, 245.5], [665.8, 245.5]]},
+    {"id": "claim--replay", "object": "flow-path", "from": "claim", "to": "replay", "route": [[763.8, 245.5], [803, 245.5]]},
+    {"id": "replay--once", "object": "flow-path", "from": "replay", "to": "once", "route": [[901, 245.5], [940.2, 245.5]]},
+    {"id": "once--verify", "object": "flow-path", "from": "once", "to": "verify", "route": [[1038.2, 245.5], [1077.4, 245.5]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How delayed work is recovered", "rest": 8.1, "steps": [["delay--claim"], ["claim--replay"], ["replay--once"], ["once--verify"]]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "recovered", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
+    {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
+    {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},
+    {"act": "yes-3", "action": "pop", "start": 13.8, "repeat": "once", "trace": "how"},
+    {"act": "not-yet", "action": "pop", "start": 14.2, "repeat": "once", "trace": "how"},
+    {"act": "no-1", "action": "pop", "start": 14.4, "repeat": "once", "trace": "how"},
+    {"act": "no-2", "action": "pop", "start": 14.6, "repeat": "once", "trace": "how"},
+    {"act": "no-3", "action": "pop", "start": 14.8, "repeat": "once", "trace": "how"},
+    {"act": "number", "action": "run", "start": 15.4, "repeat": "once", "trace": "how"},
+    {"act": "myth", "action": "pop", "start": 17.2, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

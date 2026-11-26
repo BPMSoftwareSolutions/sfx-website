@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-budget-card",
+  "title": "ERR · Error budget left",
+  "about": "The SRE dashboard's error budget as a card that teaches its number. Each step acts out what it does: the arrow strikes the objective, a submission fails, the failure spends a cell of the budget, the window is laid on the 28 days, and the dial shows what is left. Then what it counts and leaves out, the number and its formula, and the myth it corrects.",
+  "source": {
+    "description": "The SRE dashboard's KPI tile kpi-budget (its question and answer), its derived value budget and the facts budget-period, compliance-days and span (designs/sre-dashboard/data/workspaces/retail-settlement-sre.json); laid out as the CPU card of the processor poster.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [1223, 896]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "ERR", "vars": {"tone": "green"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A ledger page, ruled for the accounts", "artwork": {"picture": {"asset": "ledger-paper"}}},
+    {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "ERR", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Error budget left", "descriptor": "Allowed failures · The window shown · 28 days", "claim": "The Allowance"}, "vars": {"tone": "green"}},
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "green"}},
+    {"id": "objective", "role": "node", "object": "step-target", "box": [512.6, 193.5, 130, 165], "label": "Objective 99.90 %", "lines": ["Objective", "99.90 %"], "vars": {"tone": "green"}},
+    {"id": "fails", "role": "node", "object": "step-fail", "box": [649.8, 193.5, 130, 165], "label": "A submission fails", "lines": ["A submission", "fails"], "vars": {"tone": "green"}},
+    {"id": "spent", "role": "node", "object": "step-battery", "box": [787, 193.5, 130, 165], "label": "Budget spent", "lines": ["Budget", "spent"], "vars": {"tone": "green"}},
+    {"id": "window", "role": "node", "object": "step-calendar", "box": [924.2, 193.5, 130, 165], "label": "6 h of 28 days", "lines": ["6 h of", "28 days"], "vars": {"tone": "green"}},
+    {"id": "left", "role": "node", "object": "step-gauge", "box": [1061.4, 193.5, 130, 165], "label": "What is left", "lines": ["What is", "left"], "vars": {"tone": "green"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [631.2, 236.5, 30, 18], "label": "then", "vars": {"tone": "green"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [768.4, 236.5, 30, 18], "label": "then", "vars": {"tone": "green"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [905.6, 236.5, 30, 18], "label": "then", "vars": {"tone": "green"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1042.8, 236.5, 30, 18], "label": "then", "vars": {"tone": "green"}},
+    {"id": "counts", "role": "group", "object": "feature-panel", "box": [517, 385, 340, 173.5], "label": "Counts", "vars": {"tone": "pros"}},
+    {"id": "leaves-out", "role": "group", "object": "feature-panel", "box": [873.5, 385, 316.5, 173.5], "label": "Leaves Out", "vars": {"tone": "cons"}},
+    {"id": "yes-1", "role": "note", "object": "comparison-point", "box": [541, 436.5, 310, 37.5], "label": "Failed eligible submissions", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-2", "role": "note", "object": "comparison-point", "box": [541, 474, 310, 37.5], "label": "Over the window shown", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-3", "role": "note", "object": "comparison-point", "box": [541, 511.5, 310, 37.5], "label": "Against the allowed share", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "no-1", "role": "note", "object": "comparison-point", "box": [897, 436.5, 288, 37.5], "label": "Failed status reads", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-2", "role": "note", "object": "comparison-point", "box": [897, 474, 288, 37.5], "label": "The rest of the 28 days", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-3", "role": "note", "object": "comparison-point", "box": [897, 511.5, 288, 37.5], "label": "Batches refused as invalid", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "number", "role": "node", "object": "sre-measure", "box": [24, 572, 590, 300], "label": "Error budget left", "faces": {"value": "86", "unit": "% of the window's allowed failures left", "formula": "100 × (allowed − failed) ÷ allowed", "caption": ["0.13 % of the 28-day period's budget", "spent over the last 6 h."]}, "vars": {"tone": "green"}},
+    {"id": "myth-panel", "role": "group", "object": "steps-panel", "box": [632, 572, 563, 300], "label": "Myth or Truth?", "vars": {"tone": "green"}},
+    {"id": "myth", "role": "note", "object": "stack-myth", "box": [658, 646, 520, 167], "label": "It is the budget left in the window shown. Over those 6 hours, failed submissions used 0.13 % of the full 28-day budget.", "lines": ["It is the budget left in the window", "shown. Over those 6 hours, failed", "submissions used 0.13 % of the full", "28-day budget."], "faces": {"title": "“This is the whole 28 days' budget.”"}, "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "objective--fails", "object": "flow-path", "from": "objective", "to": "fails", "route": [[626.6, 245.5], [665.8, 245.5]]},
+    {"id": "fails--spent", "object": "flow-path", "from": "fails", "to": "spent", "route": [[763.8, 245.5], [803, 245.5]]},
+    {"id": "spent--window", "object": "flow-path", "from": "spent", "to": "window", "route": [[901, 245.5], [940.2, 245.5]]},
+    {"id": "window--left", "object": "flow-path", "from": "window", "to": "left", "route": [[1038.2, 245.5], [1077.4, 245.5]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How the error budget is measured", "rest": 8.1, "steps": [["objective--fails"], ["fails--spent"], ["spent--window"], ["window--left"]]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "counts", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
+    {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
+    {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},
+    {"act": "yes-3", "action": "pop", "start": 13.8, "repeat": "once", "trace": "how"},
+    {"act": "leaves-out", "action": "pop", "start": 14.2, "repeat": "once", "trace": "how"},
+    {"act": "no-1", "action": "pop", "start": 14.4, "repeat": "once", "trace": "how"},
+    {"act": "no-2", "action": "pop", "start": 14.6, "repeat": "once", "trace": "how"},
+    {"act": "no-3", "action": "pop", "start": 14.8, "repeat": "once", "trace": "how"},
+    {"act": "number", "action": "run", "start": 15.4, "repeat": "once", "trace": "how"},
+    {"act": "myth", "action": "pop", "start": 17.2, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

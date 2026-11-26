@@ -1,0 +1,50 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-stopwatch",
+  "kind": "mark",
+  "label": "Step: the wait is timed",
+  "meaning": "A step that times a wait: the stopwatch's crown clicks, its hand races round twice, the crown clicks again, the hand overshoots and settles on its reading, and the rim flashes. On a lit disc in its tone; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "crown", "joint": "crown", "path": {"d": "M43 10 H57 Q59 10 59 12 V16 H41 V12 Q41 10 43 10 Z M47 16 H53 V24 H47 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "side", "path": {"d": "M73 27 L79 21 L85 27 L79 33 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "body", "path": {"d": "M18 56 A32 32 0 1 0 82 56 A32 32 0 1 0 18 56 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.icon", "width": 5},
+    {"id": "ticks", "path": {"d": "M50 30 V35 M63 33.5 L60.5 37.8 M72.5 43 L68.2 45.5 M76 56 H71 M72.5 69 L68.2 66.5 M63 78.5 L60.5 74.2 M50 82 V77 M37 78.5 L39.5 74.2 M27.5 69 L31.8 66.5 M24 56 H29 M27.5 43 L31.8 45.5 M37 33.5 L39.5 37.8", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 2.5, "cap": "round"},
+    {"id": "rim-flash", "joint": "ding", "path": {"d": "M18 56 A32 32 0 1 0 82 56 A32 32 0 1 0 18 56 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.spark", "width": 5},
+    {"id": "hand", "joint": "hand", "path": {"d": "M48.3 60 L50 29 L51.7 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red", "join": "round"},
+    {"id": "hub", "path": {"d": "M46 56 A4 4 0 1 0 54 56 A4 4 0 1 0 46 56 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.ink"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "crown", "label": "Crown clicks", "type": "prismatic", "axis": "y", "min": 0, "max": 3, "home": 0},
+      {"id": "hand", "label": "Hand races", "type": "revolute", "at": ["w / 2", 56.8], "min": 0, "max": 984, "home": 0},
+      {"id": "ding", "label": "Reading flashes", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Time the wait",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "crown": 0, "hand": 0, "ding": 0}},
+          {"at": 0.06, "joints": {"glow": 1, "crown": 3}},
+          {"at": 0.12, "joints": {"crown": 0}},
+          {"at": 0.14, "joints": {"hand": 0}},
+          {"at": 0.7, "joints": {"hand": 972, "crown": 0}},
+          {"at": 0.74, "joints": {"crown": 3}},
+          {"at": 0.76, "joints": {"hand": 984}},
+          {"at": 0.8, "joints": {"crown": 0, "ding": 0}},
+          {"at": 0.82, "joints": {"hand": 972}},
+          {"at": 0.85, "joints": {"ding": 1}},
+          {"at": 1, "joints": {"glow": 0, "ding": 0}}
+        ]
+      }
+    }
+  }
+}

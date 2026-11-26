@@ -2,7 +2,7 @@
   "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
   "id": "assessment",
   "label": "Decision assessment",
-  "meaning": "The decision assessment: for each decision, its pick and the questions it is held to here (requirement, envelope, operability, cost, why suggested, why selected), the assumptions that hold or do not, and what would reopen it.",
+  "meaning": "Each decision shows its role, selected product and assessment in the current situation. An optional photographic cue illustrates its purpose. Opening the card reveals the assumptions, review thresholds, rationale, cost and evidence.",
   "slots": {
     "items": {
       "kind": "list",
@@ -27,7 +27,11 @@
         "basis": "value",
         "basis-word": "text",
         "basis-glyph": "value",
-        "basis-about": "text"
+        "basis-about": "text",
+        "pick": "value",
+        "target": "value",
+        "unsupported": "text",
+        "unverified": "text"
       }
     },
     "requirement-word": {
@@ -74,6 +78,34 @@
       "kind": "text",
       "required": true,
       "about": "The words for a pick the person made instead of the suggestion (Chosen by you)."
+    },
+    "illustrations": {
+      "kind": "data",
+      "about": "Optional photographs by decision, with a plate, alternative text and a short teaching cue for each selected candidate."
+    },
+    "fits-word": {
+      "kind": "text",
+      "required": true
+    },
+    "evidence-word": {
+      "kind": "text",
+      "required": true
+    },
+    "review-word": {
+      "kind": "text",
+      "required": true
+    },
+    "unchecked-word": {
+      "kind": "text",
+      "required": true
+    },
+    "configuration-word": {
+      "kind": "text",
+      "required": true
+    },
+    "rationale-word": {
+      "kind": "text",
+      "required": true
     }
   },
   "parts": [
@@ -92,248 +124,503 @@
           },
           "children": [
             {
-              "tag": "header",
-              "class": "sd-as-head",
+              "tag": "details",
+              "attrs": {
+                "name": "decision-assessment"
+              },
               "children": [
                 {
-                  "tag": "span",
-                  "class": "sd-as-art",
+                  "tag": "summary",
+                  "class": "sd-as-head",
+                  "attrs": {
+                    "aria-labelledby": "assessment-role-{@a/name} assessment-pick-{@a/name} assessment-status-{@a/name}"
+                  },
                   "children": [
                     {
-                      "mark": "@a/mark",
-                      "when": "@a/mark"
+                      "tag": "span",
+                      "class": "sd-as-photo",
+                      "when": "@illustrations/{@a/name}?/plate",
+                      "attrs": {
+                        "data-photo": "@illustrations/{@a/name}?/plate",
+                        "role": "img",
+                        "aria-label": "@illustrations/{@a/name}?/alt"
+                      }
                     },
                     {
-                      "icon": "@a/glyph",
-                      "size": "sm",
-                      "when": "@a/glyph",
-                      "unless": "@a/mark"
+                      "tag": "span",
+                      "class": "sd-as-identity",
+                      "children": [
+                        {
+                          "tag": "span",
+                          "class": "sd-as-role",
+                          "text": "@a/label",
+                          "attrs": {
+                            "id": "assessment-role-{@a/name}"
+                          }
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-as-pick",
+                          "text": "@a/title",
+                          "attrs": {
+                            "id": "assessment-pick-{@a/name}"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "span",
+                      "class": "sd-as-cue",
+                      "text": "@illustrations/{@a/name}?/cues/{@a/pick}?",
+                      "when": "@illustrations/{@a/name}?/cues/{@a/pick}?"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "sd-as-foot",
+                      "children": [
+                        {
+                          "tag": "span",
+                          "class": "sd-as-status",
+                          "attrs": {
+                            "id": "assessment-status-{@a/name}"
+                          },
+                          "children": [
+                            {
+                              "tag": "span",
+                              "class": "sd-as-state",
+                              "attrs": {
+                                "data-tone": "poor"
+                              },
+                              "children": [
+                                {
+                                  "icon": "alert",
+                                  "size": "xs"
+                                },
+                                {
+                                  "text": "@review-word"
+                                }
+                              ],
+                              "when": "@a/unsupported"
+                            },
+                            {
+                              "unless": "@a/unsupported",
+                              "children": [
+                                {
+                                  "tag": "span",
+                                  "class": "sd-as-state",
+                                  "attrs": {
+                                    "data-tone": "fair"
+                                  },
+                                  "children": [
+                                    {
+                                      "icon": "flask",
+                                      "size": "xs"
+                                    },
+                                    {
+                                      "text": "@evidence-word"
+                                    }
+                                  ],
+                                  "when": "@a/unverified"
+                                },
+                                {
+                                  "unless": "@a/unverified",
+                                  "children": [
+                                    {
+                                      "tag": "span",
+                                      "class": "sd-as-state",
+                                      "attrs": {
+                                        "data-tone": "good"
+                                      },
+                                      "children": [
+                                        {
+                                          "icon": "check-circle",
+                                          "size": "xs"
+                                        },
+                                        {
+                                          "text": "@fits-word"
+                                        }
+                                      ],
+                                      "when": "@a/assumes"
+                                    },
+                                    {
+                                      "unless": "@a/assumes",
+                                      "children": [
+                                        {
+                                          "tag": "span",
+                                          "class": "sd-as-state",
+                                          "attrs": {
+                                            "data-tone": "good"
+                                          },
+                                          "children": [
+                                            {
+                                              "icon": "check-circle",
+                                              "size": "xs"
+                                            },
+                                            {
+                                              "text": "@fits-word"
+                                            }
+                                          ],
+                                          "when": "@a/reconsider"
+                                        },
+                                        {
+                                          "tag": "span",
+                                          "class": "sd-as-state",
+                                          "attrs": {
+                                            "data-tone": "neutral"
+                                          },
+                                          "children": [
+                                            {
+                                              "icon": "inspect",
+                                              "size": "xs"
+                                            },
+                                            {
+                                              "text": "@unchecked-word"
+                                            }
+                                          ],
+                                          "unless": "@a/reconsider"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-as-tag",
+                          "text": "@chosen-word",
+                          "when": "@a/chosen"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "sd-as-chevron",
+                          "attrs": {
+                            "aria-hidden": "true"
+                          },
+                          "children": [
+                            {
+                              "icon": "chev-down",
+                              "size": "sm"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
                 {
-                  "tag": "h4",
-                  "text": "@a/label"
-                },
-                {
-                  "tag": "span",
-                  "class": "sd-as-pick",
-                  "text": "@a/title"
-                },
-                {
-                  "tag": "span",
-                  "class": "sd-as-tag",
-                  "text": "@chosen-word",
-                  "when": "@a/chosen"
-                },
-                {
-                  "tag": "span",
-                  "class": "ws-basis",
-                  "attrs": {
-                    "tabindex": 0,
-                    "data-basis": "@a/basis",
-                    "aria-label": "@a/basis-word"
-                  },
+                  "tag": "div",
+                  "class": "sd-as-evidence",
                   "children": [
                     {
-                      "icon": "@a/basis-glyph",
-                      "size": "xs"
-                    },
-                    {
-                      "tag": "span",
-                      "class": "ws-basis-pop",
-                      "attrs": {
-                        "role": "tooltip"
-                      },
+                      "tag": "div",
+                      "class": "sd-as-panel-head",
                       "children": [
                         {
-                          "tag": "b",
-                          "class": "ws-basis-word",
-                          "text": "@a/basis-word"
+                          "tag": "h4",
+                          "text": "@a/title"
                         },
                         {
-                          "tag": "span",
-                          "class": "ws-basis-about",
-                          "text": "@a/basis-about"
+                          "tag": "div",
+                          "class": "sd-as-origin",
+                          "when": "@a/basis",
+                          "children": [
+                            {
+                              "tag": "span",
+                              "class": "ws-basis",
+                              "attrs": {
+                                "tabindex": 0,
+                                "data-basis": "@a/basis",
+                                "aria-label": "@a/basis-word"
+                              },
+                              "children": [
+                                {
+                                  "icon": "@a/basis-glyph",
+                                  "size": "xs"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "ws-basis-pop",
+                                  "attrs": {
+                                    "role": "tooltip"
+                                  },
+                                  "children": [
+                                    {
+                                      "tag": "b",
+                                      "class": "ws-basis-word",
+                                      "text": "@a/basis-word"
+                                    },
+                                    {
+                                      "tag": "span",
+                                      "class": "ws-basis-about",
+                                      "text": "@a/basis-about"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "when": "@a/basis"
+                            },
+                            {
+                              "tag": "span",
+                              "text": "@a/basis-word"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "dl",
+                      "class": "sd-as-list",
+                      "children": [
+                        {
+                          "children": [
+                            {
+                              "tag": "dt",
+                              "text": "@assumes-word"
+                            },
+                            {
+                              "tag": "dd",
+                              "children": [
+                                {
+                                  "tag": "ul",
+                                  "class": "sd-as-states",
+                                  "children": [
+                                    {
+                                      "tag": "li",
+                                      "each": "@a/assumes",
+                                      "as": "s",
+                                      "attrs": {
+                                        "data-state": "@s/state"
+                                      },
+                                      "children": [
+                                        {
+                                          "tag": "b",
+                                          "text": "@s/state-word"
+                                        },
+                                        {
+                                          "text": " "
+                                        },
+                                        {
+                                          "text": "@s/words"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "when": "@a/assumes",
+                          "tag": "div"
+                        },
+                        {
+                          "children": [
+                            {
+                              "tag": "dt",
+                              "text": "@reconsider-word"
+                            },
+                            {
+                              "tag": "dd",
+                              "children": [
+                                {
+                                  "tag": "ul",
+                                  "class": "sd-as-states",
+                                  "children": [
+                                    {
+                                      "tag": "li",
+                                      "each": "@a/reconsider",
+                                      "as": "s",
+                                      "attrs": {
+                                        "data-state": "@s/state"
+                                      },
+                                      "children": [
+                                        {
+                                          "tag": "b",
+                                          "text": "@s/state-word"
+                                        },
+                                        {
+                                          "text": " "
+                                        },
+                                        {
+                                          "text": "@s/words"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "when": "@a/reconsider",
+                          "tag": "div"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "details",
+                      "class": "sd-as-rationale",
+                      "children": [
+                        {
+                          "tag": "summary",
+                          "children": [
+                            {
+                              "icon": "inspect",
+                              "size": "sm"
+                            },
+                            {
+                              "text": "@rationale-word"
+                            },
+                            {
+                              "icon": "chev-down",
+                              "size": "xs"
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "dl",
+                          "class": "sd-as-list",
+                          "children": [
+                            {
+                              "children": [
+                                {
+                                  "tag": "dt",
+                                  "text": "@requirement-word"
+                                },
+                                {
+                                  "tag": "dd",
+                                  "text": "@a/requirement"
+                                }
+                              ],
+                              "when": "@a/requirement",
+                              "tag": "div"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "tag": "dt",
+                                  "text": "@envelope-word"
+                                },
+                                {
+                                  "tag": "dd",
+                                  "text": "@a/envelope"
+                                }
+                              ],
+                              "when": "@a/envelope",
+                              "tag": "div"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "tag": "dt",
+                                  "text": "@why-selected"
+                                },
+                                {
+                                  "tag": "dd",
+                                  "text": "@a/selected-because"
+                                }
+                              ],
+                              "when": "@a/selected-because",
+                              "tag": "div"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "tag": "dt",
+                                  "text": "@why-suggested"
+                                },
+                                {
+                                  "tag": "dd",
+                                  "children": [
+                                    {
+                                      "text": "{@a/suggested}: ",
+                                      "when": "@a/chosen"
+                                    },
+                                    {
+                                      "text": "@a/because"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "when": "@a/because",
+                              "tag": "div"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "tag": "dt",
+                                  "text": "@operability-word"
+                                },
+                                {
+                                  "tag": "dd",
+                                  "text": "@a/operability"
+                                }
+                              ],
+                              "when": "@a/operability",
+                              "tag": "div"
+                            },
+                            {
+                              "children": [
+                                {
+                                  "tag": "dt",
+                                  "text": "@cost-word"
+                                },
+                                {
+                                  "tag": "dd",
+                                  "text": "@a/cost"
+                                }
+                              ],
+                              "when": "@a/cost",
+                              "tag": "div"
+                            }
+                          ]
                         }
                       ]
                     }
-                  ],
-                  "when": "@a/basis"
+                  ]
                 }
               ]
             },
             {
-              "tag": "dl",
-              "class": "sd-as-list",
+              "tag": "a",
+              "class": "sd-as-art",
               "children": [
                 {
-                  "children": [
-                    {
-                      "tag": "dt",
-                      "text": "@requirement-word"
-                    },
-                    {
-                      "tag": "dd",
-                      "text": "@a/requirement"
-                    }
-                  ],
-                  "when": "@a/requirement"
+                  "mark": "@a/mark",
+                  "when": "@a/mark"
                 },
                 {
-                  "children": [
-                    {
-                      "tag": "dt",
-                      "text": "@envelope-word"
-                    },
-                    {
-                      "tag": "dd",
-                      "text": "@a/envelope"
-                    }
-                  ],
-                  "when": "@a/envelope"
+                  "icon": "@a/glyph",
+                  "size": "sm",
+                  "when": "@a/glyph",
+                  "unless": "@a/mark"
                 },
                 {
+                  "tag": "span",
+                  "class": "sd-ic-pop",
+                  "attrs": {
+                    "role": "tooltip",
+                    "id": "assessment-tip-{@a/name}"
+                  },
                   "children": [
                     {
-                      "tag": "dt",
-                      "text": "@operability-word"
+                      "tag": "b",
+                      "text": "{@configuration-word} · {@a/title}"
                     },
                     {
-                      "tag": "dd",
-                      "text": "@a/operability"
-                    }
-                  ],
-                  "when": "@a/operability"
-                },
-                {
-                  "children": [
-                    {
-                      "tag": "dt",
-                      "text": "@cost-word"
-                    },
-                    {
-                      "tag": "dd",
-                      "text": "@a/cost"
-                    }
-                  ],
-                  "when": "@a/cost"
-                },
-                {
-                  "children": [
-                    {
-                      "tag": "dt",
-                      "text": "@why-suggested"
-                    },
-                    {
-                      "tag": "dd",
-                      "children": [
-                        {
-                          "text": "{@a/suggested}: ",
-                          "when": "@a/chosen"
-                        },
-                        {
-                          "text": "@a/because"
-                        }
-                      ]
-                    }
-                  ],
-                  "when": "@a/because"
-                },
-                {
-                  "children": [
-                    {
-                      "tag": "dt",
-                      "text": "@why-selected"
-                    },
-                    {
-                      "tag": "dd",
+                      "tag": "span",
+                      "class": "sd-pop-line",
                       "text": "@a/selected-because"
                     }
-                  ],
-                  "when": "@a/selected-because"
-                },
-                {
-                  "children": [
-                    {
-                      "tag": "dt",
-                      "text": "@assumes-word"
-                    },
-                    {
-                      "tag": "dd",
-                      "children": [
-                        {
-                          "tag": "ul",
-                          "class": "sd-as-states",
-                          "children": [
-                            {
-                              "tag": "li",
-                              "each": "@a/assumes",
-                              "as": "s",
-                              "attrs": {
-                                "data-state": "@s/state"
-                              },
-                              "children": [
-                                {
-                                  "tag": "b",
-                                  "text": "@s/state-word"
-                                },
-                                {
-                                  "text": " "
-                                },
-                                {
-                                  "text": "@s/words"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ],
-                  "when": "@a/assumes"
-                },
-                {
-                  "children": [
-                    {
-                      "tag": "dt",
-                      "text": "@reconsider-word"
-                    },
-                    {
-                      "tag": "dd",
-                      "children": [
-                        {
-                          "tag": "ul",
-                          "class": "sd-as-states",
-                          "children": [
-                            {
-                              "tag": "li",
-                              "each": "@a/reconsider",
-                              "as": "s",
-                              "attrs": {
-                                "data-state": "@s/state"
-                              },
-                              "children": [
-                                {
-                                  "tag": "b",
-                                  "text": "@s/state-word"
-                                },
-                                {
-                                  "text": " "
-                                },
-                                {
-                                  "text": "@s/words"
-                                }
-                              ]
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ],
-                  "when": "@a/reconsider"
+                  ]
                 }
-              ]
+              ],
+              "attrs": {
+                "href": "@a/target",
+                "aria-label": "{@configuration-word} · {@a/title}",
+                "aria-describedby": "assessment-tip-{@a/name}"
+              }
             }
           ]
         }

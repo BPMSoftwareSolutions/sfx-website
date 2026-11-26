@@ -100,7 +100,7 @@
     "q-correct": "Is the result correct?",
     "q-recover": "Can operators recover delayed work?",
     "as-title": "Decision assessment",
-    "as-note": "Scale sets the envelope; requirements, measured behavior, the team and cost decide which choice holds.",
+    "as-note": "Open a decision to see its assumptions and evidence.",
     "as-requirement": "Requirement and evidence",
     "as-envelope": "Workload envelope",
     "as-operability": "Operability",
@@ -123,7 +123,8 @@
     "cv-step-6": "What causes expansion, a hold, or recovery?",
     "cv-because-6": "Expand while Q + λτ stays under B and the burn rate stays under 1.00 for τ; hold when unconfirmed batches grow; recover by replay and compensation when a confirmation goes missing. Reverting a release does not undo ledger writes already committed.",
     "tile-timeouts": "Partner calls past the timeout",
-    "tile-unconfirmed": "Acknowledged, not yet confirmed"
+    "tile-unconfirmed": "Acknowledged, not yet confirmed",
+    "settings-label": "Settings"
   },
   "inputs": {
     "range": {
@@ -171,7 +172,87 @@
       "unit": "pods",
       "glyph": "layers",
       "basis": "judgment",
-      "about": "The fewest pods the service runs, whatever the load: two so one can fail or roll out while the other serves; more for capacity held in reserve."
+      "about": "The fewest pods the autoscaler keeps, whatever the load: two so one can fail or roll out while the other serves; more holds capacity in reserve all day.",
+      "placement": "inline"
+    },
+    "pod-max": {
+      "label": "Most pods",
+      "kind": "number",
+      "default": 10,
+      "min": 1,
+      "reach": 40,
+      "step": 1,
+      "unit": "pods",
+      "glyph": "stages",
+      "basis": "judgment",
+      "about": "The most pods the autoscaler starts, whatever the load: past them the load waits, then fails.",
+      "placement": "inline"
+    },
+    "pod-target": {
+      "label": "Scale out at",
+      "kind": "number",
+      "default": 77,
+      "min": 30,
+      "max": 95,
+      "step": 1,
+      "unit": "% busy",
+      "glyph": "target",
+      "basis": "judgment",
+      "about": "The share of what the pods serve the autoscaler holds them to: it adds a pod when they pass it and removes one when the load falls back. Lower holds more headroom; higher runs fewer pods.",
+      "placement": "inline"
+    },
+    "pod-size": {
+      "label": "Pod size",
+      "kind": "choice",
+      "default": "one",
+      "options": [
+        {
+          "id": "half",
+          "label": "0.5 vCPU · 1 GiB"
+        },
+        {
+          "id": "one",
+          "label": "1 vCPU · 2 GiB"
+        },
+        {
+          "id": "two",
+          "label": "2 vCPU · 4 GiB"
+        },
+        {
+          "id": "four",
+          "label": "4 vCPU · 8 GiB"
+        }
+      ],
+      "glyph": "blocks",
+      "basis": "judgment",
+      "about": "The CPU and memory each pod is given: its CPU sets what it serves, its memory what it can hold.",
+      "placement": "inline"
+    },
+    "pod-slots": {
+      "label": "Requests a pod holds at once",
+      "kind": "number",
+      "default": 80,
+      "min": 1,
+      "reach": 250,
+      "step": 1,
+      "unit": "requests",
+      "glyph": "parallel",
+      "basis": "judgment",
+      "about": "A pod's concurrency: a request past it waits for a slot, and a direct partner call holds its request's slot until the reply.",
+      "placement": "inline"
+    },
+    "workers": {
+      "label": "Workers calling the partner",
+      "kind": "number",
+      "default": 8,
+      "min": 1,
+      "reach": 64,
+      "step": 1,
+      "unit": "workers",
+      "glyph": "loop",
+      "basis": "judgment",
+      "about": "Dispatchers that take queued batches to the partner at once, each waiting for its partner's reply: only with queued calls.",
+      "placement": "inline"
     }
   },
   "math": {
@@ -232,40 +313,121 @@
       "glyph": "workload",
       "about": "Each status read one request, each submission as many as its transactions make it."
     },
-    "pod-rate": {
+    "pod-vcpu": {
+      "is": "if({pod-size} == \"half\", 0.5, if({pod-size} == \"two\", 2, if({pod-size} == \"four\", 4, 1)))",
+      "label": "CPU a pod is given",
+      "unit": "vCPU",
+      "digits": 1,
+      "glyph": "blocks",
+      "about": "From the pod size.",
+      "basis": "calculated"
+    },
+    "pod-memory": {
+      "is": "2048 * {pod-vcpu}",
+      "label": "Memory a pod is given",
+      "unit": "MiB",
+      "digits": 0,
+      "glyph": "blocks",
+      "about": "From the pod size: 2 GiB for each vCPU.",
+      "basis": "calculated"
+    },
+    "vcpu-rate": {
       "is": "25",
+      "label": "Requests a vCPU serves",
+      "unit": "a second",
+      "digits": 0,
+      "glyph": "measure",
+      "about": "Not measured: a load test at the busiest minute would replace it.",
+      "basis": "assumption"
+    },
+    "pod-rate": {
+      "is": "{vcpu-rate} * {pod-vcpu}",
       "label": "Requests a pod serves",
       "unit": "a second",
       "digits": 0,
-      "about": "Not measured: a load test at the busiest minute would replace it.",
       "glyph": "measure",
+      "about": "What a vCPU serves, times the vCPU the pod is given.",
+      "basis": "calculated"
+    },
+    "service-seconds": {
+      "is": "0.25",
+      "label": "Seconds a pod spends on a request",
+      "unit": "s",
+      "digits": 2,
+      "glyph": "stopwatch",
+      "about": "Admission's p95 service time, not measured here; a direct partner call holds its request far longer.",
       "basis": "assumption"
     },
-    "pod-target": {
-      "is": "77",
-      "label": "Target pod utilization",
-      "unit": "%",
+    "held": {
+      "is": "{in-flight} * {calls-memory-share} + {work} * {service-seconds}",
+      "label": "Requests held at once, busiest hour",
+      "unit": "requests",
       "digits": 0,
-      "about": "Pods are sized so the busiest-hour average uses 77 % of what they serve, leaving 23 % for bursts inside the hour.",
-      "glyph": "target",
-      "basis": "judgment"
+      "glyph": "parallel",
+      "about": "The batches a direct call holds open for the partner's reply (a queue releases them), and the requests in service.",
+      "basis": "calculated"
+    },
+    "pods-by-rate": {
+      "is": "ceil({work} * {scaling-factor} / ({pod-rate} * {pod-target} / 100))",
+      "label": "Pods the work needs",
+      "unit": "pods",
+      "digits": 0,
+      "glyph": "cube",
+      "about": "The busiest-hour average over what a pod serves at the share it scales out at, times the pod headroom chosen.",
+      "basis": "calculated"
+    },
+    "pods-by-slots": {
+      "is": "ceil({held} * {scaling-factor} / ({pod-slots} * {pod-target} / 100))",
+      "label": "Pods the held requests need",
+      "unit": "pods",
+      "digits": 0,
+      "glyph": "parallel",
+      "about": "The requests held at once over what a pod holds at the share it scales out at, times the pod headroom chosen.",
+      "basis": "calculated"
     },
     "pods-by-load": {
-      "is": "ceil({work} * {scaling-factor} / ({pod-rate} * {pod-target} / 100))",
+      "is": "max({pods-by-rate}, {pods-by-slots})",
       "label": "Pods the load needs",
       "unit": "pods",
       "digits": 0,
-      "about": "The busiest-hour average over what a pod serves at the target utilization, times the pod headroom chosen.",
+      "about": "The more of the two: the pods the work needs and the pods the held requests need.",
       "glyph": "cube",
       "basis": "calculated"
     },
     "pods": {
-      "is": "max({pod-floor}, {pods-by-load})",
+      "is": "min({pod-max}, max({pod-floor}, {pods-by-load}))",
       "label": "Pods at the busiest hour",
       "unit": "pods",
       "digits": 0,
-      "about": "The larger of the fewest pods and the pods the load needs: when the load needs fewer, the floor sets the count.",
+      "about": "What the autoscaler runs at the busiest-hour average: the pods the load needs, never fewer than the fewest, never more than the most.",
       "glyph": "cube",
+      "basis": "calculated"
+    },
+    "pods-short": {
+      "is": "max(0, {pods-by-load} - {pods})",
+      "label": "Pods the most holds back",
+      "unit": "pods",
+      "digits": 0,
+      "glyph": "stages",
+      "about": "How many more pods the busiest hour needs than the most allows: the load past them waits, then fails.",
+      "basis": "calculated"
+    },
+    "pod-floor-suggested": {
+      "is": "2 * {regions}",
+      "label": "Fewest pods suggested",
+      "unit": "pods",
+      "digits": 0,
+      "glyph": "layers",
+      "about": "Two in each region, so one can fail or roll out while the other serves.",
+      "basis": "calculated"
+    },
+    "pod-max-suggested": {
+      "is": "max({pod-floor-suggested} + 2, ceil(2 * {pods-by-load}))",
+      "label": "Most pods suggested",
+      "unit": "pods",
+      "digits": 0,
+      "glyph": "stages",
+      "about": "Twice what the busiest-hour average needs, for bursts inside the hour, and never under the fewest suggested and two more.",
       "basis": "calculated"
     },
     "pod-utilization": {
@@ -285,6 +447,24 @@
       "about": "What the pods can take a minute, the status reads that come with each batch counted.",
       "glyph": "gauge",
       "basis": "calculated"
+    },
+    "memory-footprint": {
+      "is": "760",
+      "label": "A pod's memory at rest",
+      "unit": "MiB",
+      "digits": 0,
+      "glyph": "blocks",
+      "about": "The service resident with nothing in flight; not measured here, a heap profile would replace it.",
+      "basis": "assumption"
+    },
+    "memory-per-held": {
+      "is": "{size} * 4 / 1000",
+      "label": "Memory a held request takes",
+      "unit": "MiB",
+      "digits": 1,
+      "glyph": "blocks",
+      "about": "Four times its batch's payload, parsed and buffered; not measured here.",
+      "basis": "assumption"
     },
     "pool-per-pod": {
       "is": "10",
@@ -357,6 +537,51 @@
       "about": "How long a partner takes from acknowledgment to confirmation, as the interface is assumed to behave: measure it to replace it.",
       "glyph": "handover",
       "basis": "assumption"
+    },
+    "reply-ms": {
+      "is": "min((420 + {in-flight} * 2) * {tx-factor}, {timeout} * 600) * {retries-latency-factor}",
+      "label": "Partner reply, typical",
+      "unit": "ms",
+      "digits": 0,
+      "glyph": "stopwatch",
+      "about": "What a partner takes to answer at the busiest hour, held under 60 % of the timeout; the partner reply walks around it.",
+      "basis": "assumption"
+    },
+    "drain-a-second": {
+      "is": "{workers} * 1000 / ({reply-ms} * {retries-call-factor})",
+      "label": "Batches the workers send a second",
+      "unit": "a second",
+      "digits": 1,
+      "glyph": "loop",
+      "about": "Each worker waits for its partner's reply before it takes the next batch, retries counted.",
+      "basis": "calculated"
+    },
+    "worker-utilization": {
+      "is": "100 * {peak-submissions} / {drain-a-second}",
+      "label": "Workers busy, busiest hour",
+      "unit": "%",
+      "digits": 0,
+      "glyph": "loop",
+      "about": "The busiest-hour average over what the workers send.",
+      "basis": "calculated"
+    },
+    "backlog": {
+      "is": "if({calls} == \"queued-calls\", max(0, {peak-submissions} - {drain-a-second}) * 3600, 0)",
+      "label": "Batches left queued after the busiest hour",
+      "unit": "batches",
+      "digits": 0,
+      "glyph": "hourglass",
+      "about": "With queued calls: what arrives faster than the workers send it piles up over the hour.",
+      "basis": "calculated"
+    },
+    "workers-suggested": {
+      "is": "max(2, ceil(1.5 * {peak-submissions} * {retries-call-factor} * {reply-ms} / 1000))",
+      "label": "Workers suggested",
+      "unit": "workers",
+      "digits": 0,
+      "glyph": "loop",
+      "about": "Half again what the busiest hour keeps busy, and never fewer than two.",
+      "basis": "calculated"
     },
     "recovery-minutes": {
       "is": "{in-flight} / max(0.1, {capacity-a-minute} - {submissions-a-minute})",
@@ -480,9 +705,57 @@
       "step": "{telemetry-step}",
       "glyph": "eye"
     },
+    "replicas": {
+      "label": "Replicas",
+      "unit": "replicas",
+      "digits": 0,
+      "glyph": "cube",
+      "from": {
+        "s": "submissions",
+        "r": "reads"
+      },
+      "is": "min({pod-max}, max({pod-floor}, ceil(max(({s} * {tx-factor} + {r}) / 60 * {scaling-factor} / ({pod-rate} * {pod-target} / 100), ((({s} / 60) * {timeout} * {calls-memory-share}) + ({s} * {tx-factor} + {r}) / 60 * {service-seconds}) * {scaling-factor} / ({pod-slots} * {pod-target} / 100)))))",
+      "about": "What the autoscaler runs at each point: the load over what a replica serves at the share it scales out at, held between the fewest and the most, so it scales out into the busiest hour and back in after."
+    },
+    "pods": {
+      "emitted-by": "compute",
+      "from": {
+        "n": "replicas"
+      },
+      "is": "{n}",
+      "about": "Pods running at each point, as the autoscaler scales them out and in between the fewest and the most."
+    },
+    "instances": {
+      "emitted-by": "compute",
+      "from": {
+        "n": "replicas"
+      },
+      "is": "{n}",
+      "about": "Instances serving at each point, as Cloud Run scales them out and in between the fewest and the most."
+    },
+    "cpu": {
+      "emitted-by": "compute",
+      "from": {
+        "s": "submissions",
+        "r": "reads",
+        "n": "replicas"
+      },
+      "is": "min(96, 12 + 85 * ({s} * {tx-factor} + {r}) / 60 / ({n} * {pod-rate}))",
+      "about": "Of the pods, at each point: the work over what the replicas running then serve, so it rises toward the share they scale out at, and past it only at the most."
+    },
+    "memory": {
+      "emitted-by": "compute",
+      "from": {
+        "s": "submissions",
+        "r": "reads",
+        "n": "replicas"
+      },
+      "is": "min(99, 100 * ({memory-footprint} + min({pod-slots}, ((({s} / 60) * {timeout} * {calls-memory-share}) + ({s} * {tx-factor} + {r}) / 60 * {service-seconds}) / {n}) * {memory-per-held}) / {pod-memory})",
+      "about": "Of each pod's memory, at each point: the service at rest, then the requests each holds (a direct call holds its batch until the reply). More pods share the held requests; a larger pod holds the same in less of itself."
+    },
     "latency": {
       "emitted-by": "partner",
-      "level": "min((420 + {in-flight} * 2) * {tx-factor}, {timeout} * 600) * {retries-latency-factor}",
+      "level": "{reply-ms}",
       "shape": "walk",
       "drift": 0.05,
       "noise": 0.08,
@@ -495,8 +768,8 @@
       "end": 19,
       "step": "{telemetry-step}"
     },
-    "submission-failures": {
-      "label": "Failed submissions",
+    "attempt-failures": {
+      "label": "Failed submissions, from the calls",
       "unit": "%",
       "digits": 2,
       "level": "(0.02 + {in-flight} / 4000) * {calls-fail-share} * {retries-fail-share}",
@@ -506,10 +779,36 @@
       "spikes": "ceil({span} / 24)",
       "spike-to": "min(4, 0.2 + {timeout} / 60) * {calls-fail-share}",
       "span": "{span}",
-      "about": "Eligible submission attempts that fail (well-formed batches from enrolled stores; a batch refused as invalid is not an attempt): more batches held in flight at the timeout, more of them; a queue or a retry takes most away.",
+      "about": "Eligible submission attempts the calls fail (well-formed batches from enrolled stores; a batch refused as invalid is not an attempt): more batches held in flight at the timeout, more of them; a queue or a retry takes most away.",
       "end": 19,
       "step": "{telemetry-step}",
       "glyph": "siren"
+    },
+    "overload": {
+      "label": "Submissions past what the pods serve",
+      "unit": "%",
+      "digits": 2,
+      "glyph": "stages",
+      "floor": 0,
+      "from": {
+        "s": "submissions",
+        "r": "reads",
+        "n": "replicas"
+      },
+      "is": "100 * max(0, 1 - {n} * {pod-rate} * 60 / max(0.000001, {s} * {tx-factor} + {r}))",
+      "about": "At each point, the share of the work beyond what the replicas then running serve: it waits, then fails. Nothing while the most allows what the load needs."
+    },
+    "submission-failures": {
+      "label": "Failed submissions",
+      "unit": "%",
+      "digits": 2,
+      "glyph": "siren",
+      "from": {
+        "a": "attempt-failures",
+        "o": "overload"
+      },
+      "is": "min(100, {a} + {o})",
+      "about": "Eligible submission attempts that fail: those the calls fail, and those past what the pods serve."
     },
     "read-failures": {
       "label": "Failed status reads",
@@ -550,44 +849,6 @@
       "about": "Status reads a minute times the share that fail, point by point, as an hourly rate.",
       "glyph": "eye-off"
     },
-    "cpu": {
-      "emitted-by": "compute",
-      "level": "min(96, 12 + 85 * {work} / ({pods} * {pod-rate}))",
-      "shape": "day",
-      "peak-hour": 18,
-      "peak-share": "{peak}",
-      "base": 0.3,
-      "noise": 0.06,
-      "span": "{span}",
-      "about": "Of the pods, in the busiest hour: the requests over what the pods can serve.",
-      "end": 19,
-      "step": "{telemetry-step}"
-    },
-    "memory": {
-      "emitted-by": "compute",
-      "level": "min(92, 38 + {in-flight} / 40 * {calls-memory-share})",
-      "shape": "walk",
-      "drift": 0.01,
-      "noise": 0.02,
-      "span": "{span}",
-      "about": "Of the pods: a floor for the service, then the batches held in flight, unless a queue holds them.",
-      "end": 19,
-      "step": "{telemetry-step}"
-    },
-    "pods": {
-      "emitted-by": "compute",
-      "level": "{pods}",
-      "shape": "day",
-      "peak-hour": 18,
-      "peak-share": "{peak}",
-      "base": 0.5,
-      "noise": 0.02,
-      "floor": 2,
-      "span": "{span}",
-      "about": "How many pods run, scaled with the day's curve, never fewer than two.",
-      "end": 19,
-      "step": "{telemetry-step}"
-    },
     "connections": {
       "emitted-by": "store",
       "level": "{pods} * 7",
@@ -614,7 +875,7 @@
     },
     "queue": {
       "emitted-by": "calls",
-      "level": "{in-flight}",
+      "level": "{in-flight} + {backlog} / 2",
       "shape": "day",
       "peak-hour": 18,
       "peak-share": "{peak}",
@@ -623,20 +884,20 @@
       "span": "{span}",
       "end": 19,
       "step": "{telemetry-step}",
-      "about": "Batches waiting in the queue for a partner: the batches in flight in the busiest hour."
+      "about": "Batches waiting in the queue for a partner: the batches in flight in the busiest hour, and what piles up when the workers fall behind."
     },
     "lag": {
       "label": "Reconciliation lag",
       "unit": "s",
       "digits": 0,
-      "level": "({timeout} / 2 + {in-flight} / 20) * {calls-lag-factor}",
+      "level": "({timeout} / 2 + {in-flight} / 20) * {calls-lag-factor} + {backlog} / max(0.001, {drain-a-second}) / 2",
       "shape": "walk",
       "drift": 0.06,
       "noise": 0.1,
       "spikes": "ceil({span} / 48)",
       "spike-to": "{timeout} * 2",
       "span": "{span}",
-      "about": "How far the ledger runs behind the partners' answers.",
+      "about": "How far the ledger runs behind the partners' answers, and the wait behind a queue the workers fall behind on.",
       "end": 19,
       "step": "{telemetry-step}",
       "glyph": "reconcile"
@@ -665,20 +926,6 @@
       "span": "{span}",
       "about": "Events written an hour, the busiest hour holding the day's share the situation says.",
       "end": 19,
-      "step": "{telemetry-step}"
-    },
-    "instances": {
-      "emitted-by": "compute",
-      "level": "{pods}",
-      "shape": "day",
-      "peak-hour": 18,
-      "peak-share": "{peak}",
-      "base": 0.15,
-      "noise": 0.05,
-      "floor": 0,
-      "span": "{span}",
-      "end": 19,
-      "about": "Instances serving, scaled with the day, to nearly none between closings.",
       "step": "{telemetry-step}"
     },
     "sessions": {
@@ -890,6 +1137,15 @@
       "digits": 0,
       "glyph": "expand"
     },
+    "vcpu-hours": {
+      "is": "{replicas-mean} * 24 * {pod-vcpu}",
+      "label": "Compute a day",
+      "unit": "vCPU-hours",
+      "digits": 0,
+      "glyph": "calc",
+      "about": "The replicas running on average over the range, times a day's hours, times the vCPU each is given: what the configuration bills for compute, in structure, never a price.",
+      "basis": "calculated"
+    },
     "partner-success": {
       "is": "100 - {partner-timeouts-mean}",
       "label": "Partner calls completed before the timeout",
@@ -1078,12 +1334,37 @@
                   "state": "@u/state",
                   "state-word": "@u/state-word"
                 }
+              },
+              "settings": {
+                "each": "@platform/candidates/{@d/pick}/settings?",
+                "as": "s",
+                "fields": {
+                  "name": "@key",
+                  "label": "@s/label",
+                  "unit": "@s/unit?",
+                  "about": "@s/about?",
+                  "glyph": "@s/glyph?",
+                  "value": "@control/{@key}/value",
+                  "min": "@control/{@key}/min",
+                  "max": "@control/{@key}/max",
+                  "step": "@control/{@key}/step",
+                  "bounded": "@control/{@key}/bounded",
+                  "open": "@control/{@key}/open",
+                  "choice": "@control/{@key}/choice",
+                  "options": "@control/{@key}/options",
+                  "basis": "@control/{@key}/basis",
+                  "basis-word": "@control/{@key}/basis-word",
+                  "basis-about": "@control/{@key}/basis-about",
+                  "suggested": "@facts/{@key}-suggested?/words"
+                }
               }
             }
           },
           "why-suggested": "@why-suggested",
           "why-selected": "@why-selected",
-          "not-holding": "@not-holding"
+          "not-holding": "@not-holding",
+          "settings-label": "@settings-label",
+          "suggested-value": "@suggested"
         }
       ]
     }
@@ -1215,7 +1496,11 @@
               "infographic": "retail-closing-hour",
               "view": "spatial",
               "without": {
-                "data": ["@omit-{@decisions/calls/pick}", "@omit-node-{@decisions/partner/pick}", "@omit-link-{@decisions/partner/pick}"]
+                "data": [
+                  "@omit-{@decisions/calls/pick}",
+                  "@omit-node-{@decisions/partner/pick}",
+                  "@omit-link-{@decisions/partner/pick}"
+                ]
               },
               "things": {
                 "data": [
@@ -1297,7 +1582,7 @@
                   {
                     "id": "pod-floor",
                     "faces": {
-                      "detail": "{@platform/candidates/{@decisions/compute/pick}/short} · pod floor set to {@inputs/pod-floor}"
+                      "detail": "{@platform/candidates/{@decisions/compute/pick}/short} · {@inputs/pod-floor} to {@inputs/pod-max} {@platform/candidates/{@decisions/compute/pick}/settings/pod-max/unit}, out at {@inputs/pod-target} %"
                     },
                     "spatial": {
                       "object": "@world-{@decisions/compute/pick}"
@@ -1321,29 +1606,61 @@
           "block": "tile",
           "title": "@q-submit",
           "wrap": true,
-          "span": 3,
+          "span": 6,
           "note": "eligible submissions, against the {@facts/objective-value/words} % objective",
           "body": [
             {
-              "block": "stat",
-              "value": "@derived/submission-success",
-              "unit": "%",
-              "digits": 3,
-              "delta": "@derived/slo-gap",
-              "delta-unit": " pp",
-              "delta-digits": 3,
-              "delta-label": "vs the objective",
-              "bands": {
-                "data": [
-                  {
-                    "to": 99.9,
-                    "tone": "poor"
-                  },
-                  {
-                    "tone": "good"
+              "block": "photo-lesson",
+              "photo": "checkout",
+              "tone": "teal",
+              "alt": "A checkout printer feeds out a receipt beside the till as a shopkeeper closes the store.",
+              "measure": "Submission success",
+              "reading": [
+                {
+                  "block": "stat",
+                  "value": "@derived/submission-success",
+                  "unit": "%",
+                  "digits": 3,
+                  "delta": "@derived/slo-gap",
+                  "delta-unit": " pp",
+                  "delta-digits": 3,
+                  "delta-label": "vs the objective",
+                  "bands": {
+                    "data": [
+                      {
+                        "to": 99.9,
+                        "tone": "poor"
+                      },
+                      {
+                        "tone": "good"
+                      }
+                    ]
                   }
-                ]
-              }
+                }
+              ],
+              "path-label": "How it works",
+              "steps": [
+                {
+                  "label": "Record sales",
+                  "glyph": "receipt",
+                  "target": "control-transactions",
+                  "detail": "The store records each sale. Its next batch carries the transactions recorded since the last batch. Select the daily transaction count to change the load."
+                },
+                {
+                  "label": "Send batch",
+                  "glyph": "handover",
+                  "target": "tile-submissions",
+                  "detail": "The store sends the grouped sales to the gateway. The submissions chart shows how many batches arrive each minute over this window."
+                },
+                {
+                  "label": "Accept batch",
+                  "glyph": "admission",
+                  "target": "tile-errors",
+                  "detail": "The gateway must accept {@facts/objective-value/words} % of eligible submissions to meet the objective. Inspect the chart of attempts that failed."
+                }
+              ],
+              "question": "Does checking a batch’s status count as a submission?",
+              "answer": "A status check reads a batch already sent. Only an enrolled store trying to submit a well-formed batch counts toward this percentage."
             }
           ],
           "drivers-word": "@drivers-word",
@@ -1354,31 +1671,63 @@
           "block": "tile",
           "title": "@q-on-time",
           "wrap": true,
-          "span": 3,
+          "span": 6,
           "note": "confirmed and reconciled within {@facts/deadline-hours/words} h",
           "body": [
             {
-              "block": "stat",
-              "value": "@derived/on-time",
-              "unit": "%",
-              "digits": 3,
-              "delta-label": "{@signals/unconfirmed/now} · {@signals/unconfirmed/label}",
-              "series": "@signals/late-batches/hours",
-              "bands": {
-                "data": [
-                  {
-                    "to": 99,
-                    "tone": "poor"
-                  },
-                  {
-                    "to": 99.9,
-                    "tone": "fair"
-                  },
-                  {
-                    "tone": "good"
+              "block": "photo-lesson",
+              "photo": "settlement",
+              "tone": "indigo",
+              "alt": "A stopwatch rests between a store closeout receipt and the matching settlement ledger.",
+              "measure": "On-time completion",
+              "reading": [
+                {
+                  "block": "stat",
+                  "value": "@derived/on-time",
+                  "unit": "%",
+                  "digits": 3,
+                  "delta-label": "{@signals/unconfirmed/now} · {@signals/unconfirmed/label}",
+                  "series": "@signals/late-batches/hours",
+                  "bands": {
+                    "data": [
+                      {
+                        "to": 99,
+                        "tone": "poor"
+                      },
+                      {
+                        "to": 99.9,
+                        "tone": "fair"
+                      },
+                      {
+                        "tone": "good"
+                      }
+                    ]
                   }
-                ]
-              }
+                }
+              ],
+              "path-label": "How it works",
+              "steps": [
+                {
+                  "label": "Acknowledge",
+                  "glyph": "receipt",
+                  "target": "tile-unconfirmed",
+                  "detail": "{@signals/unconfirmed/now} batches have a partner acknowledgment and are still waiting for confirmation."
+                },
+                {
+                  "label": "Confirm",
+                  "glyph": "verified",
+                  "target": "biz-correct",
+                  "detail": "The partner confirms the outcome. Inspect the correctness card for confirmations missing at the deadline."
+                },
+                {
+                  "label": "Reconcile",
+                  "glyph": "ledger",
+                  "target": "tile-lag",
+                  "detail": "The ledger matches the confirmed result. Inspect reconciliation lag to see how long that final step takes."
+                }
+              ],
+              "question": "Does a partner acknowledgment stop the clock?",
+              "answer": "The clock runs from submission until the partner confirms the result and the ledger reconciles it. Both must happen within {@facts/deadline-hours/words} hours."
             }
           ],
           "drivers-word": "@drivers-word",
@@ -1389,31 +1738,63 @@
           "block": "tile",
           "title": "@q-correct",
           "wrap": true,
-          "span": 3,
+          "span": 6,
           "note": "duplicates {@signals/duplicates/max} · unexplained differences {@signals/unexplained/max}",
           "body": [
             {
-              "block": "stat",
-              "value": "@derived/missing-confirmations",
-              "unit": "a day",
-              "digits": 2,
-              "better": "down",
-              "delta-label": "confirmations missing at the deadline",
-              "bands": {
-                "data": [
-                  {
-                    "to": 0.5,
-                    "tone": "good"
-                  },
-                  {
-                    "to": 5,
-                    "tone": "fair"
-                  },
-                  {
-                    "tone": "poor"
+              "block": "photo-lesson",
+              "photo": "crosscheck",
+              "tone": "plum",
+              "alt": "A clerk aligns a store receipt and a partner statement under a ruler to compare the entries.",
+              "measure": "Missing confirmations",
+              "reading": [
+                {
+                  "block": "stat",
+                  "value": "@derived/missing-confirmations",
+                  "unit": "a day",
+                  "digits": 2,
+                  "better": "down",
+                  "delta-label": "confirmations missing at the deadline",
+                  "bands": {
+                    "data": [
+                      {
+                        "to": 0.5,
+                        "tone": "good"
+                      },
+                      {
+                        "to": 5,
+                        "tone": "fair"
+                      },
+                      {
+                        "tone": "poor"
+                      }
+                    ]
                   }
-                ]
-              }
+                }
+              ],
+              "path-label": "How it works",
+              "steps": [
+                {
+                  "label": "Find claim",
+                  "glyph": "receipt",
+                  "target": "tile-claims",
+                  "detail": "Start with the retained claim for the original batch. Use its identity to trace the posting and the partner’s reply."
+                },
+                {
+                  "label": "Check reply",
+                  "glyph": "verified",
+                  "target": "tile-unconfirmed",
+                  "detail": "A batch the partner has acknowledged can still be waiting for confirmation. Inspect the outstanding batches."
+                },
+                {
+                  "label": "Match ledger",
+                  "glyph": "ledger",
+                  "target": "tile-lag",
+                  "detail": "Reconciliation matches ledger lines to partner confirmations. The lag chart shows how long that matching takes."
+                }
+              ],
+              "question": "Do zero duplicates prove the result is correct?",
+              "answer": "A batch can post once and still lack a partner confirmation. Check for missing confirmations at the deadline and for ledger lines that reconciliation cannot explain."
             }
           ],
           "drivers-word": "@drivers-word",
@@ -1424,32 +1805,64 @@
           "block": "tile",
           "title": "@q-recover",
           "wrap": true,
-          "span": 3,
+          "span": 6,
           "note": "replays confirm {@facts/replay-success/words} % · {@facts/recovery-minutes/words} min to replay what is in flight",
           "body": [
             {
-              "block": "stat",
-              "value": "@signals/oldest-unresolved/now",
-              "unit": "min",
-              "digits": 0,
-              "better": "down",
-              "delta-label": "oldest unresolved batch",
-              "series": "@signals/oldest-unresolved/hours",
-              "bands": {
-                "data": [
-                  {
-                    "to": 60,
-                    "tone": "good"
-                  },
-                  {
-                    "to": 240,
-                    "tone": "fair"
-                  },
-                  {
-                    "tone": "poor"
+              "block": "photo-lesson",
+              "photo": "replay-desk",
+              "tone": "copper",
+              "alt": "An operator scans the barcode on a batch folder taken from a pending-work tray.",
+              "measure": "Oldest unresolved batch",
+              "reading": [
+                {
+                  "block": "stat",
+                  "value": "@signals/oldest-unresolved/now",
+                  "unit": "min",
+                  "digits": 0,
+                  "better": "down",
+                  "delta-label": "oldest unresolved batch",
+                  "series": "@signals/oldest-unresolved/hours",
+                  "bands": {
+                    "data": [
+                      {
+                        "to": 60,
+                        "tone": "good"
+                      },
+                      {
+                        "to": 240,
+                        "tone": "fair"
+                      },
+                      {
+                        "tone": "poor"
+                      }
+                    ]
                   }
-                ]
-              }
+                }
+              ],
+              "path-label": "How it works",
+              "steps": [
+                {
+                  "label": "Find delay",
+                  "glyph": "hourglass",
+                  "target": "tile-unconfirmed",
+                  "detail": "Start with the work still awaiting partner confirmation. The age of the oldest unresolved batch shows how long one batch has waited."
+                },
+                {
+                  "label": "Replay",
+                  "glyph": "replay",
+                  "target": "tile-claims",
+                  "detail": "Use the retained claim to replay the same batch with its original identity. That identity protects against a second posting."
+                },
+                {
+                  "label": "Verify",
+                  "glyph": "reconcile",
+                  "target": "biz-correct",
+                  "detail": "After replay, check for the partner confirmation, duplicate postings and unexplained ledger differences on the correctness card."
+                }
+              ],
+              "question": "Is the oldest batch’s age its replay time?",
+              "answer": "Age measures how long the batch has been unresolved. The replay estimate uses spare processing capacity to work through the batches in flight. Recovery also needs confirmation and a matching ledger entry."
             }
           ],
           "drivers-word": "@drivers-word",
@@ -1479,11 +1892,37 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "disclosure",
+              "title": "Can a healthy gateway hide failed submissions?",
+              "body": [
+                {
+                  "block": "paragraph",
+                  "text": "Yes. This percentage includes status reads as well as submissions. Frequent successful reads can keep it high while stores struggle to submit batches."
+                },
+                {
+                  "block": "inline-links",
+                  "links": [
+                    {
+                      "href": "#biz-submit",
+                      "text": "Compare submission success"
+                    }
+                  ]
+                }
+              ]
             }
           ],
           "drivers-word": "@drivers-word",
           "glyph": "verified",
-          "id": "kpi-availability"
+          "id": "kpi-availability",
+          "cover": [
+            {
+              "block": "cover-photo",
+              "photo": "gateway-ports",
+              "alt": "Active network links on a gateway with green port lights."
+            }
+          ]
         },
         {
           "block": "tile",
@@ -1497,7 +1936,7 @@
               "value": "@derived/budget",
               "unit": "%",
               "digits": 0,
-              "delta-label": "{@facts/budget-period/words} % of the {@facts/compliance-days/words}-day period's budget",
+              "delta-label": "{@facts/budget-period/words} % of the {@facts/compliance-days/words}-day budget spent",
               "bands": {
                 "data": [
                   {
@@ -1513,11 +1952,37 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "disclosure",
+              "title": "Which window does this budget cover?",
+              "body": [
+                {
+                  "block": "paragraph",
+                  "text": "The large percentage is the allowed failure budget left in the selected window. During those {@facts/span/words} hours, failed submissions used {@facts/budget-period/words} % of the full {@facts/compliance-days/words}-day budget."
+                },
+                {
+                  "block": "inline-links",
+                  "links": [
+                    {
+                      "href": "#tile-errors",
+                      "text": "Inspect failed submissions"
+                    }
+                  ]
+                }
+              ]
             }
           ],
           "drivers-word": "@drivers-word",
           "glyph": "gap",
-          "id": "kpi-budget"
+          "id": "kpi-budget",
+          "cover": [
+            {
+              "block": "cover-photo",
+              "photo": "budget-reserve",
+              "alt": "A roll of perforated tickets in a dispenser illustrates a finite allowance."
+            }
+          ]
         },
         {
           "block": "tile",
@@ -1534,11 +1999,38 @@
               "delta-digits": 1,
               "delta-label": "@over-range",
               "series": "@signals/submissions/hours"
+            },
+            {
+              "block": "disclosure",
+              "title": "What does “now” measure?",
+              "body": [
+                {
+                  "block": "paragraph",
+                  "text": "This is the batch arrival rate at the end of the selected window, in batches per minute. Compare it with the busiest point on the submissions chart."
+                },
+                {
+                  "block": "inline-links",
+                  "links": [
+                    {
+                      "href": "#tile-submissions",
+                      "text": "Compare arrival rates"
+                    }
+                  ]
+                }
+              ]
             }
           ],
           "drivers-word": "@drivers-word",
           "glyph": "trend",
-          "id": "kpi-submissions"
+          "id": "kpi-submissions",
+          "wrap": true,
+          "cover": [
+            {
+              "block": "cover-photo",
+              "photo": "batch-intake",
+              "alt": "A clerk places another bundled remittance envelope into the receiving tray."
+            }
+          ]
         },
         {
           "block": "tile",
@@ -1573,11 +2065,37 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "disclosure",
+              "title": "Is p95 the longest wait?",
+              "body": [
+                {
+                  "block": "paragraph",
+                  "text": "About 95% of the reply-time observations are at or below this value. The slowest replies can take longer. The timeout measure tracks how often calls miss the cutoff."
+                },
+                {
+                  "block": "inline-links",
+                  "links": [
+                    {
+                      "href": "#tile-timeouts",
+                      "text": "Inspect partner timeouts"
+                    }
+                  ]
+                }
+              ]
             }
           ],
           "drivers-word": "@drivers-word",
           "glyph": "stopwatch",
-          "id": "kpi-latency"
+          "id": "kpi-latency",
+          "cover": [
+            {
+              "block": "cover-photo",
+              "photo": "reply-timing",
+              "alt": "Two pulse traces on a timing instrument illustrate the wait between a request and a reply."
+            }
+          ]
         },
         {
           "block": "tile",
@@ -1605,11 +2123,38 @@
                   }
                 ]
               }
+            },
+            {
+              "block": "disclosure",
+              "title": "Why look at the busiest minute?",
+              "body": [
+                {
+                  "block": "paragraph",
+                  "text": "An average can hide a surge. Compare the highest submission rate in the window with the capacity line. The unused share at that peak is the headroom."
+                },
+                {
+                  "block": "inline-links",
+                  "links": [
+                    {
+                      "href": "#tile-submissions",
+                      "text": "Compare peak and capacity"
+                    }
+                  ]
+                }
+              ]
             }
           ],
           "drivers-word": "@drivers-word",
           "glyph": "expand",
-          "id": "kpi-headroom"
+          "id": "kpi-headroom",
+          "wrap": true,
+          "cover": [
+            {
+              "block": "cover-photo",
+              "photo": "spare-capacity",
+              "alt": "Filled and empty compartments on a sorting rack illustrate used and spare capacity."
+            }
+          ]
         },
         {
           "block": "tile",
@@ -1637,12 +2182,39 @@
                     "tone": "poor"
                   }
                 ]
-              }
+              },
+              "unit": "×"
+            },
+            {
+              "block": "disclosure",
+              "title": "What does 1× burn mean?",
+              "body": [
+                {
+                  "block": "paragraph",
+                  "text": "At 1×, sustained failures would use the budget in one compliance period. At 2×, the same allowance would last half as long. Compare the pace here with the budget remaining."
+                },
+                {
+                  "block": "inline-links",
+                  "links": [
+                    {
+                      "href": "#kpi-budget",
+                      "text": "See the remaining budget"
+                    }
+                  ]
+                }
+              ]
             }
           ],
           "drivers-word": "@drivers-word",
           "glyph": "siren",
-          "id": "kpi-burn"
+          "id": "kpi-burn",
+          "cover": [
+            {
+              "block": "cover-photo",
+              "photo": "budget-pace",
+              "alt": "Sand streams through the neck of an hourglass, illustrating the pace of spending."
+            }
+          ]
         },
         {
           "block": "tile",
@@ -1960,7 +2532,21 @@
                   "basis": "@d/basis",
                   "basis-word": "@d/basis-word",
                   "basis-glyph": "@d/basis-glyph",
-                  "basis-about": "@d/basis-about"
+                  "basis-about": "@d/basis-about",
+                  "pick": "@d/pick",
+                  "target": "#choice-{@d/name}",
+                  "unsupported": {
+                    "text": "@d/unsupported",
+                    "except": [
+                      "0"
+                    ]
+                  },
+                  "unverified": {
+                    "text": "@d/unverified",
+                    "except": [
+                      "0"
+                    ]
+                  }
                 }
               },
               "requirement-word": "@as-requirement",
@@ -1971,7 +2557,41 @@
               "why-selected": "@why-selected",
               "assumes-word": "@as-assumes",
               "reconsider-word": "@as-reconsider",
-              "chosen-word": "@chosen"
+              "chosen-word": "@chosen",
+              "fits-word": "Fits this situation",
+              "evidence-word": "Needs evidence",
+              "review-word": "Reconsider",
+              "unchecked-word": "No checks defined",
+              "configuration-word": "View configuration",
+              "rationale-word": "Design rationale, workload and cost",
+              "illustrations": {
+                "data": {
+                  "gateway": {
+                    "plate": "gateway-ports",
+                    "alt": "Live network ports on a gateway.",
+                    "cues": {
+                      "api-gateway": "Authenticates and routes partner requests.",
+                      "apigee": "Manages access and quotas across partners."
+                    }
+                  },
+                  "compute": {
+                    "plate": "runtime-silicon",
+                    "alt": "A server processor between copper cooling fins.",
+                    "cues": {
+                      "cloud-run": "Time the first cold start at store closing.",
+                      "gke": "Check who will operate the cluster."
+                    }
+                  },
+                  "store": {
+                    "plate": "transaction-ledger",
+                    "alt": "A fountain pen rests on an open transaction ledger.",
+                    "cues": {
+                      "cloud-sql": "One primary records every claim.",
+                      "spanner": "Can keep claims across regions."
+                    }
+                  }
+                }
+              }
             }
           ],
           "drivers-word": "@drivers-word",
@@ -2452,7 +3072,7 @@
           "title": "@tile-pods",
           "span": 4,
           "when": "@signals/pods",
-          "note": "the load needs {@facts/pods-by-load/words}, the floor holds {@inputs/pod-floor} pods",
+          "note": "the load needs {@facts/pods-by-load/words} at the busiest hour; the autoscaler holds {@inputs/pod-floor} to {@inputs/pod-max}; {@facts/vcpu-hours/words} vCPU-hours a day",
           "body": [
             {
               "block": "bars",
@@ -2490,7 +3110,8 @@
           ],
           "drivers-word": "@drivers-word",
           "glyph": "cloud",
-          "id": "tile-instances"
+          "id": "tile-instances",
+          "note": "the load needs {@facts/pods-by-load/words} at the busiest hour; Cloud Run holds {@inputs/pod-floor} to {@inputs/pod-max}; {@facts/vcpu-hours/words} vCPU-hours a day"
         },
         {
           "block": "tile",
@@ -2782,7 +3403,7 @@
   ],
   "remedies": [
     {
-      "when": "{health-availability} < 60 and {calls} == \"direct-calls\"",
+      "when": "{health-availability} < 60 and {calls} == \"direct-calls\" and {pods-short} == 0",
       "glyph": "rows",
       "step": "Put a queue between admission and the partners (Partner calls, on the right): answer on the claim and let the queue hold the batch; failed submissions fall to a twentieth and the pods stop holding batches.",
       "because": "Failed submissions run at {submission-failures-mean} % against the {error-objective} % allowed, and {in-flight} batches wait in flight at the busiest-hour average."
@@ -2794,16 +3415,34 @@
       "because": "Partner reply p95 is {latency-p95} ms against a {timeout} s timeout."
     },
     {
-      "when": "{health-capacity} < 30 and {scaling} == \"sized-pods\"",
+      "when": "{pods-short} > 0",
+      "glyph": "stages",
+      "step": "Raise the most pods from {pod-max} to {pod-max-suggested} (on the compute card): the busiest-hour average needs {pods-by-load}.",
+      "because": "The autoscaler stops at {pod-max}; {overload-max} % of the work at the busiest point goes past what the pods serve."
+    },
+    {
+      "when": "{pod-floor} > {pod-max}",
+      "glyph": "alert",
+      "step": "Set the most pods ({pod-max}) at or above the fewest ({pod-floor}) (on the compute card).",
+      "because": "The autoscaler runs no more than the most, so the fewest cannot hold."
+    },
+    {
+      "when": "{health-capacity} < 30",
       "glyph": "plus",
-      "step": "Give the pods headroom (Pod headroom, on the right): half as many again, or twice.",
+      "step": "Hold more headroom: scale out sooner than {pod-target} % (Scale out at, on the compute card), or give the pods headroom (Pod headroom, on the right).",
       "because": "Headroom at the busiest minute is {headroom} %: {submissions-max} submissions a minute against {capacity-a-minute}."
     },
     {
-      "when": "{health-saturation} < 40 and {scaling} != \"pods-double\"",
-      "glyph": "layers",
-      "step": "Scale the pods up (Pod headroom, on the right): CPU runs at {cpu-p95} % and memory at {memory-p95} % at p95.",
-      "because": "Saturation leaves {health-saturation} % free."
+      "when": "{health-saturation} < 40 and {cpu-p95} >= {memory-p95}",
+      "glyph": "gauge",
+      "step": "Lower the CPU the pods run at: scale out sooner than {pod-target} % (Scale out at), raise the most pods from {pod-max}, or give each pod more CPU (Pod size, on the compute card).",
+      "because": "CPU runs at {cpu-p95} % at p95; saturation leaves {health-saturation} % free."
+    },
+    {
+      "when": "{health-saturation} < 40 and {memory-p95} > {cpu-p95}",
+      "glyph": "blocks",
+      "step": "Give each pod more memory (Pod size, on the compute card): memory runs at {memory-p95} % of {pod-memory} MiB at p95, and more pods do not lower it.",
+      "because": "Most of a pod's memory is the service at rest ({memory-footprint} MiB); the requests it holds add the rest."
     },
     {
       "when": "{budget} < 25",
@@ -2812,7 +3451,7 @@
       "because": "Failed submissions run at {submission-failures-mean} % against the {error-objective} % the objective allows."
     },
     {
-      "when": "{health-availability} < 60",
+      "when": "{health-availability} < 60 and {pods-short} == 0",
       "glyph": "stopwatch",
       "step": "Cut the partner timeout below {timeout} s, or add a region: {in-flight} batches held in flight at the busiest-hour average drive the failures.",
       "because": "Failed submissions run at {submission-failures-mean} % against the {error-objective} % the objective allows."
@@ -2828,6 +3467,18 @@
       "glyph": "assembly",
       "step": "Resolve the unsupported assumptions in these decisions: each is marked in the decision assessment and on its choice.",
       "because": "{unsupported-assumptions} assumptions or thresholds for reconsidering do not hold in this situation."
+    },
+    {
+      "when": "{calls} == \"queued-calls\" and {worker-utilization} >= 80",
+      "glyph": "loop",
+      "step": "Add workers calling the partner (on the Partner calls card): the busiest hour keeps {workers} of them {worker-utilization} % busy; {workers-suggested} leave room.",
+      "because": "Each worker waits {reply-ms} ms for a reply; {backlog} batches are left queued after the busiest hour."
+    },
+    {
+      "when": "{pod-floor} > 2 * {pods-by-load} and {pod-floor} > {pod-floor-suggested}",
+      "glyph": "layers",
+      "step": "Lower the fewest pods from {pod-floor} toward {pod-floor-suggested} and let the autoscaler scale out when the load comes: the busiest hour needs {pods-by-load}.",
+      "because": "The fewest run all day: {vcpu-hours} vCPU-hours a day, at {pod-utilization} % busy at the busiest hour."
     },
     {
       "when": "{read-share} >= 95",

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-kpi-cards",
+  "title": "The SRE dashboard's KPIs, as poster cards",
+  "about": "The SRE dashboard's six KPI tiles as poster cards that teach: request availability, error budget left, submissions now, partner reply p95, headroom at peak and burn rate. Each is its own infographic, placed by reference two by three. One at a time plays each card's trace in turn; All at once plays them together.",
+  "source": {
+    "description": "The SRE dashboard's six KPI tiles (designs/sre-dashboard/data/workspaces/retail-settlement-sre.json), laid out as the cards of the processor poster.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [2446, 2688]},
+  "opening": false,
+  "placed": [
+    {"infographic": "sre-availability-card", "at": [0, 0], "as": "availability"},
+    {"infographic": "sre-budget-card", "at": [1223, 0], "as": "budget"},
+    {"infographic": "sre-submissions-card", "at": [0, 896], "as": "submissions"},
+    {"infographic": "sre-latency-card", "at": [1223, 896], "as": "latency"},
+    {"infographic": "sre-headroom-card", "at": [0, 1792], "as": "headroom"},
+    {"infographic": "sre-burn-card", "at": [1223, 1792], "as": "burn"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

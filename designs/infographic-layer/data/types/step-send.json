@@ -1,0 +1,60 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-send",
+  "kind": "mark",
+  "label": "Step: a batch is sent",
+  "meaning": "A step where a store sends its batch: a parcel opens, the day's sheets drop in, the flaps close under gold tape, and it dashes off with speed lines and springs back. On a lit disc in its tone, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "inside", "joint": "box", "path": {"d": "M18 46 L28 34 H72 L82 46 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "sheet-back", "joint": "sheets-on", "path": {"d": "M44 -16 H66 V12 H44 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.5},
+    {"id": "sheet-front", "joint": "sheets-on", "path": {"d": "M34 -6 H56 V22 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.edge", "width": 2.5},
+    {"id": "sheet-lines", "joint": "sheets-on", "path": {"d": "M38 2 H52 M38 8 H52 M38 14 H47", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2.5, "cap": "round"},
+    {"id": "front", "joint": "box", "path": {"d": "M18 46 H82 V86 Q82 90 78 90 H22 Q18 90 18 86 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@crate", "stroke": "$feature.tones.{tone}.icon", "width": 3, "join": "round"},
+    {"id": "front-gloss", "joint": "box", "path": {"d": "M22 50 H78", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 2.5, "opacity": 0.45, "cap": "round"},
+    {"id": "plate", "joint": "box", "path": {"d": "M28 62 H58 V78 H28 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "fillOpacity": 0.92},
+    {"id": "plate-lines", "joint": "box", "path": {"d": "M32 67 H54 M32 73 H46", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2.5, "cap": "round"},
+    {"id": "flap-left", "joint": "flap-left", "path": {"d": "M18 46 L28 34 H50 V46 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge", "stroke": "$feature.tones.{tone}.icon", "width": 2.5, "join": "round"},
+    {"id": "flap-right", "joint": "flap-right", "path": {"d": "M50 46 V34 H72 L82 46 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glint", "stroke": "$feature.tones.{tone}.icon", "width": 2.5, "join": "round"},
+    {"id": "tape", "joint": "tape", "path": {"d": "M46 34 H54 V60 H46 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@gold"},
+    {"id": "speed", "joint": "speed", "path": {"d": "M0 54 H12 M-6 64 H10 M2 74 H14", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4.5, "cap": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "box", "label": "Parcel", "type": "prismatic", "axis": "x", "min": 0, "max": 18, "home": 0},
+      {"id": "flap-left", "label": "Left flap", "type": "revolute", "at": ["w / 2 - 25.6", 48.8], "min": -125, "max": 0, "home": 0, "parent": "box"},
+      {"id": "flap-right", "label": "Right flap", "type": "revolute", "at": ["w / 2 + 25.6", 48.8], "min": 0, "max": 125, "home": 0, "parent": "box"},
+      {"id": "tape", "label": "Tape", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "box"},
+      {"id": "sheets", "label": "Sheets", "type": "prismatic", "axis": "y", "min": 0, "max": 34, "home": 0},
+      {"id": "sheets-on", "label": "Sheets shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "sheets"},
+      {"id": "speed", "label": "Speed lines", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Pack the batch and send it",
+        "seconds": 2.3,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "flap-left": 0, "flap-right": 0, "tape": 1, "sheets": 0, "sheets-on": 0, "box": 0, "speed": 0}},
+          {"at": 0.06, "joints": {"glow": 1, "tape": 0}},
+          {"at": 0.14, "joints": {"flap-left": -125, "flap-right": 125, "sheets-on": 1}},
+          {"at": 0.44, "joints": {"sheets": 34, "sheets-on": 1}},
+          {"at": 0.5, "joints": {"sheets-on": 0}},
+          {"at": 0.56, "joints": {"flap-left": -125, "flap-right": 125}},
+          {"at": 0.66, "joints": {"flap-left": 0, "flap-right": 0}},
+          {"at": 0.7, "joints": {"tape": 0}},
+          {"at": 0.74, "joints": {"tape": 1, "box": 0, "speed": 0}},
+          {"at": 0.84, "joints": {"box": 18, "speed": 1}},
+          {"at": 0.94, "joints": {"box": 0, "speed": 0}},
+          {"at": 1, "joints": {"glow": 0, "sheets": 0}}
+        ]
+      }
+    }
+  }
+}

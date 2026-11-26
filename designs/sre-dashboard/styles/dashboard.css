@@ -82,6 +82,224 @@
 .sd-tile-wrap-true .sd-tile-head{flex-wrap:wrap;align-items:flex-start}
 .sd-tile-wrap-true .sd-tile-note{order:3;flex:1 0 100%;margin:3px 0 0;white-space:normal}
 
+/* Photographic lessons in the business-question grid. The ribbon identifies the
+ * subject of the lesson. Good, fair and poor still belong to the metric. */
+.sd-tile:has(.sd-lesson) {
+  --lesson-ink: var(--sd-teal);
+  --lesson-ribbon: #104954;
+  --lesson-edge: #176b71;
+  --lesson-paper: #f7fffe;
+  container: lesson / inline-size;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  padding: 0;
+  border-color: color-mix(in srgb, var(--lesson-ink) 38%, var(--sd-line));
+}
+.sd-tile:has(.sd-lesson[data-tone="indigo"]) {
+  --lesson-ink: var(--sd-accent);
+  --lesson-ribbon: #253c68;
+  --lesson-edge: #395d96;
+}
+.sd-tile:has(.sd-lesson[data-tone="plum"]) {
+  --lesson-ink: var(--sd-violet);
+  --lesson-ribbon: #472d51;
+  --lesson-edge: #694378;
+}
+.sd-tile:has(.sd-lesson[data-tone="copper"]) {
+  --lesson-ink: var(--sd-fair);
+  --lesson-ribbon: #59341f;
+  --lesson-edge: #824c2c;
+}
+.sd-tile:has(.sd-lesson) > .sd-tile-head {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  column-gap: 9px;
+  row-gap: 4px;
+  align-items: center;
+  align-content: center;
+  min-height: 85px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 15px 15px 0 0;
+  color: var(--lesson-paper);
+  background: linear-gradient(110deg, var(--lesson-ribbon), var(--lesson-edge));
+}
+.sd-tile:has(.sd-lesson) .sd-tile-glyph,
+.sd-tile:has(.sd-lesson) .sd-tile-title { margin: 0; color: inherit; }
+.sd-tile:has(.sd-lesson) .sd-tile-title { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+.sd-tile:has(.sd-lesson) .sd-basis { grid-column: 3; grid-row: 1; margin: 0; }
+.sd-tile:has(.sd-lesson) .sd-basis .ws-basis { color: var(--lesson-paper); background: #ffffff24; }
+.sd-tile:has(.sd-lesson) .ws-basis-pop { color: var(--sd-text); }
+.sd-tile:has(.sd-lesson) .sd-tile-note {
+  grid-column: 2 / -1;
+  margin: 0;
+  color: var(--lesson-paper);
+  opacity: .9;
+}
+.sd-lesson { padding: 12px; }
+.sd-lesson-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 142px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--lesson-ink) 6%, var(--sd-tile));
+}
+.sd-lesson-photo { min-height: clamp(148px, 38cqi, 225px); background-position: center; background-size: cover; }
+.sd-lesson-reading { min-width: 0; align-self: center; padding: 14px; }
+.sd-lesson-label {
+  display: block;
+  margin: 0;
+  color: var(--lesson-ink);
+  font-size: 10.5px;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.sd-lesson-reading .ch-stat-value { margin-top: 4px; font-size: clamp(23px, 6.8cqi, 37px); }
+.sd-lesson-reading .ch-spark { height: 23px; }
+.sd-lesson-path { padding: 12px 3px 10px; }
+.sd-lesson-steps { display: flex; margin: 7px 0 0; padding: 0; list-style: none; }
+.sd-lesson-steps li { position: relative; display: flex; flex: 1; min-width: 0; }
+.sd-lesson-arrow { position: absolute; top: 8px; right: -7px; display: inline-flex; color: var(--sd-muted); pointer-events: none; }
+.sd-lesson-step {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 49px;
+  padding: 4px 2px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sd-text);
+  text-align: center;
+  text-decoration: none;
+}
+.sd-lesson-step > svg { width: 21px; height: 21px; color: var(--lesson-ink); }
+.sd-lesson-step:hover, .sd-lesson-step:focus-visible { background: color-mix(in srgb, var(--lesson-ink) 10%, var(--sd-tile)); }
+.sd-lesson-step:focus-visible, .sd-lesson-question summary:focus-visible { outline: 2px solid var(--lesson-ink); outline-offset: 1px; }
+.sd-lesson-step .sd-ic-pop { top: auto; bottom: calc(100% + 3px); min-width: 0; width: min(215px, 72cqi); }
+.sd-lesson-steps li:nth-child(2) .sd-ic-pop { left: 50%; transform: translateX(-50%); }
+.sd-lesson-steps li:last-child .sd-ic-pop { left: auto; right: 0; }
+.sd-lesson-step:hover .sd-ic-pop, .sd-lesson-step:focus-visible .sd-ic-pop { opacity: 1; visibility: visible; }
+.sd-lesson-question { border-top: 1px solid var(--sd-line); }
+.sd-lesson-question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  padding: 8px 3px 0;
+  color: var(--lesson-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.sd-lesson-question summary::-webkit-details-marker { display: none; }
+.sd-lesson-question[open] summary svg { transform: rotate(180deg); }
+.sd-lesson-question p { margin: 7px 3px 2px; color: var(--sd-text); font-size: 13px; line-height: 1.5; }
+@container lesson (min-width: 480px) {
+  .sd-tile-head:has(+ .sd-tile-body .sd-lesson) { min-height: 70px; }
+  .sd-lesson {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+    grid-template-rows: minmax(98px, auto) minmax(140px, auto) auto;
+    grid-template-areas: "photo path" "photo reading" "question question";
+    gap: 9px;
+  }
+  .sd-lesson-scene { display: contents; }
+  .sd-lesson-photo { grid-area: photo; border-radius: 9px; }
+  .sd-lesson-reading, .sd-lesson-path {
+    align-self: stretch;
+    padding: 12px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--lesson-ink) 6%, var(--sd-tile));
+  }
+  .sd-lesson-reading { grid-area: reading; }
+  .sd-lesson-path { grid-area: path; }
+  .sd-lesson-question { grid-area: question; }
+  .sd-lesson-step .sd-ic-pop { max-width: 195px; }
+}
+@container lesson (max-width: 330px) {
+  .sd-lesson-scene { grid-template-columns: 42% minmax(0,1fr); }
+  .sd-lesson-reading { padding: 8px; }
+  .sd-lesson-step { font-size: 11px; }
+}
+
+/* Compact readings share their original tile header, stat and disclosure. Keep the
+ * photograph and heading together as the number of columns changes. */
+.sd-tile:has(.sd-cover-photo) {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.sd-tile-head:has(.sd-cover-photo) {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: end;
+  align-items: center;
+  gap: 3px 7px;
+  box-sizing: border-box;
+  min-height: 118px;
+  margin: 0;
+  padding: 43px 14px 10px;
+  border-radius: 15px 15px 0 0;
+  color: #fff;
+}
+.sd-cover-photo, .sd-cover-photo::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.sd-cover-photo {
+  z-index: -1;
+  background-color: #203440;
+  background-position: center;
+  background-size: cover;
+}
+.sd-cover-photo::after {
+  content: "";
+  background: linear-gradient(to top, rgb(10 17 26 / 95%), rgb(10 17 26 / 69%) 35%, rgb(10 17 26 / 5%) 88%);
+}
+.sd-tile-head:has(.sd-cover-photo) .sd-tile-title { color: inherit; font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+.sd-tile-head:has(.sd-cover-photo) .sd-tile-glyph { color: inherit; margin: 0; }
+.sd-tile-head:has(.sd-cover-photo) .sd-tile-note { grid-column: 1 / -1; color: inherit; margin: 0; opacity: 1; }
+.sd-tile-head:has(.sd-cover-photo) .sd-basis { position: absolute; top: 8px; right: 8px; margin: 0; }
+.sd-tile-head:has(.sd-cover-photo) .ws-basis { color: #fff; background: rgb(13 24 35 / 86%); }
+.sd-tile-head:has(.sd-cover-photo) .ws-basis-pop {
+  top: calc(100% + 4px);
+  right: 0;
+  left: auto;
+  width: min(300px, calc(100cqi - 16px));
+  box-sizing: border-box;
+  color: var(--sd-text);
+}
+.sd-tile:has(.sd-cover-photo) .sd-tile-body { display: flex; flex-direction: column; flex: 1; padding: 12px 14px 0; }
+.sd-tile:has(.sd-cover-photo) .wb-ls-details {
+  margin: auto 0 0;
+  border: 0;
+  border-top: 1px solid var(--sd-line);
+  border-radius: 0;
+  background: transparent;
+}
+.sd-tile:has(.sd-cover-photo) .ch-stat { padding: 0 0 10px; }
+.sd-tile:has(.sd-cover-photo) .ch-spark { height: 24px; }
+.sd-tile:has(.sd-cover-photo) summary { min-height: 40px; padding: 6px 0; color: var(--sd-accent); font-size: 12px; }
+.sd-tile:has(.sd-cover-photo) .wb-ls-detail { padding: 2px 0 14px; border: 0; }
+.sd-tile:has(.sd-cover-photo) .wb-ls-detail p { margin: 0 0 6px; font-size: 13px; line-height: 1.5; }
+.sd-tile:has(.sd-cover-photo) .wb-ls-inline-links { font-size: 12px; }
+
 /* The charts: inline SVG scaled to the tile; the tone sets currentColor. */
 .ch{display:block;width:100%;height:auto;overflow:visible}
 .ch text{font-family:inherit}
@@ -185,23 +403,131 @@
 .sd-ic[data-via]:not([data-via="value"]){color:var(--sd-muted);background:transparent;outline:1.5px dashed var(--sd-muted);outline-offset:-1px}
 .sd-ic[data-via]:not([data-via="value"]):focus-visible{outline:2px solid var(--sd-accent);outline-offset:1px}
 .sd-ic[data-via]:not([data-via="value"]) .ws-mark{opacity:.6}
-/* The decision assessment: a card for each decision, its pick and the questions it is held to here, the assumptions and thresholds each with its state. */
-.sd-as{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.sd-as-card{position:relative;display:grid;gap:10px;align-content:start;min-width:0;box-sizing:border-box;padding:12px 14px;border:1px solid var(--sd-line);border-radius:14px;background:color-mix(in srgb,var(--sd-text) 3%,transparent)}
-.sd-as-card[data-chosen]{border-color:color-mix(in srgb,var(--sd-violet) 55%,var(--sd-line))}
-.sd-as-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.sd-as-head h4{margin:0;font-size:13.5px;font-weight:500;color:var(--sd-text)}
-.sd-as-art{display:inline-flex;flex:none;color:var(--sd-violet)}
-.sd-as-art .ws-mark{width:28px;height:28px}
-.sd-as-art:empty{display:none}
-.sd-as-pick{font-size:12.5px;color:var(--sd-muted)}
-.sd-as-tag{padding:1px 8px;border-radius:999px;font-size:11px;color:var(--sd-text);background:color-mix(in srgb,var(--sd-violet) 22%,transparent)}
-.sd-as-head .ws-basis{position:static;margin-left:auto}
-.sd-as-head .ws-basis-pop{top:48px;left:10px;right:10px;width:auto;min-width:0;max-width:none}
-.sd-as-list{display:grid;gap:1px;margin:0;font-size:12.5px;line-height:1.45}
-.sd-as-list dt{margin-top:7px;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--sd-muted)}
-.sd-as-list dt:first-child{margin-top:0}
-.sd-as-list dd{margin:0;color:var(--sd-text)}
+/* The decision face follows the current pick. Its first disclosure contains all the evidence. */
+.sd-tile-body:has(> .sd-as) { container: assessment / inline-size; }
+.sd-as {
+  --assessment-gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--assessment-gap);
+}
+.sd-as-card {
+  --plate-height: 0px;
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  margin-bottom: var(--assessment-gap);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.sd-as-card:has(.sd-as-photo) { --plate-height: 76px; }
+.sd-as-card > details { display: grid; min-width: 0; grid-row: span 2; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
+.sd-as-card > details[open]::details-content { display: contents; }
+.sd-as-card > details[open] > summary { border-color: var(--sd-accent); }
+.sd-as-card:focus-within, .sd-as-card:hover { z-index: 2; }
+.sd-as-head {
+  display: grid;
+  gap: 0;
+  grid-row: 1;
+  align-content: start;
+  pointer-events: auto;
+  list-style: none;
+  border: 1px solid var(--sd-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sd-text) 2%, var(--sd-tile));
+  cursor: pointer;
+}
+.sd-as-head::-webkit-details-marker { display: none; }
+.sd-as-head:hover { background: color-mix(in srgb, var(--sd-accent) 5%, transparent); }
+.sd-as-head:focus-visible, .sd-as-art:focus-visible { outline: 2px solid var(--sd-accent); outline-offset: 2px; }
+.sd-as-photo {
+  height: var(--plate-height);
+  border-radius: 11px 11px 0 0;
+  background-size: cover;
+  background-position: center;
+}
+.sd-as-art {
+  position: absolute;
+  top: calc(var(--plate-height) + 10px);
+  left: 10px;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--sd-text) 5%, var(--sd-tile));
+  color: var(--sd-accent);
+  text-decoration: none;
+}
+.sd-as-art .ws-mark { width: 26px; height: 26px; }
+.sd-as-art .sd-ic-pop { box-sizing: border-box; width: min(240px, 70vw); min-width: 0; }
+.sd-as-art:is(:hover, :focus-visible) .sd-ic-pop { opacity: 1; visibility: visible; }
+.sd-as-identity { display: grid; align-content: center; min-height: 40px; margin: 9px 12px 0 58px; }
+.sd-as-role { color: var(--sd-muted); font-size: 11.5px; line-height: 1.3; }
+.sd-as-pick { color: var(--sd-text); font-size: 15px; font-weight: 600; line-height: 1.25; }
+.sd-as-cue { margin: 6px 12px 0; color: var(--sd-text); font-size: 12.5px; line-height: 1.4; }
+.sd-as-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; margin: 7px 12px 9px; }
+.sd-as-status, .sd-as-state, .sd-as-chevron { display: inline-flex; align-items: center; }
+.sd-as-state { gap: 5px; color: var(--sd-muted); font-size: 11.5px; font-weight: 500; }
+.sd-as-state[data-tone="good"] svg { color: var(--sd-good); }
+.sd-as-state[data-tone="fair"] { color: var(--sd-fair); }
+.sd-as-state[data-tone="poor"] { color: var(--sd-poor); }
+.sd-as-tag { color: var(--sd-violet); font-size: 11px; }
+.sd-as-chevron { margin-left: auto; color: var(--sd-muted); }
+.sd-as-card > details[open] .sd-as-chevron { transform: rotate(180deg); }
+.sd-as-evidence {
+  position: relative;
+  left: var(--drawer-offset, 0);
+  grid-row: 2;
+  box-sizing: border-box;
+  width: 100cqw;
+  margin-top: 7px;
+  padding: 14px 16px;
+  pointer-events: auto;
+  border: 1px solid var(--sd-line);
+  border-radius: 12px;
+  background: var(--sd-tile);
+}
+.sd-as-panel-head { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin: 0 0 12px; }
+.sd-as-panel-head h4 { margin: 0; color: var(--sd-text); font-size: 15px; }
+.sd-as-origin { position: relative; display: flex; gap: 6px; align-items: center; font-size: 11px; color: var(--sd-muted); }
+.sd-as-rationale { margin-top: 12px; border-top: 1px solid var(--sd-line); }
+.sd-as-rationale > summary { display: flex; align-items: center; gap: 7px; width: fit-content; min-height: 30px; padding-top: 5px; color: var(--sd-accent); font-size: 12px; cursor: pointer; list-style: none; }
+.sd-as-rationale > summary::-webkit-details-marker { display: none; }
+.sd-as-rationale > summary:focus-visible { outline: 2px solid var(--sd-accent); outline-offset: 2px; }
+.sd-as-rationale[open] > summary svg:last-child { transform: rotate(180deg); }
+.sd-as-rationale .sd-as-list { margin-top: 8px; }
+.sd-as-origin .ws-basis { position: static; }
+.sd-as-origin .ws-basis-pop { left: 0; width: min(236px, 65vw); min-width: 0; }
+.sd-as-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; font-size: 12.5px; line-height: 1.45; }
+.sd-as-list dt { margin: 0 0 2px; font-weight: 600; color: var(--sd-muted); }
+.sd-as-list dd { margin: 0; color: var(--sd-text); }
+/* The two shared row tracks keep the drawer below the tallest summary. Its left edge follows the column. */
+@container assessment (min-width: 821px) {
+  .sd-as-card:nth-child(3n + 2) { --drawer-offset: calc((100cqw + var(--assessment-gap)) / -3); }
+  .sd-as-card:nth-child(3n) { --drawer-offset: calc((100cqw + var(--assessment-gap)) * -2 / 3); }
+  .sd-as-rationale .sd-as-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container assessment (560px < width < 821px) {
+  .sd-as-card:nth-child(even) { --drawer-offset: calc((100cqw + var(--assessment-gap)) / -2); }
+  .sd-as { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container assessment (max-width: 560px) {
+  .sd-as { --assessment-gap: 7px; grid-template-columns: minmax(0, 1fr); }
+  .sd-as-list { grid-template-columns: minmax(0, 1fr); }
+  .sd-as-panel-head { display: grid; }
+  .sd-as-evidence { padding: 12px; }
+  .sd-as-card:has(.sd-as-photo) .sd-as-head { position: relative; padding-left: 64px; }
+  .sd-as-photo { position: absolute; inset: 0 auto 0 0; width: 64px; height: auto; border-radius: 11px 0 0 11px; }
+  .sd-as-card:has(.sd-as-photo) .sd-as-art { top: 8px; left: 8px; width: 32px; height: 32px; }
+  .sd-as-card:has(.sd-as-photo) .sd-as-art .ws-mark { width: 22px; height: 22px; }
+  .sd-as-card:has(.sd-as-photo) .sd-as-identity { margin-left: 12px; }
+  .sd-as-card:has(.sd-as-photo) .sd-as-cue { margin-top: 3px; }
+}
 .sd-as-states{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 .sd-as-states li{position:relative;padding-left:14px}
 .sd-as-states li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--sd-muted)}
@@ -226,6 +552,11 @@
 .sd .wb-section-h{margin-top:22px}
 
 /* The grid answers to the view it stands in (the panels narrow it): the KPI tiles go three to a row, then two; the wide tiles take the row. */
+@media (width > 800px) {
+  /* While the panels flank the dashboard, let them share the squeeze and keep a readable card in the middle. */
+  .ws-split:has(.sd-lesson) > .ws-view { min-width: min(25rem, 42%); }
+  .ws-split:has(.sd-lesson) > .ws-panel[open] { flex-shrink: 1; }
+}
 @container (max-width:1100px){
   .sd-w-2{grid-column:span 4}
 }
@@ -234,3 +565,28 @@
   .sd-w-6,.sd-w-8{grid-column:span 12}
   .sd-head{align-items:flex-start}
 }
+@container (max-width: 1500px) {
+  .sd-tile:has(.sd-cover-photo) { grid-column: span 4; }
+}
+@container (max-width: 800px) {
+  .sd-tile:has(.sd-cover-photo) { grid-column: span 6; }
+}
+@container (max-width: 500px) {
+  .sd-tile:has(.sd-cover-photo) { grid-column: 1 / -1; }
+}
+/* A pick's settings on its choice card (the architecture panel): each its icon (a popup with what the product does with it and its basis), its
+ * name on a line of its own, then its field, its unit and its suggestion; the row lights when a link on the map lands on it. The panel's own tokens, so both
+ * themes follow. */
+.ws-settings{display:grid;gap:8px;margin-top:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.ws-setting{position:relative;display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start;border-radius:10px;transition:box-shadow .6s}
+.ws-setting.is-lit{box-shadow:0 0 0 2px var(--ws-lit),0 0 16px color-mix(in srgb,var(--ws-lit) 35%,transparent)}
+.ws-setting .ws-basis{position:static}
+.ws-setting .ws-basis-pop{top:calc(100% + 4px);left:0;right:0;width:auto;min-width:0;max-width:none}
+.ws-setting-icon{cursor:help}
+.ws-setting-main{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;font-size:12.5px;line-height:1.35;color:var(--text)}
+.ws-setting-label{flex:1 0 100%;padding-top:1px}
+.ws-setting-field{display:inline-flex;align-items:center;gap:6px;flex:none}
+.ws-setting .ws-setting-number{width:78px;min-height:28px;padding:2px 8px;text-align:right}
+.ws-setting .ws-setting-select{min-height:28px;padding:2px 8px;font-size:12.5px}
+.ws-setting-unit{font-size:12px;color:var(--muted)}
+.ws-setting-suggested{margin-left:auto;font-size:11.5px;color:var(--muted)}

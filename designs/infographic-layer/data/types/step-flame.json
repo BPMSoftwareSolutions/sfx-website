@@ -1,0 +1,55 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-flame",
+  "kind": "mark",
+  "label": "Step: the budget burns",
+  "meaning": "A step where an allowance burns: a small flame over the budget's bar flares to full height, sways and flickers, and embers rise from it and fade; it keeps burning. On a lit disc in its tone, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "embers", "joint": "embers-on", "path": {"d": "M36 40 A2.5 2.5 0 1 0 41 40 A2.5 2.5 0 1 0 36 40 Z M58 30 A2 2 0 1 0 62 30 A2 2 0 1 0 58 30 Z M46 22 A2.5 2.5 0 1 0 51 22 A2.5 2.5 0 1 0 46 22 Z M66 46 A2 2 0 1 0 70 46 A2 2 0 1 0 66 46 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.spark"},
+    {"id": "outer", "joint": "sway", "path": {"d": "M50 16 C62 32 72 44 70 60 C68 74 58 82 50 82 C42 82 32 74 30 60 C28 46 40 40 42 26 C46 36 48 38 50 40 C52 32 50 24 50 16 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red", "stroke": "$anim.red-deep", "width": 1.5, "join": "round"},
+    {"id": "inner", "joint": "flicker", "path": {"d": "M50 42 C58 52 62 60 60 68 C58 76 54 80 50 80 C46 80 42 76 40 68 C39 60 46 54 50 42 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.spark"},
+    {"id": "core", "joint": "flicker", "path": {"d": "M50 60 C54 66 55 71 53 75 C52 78 48 78 47 75 C45 71 47 66 50 60 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "opacity": 0.9},
+    {"id": "bar", "path": {"d": "M26 82 H74 Q78 82 78 86 Q78 90 74 90 H26 Q22 90 22 86 Q22 82 26 82 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@crate"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "grow", "label": "Flame flares", "type": "scale", "at": ["w / 2", 77.6], "min": 0.3, "max": 1, "home": 0.3},
+      {"id": "sway", "label": "Flame sways", "type": "revolute", "at": ["w / 2", 77.6], "min": -5, "max": 5, "home": 0, "parent": "grow"},
+      {"id": "flicker", "label": "Flame flickers", "type": "scale", "at": ["w / 2", 76], "min": 0.9, "max": 1.1, "home": 1, "parent": "sway"},
+      {"id": "embers", "label": "Embers rise", "type": "prismatic", "axis": "-y", "min": 0, "max": 20, "home": 0},
+      {"id": "embers-on", "label": "Embers shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "embers"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Burn",
+        "seconds": 2.6,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "grow": 0.3, "sway": 0, "flicker": 1, "embers": 0, "embers-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.3, "joints": {"sway": 0}},
+          {"at": 0.4, "joints": {"sway": 4}},
+          {"at": 0.5, "joints": {"grow": 1, "sway": -4, "flicker": 1, "embers": 0, "embers-on": 0}},
+          {"at": 0.55, "joints": {"embers-on": 1}},
+          {"at": 0.56, "joints": {"flicker": 1.08}},
+          {"at": 0.6, "joints": {"sway": 3}},
+          {"at": 0.62, "joints": {"flicker": 0.94}},
+          {"at": 0.68, "joints": {"flicker": 1.06}},
+          {"at": 0.7, "joints": {"sway": -3}},
+          {"at": 0.74, "joints": {"flicker": 0.96}},
+          {"at": 0.8, "joints": {"sway": 2, "flicker": 1}},
+          {"at": 0.9, "joints": {"sway": -1, "embers": 20, "embers-on": 1}},
+          {"at": 0.96, "joints": {"embers-on": 0}},
+          {"at": 1, "joints": {"glow": 0, "sway": 0, "embers": 0}}
+        ]
+      }
+    }
+  }
+}

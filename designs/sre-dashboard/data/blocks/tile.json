@@ -4,6 +4,10 @@
   "label": "Tile",
   "meaning": "A tile of the dashboard's grid: its title and a note at the top, the basis of the values it draws (calculated, assumption, judgment), its body (a chart) below, as many of the twelve columns wide as it says. It is a view: it carries the controls and decisions that reach it (data-ws-impact) and shows its key drivers on hover or focus, the most direct first, a related one dashed.",
   "slots": {
+    "cover": {
+      "kind": "content",
+      "about": "An illustration behind this tile’s heading."
+    },
     "title": {
       "kind": "text",
       "required": true
@@ -47,6 +51,10 @@
           "tag": "header",
           "class": "sd-tile-head",
           "children": [
+            {
+              "slot": "@cover",
+              "when": "@cover"
+            },
             {
               "tag": "span",
               "class": "sd-tile-glyph",

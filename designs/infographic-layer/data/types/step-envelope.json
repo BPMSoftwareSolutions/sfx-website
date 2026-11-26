@@ -1,0 +1,59 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-envelope",
+  "kind": "mark",
+  "label": "Step: a reply is sent back",
+  "meaning": "A step where a reply comes back: the envelope's flap folds open, the reply rises out with its check and goes back in, the flap folds shut and a wax seal presses on. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "flap-open", "joint": "open-on", "path": {"d": "M12 34 L50 8 L88 34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glow", "stroke": "$feature.tones.{tone}.icon", "width": 3, "join": "round"},
+    {"id": "inside", "path": {"d": "M12 34 H88 V82 H12 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "reply", "joint": "reply", "path": {"d": "M22 38 H78 V78 H22 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2, "join": "round"},
+    {"id": "reply-lines", "joint": "reply", "path": {"d": "M28 46 H60 M28 53 H70 M28 60 H52", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2.5, "cap": "round"},
+    {"id": "reply-check", "joint": "reply", "path": {"d": "M58 62 L63 67 L72 57", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.green", "width": 3.5, "cap": "round", "join": "round"},
+    {"id": "pocket", "path": {"d": "M12 34 L50 60 L88 34 V82 H12 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.icon", "width": 3, "join": "round"},
+    {"id": "folds", "path": {"d": "M12 82 L40 54 M88 82 L60 54", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2, "cap": "round"},
+    {"id": "flap-closed", "joint": "closed-on", "path": {"d": "M12 34 L50 62 L88 34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo", "stroke": "$feature.tones.{tone}.icon", "width": 3, "join": "round"},
+    {"id": "seal", "joint": "seal-on", "path": {"d": "M40 62 A10 10 0 1 0 60 62 A10 10 0 1 0 40 62 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@wax", "stroke": "$anim.red-deep", "width": 1.5},
+    {"id": "seal-mark", "joint": "seal-on", "path": {"d": "M45.5 62 L49 65.5 L55 58.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 2.5, "cap": "round", "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "open", "label": "Flap folds up", "type": "scale", "at": ["w / 2", 39.2], "min": 0.2, "max": 1, "home": 0.2},
+      {"id": "open-on", "label": "Flap open", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "open"},
+      {"id": "closed", "label": "Flap folds down", "type": "scale", "at": ["w / 2", 39.2], "min": 0.2, "max": 1, "home": 1},
+      {"id": "closed-on", "label": "Flap closed", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "closed"},
+      {"id": "reply", "label": "Reply rises", "type": "prismatic", "axis": "-y", "min": 0, "max": 30, "home": 0},
+      {"id": "seal", "label": "Seal presses", "type": "scale", "at": ["w / 2", 61.6], "min": 0.9, "max": 1.8, "home": 1.8},
+      {"id": "seal-on", "label": "Seal shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "seal"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Open, reply and seal",
+        "seconds": 2.6,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "closed": 1, "closed-on": 1, "open": 0.2, "open-on": 0, "reply": 0, "seal": 1.8, "seal-on": 0}},
+          {"at": 0.05, "joints": {"glow": 1}},
+          {"at": 0.14, "joints": {"closed": 0.2, "closed-on": 0, "open": 1, "open-on": 1}},
+          {"at": 0.18, "joints": {"reply": 0}},
+          {"at": 0.34, "joints": {"reply": 30}},
+          {"at": 0.52, "joints": {"reply": 30}},
+          {"at": 0.64, "joints": {"reply": 0}},
+          {"at": 0.68, "joints": {"closed": 0.2, "closed-on": 0, "open": 1, "open-on": 1}},
+          {"at": 0.78, "joints": {"closed": 1, "closed-on": 1, "open": 0.2, "open-on": 0}},
+          {"at": 0.8, "joints": {"seal": 1.8, "seal-on": 0}},
+          {"at": 0.88, "joints": {"seal": 0.9, "seal-on": 1}},
+          {"at": 0.94, "joints": {"seal": 1}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

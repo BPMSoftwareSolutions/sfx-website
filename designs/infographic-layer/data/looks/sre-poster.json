@@ -1,0 +1,43 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "sre-poster",
+  "label": "SRE edutainment poster",
+  "theme": "dark",
+  "about": "The SRE business cards as edutainment, drawn for the dark ground so their pacing holds in both themes (Light lays only daylight's colors): the product poster's tones and paints, plus the animated steps' paints (lit disc, liquid, glass, parcel, wax, go, gold, spark, paper, dial, shine) and a slower flow, so each step's story plays before the dot moves on.",
+  "over": "poster",
+  "font": "poster.font",
+  "metrics": "designs/infographic-layer/data/metrics/roboto-condensed.json",
+  "tokens": [
+    {
+      "set": {
+        "canvas": {"background": ["#11161F", "#0E131D", "#0B101A"], "grid": {"opacity": 0}, "backdropShare": 0.15},
+        "motion": {"speed": 220, "dwell": 2.1, "timing": {"lead": 2.4, "pulse": {"lead": 2.3}}},
+        "stamp": {"rough": 2.5, "glyph": "#9A6A12"},
+        "anim": {
+          "gold": ["#FFE08A", "#F2B705", "#B57A00"],
+          "red": "#E5484D",
+          "red-deep": "#A3201B",
+          "red-light": "#FF9A8F",
+          "green": "#22A55A",
+          "green-deep": "#137A3E",
+          "green-light": "#8BE8B2",
+          "spark": "#FFC83D",
+          "paper-edge": "#D5DEEA"
+        }
+      }
+    }
+  ],
+  "paints": {
+    "disc": {"radial": {"at": [0.38, 0.3], "r": 0.8}, "stops": [[0, "$feature.white", 1], [0.62, "$feature.tones.{tone}.halo", 1], [1, "$feature.tones.{tone}.glow", 1]]},
+    "liquid": {"linear": {"from": [0, 0], "to": [0, 1]}, "stops": [[0, "$feature.tones.{tone}.glint", 1], [0.35, "$feature.tones.{tone}.edge", 1], [1, "$feature.tones.{tone}.icon", 1]]},
+    "crate": {"linear": {"from": [0, 0], "to": [1, 1]}, "stops": [[0, "$feature.tones.{tone}.edge", 1], [1, "$feature.tones.{tone}.icon", 1]]},
+    "glass": {"linear": {"from": [0, 0], "to": [1, 1]}, "stops": [[0, "$feature.white", 0.95], [1, "$feature.tones.{tone}.halo", 0.9]]},
+    "wax": {"radial": {"at": [0.35, 0.3], "r": 0.9}, "stops": [[0, "$anim.red-light", 1], [0.55, "$anim.red", 1], [1, "$anim.red-deep", 1]]},
+    "go": {"radial": {"at": [0.35, 0.3], "r": 0.9}, "stops": [[0, "$anim.green-light", 1], [0.6, "$anim.green", 1], [1, "$anim.green-deep", 1]]},
+    "gold": {"linear": {}, "stops": "$anim.gold"},
+    "spark": {"radial": {"at": [0.5, 0.5], "r": 0.5}, "stops": [[0, "$anim.spark", 1], [0.6, "$anim.spark", 0.55], [1, "$anim.spark", 0]]},
+    "paper": {"linear": {}, "stops": [[0, "$feature.white", 1], [1, "$anim.paper-edge", 1]]},
+    "dial": {"linear": {"from": [0, 0.5], "to": [1, 0.5]}, "stops": [[0, "$feature.tones.{tone}.glint", 1], [0.5, "$feature.tones.{tone}.edge", 1], [1, "$anim.green", 1]]},
+    "shine": {"linear": {"from": [0, 0.5], "to": [1, 0.5]}, "stops": [[0, "$feature.white", 0], [0.5, "$feature.white", 0.8], [1, "$feature.white", 0]]}
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-accept",
+  "kind": "mark",
+  "label": "Step: the batch is accepted",
+  "meaning": "A step where work is accepted: a batch drops into a ring and lands with a bounce, a green check pops on its corner, the ring pulses green and confetti bursts. On a lit disc, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "plate", "path": {"d": "M12 50 A38 38 0 1 0 88 50 A38 38 0 1 0 12 50 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.icon", "width": 4.5},
+    {"id": "sheet", "joint": "sheet-on", "path": {"d": "M34 22 H62 V66 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.5, "join": "round"},
+    {"id": "sheet-lines", "joint": "sheet-on", "path": {"d": "M39 31 H57 M39 38 H57 M39 45 H51 M39 52 H55", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2.5, "cap": "round"},
+    {"id": "pulse", "joint": "pulse-on", "path": {"d": "M12 50 A38 38 0 1 0 88 50 A38 38 0 1 0 12 50 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.green", "width": 4},
+    {"id": "check-disc", "joint": "check-on", "path": {"d": "M48 64 A14 14 0 1 0 76 64 A14 14 0 1 0 48 64 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go", "stroke": "$feature.white", "width": 3},
+    {"id": "check", "joint": "check-on", "path": {"d": "M55.5 64.5 L60 69 L69 58.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 4.5, "cap": "round", "join": "round"},
+    {"id": "confetti-gold", "joint": "confetti-on", "path": {"d": "M90 26 L95 23 L97 28 L92 31 Z M10 72 L15 69 L17 74 L12 77 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.spark"},
+    {"id": "confetti-green", "joint": "confetti-on", "path": {"d": "M94 62 A3.5 3.5 0 1 0 101 62 A3.5 3.5 0 1 0 94 62 Z M2 36 A3.5 3.5 0 1 0 9 36 A3.5 3.5 0 1 0 2 36 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.green"},
+    {"id": "confetti-tone", "joint": "confetti-on", "path": {"d": "M70 92 L76 90 L77 95 L71 97 Z M24 6 L30 4 L31 9 L25 11 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "sheet", "label": "Batch drops", "type": "prismatic", "axis": "y", "min": -40, "max": 4, "home": 0},
+      {"id": "sheet-on", "label": "Batch shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "sheet"},
+      {"id": "check", "label": "Check", "type": "scale", "at": ["w / 2 + 9.6", 63.2], "min": 0.01, "max": 1.25, "home": 0.01},
+      {"id": "check-on", "label": "Check shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "check"},
+      {"id": "pulse", "label": "Pulse spreads", "type": "scale", "at": ["w / 2", 52], "min": 1, "max": 1.35, "home": 1},
+      {"id": "pulse-on", "label": "Pulse shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "pulse"},
+      {"id": "confetti", "label": "Confetti spreads", "type": "scale", "at": ["w / 2", 52], "min": 0.5, "max": 1.3, "home": 0.5},
+      {"id": "confetti-on", "label": "Confetti shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "confetti"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Accept the batch",
+        "seconds": 2.2,
+        "keys": [
+          {"at": 0, "joints": {"sheet": -40, "sheet-on": 0, "check": 0.01, "check-on": 0, "pulse": 1, "pulse-on": 0, "confetti": 0.5, "confetti-on": 0}},
+          {"at": 0.06, "joints": {"sheet-on": 1}},
+          {"at": 0.34, "joints": {"sheet": 4}},
+          {"at": 0.42, "joints": {"sheet": 0}},
+          {"at": 0.46, "joints": {"check": 0.01, "check-on": 0, "pulse-on": 0}},
+          {"at": 0.5, "joints": {"pulse": 1, "pulse-on": 1, "confetti": 0.5, "confetti-on": 0}},
+          {"at": 0.56, "joints": {"check": 1.25, "check-on": 1}},
+          {"at": 0.62, "joints": {"confetti": 1, "confetti-on": 1}},
+          {"at": 0.64, "joints": {"check": 1}},
+          {"at": 0.86, "joints": {"pulse": 1.35, "pulse-on": 0}},
+          {"at": 0.92, "joints": {"confetti": 1.3, "confetti-on": 0}},
+          {"at": 1, "joints": {"pulse": 1}}
+        ]
+      }
+    }
+  }
+}

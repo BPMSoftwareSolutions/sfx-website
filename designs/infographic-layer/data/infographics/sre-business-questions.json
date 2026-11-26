@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-business-questions",
+  "title": "The SRE dashboard's business questions, as poster cards",
+  "about": "The SRE dashboard's four business questions as poster cards that teach: can a store submit its batch, does an accepted batch finish on time, is the result correct, can operators recover delayed work. Each is its own infographic, placed by reference two by two. One at a time plays each card's trace in turn; All at once plays them together.",
+  "source": {
+    "description": "The SRE dashboard's four business tiles (designs/sre-dashboard/data/workspaces/retail-settlement-sre.json), laid out as the cards of the processor poster.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [2446, 1792]},
+  "opening": false,
+  "placed": [
+    {"infographic": "sre-submit-card", "at": [0, 0], "as": "submit"},
+    {"infographic": "sre-on-time-card", "at": [1223, 0], "as": "on-time"},
+    {"infographic": "sre-correct-card", "at": [0, 896], "as": "correct"},
+    {"infographic": "sre-recover-card", "at": [1223, 896], "as": "recover"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

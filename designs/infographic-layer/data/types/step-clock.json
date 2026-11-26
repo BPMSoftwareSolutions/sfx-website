@@ -1,0 +1,58 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-clock",
+  "kind": "mark",
+  "label": "Step: within the deadline",
+  "meaning": "A step held to a deadline: the minute hand spins four times as the hour hand moves from twelve to four, each hour lighting its wedge, and a green check pops when the deadline is met. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "face", "path": {"d": "M12 52 A38 38 0 1 0 88 52 A38 38 0 1 0 12 52 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.icon", "width": 5},
+    {"id": "hour-1", "joint": "hour-1", "path": {"d": "M50 52 L50 18 A34 34 0 0 1 67 22.56 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glow"},
+    {"id": "hour-2", "joint": "hour-2", "path": {"d": "M50 52 L67 22.56 A34 34 0 0 1 79.44 35 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glow"},
+    {"id": "hour-3", "joint": "hour-3", "path": {"d": "M50 52 L79.44 35 A34 34 0 0 1 84 52 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glow"},
+    {"id": "hour-4", "joint": "hour-4", "path": {"d": "M50 52 L84 52 A34 34 0 0 1 79.44 69 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.glow"},
+    {"id": "ticks", "path": {"d": "M50 22 L50 17 M65 26.02 L67.5 21.69 M75.98 37 L80.31 34.5 M80 52 L85 52 M75.98 67 L80.31 69.5 M65 77.98 L67.5 82.31 M50 82 L50 87 M35 77.98 L32.5 82.31 M24.02 67 L19.69 69.5 M20 52 L15 52 M24.02 37 L19.69 34.5 M35 26.02 L32.5 21.69", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 3, "cap": "round"},
+    {"id": "hour-hand", "joint": "hour", "path": {"d": "M46.5 54 L50 31 L53.5 54 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.ink", "join": "round"},
+    {"id": "minute-hand", "joint": "minute", "path": {"d": "M48.3 56 L50 20 L51.7 56 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon", "join": "round"},
+    {"id": "hub", "path": {"d": "M45.5 52 A4.5 4.5 0 1 0 54.5 52 A4.5 4.5 0 1 0 45.5 52 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red"},
+    {"id": "badge-disc", "joint": "badge-on", "path": {"d": "M68 82 A12 12 0 1 0 92 82 A12 12 0 1 0 68 82 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go", "stroke": "$feature.white", "width": 2.5},
+    {"id": "badge-check", "joint": "badge-on", "path": {"d": "M74 82 L78.5 86.5 L86 77.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 3.5, "cap": "round", "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "minute", "label": "Minute hand", "type": "revolute", "at": ["w / 2", 53.6], "min": 0, "max": 1440, "home": 0},
+      {"id": "hour", "label": "Hour hand", "type": "revolute", "at": ["w / 2", 53.6], "min": 0, "max": 120, "home": 0},
+      {"id": "hour-1", "label": "First hour", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "hour-2", "label": "Second hour", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "hour-3", "label": "Third hour", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "hour-4", "label": "Fourth hour", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "badge", "label": "Deadline met", "type": "scale", "at": ["w / 2 + 24", 77.6], "min": 0.01, "max": 1.25, "home": 0.01},
+      {"id": "badge-on", "label": "Deadline met shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "badge"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Run four hours to the deadline",
+        "seconds": 2.8,
+        "keys": [
+          {"at": 0, "joints": {"minute": 0, "hour": 0, "hour-1": 0, "hour-2": 0, "hour-3": 0, "hour-4": 0, "badge": 0.01, "badge-on": 0}},
+          {"at": 0.06, "joints": {"minute": 0, "hour": 0}},
+          {"at": 0.31, "joints": {"hour-1": 0}},
+          {"at": 0.35, "joints": {"hour-1": 1}},
+          {"at": 0.46, "joints": {"hour-2": 0}},
+          {"at": 0.5, "joints": {"hour-2": 1}},
+          {"at": 0.6, "joints": {"hour-3": 0}},
+          {"at": 0.64, "joints": {"hour-3": 1}},
+          {"at": 0.86, "joints": {"hour-4": 0}},
+          {"at": 0.9, "joints": {"minute": 1440, "hour": 120, "hour-4": 1, "badge": 0.01, "badge-on": 0}},
+          {"at": 0.96, "joints": {"badge": 1.25, "badge-on": 1}},
+          {"at": 1, "joints": {"badge": 1}}
+        ]
+      }
+    }
+  }
+}

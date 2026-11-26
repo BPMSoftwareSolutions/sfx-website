@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-latency-card",
+  "title": "P95 · Partner reply p95",
+  "about": "The SRE dashboard's partner reply p95 as a card that teaches its number. Each step acts out what it does: the call goes out, the stopwatch times it, the reply comes back, the replies are sorted with the 95th marked, and the timeout runs. Then what it tells you and what it hides, the number and its formula, and the myth it corrects. The values are the reference situation's.",
+  "source": {
+    "description": "The SRE dashboard's KPI tile kpi-latency (its question and answer), the signal latency and the fact partner-success (designs/sre-dashboard/data/workspaces/retail-settlement-sre.json); laid out as the CPU card of the processor poster.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [1223, 896]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "P95", "vars": {"tone": "magenta"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A store and a bank, a stroke running between them", "artwork": {"picture": {"asset": "sketch-tile-partners"}}},
+    {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "P95", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Partner reply p95", "descriptor": "Reply time · 95 in 100 · Within the timeout", "claim": "95 in 100"}, "vars": {"tone": "magenta"}},
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "magenta"}},
+    {"id": "call", "role": "node", "object": "step-send", "box": [512.6, 193.5, 130, 165], "label": "Call sent", "lines": ["Call", "sent"], "vars": {"tone": "magenta"}},
+    {"id": "timer", "role": "node", "object": "step-stopwatch", "box": [649.8, 193.5, 130, 165], "label": "Timer runs", "lines": ["Timer", "runs"], "vars": {"tone": "magenta"}},
+    {"id": "reply", "role": "node", "object": "step-envelope", "box": [787, 193.5, 130, 165], "label": "Reply returns", "lines": ["Reply", "returns"], "vars": {"tone": "magenta"}},
+    {"id": "sorted", "role": "node", "object": "step-histogram", "box": [924.2, 193.5, 130, 165], "label": "Replies sorted", "lines": ["Replies", "sorted"], "vars": {"tone": "magenta"}},
+    {"id": "timeout", "role": "node", "object": "step-hourglass", "box": [1061.4, 193.5, 130, 165], "label": "Within the timeout", "lines": ["Within the", "timeout"], "vars": {"tone": "magenta"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [631.2, 236.5, 30, 18], "label": "then", "vars": {"tone": "magenta"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [768.4, 236.5, 30, 18], "label": "then", "vars": {"tone": "magenta"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [905.6, 236.5, 30, 18], "label": "then", "vars": {"tone": "magenta"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1042.8, 236.5, 30, 18], "label": "then", "vars": {"tone": "magenta"}},
+    {"id": "tells", "role": "group", "object": "feature-panel", "box": [517, 385, 340, 173.5], "label": "Tells You", "vars": {"tone": "pros"}},
+    {"id": "hides", "role": "group", "object": "feature-panel", "box": [873.5, 385, 316.5, 173.5], "label": "Hides", "vars": {"tone": "cons"}},
+    {"id": "yes-1", "role": "note", "object": "comparison-point", "box": [541, 436.5, 310, 37.5], "label": "95 in 100 at or below it", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-2", "role": "note", "object": "comparison-point", "box": [541, 474, 310, 37.5], "label": "How the partner trends", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-3", "role": "note", "object": "comparison-point", "box": [541, 511.5, 310, 37.5], "label": "Over the window shown", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "no-1", "role": "note", "object": "comparison-point", "box": [897, 436.5, 288, 37.5], "label": "The slowest 5 in 100", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-2", "role": "note", "object": "comparison-point", "box": [897, 474, 288, 37.5], "label": "Calls that miss the timeout", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-3", "role": "note", "object": "comparison-point", "box": [897, 511.5, 288, 37.5], "label": "Which partner is slowest", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "number", "role": "node", "object": "sre-measure", "box": [24, 572, 590, 300], "label": "Partner reply p95", "faces": {"value": "725", "unit": "ms: 95 in 100 replies at or below", "formula": "the 95th percentile of reply times", "caption": ["99.97 % within the timeout ·", "−9.3 % over the range."]}, "vars": {"tone": "green"}},
+    {"id": "myth-panel", "role": "group", "object": "steps-panel", "box": [632, 572, 563, 300], "label": "Myth or Truth?", "vars": {"tone": "magenta"}},
+    {"id": "myth", "role": "note", "object": "stack-myth", "box": [658, 646, 520, 167], "label": "About 95 % of reply times are at or below it. The slowest can take longer: the timeout measure tracks how often calls miss the cutoff.", "lines": ["About 95 % of reply times are at or", "below it. The slowest can take longer:", "the timeout measure tracks how often", "calls miss the cutoff."], "faces": {"title": "“p95 is the longest wait.”"}, "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "call--timer", "object": "flow-path", "from": "call", "to": "timer", "route": [[626.6, 245.5], [665.8, 245.5]]},
+    {"id": "timer--reply", "object": "flow-path", "from": "timer", "to": "reply", "route": [[763.8, 245.5], [803, 245.5]]},
+    {"id": "reply--sorted", "object": "flow-path", "from": "reply", "to": "sorted", "route": [[901, 245.5], [940.2, 245.5]]},
+    {"id": "sorted--timeout", "object": "flow-path", "from": "sorted", "to": "timeout", "route": [[1038.2, 245.5], [1077.4, 245.5]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How the partner's reply time is measured", "rest": 8.1, "steps": [["call--timer"], ["timer--reply"], ["reply--sorted"], ["sorted--timeout"]]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "tells", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
+    {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
+    {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},
+    {"act": "yes-3", "action": "pop", "start": 13.8, "repeat": "once", "trace": "how"},
+    {"act": "hides", "action": "pop", "start": 14.2, "repeat": "once", "trace": "how"},
+    {"act": "no-1", "action": "pop", "start": 14.4, "repeat": "once", "trace": "how"},
+    {"act": "no-2", "action": "pop", "start": 14.6, "repeat": "once", "trace": "how"},
+    {"act": "no-3", "action": "pop", "start": 14.8, "repeat": "once", "trace": "how"},
+    {"act": "number", "action": "run", "start": 15.4, "repeat": "once", "trace": "how"},
+    {"act": "myth", "action": "pop", "start": 17.2, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

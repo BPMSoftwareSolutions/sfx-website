@@ -2,7 +2,7 @@
   "$schema": "../../contracts/block.draft.schema.json",
   "id": "choices",
   "label": "Choices",
-  "meaning": "The architecture the situation suggests, one card per decision: the candidate in use (its mark or glyph, its title, its kind, its role), why it is suggested, why it is selected, the assumptions that do not hold here, and, where there is a choice, a select to use another candidate, the suggestion still named.",
+  "meaning": "The architecture the situation suggests, one card per decision: the candidate in use (its mark or glyph, title, kind, role), why it is suggested and selected, what does not hold here, a select to use another candidate where there is a choice, and the settings the pick offers (the catalog's words, an icon with its popup, a field, a suggestion where the workspace computes one).",
   "slots": {
     "items": {
       "kind": "list",
@@ -21,7 +21,8 @@
         "configurable": "flag",
         "candidates": "list",
         "selected-because": "text",
-        "unsupported": "list"
+        "unsupported": "list",
+        "settings": "list"
       }
     },
     "use": {
@@ -50,6 +51,14 @@
     "not-holding": {
       "kind": "text",
       "about": "What the list of assumptions that do not hold is called, for a reader who cannot see it (Does not hold here)."
+    },
+    "settings-label": {
+      "kind": "text",
+      "about": "What a pick's group of settings is called, for a reader who cannot see it (Settings)."
+    },
+    "suggested-value": {
+      "kind": "text",
+      "about": "The word before a setting's suggested value (Suggested)."
     }
   },
   "parts": [
@@ -240,6 +249,169 @@
                             "selected": "@o/selected"
                           },
                           "text": "@o/title"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "class": "ws-settings",
+                  "when": "@c/settings",
+                  "attrs": {
+                    "role": "group",
+                    "aria-label": "@settings-label"
+                  },
+                  "children": [
+                    {
+                      "tag": "div",
+                      "each": "@c/settings",
+                      "as": "s",
+                      "class": "ws-setting",
+                      "attrs": {
+                        "id": "control-{@s/name}"
+                      },
+                      "children": [
+                        {
+                          "tag": "span",
+                          "class": "ws-basis ws-setting-icon",
+                          "attrs": {
+                            "tabindex": 0,
+                            "data-basis": "@s/basis",
+                            "aria-label": "@s/label"
+                          },
+                          "children": [
+                            {
+                              "icon": "@s/glyph",
+                              "size": "xs"
+                            },
+                            {
+                              "tag": "span",
+                              "class": "ws-basis-pop",
+                              "attrs": {
+                                "role": "tooltip"
+                              },
+                              "children": [
+                                {
+                                  "tag": "b",
+                                  "class": "ws-basis-word",
+                                  "text": "@s/label"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "ws-basis-about",
+                                  "text": "@s/about",
+                                  "when": "@s/about"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "ws-basis-about",
+                                  "when": "@s/basis-word",
+                                  "children": [
+                                    {
+                                      "tag": "b",
+                                      "text": "@s/basis-word"
+                                    },
+                                    {
+                                      "text": " "
+                                    },
+                                    {
+                                      "text": "@s/basis-about"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "label",
+                          "class": "ws-setting-main",
+                          "children": [
+                            {
+                              "tag": "span",
+                              "class": "ws-setting-label",
+                              "text": "@s/label"
+                            },
+                            {
+                              "tag": "span",
+                              "class": "ws-setting-field",
+                              "children": [
+                                {
+                                  "tag": "input",
+                                  "class": "ws-control-number ws-setting-number",
+                                  "attrs": {
+                                    "type": "number",
+                                    "name": "@s/name",
+                                    "min": "@s/min",
+                                    "max": "@s/max",
+                                    "step": "@s/step",
+                                    "value": "@s/value",
+                                    "data-ws-input": true
+                                  },
+                                  "when": "@s/bounded"
+                                },
+                                {
+                                  "tag": "input",
+                                  "class": "ws-control-number ws-setting-number",
+                                  "attrs": {
+                                    "type": "number",
+                                    "name": "@s/name",
+                                    "min": "@s/min",
+                                    "step": "@s/step",
+                                    "value": "@s/value",
+                                    "data-ws-input": true
+                                  },
+                                  "when": "@s/open"
+                                },
+                                {
+                                  "tag": "select",
+                                  "class": "ws-control-select ws-setting-select",
+                                  "attrs": {
+                                    "name": "@s/name",
+                                    "data-ws-input": true
+                                  },
+                                  "when": "@s/choice",
+                                  "children": [
+                                    {
+                                      "tag": "option",
+                                      "each": "@s/options",
+                                      "as": "o",
+                                      "attrs": {
+                                        "value": "@o/id",
+                                        "selected": "@o/selected"
+                                      },
+                                      "text": "@o/label"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "ws-setting-unit",
+                                  "text": "@s/unit",
+                                  "when": "@s/unit"
+                                }
+                              ]
+                            },
+                            {
+                              "tag": "span",
+                              "class": "ws-setting-suggested",
+                              "when": "@s/suggested",
+                              "children": [
+                                {
+                                  "tag": "b",
+                                  "text": "@suggested-value",
+                                  "when": "@suggested-value"
+                                },
+                                {
+                                  "text": " "
+                                },
+                                {
+                                  "text": "{@s/suggested} {@s/unit}"
+                                }
+                              ]
+                            }
+                          ]
                         }
                       ]
                     }

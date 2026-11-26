@@ -296,6 +296,10 @@
             "picture": {
               "$ref": "#/$defs/name",
               "description": "An artwork asset the infographic layer's catalogs hold (a PhotoCraft tile), drawn beside the control; it stands in for the glyph."
+            },
+            "placement": {
+              "const": "inline",
+              "description": "The workspace places this input in an inline block instead of the side-panel list: the range as pills in the head, or a setting a pick offers on its choice card (the catalog candidate's settings name it)."
             }
           },
           "description": "A number in a range, set with a range control.",
@@ -363,6 +367,10 @@
             },
             "picture": {
               "$ref": "#/$defs/name"
+            },
+            "placement": {
+              "const": "inline",
+              "description": "The workspace places this input in an inline block instead of the side-panel list: the range as pills in the head, or a setting a pick offers on its choice card (the catalog candidate's settings name it)."
             }
           },
           "description": "One of a few options, set with a select."
@@ -406,6 +414,10 @@
             },
             "picture": {
               "$ref": "#/$defs/name"
+            },
+            "placement": {
+              "const": "inline",
+              "description": "The workspace places this input in an inline block instead of the side-panel list: the range as pills in the head, or a setting a pick offers on its choice card (the catalog candidate's settings name it)."
             }
           },
           "description": "On or off, set with a switch; the address carries on or off, the value is true or false (@inputs/<name> guards a block; {name} holds in a formula)."

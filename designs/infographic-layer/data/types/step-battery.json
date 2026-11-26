@@ -1,0 +1,62 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-battery",
+  "kind": "mark",
+  "label": "Step: the budget is spent",
+  "meaning": "A step where an allowance is spent: a battery charges cell by cell to full, a red bolt strikes, the top cell flashes red and drains, and the rest stay charged. On a lit disc in its tone, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "cap", "path": {"d": "M42 12 H58 Q60 12 60 14 V19 H40 V14 Q40 12 42 12 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon"},
+    {"id": "body", "path": {"d": "M34 19 H66 Q72 19 72 25 V84 Q72 90 66 90 H34 Q28 90 28 84 V25 Q28 19 34 19 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.icon", "width": 4},
+    {"id": "slots", "path": {"d": "M34 74 H66 V84 H34 Z M34 61 H66 V71 H34 Z M34 48 H66 V58 H34 Z M34 35 H66 V45 H34 Z M34 22 H66 V32 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo"},
+    {"id": "cell-1", "joint": "cell-1", "path": {"d": "M34 74 H66 V84 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go"},
+    {"id": "cell-2", "joint": "cell-2", "path": {"d": "M34 61 H66 V71 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go"},
+    {"id": "cell-3", "joint": "cell-3", "path": {"d": "M34 48 H66 V58 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go"},
+    {"id": "cell-4", "joint": "cell-4", "path": {"d": "M34 35 H66 V45 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go"},
+    {"id": "cell-5", "joint": "cell-5", "path": {"d": "M34 22 H66 V32 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go"},
+    {"id": "spent", "joint": "spent", "path": {"d": "M34 22 H66 V32 H34 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red"},
+    {"id": "bolt", "joint": "bolt", "path": {"d": "M90 8 L78 28 H86 L74 46", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.red", "width": 4.5, "cap": "round", "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "cell-1", "label": "First cell", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "cell-2", "label": "Second cell", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "cell-3", "label": "Third cell", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "cell-4", "label": "Fourth cell", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "cell-5", "label": "Top cell", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "spent", "label": "Top cell spent", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "bolt", "label": "Failure strikes", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Charge, then spend",
+        "seconds": 2.8,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "cell-1": 0, "cell-2": 0, "cell-3": 0, "cell-4": 0, "cell-5": 0, "spent": 0, "bolt": 0}},
+          {"at": 0.05, "joints": {"glow": 1}},
+          {"at": 0.1, "joints": {"cell-1": 0}},
+          {"at": 0.14, "joints": {"cell-1": 1, "cell-2": 0}},
+          {"at": 0.22, "joints": {"cell-2": 1, "cell-3": 0}},
+          {"at": 0.3, "joints": {"cell-3": 1, "cell-4": 0}},
+          {"at": 0.38, "joints": {"cell-4": 1, "cell-5": 0}},
+          {"at": 0.46, "joints": {"cell-5": 1}},
+          {"at": 0.62, "joints": {"bolt": 0, "spent": 0, "cell-5": 1}},
+          {"at": 0.66, "joints": {"bolt": 1}},
+          {"at": 0.7, "joints": {"spent": 1}},
+          {"at": 0.74, "joints": {"bolt": 0}},
+          {"at": 0.76, "joints": {"cell-5": 0}},
+          {"at": 0.82, "joints": {"spent": 1}},
+          {"at": 0.9, "joints": {"spent": 0}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

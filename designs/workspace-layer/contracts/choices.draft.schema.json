@@ -112,6 +112,38 @@
             },
             "description": "The signals this candidate emits while it is in the design, by name, each with its words: what a dashboard may read of it. A workspace's signal emitted by a decision (emitted-by) exists only while that decision's pick emits a signal of its name, and takes these words under its own."
           },
+          "settings": {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "#/$defs/name"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "$ref": "#/$defs/words",
+                  "description": "The setting as this product names it (Most pods, Most instances)."
+                },
+                "unit": {
+                  "$ref": "#/$defs/words",
+                  "description": "Its unit as this product says it (pods, instances, % busy)."
+                },
+                "about": {
+                  "$ref": "#/$defs/words",
+                  "description": "What the product does with it, in a sentence."
+                },
+                "glyph": {
+                  "$ref": "#/$defs/name",
+                  "description": "One of the app's glyphs, the setting's icon."
+                }
+              }
+            },
+            "description": "The settings this candidate offers while it is in the design, by name, each with its words: what a person configures of it (the fewest and the most replicas, the share busy it scales out at, the size, the requests one holds at once, the workers of a queue). A workspace holds each setting's value as an input of the same name (placed inline), and the choice card of the decision that picks the candidate draws the pick's settings with their controls, so the settings follow the configuration as the signals it emits do. A setting a pick offers that the workspace holds no input for is a finding."
+          },
           "short": {
             "type": "string",
             "minLength": 1,

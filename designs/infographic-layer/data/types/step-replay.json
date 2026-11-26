@@ -1,0 +1,52 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-replay",
+  "kind": "mark",
+  "label": "Step: replay it",
+  "meaning": "A step where work is replayed under its own identity: two arrows round a keyed batch spin back a full turn, the batch is sent again with speed lines and springs back, and a green check pops. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "arcs", "joint": "spin", "path": {"d": "M50 15 A35 35 0 0 1 85 50 M50 85 A35 35 0 0 1 15 50", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 6, "cap": "round"},
+    {"id": "heads", "joint": "spin", "path": {"d": "M85 59 L77 46 L93 46 Z M15 41 L7 54 L23 54 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.icon", "join": "round"},
+    {"id": "speed", "joint": "speed", "path": {"d": "M22 42 H32 M18 50 H32 M22 58 H32", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 4, "cap": "round"},
+    {"id": "batch", "joint": "batch", "path": {"d": "M38 32 H62 V68 H38 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.5},
+    {"id": "batch-lines", "joint": "batch", "path": {"d": "M43 40 H57 M43 47 H57 M43 54 H52", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2.5, "cap": "round"},
+    {"id": "batch-key", "joint": "batch", "path": {"d": "M43 61 A3 3 0 1 0 49 61 A3 3 0 1 0 43 61 Z M49 61 H57 M55 61 V64", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$stamp.glyph", "width": 2.5, "cap": "round"},
+    {"id": "check-disc", "joint": "check-on", "path": {"d": "M66 24 A10 10 0 1 0 86 24 A10 10 0 1 0 66 24 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go", "stroke": "$feature.white", "width": 2.5},
+    {"id": "check", "joint": "check-on", "path": {"d": "M71 24 L74.5 27.5 L81 20.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 3.5, "cap": "round", "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "spin", "label": "Arrows wind back", "type": "revolute", "at": ["w / 2", 52], "min": -360, "max": 0, "home": 0},
+      {"id": "batch", "label": "Batch sent again", "type": "prismatic", "axis": "x", "min": 0, "max": 26, "home": 0},
+      {"id": "speed", "label": "Speed lines", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "check", "label": "Replayed", "type": "scale", "at": ["w / 2 + 20.8", 31.2], "min": 0.01, "max": 1.25, "home": 0.01},
+      {"id": "check-on", "label": "Replayed shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "check"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Wind back and send again",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "spin": 0, "batch": 0, "speed": 0, "check": 0.01, "check-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.45, "joints": {"spin": -360}},
+          {"at": 0.5, "joints": {"batch": 0, "speed": 0}},
+          {"at": 0.62, "joints": {"batch": 26, "speed": 1}},
+          {"at": 0.74, "joints": {"batch": 0, "speed": 0}},
+          {"at": 0.78, "joints": {"check": 0.01, "check-on": 0}},
+          {"at": 0.88, "joints": {"check": 1.25, "check-on": 1}},
+          {"at": 0.94, "joints": {"check": 1}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

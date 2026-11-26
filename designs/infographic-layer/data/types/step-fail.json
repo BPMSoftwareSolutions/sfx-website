@@ -1,0 +1,53 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-fail",
+  "kind": "mark",
+  "label": "Step: a submission fails",
+  "meaning": "A step where an attempt fails: a red cross slams onto a batch, the batch cracks and shakes, and a red ring spreads from it. On a lit disc in its tone, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "batch", "joint": "shake", "path": {"d": "M30 16 H64 L72 24 V84 H30 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.5, "join": "round"},
+    {"id": "batch-lines", "joint": "shake", "path": {"d": "M37 28 H60 M37 36 H64 M37 44 H55 M37 70 H64 M37 77 H56", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.rule", "width": 2.5, "cap": "round"},
+    {"id": "crack", "joint": "crack", "path": {"d": "M52 16 L47 30 L55 40 L46 54 L54 66 L49 84", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.red-deep", "width": 2.5, "join": "round"},
+    {"id": "ring", "joint": "ring-on", "path": {"d": "M20 52 A30 30 0 1 0 80 52 A30 30 0 1 0 20 52 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$anim.red", "width": 3},
+    {"id": "cross-disc", "joint": "slam-on", "path": {"d": "M34 52 A16 16 0 1 0 66 52 A16 16 0 1 0 34 52 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@wax", "stroke": "$feature.white", "width": 2.5},
+    {"id": "cross", "joint": "slam-on", "path": {"d": "M43.5 45.5 L56.5 58.5 M56.5 45.5 L43.5 58.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 4.5, "cap": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "shake", "label": "Batch shakes", "type": "revolute", "at": ["w / 2", 79.2], "min": -8, "max": 6, "home": 0},
+      {"id": "crack", "label": "Batch cracks", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "shake"},
+      {"id": "slam", "label": "Cross slams", "type": "scale", "at": ["w / 2", 53.6], "min": 1, "max": 1.7, "home": 1.7},
+      {"id": "slam-on", "label": "Cross shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "slam"},
+      {"id": "ring", "label": "Ring spreads", "type": "scale", "at": ["w / 2", 53.6], "min": 0.8, "max": 1.5, "home": 0.8},
+      {"id": "ring-on", "label": "Ring shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "ring"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Fail the attempt",
+        "seconds": 2.0,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "shake": 0, "crack": 0, "slam": 1.7, "slam-on": 0, "ring": 0.8, "ring-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.3, "joints": {"slam": 1.7, "slam-on": 0}},
+          {"at": 0.4, "joints": {"slam": 1, "slam-on": 1, "shake": 0, "crack": 0, "ring": 0.8, "ring-on": 0}},
+          {"at": 0.44, "joints": {"ring-on": 1}},
+          {"at": 0.46, "joints": {"shake": -8, "crack": 1}},
+          {"at": 0.52, "joints": {"shake": 6}},
+          {"at": 0.58, "joints": {"shake": -4}},
+          {"at": 0.64, "joints": {"shake": 2}},
+          {"at": 0.7, "joints": {"shake": 0}},
+          {"at": 0.8, "joints": {"ring": 1.5, "ring-on": 0}},
+          {"at": 1, "joints": {"glow": 0, "ring": 0.8}}
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-burn-card",
+  "title": "BURN · Burn rate",
+  "about": "The SRE dashboard's burn rate as a card that teaches its number. Each step acts out what it does: submissions fail, the failed share is weighed against the allowed share, the budget burns, the allowance drains, and the 28-day period it is paced against is laid out. Then what it means and leaves out, the number and its formula, and the myth it corrects.",
+  "source": {
+    "description": "The SRE dashboard's KPI tile kpi-burn (its question and answer), its derived value burn and the signal submission-failures (designs/sre-dashboard/data/workspaces/retail-settlement-sre.json); laid out as the CPU card of the processor poster.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [1223, 896]},
+  "opening": false,
+  "things": [
+    {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "BURN", "vars": {"tone": "orange"}},
+    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A quiet phone beside a laptop", "artwork": {"picture": {"asset": "silent-pager"}}},
+    {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "BURN", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Burn rate", "descriptor": "Failed share · Allowed share · The pace", "claim": "The Pace"}, "vars": {"tone": "orange"}},
+    {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "orange"}},
+    {"id": "fail", "role": "node", "object": "step-fail", "box": [512.6, 193.5, 130, 165], "label": "Submissions fail", "lines": ["Submissions", "fail"], "vars": {"tone": "orange"}},
+    {"id": "weigh", "role": "node", "object": "step-balance", "box": [649.8, 193.5, 130, 165], "label": "Against allowed", "lines": ["Against", "allowed"], "vars": {"tone": "orange"}},
+    {"id": "burns", "role": "node", "object": "step-flame", "box": [787, 193.5, 130, 165], "label": "Budget burns", "lines": ["Budget", "burns"], "vars": {"tone": "orange"}},
+    {"id": "drains", "role": "node", "object": "step-battery", "box": [924.2, 193.5, 130, 165], "label": "Allowance drains", "lines": ["Allowance", "drains"], "vars": {"tone": "orange"}},
+    {"id": "period", "role": "node", "object": "step-calendar", "box": [1061.4, 193.5, 130, 165], "label": "1× lasts 28 days", "lines": ["1× lasts", "28 days"], "vars": {"tone": "orange"}},
+    {"id": "arrow-1", "role": "label", "object": "step-arrow", "box": [631.2, 236.5, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "arrow-2", "role": "label", "object": "step-arrow", "box": [768.4, 236.5, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "arrow-3", "role": "label", "object": "step-arrow", "box": [905.6, 236.5, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "arrow-4", "role": "label", "object": "step-arrow", "box": [1042.8, 236.5, 30, 18], "label": "then", "vars": {"tone": "orange"}},
+    {"id": "means", "role": "group", "object": "feature-panel", "box": [517, 385, 340, 173.5], "label": "Means", "vars": {"tone": "pros"}},
+    {"id": "leaves-out", "role": "group", "object": "feature-panel", "box": [873.5, 385, 316.5, 173.5], "label": "Leaves Out", "vars": {"tone": "cons"}},
+    {"id": "yes-1", "role": "note", "object": "comparison-point", "box": [541, 436.5, 310, 37.5], "label": "1× spends it in 28 days", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-2", "role": "note", "object": "comparison-point", "box": [541, 474, 310, 37.5], "label": "2× spends it in 14", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "yes-3", "role": "note", "object": "comparison-point", "box": [541, 511.5, 310, 37.5], "label": "Below 1× leaves some over", "glyph": "tick", "vars": {"tone": "pros"}},
+    {"id": "no-1", "role": "note", "object": "comparison-point", "box": [897, 436.5, 288, 37.5], "label": "The budget already spent", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-2", "role": "note", "object": "comparison-point", "box": [897, 474, 288, 37.5], "label": "Failed status reads", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "no-3", "role": "note", "object": "comparison-point", "box": [897, 511.5, 288, 37.5], "label": "Why submissions failed", "glyph": "cross-mark", "vars": {"tone": "cons"}},
+    {"id": "number", "role": "node", "object": "sre-measure", "box": [24, 572, 590, 300], "label": "Burn rate", "faces": {"value": "0.14", "unit": "× the pace that spends a period's budget", "formula": "failed share ÷ allowed share", "caption": ["Over the last 6 h: compare the pace", "with the budget remaining."]}, "vars": {"tone": "green"}},
+    {"id": "myth-panel", "role": "group", "object": "steps-panel", "box": [632, 572, 563, 300], "label": "Myth or Truth?", "vars": {"tone": "orange"}},
+    {"id": "myth", "role": "note", "object": "stack-myth", "box": [658, 646, 520, 167], "label": "At 1×, sustained failures would use the budget in one compliance period. At 2×, the same allowance would last half as long. Compare it with the budget left.", "lines": ["At 1×, sustained failures would use the", "budget in one compliance period. At 2×,", "the same allowance would last half as", "long. Compare it with the budget left."], "faces": {"title": "“1× burn means the budget is gone.”"}, "glyph": "cross-mark", "vars": {"tone": "cons"}}
+  ],
+  "links": [
+    {"id": "fail--weigh", "object": "flow-path", "from": "fail", "to": "weigh", "route": [[626.6, 245.5], [665.8, 245.5]]},
+    {"id": "weigh--burns", "object": "flow-path", "from": "weigh", "to": "burns", "route": [[763.8, 245.5], [803, 245.5]]},
+    {"id": "burns--drains", "object": "flow-path", "from": "burns", "to": "drains", "route": [[901, 245.5], [940.2, 245.5]]},
+    {"id": "drains--period", "object": "flow-path", "from": "drains", "to": "period", "route": [[1038.2, 245.5], [1077.4, 245.5]]}
+  ],
+  "flows": [
+    {"id": "how", "label": "How the burn rate is measured", "rest": 8.1, "steps": [["fail--weigh"], ["weigh--burns"], ["burns--drains"], ["drains--period"]]}
+  ],
+  "tracks": [
+    {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "means", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
+    {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
+    {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},
+    {"act": "yes-3", "action": "pop", "start": 13.8, "repeat": "once", "trace": "how"},
+    {"act": "leaves-out", "action": "pop", "start": 14.2, "repeat": "once", "trace": "how"},
+    {"act": "no-1", "action": "pop", "start": 14.4, "repeat": "once", "trace": "how"},
+    {"act": "no-2", "action": "pop", "start": 14.6, "repeat": "once", "trace": "how"},
+    {"act": "no-3", "action": "pop", "start": 14.8, "repeat": "once", "trace": "how"},
+    {"act": "number", "action": "run", "start": 15.4, "repeat": "once", "trace": "how"},
+    {"act": "myth", "action": "pop", "start": 17.2, "repeat": "once", "trace": "how"}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}

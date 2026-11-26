@@ -1,0 +1,53 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-find",
+  "kind": "mark",
+  "label": "Step: find it",
+  "meaning": "A step where a record is found: a magnifier sweeps across a claim tag, settles on its barcode, the code lights as it is read and a green check pops. On a lit disc in its tone, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "tag", "path": {"d": "M20 28 H74 Q80 28 80 34 V68 Q80 74 74 74 H20 Q14 74 14 68 V34 Q14 28 20 28 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@paper", "stroke": "$feature.tones.{tone}.edge", "width": 2.5},
+    {"id": "hole", "path": {"d": "M20 51 A4 4 0 1 0 28 51 A4 4 0 1 0 20 51 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo", "stroke": "$feature.tones.{tone}.edge", "width": 2},
+    {"id": "found", "joint": "found", "path": {"d": "M32 35 H74 V67 H32 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.spark", "fillOpacity": 0.45},
+    {"id": "code", "path": {"d": "M36 38 V64 M40 38 V64 M46 38 V64 M49 38 V64 M55 38 V64 M60 38 V64 M63 38 V64 M69 38 V64", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.ink", "width": 2.4},
+    {"id": "lens", "joint": "lens", "path": {"d": "M15 48 A15 15 0 1 0 45 48 A15 15 0 1 0 15 48 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "fillOpacity": 0.35, "stroke": "$feature.tones.{tone}.icon", "width": 5},
+    {"id": "handle", "joint": "lens", "path": {"d": "M41 59 L56 74", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 7.5, "cap": "round"},
+    {"id": "glint", "joint": "lens", "path": {"d": "M21 43 A9 9 0 0 1 28 37", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 3, "opacity": 0.85, "cap": "round"},
+    {"id": "check-disc", "joint": "check-on", "path": {"d": "M68 28 A10 10 0 1 0 88 28 A10 10 0 1 0 68 28 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@go", "stroke": "$feature.white", "width": 2.5},
+    {"id": "check", "joint": "check-on", "path": {"d": "M73 28 L76.5 31.5 L83 24.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 3.5, "cap": "round", "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "lens", "label": "Magnifier sweeps", "type": "prismatic", "axis": "x", "min": 0, "max": 24, "home": 0},
+      {"id": "found", "label": "Code read", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "check", "label": "Found", "type": "scale", "at": ["w / 2 + 22.4", 34.4], "min": 0.01, "max": 1.25, "home": 0.01},
+      {"id": "check-on", "label": "Found shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "check"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Find the record",
+        "seconds": 2.2,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "lens": 0, "found": 0, "check": 0.01, "check-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.12, "joints": {"lens": 0}},
+          {"at": 0.5, "joints": {"lens": 24}},
+          {"at": 0.66, "joints": {"lens": 18}},
+          {"at": 0.7, "joints": {"found": 0}},
+          {"at": 0.76, "joints": {"found": 1}},
+          {"at": 0.78, "joints": {"check": 0.01, "check-on": 0}},
+          {"at": 0.88, "joints": {"check": 1.25, "check-on": 1}},
+          {"at": 0.94, "joints": {"check": 1}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

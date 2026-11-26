@@ -1,0 +1,53 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "sre-measure",
+  "kind": "mark",
+  "label": "Measurement, revealed",
+  "meaning": "One number a card teaches: its name on a band of its tone, the value large, what it counts, its formula on a tint and two lines beside it. As it plays, the value rises and swells, a shine sweeps the band and the edge lights.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "green"},
+  "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "value", "holds": "words", "required": true}, {"id": "unit", "holds": "words", "required": true}, {"id": "formula", "holds": "words", "required": true}, {"id": "caption", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "shadow", "rect": {"r": 20}, "fill": "$feature.white", "filter": "drop"},
+    {"id": "body", "rect": {"r": 20}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.edge", "width": 2.5},
+    {"id": "band", "rect": {"grow": [0, 0, 0, "54 - h"], "r": 20}, "fill": "@badge"},
+    {"id": "band-foot", "rect": {"grow": [0, -30, 0, "54 - h"]}, "fill": "@badge"},
+    {"id": "shine", "joint": "shine-on", "rect": {"grow": [-24, 0, "104 - w", "54 - h"]}, "fill": "@shine"},
+    {"id": "title", "text": {"face": "label", "at": [24, 37], "size": 24, "weight": 800, "color": "$feature.white", "upper": true, "tracking": 1.5}},
+    {"id": "value", "joint": "value-on", "text": {"face": "value", "at": [24, 136], "size": 80, "weight": 800, "color": "$feature.tones.{tone}.name"}},
+    {"id": "unit", "text": {"face": "unit", "at": [24, 172], "size": 24, "weight": 700, "color": "$feature.text"}},
+    {"id": "formula-strip", "rect": {"grow": [-14, -190, -14, "232 - h"], "r": 8}, "fill": "$feature.tones.{tone}.band", "stroke": "$feature.tones.{tone}.rule", "width": 1.5},
+    {"id": "formula", "text": {"face": "formula", "at": [28, 219], "size": 21, "weight": 600, "color": "$feature.tones.{tone}.ink"}},
+    {"id": "caption", "text": {"face": "caption", "at": [24, 266], "size": 18, "weight": 500, "color": "$feature.wire", "lineHeight": 23}},
+    {"id": "edge-light", "joint": "light", "layer": "overlay", "rect": {"r": 20}, "fill": "none", "stroke": "$feature.tones.{tone}.edge", "width": 5}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "rise", "label": "Value rises", "type": "prismatic", "axis": "y", "min": 0, "max": 36, "home": 0},
+      {"id": "swell", "label": "Value swells", "type": "scale", "at": [24, 110], "min": 0.96, "max": 1.14, "home": 1, "parent": "rise"},
+      {"id": "value-on", "label": "Value shown", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "swell"},
+      {"id": "shine", "label": "Shine sweeps", "type": "prismatic", "axis": "x", "min": 0, "max": 460, "home": 0},
+      {"id": "shine-on", "label": "Shine shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "shine"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Reveal the number",
+        "seconds": 2.2,
+        "keys": [
+          {"at": 0, "joints": {"light": 0, "rise": 36, "swell": 1, "value-on": 0, "shine": 0, "shine-on": 0}},
+          {"at": 0.3, "joints": {"rise": 0, "value-on": 1}},
+          {"at": 0.42, "joints": {"swell": 1.12, "light": 0.9}},
+          {"at": 0.5, "joints": {"shine": 0, "shine-on": 0}},
+          {"at": 0.56, "joints": {"swell": 0.98, "shine-on": 1}},
+          {"at": 0.66, "joints": {"swell": 1}},
+          {"at": 0.86, "joints": {"shine-on": 1}},
+          {"at": 0.88, "joints": {"shine": 460}},
+          {"at": 0.92, "joints": {"shine": 460, "shine-on": 0}},
+          {"at": 1, "joints": {"light": 0, "shine": 0}}
+        ]
+      }
+    }
+  }
+}

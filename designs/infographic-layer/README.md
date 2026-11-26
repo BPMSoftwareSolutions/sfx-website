@@ -633,3 +633,64 @@ Five posters in the stack kit, data only, for the Learning Studio's retail settl
 - **Four marks** join the company-stacks set: Terraform, Helm, Cloud Spanner and Cloud Storage, from Simple Icons 16.37.0 (the marks tool owns a set whole, and the layer reads at most four sets, so a fifth set was not the way).
 - **An infographic's or a sheet's page embedded as the figure alone** (`?embed`), as a Reveal flow in a layout already was, so a workspace frames any figure of this layer.
 - **Ten transparent situation icons** (`situation-icon-*` in `data/recipes`) pair cobalt outlines with teal details. PhotoCraft exports the 128 × 128 icons by digest for the workspace controls and their impact map. The artwork is inset to keep it legible at control and impact map sizes. All ten PNGs total 21,686 bytes. The owner, 2026-11-23: “the situation controls have their own illustrative icons and artwork to represent what they control (we have hundreds of icons, and have the ability to make customized photocraft artwork for situations).”
+
+## The SRE dashboard's cards, as poster cards (a micro example)
+
+The owner, 2026-11-26, on the processor poster's CPU card beside the SRE dashboard's four business tiles: “We need to experiment with creative ways in displaying these cards. The objective is to transform the UI to present an [edutainment] type of learning experience for the user. The posters are powerful examples … Let's create a micro example of how the cards in the SRE dashboard can look so that I can review and guide the new design forward.”
+
+Two boards place the dashboard's ten tiles as cards, each an infographic of its own laid out as the CPU card, data only. The owner, 2026-11-26, after the first two, on the rest of the tiles: “Great job. Let's see how these would look transformed.”
+
+- [The business questions](http://127.0.0.1:4181/designs/infographic-layer/infographics/sre-business-questions), two by two: `sre-submit-card` (**Q1 · Can a store submit its batch?**), `sre-on-time-card` (**Q2 · Does an accepted batch finish on time?**), `sre-correct-card` (**Q3 · Is the result correct?**), `sre-recover-card` (**Q4 · Can operators recover delayed work?**).
+- [The KPIs](http://127.0.0.1:4181/designs/infographic-layer/infographics/sre-kpi-cards), two by three, each tab a short code as the CPU card's is: `sre-availability-card` (**REQ** · Request availability), `sre-budget-card` (**ERR** · Error budget left), `sre-submissions-card` (**NOW** · Submissions now), `sre-latency-card` (**P95** · Partner reply p95), `sre-headroom-card` (**PEAK** · Headroom at peak), `sre-burn-card` (**BURN** · Burn rate).
+
+A card's steps are the tile's own How it works path where it has one (Q3, Q4) and otherwise what its formula counts, and its **Myth or Truth?** is the tile's own question and answer (its disclosure, or its photo lesson's), so every word is the SRE workspace's or its README's.
+
+Each card teaches its number in the order a learner needs it. The banner asks the question. **How it's Measured** plays the path the number counts, one dot through five steps, and each step acts out what it means as the dot reaches it. Two panels pop next, point by point: what the number counts and what it leaves out (Q1), or when a batch is and is not on time (Q2). Then the number rises into place, swells and a shine sweeps its green band, with its formula on a tint and what sits beside it. Last, **Myth or Truth?** crosses out the misreading the tile's own question names (request availability hiding failed batches on Q1, an acknowledgment taken for a confirmation on Q2, p95 taken for the longest wait on P95).
+
+### Every step acts out what it means
+
+The owner, 2026-11-26, on the first version, whose steps were the poster's glyphs with a generic spring: “the animation needs to have more detail and meaning (funnel fills up to the top, clock hand moves from left to right, target blow and arrow connect to target, submission count dials up, envelop opens and closes/seals, database ledger fills with data, etc.). Again, this needs to be [entertaining] and [competitive] with products that are already out there. We can't just half-step on the graphics. We already have maximum capabilities. Use them religously for this experiement so that I can really see where this can go.”
+
+So a step is not a glyph that pops. Each is a 2D type of its own (`data/types/step-*.json`), drawn from shapes in a 100-unit icon square on a lit disc, its pieces riding the rig grammar's slides, turns, growths and lights, its story the type's `run`, which the flow plays as the dot arrives (the first step as the dot sets out):
+
+| Type | Step | Its story |
+|---|---|---|
+| `step-send` | Store sends its batch | The parcel's flaps open, the day's sheets drop in, the flaps close under gold tape, and it dashes off with speed lines and springs back. |
+| `step-funnel` | Is it eligible? | Batches drop into a glass funnel, a refused one (red, crossed) strikes the rim and bounces away, the liquid rises from the spout to the brim (one growth about the cone's apex), and a drop leaves by the spout. |
+| `step-gate` | Gateway admits it | A batch slides up to the shield's striped barrier, the barrier lifts, the batch passes, the barrier drops, and a green check pops with a ring that spreads. |
+| `step-gauge` | Success counted | The needle sweeps from empty to full, overshoots and settles, the arc filling behind it (a half ring turned up from under the dial's face), three counted batches light, and a spark flares at the top. |
+| `step-target` | Against the objective | An arrow flies in from the lower left and strikes the bullseye (drawn under the rings, so it sinks in), the target jolts, the arrow quivers, the bullseye flashes and sparks burst; the arrow stays in. |
+| `step-accept` | Batch accepted | A batch drops into the ring with a bounce, a green check pops on its corner, the ring pulses green and confetti bursts. |
+| `step-envelope` | Partner acknowledges | The flap folds open, the reply rises out with its check and goes back in, the flap folds shut, and a wax seal presses onto its point. |
+| `step-stamp` | Partner confirms | A rubber stamp comes down and presses, lifts, and leaves the seal ring (the `seal-ring` artwork) and a check in rough ink, with sparkles. |
+| `step-ledger` | Ledger reconciles | Three records slide into the database one after another, each tier fills and lights its lamp from the bottom up, and a green check pops when it reconciles. |
+| `step-clock` | Within 4 hours | The minute hand spins four times while the hour hand moves from twelve to four, each hour lighting its wedge of the face, and a green check pops when the deadline is met. |
+| `step-find` | Find the claim, Take its claim | A magnifier sweeps across a claim tag and settles on its barcode, which lights as it is read, and a green check pops. |
+| `step-dedupe` | Posted once, No second posting | A dashed copy slides up to the posting that carries the idempotency key, strikes a barrier, takes a red cross and bounces away; the original gets its check. |
+| `step-match` | Ledger matches, Verify the match | A ruler slides down a store receipt and a partner statement side by side, each pair of lines lights green and joins, and an equals badge pops. |
+| `step-hourglass` | Find the delay, Within the timeout | The hourglass rocks as it is set down, a stream of sand runs, the top empties and the bottom fills. |
+| `step-replay` | Replay with its identity | The arrows round a keyed batch wind back a full turn, the batch is sent again with speed lines, and a green check pops. |
+| `step-reads` | Status reads | Two waves of read requests stream into a status screen and vanish behind it, its eye pulsing with each, and its status line lights. |
+| `step-balance` | Reads outweigh, Peak vs capacity, Against allowed | Tokens drop onto the right pan, the beam tips toward them, overshoots and settles, the pans hanging level. |
+| `step-fail` | A submission fails, Submissions fail | A red cross slams onto a batch, which cracks and shakes, and a red ring spreads. |
+| `step-battery` | Budget spent, Allowance drains | A battery charges cell by cell, a red bolt strikes, and the top cell flashes red and drains. |
+| `step-calendar` | 6 h of 28 days, 1× lasts 28 days | The 28 days light week by week, and a bright frame drops onto the last day: the window shown, against the period. |
+| `step-conveyor` | Batches arrive | Batches ride a moving belt into a counting gate whose lamp blinks as they pass. |
+| `step-chart` | Read at the end, Arrivals plotted | A line draws itself segment by segment, the area under it fills, and its last point pops and pulses: the value now. |
+| `step-peak` | Against the busiest, Busiest minute | A flag drops onto the highest summit, sparks burst, and it waves and settles. |
+| `step-stopwatch` | Timer runs | The crown clicks, the hand races round twice, the crown clicks again, the hand settles on its reading and the rim flashes. |
+| `step-histogram` | Replies sorted | The bars light from the fastest up, a dashed marker slides in to the 95th percentile, and the slow tail beyond it turns red. |
+| `step-pods` | Pods give capacity | Scale-out arrows rise, three pods pop up one on another with their lamps lit, and the capacity line they give lights above them. |
+| `step-flame` | Budget burns | A small flame over the budget's bar flares to full height, sways and flickers, and embers rise; it keeps burning. |
+
+At rest each stands ready (an empty funnel, the needle at zero, no arrow yet), and after its story it holds its end (full, sealed, stamped, struck), so the finished card reads as every step done. Picking a step plays its story again. `sre-measure` is the number's card that reveals: the value rises and swells, a shine sweeps the band and the edge lights.
+
+The look `sre-poster` is the product poster plus the paints the steps are drawn with (a lit disc, liquid, glass, a parcel, wax, a green go, gold, a spark, paper, a dial, a shine) and a slower flow (the dot dwells 2.1 seconds, so each story plays before it moves on). It is drawn for the dark ground on the studio's canvas: a theme lays its look's own tokens over a look drawn for the other ground, and the studio's include its motion, so a look drawn for light would play at the studio's pace in Dark. Drawn for dark, Light lays only the daylight look's colors, and the pace holds in both. Each card plays in 19 seconds.
+
+What the micro example leaves for the owner's direction:
+
+- **The values are the reference situation's**, as on the owner's screenshot. Bound in the dashboard, they come from the workspace: a `figure` block lays `@derived/submission-success`, `@derived/slo-gap`, `@derived/on-time` and `@signals/unconfirmed/now` over the cards' faces, as `retail-settlement-stack` does for the numbers poster. The band (good, fair, poor) would pick the number's tone.
+- **The artwork is the catalog's painted sketches and textures** (`sketch-store-closing`, `sketch-tile-*`, `sketch-operations-room`, `ledger-paper`, `silent-pager`), not lit product photographs like the CPU card's. Toned artwork in each card's color is a PhotoCraft recipe of its own.
+- **No sparkline yet.** The layer's 2D types draw no series. A card that shows a trend (Q2's late batches, Q4's oldest unresolved batch, the KPIs' charts) needs one part kind added once to the type grammar; `step-chart` draws the idea of a line, not the signal.
+- **The icons are the concept, not the reading.** A dial ends full and a battery loses one cell of five whatever the value; the number panel carries the value.
+- **A number does not count up digit by digit.** The renderer the layer shares with the app (`src/lib/infographic/draw.js`) draws a face's words as they are; counting them up is a change to that renderer, outside the design surface.

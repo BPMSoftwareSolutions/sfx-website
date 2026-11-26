@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-calendar",
+  "kind": "mark",
+  "label": "Step: a window of the period",
+  "meaning": "A step that sets a short window in a long period: a calendar's 28 days light week by week, then a bright frame drops onto the last day and settles: the window shown, against the whole period. On a lit disc; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "glow", "circle": {"at": ["w / 2", 52], "r": 50}, "fill": "$feature.tones.{tone}.glow", "filter": "soft-glow"},
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "page", "path": {"d": "M20 20 H80 Q86 20 86 26 V82 Q86 88 80 88 H20 Q14 88 14 82 V26 Q14 20 20 20 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.icon", "width": 3.5},
+    {"id": "band", "path": {"d": "M20 20 H80 Q86 20 86 26 V34 H14 V26 Q14 20 20 20 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@crate"},
+    {"id": "rings", "path": {"d": "M30 14 V26 M70 14 V26", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.ink", "width": 4.5, "cap": "round"},
+    {"id": "days", "path": {"d": "M20 40 h7 v8 h-7 z M29 40 h7 v8 h-7 z M38 40 h7 v8 h-7 z M47 40 h7 v8 h-7 z M56 40 h7 v8 h-7 z M65 40 h7 v8 h-7 z M74 40 h7 v8 h-7 z M20 51 h7 v8 h-7 z M29 51 h7 v8 h-7 z M38 51 h7 v8 h-7 z M47 51 h7 v8 h-7 z M56 51 h7 v8 h-7 z M65 51 h7 v8 h-7 z M74 51 h7 v8 h-7 z M20 62 h7 v8 h-7 z M29 62 h7 v8 h-7 z M38 62 h7 v8 h-7 z M47 62 h7 v8 h-7 z M56 62 h7 v8 h-7 z M65 62 h7 v8 h-7 z M74 62 h7 v8 h-7 z M20 73 h7 v8 h-7 z M29 73 h7 v8 h-7 z M38 73 h7 v8 h-7 z M47 73 h7 v8 h-7 z M56 73 h7 v8 h-7 z M65 73 h7 v8 h-7 z M74 73 h7 v8 h-7 z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.halo"},
+    {"id": "week-1", "joint": "week-1", "path": {"d": "M20 40 h7 v8 h-7 z M29 40 h7 v8 h-7 z M38 40 h7 v8 h-7 z M47 40 h7 v8 h-7 z M56 40 h7 v8 h-7 z M65 40 h7 v8 h-7 z M74 40 h7 v8 h-7 z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge"},
+    {"id": "week-2", "joint": "week-2", "path": {"d": "M20 51 h7 v8 h-7 z M29 51 h7 v8 h-7 z M38 51 h7 v8 h-7 z M47 51 h7 v8 h-7 z M56 51 h7 v8 h-7 z M65 51 h7 v8 h-7 z M74 51 h7 v8 h-7 z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge"},
+    {"id": "week-3", "joint": "week-3", "path": {"d": "M20 62 h7 v8 h-7 z M29 62 h7 v8 h-7 z M38 62 h7 v8 h-7 z M47 62 h7 v8 h-7 z M56 62 h7 v8 h-7 z M65 62 h7 v8 h-7 z M74 62 h7 v8 h-7 z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge"},
+    {"id": "week-4", "joint": "week-4", "path": {"d": "M20 73 h7 v8 h-7 z M29 73 h7 v8 h-7 z M38 73 h7 v8 h-7 z M47 73 h7 v8 h-7 z M56 73 h7 v8 h-7 z M65 73 h7 v8 h-7 z M74 73 h7 v8 h-7 z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge"},
+    {"id": "window", "joint": "window-on", "path": {"d": "M71 70 H84 V84 H71 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.spark", "fillOpacity": 0.55, "stroke": "$anim.red", "width": 3, "join": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "Glow", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "week-1", "label": "First week", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "week-2", "label": "Second week", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "week-3", "label": "Third week", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "week-4", "label": "Fourth week", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "window", "label": "Window drops", "type": "scale", "at": ["w / 2 + 22", 73.6], "min": 1, "max": 2.4, "home": 1},
+      {"id": "window-on", "label": "Window shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "window"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Lay the window on the period",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0, "week-1": 0, "week-2": 0, "week-3": 0, "week-4": 0, "window": 2.4, "window-on": 0}},
+          {"at": 0.06, "joints": {"glow": 1}},
+          {"at": 0.12, "joints": {"week-1": 0}},
+          {"at": 0.17, "joints": {"week-1": 1, "week-2": 0}},
+          {"at": 0.27, "joints": {"week-2": 1, "week-3": 0}},
+          {"at": 0.37, "joints": {"week-3": 1, "week-4": 0}},
+          {"at": 0.47, "joints": {"week-4": 1}},
+          {"at": 0.58, "joints": {"window": 2.4, "window-on": 0}},
+          {"at": 0.72, "joints": {"window": 1, "window-on": 1}},
+          {"at": 0.8, "joints": {"window": 1.25}},
+          {"at": 0.88, "joints": {"window": 1}},
+          {"at": 1, "joints": {"glow": 0}}
+        ]
+      }
+    }
+  }
+}

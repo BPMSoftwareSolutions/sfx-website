@@ -1,0 +1,89 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "photo-lesson",
+  "label": "Photographic lesson",
+  "meaning": "A poster for one dashboard question. A photograph illustrates the business setting, the reading comes from the tile's metric, and each step opens the evidence behind it. A student can reveal the answer to a question.",
+  "slots": {
+    "photo": { "kind": "value", "required": true },
+    "alt": { "kind": "text", "required": true },
+    "tone": { "kind": "value", "required": true },
+    "measure": { "kind": "text", "required": true },
+    "reading": { "kind": "content", "required": true },
+    "path-label": { "kind": "text", "required": true },
+    "steps": {
+      "kind": "list", "required": true,
+      "fields": { "label": "text", "glyph": "value", "target": "value", "detail": "text" }
+    },
+    "question": { "kind": "text", "required": true },
+    "answer": { "kind": "text", "required": true }
+  },
+  "parts": [
+    {
+      "tag": "div", "class": "sd-lesson", "attrs": { "data-tone": "@tone" },
+      "children": [
+        {
+          "tag": "div", "class": "sd-lesson-scene",
+          "children": [
+            {
+              "tag": "div", "class": "sd-lesson-photo",
+              "attrs": { "data-photo": "@photo", "role": "img", "aria-label": "@alt" }
+            },
+            {
+              "tag": "div", "class": "sd-lesson-reading",
+              "children": [
+                { "tag": "b", "class": "sd-lesson-label", "text": "@measure" },
+                { "slot": "@reading" }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "div", "class": "sd-lesson-path",
+          "children": [
+            { "tag": "h4", "class": "sd-lesson-label", "text": "@path-label" },
+            {
+              "tag": "ol", "class": "sd-lesson-steps",
+              "children": [
+                {
+                  "tag": "li", "each": "@steps", "as": "step",
+                  "children": [
+                    {
+                      "tag": "a", "class": "sd-lesson-step",
+                      "attrs": { "href": "#{@step/target}", "aria-label": "@step/label", "aria-describedby": "{@photo}-step-{@index}" },
+                      "children": [
+                        { "icon": "@step/glyph", "size": "sm" },
+                        { "tag": "span", "text": "@step/label" },
+                        {
+                          "tag": "span", "class": "sd-ic-pop",
+                          "attrs": { "id": "{@photo}-step-{@index}", "role": "tooltip" },
+                          "text": "@step/detail"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "span", "class": "sd-lesson-arrow", "unless": "@last", "attrs": { "aria-hidden": true },
+                      "children": [{ "icon": "arrow-right", "size": "xs" }]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "details", "class": "sd-lesson-question",
+          "children": [
+            {
+              "tag": "summary",
+              "children": [
+                { "tag": "span", "text": "@question" },
+                { "icon": "chev-down", "size": "xs" }
+              ]
+            },
+            { "tag": "p", "text": "@answer" }
+          ]
+        }
+      ]
+    }
+  ]
+}

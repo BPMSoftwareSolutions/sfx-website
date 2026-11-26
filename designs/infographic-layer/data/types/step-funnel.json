@@ -1,0 +1,59 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "step-funnel",
+  "kind": "mark",
+  "label": "Step: only what is eligible passes",
+  "meaning": "A step that lets only eligible work through: batches drop into a glass funnel, a refused one bounces off the rim, the funnel fills to the brim and a drop leaves by the spout. On a lit disc, its caption under it; box 130 × 165.",
+  "layer": "things",
+  "vars": {"tone": "feature.tones"},
+  "defaults": {"tone": "blue"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "disc", "circle": {"at": ["w / 2", 52], "r": 46}, "fill": "@disc", "stroke": "$feature.tones.{tone}.rule", "width": 2},
+    {"id": "glass", "path": {"d": "M12 20 L44 60 V84 H56 V60 L88 20 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@glass"},
+    {"id": "drops", "joint": "drops-on", "path": {"d": "M44 -4 H54 V6 H44 Z M49 -14 H59 V-4 H49 Z M39 -24 H49 V-14 H39 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.white", "stroke": "$feature.tones.{tone}.edge", "width": 2.5, "join": "round"},
+    {"id": "liquid", "joint": "level", "path": {"d": "M15 22 L85 22 L50 65 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "@liquid"},
+    {"id": "surface", "joint": "level", "path": {"d": "M20 24.5 H80", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 3, "opacity": 0.7, "cap": "round"},
+    {"id": "drip", "joint": "drip-on", "path": {"d": "M50 80 C45.5 86 45.5 91 50 91 C54.5 91 54.5 86 50 80 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$feature.tones.{tone}.edge"},
+    {"id": "funnel", "path": {"d": "M12 20 L44 60 V84 H56 V60 L88 20", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 4.5, "join": "round", "cap": "round"},
+    {"id": "rim", "path": {"d": "M12 20 A38 7 0 0 0 88 20 A38 7 0 0 0 12 20 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.tones.{tone}.icon", "width": 4},
+    {"id": "rim-gloss", "path": {"d": "M18 17 A38 7 0 0 1 82 17", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 2.5, "opacity": 0.75, "cap": "round"},
+    {"id": "refused", "joint": "refused-on", "path": {"d": "M66 -14 H78 V-2 H66 Z", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "$anim.red", "stroke": "$anim.red-deep", "width": 2, "join": "round"},
+    {"id": "refused-cross", "joint": "refused-on", "path": {"d": "M68.5 -11.5 L75.5 -4.5 M75.5 -11.5 L68.5 -4.5", "units": 100, "box": ["w / 2 - 40", 12, 80, 80]}, "fill": "none", "stroke": "$feature.white", "width": 2.5, "cap": "round"},
+    {"id": "label", "text": {"face": "label", "at": ["w / 2", 141.75], "size": 23, "weight": 500, "color": "$feature.text", "anchor": "middle", "lineHeight": 27.5}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "level", "label": "Fill level", "type": "scale", "at": ["w / 2", 64], "min": 0.04, "max": 1, "home": 0.04},
+      {"id": "drops", "label": "Batches falling", "type": "prismatic", "axis": "y", "min": 0, "max": 46, "home": 0},
+      {"id": "drops-on", "label": "Batches shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "drops"},
+      {"id": "refused-y", "label": "Refused batch falls", "type": "prismatic", "axis": "y", "min": 0, "max": 44, "home": 0},
+      {"id": "refused-x", "label": "Refused batch bounces", "type": "prismatic", "axis": "x", "min": 0, "max": 32, "home": 0, "parent": "refused-y"},
+      {"id": "refused-on", "label": "Refused batch shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "refused-x"},
+      {"id": "drip", "label": "Drop leaves", "type": "prismatic", "axis": "y", "min": 0, "max": 16, "home": 0},
+      {"id": "drip-on", "label": "Drop shown", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "drip"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Fill with eligible batches, refuse the invalid one",
+        "seconds": 2.6,
+        "keys": [
+          {"at": 0, "joints": {"level": 0.04, "drops": 0, "drops-on": 0, "refused-y": 0, "refused-x": 0, "refused-on": 0, "drip": 0, "drip-on": 0}},
+          {"at": 0.04, "joints": {"drops-on": 1, "refused-on": 1}},
+          {"at": 0.24, "joints": {"refused-y": 22, "refused-x": 0}},
+          {"at": 0.3, "joints": {"level": 0.04}},
+          {"at": 0.34, "joints": {"refused-y": 8, "refused-x": 14}},
+          {"at": 0.42, "joints": {"drops": 46, "drops-on": 1}},
+          {"at": 0.47, "joints": {"refused-on": 1}},
+          {"at": 0.5, "joints": {"drops-on": 0, "refused-y": 44, "refused-x": 32}},
+          {"at": 0.53, "joints": {"refused-on": 0}},
+          {"at": 0.8, "joints": {"level": 1, "drip": 0, "drip-on": 0}},
+          {"at": 0.84, "joints": {"drip-on": 1}},
+          {"at": 0.94, "joints": {"drip": 16, "drip-on": 1}},
+          {"at": 0.97, "joints": {"drip-on": 0}},
+          {"at": 1, "joints": {"drops": 0, "refused-y": 0, "refused-x": 0, "drip": 0}}
+        ]
+      }
+    }
+  }
+}
