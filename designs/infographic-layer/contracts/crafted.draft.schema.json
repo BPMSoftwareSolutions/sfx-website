@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A VectorCraft recipe of the layer's artwork (designs/infographic-layer, draft)",
+  "description": "One document drawn with VectorCraft's headless CLI (data/layer.json vectorcraft): its steps, each a command of VectorCraft's own catalogue with its parameters, run in order on a new document; then each of its named layers exported alone as a PNG with a transparent ground, so a picture whose parts move is retained as one asset per part, every one the document's full size, and laid one over another in a type's box they move together as the document drew them. scripts/crafted.mjs runs it and retains each PNG once under its SHA-256 (data/artwork/<sha256>.png), recorded in the vectorcraft catalog. Building a picture writes data only. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "description", "scale", "steps", "layers"],
+  "properties": {
+    "$schema": {"const": "../../contracts/crafted.draft.schema.json"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$"},
+    "description": {"type": "string", "minLength": 1, "maxLength": 240, "description": "What the picture is, as a whole."},
+    "scale": {"type": "number", "minimum": 1, "maximum": 4, "description": "Pixels per point of each PNG: 2 draws a 530x450 document 1060x900, sharp in a card that is drawn at twice its size."},
+    "steps": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2000,
+      "prefixItems": [{"type": "object", "required": ["command", "params"], "properties": {"command": {"const": "file.new"}, "params": {"type": "object", "required": ["width", "height", "units", "backgroundContents", "created"], "properties": {"units": {"const": "Pixels"}, "backgroundContents": {"const": "transparent"}, "created": {"type": "integer", "description": "A fixed creation time, so the PNG repeats byte for byte."}}}}}],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command"],
+        "properties": {
+          "command": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]*$", "not": {"enum": ["document.export", "document.save", "file.place", "file.open", "plugin.install"]}, "description": "A command of VectorCraft's catalogue (vectorcraft-cli commands). The maker exports; a recipe reads and writes no file."},
+          "params": {"type": ["object", "array"]}
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 12,
+      "propertyNames": {"pattern": "^[a-z][a-z0-9-]{0,47}$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["layer", "description"],
+        "properties": {
+          "layer": {"type": "string", "minLength": 1, "maxLength": 48, "description": "The name a layer.new step of the recipe gives it."},
+          "description": {"type": "string", "minLength": 1, "maxLength": 240}
+        }
+      },
+      "description": "The assets it makes, by their ids in the artwork catalogs: each one layer of the document, exported alone."
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "app": "soundcraft",
+  "title": "Rubber stamp thud",
+  "about": "The ACCEPTED / PAID rubber stamp coming down on the paper: a short, dead, low thud with a damped slap of rubber on top. 0.6 s, mono 16-bit PCM at 16 kHz.",
+  "shows": "A sound written as data: a drum synth patched by parameter (kick tuned down, short decay), a clap note for the slap, an EQ low-pass, then the mono route (bounce, import, split to mono, export, convert) that the scene layer's format needs.",
+  "feeds": ["scene", "film"],
+  "files": {
+    "mono.txt": "session.new {\"name\":\"mono\",\"sample_rate\":48000,\"bit_depth\":24}\nfile.import_audio {\"path\":\"{work}/stereo.wav\"}\ntrack.split_into_mono {\"tracks\":[2]}\nfile.export_clips {\"dir\":\"{work}/mono\",\"clips\":[5],\"format\":\"wav\"}\n"
+  },
+  "steps": [
+    { "command": "session.new", "params": { "name": "stamp-thud", "sample_rate": 48000, "bit_depth": 24 } },
+    { "command": "track.new", "params": { "kind": "instrument", "format": "mono", "name": "thud", "instrument": "drum_synth" } },
+    { "command": "mix.instrument", "params": { "track": "thud", "plugin": "drum_synth", "params": { "level": 0, "kick_tune": -7, "kick_decay": 140 } } },
+    { "command": "mix.insert", "params": { "track": "thud", "slot": 0, "plugin": "eq_7band", "params": { "lpf_on": 1, "lpf_freq": 9000 } } },
+    { "command": "midi.new_clip", "params": { "track": "thud", "start": 0, "length": 48000 } },
+    { "command": "midi.note_add", "params": { "clip": 2, "pitch": 36, "start_ticks": 0, "length_ticks": 120, "velocity": 127 } },
+    { "command": "midi.note_add", "params": { "clip": 2, "pitch": 39, "start_ticks": 0, "length_ticks": 120, "velocity": 50 } },
+    { "command": "file.bounce_mix", "params": { "path": "{work}/stereo.wav", "format": "wav", "bit_depth": 24, "start": 0, "end": 30000 } }
+  ],
+  "runs": [
+    ["script", "{steps}"],
+    ["script", "{work}/mono.txt"],
+    ["convert", "{work}/mono/stereo.L.wav", "{out:wav}", "--rate", 16000, "--bit-depth", 16, "--no-dither", "--normalize"]
+  ],
+  "outputs": { "wav": "stamp.wav" }
+}

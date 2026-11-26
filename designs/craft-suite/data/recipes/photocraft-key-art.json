@@ -1,0 +1,1424 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "photocraft",
+ "title": "Accepted isn't paid: key art",
+ "about": "The episode's 1280x720 key art: the payroll envelope under a gold ACCEPTED stamp, the Tue to Fri clock and an SLO at risk chip on the teal ground, with the title beside them. One layered document that also holds the PAID state.",
+ "shows": "One layered PhotoCraft document: shapes, type, bevel, shadow and glow layer styles, a gradient-mapped cloud ground, and data sets that re-skin it into the accepted and paid states with no code; a flat PNG and a named-layer PSD from the same session.",
+ "feeds": [
+  "film",
+  "infographic"
+ ],
+ "steps": [
+  {
+   "command": "doc.new",
+   "params": {
+    "width": 1280,
+    "height": 720,
+    "background": "#08090a",
+    "resolution": 72
+   }
+  },
+  {
+   "command": "batch",
+   "params": {
+    "steps": [
+     {
+      "command": "layer.newFillLayer.gradient",
+      "params": {
+       "style": "radial",
+       "stops": [
+        [
+         0,
+         "#2b6955"
+        ],
+        [
+         0.55,
+         "#1e463a"
+        ],
+        [
+         1,
+         "#152c25"
+        ]
+       ],
+       "angle": 90,
+       "scale": 150
+      }
+     },
+     {
+      "command": "layer.setProps",
+      "params": {
+       "name": "Ground gradient"
+      }
+     },
+     {
+      "command": "layer.new.layer",
+      "params": {
+       "name": "Ground clouds",
+       "mode": "Overlay",
+       "opacity": 0.85
+      }
+     },
+     {
+      "command": "filter.render.clouds",
+      "params": {
+       "seed": 7,
+       "foreground": "#2b6955",
+       "background": "#08090a"
+      }
+     },
+     {
+      "command": "layer.newAdjustmentLayer.gradientMap",
+      "params": {
+       "name": "Ground grade (gradient map)",
+       "stops": [
+        [
+         0,
+         "#08090a"
+        ],
+        [
+         0.5,
+         "#1e463a"
+        ],
+        [
+         1,
+         "#3d997b"
+        ]
+       ],
+       "opacity": 0.8
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Ground gradient"
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Ground clouds",
+       "mode": "add"
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Ground grade (gradient map)",
+       "mode": "add"
+      }
+     },
+     {
+      "command": "layer.new.groupFromLayers",
+      "params": {
+       "name": "Ground",
+       "mode": "normal"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "ellipse",
+       "rect": [
+        60,
+        170,
+        560,
+        420
+       ],
+       "fill": "#4ec9a0",
+       "stroke": null,
+       "name": "Glow"
+      }
+     },
+     {
+      "command": "shape.rasterize",
+      "params": {}
+     },
+     {
+      "command": "filter.blur.gaussianBlur",
+      "params": {
+       "radius": 70
+      }
+     },
+     {
+      "command": "layer.setProps",
+      "params": {
+       "blend": "Screen",
+       "opacity": 0.38
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "roundedRect",
+       "rect": [
+        110,
+        215,
+        470,
+        300
+       ],
+       "radii": 14,
+       "fill": "#f4f0e2",
+       "stroke": {
+        "width": 3,
+        "color": "#e2b53e",
+        "align": "inside"
+       },
+       "name": "Envelope body"
+      }
+     },
+     {
+      "command": "layer.layerStyle.dropShadow",
+      "params": {
+       "color": "#000000",
+       "opacity": 70,
+       "distance": 18,
+       "size": 28,
+       "angle": 118
+      }
+     },
+     {
+      "command": "layer.layerStyle.outerGlow",
+      "params": {
+       "color": "#4ec9a0",
+       "opacity": 45,
+       "size": 36,
+       "spread": 8,
+       "add": true
+      }
+     },
+     {
+      "command": "layer.layerStyle.gradientOverlay",
+      "params": {
+       "stops": [
+        [
+         0,
+         "#f4f0e2"
+        ],
+        [
+         1,
+         "#f1e5c4"
+        ]
+       ],
+       "style": "linear",
+       "angle": 90,
+       "opacity": 100,
+       "add": true
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "path",
+       "fill": "#f1e5c4",
+       "stroke": {
+        "width": 2,
+        "color": "#e2b53e",
+        "align": "center",
+        "join": "round"
+       },
+       "name": "Envelope flap",
+       "path": {
+        "subpaths": [
+         {
+          "closed": true,
+          "knots": [
+           [
+            116,
+            221
+           ],
+           [
+            574,
+            221
+           ],
+           [
+            345,
+            383
+           ]
+          ]
+         }
+        ]
+       }
+      }
+     },
+     {
+      "command": "layer.layerStyle.dropShadow",
+      "params": {
+       "color": "#000000",
+       "opacity": 45,
+       "distance": 6,
+       "size": 10,
+       "angle": 90
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "ellipse",
+       "rect": [
+        323,
+        361,
+        44,
+        44
+       ],
+       "fill": "#e2b53e",
+       "stroke": null,
+       "name": "Envelope seal"
+      }
+     },
+     {
+      "command": "layer.layerStyle.bevelEmboss",
+      "params": {
+       "style": "inner",
+       "technique": "smooth",
+       "depth": 180,
+       "size": 6,
+       "angle": 120,
+       "altitude": 40
+      }
+     },
+     {
+      "command": "layer.layerStyle.dropShadow",
+      "params": {
+       "color": "#000000",
+       "opacity": 60,
+       "distance": 4,
+       "size": 6,
+       "add": true
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 146,
+       "y": 485,
+       "text": "PAYROLL",
+       "name": "Envelope label",
+       "size": 22,
+       "color": "#0f1c19",
+       "font": "Inter",
+       "weight": 600,
+       "tracking": 120
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "roundedRect",
+       "rect": [
+        292,
+        398,
+        340,
+        92
+       ],
+       "radii": 12,
+       "fill": null,
+       "stroke": {
+        "width": 7,
+        "color": "#e2b53e",
+        "align": "inside"
+       },
+       "name": "Stamp ACCEPTED frame"
+      }
+     },
+     {
+      "command": "layer.layerStyle.bevelEmboss",
+      "params": {
+       "style": "inner",
+       "technique": "chiselHard",
+       "depth": 150,
+       "size": 4,
+       "angle": 120,
+       "altitude": 35
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 462,
+       "y": 464,
+       "box": [
+        292,
+        406,
+        340,
+        80
+       ],
+       "text": "ACCEPTED",
+       "align": "center",
+       "name": "Stamp ACCEPTED text",
+       "size": 54,
+       "color": "#e2b53e",
+       "font": "Inter",
+       "weight": 600,
+       "tracking": 70
+      }
+     },
+     {
+      "command": "layer.layerStyle.bevelEmboss",
+      "params": {
+       "style": "inner",
+       "technique": "chiselHard",
+       "depth": 200,
+       "size": 3,
+       "angle": 120,
+       "altitude": 35
+      }
+     },
+     {
+      "command": "layer.layerStyle.dropShadow",
+      "params": {
+       "color": "#000000",
+       "opacity": 70,
+       "distance": 8,
+       "size": 10,
+       "angle": 120,
+       "add": true
+      }
+     },
+     {
+      "command": "layer.layerStyle.outerGlow",
+      "params": {
+       "color": "#e2b53e",
+       "opacity": 35,
+       "size": 18,
+       "add": true
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Stamp ACCEPTED frame"
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Stamp ACCEPTED text",
+       "mode": "add"
+      }
+     },
+     {
+      "command": "layer.new.groupFromLayers",
+      "params": {
+       "name": "Stamp ACCEPTED"
+      }
+     },
+     {
+      "command": "edit.transform",
+      "params": {
+       "rotate": -9,
+       "reference": "center"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "roundedRect",
+       "rect": [
+        292,
+        398,
+        210,
+        92
+       ],
+       "radii": 12,
+       "fill": null,
+       "stroke": {
+        "width": 7,
+        "color": "#4ec9a0",
+        "align": "inside"
+       },
+       "name": "Stamp PAID frame"
+      }
+     },
+     {
+      "command": "layer.layerStyle.bevelEmboss",
+      "params": {
+       "style": "inner",
+       "technique": "chiselHard",
+       "depth": 150,
+       "size": 4,
+       "angle": 120,
+       "altitude": 35
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 397,
+       "y": 464,
+       "box": [
+        292,
+        406,
+        210,
+        80
+       ],
+       "text": "PAID",
+       "align": "center",
+       "name": "Stamp PAID text",
+       "size": 54,
+       "color": "#4ec9a0",
+       "font": "Inter",
+       "weight": 600,
+       "tracking": 70
+      }
+     },
+     {
+      "command": "layer.layerStyle.bevelEmboss",
+      "params": {
+       "style": "inner",
+       "technique": "chiselHard",
+       "depth": 200,
+       "size": 3,
+       "angle": 120,
+       "altitude": 35
+      }
+     },
+     {
+      "command": "layer.layerStyle.dropShadow",
+      "params": {
+       "color": "#000000",
+       "opacity": 70,
+       "distance": 8,
+       "size": 10,
+       "angle": 120,
+       "add": true
+      }
+     },
+     {
+      "command": "layer.layerStyle.outerGlow",
+      "params": {
+       "color": "#4ec9a0",
+       "opacity": 35,
+       "size": 18,
+       "add": true
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Stamp PAID frame"
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Stamp PAID text",
+       "mode": "add"
+      }
+     },
+     {
+      "command": "layer.new.groupFromLayers",
+      "params": {
+       "name": "Stamp PAID"
+      }
+     },
+     {
+      "command": "edit.transform",
+      "params": {
+       "rotate": -9,
+       "reference": "center"
+      }
+     },
+     {
+      "command": "layer.setProps",
+      "params": {
+       "visible": false
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 690,
+       "y": 200,
+       "box": [
+        690,
+        120,
+        540,
+        230
+       ],
+       "text": "Accepted isn't paid",
+       "name": "Title",
+       "size": 96,
+       "color": "#f7f8f8",
+       "font": "Inter",
+       "weight": 600,
+       "tracking": -20,
+       "leading": 99.84
+      }
+     },
+     {
+      "command": "layer.layerStyle.gradientOverlay",
+      "params": {
+       "stops": [
+        [
+         0,
+         "#f7f8f8"
+        ],
+        [
+         1,
+         "#9adec8"
+        ]
+       ],
+       "style": "linear",
+       "angle": 90,
+       "opacity": 100
+      }
+     },
+     {
+      "command": "layer.layerStyle.dropShadow",
+      "params": {
+       "color": "#000000",
+       "opacity": 65,
+       "distance": 6,
+       "size": 14,
+       "angle": 100,
+       "add": true
+      }
+     },
+     {
+      "command": "layer.layerStyle.stroke",
+      "params": {
+       "size": 1,
+       "position": "outside",
+       "color": "#245646",
+       "opacity": 70,
+       "add": true
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 690,
+       "y": 380,
+       "box": [
+        690,
+        356,
+        540,
+        40
+       ],
+       "text": "Rosa's payroll is in. Is it paid by Friday?",
+       "name": "Subtitle",
+       "size": 26,
+       "color": "#8b93f0",
+       "font": "Inter",
+       "weight": 500,
+       "tracking": 20
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "ellipse",
+       "rect": [
+        683,
+        458,
+        124,
+        124
+       ],
+       "fill": "#14161b",
+       "stroke": {
+        "width": 6,
+        "color": "#e2b53e",
+        "align": "inside"
+       },
+       "name": "Clock face"
+      }
+     },
+     {
+      "command": "layer.layerStyle.dropShadow",
+      "params": {
+       "color": "#000000",
+       "opacity": 60,
+       "distance": 6,
+       "size": 12,
+       "angle": 110
+      }
+     },
+     {
+      "command": "layer.layerStyle.innerShadow",
+      "params": {
+       "color": "#000000",
+       "opacity": 70,
+       "distance": 3,
+       "size": 8,
+       "angle": 110,
+       "add": true
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        745,
+        474
+       ],
+       "to": [
+        745,
+        486
+       ],
+       "weight": 4,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 0"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        768,
+        480.16283142591584
+       ],
+       "to": [
+        765,
+        485.3589838486225
+       ],
+       "weight": 2,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 1"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        784.8371685740842,
+        497
+       ],
+       "to": [
+        779.6410161513776,
+        500
+       ],
+       "weight": 2,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 2"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        791,
+        520
+       ],
+       "to": [
+        779,
+        520
+       ],
+       "weight": 4,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 3"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        784.8371685740842,
+        543
+       ],
+       "to": [
+        779.6410161513776,
+        540
+       ],
+       "weight": 2,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 4"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        768,
+        559.8371685740842
+       ],
+       "to": [
+        765,
+        554.6410161513776
+       ],
+       "weight": 2,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 5"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        745,
+        566
+       ],
+       "to": [
+        745,
+        554
+       ],
+       "weight": 4,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 6"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        722,
+        559.8371685740842
+       ],
+       "to": [
+        725,
+        554.6410161513776
+       ],
+       "weight": 2,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 7"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        705.1628314259158,
+        543
+       ],
+       "to": [
+        710.3589838486224,
+        540
+       ],
+       "weight": 2,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 8"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        699,
+        520
+       ],
+       "to": [
+        711,
+        520
+       ],
+       "weight": 4,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 9"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        705.1628314259158,
+        497
+       ],
+       "to": [
+        710.3589838486224,
+        500
+       ],
+       "weight": 2,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 10"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        722,
+        480.16283142591584
+       ],
+       "to": [
+        725,
+        485.3589838486225
+       ],
+       "weight": 2,
+       "fill": "#f7f8f8",
+       "name": "Clock tick 11"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        745,
+        520
+       ],
+       "to": [
+        714,
+        520
+       ],
+       "weight": 7,
+       "fill": "#f7f8f8",
+       "name": "Clock hour hand"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        745,
+        520
+       ],
+       "to": [
+        745,
+        475.36
+       ],
+       "weight": 5,
+       "fill": "#e2b53e",
+       "name": "Clock minute hand"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "ellipse",
+       "rect": [
+        738,
+        513,
+        14,
+        14
+       ],
+       "fill": "#e2b53e",
+       "stroke": null,
+       "name": "Clock pin"
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 833,
+       "y": 516,
+       "text": "Tue → Fri",
+       "name": "Clock title",
+       "size": 40,
+       "color": "#f7f8f8",
+       "font": "Inter",
+       "weight": 600,
+       "tracking": 20
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 833,
+       "y": 552,
+       "text": "payday 09:00",
+       "name": "Clock note",
+       "size": 22,
+       "color": "#8b93f0",
+       "font": "Inter",
+       "weight": 500
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "roundedRect",
+       "rect": [
+        690,
+        622,
+        480,
+        54
+       ],
+       "radii": 27,
+       "fill": "#2b2512",
+       "stroke": {
+        "width": 3,
+        "color": "#e2b53e",
+        "align": "inside"
+       },
+       "name": "Chip at risk pill"
+      }
+     },
+     {
+      "command": "layer.layerStyle.outerGlow",
+      "params": {
+       "color": "#e2b53e",
+       "opacity": 35,
+       "size": 14
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "ellipse",
+       "rect": [
+        708,
+        640,
+        18,
+        18
+       ],
+       "fill": "#e2b53e",
+       "stroke": null,
+       "name": "Chip at risk lamp"
+      }
+     },
+     {
+      "command": "layer.layerStyle.outerGlow",
+      "params": {
+       "color": "#e2b53e",
+       "opacity": 80,
+       "size": 10
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 740,
+       "y": 658,
+       "text": "SLO at risk · paid by Fri 09:00",
+       "name": "Chip at risk text",
+       "size": 25,
+       "color": "#f7f8f8",
+       "font": "Inter",
+       "weight": 600,
+       "tracking": 20
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Chip at risk pill"
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Chip at risk lamp",
+       "mode": "add"
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Chip at risk text",
+       "mode": "add"
+      }
+     },
+     {
+      "command": "layer.new.groupFromLayers",
+      "params": {
+       "name": "Chip at risk"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "roundedRect",
+       "rect": [
+        690,
+        622,
+        480,
+        54
+       ],
+       "radii": 27,
+       "fill": "#132822",
+       "stroke": {
+        "width": 3,
+        "color": "#4ec9a0",
+        "align": "inside"
+       },
+       "name": "Chip ok pill"
+      }
+     },
+     {
+      "command": "layer.layerStyle.outerGlow",
+      "params": {
+       "color": "#4ec9a0",
+       "opacity": 35,
+       "size": 14
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "ellipse",
+       "rect": [
+        708,
+        640,
+        18,
+        18
+       ],
+       "fill": "#4ec9a0",
+       "stroke": null,
+       "name": "Chip ok lamp"
+      }
+     },
+     {
+      "command": "layer.layerStyle.outerGlow",
+      "params": {
+       "color": "#4ec9a0",
+       "opacity": 80,
+       "size": 10
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 740,
+       "y": 658,
+       "text": "SLO ok · paid by Fri 09:00",
+       "name": "Chip ok text",
+       "size": 25,
+       "color": "#f7f8f8",
+       "font": "Inter",
+       "weight": 600,
+       "tracking": 20
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Chip ok pill"
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Chip ok lamp",
+       "mode": "add"
+      }
+     },
+     {
+      "command": "layer.select",
+      "params": {
+       "name": "Chip ok text",
+       "mode": "add"
+      }
+     },
+     {
+      "command": "layer.new.groupFromLayers",
+      "params": {
+       "name": "Chip ok"
+      }
+     },
+     {
+      "command": "layer.setProps",
+      "params": {
+       "visible": false
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        110,
+        622
+       ],
+       "to": [
+        230,
+        588
+       ],
+       "weight": 5,
+       "arrowEnd": true,
+       "arrowWidth": 20,
+       "arrowLength": 20,
+       "fill": "#4ec9a0",
+       "name": "Fork ack arrow"
+      }
+     },
+     {
+      "command": "shape.create",
+      "params": {
+       "kind": "line",
+       "from": [
+        110,
+        622
+       ],
+       "to": [
+        230,
+        656
+       ],
+       "weight": 5,
+       "arrowEnd": true,
+       "arrowWidth": 20,
+       "arrowLength": 20,
+       "fill": "#e2b53e",
+       "name": "Fork reconcile arrow"
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 244,
+       "y": 594,
+       "text": "ack, at once",
+       "name": "Fork ack label",
+       "size": 22,
+       "color": "#4ec9a0",
+       "font": "Inter",
+       "weight": 500
+      }
+     },
+     {
+      "command": "type.create",
+      "params": {
+       "x": 244,
+       "y": 668,
+       "text": "on to reconciliation",
+       "name": "Fork reconcile label",
+       "size": 22,
+       "color": "#e2b53e",
+       "font": "Inter",
+       "weight": 500
+      }
+     },
+     {
+      "command": "layer.list",
+      "params": {
+       "flat": true
+      }
+     }
+    ],
+    "stopOnError": true
+   }
+  },
+  {
+   "command": "engine.execute",
+   "params": {
+    "command": "layer.list",
+    "params": {
+     "flat": true
+    }
+   }
+  },
+  {
+   "command": "engine.execute",
+   "params": {
+    "command": "image.variables.define",
+    "params": {
+     "defs": [
+      {
+       "name": "title",
+       "layer": 19,
+       "type": "textReplacement"
+      },
+      {
+       "name": "subtitle",
+       "layer": 20,
+       "type": "textReplacement"
+      },
+      {
+       "name": "clockTitle",
+       "layer": 37,
+       "type": "textReplacement"
+      },
+      {
+       "name": "clockNote",
+       "layer": 38,
+       "type": "textReplacement"
+      },
+      {
+       "name": "stampAccepted",
+       "layer": 15,
+       "type": "visibility"
+      },
+      {
+       "name": "stampPaid",
+       "layer": 18,
+       "type": "visibility"
+      },
+      {
+       "name": "chipAtRisk",
+       "layer": 42,
+       "type": "visibility"
+      },
+      {
+       "name": "chipOk",
+       "layer": 46,
+       "type": "visibility"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "engine.execute",
+   "params": {
+    "command": "image.variables.dataSets",
+    "params": {
+     "dataSets": [
+      {
+       "name": "accepted",
+       "values": [
+        {
+         "variable": "title",
+         "kind": "text",
+         "value": "Accepted isn't paid"
+        },
+        {
+         "variable": "subtitle",
+         "kind": "text",
+         "value": "Rosa's payroll is in. Is it paid by Friday?"
+        },
+        {
+         "variable": "clockTitle",
+         "kind": "text",
+         "value": "Tue → Fri"
+        },
+        {
+         "variable": "clockNote",
+         "kind": "text",
+         "value": "payday 09:00"
+        },
+        {
+         "variable": "stampAccepted",
+         "kind": "visibility",
+         "value": true
+        },
+        {
+         "variable": "stampPaid",
+         "kind": "visibility",
+         "value": false
+        },
+        {
+         "variable": "chipAtRisk",
+         "kind": "visibility",
+         "value": true
+        },
+        {
+         "variable": "chipOk",
+         "kind": "visibility",
+         "value": false
+        }
+       ]
+      },
+      {
+       "name": "paid",
+       "values": [
+        {
+         "variable": "title",
+         "kind": "text",
+         "value": "Paid on Friday"
+        },
+        {
+         "variable": "subtitle",
+         "kind": "text",
+         "value": "Rosa's payroll landed on time."
+        },
+        {
+         "variable": "clockTitle",
+         "kind": "text",
+         "value": "Fri 09:00"
+        },
+        {
+         "variable": "clockNote",
+         "kind": "text",
+         "value": "payday kept"
+        },
+        {
+         "variable": "stampAccepted",
+         "kind": "visibility",
+         "value": false
+        },
+        {
+         "variable": "stampPaid",
+         "kind": "visibility",
+         "value": true
+        },
+        {
+         "variable": "chipAtRisk",
+         "kind": "visibility",
+         "value": false
+        },
+        {
+         "variable": "chipOk",
+         "kind": "visibility",
+         "value": true
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "engine.execute",
+   "params": {
+    "command": "image.applyDataSet",
+    "params": {
+     "name": "accepted"
+    }
+   }
+  },
+  {
+   "command": "doc.save",
+   "params": {
+    "path": "key.png"
+   }
+  },
+  {
+   "command": "engine.execute",
+   "params": {
+    "command": "image.applyDataSet",
+    "params": {
+     "name": "paid"
+    }
+   }
+  },
+  {
+   "command": "doc.save",
+   "params": {
+    "path": "paid.png"
+   }
+  },
+  {
+   "command": "engine.execute",
+   "params": {
+    "command": "image.applyDataSet",
+    "params": {
+     "name": "accepted"
+    }
+   }
+  },
+  {
+   "command": "doc.save",
+   "params": {
+    "path": "accepted.png"
+   }
+  },
+  {
+   "command": "engine.execute",
+   "params": {
+    "command": "image.applyDataSet",
+    "params": {
+     "name": "accepted"
+    }
+   }
+  },
+  {
+   "command": "engine.execute",
+   "params": {
+    "command": "layer.rasterize.allLayers",
+    "params": {}
+   }
+  },
+  {
+   "command": "doc.save",
+   "params": {
+    "path": "key.psd"
+   }
+  }
+ ],
+ "outputs": {
+  "png": "key.png",
+  "psd": "key.psd",
+  "accepted": "accepted.png",
+  "paid": "paid.png"
+ }
+}

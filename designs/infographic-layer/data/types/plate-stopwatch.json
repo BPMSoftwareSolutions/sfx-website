@@ -1,0 +1,50 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-stopwatch",
+  "kind": "mark",
+  "label": "Plate: 95 replies in 100",
+  "meaning": "A card's picture in which a reply is timed: the crown clicks, the gold hand runs as the magenta sweep fills, and the crown clicks again with the hand stopped at 725 ms, the 95th percentile of the replies behind it. Layers from data/crafted.",
+  "layer": "header",
+  "faces": [
+    {"id": "ground", "holds": "artwork", "required": true},
+    {"id": "case", "holds": "artwork", "required": true},
+    {"id": "wedge", "holds": "artwork", "required": true},
+    {"id": "crown", "holds": "artwork", "required": true},
+    {"id": "glass", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
+    {"id": "case", "image": {"face": "case", "fit": "fill"}},
+    {"id": "wedge", "joint": "wedge", "image": {"face": "wedge", "fit": "fill"}},
+    {"id": "hand", "joint": "hand", "path": {"d": "M50 0 L100 94 L50 100 L0 94 Z", "units": 100, "box": ["w * 236 / 530", "h * 160 / 450", "w * 8 / 530", "h * 92 / 450"]}, "fill": "@gold", "filter": "soft-glow"},
+    {"id": "hub", "circle": {"at": ["w * 240 / 530", "h * 252 / 450"], "r": 8}, "fill": "@gold"},
+    {"id": "glass", "image": {"face": "glass", "fit": "fill"}},
+    {"id": "crown", "joint": "press", "image": {"face": "crown", "fit": "fill"}},
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "press", "label": "The crown clicks", "type": "prismatic", "axis": "y", "min": 0, "max": 7, "home": 0},
+      {"id": "hand", "label": "The hand runs", "type": "revolute", "at": ["w * 240 / 530", "h * 252 / 450"], "min": 0, "max": 261, "home": 0},
+      {"id": "wedge", "label": "95 in 100 at or below", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Time the reply",
+        "seconds": 11,
+        "keys": [
+          {"at": 0, "joints": {"press": 0, "hand": 0, "wedge": 0, "light": 0.6}},
+          {"at": 0.05, "joints": {"light": 0, "press": 0}},
+          {"at": 0.08, "joints": {"press": 7}},
+          {"at": 0.11, "joints": {"press": 0, "hand": 0, "wedge": 0}},
+          {"at": 0.75, "joints": {"hand": 261, "wedge": 1}},
+          {"at": 0.76, "joints": {"press": 0}},
+          {"at": 0.79, "joints": {"press": 7}},
+          {"at": 0.82, "joints": {"press": 0}},
+          {"at": 1, "joints": {"press": 0, "hand": 261, "wedge": 1}}
+        ]
+      }
+    }
+  }
+}

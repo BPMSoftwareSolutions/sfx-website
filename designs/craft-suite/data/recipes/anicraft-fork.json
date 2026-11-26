@@ -1,0 +1,2107 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "anicraft",
+ "title": "The fork: acknowledgment returns, request goes on",
+ "about": "The acknowledgment returns at once while the request goes on to reconciliation: the settlement machine with looping gears, the bank, the SLO gauge and the PAID stamp.",
+ "shows": "AniCraft motion paths with orientation, nested looping movie clips, shape tweens, a keyframed camera and glow; MP4 and a Lottie for EffectCraft.",
+ "feeds": [
+  "infographic",
+  "film"
+ ],
+ "steps": [
+  {
+   "command": "doc.set_stage",
+   "params": {
+    "background": "#08090a"
+   }
+  },
+  {
+   "command": "layer.rename",
+   "params": {
+    "name": "bg"
+   }
+  },
+  {
+   "command": "timeline.insert_frame",
+   "params": {
+    "layer": 1,
+    "frame": 95
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 16,
+    "y": 14,
+    "w": 608,
+    "h": 332,
+    "radius": 14,
+    "fill": "#0d0f11",
+    "stroke": "#1b1e24",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 16,
+    "y": 262,
+    "w": 608,
+    "h": 84,
+    "radius": 0,
+    "fill": "#14161b",
+    "stroke": null,
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 16,
+    "y0": 262,
+    "x1": 624,
+    "y1": 262,
+    "stroke": "#1b1e24",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M336 222 C 380 300, 440 300, 486 236",
+    "fill": null,
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     5
+    ]
+   }
+  },
+  {
+   "command": "element.set_stroke",
+   "params": {
+    "color": "#8b93f0",
+    "width": 2,
+    "style": "dashed",
+    "dash": [
+     7,
+     7
+    ]
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M262 116 C 210 10, 120 30, 92 176",
+    "fill": null,
+    "stroke": "#4ec9a0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     6
+    ]
+   }
+  },
+  {
+   "command": "element.set_stroke",
+   "params": {
+    "color": "#4ec9a0",
+    "width": 2,
+    "style": "dashed",
+    "dash": [
+     7,
+     7
+    ]
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "bank"
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M466 160 L548 112 L630 160 Z",
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 3,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 466,
+    "y": 160,
+    "w": 164,
+    "h": 12,
+    "radius": 3,
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 3,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 479,
+    "y": 174,
+    "w": 18,
+    "h": 68,
+    "radius": 3,
+    "fill": "#14161b",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 519,
+    "y": 174,
+    "w": 18,
+    "h": 68,
+    "radius": 3,
+    "fill": "#14161b",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 559,
+    "y": 174,
+    "w": 18,
+    "h": 68,
+    "radius": 3,
+    "fill": "#14161b",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 599,
+    "y": 174,
+    "w": 18,
+    "h": 68,
+    "radius": 3,
+    "fill": "#14161b",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 458,
+    "y": 242,
+    "w": 180,
+    "h": 20,
+    "radius": 3,
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 3,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 538,
+    "y": 128,
+    "w": 20,
+    "h": 20,
+    "fill": "#e2b53e",
+    "stroke": "#08090a",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "machine"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 188,
+    "y": 118,
+    "w": 148,
+    "h": 144,
+    "radius": 12,
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 3,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 202,
+    "y": 134,
+    "w": 120,
+    "h": 68,
+    "radius": 8,
+    "fill": "#08090a",
+    "stroke": "#5e6ad2",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 182,
+    "y": 212,
+    "w": 12,
+    "h": 20,
+    "radius": 3,
+    "fill": "#08090a",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 330,
+    "y": 212,
+    "w": 12,
+    "h": 20,
+    "radius": 3,
+    "fill": "#08090a",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "text": "SETTLEMENT",
+    "x": 197.0,
+    "y": 214,
+    "width": 130,
+    "align": "center",
+    "size": 13,
+    "bold": true,
+    "color": "#8a8f98"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "gear-a"
+   }
+  },
+  {
+   "command": "draw.star",
+   "params": {
+    "cx": 232,
+    "cy": 160,
+    "outer": 30,
+    "inner": 22,
+    "points": 10,
+    "fill": "#5e6ad2",
+    "stroke": "#08090a",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 223.64,
+    "y": 151.64,
+    "w": 16.72,
+    "h": 16.72,
+    "fill": "#08090a",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     23,
+     24
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "gear-a-art",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "gear-a",
+    "kind": "movie_clip"
+   }
+  },
+  {
+   "command": "symbol.edit",
+   "params": {}
+  },
+  {
+   "command": "timeline.insert_frame",
+   "params": {
+    "frame": 23
+   }
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": 0,
+    "frame": 0
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": 360,
+    "frame": 23
+   }
+  },
+  {
+   "command": "symbol.exit",
+   "params": {}
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "gear-b"
+   }
+  },
+  {
+   "command": "draw.star",
+   "params": {
+    "cx": 288,
+    "cy": 150,
+    "outer": 22,
+    "inner": 16,
+    "points": 8,
+    "fill": "#e2b53e",
+    "stroke": "#08090a",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 281.92,
+    "y": 143.92,
+    "w": 12.16,
+    "h": 12.16,
+    "fill": "#08090a",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     32,
+     33
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "gear-b-art",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "gear-b",
+    "kind": "movie_clip"
+   }
+  },
+  {
+   "command": "symbol.edit",
+   "params": {}
+  },
+  {
+   "command": "timeline.insert_frame",
+   "params": {
+    "frame": 23
+   }
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": 0,
+    "frame": 0
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": -360,
+    "frame": 23
+   }
+  },
+  {
+   "command": "symbol.exit",
+   "params": {}
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "fork-ring"
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 222,
+    "y": 150,
+    "w": 80,
+    "h": 80,
+    "fill": null,
+    "stroke": "#9aa0ff",
+    "stroke_width": 4,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     41
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "fork-ring",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 50,
+    "frame": 0,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 50,
+    "frame": 24,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 240,
+    "frame": 38,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadOut",
+    "property": "scale_x",
+    "frame": 24,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 50,
+    "frame": 0,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 50,
+    "frame": 24,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 240,
+    "frame": 38,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadOut",
+    "property": "scale_y",
+    "frame": 24,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 0,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 23,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 100,
+    "frame": 24,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 38,
+    "layer": 40
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadOut",
+    "property": "alpha",
+    "frame": 24,
+    "layer": 40
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "rosa"
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 78,
+    "y": 176,
+    "w": 28,
+    "h": 28,
+    "fill": "#e2b53e",
+    "stroke": "#08090a",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M78 188 C 78 168, 106 168, 106 188 C 100 182, 86 182, 78 188 Z",
+    "fill": "#2a2f6b",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 76,
+    "y": 206,
+    "w": 32,
+    "h": 56,
+    "radius": 10,
+    "fill": "#5e6ad2",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     46,
+     47,
+     48
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "rosa",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "req-1"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 28,
+    "radius": 4,
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M2 3 L20 17 L38 3",
+    "fill": null,
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 16,
+    "y": 13,
+    "w": 8,
+    "h": 8,
+    "fill": "#e2b53e",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     53,
+     54,
+     55
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "request",
+    "kind": "movie_clip"
+   }
+  },
+  {
+   "command": "element.set_transform",
+   "params": {
+    "x": 60,
+    "y": 212
+   }
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "x",
+    "value": 110,
+    "frame": 0,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 232,
+    "frame": 0,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "x",
+    "value": 262,
+    "frame": 20,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 214,
+    "frame": 20,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "x",
+    "value": 262,
+    "frame": 21,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 214,
+    "frame": 21,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadIn",
+    "property": "x",
+    "frame": 0,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadIn",
+    "property": "y",
+    "frame": 0,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 100,
+    "frame": 0,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 100,
+    "frame": 20,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 21,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 100,
+    "frame": 18,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 40,
+    "frame": 21,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 100,
+    "frame": 18,
+    "layer": 52
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 40,
+    "frame": 21,
+    "layer": 52
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "req-2"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 28,
+    "radius": 4,
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M2 3 L20 17 L38 3",
+    "fill": null,
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 16,
+    "y": 13,
+    "w": 8,
+    "h": 8,
+    "fill": "#e2b53e",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     60,
+     61,
+     62
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "request",
+    "kind": "movie_clip"
+   }
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "x",
+    "value": 336,
+    "frame": 0,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 222,
+    "frame": 0,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "x",
+    "value": 336,
+    "frame": 26,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 222,
+    "frame": 26,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "x",
+    "value": 486,
+    "frame": 84,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 236,
+    "frame": 84,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_path",
+   "params": {
+    "d": "M336 222 C 380 300, 440 300, 486 236",
+    "layer": 59,
+    "frame": 0
+   }
+  },
+  {
+   "command": "motion.orient",
+   "params": {
+    "orient": true,
+    "layer": 59,
+    "frame": 0
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadInOut",
+    "property": "x",
+    "frame": 26,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadInOut",
+    "property": "y",
+    "frame": 26,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 0,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 25,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 100,
+    "frame": 26,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 100,
+    "frame": 84,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 87,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 100,
+    "frame": 84,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 40,
+    "frame": 87,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 100,
+    "frame": 84,
+    "layer": 59
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 40,
+    "frame": 87,
+    "layer": 59
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "ack"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 0,
+    "y": 0,
+    "w": 54,
+    "h": 24,
+    "radius": 5,
+    "fill": "#14161b",
+    "stroke": "#4ec9a0",
+    "stroke_width": 3,
+    "object": true
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "text": "ACK",
+    "x": 0.0,
+    "y": 3,
+    "width": 54,
+    "align": "center",
+    "size": 14,
+    "bold": true,
+    "color": "#4ec9a0"
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     67,
+     68
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "ack-ticket",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "x",
+    "value": 262,
+    "frame": 0,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 116,
+    "frame": 0,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "x",
+    "value": 262,
+    "frame": 24,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 116,
+    "frame": 24,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "x",
+    "value": 92,
+    "frame": 46,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 176,
+    "frame": 46,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_path",
+   "params": {
+    "d": "M262 116 C 210 10, 120 30, 92 176",
+    "layer": 66,
+    "frame": 0
+   }
+  },
+  {
+   "command": "motion.orient",
+   "params": {
+    "orient": true,
+    "layer": 66,
+    "frame": 0
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadOut",
+    "property": "x",
+    "frame": 24,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadOut",
+    "property": "y",
+    "frame": 24,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 0,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 23,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 100,
+    "frame": 24,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 100,
+    "frame": 0,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 100,
+    "frame": 46,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 70,
+    "frame": 50,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 112,
+    "frame": 54,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 100,
+    "frame": 58,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 100,
+    "frame": 0,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 100,
+    "frame": 46,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 70,
+    "frame": 50,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 112,
+    "frame": 54,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 100,
+    "frame": 58,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 100,
+    "frame": 56,
+    "layer": 66
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 70,
+    "layer": 66
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "gauge-track"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 486,
+    "y": 32,
+    "w": 124,
+    "h": 78,
+    "radius": 10,
+    "fill": "#14161b",
+    "stroke": "#1b1e24",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M504.02 82.85 A44 44 0 0 1 525.01 46.48 L532.33 58.42 A30 30 0 0 0 518.01 83.21 Z",
+    "fill": "#244840",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M527.01 45.33 A44 44 0 0 1 568.99 45.33 L562.31 57.64 A30 30 0 0 0 533.69 57.64 Z",
+    "fill": "#4e4325",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M570.99 46.48 A44 44 0 0 1 591.98 82.85 L577.99 83.21 A30 30 0 0 0 563.67 58.42 Z",
+    "fill": "#56383b",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "text": "SLO",
+    "x": 523.0,
+    "y": 87,
+    "width": 50,
+    "align": "center",
+    "size": 12,
+    "bold": true,
+    "color": "#8a8f98"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "gauge-lit"
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M504.03 82.46 A44 44 0 0 1 515.30 54.56 L525.71 63.93 A30 30 0 0 0 518.02 82.95 Z",
+    "fill": "#4ec9a0",
+    "stroke": null,
+    "object": false
+   }
+  },
+  {
+   "command": "timeline.insert_blank_keyframe",
+   "params": {
+    "frame": 60,
+    "layer": 78
+   }
+  },
+  {
+   "command": "timeline.goto",
+   "params": {
+    "frame": 60
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M504.03 82.46 A44 44 0 0 1 515.30 54.56 L525.71 63.93 A30 30 0 0 0 518.02 82.95 Z",
+    "fill": "#4ec9a0",
+    "stroke": null,
+    "object": false
+   }
+  },
+  {
+   "command": "timeline.insert_blank_keyframe",
+   "params": {
+    "frame": 72,
+    "layer": 78
+   }
+  },
+  {
+   "command": "timeline.goto",
+   "params": {
+    "frame": 72
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M504.03 82.46 A44 44 0 0 1 565.90 43.80 L560.20 56.59 A30 30 0 0 0 518.02 82.95 Z",
+    "fill": "#e2b53e",
+    "stroke": null,
+    "object": false
+   }
+  },
+  {
+   "command": "timeline.insert_blank_keyframe",
+   "params": {
+    "frame": 86,
+    "layer": 78
+   }
+  },
+  {
+   "command": "timeline.goto",
+   "params": {
+    "frame": 86
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M504.03 82.46 A44 44 0 0 1 565.90 43.80 L560.20 56.59 A30 30 0 0 0 518.02 82.95 Z",
+    "fill": "#e2b53e",
+    "stroke": null,
+    "object": false
+   }
+  },
+  {
+   "command": "timeline.insert_blank_keyframe",
+   "params": {
+    "frame": 94,
+    "layer": 78
+   }
+  },
+  {
+   "command": "timeline.goto",
+   "params": {
+    "frame": 94
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M504.03 82.46 A44 44 0 0 1 515.30 54.56 L525.71 63.93 A30 30 0 0 0 518.02 82.95 Z",
+    "fill": "#4ec9a0",
+    "stroke": null,
+    "object": false
+   }
+  },
+  {
+   "command": "timeline.goto",
+   "params": {
+    "frame": 0
+   }
+  },
+  {
+   "command": "timeline.create_shape_tween",
+   "params": {
+    "frame": 60,
+    "layer": 78,
+    "easing": "QuadInOut"
+   }
+  },
+  {
+   "command": "timeline.create_shape_tween",
+   "params": {
+    "frame": 86,
+    "layer": 78,
+    "easing": "QuadInOut"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "needle"
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 543,
+    "y": 79,
+    "w": 10,
+    "h": 10,
+    "fill": "#f7f8f8",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     90
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "needle",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "symbol.edit",
+   "params": {}
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 0,
+    "y0": 0,
+    "x1": 0,
+    "y1": -36,
+    "stroke": "#f7f8f8",
+    "stroke_width": 3,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "symbol.exit",
+   "params": {}
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0,
+    "layer": 89
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": -48,
+    "frame": 0,
+    "layer": 89
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": -48,
+    "frame": 60,
+    "layer": 89
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": 24,
+    "frame": 72,
+    "layer": 89
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": 24,
+    "frame": 86,
+    "layer": 89
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": -48,
+    "frame": 94,
+    "layer": 89
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadInOut",
+    "property": "rotation",
+    "frame": 60,
+    "layer": 89
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadInOut",
+    "property": "rotation",
+    "frame": 86,
+    "layer": 89
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "paid"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 496,
+    "y": 180,
+    "w": 104,
+    "h": 40,
+    "radius": 7,
+    "fill": null,
+    "stroke": "#e2b53e",
+    "stroke_width": 5,
+    "object": true
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "text": "PAID",
+    "x": 498.0,
+    "y": 183,
+    "width": 100,
+    "align": "center",
+    "size": 26,
+    "bold": true,
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     96,
+     97
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "paid-stamp",
+    "kind": "movie_clip"
+   }
+  },
+  {
+   "command": "element.set_filters",
+   "params": {
+    "filters": [
+     {
+      "type": "glow",
+      "color": "#e2b53ecc",
+      "blur_x": 14,
+      "blur_y": 14,
+      "strength": 2
+     }
+    ]
+   }
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 0,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 0,
+    "frame": 85,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "alpha",
+    "value": 100,
+    "frame": 86,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 100,
+    "frame": 0,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 260,
+    "frame": 85,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 100,
+    "frame": 90,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 88,
+    "frame": 92,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_x",
+    "value": 100,
+    "frame": 95,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadIn",
+    "property": "scale_x",
+    "frame": 85,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadOut",
+    "property": "scale_x",
+    "frame": 90,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 100,
+    "frame": 0,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 260,
+    "frame": 85,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 100,
+    "frame": 90,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 88,
+    "frame": 92,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "scale_y",
+    "value": 100,
+    "frame": 95,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadIn",
+    "property": "scale_y",
+    "frame": 85,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_ease",
+   "params": {
+    "easing": "QuadOut",
+    "property": "scale_y",
+    "frame": 90,
+    "layer": 95
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "rotation",
+    "value": -6,
+    "frame": 0,
+    "layer": 95
+   }
+  },
+  {
+   "command": "camera.add",
+   "params": {}
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0,
+    "layer": 101
+   }
+  },
+  {
+   "command": "camera.set",
+   "params": {
+    "x": 320,
+    "y": 180,
+    "zoom": 100,
+    "frame": 0
+   }
+  },
+  {
+   "command": "camera.set",
+   "params": {
+    "x": 320.05,
+    "y": 180.05,
+    "zoom": 100.05,
+    "frame": 26
+   }
+  },
+  {
+   "command": "camera.set",
+   "params": {
+    "x": 300,
+    "y": 172,
+    "zoom": 115,
+    "frame": 36
+   }
+  },
+  {
+   "command": "camera.set",
+   "params": {
+    "x": 370,
+    "y": 180,
+    "zoom": 115,
+    "frame": 58
+   }
+  },
+  {
+   "command": "camera.set",
+   "params": {
+    "x": 390,
+    "y": 165,
+    "zoom": 128,
+    "frame": 84
+   }
+  },
+  {
+   "command": "camera.set",
+   "params": {
+    "x": 390,
+    "y": 165,
+    "zoom": 128,
+    "frame": 95
+   }
+  },
+  {
+   "command": "timeline.goto",
+   "params": {
+    "frame": 0
+   }
+  },
+  {
+   "command": "file.export_video",
+   "params": {
+    "path": "{out:mp4}"
+   }
+  },
+  {
+   "command": "file.export_lottie",
+   "params": {
+    "path": "{out:lottie}"
+   }
+  }
+ ],
+ "runs": [
+  [
+   "new",
+   "--out",
+   "{work}/doc.anicraft",
+   "--width",
+   "640",
+   "--height",
+   "360",
+   "--fps",
+   "24"
+  ],
+  [
+   "run",
+   "{work}/doc.anicraft",
+   "{steps}",
+   "--save",
+   "{work}/doc.anicraft"
+  ],
+  [
+   "gif",
+   "{work}/doc.anicraft",
+   "--out",
+   "{out:gif}",
+   "--overwrite",
+   "yes"
+  ],
+  [
+   "render",
+   "{work}/doc.anicraft",
+   "--frame",
+   "34",
+   "--out",
+   "{out:png}"
+  ]
+ ],
+ "outputs": {
+  "gif": "fork.gif",
+  "mp4": "fork.mp4",
+  "png": "fork.png",
+  "lottie": "fork.lottie.json"
+ }
+}

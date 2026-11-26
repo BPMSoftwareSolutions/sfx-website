@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The Craft App Suite this design uses (designs/craft-suite, draft)",
+  "description": "Every storytold Craft app this design works with, pinned to one release: where its command-line tool is downloaded from, the SHA-256 of that download, its licence, the environment variable a script finds its CLI through, and what the suite says it is for. scripts/install.mjs installs each from here, outside the repository, checking the download against the release's own SHA256SUMS.txt and the digest pinned here, and the CLI's signature. Templates fill {app}, {repo}, {version} and {file}. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "v",
+    "home",
+    "release",
+    "apps"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/suite.draft.schema.json"
+    },
+    "v": {
+      "const": 1
+    },
+    "home": {
+      "type": "string",
+      "pattern": "^~/[A-Za-z0-9._/-]+$",
+      "description": "Where the CLIs are installed, under the home folder, never in the repository."
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "download",
+        "sums",
+        "asset",
+        "folder",
+        "binary",
+        "signer"
+      ],
+      "properties": {
+        "download": {
+          "type": "string",
+          "pattern": "^https://github\\.com/\\{repo\\}/releases/download/v\\{version\\}/\\{file\\}$",
+          "description": "Where a release's file is downloaded from."
+        },
+        "sums": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+$",
+          "description": "The release's list of SHA-256 digests, one '<digest>  <file>' a line."
+        },
+        "asset": {
+          "type": "string",
+          "pattern": "^\\{app\\}-cli-\\{version\\}-[a-z0-9-]+\\.zip$",
+          "description": "The CLI's zip in a release, for this machine (macOS: one universal build, signed and notarized)."
+        },
+        "folder": {
+          "type": "string",
+          "pattern": "^\\{app\\}-cli-\\{version\\}$",
+          "description": "The folder under home an app's release is kept in: the zip, the release's digests, and cli/ unpacked."
+        },
+        "binary": {
+          "type": "string",
+          "pattern": "^cli/[{}A-Za-z0-9._/-]+$",
+          "description": "The CLI inside its folder."
+        },
+        "signer": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How the CLI's signing authority must begin (codesign's first Authority line)."
+        }
+      }
+    },
+    "apps": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z-]{1,31}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "repo",
+          "version",
+          "sha256",
+          "license",
+          "cliEnv",
+          "does"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The app as its makers write its name."
+          },
+          "repo": {
+            "type": "string",
+            "pattern": "^storytold/[a-z][a-z-]+$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "The digest of this release's CLI zip, as its SHA256SUMS.txt listed it when pinned."
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cliEnv": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*_CLI$"
+          },
+          "does": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What the suite says the app is for, in its own words (its repository's description)."
+          }
+        }
+      }
+    }
+  }
+}

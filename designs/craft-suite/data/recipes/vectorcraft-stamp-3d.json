@@ -1,0 +1,449 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "vectorcraft",
+ "title": "The PAID stamp, in 3D",
+ "about": "A lathe-turned rubber stamp beside bevelled PAID letters, lit by three coloured lights: the moment Friday's payment lands, as a hero object for the episode.",
+ "shows": "Live 3D from flat art: Revolve turns a drawn profile into a stamp, Extrude and Bevel stands text up as solid letters, both under coloured lights, exported as a shaded PNG. Exported at 1.6x (1280x720), the largest a still may be.",
+ "feeds": [
+  "film",
+  "scene"
+ ],
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "paid-stamp-3d",
+    "width": 800,
+    "height": 450,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 0,
+    "y": 0,
+    "width": 800,
+    "height": 450,
+    "radius": 0
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$1.id",
+    "color": "#08090a"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$1.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$1.id",
+    "name": "bg"
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 70,
+    "y": 40,
+    "width": 660,
+    "height": 440
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$5.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$5.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$5.id",
+    "name": "glow"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$5.id",
+    "gradient": {
+     "kind": "radial",
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#2a2f6b",
+       "opacity": 0.9
+      },
+      {
+       "offset": 1,
+       "color": "#08090a",
+       "opacity": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 97,
+    "y": 356,
+    "width": 236,
+    "height": 40
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$10.id",
+    "gradient": {
+     "kind": "radial",
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#000000",
+       "opacity": 0.75
+      },
+      {
+       "offset": 1,
+       "color": "#000000",
+       "opacity": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$10.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$10.id",
+    "name": "stamp-shadow"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M120 70 C158 70 172 88 172 112 C172 134 152 142 140 156 L138 200 L156 200 L156 240 L120 240 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$14.id",
+    "color": "#8b93f0"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$14.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$14.id",
+    "name": "stamp-handle-profile"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M120 240 L160 240 L160 250 L214 250 L214 284 L120 284 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$18.id",
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$18.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$18.id",
+    "name": "stamp-base-profile"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M120 284 L206 284 L206 296 L120 296 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$22.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$22.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$22.id",
+    "name": "stamp-rubber-profile"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$14.id",
+     "$18.id",
+     "$22.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$26.id",
+    "name": "stamp-lathe"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "threeD.revolve",
+    "ids": [
+     "$26.id"
+    ],
+    "params": {
+     "angle": 360,
+     "edge": "left",
+     "rotationX": -22,
+     "rotationY": 0,
+     "rotationZ": 0,
+     "perspectiveAngle": 18,
+     "segments": 96,
+     "lights": [
+      {
+       "color": "#ffffff",
+       "intensity": 85,
+       "rotation": 125,
+       "height": 35,
+       "softness": 20,
+       "behind": false
+      },
+      {
+       "color": "#9aa0ff",
+       "intensity": 45,
+       "rotation": 20,
+       "height": 20,
+       "softness": 60,
+       "behind": false
+      },
+      {
+       "color": "#e2b53e",
+       "intensity": 40,
+       "rotation": -90,
+       "height": 30,
+       "softness": 50,
+       "behind": true
+      }
+     ],
+     "ambient": 30
+    }
+   }
+  },
+  {
+   "command": "object.move",
+   "params": {
+    "ids": [
+     "$26.id"
+    ],
+    "dx": 95,
+    "dy": 62
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 395,
+    "y": 320,
+    "text": "P",
+    "size": 150,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#4ec9a0",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 494,
+    "y": 320,
+    "text": "A",
+    "size": 150,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#4ec9a0",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 599,
+    "y": 320,
+    "text": "I",
+    "size": 150,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#4ec9a0",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 655,
+    "y": 320,
+    "text": "D",
+    "size": 150,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#4ec9a0",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$30.id",
+     "$31.id",
+     "$32.id",
+     "$33.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$34.id",
+    "name": "paid-3d-letters"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "threeD.extrude",
+    "ids": [
+     "$34.id"
+    ],
+    "params": {
+     "depth": 56,
+     "bevel": "rounded",
+     "bevelWidth": 5,
+     "bevelHeight": 5,
+     "rotationX": -18,
+     "rotationY": -16,
+     "rotationZ": 4,
+     "perspectiveAngle": 22,
+     "lights": [
+      {
+       "color": "#ffffff",
+       "intensity": 85,
+       "rotation": 125,
+       "height": 35,
+       "softness": 20,
+       "behind": false
+      },
+      {
+       "color": "#9aa0ff",
+       "intensity": 45,
+       "rotation": 20,
+       "height": 20,
+       "softness": 60,
+       "behind": false
+      },
+      {
+       "color": "#e2b53e",
+       "intensity": 40,
+       "rotation": -90,
+       "height": 30,
+       "softness": 50,
+       "behind": true
+      }
+     ],
+     "ambient": 30
+    }
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 430,
+    "y": 424,
+    "text": "Friday 09:00 - not just accepted",
+    "size": 20,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#8a8f98",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$37.id",
+    "name": "caption"
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:png}",
+    "scale": 1.6
+   }
+  }
+ ],
+ "outputs": {
+  "png": "paid-stamp-3d.png"
+ }
+}

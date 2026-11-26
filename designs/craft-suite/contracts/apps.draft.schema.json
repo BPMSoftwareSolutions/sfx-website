@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What we learned about each Craft app, and how a recipe drives it (designs/craft-suite, draft)",
+  "description": "For every app the suite pins (data/suite.json): what it is best at for our content, how we drive it with no window, whether the same data makes the same bytes and what that needs, its MCP server, its proven hand-offs to other apps and to our layers, what tripped us, and its driver: how scripts/craft.mjs writes a recipe's steps for it and the CLI invocations it runs by default. Everything here was run on the pinned release; a claim not run says so. keep names the output extensions kept by digest in data/made (the rest, video, is made again). DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "learned",
+    "keep",
+    "timeout",
+    "apps"
+  ],
+  "$defs": {
+    "feeds": {
+      "enum": [
+        "infographic",
+        "scene",
+        "film",
+        "dashboard",
+        "studio",
+        "tabletop",
+        "print",
+        "agents"
+      ]
+    },
+    "run": {
+      "oneOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "object"
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "argv"
+          ],
+          "properties": {
+            "argv": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "object"
+                ]
+              }
+            },
+            "stdin": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A file (placeholders filled) given to the CLI on standard input, such as {steps} for a session that reads requests."
+            },
+            "stdout": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A file (placeholders filled) the CLI standard output is written to, such as {out:report} for a tool that answers on stdout."
+            }
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "../contracts/apps.draft.schema.json"
+    },
+    "learned": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "keep": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]{2,8}$"
+      }
+    },
+    "timeout": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 3600,
+      "description": "Seconds one CLI invocation may run before it is stopped."
+    },
+    "apps": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z-]{1,31}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "best",
+          "headless",
+          "commands",
+          "deterministic",
+          "mcp",
+          "uses",
+          "handoffs",
+          "gotchas",
+          "driver"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "raster",
+              "photo",
+              "vector",
+              "motion",
+              "animation",
+              "sound",
+              "film",
+              "material",
+              "texture",
+              "drafting",
+              "layout",
+              "slides",
+              "components",
+              "sheets",
+              "pdf",
+              "words",
+              "study"
+            ]
+          },
+          "best": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400,
+            "description": "What it is best at for our content, in one or two sentences."
+          },
+          "headless": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700,
+            "description": "How we drive it with no window: the subcommands and the steps file."
+          },
+          "commands": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many commands its catalogue lists."
+          },
+          "deterministic": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "holds",
+              "how"
+            ],
+            "properties": {
+              "holds": {
+                "enum": [
+                  "yes",
+                  "with-settings",
+                  "partly",
+                  "no",
+                  "not-tested"
+                ]
+              },
+              "how": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 700
+              }
+            }
+          },
+          "mcp": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "argv",
+              "verified"
+            ],
+            "properties": {
+              "argv": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "tools": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "confined": {
+                "type": "boolean",
+                "description": "Whether it takes folder roots (--automation-read-root / --automation-write-root) in this build."
+              },
+              "verified": {
+                "type": "boolean",
+                "description": "Whether an initialize and tools/list round trip was run."
+              }
+            }
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "use",
+                "feeds",
+                "value"
+              ],
+              "properties": {
+                "use": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "feeds": {
+                  "$ref": "#/$defs/feeds"
+                },
+                "value": {
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                }
+              }
+            }
+          },
+          "handoffs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "to",
+                "how",
+                "proven"
+              ],
+              "properties": {
+                "to": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "how": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500
+                },
+                "proven": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "gotchas": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          "driver": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "steps",
+              "runs"
+            ],
+            "properties": {
+              "steps": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "form",
+                  "ext"
+                ],
+                "properties": {
+                  "form": {
+                    "enum": [
+                      "json",
+                      "jsonl",
+                      "lines",
+                      "argv"
+                    ],
+                    "description": "json: one JSON array (or the recipe's wrap object, its steps under wrap); jsonl: one JSON object a line; lines: one 'command<sep>params-json' a line; argv: each step becomes arguments (each)."
+                  },
+                  "ext": {
+                    "type": "string",
+                    "pattern": "^\\.[a-z]{2,6}$"
+                  },
+                  "key": {
+                    "type": "string",
+                    "pattern": "^[a-z]+$",
+                    "description": "json/jsonl: the member that names the command (command, id, cmd, tool)."
+                  },
+                  "params": {
+                    "type": "string",
+                    "pattern": "^[a-z]+$",
+                    "description": "json/jsonl: the member that holds the parameters (params, args)."
+                  },
+                  "sep": {
+                    "type": "string",
+                    "enum": [
+                      " ",
+                      "="
+                    ],
+                    "description": "lines: between the command and its parameters."
+                  },
+                  "wrap": {
+                    "type": "string",
+                    "pattern": "^[a-z]+$",
+                    "description": "json: the member of the recipe's wrap object that holds the steps."
+                  },
+                  "each": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "argv: one step's arguments; {id} is the command, {params} its parameters as JSON."
+                  },
+                  "count": {
+                    "type": "string",
+                    "pattern": "^[a-z]+$",
+                    "description": "json/jsonl: a member given each step its 1-based number (a session that answers numbered requests)."
+                  }
+                }
+              },
+              "runs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/run"
+                },
+                "description": "The default invocations; a recipe may give its own."
+              },
+              "retry": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "match",
+                  "times",
+                  "wait"
+                ],
+                "properties": {
+                  "match": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "times": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  },
+                  "wait": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 60
+                  }
+                },
+                "description": "A refusal the app clears by itself (PhotoCraft's working memory): waited out and run again."
+              },
+              "fail": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Output text that means a step failed, for a CLI that exits 0 when a request fails (a session)."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,918 @@
+{
+  "$schema": "../contracts/made.draft.schema.json",
+  "recipes": {
+    "anicraft-fork": {
+      "producer": "anicraft-cli 0.2.1",
+      "outputs": {
+        "gif": {
+          "file": "fork.gif",
+          "sha256": "63abde9010d330ddb31c4553917e7410c1d9019f97c13432bb04aba16bcb9886",
+          "bytes": 1566986,
+          "kept": false
+        },
+        "mp4": {
+          "file": "fork.mp4",
+          "sha256": "62c7beb8b3f29435b77ee93f4338d39e13c84581292487e11089cfbecf2fe685",
+          "bytes": 289548,
+          "kept": false
+        },
+        "png": {
+          "file": "fork.png",
+          "sha256": "a77e06eff2a4d5dac1abf9243e4a33e3bfd46f473ca5f5174572efa1a5a5a9e5",
+          "bytes": 59949,
+          "kept": true
+        },
+        "lottie": {
+          "file": "fork.lottie.json",
+          "sha256": "e7d66fa0c622e9ddb6c4357e00343ad028ca9f00605fd743a5cca16952e2a8c2",
+          "bytes": 2221948,
+          "kept": false
+        }
+      }
+    },
+    "anicraft-rosa": {
+      "producer": "anicraft-cli 0.2.1",
+      "outputs": {
+        "gif": {
+          "file": "rosa.gif",
+          "sha256": "ae4ed661d41508e6db54952e9f3de9d68e407fdbd9864b5d43d13c5b3a9cd186",
+          "bytes": 406490,
+          "kept": false
+        },
+        "png": {
+          "file": "rosa.png",
+          "sha256": "95c538d4f7ac0e1f163f1a7f9da46a426c5978e2daf9f30f15cfd2f615e248ee",
+          "bytes": 32614,
+          "kept": true
+        }
+      }
+    },
+    "anicraft-stamp-clock": {
+      "producer": "anicraft-cli 0.2.1",
+      "outputs": {
+        "gif": {
+          "file": "stamp-clock.gif",
+          "sha256": "31f83c73f9ae9e3221ae64e8f79a364445e19d9f0e1a56a0d2243ae57d160446",
+          "bytes": 1277685,
+          "kept": false
+        },
+        "mp4": {
+          "file": "stamp-clock.mp4",
+          "sha256": "2dcede143fde7dd38ff61736e1522db9583e945b262e39e9b4000b0e76e46601",
+          "bytes": 110948,
+          "kept": false
+        },
+        "png": {
+          "file": "stamp-clock.png",
+          "sha256": "1d20e8e31f88afbea8709b32af23c435c4b3cfffa7afb8244826b47438b9abc0",
+          "bytes": 67679,
+          "kept": true
+        }
+      }
+    },
+    "cadcraft-blueprint": {
+      "producer": "cadcraft-cli 0.20.1 (7526dc62c14e71b3c8d46e73bbf1fa29ef506af1)",
+      "outputs": {
+        "svg": {
+          "file": "settlement.svg",
+          "sha256": "4e298e37accf7dd00c0e3b4988760b9080125de322047f050c58706b200bea2c",
+          "bytes": 390620,
+          "kept": true
+        },
+        "pdf": {
+          "file": "settlement.pdf",
+          "sha256": "04452913fbc0a0b0ef30f771ddab388aab90ad20fe3088560b402a8a87800bb5",
+          "bytes": 36963,
+          "kept": true
+        },
+        "png": {
+          "file": "settlement-proof.png",
+          "sha256": "1d2a4ee343928ab2b983b778b9604655c510d6601800b764b9ab110d5e017443",
+          "bytes": 198748,
+          "kept": true
+        },
+        "dxf": {
+          "file": "settlement.dxf",
+          "sha256": "c8c88ad8256e6ea0c017aa0d7f54742793430a60886d9362967f7cac3f765acb",
+          "bytes": 86596,
+          "kept": false
+        }
+      }
+    },
+    "cadcraft-board": {
+      "producer": "cadcraft-cli 0.20.1 (7526dc62c14e71b3c8d46e73bbf1fa29ef506af1)",
+      "outputs": {
+        "pdf": {
+          "file": "settlement-board.pdf",
+          "sha256": "4a2548936b5881ae2b9fabfc70a5e8259323675062821bb8190ca11e3a8a033f",
+          "bytes": 41030,
+          "kept": true
+        },
+        "png": {
+          "file": "settlement-board.png",
+          "sha256": "e98888f672d4d4bc52f31ea5b20fadcb94d1453677d08b2b57dc0e5f9ecb067b",
+          "bytes": 156029,
+          "kept": true
+        }
+      }
+    },
+    "deckcraft-lesson": {
+      "producer": "deckcraft-cli 0.19.1",
+      "from": {
+        "tile-ok": "a9d69b98cdfdb870f3585ae391eb071b60d70f893da031e2e4dc4a681ef276a7",
+        "tile-at-risk": "eedfc94d165eb413813b401ae8a52ceea8e54269478236b09fe20ebadde95f35",
+        "tile-breached": "5ee918a4d073d21133dc88483dc361e859fc7c22abbde7f460439480dd9387c1"
+      },
+      "outputs": {
+        "slide-1": {
+          "file": "slide-01.png",
+          "sha256": "5d3ee9a314231489f84f367531454d59d6e292f8e2e024cd52224ae599dd356b",
+          "bytes": 149932,
+          "kept": true
+        },
+        "slide-2": {
+          "file": "slide-02.png",
+          "sha256": "0d0d3975f58671503c14588e1c8b5aa164ecce742e25085afe0710f2beae5b84",
+          "bytes": 121195,
+          "kept": true
+        },
+        "slide-3": {
+          "file": "slide-03.png",
+          "sha256": "681eda6c3212d9451112b530398244d0ad00c43182b209bf4c4352bb4f707884",
+          "bytes": 138094,
+          "kept": true
+        },
+        "into-3-a": {
+          "file": "into-3-t0.200.png",
+          "sha256": "173b9f560882971df30b3fb2e2a5e56a7bef2d2ad322e22917c3bc491b4c6a12",
+          "bytes": 118077,
+          "kept": true
+        },
+        "into-3-b": {
+          "file": "into-3-t0.450.png",
+          "sha256": "514a5f198185c98c888f5586643b0aee1e55cd31c64ada75a402145a64cda9ed",
+          "bytes": 132895,
+          "kept": true
+        },
+        "into-3-c": {
+          "file": "into-3-t0.700.png",
+          "sha256": "fc331a01b7fa222d7f2fbf9cc0ee375e5cc67a1a76498c4e4d388b138f7b6a02",
+          "bytes": 130108,
+          "kept": true
+        },
+        "into-3-d": {
+          "file": "into-3-t1.000.png",
+          "sha256": "6799bf5b5afc6cb70f3fb09b34639bef2a244170fc42db1eb87d2d1d71e0492f",
+          "bytes": 93798,
+          "kept": true
+        },
+        "pptx": {
+          "file": "accepted-isnt-paid.pptx",
+          "sha256": "6955fe64581ef9495aaee206be482ff0438421c4fbb6cc1100d283bbf04020b2",
+          "bytes": 112412,
+          "kept": false
+        }
+      }
+    },
+    "deckcraft-lesson-art": {
+      "producer": "deckcraft-cli 0.19.1",
+      "from": {
+        "art": "277efe75d12c802949eea265e8ac0fcc67a18b343a9a04af572c16f738fdc71b",
+        "fork": "a77e06eff2a4d5dac1abf9243e4a33e3bfd46f473ca5f5174572efa1a5a5a9e5",
+        "tile-ok": "a9d69b98cdfdb870f3585ae391eb071b60d70f893da031e2e4dc4a681ef276a7",
+        "tile-at-risk": "eedfc94d165eb413813b401ae8a52ceea8e54269478236b09fe20ebadde95f35",
+        "tile-breached": "5ee918a4d073d21133dc88483dc361e859fc7c22abbde7f460439480dd9387c1"
+      },
+      "outputs": {
+        "pptx": {
+          "file": "lesson-art.pptx",
+          "sha256": "dc4550dde21c24ee722db8d980fbc2280a655f8fac641e52d78ad5b66afc0cf6",
+          "bytes": 476954,
+          "kept": false
+        },
+        "slide-1": {
+          "file": "slide-01.png",
+          "sha256": "f19108d8d414fc976dfb8f8137c7c96d8c5b7a53ed475ad6ee6e4afca176d2fc",
+          "bytes": 444852,
+          "kept": true
+        },
+        "slide-2": {
+          "file": "slide-02.png",
+          "sha256": "ac8fabd610d624baa95f31e06d3d1f78be1da6ef3602ca7b162357fb4a9384a7",
+          "bytes": 135634,
+          "kept": true
+        },
+        "slide-3": {
+          "file": "slide-03.png",
+          "sha256": "681eda6c3212d9451112b530398244d0ad00c43182b209bf4c4352bb4f707884",
+          "bytes": 138094,
+          "kept": true
+        },
+        "into-3-a": {
+          "file": "into-3-t0.200.png",
+          "sha256": "f20c41f85c27b55b407871aa39a2791ac48d384a256d1841fd9833d7a0b442c4",
+          "bytes": 127335,
+          "kept": true
+        },
+        "into-3-b": {
+          "file": "into-3-t0.450.png",
+          "sha256": "381956d829fa0fa20094b75fc5229ac83e8d3aa3442e37bec1c155aef8ae8568",
+          "bytes": 141015,
+          "kept": true
+        },
+        "into-3-c": {
+          "file": "into-3-t0.700.png",
+          "sha256": "880b14016383271cedcf751e13ce913500dc98027382d9e01c36b0deef923368",
+          "bytes": 138565,
+          "kept": true
+        },
+        "into-3-d": {
+          "file": "into-3-t1.000.png",
+          "sha256": "6799bf5b5afc6cb70f3fb09b34639bef2a244170fc42db1eb87d2d1d71e0492f",
+          "bytes": 93798,
+          "kept": true
+        }
+      }
+    },
+    "designcraft-poster": {
+      "producer": "designcraft-cli 0.21.1",
+      "from": {
+        "tile-ok": "a9d69b98cdfdb870f3585ae391eb071b60d70f893da031e2e4dc4a681ef276a7",
+        "tile-at-risk": "eedfc94d165eb413813b401ae8a52ceea8e54269478236b09fe20ebadde95f35",
+        "tile-breached": "5ee918a4d073d21133dc88483dc361e859fc7c22abbde7f460439480dd9387c1"
+      },
+      "outputs": {
+        "png": {
+          "file": "episode-poster.png",
+          "sha256": "3d055a22c086055c23d96f0a517a7521c4bb95a97ab5b4e74db07d9ff9fd62c9",
+          "bytes": 160992,
+          "kept": true
+        },
+        "pdf": {
+          "file": "episode-poster.pdf",
+          "sha256": "1f744ecd8f5635915e6bcd751e5d4e5e0ba378603fd877aa65fe33c2798293a0",
+          "bytes": 784239,
+          "kept": true
+        }
+      }
+    },
+    "designcraft-poster-episode": {
+      "producer": "designcraft-cli 0.21.1",
+      "from": {
+        "art": "277efe75d12c802949eea265e8ac0fcc67a18b343a9a04af572c16f738fdc71b",
+        "icons": "63a2bdfc67a3f7b0737fe7e1ad49d451d86f90072fcd8a1d210bf20939b30d5f",
+        "tile-ok": "a9d69b98cdfdb870f3585ae391eb071b60d70f893da031e2e4dc4a681ef276a7",
+        "tile-breached": "5ee918a4d073d21133dc88483dc361e859fc7c22abbde7f460439480dd9387c1"
+      },
+      "outputs": {
+        "png": {
+          "file": "episode-poster-art.png",
+          "sha256": "29fb5c1991669c28ee523c1cadf5fdb9cc25bc443a8a533092f9297f86d1d096",
+          "bytes": 422049,
+          "kept": true
+        },
+        "pdf": {
+          "file": "episode-poster-art.pdf",
+          "sha256": "3b2723927e3194a76419261a15a420e7fe09d60a07f7f35bddc0ae8b9f4f8a9f",
+          "bytes": 1123431,
+          "kept": true
+        }
+      }
+    },
+    "effectcraft-keyart-motion": {
+      "producer": "effectcraft-cli 0.25.1",
+      "from": {
+        "psd": "0e3f032890ddf6e2104bab37fcd3fc959b011b7da73e000e057b9ca28191bc5f"
+      },
+      "outputs": {
+        "mp4": {
+          "file": "keyart-motion.mp4",
+          "sha256": "19d0a6bbe44346f43e27f4232afd544e7aaaa9753b129f91373813d8c08e2f8d",
+          "bytes": 5390556,
+          "kept": false
+        },
+        "still": {
+          "file": "keyart-motion.png",
+          "sha256": "efcc3cd686b69b10941e9fc9fabf1af3b754cea2640a40187b150bd0cbb9d776",
+          "bytes": 380501,
+          "kept": true
+        }
+      }
+    },
+    "effectcraft-slo-template": {
+      "producer": "effectcraft-cli 0.25.1",
+      "outputs": {
+        "ok": {
+          "file": "tile-ok.png",
+          "sha256": "8f94e6e22244443c11048ab623d43f90b36e7dfd03b01e36401e161ff518d3ad",
+          "bytes": 41132,
+          "kept": true
+        },
+        "at-risk": {
+          "file": "tile-at-risk.png",
+          "sha256": "9634975074b67fc71d9d331a4b33d487e863d2653e1058ae435f0f6064dbb66e",
+          "bytes": 40342,
+          "kept": true
+        },
+        "breached": {
+          "file": "tile-breached.png",
+          "sha256": "db10c8fed15c42657f8227256cb15a90214ee072a1dd1298386ff79d7dcf237d",
+          "bytes": 43755,
+          "kept": true
+        }
+      }
+    },
+    "effectcraft-title": {
+      "producer": "effectcraft-cli 0.25.1",
+      "outputs": {
+        "mp4": {
+          "file": "title.mp4",
+          "sha256": "91a2c0f1223cce953988dfc9e221abf3edd25664c4f5c12836167a7bd6dd95af",
+          "bytes": 2773573,
+          "kept": false
+        },
+        "alpha": {
+          "file": "title-alpha.webm",
+          "sha256": "045edf9e0ee9a752fd8ebad6e4a20e5172a6b7dc3018493593507b6c23bb296d",
+          "bytes": 2445958,
+          "kept": false
+        },
+        "still": {
+          "file": "title-stamp.png",
+          "sha256": "b86280e3c7d4b6b0e700f8d57a522598e951d3022d1d8db8af221a76b73e107f",
+          "bytes": 204596,
+          "kept": true
+        }
+      }
+    },
+    "figcraft-slo-tile": {
+      "producer": "figcraft-cli 0.18.1",
+      "outputs": {
+        "ok-svg": {
+          "file": "slo-tile-ok.svg",
+          "sha256": "bf71d012a519a750dd24c977d7fe0ad3ae37eb74aea09b24cf85f15504064b86",
+          "bytes": 14533,
+          "kept": true
+        },
+        "ok-png": {
+          "file": "slo-tile-ok.png",
+          "sha256": "a9d69b98cdfdb870f3585ae391eb071b60d70f893da031e2e4dc4a681ef276a7",
+          "bytes": 26683,
+          "kept": true
+        },
+        "at-risk-svg": {
+          "file": "slo-tile-at-risk.svg",
+          "sha256": "069d55340b5e0e6a58178bf255542447249e0f7a368510a10419d599125b9795",
+          "bytes": 15649,
+          "kept": true
+        },
+        "at-risk-png": {
+          "file": "slo-tile-at-risk.png",
+          "sha256": "eedfc94d165eb413813b401ae8a52ceea8e54269478236b09fe20ebadde95f35",
+          "bytes": 26622,
+          "kept": true
+        },
+        "breached-svg": {
+          "file": "slo-tile-breached.svg",
+          "sha256": "561e4dca812850ed46a87a73c8971eaf29781ac40cb02b06df04665809dff124",
+          "bytes": 16983,
+          "kept": true
+        },
+        "breached-png": {
+          "file": "slo-tile-breached.png",
+          "sha256": "5ee918a4d073d21133dc88483dc361e859fc7c22abbde7f460439480dd9387c1",
+          "bytes": 26707,
+          "kept": true
+        },
+        "set-png": {
+          "file": "slo-tile-set.png",
+          "sha256": "d2a91893c32afeea3cb7f89271a969d0a4926858ee5d4586b1ed236f2939e683",
+          "bytes": 40003,
+          "kept": true
+        },
+        "css": {
+          "file": "slo-variables.css",
+          "sha256": "6e9c13f164910bf2e83d02602590a020d3d936af3154c79ea16990891f371c91",
+          "bytes": 536,
+          "kept": false
+        }
+      }
+    },
+    "filmcraft-episode": {
+      "producer": "filmcraft-cli 0.20.1",
+      "from": {
+        "title": "91a2c0f1223cce953988dfc9e221abf3edd25664c4f5c12836167a7bd6dd95af",
+        "fork": "62c7beb8b3f29435b77ee93f4338d39e13c84581292487e11089cfbecf2fe685",
+        "stampclock": "2dcede143fde7dd38ff61736e1522db9583e945b262e39e9b4000b0e76e46601",
+        "accepted": "277efe75d12c802949eea265e8ac0fcc67a18b343a9a04af572c16f738fdc71b",
+        "paid": "ddc5d8b660898b5b3951d6d68eed3109153bec02c77baa7f2f2243e01b19721f",
+        "bed": "412573f912eb1ca39d91a3bf0cb32002f23aada88f26445c9fe7aefc2b510baa",
+        "stamp": "f6fd70424e21c020f6133b5f4150115388be87edb345a0a43dc531c60d08a67b",
+        "chime": "971e7759bc678b39ad0ebab2c28f84eb4710aa36af190a93a8f98d7aa107fbf0",
+        "whoosh": "e54fb2663e7097c69176fbfa1d5683ef3fe2c3ed7571450426a20d363eab08e4"
+      },
+      "outputs": {
+        "mp4": {
+          "file": "episode.mp4",
+          "sha256": "bb78e57491c72f55ae32960561f2ad8246ce1dc2f0998825902a1e8771940405",
+          "bytes": 15510760,
+          "kept": false
+        },
+        "vertical": {
+          "file": "episode-vertical.mp4",
+          "sha256": "734fa5be645cab9380c31b3dc1a8594b977b38ccdb740ba110a93de8e3a58f03",
+          "bytes": 16517663,
+          "kept": false
+        },
+        "srt": {
+          "file": "episode.srt",
+          "sha256": "6a6a6647bdb7121e7bbd72f3de5b62f8e6f330a58226e11f6745ea9c9898c744",
+          "bytes": 274,
+          "kept": true
+        },
+        "still": {
+          "file": "episode-still.png",
+          "sha256": "8756e19dd233460cdb8b3626cf3344a281b000c055feb529d3a23ac4b93cb330",
+          "bytes": 337191,
+          "kept": true
+        }
+      }
+    },
+    "gridcraft-week": {
+      "producer": "gridcraft-cli 0.19.1",
+      "outputs": {
+        "pdf": {
+          "file": "settlement-week.pdf",
+          "sha256": "e105f803bc30697f7ed8ad84239b228978c18833ae4725d3c01d32610a4aa425",
+          "bytes": 9183,
+          "kept": true
+        },
+        "html": {
+          "file": "settlement-week.html",
+          "sha256": "7fd47b58a3dd96e86e8d3f8a4d2752569a91dbfd0438947661d0a7096de6ed92",
+          "bytes": 9538,
+          "kept": false
+        }
+      }
+    },
+    "lightcraft-plate": {
+      "producer": "lightcraft-cli 0.21.1",
+      "outputs": {
+        "png": {
+          "file": "teal-night-plate.png",
+          "sha256": "1e095914e7ce070f3e856dc83424d364aa2d04b9cc36dc0cdc1e442cab66ad81",
+          "bytes": 982757,
+          "kept": true
+        }
+      }
+    },
+    "materialcraft-desk": {
+      "producer": "materialcraft-cli 0.4.1 (65f7bfd 2026-11-12)",
+      "outputs": {
+        "basecolor": {
+          "file": "desk_basecolor.png",
+          "sha256": "733e92f754c9c9dcf438f04ea0cc7f2f722254fc15404c4b19157351871ad200",
+          "bytes": 396144,
+          "kept": true
+        },
+        "normal": {
+          "file": "desk_normal.png",
+          "sha256": "09e1e1e22f05381607dcf24c6308b284b5cc64887b31d91705b729b4db77d0ee",
+          "bytes": 382972,
+          "kept": true
+        },
+        "roughness": {
+          "file": "desk_roughness.png",
+          "sha256": "c8d690ce20ac3fb0db26cc1e72a57b82ac081d2da2e70bce96feccea5cfec254",
+          "bytes": 96837,
+          "kept": true
+        },
+        "beauty": {
+          "file": "desk-beauty.png",
+          "sha256": "9877cf04701c488950a676c920e279bc8cbcb8706192dadd9c357005903dffb7",
+          "bytes": 534651,
+          "kept": true
+        }
+      }
+    },
+    "materialcraft-ink": {
+      "producer": "materialcraft-cli 0.4.1 (65f7bfd 2026-11-12)",
+      "outputs": {
+        "basecolor": {
+          "file": "ink_basecolor.png",
+          "sha256": "a968fb42d0defdfc7a6cc64f6b2d3a49e481348fb1266483df92a9292f4f39e1",
+          "bytes": 337754,
+          "kept": true
+        },
+        "normal": {
+          "file": "ink_normal.png",
+          "sha256": "6e8b467cefae8df10d36605cdb703f19f7b03b4bd8f82d8da8040b68f4508cc4",
+          "bytes": 258018,
+          "kept": true
+        },
+        "roughness": {
+          "file": "ink_roughness.png",
+          "sha256": "3ef92942f9a6bf3a57cd4010a4244dfc974b118998c8643444947ebba76daeaf",
+          "bytes": 105846,
+          "kept": true
+        },
+        "beauty": {
+          "file": "ink-beauty.png",
+          "sha256": "c67bf0e9d92b9f40daf628206810602e5c48cc0b1d5b0a73b51cbe025128f9de",
+          "bytes": 301221,
+          "kept": true
+        }
+      }
+    },
+    "materialcraft-paper": {
+      "producer": "materialcraft-cli 0.4.1 (65f7bfd 2026-11-12)",
+      "outputs": {
+        "basecolor": {
+          "file": "paper_basecolor.png",
+          "sha256": "54df4da21aa85015331fabbeffb215d32d9de314b1956c4a97a18c850d4a3915",
+          "bytes": 493540,
+          "kept": true
+        },
+        "normal": {
+          "file": "paper_normal.png",
+          "sha256": "9caf5240954c9d7d55a54660ea65606fc09547e79457f0159aec76c6db8166d4",
+          "bytes": 284774,
+          "kept": true
+        },
+        "roughness": {
+          "file": "paper_roughness.png",
+          "sha256": "6d82a35c64c54b368cefd4a1fbbf5c62ad2ddd822e566d6fa94c23dca1039c42",
+          "bytes": 186508,
+          "kept": true
+        },
+        "beauty": {
+          "file": "paper-beauty.png",
+          "sha256": "82d1861657b80d80684618c2a65f1b5c063f3020a4fa22deae802533b710768b",
+          "bytes": 340031,
+          "kept": true
+        }
+      }
+    },
+    "materialcraft-steel": {
+      "producer": "materialcraft-cli 0.4.1 (65f7bfd 2026-11-12)",
+      "outputs": {
+        "basecolor": {
+          "file": "steel_basecolor.png",
+          "sha256": "9416a1ccf1eac7eefafcf130fec1bce201fd1f08473e8f743d446fde7abea97e",
+          "bytes": 454038,
+          "kept": true
+        },
+        "normal": {
+          "file": "steel_normal.png",
+          "sha256": "2059b018dba74c3c89aea967ff0cdc26e069861e445b778aac0ff7fb662b1b11",
+          "bytes": 306962,
+          "kept": true
+        },
+        "roughness": {
+          "file": "steel_roughness.png",
+          "sha256": "cf4ed24341be8c42c6278d8d2d5269df86d91bd37bd30a79e229321d05186fed",
+          "bytes": 86625,
+          "kept": true
+        },
+        "beauty": {
+          "file": "steel-beauty.png",
+          "sha256": "a3492e6bd292dab6338e623fe10c97c84146272c9f81f486a3604271e312d24c",
+          "bytes": 368440,
+          "kept": true
+        }
+      }
+    },
+    "pdfcraft-kit": {
+      "producer": "pdfcraft-cli 0.22.0",
+      "from": {
+        "handout": "015b1b2262216e20ce4431af3d48e86d39a891fb03e02abf5929809850335878",
+        "week": "e105f803bc30697f7ed8ad84239b228978c18833ae4725d3c01d32610a4aa425"
+      },
+      "outputs": {
+        "pdf": {
+          "file": "facilitator-kit.pdf",
+          "sha256": "6042351c17e214328d5bc0edf6acf8c51101655227859b3c95c1c3beaef23f1c",
+          "bytes": 34163,
+          "kept": true,
+          "varies": "The combined PDF differs by a few bytes near its /ID from run to run, and its handout page holds WordCraft's creation time."
+        },
+        "png": {
+          "file": "kit-page1.png",
+          "sha256": "56c9229f03f39b5e8740626e7b4bc3026e90cc44fd1054d71b27c4a6599befa6",
+          "bytes": 247001,
+          "kept": true
+        }
+      }
+    },
+    "pdfcraft-kit-full": {
+      "producer": "pdfcraft-cli 0.22.0",
+      "from": {
+        "poster": "3b2723927e3194a76419261a15a420e7fe09d60a07f7f35bddc0ae8b9f4f8a9f",
+        "blueprint": "04452913fbc0a0b0ef30f771ddab388aab90ad20fe3088560b402a8a87800bb5",
+        "board": "4a2548936b5881ae2b9fabfc70a5e8259323675062821bb8190ca11e3a8a033f",
+        "handout": "015b1b2262216e20ce4431af3d48e86d39a891fb03e02abf5929809850335878"
+      },
+      "outputs": {
+        "pdf": {
+          "file": "facilitator-kit-full.pdf",
+          "sha256": "81c88c3954b9ddbd66aaebd8a4f51c74517b51c9976e3cbb481599891ba31757",
+          "bytes": 1219365,
+          "kept": true,
+          "varies": "The combined PDF differs by a few bytes near its /ID from run to run, and its handout page holds WordCraft's creation time."
+        },
+        "png": {
+          "file": "kit-full-page1.png",
+          "sha256": "9c388dbd5eb50d1efd41acf7c85408c7632de96209902736ef50c59abe882226",
+          "bytes": 647712,
+          "kept": true
+        }
+      }
+    },
+    "photocraft-key-art": {
+      "producer": "photocraft-cli 0.23.1 (45066c482, 2026-11-12)",
+      "outputs": {
+        "png": {
+          "file": "key.png",
+          "sha256": "277efe75d12c802949eea265e8ac0fcc67a18b343a9a04af572c16f738fdc71b",
+          "bytes": 304453,
+          "kept": true
+        },
+        "psd": {
+          "file": "key.psd",
+          "sha256": "0e3f032890ddf6e2104bab37fcd3fc959b011b7da73e000e057b9ca28191bc5f",
+          "bytes": 2387766,
+          "kept": false
+        },
+        "accepted": {
+          "file": "accepted.png",
+          "sha256": "277efe75d12c802949eea265e8ac0fcc67a18b343a9a04af572c16f738fdc71b",
+          "bytes": 304453,
+          "kept": true
+        },
+        "paid": {
+          "file": "paid.png",
+          "sha256": "ddc5d8b660898b5b3951d6d68eed3109153bec02c77baa7f2f2243e01b19721f",
+          "bytes": 272344,
+          "kept": true
+        }
+      }
+    },
+    "soundcraft-bed": {
+      "producer": "soundcraft-cli 0.20.1 (macos x86_64)",
+      "outputs": {
+        "wav": {
+          "file": "bed.wav",
+          "sha256": "412573f912eb1ca39d91a3bf0cb32002f23aada88f26445c9fe7aefc2b510baa",
+          "bytes": 2016714,
+          "kept": true
+        },
+        "mid": {
+          "file": "bed.mid",
+          "sha256": "79be5444408b4e1983f35d7526ac1e5cf712928bd22b5692853dcb24ab248536",
+          "bytes": 670,
+          "kept": false
+        }
+      }
+    },
+    "soundcraft-sfx-alert": {
+      "producer": "soundcraft-cli 0.20.1 (macos x86_64)",
+      "outputs": {
+        "wav": {
+          "file": "alert.wav",
+          "sha256": "1cbb7bdb9e55d11c0b3490ce78517b64eed51d1687a3c85f147ca29872de189b",
+          "bytes": 32080,
+          "kept": true
+        }
+      }
+    },
+    "soundcraft-sfx-chime": {
+      "producer": "soundcraft-cli 0.20.1 (macos x86_64)",
+      "outputs": {
+        "wav": {
+          "file": "chime.wav",
+          "sha256": "971e7759bc678b39ad0ebab2c28f84eb4710aa36af190a93a8f98d7aa107fbf0",
+          "bytes": 70480,
+          "kept": true
+        }
+      }
+    },
+    "soundcraft-sfx-stamp": {
+      "producer": "soundcraft-cli 0.20.1 (macos x86_64)",
+      "outputs": {
+        "wav": {
+          "file": "stamp.wav",
+          "sha256": "f6fd70424e21c020f6133b5f4150115388be87edb345a0a43dc531c60d08a67b",
+          "bytes": 20080,
+          "kept": true
+        }
+      }
+    },
+    "soundcraft-sfx-tick": {
+      "producer": "soundcraft-cli 0.20.1 (macos x86_64)",
+      "outputs": {
+        "wav": {
+          "file": "tick.wav",
+          "sha256": "cf8cb2cbd7957b8e24de4eea73a2415552ec29af7afd828d22dc956766138bbf",
+          "bytes": 8080,
+          "kept": true
+        }
+      }
+    },
+    "soundcraft-sfx-whoosh": {
+      "producer": "soundcraft-cli 0.20.1 (macos x86_64)",
+      "outputs": {
+        "wav": {
+          "file": "whoosh.wav",
+          "sha256": "e54fb2663e7097c69176fbfa1d5683ef3fe2c3ed7571450426a20d363eab08e4",
+          "bytes": 44880,
+          "kept": true
+        }
+      }
+    },
+    "texturecraft-stamped-crate": {
+      "producer": "TextureCraft 0.6.1 (34a1961 2026-11-12)",
+      "from": {
+        "deskcolor": "733e92f754c9c9dcf438f04ea0cc7f2f722254fc15404c4b19157351871ad200",
+        "desknormal": "09e1e1e22f05381607dcf24c6308b284b5cc64887b31d91705b729b4db77d0ee",
+        "deskrough": "c8d690ce20ac3fb0db26cc1e72a57b82ac081d2da2e70bce96feccea5cfec254"
+      },
+      "outputs": {
+        "render": {
+          "file": "crate-three-quarter.png",
+          "sha256": "efa879e16f2123f442fbb78bf1716e4709dbca10c7eefb2e3b46739f27dec639",
+          "bytes": 259679,
+          "kept": true
+        },
+        "basecolor": {
+          "file": "crate_Crate_baseColor.png",
+          "sha256": "6a0d420ac8e792d5c9903015952d35b109db12f93b79e23186ee84243564d2f8",
+          "bytes": 1009694,
+          "kept": true
+        },
+        "glb": {
+          "file": "crate.glb",
+          "sha256": "9c7eeb479c56cdf602a5ff53901a7db718f73aee79283df4035c6ad44ba88f02",
+          "bytes": 5284976,
+          "kept": false
+        }
+      }
+    },
+    "vectorcraft-blueprint": {
+      "producer": "vectorcraft-cli 0.24.1",
+      "from": {
+        "dxf": "c8c88ad8256e6ea0c017aa0d7f54742793430a60886d9362967f7cac3f765acb"
+      },
+      "outputs": {
+        "svg": {
+          "file": "blueprint-vector.svg",
+          "sha256": "cf8f157acf234563ce5799b8a50453ce5137124c4f1ffb5a909bc4adb643747a",
+          "bytes": 54423,
+          "kept": true
+        },
+        "png": {
+          "file": "blueprint-vector.png",
+          "sha256": "d22cd609cef3f476df81b4a32d73e14d2a956fc4c947de4520b8cd49b66b9220",
+          "bytes": 167212,
+          "kept": true
+        }
+      }
+    },
+    "vectorcraft-icons": {
+      "producer": "vectorcraft-cli 0.24.1",
+      "outputs": {
+        "envelope": {
+          "file": "payroll-envelope.svg",
+          "sha256": "3af0d5c6a4f63790a4217f7b0d883594f40e7329da619811e9b275f65699526f",
+          "bytes": 5429,
+          "kept": true
+        },
+        "accepted": {
+          "file": "accepted-stamp.svg",
+          "sha256": "dae67a5b3823d67a995a3a5c95eaaf0e9441c281a24d92e945e290c4dc8e0c0c",
+          "bytes": 10818,
+          "kept": true
+        },
+        "paid": {
+          "file": "paid-stamp.svg",
+          "sha256": "a95977b41b46c7b2d2a1377c0eb3d561a8b0402b5f67da7e445a8de4e01693cd",
+          "bytes": 9456,
+          "kept": true
+        },
+        "clock": {
+          "file": "clock-tue-fri.svg",
+          "sha256": "ed352b50c5ea66f964599b74123de3b1317450ef373be7e5a86759ac06ef28f9",
+          "bytes": 3383,
+          "kept": true
+        },
+        "bank": {
+          "file": "bank.svg",
+          "sha256": "786f0c72288d8639cb9cfd9881f8a71a64edec505bc9431c07d15fdba3e8cc9a",
+          "bytes": 4190,
+          "kept": true
+        },
+        "gauge": {
+          "file": "slo-gauge.svg",
+          "sha256": "e1eeda9afaadba74bd32a9ec2fd916ac1e8ae1032501b0e29aef9850541100f9",
+          "bytes": 11539,
+          "kept": true
+        },
+        "sheet": {
+          "file": "icons-sheet.png",
+          "sha256": "63a2bdfc67a3f7b0737fe7e1ad49d451d86f90072fcd8a1d210bf20939b30d5f",
+          "bytes": 42521,
+          "kept": true
+        }
+      }
+    },
+    "vectorcraft-slo-tiles": {
+      "producer": "vectorcraft-cli 0.24.1",
+      "outputs": {
+        "ok-svg": {
+          "file": "slo-ok.svg",
+          "sha256": "8489d049c6c4ce272c2a1ed58159f9defaf2139a44d51b63ddaa394dc773cc43",
+          "bytes": 83422,
+          "kept": true
+        },
+        "ok-png": {
+          "file": "slo-ok.png",
+          "sha256": "08fe5b64e558ff4dfd673e2eda98d000bc34ef6d8d460bebf9eeee700c286ef4",
+          "bytes": 38153,
+          "kept": true
+        },
+        "at-risk-svg": {
+          "file": "slo-at-risk.svg",
+          "sha256": "d1c12df7de5dc587da7284efb2d7ed54d082a84c0f49470a08220486a4a180e1",
+          "bytes": 93282,
+          "kept": true
+        },
+        "at-risk-png": {
+          "file": "slo-at-risk.png",
+          "sha256": "ef48d35ca7a4f0037b01dac1c1e1917b57faaeec7ea163558ec891f5a407d668",
+          "bytes": 39195,
+          "kept": true
+        },
+        "breached-svg": {
+          "file": "slo-breached.svg",
+          "sha256": "09588fc2d8d0e746c8473a038fce1338f831725a8cf73d1af56be750433508b4",
+          "bytes": 94387,
+          "kept": true
+        },
+        "breached-png": {
+          "file": "slo-breached.png",
+          "sha256": "386e2317c331079b109c771a806a7a2d513bb273ae2678b4c4ef9e5827fa72bb",
+          "bytes": 38907,
+          "kept": true
+        }
+      }
+    },
+    "vectorcraft-stamp-3d": {
+      "producer": "vectorcraft-cli 0.24.1",
+      "outputs": {
+        "png": {
+          "file": "paid-stamp-3d.png",
+          "sha256": "52b6a3c9d920795f3b5b7dcc05f7a8eaccfaef507df3d14a0322ba454168af0f",
+          "bytes": 108782,
+          "kept": true
+        }
+      }
+    },
+    "vectorcraft-traced": {
+      "producer": "vectorcraft-cli 0.24.1",
+      "from": {
+        "art": "52b6a3c9d920795f3b5b7dcc05f7a8eaccfaef507df3d14a0322ba454168af0f"
+      },
+      "outputs": {
+        "svg": {
+          "file": "paid-stamp-traced.svg",
+          "sha256": "d1c3dbe51ed627b72380e48161b13b7bc0d0a6d7a44b853c42b6083c12502955",
+          "bytes": 205861,
+          "kept": true
+        },
+        "png": {
+          "file": "paid-stamp-traced.png",
+          "sha256": "797133a4924d2f1ea4d109bffbdc0213afa66fb60fa0209855f6d151f6c8e3e3",
+          "bytes": 56948,
+          "kept": true
+        }
+      }
+    },
+    "wordcraft-handout": {
+      "producer": "wordcraft-cli 0.19.1",
+      "outputs": {
+        "png": {
+          "file": "handout.png",
+          "sha256": "b8781761e25f7e7886a21a8827ba2570c0bc8ec5d925b8b4ed3c5754d52e3110",
+          "bytes": 165488,
+          "kept": true
+        },
+        "pdf": {
+          "file": "handout.pdf",
+          "sha256": "015b1b2262216e20ce4431af3d48e86d39a891fb03e02abf5929809850335878",
+          "bytes": 31834,
+          "kept": true,
+          "varies": "WordCraft writes the time it ran into the PDF (CreationDate and ModDate); SOURCE_DATE_EPOCH does not fix it."
+        }
+      }
+    }
+  }
+}

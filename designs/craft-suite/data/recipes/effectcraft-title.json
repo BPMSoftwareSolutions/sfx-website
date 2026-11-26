@@ -1,0 +1,2071 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "effectcraft",
+ "title": "Accepted isn't paid: title sequence",
+ "about": "The 5-second title for the episode: the words drop in letter by letter, a 3D envelope with a payroll sheet sits under a drifting camera, the ACCEPTED stamp slams down, and a clock hand runs Tuesday to Friday 09:00. A second render drops the background for a transparent overlay.",
+ "shows": "Text animators, a 3D layer scene under a keyframed camera, a null-rig stamp slam with eased keys and motion blur, and expressions that drive the clock hand, its green arc and the slam shake; H.264, WebM with alpha and a still from one recipe.",
+ "feeds": [
+  "film",
+  "infographic"
+ ],
+ "steps": [
+  {
+   "command": "comp.new",
+   "params": {
+    "name": "Title",
+    "width": 1280,
+    "height": 720,
+    "frameRate": 30,
+    "duration": 5,
+    "background": "#08090a"
+   }
+  },
+  {
+   "command": "comp.setSwitch",
+   "params": {
+    "switch": "motionBlur",
+    "value": true
+   }
+  },
+  {
+   "command": "comp.settings",
+   "params": {
+    "shutterAngle": 180,
+    "motionBlurSamples": 16
+   }
+  },
+  {
+   "command": "layer.newSolid",
+   "params": {
+    "name": "BG",
+    "color": "#08090a"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "Gradient Ramp",
+    "layers": [
+     "BG"
+    ]
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "BG",
+    "path": "effects/#1/shape",
+    "value": 1
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "BG",
+    "path": "effects/#1/start",
+    "value": [
+     640,
+     380
+    ]
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "BG",
+    "path": "effects/#1/startColor",
+    "value": "#1b1e24"
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "BG",
+    "path": "effects/#1/end",
+    "value": [
+     1280,
+     720
+    ]
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "BG",
+    "path": "effects/#1/endColor",
+    "value": "#08090a"
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "rounded",
+    "name": "Sheet",
+    "size": [
+     360,
+     230
+    ],
+    "fill": "#f7f8f8",
+    "position": [
+     470,
+     410,
+     70
+    ]
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "Sheet Text",
+    "text": "PAYROLL  \u00b7  TUE",
+    "size": 24,
+    "fill": "#0d0f11",
+    "position": [
+     470,
+     318,
+     64
+    ]
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "rounded",
+    "name": "Env Body",
+    "size": [
+     440,
+     280
+    ],
+    "fill": "#e2b53e",
+    "position": [
+     470,
+     480,
+     0
+    ]
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "polygon",
+    "name": "Env Flap",
+    "fill": "#e2b53e",
+    "stroke": "#0d0f11",
+    "strokeWidth": 5,
+    "position": [
+     470,
+     480,
+     -6
+    ]
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Env Flap",
+    "path": "contents/group/contents/star/points",
+    "value": 3
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Env Flap",
+    "path": "contents/group/contents/star/outerRadius",
+    "value": 254
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Env Flap",
+    "path": "contents/group/contents/star/rotation",
+    "value": 180
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Env Flap",
+    "path": "contents/group/transform/scale",
+    "value": [
+     100,
+     40
+    ]
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Env Flap",
+    "path": "contents/group/transform/position",
+    "value": [
+     0,
+     -89
+    ]
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "ellipse",
+    "name": "Env Seal",
+    "size": [
+     64,
+     64
+    ],
+    "fill": "#5e6ad2",
+    "stroke": "#0d0f11",
+    "strokeWidth": 4,
+    "position": [
+     470,
+     476,
+     -14
+    ]
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Sheet"
+    ],
+    "switch": "threeD",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Sheet Text"
+    ],
+    "switch": "threeD",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Env Body"
+    ],
+    "switch": "threeD",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Env Flap"
+    ],
+    "switch": "threeD",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Env Seal"
+    ],
+    "switch": "threeD",
+    "value": true
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Sheet",
+    "path": "transform/rotation",
+    "value": 4
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Sheet Text",
+    "path": "transform/rotation",
+    "value": 4
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "ellipse",
+    "name": "Clock Face",
+    "size": [
+     230,
+     230
+    ],
+    "fill": "#14161b",
+    "stroke": "#f7f8f8",
+    "strokeWidth": 6,
+    "position": [
+     1010,
+     480
+    ]
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "ellipse",
+    "name": "Clock Ticks",
+    "size": [
+     196,
+     196
+    ],
+    "fill": null,
+    "stroke": "#8a8f98",
+    "strokeWidth": 14,
+    "position": [
+     1010,
+     480
+    ]
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Clock Ticks",
+    "path": "contents/group/contents/stroke/dashes/dash",
+    "value": 3
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Clock Ticks",
+    "path": "contents/group/contents/stroke/dashes/gap",
+    "value": 46.6
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "ellipse",
+    "name": "Clock Arc",
+    "size": [
+     250,
+     250
+    ],
+    "fill": null,
+    "stroke": "#4ec9a0",
+    "strokeWidth": 10,
+    "position": [
+     1010,
+     480
+    ]
+   }
+  },
+  {
+   "command": "layer.addShapeItem",
+   "params": {
+    "layer": "Clock Arc",
+    "kind": "trim",
+    "group": "contents/group"
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "rect",
+    "name": "Clock Hand",
+    "size": [
+     9,
+     92
+    ],
+    "fill": "#e2b53e",
+    "position": [
+     1010,
+     480
+    ]
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Clock Hand",
+    "path": "contents/group/contents/rect/position",
+    "value": [
+     0,
+     -46
+    ]
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "ellipse",
+    "name": "Clock Pin",
+    "size": [
+     22,
+     22
+    ],
+    "fill": "#f7f8f8",
+    "position": [
+     1010,
+     480
+    ]
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "Clock Tue",
+    "text": "TUE",
+    "size": 28,
+    "fill": "#8a8f98",
+    "position": [
+     915,
+     640
+    ]
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "Clock Fri",
+    "text": "FRI 09:00",
+    "size": 28,
+    "fill": "#4ec9a0",
+    "position": [
+     1080,
+     640
+    ]
+   }
+  },
+  {
+   "command": "layer.newNull",
+   "params": {
+    "name": "Stamp Rig"
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "rounded",
+    "name": "Stamp Box",
+    "size": [
+     330,
+     96
+    ],
+    "fill": null,
+    "stroke": "#2a2f6b",
+    "strokeWidth": 10,
+    "position": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "Stamp Word",
+    "text": "ACCEPTED",
+    "size": 62,
+    "fill": "#2a2f6b",
+    "position": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "layer.setParent",
+   "params": {
+    "layers": [
+     "Stamp Box",
+     "Stamp Word"
+    ],
+    "parent": "Stamp Rig",
+    "compensate": false
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Stamp Rig"
+    ],
+    "switch": "threeD",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Stamp Box"
+    ],
+    "switch": "threeD",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Stamp Word"
+    ],
+    "switch": "threeD",
+    "value": true
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/anchor",
+    "value": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/position",
+    "value": [
+     470,
+     550,
+     -60
+    ]
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "ellipse",
+    "name": "Impact Ring",
+    "size": [
+     240,
+     240
+    ],
+    "fill": null,
+    "stroke": "#8b93f0",
+    "strokeWidth": 8,
+    "position": [
+     470,
+     550,
+     -60
+    ]
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Impact Ring"
+    ],
+    "switch": "threeD",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "Title",
+    "text": "Accepted isn't paid",
+    "size": 92,
+    "fill": "#f7f8f8",
+    "position": [
+     640,
+     120
+    ]
+   }
+  },
+  {
+   "command": "layer.addTextAnimator",
+   "params": {
+    "layer": "Title",
+    "properties": [
+     "position",
+     "opacity"
+    ],
+    "name": "Drop In"
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "Subtitle",
+    "text": "Payroll is accepted at once. Payday is Friday morning.",
+    "size": 30,
+    "fill": "#8a8f98",
+    "position": [
+     640,
+     178
+    ]
+   }
+  },
+  {
+   "command": "layer.newCamera",
+   "params": {
+    "name": "Cam",
+    "type": "twoNode"
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Stamp Box"
+    ],
+    "switch": "motionBlur",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Stamp Word"
+    ],
+    "switch": "motionBlur",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Impact Ring"
+    ],
+    "switch": "motionBlur",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Env Body"
+    ],
+    "switch": "motionBlur",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Env Flap"
+    ],
+    "switch": "motionBlur",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Sheet"
+    ],
+    "switch": "motionBlur",
+    "value": true
+   }
+  },
+  {
+   "command": "layer.setSwitch",
+   "params": {
+    "layers": [
+     "Title"
+    ],
+    "switch": "motionBlur",
+    "value": true
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Title",
+    "path": "text/animators/animator/properties/position",
+    "value": [
+     0,
+     -60
+    ]
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Title",
+    "path": "text/animators/animator/properties/opacity",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Title",
+    "path": "text/animators/animator/selectors/rangeSelector/start",
+    "time": 0.15,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Title",
+    "path": "text/animators/animator/selectors/rangeSelector/start",
+    "time": 1.25,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Title",
+      "path": "text/animators/animator/selectors/rangeSelector/start",
+      "time": 0.15
+     },
+     {
+      "layer": "Title",
+      "path": "text/animators/animator/selectors/rangeSelector/start",
+      "time": 1.25
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Title",
+    "path": "text/animators/animator/selectors/rangeSelector/advanced/smoothness",
+    "value": 100
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Subtitle",
+    "path": "transform/opacity",
+    "time": 0.9,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Subtitle",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Subtitle",
+      "path": "transform/opacity",
+      "time": 0.9
+     },
+     {
+      "layer": "Subtitle",
+      "path": "transform/opacity",
+      "time": 1.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Subtitle",
+    "path": "transform/position",
+    "time": 0.9,
+    "timeBase": "comp",
+    "value": [
+     640,
+     198,
+     0
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Subtitle",
+    "path": "transform/position",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": [
+     640,
+     178,
+     0
+    ]
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Subtitle",
+      "path": "transform/position",
+      "time": 0.9
+     },
+     {
+      "layer": "Subtitle",
+      "path": "transform/position",
+      "time": 1.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Env Body",
+    "path": "transform/opacity",
+    "time": 0.2,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Env Body",
+    "path": "transform/opacity",
+    "time": 0.8,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Env Body",
+      "path": "transform/opacity",
+      "time": 0.2
+     },
+     {
+      "layer": "Env Body",
+      "path": "transform/opacity",
+      "time": 0.8
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Env Flap",
+    "path": "transform/opacity",
+    "time": 0.2,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Env Flap",
+    "path": "transform/opacity",
+    "time": 0.8,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Env Flap",
+      "path": "transform/opacity",
+      "time": 0.2
+     },
+     {
+      "layer": "Env Flap",
+      "path": "transform/opacity",
+      "time": 0.8
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Env Seal",
+    "path": "transform/opacity",
+    "time": 0.2,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Env Seal",
+    "path": "transform/opacity",
+    "time": 0.8,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Env Seal",
+      "path": "transform/opacity",
+      "time": 0.2
+     },
+     {
+      "layer": "Env Seal",
+      "path": "transform/opacity",
+      "time": 0.8
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Sheet",
+    "path": "transform/opacity",
+    "time": 0.4,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Sheet",
+    "path": "transform/opacity",
+    "time": 0.9,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Sheet",
+      "path": "transform/opacity",
+      "time": 0.4
+     },
+     {
+      "layer": "Sheet",
+      "path": "transform/opacity",
+      "time": 0.9
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Sheet Text",
+    "path": "transform/opacity",
+    "time": 0.4,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Sheet Text",
+    "path": "transform/opacity",
+    "time": 0.9,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Sheet Text",
+      "path": "transform/opacity",
+      "time": 0.4
+     },
+     {
+      "layer": "Sheet Text",
+      "path": "transform/opacity",
+      "time": 0.9
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Sheet",
+    "path": "transform/position",
+    "time": 0.4,
+    "timeBase": "comp",
+    "value": [
+     470,
+     470,
+     70
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Sheet",
+    "path": "transform/position",
+    "time": 1.3,
+    "timeBase": "comp",
+    "value": [
+     470,
+     410,
+     70
+    ]
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Sheet",
+      "path": "transform/position",
+      "time": 0.4
+     },
+     {
+      "layer": "Sheet",
+      "path": "transform/position",
+      "time": 1.3
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Sheet Text",
+    "path": "transform/position",
+    "time": 0.4,
+    "timeBase": "comp",
+    "value": [
+     470,
+     378,
+     64
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Sheet Text",
+    "path": "transform/position",
+    "time": 1.3,
+    "timeBase": "comp",
+    "value": [
+     470,
+     318,
+     64
+    ]
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Sheet Text",
+      "path": "transform/position",
+      "time": 0.4
+     },
+     {
+      "layer": "Sheet Text",
+      "path": "transform/position",
+      "time": 1.3
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/scale",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": [
+     180,
+     180,
+     180
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/scale",
+    "time": 1.8,
+    "timeBase": "comp",
+    "value": [
+     100,
+     100,
+     100
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/scale",
+    "time": 1.88,
+    "timeBase": "comp",
+    "value": [
+     108,
+     108,
+     108
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/scale",
+    "time": 2.02,
+    "timeBase": "comp",
+    "value": [
+     100,
+     100,
+     100
+    ]
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/scale",
+      "time": 1.5
+     },
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/scale",
+      "time": 1.8
+     },
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/scale",
+      "time": 1.88
+     },
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/scale",
+      "time": 2.02
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "keys.setEase",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/scale",
+    "time": 1.5,
+    "side": "out",
+    "speed": 0,
+    "influence": 75
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/rotation",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": -38
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/rotation",
+    "time": 1.8,
+    "timeBase": "comp",
+    "value": -14
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/rotation",
+    "time": 1.88,
+    "timeBase": "comp",
+    "value": -11
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/rotation",
+    "time": 2.02,
+    "timeBase": "comp",
+    "value": -14
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/rotation",
+      "time": 1.5
+     },
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/rotation",
+      "time": 1.8
+     },
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/rotation",
+      "time": 1.88
+     },
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/rotation",
+      "time": 2.02
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/position",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": [
+     470,
+     550,
+     -620
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/position",
+    "time": 1.8,
+    "timeBase": "comp",
+    "value": [
+     470,
+     550,
+     -60
+    ]
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/position",
+      "time": 1.5
+     },
+     {
+      "layer": "Stamp Rig",
+      "path": "transform/position",
+      "time": 1.8
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "keys.setEase",
+   "params": {
+    "layer": "Stamp Rig",
+    "path": "transform/position",
+    "time": 1.5,
+    "side": "out",
+    "speed": 0,
+    "influence": 75
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Box",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Box",
+    "path": "transform/opacity",
+    "time": 1.56,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Stamp Box",
+      "path": "transform/opacity",
+      "time": 1.5
+     },
+     {
+      "layer": "Stamp Box",
+      "path": "transform/opacity",
+      "time": 1.56
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEaseOut",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Word",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Stamp Word",
+    "path": "transform/opacity",
+    "time": 1.56,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Stamp Word",
+      "path": "transform/opacity",
+      "time": 1.5
+     },
+     {
+      "layer": "Stamp Word",
+      "path": "transform/opacity",
+      "time": 1.56
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEaseOut",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Impact Ring",
+    "path": "transform/scale",
+    "time": 1.8,
+    "timeBase": "comp",
+    "value": [
+     40,
+     40,
+     100
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Impact Ring",
+    "path": "transform/scale",
+    "time": 2.6,
+    "timeBase": "comp",
+    "value": [
+     210,
+     210,
+     100
+    ]
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Impact Ring",
+      "path": "transform/scale",
+      "time": 1.8
+     },
+     {
+      "layer": "Impact Ring",
+      "path": "transform/scale",
+      "time": 2.6
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEaseOut",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Impact Ring",
+    "path": "transform/opacity",
+    "time": 1.7667,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Impact Ring",
+    "path": "transform/opacity",
+    "time": 1.8,
+    "timeBase": "comp",
+    "value": 90
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Impact Ring",
+    "path": "transform/opacity",
+    "time": 2.6,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Impact Ring",
+      "path": "transform/opacity",
+      "time": 1.7667
+     },
+     {
+      "layer": "Impact Ring",
+      "path": "transform/opacity",
+      "time": 1.8
+     },
+     {
+      "layer": "Impact Ring",
+      "path": "transform/opacity",
+      "time": 2.6
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Face",
+    "path": "transform/opacity",
+    "time": 1,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Face",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Clock Face",
+      "path": "transform/opacity",
+      "time": 1
+     },
+     {
+      "layer": "Clock Face",
+      "path": "transform/opacity",
+      "time": 1.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Ticks",
+    "path": "transform/opacity",
+    "time": 1,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Ticks",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Clock Ticks",
+      "path": "transform/opacity",
+      "time": 1
+     },
+     {
+      "layer": "Clock Ticks",
+      "path": "transform/opacity",
+      "time": 1.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Arc",
+    "path": "transform/opacity",
+    "time": 1,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Arc",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Clock Arc",
+      "path": "transform/opacity",
+      "time": 1
+     },
+     {
+      "layer": "Clock Arc",
+      "path": "transform/opacity",
+      "time": 1.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Hand",
+    "path": "transform/opacity",
+    "time": 1,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Hand",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Clock Hand",
+      "path": "transform/opacity",
+      "time": 1
+     },
+     {
+      "layer": "Clock Hand",
+      "path": "transform/opacity",
+      "time": 1.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Pin",
+    "path": "transform/opacity",
+    "time": 1,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Pin",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Clock Pin",
+      "path": "transform/opacity",
+      "time": 1
+     },
+     {
+      "layer": "Clock Pin",
+      "path": "transform/opacity",
+      "time": 1.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Tue",
+    "path": "transform/opacity",
+    "time": 1,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Tue",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Clock Tue",
+      "path": "transform/opacity",
+      "time": 1
+     },
+     {
+      "layer": "Clock Tue",
+      "path": "transform/opacity",
+      "time": 1.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Fri",
+    "path": "transform/opacity",
+    "time": 1,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Clock Fri",
+    "path": "transform/opacity",
+    "time": 1.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Clock Fri",
+      "path": "transform/opacity",
+      "time": 1
+     },
+     {
+      "layer": "Clock Fri",
+      "path": "transform/opacity",
+      "time": 1.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.setExpression",
+   "params": {
+    "layer": "Clock Hand",
+    "path": "transform/rotation",
+    "expression": "ease(time, 1.6, 4.5, 0, 270)"
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Clock Arc",
+    "path": "contents/group/contents/trim/start",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.setExpression",
+   "params": {
+    "layer": "Clock Arc",
+    "path": "contents/group/contents/trim/end",
+    "expression": "thisComp.layer(\"Clock Hand\").transform.rotation / 3.6"
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Cam",
+    "path": "transform/position",
+    "time": 0,
+    "timeBase": "comp",
+    "value": [
+     330,
+     360,
+     -2200
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Cam",
+    "path": "transform/position",
+    "time": 5,
+    "timeBase": "comp",
+    "value": [
+     560,
+     380,
+     -1960
+    ]
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Cam",
+      "path": "transform/position",
+      "time": 0
+     },
+     {
+      "layer": "Cam",
+      "path": "transform/position",
+      "time": 5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Cam",
+    "path": "transform/poi",
+    "time": 0,
+    "timeBase": "comp",
+    "value": [
+     520,
+     440,
+     0
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Cam",
+    "path": "transform/poi",
+    "time": 5,
+    "timeBase": "comp",
+    "value": [
+     470,
+     420,
+     0
+    ]
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Cam",
+      "path": "transform/poi",
+      "time": 0
+     },
+     {
+      "layer": "Cam",
+      "path": "transform/poi",
+      "time": 5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.setExpression",
+   "params": {
+    "layer": "Cam",
+    "path": "transform/position",
+    "expression": "var d = Math.max(0, 2.5 - time); (time > 1.8 && d > 0) ? value + [Math.sin(time*95)*16*d, Math.cos(time*70)*12*d, 0] : value"
+   }
+  }
+ ],
+ "runs": [
+  [
+   "run",
+   "--commands",
+   "{steps}",
+   "--empty",
+   "--save-as",
+   "{work}/project.ecproj"
+  ],
+  [
+   "run",
+   "layer.setSwitch",
+   {
+    "layers": [
+     "BG"
+    ],
+    "switch": "video",
+    "value": false
+   },
+   "--project",
+   "{work}/project.ecproj",
+   "--save-as",
+   "{work}/overlay.ecproj"
+  ],
+  [
+   "render",
+   "--project",
+   "{work}/project.ecproj",
+   "--comp",
+   "Title",
+   "--out",
+   "{out:mp4}",
+   "--format",
+   "h264"
+  ],
+  [
+   "render",
+   "--project",
+   "{work}/overlay.ecproj",
+   "--comp",
+   "Title",
+   "--out",
+   "{out:alpha}",
+   "--format",
+   "webm",
+   "--channels",
+   "rgba"
+  ],
+  [
+   "render-frame",
+   "--project",
+   "{work}/project.ecproj",
+   "--comp",
+   "Title",
+   "--time",
+   "1.85",
+   "--out",
+   "{out:still}"
+  ]
+ ],
+ "outputs": {
+  "mp4": "title.mp4",
+  "alpha": "title-alpha.webm",
+  "still": "title-stamp.png"
+ }
+}

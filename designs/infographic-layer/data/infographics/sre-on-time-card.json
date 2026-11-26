@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "Q2", "vars": {"tone": "purple"}},
-    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "An hourglass: how long a partner's reply is waited for", "artwork": {"picture": {"asset": "sketch-tile-timeout"}}},
+    {"id": "portrait", "role": "node", "object": "plate-hourglass", "box": [12, 116, 530, 450], "label": "An hourglass on a dial: the 4 hours a batch has to be confirmed and reconciled", "artwork": {"ground": {"asset": "hourglass-ground"}, "sand-bottom": {"asset": "hourglass-sand-bottom"}, "sand-top": {"asset": "hourglass-sand-top"}, "glass": {"asset": "hourglass-glass"}, "frame": {"asset": "hourglass-frame"}}},
     {
       "id": "banner",
       "role": "header",
@@ -79,7 +79,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
     {"act": "on-time", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

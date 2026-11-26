@@ -1,0 +1,146 @@
+{
+  "$schema": "../contracts/page.draft.schema.json",
+  "title": "The Craft suite, learned",
+  "lede": "All seventeen storytold Craft apps, installed from their pinned releases and driven with no window by one runner from data recipes. Each app says what it is best at for our content, how we drive it, whether the same data makes the same bytes, and shows what it made for \"Accepted isn't paid\". Every piece names the pieces it was made from by their digests.",
+  "crumb": "Designs",
+  "themes": {
+    "default": "dark",
+    "list": [
+      {
+        "id": "dark",
+        "label": "Dark"
+      },
+      {
+        "id": "light",
+        "label": "Light"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "featured",
+      "heading": "The episode, made by the suite",
+      "about": "Pieces that chain the apps: each was made from the other apps' outputs by reference, never from copies."
+    },
+    {
+      "id": "chain",
+      "heading": "From the art to the film",
+      "about": "The apps in the order a piece travels through them. Each icon says what its app is best at; follow it to the app."
+    },
+    {
+      "id": "apps",
+      "heading": "The apps",
+      "about": "What each app is best at, how one runner drives it from a recipe, what tripped us, and every piece it made."
+    },
+    {
+      "id": "next",
+      "heading": "Where each one goes next",
+      "about": "The uses worth building into our layers, by the layer they feed."
+    }
+  ],
+  "order": [
+    "vectorcraft",
+    "photocraft",
+    "lightcraft",
+    "cadcraft",
+    "materialcraft",
+    "texturecraft",
+    "anicraft",
+    "effectcraft",
+    "soundcraft",
+    "filmcraft",
+    "figcraft",
+    "deckcraft",
+    "designcraft",
+    "gridcraft",
+    "wordcraft",
+    "pdfcraft",
+    "craft-anything"
+  ],
+  "featured": [
+    "filmcraft-episode",
+    "effectcraft-keyart-motion",
+    "designcraft-poster-episode",
+    "deckcraft-lesson-art",
+    "texturecraft-stamped-crate",
+    "vectorcraft-blueprint",
+    "pdfcraft-kit-full"
+  ],
+  "glyphs": {
+    "feeds": {
+      "infographic": "figure",
+      "scene": "cube",
+      "film": "play",
+      "dashboard": "gauge",
+      "studio": "learning",
+      "tabletop": "blocks",
+      "print": "page",
+      "agents": "loop"
+    },
+    "deterministic": "digest",
+    "mcp": "plug",
+    "handoff": "connect",
+    "proven": "check-circle",
+    "unproven": "uncertain",
+    "gotcha": "alert",
+    "input": "link",
+    "kept": "archive",
+    "remade": "refresh",
+    "varies": "history",
+    "notMade": "hourglass",
+    "drive": "braces",
+    "uses": "target",
+    "commands": "list",
+    "withheld": "eye-off"
+  },
+  "labels": {
+    "skip": "Skip to the content",
+    "themes": "Theme",
+    "sectionsNav": "Sections",
+    "holds": {
+      "yes": "Same bytes every run",
+      "with-settings": "Same bytes, with its settings",
+      "partly": "Same bytes for some outputs",
+      "no": "Its bytes vary",
+      "not-tested": "Not run twice"
+    },
+    "feeds": {
+      "infographic": "Infographic layer",
+      "scene": "Spatial scenes",
+      "film": "Episode films",
+      "dashboard": "SRE dashboard",
+      "studio": "Learning Studio",
+      "tabletop": "Tabletop",
+      "print": "Print",
+      "agents": "Agent loop"
+    },
+    "value": {
+      "high": "High value",
+      "medium": "Medium value",
+      "low": "Low value"
+    },
+    "commands": "{n} commands in its catalogue",
+    "mcp": "MCP: {n} tools",
+    "confined": "confined to folders",
+    "unconfined": "not confined to folders in this build",
+    "probed": "initialize and tools/list answered",
+    "unprobed": "not probed",
+    "drive": "How we drive it",
+    "same": "Same data, same bytes",
+    "uses": "For our content",
+    "handoffs": "Hand-offs",
+    "gotchas": "What tripped us",
+    "pieces": "What it made",
+    "noPieces": "No piece of its own yet.",
+    "made": "Made by {producer}",
+    "from": "Made from",
+    "notMade": "Not made on this machine yet: {command}",
+    "kept": "kept by its digest",
+    "remade": "made again from the data, not kept",
+    "varies": "its bytes vary: {why}",
+    "release": "{version} · {license}",
+    "withheld": "Icon withheld: {why}",
+    "open": "Open {file}",
+    "footer": "Every app is the release data/suite.json pins, checked against the release's own SHA-256 and its Developer ID signature (scripts/install.mjs). Every piece is a recipe in data/recipes made by scripts/craft.mjs; images, sound and documents are kept by their SHA-256 in data/made, video is made again from the data."
+  }
+}

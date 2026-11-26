@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "ERR", "vars": {"tone": "green"}},
-    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A ledger page, ruled for the accounts", "artwork": {"picture": {"asset": "ledger-paper"}}},
+    {"id": "portrait", "role": "node", "object": "plate-battery", "box": [12, 116, 530, 450], "label": "A battery of seven cells on a dial of 28 days: a failure spends the top cell, six are left", "artwork": {"ground": {"asset": "battery-ground"}, "body": {"asset": "battery-body"}, "cells": {"asset": "battery-cells"}, "cell-top": {"asset": "battery-cell-top"}, "cell-red": {"asset": "battery-cell-red"}, "glass": {"asset": "battery-glass"}, "caps": {"asset": "battery-caps"}}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "ERR", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Error budget left", "descriptor": "Allowed failures · The window shown · 28 days", "claim": "The Allowance"}, "vars": {"tone": "green"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "green"}},
     {"id": "objective", "role": "node", "object": "step-target", "box": [512.6, 193.5, 130, 165], "label": "Objective 99.90 %", "lines": ["Objective", "99.90 %"], "vars": {"tone": "green"}},
@@ -47,7 +47,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
     {"act": "counts", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

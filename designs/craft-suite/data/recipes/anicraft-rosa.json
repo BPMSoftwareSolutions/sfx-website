@@ -1,0 +1,1118 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "anicraft",
+ "title": "Rosa waiting",
+ "about": "Rosa waits at the payroll clock and taps her foot: a bone-rigged loop of her leg and forearm.",
+ "shows": "AniCraft bone armatures posed over keyframes as a seamless character loop.",
+ "feeds": [
+  "film",
+  "scene"
+ ],
+ "steps": [
+  {
+   "command": "doc.set_stage",
+   "params": {
+    "background": "#08090a"
+   }
+  },
+  {
+   "command": "layer.rename",
+   "params": {
+    "name": "room"
+   }
+  },
+  {
+   "command": "timeline.insert_frame",
+   "params": {
+    "layer": 1,
+    "frame": 47
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 24,
+    "y": 22,
+    "w": 592,
+    "h": 316,
+    "radius": 14,
+    "fill": "#0d0f11",
+    "stroke": "#1b1e24",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 24,
+    "y": 300,
+    "w": 592,
+    "h": 38,
+    "radius": 0,
+    "fill": "#1b1e24",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 24,
+    "y0": 300,
+    "x1": 616,
+    "y1": 300,
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 430,
+    "y": 60,
+    "w": 100,
+    "h": 100,
+    "fill": "#14161b",
+    "stroke": "#8b93f0",
+    "stroke_width": 4,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 480.0,
+    "y0": 70.0,
+    "x1": 480.0,
+    "y1": 64.0,
+    "stroke": "#f7f8f8",
+    "stroke_width": 3,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 500.0,
+    "y0": 75.35898384862244,
+    "x1": 503.0,
+    "y1": 70.16283142591581,
+    "stroke": "#8a8f98",
+    "stroke_width": 1.5,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 514.6410161513776,
+    "y0": 90.0,
+    "x1": 519.8371685740842,
+    "y1": 87.0,
+    "stroke": "#8a8f98",
+    "stroke_width": 1.5,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 520.0,
+    "y0": 110.0,
+    "x1": 526.0,
+    "y1": 110.0,
+    "stroke": "#f7f8f8",
+    "stroke_width": 3,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 514.6410161513776,
+    "y0": 130.0,
+    "x1": 519.8371685740842,
+    "y1": 133.0,
+    "stroke": "#8a8f98",
+    "stroke_width": 1.5,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 500.0,
+    "y0": 144.64101615137756,
+    "x1": 503.0,
+    "y1": 149.8371685740842,
+    "stroke": "#8a8f98",
+    "stroke_width": 1.5,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 480.0,
+    "y0": 150.0,
+    "x1": 480.0,
+    "y1": 156.0,
+    "stroke": "#f7f8f8",
+    "stroke_width": 3,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 460.0,
+    "y0": 144.64101615137753,
+    "x1": 457.0,
+    "y1": 149.83716857408416,
+    "stroke": "#8a8f98",
+    "stroke_width": 1.5,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 445.3589838486225,
+    "y0": 130.00000000000003,
+    "x1": 440.16283142591584,
+    "y1": 133.00000000000003,
+    "stroke": "#8a8f98",
+    "stroke_width": 1.5,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 440.0,
+    "y0": 110.00000000000001,
+    "x1": 434.0,
+    "y1": 110.00000000000001,
+    "stroke": "#f7f8f8",
+    "stroke_width": 3,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 445.3589838486225,
+    "y0": 90.0,
+    "x1": 440.16283142591584,
+    "y1": 87.0,
+    "stroke": "#8a8f98",
+    "stroke_width": 1.5,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 460.0,
+    "y0": 75.35898384862247,
+    "x1": 457.0,
+    "y1": 70.16283142591584,
+    "stroke": "#8a8f98",
+    "stroke_width": 1.5,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 480,
+    "y0": 110,
+    "x1": 480,
+    "y1": 74,
+    "stroke": "#f7f8f8",
+    "stroke_width": 3,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.line",
+   "params": {
+    "x0": 480,
+    "y0": 110,
+    "x1": 493.0,
+    "y1": 132.5166604983954,
+    "stroke": "#e2b53e",
+    "stroke_width": 4,
+    "cap": "round",
+    "object": true
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 475,
+    "y": 105,
+    "w": 10,
+    "h": 10,
+    "fill": "#e2b53e",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "rosa-back"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 214,
+    "y": 204,
+    "w": 20,
+    "h": 56,
+    "radius": 8,
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 214,
+    "y": 260,
+    "w": 18,
+    "h": 42,
+    "radius": 7,
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 210,
+    "y": 298,
+    "w": 34,
+    "h": 12,
+    "radius": 6,
+    "fill": "#8b93f0",
+    "stroke": null,
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     22,
+     23,
+     24
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "back-leg",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "rosa-body"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 216,
+    "y": 124,
+    "w": 46,
+    "h": 92,
+    "radius": 14,
+    "fill": "#5e6ad2",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 234,
+    "y": 112,
+    "w": 12,
+    "h": 14,
+    "radius": 4,
+    "fill": "#e2b53e",
+    "stroke": null,
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     29,
+     30
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "torso",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "rosa-head"
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 216,
+    "y": 68,
+    "w": 46,
+    "h": 46,
+    "fill": "#e2b53e",
+    "stroke": "#08090a",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.path",
+   "params": {
+    "d": "M214 96 C 214 60 260 54 264 92 L 264 100 C 254 80 232 76 214 100 Z",
+    "fill": "#2a2f6b",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "draw.ellipse",
+   "params": {
+    "x": 248,
+    "y": 88,
+    "w": 6,
+    "h": 6,
+    "fill": "#08090a",
+    "stroke": null,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     35,
+     36,
+     37
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "head",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "rosa-arm"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 232,
+    "y": 128,
+    "w": 18,
+    "h": 44,
+    "radius": 8,
+    "fill": "#5e6ad2",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     42
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "upper-arm",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 233,
+    "y": 170,
+    "w": 16,
+    "h": 42,
+    "radius": 8,
+    "fill": "#e2b53e",
+    "stroke": "#08090a",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     46
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "forearm",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "rosa-leg"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 238,
+    "y": 204,
+    "w": 22,
+    "h": 56,
+    "radius": 9,
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     51
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "thigh",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 240,
+    "y": 260,
+    "w": 18,
+    "h": 42,
+    "radius": 8,
+    "fill": "#1b1e24",
+    "stroke": "#8b93f0",
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     55
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "shin",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "draw.rect",
+   "params": {
+    "x": 234,
+    "y": 298,
+    "w": 40,
+    "h": 12,
+    "radius": 6,
+    "fill": "#9aa0ff",
+    "stroke": null,
+    "stroke_width": 2,
+    "object": true
+   }
+  },
+  {
+   "command": "element.select",
+   "params": {
+    "ids": [
+     59
+    ]
+   }
+  },
+  {
+   "command": "modify.convert_to_symbol",
+   "params": {
+    "name": "foot",
+    "kind": "graphic"
+   }
+  },
+  {
+   "command": "bone.add",
+   "params": {
+    "from": 33,
+    "to": 54,
+    "head": [
+     249,
+     206
+    ],
+    "tail": [
+     249,
+     260
+    ]
+   }
+  },
+  {
+   "command": "bone.add",
+   "params": {
+    "from": 54,
+    "to": 58,
+    "head": [
+     249,
+     260
+    ],
+    "tail": [
+     249,
+     302
+    ]
+   }
+  },
+  {
+   "command": "bone.add",
+   "params": {
+    "from": 58,
+    "to": 62,
+    "head": [
+     238,
+     305
+    ],
+    "tail": [
+     270,
+     305
+    ]
+   }
+  },
+  {
+   "command": "bone.add",
+   "params": {
+    "from": 33,
+    "to": 45,
+    "head": [
+     241,
+     134
+    ],
+    "tail": [
+     241,
+     172
+    ]
+   }
+  },
+  {
+   "command": "bone.add",
+   "params": {
+    "from": 45,
+    "to": 49,
+    "head": [
+     241,
+     172
+    ],
+    "tail": [
+     241,
+     212
+    ]
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 66,
+    "angle": 0,
+    "frame": 0
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 65,
+    "angle": 0,
+    "frame": 0
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 63,
+    "angle": 0,
+    "frame": 0
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 66,
+    "angle": -24,
+    "frame": 6
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 65,
+    "angle": -4,
+    "frame": 6
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 63,
+    "angle": 3,
+    "frame": 6
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 66,
+    "angle": 0,
+    "frame": 12
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 65,
+    "angle": 0,
+    "frame": 12
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 63,
+    "angle": 0,
+    "frame": 12
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 66,
+    "angle": -24,
+    "frame": 18
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 65,
+    "angle": -4,
+    "frame": 18
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 63,
+    "angle": 3,
+    "frame": 18
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 66,
+    "angle": 0,
+    "frame": 24
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 65,
+    "angle": 0,
+    "frame": 24
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 63,
+    "angle": 0,
+    "frame": 24
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 66,
+    "angle": -24,
+    "frame": 30
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 65,
+    "angle": -4,
+    "frame": 30
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 63,
+    "angle": 3,
+    "frame": 30
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 66,
+    "angle": 0,
+    "frame": 36
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 65,
+    "angle": 0,
+    "frame": 36
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 63,
+    "angle": 0,
+    "frame": 36
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 66,
+    "angle": -24,
+    "frame": 42
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 65,
+    "angle": -4,
+    "frame": 42
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 63,
+    "angle": 3,
+    "frame": 42
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 67,
+    "angle": 0,
+    "frame": 0
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 68,
+    "angle": 0,
+    "frame": 0
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 67,
+    "angle": 0,
+    "frame": 18
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 68,
+    "angle": 0,
+    "frame": 18
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 67,
+    "angle": 18,
+    "frame": 28
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 68,
+    "angle": -105,
+    "frame": 28
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 67,
+    "angle": 18,
+    "frame": 38
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 68,
+    "angle": -105,
+    "frame": 38
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 67,
+    "angle": 0,
+    "frame": 47
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 68,
+    "angle": 0,
+    "frame": 47
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 66,
+    "angle": 0,
+    "frame": 47
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 65,
+    "angle": 0,
+    "frame": 47
+   }
+  },
+  {
+   "command": "bone.pose",
+   "params": {
+    "bone": 63,
+    "angle": 0,
+    "frame": 47
+   }
+  },
+  {
+   "command": "layer.select",
+   "params": {
+    "layer": 34
+   }
+  },
+  {
+   "command": "timeline.create_motion_tween",
+   "params": {
+    "frame": 0,
+    "layer": 34
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 84.5,
+    "frame": 0,
+    "layer": 34
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 82.5,
+    "frame": 6,
+    "layer": 34
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 84.5,
+    "frame": 12,
+    "layer": 34
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 82.5,
+    "frame": 18,
+    "layer": 34
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 84.5,
+    "frame": 24,
+    "layer": 34
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 82.5,
+    "frame": 30,
+    "layer": 34
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 84.5,
+    "frame": 36,
+    "layer": 34
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 82.5,
+    "frame": 42,
+    "layer": 34
+   }
+  },
+  {
+   "command": "motion.set_key",
+   "params": {
+    "property": "y",
+    "value": 84.5,
+    "frame": 47,
+    "layer": 34
+   }
+  },
+  {
+   "command": "timeline.goto",
+   "params": {
+    "frame": 0
+   }
+  }
+ ],
+ "runs": [
+  [
+   "new",
+   "--out",
+   "{work}/doc.anicraft",
+   "--width",
+   "640",
+   "--height",
+   "360",
+   "--fps",
+   "24"
+  ],
+  [
+   "run",
+   "{work}/doc.anicraft",
+   "{steps}",
+   "--save",
+   "{work}/doc.anicraft"
+  ],
+  [
+   "gif",
+   "{work}/doc.anicraft",
+   "--out",
+   "{out:gif}",
+   "--overwrite",
+   "yes"
+  ],
+  [
+   "render",
+   "{work}/doc.anicraft",
+   "--frame",
+   "20",
+   "--out",
+   "{out:png}"
+  ]
+ ],
+ "outputs": {
+  "gif": "rosa.gif",
+  "png": "rosa.png"
+ }
+}

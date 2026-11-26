@@ -1,0 +1,57 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-headroom",
+  "kind": "mark",
+  "label": "Plate: the room left at the peak",
+  "meaning": "A card's picture in which headroom is measured: the pods light the capacity ceiling, the arrivals rise from the stage as a ridge, a flag lands on the busiest minute, and the room between it and the ceiling lights. Layers from data/crafted.",
+  "layer": "header",
+  "faces": [
+    {"id": "ground", "holds": "artwork", "required": true},
+    {"id": "pods", "holds": "artwork", "required": true},
+    {"id": "room", "holds": "artwork", "required": true},
+    {"id": "chart", "holds": "artwork", "required": true},
+    {"id": "stage", "holds": "artwork", "required": true},
+    {"id": "flag", "holds": "artwork", "required": true},
+    {"id": "ceiling", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
+    {"id": "room", "joint": "room", "image": {"face": "room", "fit": "fill"}},
+    {"id": "pods", "joint": "power", "image": {"face": "pods", "fit": "fill"}},
+    {"id": "chart", "joint": "rise", "image": {"face": "chart", "fit": "fill"}},
+    {"id": "stage", "image": {"face": "stage", "fit": "fill"}},
+    {"id": "flag", "joint": "flag", "image": {"face": "flag", "fit": "fill"}},
+    {"id": "ceiling", "joint": "capacity", "image": {"face": "ceiling", "fit": "fill"}},
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "power", "label": "The pods power up", "type": "light", "min": 0, "max": 1, "home": 0.55},
+      {"id": "capacity", "label": "The capacity lights", "type": "light", "min": 0, "max": 1, "home": 0.45},
+      {"id": "rise", "label": "The arrivals rise", "type": "prismatic", "axis": "y", "min": 0, "max": 100, "home": 100},
+      {"id": "drop", "label": "The flag drops onto the summit", "type": "prismatic", "axis": "y", "min": -60, "max": 0, "home": -60},
+      {"id": "flag", "label": "The busiest minute", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "drop"},
+      {"id": "room", "label": "The room left lights", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Measure the room at the peak",
+        "seconds": 11,
+        "keys": [
+          {"at": 0, "joints": {"power": 0.55, "capacity": 0.45, "rise": 100, "drop": -60, "flag": 0, "room": 0, "light": 0.6}},
+          {"at": 0.05, "joints": {"light": 0}},
+          {"at": 0.08, "joints": {"power": 0.55, "capacity": 0.45}},
+          {"at": 0.2, "joints": {"power": 1, "capacity": 1}},
+          {"at": 0.25, "joints": {"rise": 100}},
+          {"at": 0.5, "joints": {"rise": 0}},
+          {"at": 0.56, "joints": {"drop": -60, "flag": 0}},
+          {"at": 0.62, "joints": {"drop": 0, "flag": 1}},
+          {"at": 0.7, "joints": {"room": 0}},
+          {"at": 0.8, "joints": {"room": 1}},
+          {"at": 1, "joints": {"power": 1, "capacity": 1, "rise": 0, "drop": 0, "flag": 1, "room": 1}}
+        ]
+      }
+    }
+  }
+}

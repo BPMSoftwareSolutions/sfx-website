@@ -1,0 +1,60 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-gateway",
+  "kind": "mark",
+  "label": "Plate: every request through the gateway",
+  "meaning": "A card's picture in which every request is served: waves of requests (blue reads, a gold submission) stream through a gateway arch, its field brightening and its green lamp pulsing as each wave passes. Layers from data/crafted.",
+  "layer": "header",
+  "faces": [
+    {"id": "ground", "holds": "artwork", "required": true},
+    {"id": "stream", "holds": "artwork", "required": true},
+    {"id": "field", "holds": "artwork", "required": true},
+    {"id": "arch", "holds": "artwork", "required": true},
+    {"id": "lamp-base", "holds": "artwork", "required": true},
+    {"id": "lamp", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
+    {"id": "stream", "joint": "shown", "image": {"face": "stream", "fit": "fill"}},
+    {"id": "field", "joint": "field", "image": {"face": "field", "fit": "fill"}},
+    {"id": "arch", "image": {"face": "arch", "fit": "fill"}},
+    {"id": "lamp-base", "image": {"face": "lamp-base", "fit": "fill"}},
+    {"id": "lamp", "joint": "pulse", "image": {"face": "lamp", "fit": "fill"}},
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "flow", "label": "Requests stream through", "type": "prismatic", "axis": "x", "min": 0, "max": 100, "home": 0},
+      {"id": "shown", "label": "A wave of requests", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "flow"},
+      {"id": "field", "label": "The field brightens", "type": "light", "min": 0, "max": 1, "home": 0.6},
+      {"id": "pulse", "label": "The lamp pulses green", "type": "scale", "at": ["w * 240 / 530", "h * 92 / 450"], "min": 1, "max": 1.2, "home": 1},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Serve every request",
+        "seconds": 11,
+        "keys": [
+          {"at": 0, "joints": {"flow": 0, "shown": 1, "field": 0.6, "pulse": 1, "light": 0.6}},
+          {"at": 0.04, "joints": {"shown": 0, "light": 0}},
+          {"at": 0.08, "joints": {"flow": 0, "shown": 1}},
+          {"at": 0.2, "joints": {"field": 1, "pulse": 1.2}},
+          {"at": 0.3, "joints": {"field": 0.6, "pulse": 1, "shown": 1}},
+          {"at": 0.34, "joints": {"flow": 100, "shown": 0}},
+          {"at": 0.35, "joints": {"flow": 0}},
+          {"at": 0.38, "joints": {"shown": 1}},
+          {"at": 0.5, "joints": {"field": 1, "pulse": 1.2}},
+          {"at": 0.6, "joints": {"field": 0.6, "pulse": 1, "shown": 1}},
+          {"at": 0.64, "joints": {"flow": 100, "shown": 0}},
+          {"at": 0.65, "joints": {"flow": 0}},
+          {"at": 0.68, "joints": {"shown": 1}},
+          {"at": 0.8, "joints": {"field": 1, "pulse": 1.2}},
+          {"at": 0.9, "joints": {"field": 0.6, "pulse": 1, "shown": 1}},
+          {"at": 0.94, "joints": {"flow": 100, "shown": 0}},
+          {"at": 0.95, "joints": {"flow": 0}},
+          {"at": 1, "joints": {"flow": 0, "shown": 1, "field": 0.6, "pulse": 1}}
+        ]
+      }
+    }
+  }
+}

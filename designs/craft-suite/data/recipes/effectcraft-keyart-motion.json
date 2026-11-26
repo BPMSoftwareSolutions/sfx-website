@@ -1,0 +1,109 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "effectcraft",
+ "title": "Accepted isn't paid: key art in motion",
+ "about": "The episode's key art brought to life for four seconds: the title settles in, the ACCEPTED stamp slams onto the payroll envelope, the glow flashes on impact and then pulses, the Tue to Fri clock sweeps and the SLO chip arrives.",
+ "shows": "PhotoCraft's layered PSD imported into EffectCraft as a composition (file.import importAs composition), one layer per PhotoCraft layer with names kept, then animated layer by layer with easy-eased keyframes and motion blur: no art redrawn.",
+ "feeds": [
+  "film",
+  "infographic"
+ ],
+ "inputs": {
+  "psd": {
+   "recipe": "photocraft-key-art",
+   "output": "psd"
+  }
+ },
+ "steps": [
+  {"command": "file.import", "params": {"paths": ["{in:psd}"], "importAs": "composition"}},
+  {"command": "comp.open", "params": {"comp": "key"}},
+  {"command": "comp.settings", "params": {"comp": "key", "frameRate": 30, "duration": 4, "background": "#08090a"}},
+  {"command": "comp.setSwitch", "params": {"switch": "motionBlur", "value": true}},
+  {"command": "prop.set", "params": {"layer": "Stamp ACCEPTED", "path": "transform/anchor", "value": [462, 443]}},
+  {"command": "prop.set", "params": {"layer": "Stamp ACCEPTED", "path": "transform/position", "value": [462, 443]}},
+  {"command": "prop.set", "params": {"layer": "Envelope seal", "path": "transform/anchor", "value": [345, 382]}},
+  {"command": "prop.set", "params": {"layer": "Envelope seal", "path": "transform/position", "value": [345, 382]}},
+  {"command": "prop.set", "params": {"layer": "Glow", "path": "transform/anchor", "value": [345, 365]}},
+  {"command": "prop.set", "params": {"layer": "Glow", "path": "transform/position", "value": [345, 365]}},
+  {"command": "prop.set", "params": {"layer": "Clock minute hand", "path": "transform/anchor", "value": [744, 520]}},
+  {"command": "prop.set", "params": {"layer": "Clock minute hand", "path": "transform/position", "value": [744, 520]}},
+  {"command": "layer.newSolid", "params": {"name": "Ground grade", "color": "#08090a"}},
+  {"command": "layer.arrange", "params": {"layers": ["Ground grade"], "to": "back"}},
+  {"command": "layer.arrange", "params": {"layers": ["Ground grade"], "to": "forward"}},
+  {"command": "layer.arrange", "params": {"layers": ["Ground grade"], "to": "forward"}},
+  {"command": "prop.set", "params": {"layer": "Ground grade", "path": "transform/opacity", "value": 55}},
+  {"command": "layer.setSwitch", "params": {"layers": ["Stamp ACCEPTED", "Envelope seal", "Title"], "switch": "motionBlur", "value": true}},
+
+  {"command": "prop.addKey", "params": {"layer": "Title", "path": "transform/position", "time": 0.1, "timeBase": "comp", "value": [640, 398]}},
+  {"command": "prop.addKey", "params": {"layer": "Title", "path": "transform/position", "time": 1.1, "timeBase": "comp", "value": [640, 360]}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Title", "path": "transform/position", "time": 0.1}, {"layer": "Title", "path": "transform/position", "time": 1.1}], "timeBase": "comp"}},
+  {"command": "keys.easyEase", "params": {}},
+  {"command": "prop.addKey", "params": {"layer": "Title", "path": "transform/opacity", "time": 0.1, "timeBase": "comp", "value": 0}},
+  {"command": "prop.addKey", "params": {"layer": "Title", "path": "transform/opacity", "time": 0.7, "timeBase": "comp", "value": 100}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Title", "path": "transform/opacity", "time": 0.1}, {"layer": "Title", "path": "transform/opacity", "time": 0.7}], "timeBase": "comp"}},
+  {"command": "keys.easyEaseOut", "params": {}},
+  {"command": "prop.addKey", "params": {"layer": "Subtitle", "path": "transform/opacity", "time": 0.6, "timeBase": "comp", "value": 0}},
+  {"command": "prop.addKey", "params": {"layer": "Subtitle", "path": "transform/opacity", "time": 1.2, "timeBase": "comp", "value": 100}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Subtitle", "path": "transform/opacity", "time": 0.6}, {"layer": "Subtitle", "path": "transform/opacity", "time": 1.2}], "timeBase": "comp"}},
+  {"command": "keys.easyEase", "params": {}},
+
+  {"command": "prop.addKey", "params": {"layer": "Stamp ACCEPTED", "path": "transform/scale", "time": 0.8, "timeBase": "comp", "value": [280, 280]}},
+  {"command": "prop.addKey", "params": {"layer": "Stamp ACCEPTED", "path": "transform/scale", "time": 1.1, "timeBase": "comp", "value": [100, 100]}},
+  {"command": "prop.addKey", "params": {"layer": "Stamp ACCEPTED", "path": "transform/scale", "time": 1.2, "timeBase": "comp", "value": [107, 107]}},
+  {"command": "prop.addKey", "params": {"layer": "Stamp ACCEPTED", "path": "transform/scale", "time": 1.4, "timeBase": "comp", "value": [100, 100]}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Stamp ACCEPTED", "path": "transform/scale", "time": 0.8}, {"layer": "Stamp ACCEPTED", "path": "transform/scale", "time": 1.1}, {"layer": "Stamp ACCEPTED", "path": "transform/scale", "time": 1.2}, {"layer": "Stamp ACCEPTED", "path": "transform/scale", "time": 1.4}], "timeBase": "comp"}},
+  {"command": "keys.easyEase", "params": {}},
+  {"command": "prop.addKey", "params": {"layer": "Stamp ACCEPTED", "path": "transform/rotation", "time": 0.8, "timeBase": "comp", "value": -26}},
+  {"command": "prop.addKey", "params": {"layer": "Stamp ACCEPTED", "path": "transform/rotation", "time": 1.1, "timeBase": "comp", "value": 0}},
+  {"command": "prop.addKey", "params": {"layer": "Stamp ACCEPTED", "path": "transform/rotation", "time": 1.4, "timeBase": "comp", "value": 0}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Stamp ACCEPTED", "path": "transform/rotation", "time": 0.8}, {"layer": "Stamp ACCEPTED", "path": "transform/rotation", "time": 1.1}, {"layer": "Stamp ACCEPTED", "path": "transform/rotation", "time": 1.4}], "timeBase": "comp"}},
+  {"command": "keys.easyEase", "params": {}},
+  {"command": "prop.addKey", "params": {"layer": "Stamp ACCEPTED", "path": "transform/opacity", "time": 0.8, "timeBase": "comp", "value": 0}},
+  {"command": "prop.addKey", "params": {"layer": "Stamp ACCEPTED", "path": "transform/opacity", "time": 0.86, "timeBase": "comp", "value": 100}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Stamp ACCEPTED", "path": "transform/opacity", "time": 0.8}, {"layer": "Stamp ACCEPTED", "path": "transform/opacity", "time": 0.86}], "timeBase": "comp"}},
+  {"command": "keys.easyEaseOut", "params": {}},
+
+  {"command": "prop.addKey", "params": {"layer": "Envelope seal", "path": "transform/scale", "time": 1.1, "timeBase": "comp", "value": [100, 100]}},
+  {"command": "prop.addKey", "params": {"layer": "Envelope seal", "path": "transform/scale", "time": 1.2, "timeBase": "comp", "value": [88, 88]}},
+  {"command": "prop.addKey", "params": {"layer": "Envelope seal", "path": "transform/scale", "time": 1.5, "timeBase": "comp", "value": [100, 100]}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Envelope seal", "path": "transform/scale", "time": 1.1}, {"layer": "Envelope seal", "path": "transform/scale", "time": 1.2}, {"layer": "Envelope seal", "path": "transform/scale", "time": 1.5}], "timeBase": "comp"}},
+  {"command": "keys.easyEase", "params": {}},
+
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/opacity", "time": 0, "timeBase": "comp", "value": 38}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/opacity", "time": 1.1, "timeBase": "comp", "value": 38}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/opacity", "time": 1.2, "timeBase": "comp", "value": 90}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/opacity", "time": 1.8, "timeBase": "comp", "value": 42}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/opacity", "time": 2.6, "timeBase": "comp", "value": 72}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/opacity", "time": 3.3, "timeBase": "comp", "value": 42}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/opacity", "time": 3.95, "timeBase": "comp", "value": 72}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Glow", "path": "transform/opacity", "time": 0}, {"layer": "Glow", "path": "transform/opacity", "time": 1.1}, {"layer": "Glow", "path": "transform/opacity", "time": 1.2}, {"layer": "Glow", "path": "transform/opacity", "time": 1.8}, {"layer": "Glow", "path": "transform/opacity", "time": 2.6}, {"layer": "Glow", "path": "transform/opacity", "time": 3.3}, {"layer": "Glow", "path": "transform/opacity", "time": 3.95}], "timeBase": "comp"}},
+  {"command": "keys.easyEase", "params": {}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/scale", "time": 1.1, "timeBase": "comp", "value": [100, 100]}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/scale", "time": 1.2, "timeBase": "comp", "value": [109, 109]}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/scale", "time": 1.8, "timeBase": "comp", "value": [100, 100]}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/scale", "time": 2.6, "timeBase": "comp", "value": [104, 104]}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/scale", "time": 3.3, "timeBase": "comp", "value": [100, 100]}},
+  {"command": "prop.addKey", "params": {"layer": "Glow", "path": "transform/scale", "time": 3.95, "timeBase": "comp", "value": [104, 104]}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Glow", "path": "transform/scale", "time": 1.1}, {"layer": "Glow", "path": "transform/scale", "time": 1.2}, {"layer": "Glow", "path": "transform/scale", "time": 1.8}, {"layer": "Glow", "path": "transform/scale", "time": 2.6}, {"layer": "Glow", "path": "transform/scale", "time": 3.3}, {"layer": "Glow", "path": "transform/scale", "time": 3.95}], "timeBase": "comp"}},
+  {"command": "keys.easyEase", "params": {}},
+
+  {"command": "prop.addKey", "params": {"layer": "Clock minute hand", "path": "transform/rotation", "time": 1.4, "timeBase": "comp", "value": 0}},
+  {"command": "prop.addKey", "params": {"layer": "Clock minute hand", "path": "transform/rotation", "time": 3.6, "timeBase": "comp", "value": 360}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Clock minute hand", "path": "transform/rotation", "time": 1.4}, {"layer": "Clock minute hand", "path": "transform/rotation", "time": 3.6}], "timeBase": "comp"}},
+  {"command": "keys.easyEase", "params": {}},
+
+  {"command": "prop.addKey", "params": {"layer": "Chip at risk", "path": "transform/opacity", "time": 2.2, "timeBase": "comp", "value": 0}},
+  {"command": "prop.addKey", "params": {"layer": "Chip at risk", "path": "transform/opacity", "time": 2.7, "timeBase": "comp", "value": 100}},
+  {"command": "keys.select", "params": {"keys": [{"layer": "Chip at risk", "path": "transform/opacity", "time": 2.2}, {"layer": "Chip at risk", "path": "transform/opacity", "time": 2.7}], "timeBase": "comp"}},
+  {"command": "keys.easyEase", "params": {}}
+ ],
+ "runs": [
+  ["run", "--commands", "{steps}", "--empty", "--save-as", "{work}/project.ecproj"],
+  ["render", "--project", "{work}/project.ecproj", "--comp", "key", "--out", "{out:mp4}", "--format", "h264"],
+  ["render-frame", "--project", "{work}/project.ecproj", "--comp", "key", "--time", "3.4", "--out", "{out:still}"]
+ ],
+ "outputs": {
+  "mp4": "keyart-motion.mp4",
+  "still": "keyart-motion.png"
+ }
+}

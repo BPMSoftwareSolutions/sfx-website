@@ -1,0 +1,139 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "pdfcraft",
+ "title": "Facilitator kit",
+ "about": "The facilitator kit for Accepted isn't paid: the handout and the settlement week sheet combined into one bookmarked PDF with title, author and a page footer, and page 1 rendered to a PNG.",
+ "shows": "PdfCraft combines two other apps' PDFs by reference, labels them (title, author, language, bookmarks, footer) and renders a page.",
+ "feeds": [
+  "print",
+  "tabletop"
+ ],
+ "inputs": {
+  "handout": {
+   "recipe": "wordcraft-handout",
+   "output": "pdf"
+  },
+  "week": {
+   "recipe": "gridcraft-week",
+   "output": "pdf"
+  }
+ },
+ "steps": [
+  {
+   "command": "doc_combine",
+   "params": {
+    "paths": [
+     "{in:handout}",
+     "{in:week}"
+    ],
+    "out": "{work}/kit-raw.pdf",
+    "open": true
+   }
+  },
+  {
+   "command": "doc_set_info",
+   "params": {
+    "doc": 1,
+    "key": "Title",
+    "value": "Accepted isn't paid: facilitator kit"
+   }
+  },
+  {
+   "command": "doc_set_info",
+   "params": {
+    "doc": 1,
+    "key": "Author",
+    "value": "SideFX Learning Studio"
+   }
+  },
+  {
+   "command": "doc_set_info",
+   "params": {
+    "doc": 1,
+    "key": "Subject",
+    "value": "Handout and settlement week sheet"
+   }
+  },
+  {
+   "command": "doc_set_info",
+   "params": {
+    "doc": 1,
+    "key": "Keywords",
+    "value": "settlement, SLO, accepted, paid, facilitator"
+   }
+  },
+  {
+   "command": "bookmark_add",
+   "params": {
+    "doc": 1,
+    "title": "Handout",
+    "page": 1
+   }
+  },
+  {
+   "command": "bookmark_add",
+   "params": {
+    "doc": 1,
+    "title": "Settlement week sheet",
+    "page": 2
+   }
+  },
+  {
+   "command": "doc_header_footer",
+   "params": {
+    "doc": 1,
+    "footer_center": "Accepted isn't paid  |  <<Page 1 of n>>",
+    "font_size": 8,
+    "color": "#6c7078"
+   }
+  },
+  {
+   "command": "accessibility_fix",
+   "params": {
+    "doc": 1,
+    "rule": "primary-language",
+    "value": "en-US"
+   }
+  },
+  {
+   "command": "accessibility_check",
+   "params": {
+    "doc": 1
+   }
+  },
+  {
+   "command": "doc_save",
+   "params": {
+    "doc": 1,
+    "path": "{out:pdf}"
+   }
+  }
+ ],
+ "runs": [
+  [
+   "run",
+   "--script",
+   "{steps}",
+   "--root",
+   "{base}",
+   "--report"
+  ],
+  [
+   "render",
+   "{out:pdf}",
+   "--page",
+   "1",
+   "--dpi",
+   "144",
+   "--out",
+   "{out:png}"
+  ]
+ ],
+ "outputs": {
+  "pdf": {
+   "file": "facilitator-kit.pdf",
+   "varies": "The combined PDF differs by a few bytes near its /ID from run to run, and its handout page holds WordCraft's creation time."
+  },
+  "png": "kit-page1.png"
+ }
+}

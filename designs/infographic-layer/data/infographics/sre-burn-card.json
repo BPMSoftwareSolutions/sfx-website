@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "BURN", "vars": {"tone": "orange"}},
-    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A quiet phone beside a laptop", "artwork": {"picture": {"asset": "silent-pager"}}},
+    {"id": "portrait", "role": "node", "object": "plate-candle", "box": [12, 116, 530, 450], "label": "A candle burning down against 28 days: the pace the budget is spent at", "artwork": {"ground": {"asset": "candle-ground"}, "cup-back": {"asset": "candle-cup-back"}, "candle": {"asset": "candle-wax"}, "flame": {"asset": "candle-flame"}, "cup": {"asset": "candle-cup"}}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "BURN", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Burn rate", "descriptor": "Failed share · Allowed share · The pace", "claim": "The Pace"}, "vars": {"tone": "orange"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "orange"}},
     {"id": "fail", "role": "node", "object": "step-fail", "box": [512.6, 193.5, 130, 165], "label": "Submissions fail", "lines": ["Submissions", "fail"], "vars": {"tone": "orange"}},
@@ -47,7 +47,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
     {"act": "means", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

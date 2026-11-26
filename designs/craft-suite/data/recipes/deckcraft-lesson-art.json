@@ -1,0 +1,1592 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "deckcraft",
+ "title": "Accepted isn't paid: the lesson with the real art",
+ "about": "The three-slide lesson deck with the episode's finished art in it: PhotoCraft's key art fills the title slide, AniCraft's fork still sits on the fork slide, and FigCraft's SLO tiles stay on the promise slide.",
+ "shows": "DeckCraft placing three other Craft apps' PNGs by reference (PhotoCraft key art, AniCraft still, FigCraft tiles), entrance animations, a morph transition, transition frames and a .pptx that renders the same.",
+ "feeds": [
+  "studio",
+  "film",
+  "print"
+ ],
+ "inputs": {
+  "art": {
+   "recipe": "photocraft-key-art",
+   "output": "png"
+  },
+  "fork": {
+   "recipe": "anicraft-fork",
+   "output": "png"
+  },
+  "tile-ok": {
+   "recipe": "figcraft-slo-tile",
+   "output": "ok-png"
+  },
+  "tile-at-risk": {
+   "recipe": "figcraft-slo-tile",
+   "output": "at-risk-png"
+  },
+  "tile-breached": {
+   "recipe": "figcraft-slo-tile",
+   "output": "breached-png"
+  }
+ },
+ "steps": [
+  {
+   "command": "design.colors",
+   "params": {
+    "colors": {
+     "dk1": "#f7f8f8",
+     "lt1": "#08090a",
+     "dk2": "#8a8f98",
+     "lt2": "#14161b",
+     "accent1": "#5e6ad2",
+     "accent2": "#e2b53e",
+     "accent3": "#4ec9a0",
+     "accent4": "#ff8f8f",
+     "accent5": "#8b93f0",
+     "accent6": "#d08bf0",
+     "hlink": "#8b93f0",
+     "folHlink": "#d08bf0"
+    }
+   }
+  },
+  {
+   "command": "design.background",
+   "params": {
+    "color": "#08090a",
+    "all": true
+   }
+  },
+  {
+   "command": "file.properties",
+   "params": {
+    "title": "Accepted isn't paid",
+    "author": "SideFX studio (craft-suite experiment)",
+    "subject": "Rosa, Theo and the SLO customers care about"
+   }
+  },
+  {
+   "command": "edit.delete",
+   "params": {
+    "ids": [
+     258,
+     259
+    ]
+   }
+  },
+  {
+   "command": "insert.picture",
+   "params": {
+    "path": "{in:art}",
+    "rect": [
+     0,
+     0,
+     960,
+     540
+    ]
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "key-art",
+    "ids": [
+     261
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "fade",
+    "class": "entrance",
+    "ids": [
+     261
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "afterPrevious",
+    "duration": 900,
+    "ids": [
+     261
+    ]
+   }
+  },
+  {
+   "command": "slide.notes",
+   "params": {
+    "index": 0,
+    "text": "The key art is PhotoCraft's layered document, placed by reference from its recipe: the envelope under the ACCEPTED stamp, the Tue to Fri clock and the SLO at risk chip."
+   }
+  },
+  {
+   "command": "slide.new",
+   "params": {
+    "layout": "titleOnly",
+    "title": "x"
+   }
+  },
+  {
+   "command": "text.set",
+   "params": {
+    "id": 263,
+    "text": "The answer returns at once. The request goes on."
+   }
+  },
+  {
+   "command": "shape.setBounds",
+   "params": {
+    "x": 50,
+    "y": 30,
+    "w": 860,
+    "h": 80,
+    "ids": [
+     263
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     263
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 34
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "left"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "top"
+   }
+  },
+  {
+   "command": "transition.set",
+   "params": {
+    "kind": "fade",
+    "option": "throughBlack",
+    "duration": 900
+   }
+  },
+  {
+   "command": "shape.insert",
+   "params": {
+    "preset": "roundRect",
+    "rect": [
+     50,
+     250,
+     170,
+     80
+    ],
+    "text": "Rosa submits\npayroll"
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "service-machine",
+    "ids": [
+     264
+    ]
+   }
+  },
+  {
+   "command": "shape.fill",
+   "params": {
+    "color": "#5e6ad2",
+    "ids": [
+     264
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "none": true,
+    "ids": [
+     264
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     264
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 18
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "center"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "middle"
+   }
+  },
+  {
+   "command": "shape.insert",
+   "params": {
+    "preset": "roundRect",
+    "rect": [
+     330,
+     140,
+     190,
+     80
+    ],
+    "text": "Acknowledge\n\"accepted\""
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "ack",
+    "ids": [
+     265
+    ]
+   }
+  },
+  {
+   "command": "shape.fill",
+   "params": {
+    "color": "#1b1e24",
+    "ids": [
+     265
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#e2b53e",
+    "width": 3,
+    "ids": [
+     265
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     265
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 18
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "center"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "middle"
+   }
+  },
+  {
+   "command": "shape.insert",
+   "params": {
+    "preset": "roundRect",
+    "rect": [
+     690,
+     140,
+     190,
+     80
+    ],
+    "text": "Rosa sees\nACCEPTED"
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "seen",
+    "ids": [
+     266
+    ]
+   }
+  },
+  {
+   "command": "shape.fill",
+   "params": {
+    "color": "#1b1e24",
+    "ids": [
+     266
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#e2b53e",
+    "width": 3,
+    "ids": [
+     266
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     266
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 18
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "center"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "middle"
+   }
+  },
+  {
+   "command": "shape.insert",
+   "params": {
+    "preset": "roundRect",
+    "rect": [
+     330,
+     360,
+     190,
+     80
+    ],
+    "text": "Reconcile with\nthe bank"
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "reconcile",
+    "ids": [
+     267
+    ]
+   }
+  },
+  {
+   "command": "shape.fill",
+   "params": {
+    "color": "#1b1e24",
+    "ids": [
+     267
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#8b93f0",
+    "width": 3,
+    "ids": [
+     267
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     267
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 18
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "center"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "middle"
+   }
+  },
+  {
+   "command": "shape.insert",
+   "params": {
+    "preset": "roundRect",
+    "rect": [
+     690,
+     360,
+     190,
+     80
+    ],
+    "text": "Bank settles\nPAID"
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "bank",
+    "ids": [
+     268
+    ]
+   }
+  },
+  {
+   "command": "shape.fill",
+   "params": {
+    "color": "#1b1e24",
+    "ids": [
+     268
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#4ec9a0",
+    "width": 3,
+    "ids": [
+     268
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     268
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 18
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#4ec9a0"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "center"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "middle"
+   }
+  },
+  {
+   "command": "shape.insert",
+   "params": {
+    "preset": "diamond",
+    "rect": [
+     250,
+     250,
+     70,
+     80
+    ]
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "fork",
+    "ids": [
+     269
+    ]
+   }
+  },
+  {
+   "command": "shape.fill",
+   "params": {
+    "color": "#e2b53e",
+    "ids": [
+     269
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "none": true,
+    "ids": [
+     269
+    ]
+   }
+  },
+  {
+   "command": "shape.connect",
+   "params": {
+    "from": 264,
+    "to": 269,
+    "preset": "bentConnector3"
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#f7f8f8",
+    "width": 3,
+    "tail": "triangle",
+    "ids": [
+     270
+    ]
+   }
+  },
+  {
+   "command": "shape.connect",
+   "params": {
+    "from": 269,
+    "to": 265,
+    "preset": "bentConnector3"
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#e2b53e",
+    "width": 3,
+    "tail": "triangle",
+    "ids": [
+     271
+    ]
+   }
+  },
+  {
+   "command": "shape.connect",
+   "params": {
+    "from": 265,
+    "to": 266,
+    "preset": "bentConnector3"
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#e2b53e",
+    "width": 3,
+    "tail": "triangle",
+    "ids": [
+     272
+    ]
+   }
+  },
+  {
+   "command": "shape.connect",
+   "params": {
+    "from": 269,
+    "to": 267,
+    "preset": "bentConnector3"
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#8b93f0",
+    "width": 3,
+    "tail": "triangle",
+    "ids": [
+     273
+    ]
+   }
+  },
+  {
+   "command": "shape.connect",
+   "params": {
+    "from": 267,
+    "to": 268,
+    "preset": "bentConnector3"
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#4ec9a0",
+    "width": 3,
+    "tail": "triangle",
+    "ids": [
+     274
+    ]
+   }
+  },
+  {
+   "command": "insert.textBox",
+   "params": {
+    "rect": [
+     330,
+     108,
+     300,
+     26
+    ],
+    "text": "milliseconds"
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "t-fast",
+    "ids": [
+     275
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     275
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 14
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "left"
+   }
+  },
+  {
+   "command": "insert.textBox",
+   "params": {
+    "rect": [
+     330,
+     446,
+     420,
+     26
+    ],
+    "text": "minutes, hours, days: until Friday"
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "t-slow",
+    "ids": [
+     276
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     276
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 14
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#8b93f0"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "left"
+   }
+  },
+  {
+   "command": "insert.textBox",
+   "params": {
+    "rect": [
+     50,
+     490,
+     860,
+     28
+    ],
+    "text": "Both branches start together. Only the lower one decides whether Rosa is paid."
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "caption",
+    "ids": [
+     277
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     277
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 16
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#8a8f98"
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "left"
+   }
+  },
+  {
+   "command": "insert.picture",
+   "params": {
+    "path": "{in:fork}",
+    "rect": [
+     56,
+     124,
+     208,
+     117
+    ]
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "fork-still",
+    "ids": [
+     279
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#8b93f0",
+    "width": 2,
+    "ids": [
+     279
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "wipe",
+    "class": "entrance",
+    "option": "l",
+    "ids": [
+     265
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "withPrevious",
+    "duration": 500,
+    "ids": [
+     265
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "wipe",
+    "class": "entrance",
+    "option": "l",
+    "ids": [
+     271
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "withPrevious",
+    "duration": 500,
+    "ids": [
+     271
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "wipe",
+    "class": "entrance",
+    "option": "l",
+    "ids": [
+     272
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "withPrevious",
+    "duration": 500,
+    "ids": [
+     272
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "wipe",
+    "class": "entrance",
+    "option": "l",
+    "ids": [
+     267
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "withPrevious",
+    "duration": 500,
+    "ids": [
+     267
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "wipe",
+    "class": "entrance",
+    "option": "l",
+    "ids": [
+     273
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "withPrevious",
+    "duration": 500,
+    "ids": [
+     273
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "wipe",
+    "class": "entrance",
+    "option": "l",
+    "ids": [
+     274
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "afterPrevious",
+    "duration": 500,
+    "ids": [
+     274
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "wipe",
+    "class": "entrance",
+    "option": "l",
+    "ids": [
+     268
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "afterPrevious",
+    "duration": 500,
+    "ids": [
+     268
+    ]
+   }
+  },
+  {
+   "command": "slide.new",
+   "params": {
+    "layout": "titleOnly",
+    "title": "x"
+   }
+  },
+  {
+   "command": "text.set",
+   "params": {
+    "id": 281,
+    "text": "Paid by Friday 09:00 is the promise"
+   }
+  },
+  {
+   "command": "shape.setBounds",
+   "params": {
+    "x": 50,
+    "y": 30,
+    "w": 860,
+    "h": 80,
+    "ids": [
+     281
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     281
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 34
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "left"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "top"
+   }
+  },
+  {
+   "command": "transition.set",
+   "params": {
+    "kind": "morph",
+    "option": "objects",
+    "duration": 1200
+   }
+  },
+  {
+   "command": "shape.insert",
+   "params": {
+    "preset": "roundRect",
+    "rect": [
+     50,
+     215,
+     170,
+     80
+    ],
+    "text": "Settlement\nservice"
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "service-machine",
+    "ids": [
+     282
+    ]
+   }
+  },
+  {
+   "command": "shape.fill",
+   "params": {
+    "color": "#5e6ad2",
+    "ids": [
+     282
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "none": true,
+    "ids": [
+     282
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     282
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 18
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "center"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "middle"
+   }
+  },
+  {
+   "command": "shape.insert",
+   "params": {
+    "preset": "roundRect",
+    "rect": [
+     290,
+     130,
+     620,
+     110
+    ],
+    "text": "PAID by Friday 09:00"
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "bank",
+    "ids": [
+     283
+    ]
+   }
+  },
+  {
+   "command": "shape.fill",
+   "params": {
+    "color": "#1b1e24",
+    "ids": [
+     283
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#4ec9a0",
+    "width": 4,
+    "ids": [
+     283
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     283
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 36
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#4ec9a0"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "center"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "middle"
+   }
+  },
+  {
+   "command": "shape.insert",
+   "params": {
+    "preset": "roundRect",
+    "rect": [
+     290,
+     262,
+     620,
+     56
+    ],
+    "text": "ACCEPTED is only a receipt, not the promise"
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "ack",
+    "ids": [
+     284
+    ]
+   }
+  },
+  {
+   "command": "shape.fill",
+   "params": {
+    "color": "#1b1e24",
+    "ids": [
+     284
+    ]
+   }
+  },
+  {
+   "command": "shape.line",
+   "params": {
+    "color": "#e2b53e",
+    "width": 3,
+    "ids": [
+     284
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     284
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 18
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "center"
+   }
+  },
+  {
+   "command": "format.anchor",
+   "params": {
+    "anchor": "middle"
+   }
+  },
+  {
+   "command": "insert.picture",
+   "params": {
+    "path": "{in:tile-ok}",
+    "rect": [
+     290,
+     340,
+     190,
+     129
+    ]
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "slo-ok",
+    "ids": [
+     286
+    ]
+   }
+  },
+  {
+   "command": "insert.picture",
+   "params": {
+    "path": "{in:tile-at-risk}",
+    "rect": [
+     500,
+     340,
+     190,
+     129
+    ]
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "slo-at-risk",
+    "ids": [
+     288
+    ]
+   }
+  },
+  {
+   "command": "insert.picture",
+   "params": {
+    "path": "{in:tile-breached}",
+    "rect": [
+     710,
+     340,
+     190,
+     129
+    ]
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "slo-breached",
+    "ids": [
+     290
+    ]
+   }
+  },
+  {
+   "command": "insert.textBox",
+   "params": {
+    "rect": [
+     290,
+     482,
+     620,
+     30
+    ],
+    "text": "One tile, three states: the share of payrolls paid by Friday 09:00."
+   }
+  },
+  {
+   "command": "shape.rename",
+   "params": {
+    "name": "tile-caption",
+    "ids": [
+     291
+    ]
+   }
+  },
+  {
+   "command": "edit.select",
+   "params": {
+    "ids": [
+     291
+    ]
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 15
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "#8a8f98"
+   }
+  },
+  {
+   "command": "format.align",
+   "params": {
+    "align": "left"
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "zoom",
+    "class": "entrance",
+    "option": "in",
+    "ids": [
+     286
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "afterPrevious",
+    "duration": 400,
+    "ids": [
+     286
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "zoom",
+    "class": "entrance",
+    "option": "in",
+    "ids": [
+     288
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "afterPrevious",
+    "duration": 400,
+    "ids": [
+     288
+    ]
+   }
+  },
+  {
+   "command": "animation.set",
+   "params": {
+    "effect": "zoom",
+    "class": "entrance",
+    "option": "in",
+    "ids": [
+     290
+    ]
+   }
+  },
+  {
+   "command": "animation.timing",
+   "params": {
+    "start": "afterPrevious",
+    "duration": 400,
+    "ids": [
+     290
+    ]
+   }
+  },
+  {
+   "command": "slide.notes",
+   "params": {
+    "index": 2,
+    "text": "Theo chooses the SLI. Accepted is a receipt; paid by Friday 09:00 is the promise. The tile is FigCraft's, placed by reference from its recipe."
+   }
+  },
+  {
+   "command": "slide.go",
+   "params": {
+    "index": 0
+   }
+  }
+ ],
+ "runs": [
+  [
+   "run",
+   "--cmd-file",
+   "{steps}",
+   "--save",
+   "{work}/deck.deckcraft",
+   "--export",
+   "{out:pptx}"
+  ],
+  [
+   "render",
+   "{work}/deck.deckcraft",
+   "--all",
+   "--scale",
+   1.3333,
+   "{work}"
+  ],
+  [
+   "render-transition",
+   "{work}/deck.deckcraft",
+   "--slide",
+   2,
+   "--t",
+   "0.2,0.45,0.7,1",
+   "--width",
+   960,
+   "{work}/into-3.png"
+  ]
+ ],
+ "outputs": {
+  "pptx": "lesson-art.pptx",
+  "slide-1": "slide-01.png",
+  "slide-2": "slide-02.png",
+  "slide-3": "slide-03.png",
+  "into-3-a": "into-3-t0.200.png",
+  "into-3-b": "into-3-t0.450.png",
+  "into-3-c": "into-3-t0.700.png",
+  "into-3-d": "into-3-t1.000.png"
+ }
+}

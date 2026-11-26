@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "Q3", "vars": {"tone": "teal"}},
-    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A stack of settlement sheets, a tick across the top one", "artwork": {"picture": {"asset": "sketch-tile-batch"}}},
+    {"id": "portrait", "role": "node", "object": "plate-match", "box": [12, 116, 530, 450], "label": "A store receipt and a partner statement, matched line by line", "artwork": {"ground": {"asset": "match-ground"}, "receipt": {"asset": "match-receipt"}, "statement": {"asset": "match-statement"}, "pair-1": {"asset": "match-pair-1"}, "pair-2": {"asset": "match-pair-2"}, "pair-3": {"asset": "match-pair-3"}, "seal": {"asset": "match-seal"}}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "Q3", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Is the result correct?", "descriptor": "Posted once · Confirmed · Every line matched", "claim": "The Match"}, "vars": {"tone": "teal"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Checked", "vars": {"tone": "teal"}},
     {"id": "claim", "role": "node", "object": "step-find", "box": [512.6, 193.5, 130, 165], "label": "Find the claim", "lines": ["Find the", "claim"], "vars": {"tone": "teal"}},
@@ -47,7 +47,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
     {"act": "correct", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

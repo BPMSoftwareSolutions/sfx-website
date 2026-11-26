@@ -18,7 +18,7 @@
           "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
           "description": { "type": "string", "minLength": 1, "maxLength": 240 },
           "producer": { "type": "string", "minLength": 1, "maxLength": 120 },
-          "recipe": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "The recipe it is made from: <recipe>.json in the recipes folder of the set this catalog is (data/layer.json photocraft sets)." },
+          "recipe": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "The recipe it is made from: <recipe>.json in the recipes folder of a set this catalog is (data/layer.json photocraft sets, or its vectorcraft set, whose recipe makes one asset per named layer)." },
           "size": { "type": "array", "prefixItems": [{ "type": "integer", "minimum": 1 }, { "type": "integer", "minimum": 1 }], "minItems": 2, "maxItems": 2, "description": "Its width and height in pixels, as its recipe makes it." }
         }
       }

@@ -1,0 +1,62 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-match",
+  "kind": "mark",
+  "label": "Plate: every line matched",
+  "meaning": "A card's picture in which two records are matched: a beam scans down a store receipt and a partner statement, each pair of lines lights green and links as it passes, and a seal pops. Layers from data/crafted.",
+  "layer": "header",
+  "faces": [
+    {"id": "ground", "holds": "artwork", "required": true},
+    {"id": "receipt", "holds": "artwork", "required": true},
+    {"id": "statement", "holds": "artwork", "required": true},
+    {"id": "pair-1", "holds": "artwork", "required": true},
+    {"id": "pair-2", "holds": "artwork", "required": true},
+    {"id": "pair-3", "holds": "artwork", "required": true},
+    {"id": "seal", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
+    {"id": "receipt", "image": {"face": "receipt", "fit": "fill"}},
+    {"id": "statement", "image": {"face": "statement", "fit": "fill"}},
+    {"id": "pair-1", "joint": "p1", "image": {"face": "pair-1", "fit": "fill"}},
+    {"id": "pair-2", "joint": "p2", "image": {"face": "pair-2", "fit": "fill"}},
+    {"id": "pair-3", "joint": "p3", "image": {"face": "pair-3", "fit": "fill"}},
+    {"id": "beam", "joint": "beam", "path": {"d": "M0 0 H100 V100 H0 Z", "units": 100, "box": ["w * 56 / 530", "h * 78 / 450", "w * 418 / 530", "h * 5 / 450"]}, "fill": "$feature.white", "opacity": 0.9, "filter": "soft-glow"},
+    {"id": "seal", "joint": "seal", "image": {"face": "seal", "fit": "fill"}},
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "scan", "label": "The beam scans down both records", "type": "prismatic", "axis": "y", "min": 0, "max": 260, "home": 0},
+      {"id": "beam", "label": "The beam shines", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "scan"},
+      {"id": "p1", "label": "The first pair matches", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "p2", "label": "The second pair matches", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "p3", "label": "The third pair matches", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "pop", "label": "The seal presses", "type": "scale", "at": ["w * 240 / 530", "h * 364 / 450"], "min": 0.2, "max": 1.3, "home": 0.2},
+      {"id": "seal", "label": "Every line matched", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "pop"},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Match the records",
+        "seconds": 11,
+        "keys": [
+          {"at": 0, "joints": {"scan": 0, "beam": 0, "p1": 0, "p2": 0, "p3": 0, "pop": 0.2, "seal": 0, "light": 0}},
+          {"at": 0.05, "joints": {"beam": 1, "light": 0.6}},
+          {"at": 0.12, "joints": {"light": 0}},
+          {"at": 0.27, "joints": {"p1": 0}},
+          {"at": 0.31, "joints": {"p1": 1}},
+          {"at": 0.4, "joints": {"p2": 0}},
+          {"at": 0.44, "joints": {"p2": 1}},
+          {"at": 0.53, "joints": {"p3": 0}},
+          {"at": 0.57, "joints": {"p3": 1}},
+          {"at": 0.78, "joints": {"scan": 260, "beam": 1}},
+          {"at": 0.84, "joints": {"beam": 0, "pop": 0.2, "seal": 0}},
+          {"at": 0.9, "joints": {"pop": 1.25, "seal": 1}},
+          {"at": 0.96, "joints": {"pop": 1}},
+          {"at": 1, "joints": {"scan": 260, "beam": 0, "p1": 1, "p2": 1, "p3": 1, "pop": 1, "seal": 1}}
+        ]
+      }
+    }
+  }
+}

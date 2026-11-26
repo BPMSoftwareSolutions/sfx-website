@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What the recipes made (designs/craft-suite, draft)",
+  "description": "Written by scripts/craft.mjs: for each recipe it made, the CLI that made it (as its --version says), each output's file, SHA-256 and size, whether it is kept (data/made/<sha256>.<ext>) or made again from the data (video), and the digest of every input it was made from, so a piece names the exact bytes it composed by reference. --check makes every recipe again and compares. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "recipes"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/made.draft.schema.json"
+    },
+    "recipes": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{1,47}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "producer",
+          "outputs"
+        ],
+        "properties": {
+          "producer": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "outputs": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9-]{0,31}$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file",
+                "sha256",
+                "bytes",
+                "kept"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "bytes": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "kept": {
+                  "type": "boolean"
+                },
+                "varies": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Why its bytes change from run to run, as its recipe says."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

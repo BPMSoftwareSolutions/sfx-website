@@ -1,0 +1,428 @@
+{
+  "$schema": "../contracts/apps.draft.schema.json",
+  "learned": "2026-11-26",
+  "keep": ["png", "jpg", "svg", "wav", "pdf", "srt", "vtt"],
+  "timeout": 900,
+  "apps": {
+    "photocraft": {
+      "role": "raster",
+      "best": "Layered raster art from data: shapes, type with layer styles (bevel, shadow, glow), gradients, masks and blend modes, and data sets that re-skin one document into every state (accepted, paid) as separate PNGs.",
+      "headless": "One serve session reads JSON-line requests on stdin: doc.new, batch (a list of engine commands), doc.save to .pcraft, .psd or .png, doc.exportDataSets, doc.place. run --new … --cmd … --params … --out makes one flat file per call, as the infographic layer's art.mjs does.",
+      "commands": 1009,
+      "deterministic": { "holds": "with-settings", "how": "--no-gpu and --metadata none: the same steps gave identical .psd, .pcraft and every PNG, data-set PNGs included. A .pcraft stores its own file name, so it repeats only under the same name." },
+      "mcp": { "argv": "photocraft-cli mcp --no-gpu --automation-read-root <dir> --automation-write-root <dir>", "tools": 26, "confined": true, "verified": true },
+      "uses": [
+        { "use": "Key art and title plates for an episode, layered, with named layers other apps can animate.", "feeds": "film", "value": "high" },
+        { "use": "One document, every state: data sets export the accepted and paid versions (or ok, at risk, breached) as separate PNGs.", "feeds": "infographic", "value": "high" },
+        { "use": "Grading and finishing other apps' renders with adjustment layers; contact sheets of a set for review.", "feeds": "studio", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "effectcraft", "how": "Saved as a layered PSD, imported with file.import importAs composition: one layer per PhotoCraft layer, names kept. Rasterize shapes first.", "proven": true },
+        { "to": "effectcraft", "how": "A .pcraft imported directly: refused, \"unsupported media: … unrecognised format\" in 0.25.1, though EffectCraft's docs say it reads one.", "proven": false },
+        { "to": "filmcraft", "how": "PNG stills imported with file.import and placed on the timeline.", "proven": true },
+        { "to": "vectorcraft", "how": "A PhotoCraft raster traced into layered vector paths (imageTrace.makeAndExpand).", "proven": true }
+      ],
+      "gotchas": [
+        "A .pcraft repeats byte for byte only under the same file name: its manifest stores the name.",
+        "Shapes must be rasterized before a PSD goes to EffectCraft, or the PSD's vector masks clip strokes to half their width.",
+        "In serve, save and export paths are relative to the write root.",
+        "Working memory is sized to what the machine has free; a refusal is waited out and run again."
+      ],
+      "driver": {
+        "steps": { "form": "jsonl", "ext": ".jsonl", "key": "method", "params": "params", "count": "id" },
+        "runs": [{ "argv": ["serve", "--no-gpu", "--automation-read-root", "{base}", "--automation-write-root", "{work}"], "stdin": "{steps}" }],
+        "fail": "\"ok\":false",
+        "retry": { "match": "not enough working memory", "times": 12, "wait": 3 }
+      }
+    },
+    "lightcraft": {
+      "role": "photo",
+      "best": "Colour-graded photographic plates: a partial develop-settings file (light, mixer, grading, vignette, grain) or a built-in preset turns a photo into a teal night or blue-hour backdrop in about a second.",
+      "headless": "render <in> -o <out.png> --settings look.json develops one photo; run --demo <command> '{json}' … drives its library (the demo library is procedural, so there are no real photographs without our own).",
+      "commands": 392,
+      "deterministic": { "holds": "yes", "how": "render with the same settings gave identical PNGs, with or without --opt metadata=none; grain needs its seed set in the settings." },
+      "mcp": { "argv": "lightcraft-cli mcp --demo", "tools": 409, "confined": false, "verified": true },
+      "uses": [
+        { "use": "A graded backdrop plate under key art or a title, from our own photographs.", "feeds": "film", "value": "medium" },
+        { "use": "One look (a settings file) applied to every photo of an episode, so its plates match.", "feeds": "film", "value": "low" }
+      ],
+      "handoffs": [
+        { "to": "photocraft", "how": "A LightCraft render placed under the key art (doc.place) with a feathered mask.", "proven": true }
+      ],
+      "gotchas": [
+        "The demo library is procedural flat-vector landscapes, not photographs: its value for us is the grade, applied to our own images.",
+        "Folder confinement for its MCP server was not found."
+      ],
+      "driver": {
+        "steps": { "form": "argv", "ext": ".json", "each": ["{id}", "{params}"] },
+        "runs": [["run", "--demo", "{steps}"]]
+      }
+    },
+    "vectorcraft": {
+      "role": "vector",
+      "best": "Icons, marks and diagrams drawn from data, with live 3D (extrude, revolve, bevels, up to ten coloured lights), and variables with data sets that export one template in every state.",
+      "headless": "run --commands steps.json takes a JSON array of {command, params}; a step can use an earlier step's result as \"$N.id\"; document.export writes SVG, PNG, PDF, PSD or DXF from inside the steps. convert writes one artboard per call.",
+      "commands": 1430,
+      "deterministic": { "holds": "with-settings", "how": "SVG is identical run to run with no flags. PNG and .vectorcraft repeat once file.new is given a fixed created time (the PNG's Creation Time chunk). Use the bundled fonts (Source Sans 3, Inter) or outline text." },
+      "mcp": { "argv": "vectorcraft-cli mcp --automation-read-root <dir> --automation-write-root <dir>", "tools": 33, "confined": true, "verified": true },
+      "uses": [
+        { "use": "The episode's icon set (envelope, stamps, clock, bank, gauge) as SVG and 2x PNG, one artboard each.", "feeds": "infographic", "value": "high" },
+        { "use": "Data-driven tiles: text and visibility variables fed by a CSV, one export per row (ok, at risk, breached).", "feeds": "dashboard", "value": "high" },
+        { "use": "Shaded 3D heroes from flat art: a lathe-turned stamp, bevelled letters.", "feeds": "film", "value": "medium" },
+        { "use": "Face artwork for Spatial objects: a PNG printed on a box face.", "feeds": "scene", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "designcraft", "how": "PNG (and SVG, placed as vector) placed in a poster.", "proven": true },
+        { "to": "deckcraft", "how": "SVG placed on a slide draws a grey placeholder cross; the PNG works.", "proven": false },
+        { "to": "cadcraft", "how": "Reads CADCraft's DXF cleanly (live text, blocks as symbols); pattern hatches come in as boundaries.", "proven": true }
+      ],
+      "gotchas": [
+        "run --export x.svg writes only the first artboard; export one artboard at a time with convert --artboard N.",
+        "A 3D SVG is huge (20 MB at 96 segments): ship the PNG.",
+        "The wireframe 3D mode the docs describe is refused: unknown parameter `render`.",
+        "DXF export ignores --artboard and collapses stroke weights to hairlines."
+      ],
+      "driver": {
+        "steps": { "form": "json", "ext": ".json", "key": "command", "params": "params" },
+        "runs": [["run", "--commands", "{steps}"]]
+      }
+    },
+    "effectcraft": {
+      "role": "motion",
+      "best": "Motion graphics with an After Effects-style model: compositions, keyframes with easing, expressions, 3D layers and cameras, particles, motion blur, and templates rendered from a values file; alpha overlays for films.",
+      "headless": "run --commands steps.jsonl --empty --save-as project.ecproj builds the project from JSON Lines of {command, params}; render writes H.264, ProRes 4444, WebM with alpha, GIF or a PNG sequence; render-frame one PNG; --template T.ectemplate --values V.json renders a template.",
+      "commands": 766,
+      "deterministic": { "holds": "yes", "how": "No flags: the same commands gave an identical .ecproj, MP4, GIF and PNG (CPU renders, bundled fonts, fixed motion-blur samples, particle seeds set)." },
+      "mcp": { "argv": "effectcraft-cli mcp --empty --automation-read-root <dir> --automation-write-root <dir>", "tools": 27, "confined": true, "verified": true },
+      "uses": [
+        { "use": "Title sequences and the stamp slam: animated text, a 3D envelope under a moving camera, expression-driven clock.", "feeds": "film", "value": "high" },
+        { "use": "Templates as the parametric tile: one .ectemplate, one small values file per state or episode.", "feeds": "dashboard", "value": "high" },
+        { "use": "Transparent overlays (ProRes 4444, WebM alpha) for FilmCraft to composite.", "feeds": "film", "value": "high" }
+      ],
+      "handoffs": [
+        { "to": "photocraft", "how": "Imports PhotoCraft's layered PSD as a composition, one layer each.", "proven": true },
+        { "to": "anicraft", "how": "Imports AniCraft's Lottie export (file.importLottie) and renders it; filters are dropped.", "proven": true }
+      ],
+      "gotchas": [
+        "Any failing step aborts the whole run and nothing is saved.",
+        "A stroke-only shape needs fill:null or it gets a default blue fill.",
+        "JSX scripts only read files inside the project's folder and cannot write; the command file is the better fit for recipes."
+      ],
+      "driver": {
+        "steps": { "form": "jsonl", "ext": ".jsonl", "key": "command", "params": "params" },
+        "runs": [["run", "--commands", "{steps}", "--empty", "--save-as", "{work}/project.ecproj"]]
+      }
+    },
+    "anicraft": {
+      "role": "animation",
+      "best": "2D vector animation that acts things out: motion paths with orientation, multi-turn rotation, shape tweens that morph shape and colour, nested looping clips, bones, a keyframed camera, glow and shadow, sound events.",
+      "headless": "new --out doc.anicraft --width --height --fps, then run doc.anicraft steps.json --save doc.anicraft (a JSON array of {cmd, params}); gif, render-seq and render write the frames; file.export_lottie, export_svg, export_sprite_sheet, export_html, export_video and export_audio from the steps.",
+      "commands": 240,
+      "deterministic": { "holds": "yes", "how": "No flags: documents, PNG frames, GIFs, MP4 and WAV identical run to run and with one or all threads. Text uses system fonts (Arial), so another machine's fonts could change pixels." },
+      "mcp": { "argv": "anicraft-cli mcp <doc.anicraft> --automation-read-root <dir> --automation-write-root <dir>", "tools": 5, "confined": true, "verified": true },
+      "uses": [
+        { "use": "Steps that act out what they mean: a stamp slam with squash, a clock running Tuesday to Friday, envelopes flying a path.", "feeds": "infographic", "value": "high" },
+        { "use": "Machines with nested looping parts and a guided camera zoom, for episode inserts.", "feeds": "film", "value": "high" },
+        { "use": "Character loops on bones (Rosa waiting).", "feeds": "film", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "effectcraft", "how": "Lottie export imported and rendered; filters and symbol fades are approximated.", "proven": true },
+        { "to": "filmcraft", "how": "MP4 with audio imported at 24 fps; a PNG sequence comes in at 29.97 unless the sequence rate is set.", "proven": true }
+      ],
+      "gotchas": [
+        "The steps key is cmd (command or id fail with: missing \"cmd\"), and only a JSON array is taken.",
+        "0.2.1 takes only eight eases (Linear, Quad and Cubic in/out, Classic, CubicBezier): Bounce and Elastic are on main, not in this release.",
+        "Frames are 1-based on the command line and 0-based in commands; render-seq needs its folder to exist."
+      ],
+      "driver": {
+        "steps": { "form": "json", "ext": ".json", "key": "cmd", "params": "params" },
+        "runs": [["new", "--out", "{work}/doc.anicraft"], ["run", "{work}/doc.anicraft", "{steps}", "--save", "{work}/doc.anicraft"]]
+      }
+    },
+    "soundcraft": {
+      "role": "sound",
+      "best": "Sound effects and music beds from data: built-in synths, drum synth, sampler, noise, about 27 effects, MIDI notes and automation of any plugin parameter by name; every bounce reports peak, true peak and integrated loudness.",
+      "headless": "script steps.txt runs one 'command.id {json}' a line: session.new, track.new, midi.new_clip and note_add, plugin inserts and automation, then file.bounce_mix to WAV, AIFF or FLAC; file.bounce_stems and file.export_midi too.",
+      "commands": 483,
+      "deterministic": { "holds": "yes", "how": "No flags: stereo bounces, mono exports and dithered 16-bit WAVs identical on every rerun (the dither is seeded); WAVs carry no timestamps." },
+      "mcp": { "argv": "soundcraft-cli mcp --automation-read-root <dir> --automation-write-root <dir>", "tools": 17, "confined": true, "verified": true },
+      "uses": [
+        { "use": "The scene layer's sound effects (stamp thud, clock tick, payment chime, whoosh, alert) as data, retained by digest.", "feeds": "scene", "value": "high" },
+        { "use": "A film's music bed with a tension-to-resolution arc, stems and MIDI, fitted to a loudness target.", "feeds": "film", "value": "high" },
+        { "use": "An agent loop that writes a sound as lines, bounces it, reads the loudness back and fixes it.", "feeds": "agents", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "scene-layer", "how": "Mono 16-bit PCM WAV in the scene layer's sound contract, once the 28-byte JUNK chunk is removed (its soundBytes() needs the 44-byte header).", "proven": true },
+        { "to": "filmcraft", "how": "A stereo 48 kHz bed and stems for the film's music track.", "proven": false }
+      ],
+      "gotchas": [
+        "The main output is stereo only: a mono WAV takes bounce, import, track.split_into_mono, export_clips and convert.",
+        "Every WAV it writes has a JUNK chunk before fmt, which the scene layer's soundBytes() refuses.",
+        "--normalize is peak only: reach -23 LUFS by measuring, then setting a fader.",
+        "export_clips never overwrites: it writes NAME-2.wav, so start from an empty folder."
+      ],
+      "driver": {
+        "steps": { "form": "lines", "ext": ".txt", "sep": " " },
+        "runs": [["script", "{steps}"]]
+      }
+    },
+    "filmcraft": {
+      "role": "film",
+      "best": "The whole film from one file of commands: sequences, stills and clips, its own titles and shapes with keyframes, grading (wheels, curves, LUTs), 112 transitions, voices, a music bed ducked under speech, captions burned in and as SRT, and loudness-normalized exports, vertical cuts included.",
+      "headless": "--data-dir <dir> --save-as film.fcproj run steps.jsonl, one {id, params} a line; file.exportMedia writes the film and waits for it; render --seconds S writes one frame; ids are numbered in creation order.",
+      "commands": 718,
+      "deterministic": { "holds": "yes", "how": "The same script gave identical MP4s (720p and 9:16) and SRT: the export presets encode in software with the GPU off. The same text in the same voice gave the same WAV." },
+      "mcp": { "argv": "filmcraft-cli --data-dir <dir> mcp", "tools": 17, "confined": false, "verified": true },
+      "uses": [
+        { "use": "Assembling the episode from every other app's pieces: titles, inserts, voice, music, sound effects, captions.", "feeds": "film", "value": "high" },
+        { "use": "A 9:16 vertical cut for shorts from a nested sequence, framed by hand (the Shorts preset centre-crops).", "feeds": "film", "value": "high" },
+        { "use": "Single frames in milliseconds, to check a cut without playing it.", "feeds": "studio", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "photocraft", "how": "PNG stills imported and placed.", "proven": true },
+        { "to": "anicraft", "how": "AniCraft's MP4 with audio imported at its own rate.", "proven": true },
+        { "to": "effectcraft", "how": "Alpha overlays (ProRes 4444, WebM alpha) to composite over shots.", "proven": false }
+      ],
+      "gotchas": [
+        "Ids are positional: a script tracks item, clip and sequence numbers by creation order.",
+        "The built-in Shorts preset centre-crops a 16:9 cut and loses the title; nest it and frame it instead.",
+        "Natural voices are a 335 MB download into the app's own data folder (it ignores --data-dir); the two basic voices need nothing."
+      ],
+      "driver": {
+        "steps": { "form": "jsonl", "ext": ".jsonl", "key": "id", "params": "params" },
+        "runs": [["--data-dir", "{work}/data", "--compact", "--save-as", "{work}/film.fcproj", "run", "{steps}"]]
+      }
+    },
+    "materialcraft": {
+      "role": "material",
+      "best": "Procedural PBR materials as node graphs: tileable base colour, normal, roughness, metallic, height and occlusion maps, and a lit beauty render on a ball or rounded cube, with no GPU.",
+      "headless": "batch steps.json takes {open, steps:[{id, params}], save}; export <pkg.sbs> <dir> --size writes every map; render <pkg.sbs> <out.png> --view 3d --scene material_ball --hq renders it.",
+      "commands": 119,
+      "deterministic": { "holds": "yes", "how": "No flags: the same batch gave the same .sbs, all six maps and the same beauty render." },
+      "mcp": { "argv": "materialcraft-cli mcp --read-root <dir> --write-root <dir>", "tools": 20, "confined": true, "verified": true },
+      "uses": [
+        { "use": "Surfaces for the episode's props: payroll paper, brushed steel, stamp rubber, a wooden desk, as tileable maps.", "feeds": "scene", "value": "medium" },
+        { "use": "State-coloured surfaces from one exposed colour input (ok, at risk, breached from our tokens).", "feeds": "scene", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "texturecraft", "how": "Exported maps imported (resource.import) and set on a fill layer per channel, triplanar.", "proven": true },
+        { "to": "texturecraft", "how": "A .mcmat loaded with material.load, after patching its material.json version from 2 to 1.", "proven": true }
+      ],
+      "gotchas": [
+        "Renders look banded and streaky on balls and cubes: the procedural recipes need tuning before they carry a shot.",
+        "export takes no --profile option."
+      ],
+      "driver": {
+        "steps": { "form": "json", "ext": ".json", "key": "id", "params": "params", "wrap": "steps" },
+        "runs": [["batch", "{steps}"]]
+      }
+    },
+    "texturecraft": {
+      "role": "texture",
+      "best": "Textured 3D props: a mesh (built in, or glb/obj), baked maps, 93 built-in materials, decals such as ACCEPTED and PAID, painted strokes, exported as texture maps, a textured GLB and renders from any camera, path traced on the CPU.",
+      "headless": "batch steps.json takes {open, steps:[{id, params}], save}; export <project> <dir> writes the maps; run <project> file.exportMesh writes a GLB; render <project> <out.png> --view 3d --yaw --pitch [--cpu --samples].",
+      "commands": 168,
+      "deterministic": { "holds": "yes", "how": "No flags: projects, maps, the GLB, the front render and the CPU path-traced render all identical run to run." },
+      "mcp": { "argv": "texturecraft-cli mcp --read-root <dir> --write-root <dir>", "tools": 22, "confined": true, "verified": true },
+      "uses": [
+        { "use": "Hero renders of physical props (a stamped crate, the settlement machine) for films and infographics.", "feeds": "film", "value": "medium" },
+        { "use": "Textured GLB models for a Spatial engine that loads meshes (ours draws primitives only today).", "feeds": "scene", "value": "low" }
+      ],
+      "handoffs": [
+        { "to": "materialcraft", "how": "Takes MaterialCraft's maps or .mcmat as a fill layer.", "proven": true },
+        { "to": "scene-layer", "how": "Our engine has no glTF or texture-sampler path: a GLB would need a mesh part kind and a loader.", "proven": false }
+      ],
+      "gotchas": [
+        "A failed step stops the batch: \"no image resource\" when a decal's image was not imported first.",
+        "file.exportMesh needs its folder to exist."
+      ],
+      "driver": {
+        "steps": { "form": "json", "ext": ".json", "key": "id", "params": "params", "wrap": "steps" },
+        "runs": [["batch", "{steps}"]]
+      }
+    },
+    "cadcraft": {
+      "role": "drafting",
+      "best": "Blueprint technical plates: layered, dimensioned, hatched drawings with blocks and a title block, exported as DXF, SVG, PDF and PNG, and printed at true scale for tabletop boards.",
+      "headless": "run --metric --config-dir cfg --cmd 'id {json}' … replays each step as one --cmd; a value of {last} is the last handle made; export and plot write the files; AutoLISP (appload) suits parametric geometry.",
+      "commands": 457,
+      "deterministic": { "holds": "with-settings", "how": "--metric, a --config-dir holding only our plotters, and the built-in stroke font: identical DXF, SVG, PDF and PNG even under another HOME, TZ, LANG and folder." },
+      "mcp": { "argv": "cadcraft-cli mcp --config-dir <dir>", "tools": 12, "confined": false, "verified": true },
+      "uses": [
+        { "use": "Blueprint plates of the settlement service for episodes and rulebooks.", "feeds": "infographic", "value": "high" },
+        { "use": "Tabletop boards and punch-out pieces printed at 40 mm per world unit (plot with fit:false, scale 40).", "feeds": "tabletop", "value": "high" }
+      ],
+      "handoffs": [
+        { "to": "vectorcraft", "how": "DXF converted to SVG with live text; pattern hatches become their boundaries; the multileader is dropped.", "proven": true }
+      ],
+      "gotchas": [
+        "There is no 3D in this version: it draws in 2D plan view only; isometric sheets are projected 2D.",
+        "The blueprint blue is a solid entity sent to the back: plot styles cannot paint a background.",
+        "Its PNG export is always 2400x1600; a 75 dpi plotter file gives 1240x877.",
+        "The documented MCP folder roots are refused by 0.20.1: \"unexpected argument '--automation-read-root'\"."
+      ],
+      "driver": {
+        "steps": { "form": "argv", "ext": ".json", "each": ["--cmd", "{id} {params}"] },
+        "runs": [["run", "--metric", "--config-dir", "{work}/cfg", "{steps}"]]
+      }
+    },
+    "designcraft": {
+      "role": "layout",
+      "best": "Posters and print: placed vector and raster artwork linked by hash, paragraph styles, token swatches, CSV merged into a page per row, PDF/X-4 with its own validator.",
+      "headless": "script steps.json --save doc.designcraft (a JSON array of {command, params}, or 'command {json}' lines; \"$N.path\" reads an earlier result); run --in doc.designcraft --export poster.png or poster.pdf.",
+      "commands": 568,
+      "deterministic": { "holds": "with-settings", "how": "PNG and PDF repeat when the PDF is exported with --pdf-options created fixed; the .designcraft itself differs run to run, so digests key on the PNG and PDF." },
+      "mcp": { "argv": "designcraft-cli mcp --automation-read-root <dir> --automation-write-root <dir>", "tools": 26, "confined": true, "verified": true },
+      "uses": [
+        { "use": "The episode poster and thumbnail, print-ready.", "feeds": "print", "value": "high" },
+        { "use": "Pages from data: one page per CSV row (cast cards, tabletop cards).", "feeds": "tabletop", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "vectorcraft", "how": "Places VectorCraft's PNG and SVG (as vector).", "proven": true },
+        { "to": "figcraft", "how": "Places FigCraft's tile PNG, linked.", "proven": true }
+      ],
+      "gotchas": [
+        "The PDF/X-4 route converts colours to CMYK, which visibly shifts the token colours.",
+        "Placed links read as status \"checking\" right after a headless open."
+      ],
+      "driver": {
+        "steps": { "form": "json", "ext": ".json", "key": "command", "params": "params" },
+        "runs": [["script", "{steps}", "--save", "{work}/doc.designcraft"]]
+      }
+    },
+    "deckcraft": {
+      "role": "slides",
+      "best": "Lessons with motion: slides with entrance animations and transitions (a morph that really interpolates position, size and colour between same-named shapes), saved as .deckcraft or .pptx that render the same.",
+      "headless": "run --cmd-file steps.txt --save deck.deckcraft (one 'command.id={json}' a line); render deck --all --scale 2 <dir> writes slide PNGs; render-transition --slide N --t 0,0.33,0.66,1 writes the frames into a slide.",
+      "commands": 331,
+      "deterministic": { "holds": "yes", "how": "No flags: .deckcraft, .pptx, .pdf, .gif and every slide PNG identical; the .pptx renders to the same PNGs as the .deckcraft." },
+      "mcp": { "argv": "deckcraft-cli mcp --automation-read-root <dir> --automation-write-root <dir>", "tools": 25, "confined": true, "verified": true },
+      "uses": [
+        { "use": "A lesson's slides with motion, and the frames of its transitions for a film or a GIF.", "feeds": "studio", "value": "high" },
+        { "use": "A .pptx for people who present elsewhere.", "feeds": "print", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "figcraft", "how": "FigCraft's tile PNG placed on a slide.", "proven": true },
+        { "to": "vectorcraft", "how": "An SVG placed on a slide draws a grey placeholder cross; use PNG.", "proven": false }
+      ],
+      "gotchas": [
+        "No step references: ids are sequential, and format commands act on the selection a new shape takes.",
+        "Its GIF export is one frame per slide: animation frames come from render-transition."
+      ],
+      "driver": {
+        "steps": { "form": "lines", "ext": ".txt", "sep": "=" },
+        "runs": [["run", "--cmd-file", "{steps}", "--save", "{work}/deck.deckcraft"]]
+      }
+    },
+    "figcraft": {
+      "role": "components",
+      "best": "Components and their states: auto-layout, variables with modes (ok, at risk, breached from one frame), SVG with text outlined, and dev-mode output (CSS, React, Tailwind, variables as CSS and JSON, code-connect mappings).",
+      "headless": "run steps.json --out doc.figcraft --no-system-fonts (a JSON array of {command, params, as}; {\"$ref\": name} reuses a step's result); export doc.figcraft --node <id> -o tile.svg or .png --scale 2.",
+      "commands": 1290,
+      "deterministic": { "holds": "with-settings", "how": "--no-system-fonts: the .figcraft, SVG and PNG identical. A PDF embeds the document's file name, so it repeats only under the same name." },
+      "mcp": { "argv": "figcraft-cli mcp --automation-read-root <dir> --automation-write-root <dir>", "tools": 19, "confined": true, "verified": true },
+      "uses": [
+        { "use": "The SLO tile as one component with its three states, exported per state.", "feeds": "dashboard", "value": "high" },
+        { "use": "Checking a component's tokens against designs/tokens.json from its variables export.", "feeds": "dashboard", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "designcraft", "how": "Its tile PNG placed in a poster.", "proven": true },
+        { "to": "deckcraft", "how": "Its tile PNG placed on a slide; the SVG draws a placeholder there.", "proven": true }
+      ],
+      "gotchas": [
+        "Pass a node's id to export, not a name with a space.",
+        "Keep a document's file name fixed: its PDF title is the name."
+      ],
+      "driver": {
+        "steps": { "form": "json", "ext": ".json", "key": "command", "params": "params" },
+        "runs": [["run", "{steps}", "--out", "{work}/doc.figcraft", "--no-system-fonts"]]
+      }
+    },
+    "gridcraft": {
+      "role": "sheets",
+      "best": "Charts and tables from data: clustered columns, doughnuts, combos, sparklines and conditional status cells, exported to PDF, HTML or XLSX.",
+      "headless": "run --script steps.jsonl --out book.xlsx (one {command, params} a line); convert book.xlsx book.pdf or book.html.",
+      "commands": 385,
+      "deterministic": { "holds": "with-settings", "how": "XLSX and HTML identical run to run; a PDF's title is its file name, so it repeats under the same name." },
+      "mcp": { "argv": "gridcraft-cli mcp --in <book.xlsx>", "tools": 22, "confined": false, "verified": true },
+      "uses": [
+        { "use": "The week's settlement numbers as a chart for a lesson or a handout.", "feeds": "studio", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "pdfcraft", "how": "Its PDF combined into a kit and rendered to PNG.", "proven": true }
+      ],
+      "gotchas": [
+        "There is no chart-only image export: a chart is cropped out of the PDF.",
+        "A doughnut's second slice rendered orange, not the colour set."
+      ],
+      "driver": {
+        "steps": { "form": "jsonl", "ext": ".jsonl", "key": "command", "params": "params" },
+        "runs": [["run", "--script", "{steps}", "--out", "{work}/book.xlsx", "--quiet"]]
+      }
+    },
+    "wordcraft": {
+      "role": "words",
+      "best": "Handouts from data: text, tables and pictures written to DOCX, PDF, PNG, HTML and Markdown in one run.",
+      "headless": "run --script handout.json, an object {template, commands:[{command, params}], save:[files]}; every file in save is written by its extension.",
+      "commands": 674,
+      "deterministic": { "holds": "partly", "how": "HTML, Markdown and PNG identical every run; DOCX and PDF carry a creation time that changes each second (SOURCE_DATE_EPOCH does not fix it), so digests key on the PNG." },
+      "mcp": { "argv": "wordcraft-cli mcp --automation-read-root <dir> --automation-write-root <dir>", "tools": 18, "confined": true, "verified": true },
+      "uses": [
+        { "use": "A one-page episode handout for facilitators.", "feeds": "print", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "pdfcraft", "how": "Its PDF combined into the facilitator kit.", "proven": true }
+      ],
+      "gotchas": [
+        "DOCX and PDF never repeat byte for byte: they hold the time they were written."
+      ],
+      "driver": {
+        "steps": { "form": "json", "ext": ".json", "key": "command", "params": "params", "wrap": "commands" },
+        "runs": [["run", "--script", "{steps}"]]
+      }
+    },
+    "pdfcraft": {
+      "role": "pdf",
+      "best": "Putting printed material together: combine, crop, label (title, author, bookmarks, footer), inspect and render PDFs, with 216 tools that each carry a JSON Schema.",
+      "headless": "run --script steps.json --root <dir> --report, a JSON array of {tool, args} in one session; render <file.pdf> --page N --out page.png.",
+      "commands": 216,
+      "deterministic": { "holds": "partly", "how": "Page renders identical; a combined PDF differs by a few bytes near its /ID run to run, so digests key on the rendered pages." },
+      "mcp": { "argv": "pdfcraft-cli mcp --root <dir> --compact", "tools": 216, "confined": true, "verified": true },
+      "uses": [
+        { "use": "The facilitator kit: poster, blueprint, handout and chart in one bookmarked PDF.", "feeds": "tabletop", "value": "medium" }
+      ],
+      "handoffs": [
+        { "to": "gridcraft", "how": "Crops a chart out of GridCraft's PDF and combines it.", "proven": true },
+        { "to": "wordcraft", "how": "Combines WordCraft's handout PDF.", "proven": true }
+      ],
+      "gotchas": [
+        "The kit PDF is untagged: four accessibility rules failed.",
+        "run takes no --help."
+      ],
+      "driver": {
+        "steps": { "form": "json", "ext": ".json", "key": "tool", "params": "args" },
+        "runs": [["run", "--script", "{steps}", "--root", "{base}", "--report"]]
+      }
+    },
+    "craft-anything": {
+      "role": "study",
+      "best": "Not a maker: a study engine (323 tools) that inspects files and pages with evidence; for us, comparing two renders pixel by pixel to prove they match.",
+      "headless": "Each tool is one call: craft-anything-cli <tool> --json '{…}', answering a JSON evidence record on stdout. In Clean room mode, tools that read inside a target are refused.",
+      "commands": 323,
+      "deterministic": { "holds": "not-tested", "how": "Not run twice; a pixel comparison of two identical renders reported 0 differing pixels, with an evidence id derived from the two images' digests." },
+      "mcp": { "argv": "craft-anything-cli mcp --restricted", "tools": 30, "confined": false, "verified": true },
+      "uses": [
+        { "use": "A visual check between two renders of the same moment (web-pixels-compare).", "feeds": "studio", "value": "low" }
+      ],
+      "handoffs": [],
+      "gotchas": [
+        "Never run setup, uninstall, rebuild, chat or ai: they change other agent apps or start a coding agent.",
+        "core_target_open is refused in Clean room mode."
+      ],
+      "driver": {
+        "steps": { "form": "argv", "ext": ".json", "each": ["{id}", "--json", "{params}"] },
+        "runs": [{ "argv": ["{steps}"], "stdout": "{out:report}" }]
+      }
+    }
+  }
+}

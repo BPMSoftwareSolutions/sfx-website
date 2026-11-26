@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "NOW", "vars": {"tone": "blue"}},
-    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "Three shop fronts: the stores that settle at closing", "artwork": {"picture": {"asset": "sketch-tile-stores"}}},
+    {"id": "portrait", "role": "node", "object": "plate-conveyor", "box": [12, 116, 530, 450], "label": "Stores' batches riding a conveyor through a counting gate, counted a minute", "artwork": {"ground": {"asset": "conveyor-ground"}, "belt": {"asset": "conveyor-belt"}, "slats": {"asset": "conveyor-slats"}, "parcels": {"asset": "conveyor-parcels"}, "gate": {"asset": "conveyor-gate"}, "lamp": {"asset": "conveyor-lamp"}}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "NOW", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Submissions now", "descriptor": "Arrival rate · Batches a minute · End of window", "claim": "Arrival Rate"}, "vars": {"tone": "blue"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "blue"}},
     {"id": "send", "role": "node", "object": "step-send", "box": [512.6, 193.5, 130, 165], "label": "Stores send", "lines": ["Stores", "send"], "vars": {"tone": "blue"}},
@@ -47,7 +47,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
     {"act": "counts", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

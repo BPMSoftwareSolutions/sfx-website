@@ -1,0 +1,1728 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "vectorcraft",
+ "title": "Accepted isn't paid: the six icons",
+ "about": "The episode's six icons on one row of artboards: the payroll envelope, the ACCEPTED stamp (Tuesday, at once), the PAID stamp (Friday 09:00), the Tuesday-to-Friday clock, the bank and the SLO gauge, in the studio's colours. One SVG each, and a contact sheet.",
+ "shows": "Drawing from path data, shapes, groups and rotation, naming every part, and exporting one SVG per artboard with outlined text from inside the steps, plus a PNG contact sheet of the whole row (at 0.78x: 2x of six 256 px icons would be 3272 px wide, past the 1280 px limit for stills).",
+ "feeds": [
+  "infographic",
+  "scene"
+ ],
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "accepted-isnt-paid-icons",
+    "width": 256,
+    "height": 256,
+    "units": "Pixels",
+    "artboards": 6,
+    "artboardLayout": {
+     "layout": "row",
+     "spacing": 20
+    },
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "artboard.rename",
+   "params": {
+    "index": 0,
+    "name": "payroll-envelope"
+   }
+  },
+  {
+   "command": "artboard.rename",
+   "params": {
+    "index": 1,
+    "name": "accepted-stamp"
+   }
+  },
+  {
+   "command": "artboard.rename",
+   "params": {
+    "index": 2,
+    "name": "paid-stamp"
+   }
+  },
+  {
+   "command": "artboard.rename",
+   "params": {
+    "index": 3,
+    "name": "clock-tue-fri"
+   }
+  },
+  {
+   "command": "artboard.rename",
+   "params": {
+    "index": 4,
+    "name": "bank"
+   }
+  },
+  {
+   "command": "artboard.rename",
+   "params": {
+    "index": 5,
+    "name": "slo-gauge"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 6,
+    "y": 6,
+    "width": 244,
+    "height": 244,
+    "radius": 36
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$7.id",
+    "color": "#14161b"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$7.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$7.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$7.id",
+    "name": "envelope-tile"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 40,
+    "y": 84,
+    "width": 176,
+    "height": 118,
+    "radius": 10
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$12.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$12.id",
+    "color": "#8a8f98"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$12.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$12.id",
+    "name": "envelope-body"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M43 96 L128 156 L213 96"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$17.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$17.id",
+    "color": "#8a8f98"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$17.id"
+    ],
+    "weight": 4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$17.id",
+    "name": "envelope-flap"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M43 200 L112 140 M213 200 L144 140"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$22.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$22.id",
+    "color": "#c9ccd4"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$22.id"
+    ],
+    "weight": 2.5,
+    "cap": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$22.id",
+    "name": "envelope-folds"
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 109,
+    "y": 137,
+    "width": 38,
+    "height": 38
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$27.id",
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$27.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$27.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$27.id",
+    "name": "envelope-seal"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 128,
+    "y": 165,
+    "text": "$",
+    "size": 24,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#14161b",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 128,
+    "y": 238,
+    "text": "PAYROLL",
+    "size": 15,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#8a8f98",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$7.id",
+     "$12.id",
+     "$17.id",
+     "$22.id",
+     "$27.id",
+     "$32.id",
+     "$33.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$34.id",
+    "name": "payroll-envelope"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 282,
+    "y": 6,
+    "width": 244,
+    "height": 244,
+    "radius": 36
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$36.id",
+    "color": "#14161b"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$36.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$36.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$36.id",
+    "name": "accepted-stamp-tile"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 302,
+    "y": 92,
+    "width": 204,
+    "height": 76,
+    "radius": 12
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$41.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$41.id",
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$41.id"
+    ],
+    "weight": 7
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$41.id",
+    "name": "accepted-stamp-outer"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 312,
+    "y": 102,
+    "width": 184,
+    "height": 56,
+    "radius": 7
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$46.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$46.id",
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$46.id"
+    ],
+    "weight": 2
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$46.id",
+    "name": "accepted-stamp-inner"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 404,
+    "y": 146,
+    "text": "ACCEPTED",
+    "size": 37,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#e2b53e",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$51.id",
+    "name": "accepted-stamp-word"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$41.id",
+     "$46.id",
+     "$51.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$53.id",
+    "name": "accepted-stamp-ink"
+   }
+  },
+  {
+   "command": "object.rotate",
+   "params": {
+    "ids": [
+     "$53.id"
+    ],
+    "angle": 8
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 404,
+    "y": 238,
+    "text": "TUESDAY - AT ONCE",
+    "size": 15,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#8a8f98",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$36.id",
+     "$53.id",
+     "$56.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$57.id",
+    "name": "accepted-stamp"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 558,
+    "y": 6,
+    "width": 244,
+    "height": 244,
+    "radius": 36
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$59.id",
+    "color": "#14161b"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$59.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$59.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$59.id",
+    "name": "paid-stamp-tile"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 578,
+    "y": 92,
+    "width": 204,
+    "height": 76,
+    "radius": 12
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$64.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$64.id",
+    "color": "#4ec9a0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$64.id"
+    ],
+    "weight": 7
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$64.id",
+    "name": "paid-stamp-outer"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 588,
+    "y": 102,
+    "width": 184,
+    "height": 56,
+    "radius": 7
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$69.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$69.id",
+    "color": "#4ec9a0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$69.id"
+    ],
+    "weight": 2
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$69.id",
+    "name": "paid-stamp-inner"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 680,
+    "y": 146,
+    "text": "PAID",
+    "size": 54,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#4ec9a0",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$74.id",
+    "name": "paid-stamp-word"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$64.id",
+     "$69.id",
+     "$74.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$76.id",
+    "name": "paid-stamp-ink"
+   }
+  },
+  {
+   "command": "object.rotate",
+   "params": {
+    "ids": [
+     "$76.id"
+    ],
+    "angle": -8
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 680,
+    "y": 238,
+    "text": "FRIDAY 09:00",
+    "size": 15,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#8a8f98",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$59.id",
+     "$76.id",
+     "$79.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$80.id",
+    "name": "paid-stamp"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 834,
+    "y": 6,
+    "width": 244,
+    "height": 244,
+    "radius": 36
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$82.id",
+    "color": "#14161b"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$82.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$82.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$82.id",
+    "name": "clock-tile"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M956.0 18.0 A100 100 0 1 1 856.0 118.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$87.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$87.id",
+    "color": "#5e6ad2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$87.id"
+    ],
+    "weight": 8,
+    "cap": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$87.id",
+    "name": "clock-elapsed-arc"
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 876,
+    "y": 38,
+    "width": 160,
+    "height": 160
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$92.id",
+    "color": "#1b1e24"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$92.id",
+    "color": "#8b93f0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$92.id"
+    ],
+    "weight": 6
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$92.id",
+    "name": "clock-face"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M1026.0 118.0 L1016.0 118.0 M1016.622 83.0 L1011.426 86.0 M991.0 57.378 L988.0 62.574 M956.0 48.0 L956.0 58.0 M921.0 57.378 L924.0 62.574 M895.378 83.0 L900.574 86.0 M886.0 118.0 L896.0 118.0 M895.378 153.0 L900.574 150.0 M921.0 178.622 L924.0 173.426 M956.0 188.0 L956.0 178.0 M991.0 178.622 L988.0 173.426 M1016.622 153.0 L1011.426 150.0 "
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$97.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$97.id",
+    "color": "#8a8f98"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$97.id"
+    ],
+    "weight": 3,
+    "cap": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$97.id",
+    "name": "clock-ticks"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M956 118 L916.0 118.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$102.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$102.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$102.id"
+    ],
+    "weight": 7,
+    "cap": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$102.id",
+    "name": "clock-hour-hand"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M956 118 L956 60"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$107.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$107.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$107.id"
+    ],
+    "weight": 4,
+    "cap": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$107.id",
+    "name": "clock-minute-hand"
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 948,
+    "y": 110,
+    "width": 16,
+    "height": 16
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$112.id",
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$112.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$112.id"
+    ],
+    "weight": 2
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$112.id",
+    "name": "clock-hub"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 956,
+    "y": 238,
+    "text": "TUE → FRI",
+    "size": 15,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#8a8f98",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$82.id",
+     "$87.id",
+     "$92.id",
+     "$97.id",
+     "$102.id",
+     "$107.id",
+     "$112.id",
+     "$117.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$118.id",
+    "name": "clock-tue-fri"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 1110,
+    "y": 6,
+    "width": 244,
+    "height": 244,
+    "radius": 36
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$120.id",
+    "color": "#14161b"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$120.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$120.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$120.id",
+    "name": "bank-tile"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M1232 48 L1322 98 L1142 98 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$125.id",
+    "color": "#8b93f0"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$125.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$125.id"
+    ],
+    "weight": 3,
+    "join": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$125.id",
+    "name": "bank-pediment"
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 1222,
+    "y": 70,
+    "width": 20,
+    "height": 20
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$130.id",
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$130.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$130.id",
+    "name": "bank-pediment-coin"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 1146,
+    "y": 104,
+    "width": 172,
+    "height": 12,
+    "radius": 2
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$134.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$134.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$134.id",
+    "name": "bank-entablature"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 1158,
+    "y": 122,
+    "width": 24,
+    "height": 58,
+    "radius": 3
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$138.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$138.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$138.id",
+    "name": "bank-column-1"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 1202,
+    "y": 122,
+    "width": 24,
+    "height": 58,
+    "radius": 3
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$142.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$142.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$142.id",
+    "name": "bank-column-2"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 1246,
+    "y": 122,
+    "width": 24,
+    "height": 58,
+    "radius": 3
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$146.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$146.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$146.id",
+    "name": "bank-column-3"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 1290,
+    "y": 122,
+    "width": 24,
+    "height": 58,
+    "radius": 3
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$150.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$150.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$150.id",
+    "name": "bank-column-4"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 1142,
+    "y": 184,
+    "width": 180,
+    "height": 12,
+    "radius": 2
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$154.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$154.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$154.id",
+    "name": "bank-step-1"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 1134,
+    "y": 198,
+    "width": 196,
+    "height": 12,
+    "radius": 2
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$158.id",
+    "color": "#8a8f98"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$158.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$158.id",
+    "name": "bank-step-2"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 1232,
+    "y": 240,
+    "text": "BANK",
+    "size": 15,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#8a8f98",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$120.id",
+     "$125.id",
+     "$130.id",
+     "$134.id",
+     "$138.id",
+     "$142.id",
+     "$146.id",
+     "$150.id",
+     "$154.id",
+     "$158.id",
+     "$162.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$163.id",
+    "name": "bank"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 1386,
+    "y": 6,
+    "width": 244,
+    "height": 244,
+    "radius": 36
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$165.id",
+    "color": "#14161b"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$165.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$165.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$165.id",
+    "name": "gauge-tile"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M1428.0 150.0 A80 80 0 0 1 1468.0 80.718"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$170.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$170.id",
+    "color": "#ff8f8f"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$170.id"
+    ],
+    "weight": 18
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$170.id",
+    "name": "slo-band-breached"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M1468.0 80.718 A80 80 0 0 1 1535.362 74.825"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$175.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$175.id",
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$175.id"
+    ],
+    "weight": 18
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$175.id",
+    "name": "slo-band-at-risk"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M1535.362 74.825 A80 80 0 0 1 1588.0 150.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$180.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$180.id",
+    "color": "#4ec9a0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$180.id"
+    ],
+    "weight": 18
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$180.id",
+    "name": "slo-band-ok"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M1508 150 L1558.787 114.438"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$185.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$185.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$185.id"
+    ],
+    "weight": 6,
+    "cap": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$185.id",
+    "name": "slo-needle"
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 1496,
+    "y": 138,
+    "width": 24,
+    "height": 24
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$190.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$190.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$190.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$190.id",
+    "name": "slo-hub"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 1508,
+    "y": 202,
+    "text": "SLO",
+    "size": 28,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#f7f8f8",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 1508,
+    "y": 234,
+    "text": "PAID BY FRI 09:00",
+    "size": 14,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#8a8f98",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$165.id",
+     "$170.id",
+     "$175.id",
+     "$180.id",
+     "$185.id",
+     "$190.id",
+     "$195.id",
+     "$196.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$197.id",
+    "name": "slo-gauge"
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:envelope}",
+    "artboard": 0,
+    "svg": {
+     "outlineText": true,
+     "decimals": 2
+    }
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:accepted}",
+    "artboard": 1,
+    "svg": {
+     "outlineText": true,
+     "decimals": 2
+    }
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:paid}",
+    "artboard": 2,
+    "svg": {
+     "outlineText": true,
+     "decimals": 2
+    }
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:clock}",
+    "artboard": 3,
+    "svg": {
+     "outlineText": true,
+     "decimals": 2
+    }
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:bank}",
+    "artboard": 4,
+    "svg": {
+     "outlineText": true,
+     "decimals": 2
+    }
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:gauge}",
+    "artboard": 5,
+    "svg": {
+     "outlineText": true,
+     "decimals": 2
+    }
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:sheet}",
+    "rect": [
+     0,
+     0,
+     1636,
+     256
+    ],
+    "scale": 0.78,
+    "background": "#08090a"
+   }
+  }
+ ],
+ "outputs": {
+  "envelope": "payroll-envelope.svg",
+  "accepted": "accepted-stamp.svg",
+  "paid": "paid-stamp.svg",
+  "clock": "clock-tue-fri.svg",
+  "bank": "bank.svg",
+  "gauge": "slo-gauge.svg",
+  "sheet": "icons-sheet.png"
+ }
+}

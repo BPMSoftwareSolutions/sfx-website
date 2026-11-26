@@ -183,7 +183,7 @@ if (fs.existsSync(path.join(DESIGN, 'fonts'))) for (const name of fs.readdirSync
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
 // Every PhotoCraft set's recipes folder and catalog are kept by its declaration (data/layer.json photocraft sets), so a new set is data only.
-const setKept = L.layer.photocraft.sets.flatMap((/** @type {any} */ s) => [path.basename(s.recipes), path.basename(s.catalog)]);
+const setKept = [...L.layer.photocraft.sets, ...(L.layer.vectorcraft ? [L.layer.vectorcraft] : [])].flatMap((/** @type {any} */ s) => [path.basename(s.recipes), path.basename(s.catalog)]);
 const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'motifs', 'artwork', 'originals', 'metrics', 'marks', 'landscapes', 'layer.json', 'effects.json', 'hooks.json', ...setKept]);
 for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
 for (const dir of ['infographics', 'sheets', 'types', 'looks', 'motifs', 'metrics', 'marks', 'landscapes', ...setKept.filter((n) => !n.endsWith('.json'))]) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
@@ -192,7 +192,7 @@ report('files', fileFindings, 'nothing for an infographic but its data');
 // The layer's artwork, in every set (data/layer.json photocraft sets): each asset retained once by a digest that holds, made from a recipe of its own
 // set; no other file in data/artwork; every recipe made, its commands what its motifs come to; every motif used. An emblem names an estate object
 // once, and no two are drawn the same.
-const sets = L.layer.photocraft.sets, catalogs = new Set(sets.map((/** @type {any} */ s) => s.catalog));
+const sets = L.layer.photocraft.sets, vectorcraft = L.layer.vectorcraft?.catalog, catalogs = new Set([...sets.map((/** @type {any} */ s) => s.catalog), ...(vectorcraft ? [vectorcraft] : [])]);
 const own = Object.entries(L.artwork).filter(([, a]) => catalogs.has(a.catalog));
 const artFindings = [];
 const originals = new Set(Object.values(L.recipes).map((r) => r.original).filter(Boolean));
@@ -205,7 +205,8 @@ for (const [id, a] of own) {
   const bytes = fs.existsSync(file) ? fs.readFileSync(file) : null;
   if (!bytes) artFindings.push(`${id}: no retained PNG ${a.sha256}`);
   else if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || createHash('sha256').update(bytes).digest('hex') !== a.sha256) artFindings.push(`${id}: its PNG is not what its digest says`);
-  if (a.recipe && (!L.recipes[a.recipe] || L.recipeSet[a.recipe].catalog !== a.catalog)) artFindings.push(`${id}: its recipe ${a.recipe} is not in the set ${a.catalog} is made from`);
+  if (a.catalog === vectorcraft && L.crafted[a.recipe]) { if (!L.crafted[a.recipe].layers[id]) artFindings.push(`${id}: its recipe ${L.layer.vectorcraft.recipes}/${a.recipe}.json makes no such layer`); }
+  else if (a.recipe && (!L.recipes[a.recipe] || L.recipeSet[a.recipe].catalog !== a.catalog)) artFindings.push(`${id}: its recipe ${a.recipe} is not in the set ${a.catalog} is made from`);
 }
 const digests = new Set(own.map(([, a]) => a.sha256));
 for (const name of fs.readdirSync(path.join(DESIGN, 'data/artwork'))) if (!name.endsWith('.png') || !digests.has(name.slice(0, -4))) artFindings.push(`data/artwork/${name}: outside the layer's artwork catalogs`);
@@ -221,8 +222,9 @@ for (const [id, r] of Object.entries(L.recipes)) {
   const sha = L.artwork[id]?.sha256;
   if (sha && drawnAs.has(sha)) artFindings.push(`${where}: drawn the same as ${drawnAs.get(sha)}`); else if (sha) drawnAs.set(sha, id);
 }
+for (const [id, r] of Object.entries(L.crafted)) for (const asset of Object.keys(r.layers)) if (L.artwork[asset]?.recipe !== id || L.artwork[asset]?.catalog !== vectorcraft) artFindings.push(`${L.layer.vectorcraft.recipes}/${id}.json: ${asset} not made yet (node designs/infographic-layer/scripts/crafted.mjs ${id})`);
 for (const id of Object.keys(L.motifs)) if (!usedMotifs.has(id)) artFindings.push(`${L.layer.photocraft.motifs}/${id}.json: no recipe uses it`);
-report('artwork', artFindings, `${own.length} PNGs made from ${Object.keys(L.recipes).length} recipes of ${Object.keys(L.motifs).length} motifs and held by digest; ${subjects.size} estate objects, each drawn once and no two alike`);
+report('artwork', artFindings, `${own.length} PNGs made from ${Object.keys(L.recipes).length} PhotoCraft recipes of ${Object.keys(L.motifs).length} motifs and ${Object.keys(L.crafted).length} VectorCraft recipes and held by digest; ${subjects.size} estate objects, each drawn once and no two alike`);
 
 // The pages: no inline style and no inline script, as the app's CSP allows none.
 const cspFindings = [];

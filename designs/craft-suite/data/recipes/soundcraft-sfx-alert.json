@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "app": "soundcraft",
+  "title": "At-risk alert ping",
+  "about": "The SLO going at risk: two bright A6 pings a quarter-second apart, with a short echo trail. 1.0 s, mono 16-bit PCM at 16 kHz.",
+  "shows": "A triangle-plus-fifth synth patch struck twice from MIDI notes, with a modulated-delay insert for the echo, then the mono route the scene layer's format needs.",
+  "feeds": ["scene", "film"],
+  "files": {
+    "mono.txt": "session.new {\"name\":\"mono\",\"sample_rate\":48000,\"bit_depth\":24}\nfile.import_audio {\"path\":\"{work}/stereo.wav\"}\ntrack.split_into_mono {\"tracks\":[2]}\nfile.export_clips {\"dir\":\"{work}/mono\",\"clips\":[5],\"format\":\"wav\"}\n"
+  },
+  "steps": [
+    { "command": "session.new", "params": { "name": "alert-ping", "sample_rate": 48000, "bit_depth": 24 } },
+    { "command": "track.new", "params": { "kind": "instrument", "format": "mono", "name": "ping", "instrument": "subtractive_synth" } },
+    { "command": "mix.instrument", "params": { "track": "ping", "plugin": "subtractive_synth", "params": { "level": -3, "osc1_wave": 3, "osc2_wave": 2, "osc2_semitones": 7, "osc2_detune": 0, "osc_mix": 25, "cutoff": 9000, "resonance": 10, "filter_env_amount": 0, "amp_attack": 1, "amp_decay": 220, "amp_sustain": 0, "amp_release": 120, "velocity": 40 } } },
+    { "command": "mix.insert", "params": { "track": "ping", "slot": 0, "plugin": "mod_delay", "params": { "time": 170, "feedback": 35, "mix": 30 } } },
+    { "command": "midi.new_clip", "params": { "track": "ping", "start": 0, "length": 48000 } },
+    { "command": "midi.note_add", "params": { "clip": 2, "pitch": 93, "start_ticks": 0, "length_ticks": 90, "velocity": 115 } },
+    { "command": "midi.note_add", "params": { "clip": 2, "pitch": 93, "start_ticks": 480, "length_ticks": 90, "velocity": 115 } },
+    { "command": "file.bounce_mix", "params": { "path": "{work}/stereo.wav", "format": "wav", "bit_depth": 24, "start": 0, "end": 48000 } }
+  ],
+  "runs": [
+    ["script", "{steps}"],
+    ["script", "{work}/mono.txt"],
+    ["convert", "{work}/mono/stereo.L.wav", "{out:wav}", "--rate", 16000, "--bit-depth", 16, "--no-dither", "--normalize"]
+  ],
+  "outputs": { "wav": "alert.wav" }
+}

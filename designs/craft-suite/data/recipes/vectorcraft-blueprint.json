@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "app": "vectorcraft",
+  "title": "Accepted isn't paid: the blueprint as vector art",
+  "about": "The settlement service blueprint plate, taken from CADCraft's DXF into VectorCraft and exported as a clean SVG and a 2x PNG: the same drawing the CAD sheet prints, ready for a page, a slide or a scene face.",
+  "shows": "VectorCraft opening another app's DXF (live text, blocks as symbols, layers kept), stamping the document's title and author, and exporting an SVG and a PNG from the one open document.",
+  "feeds": ["infographic", "scene", "print"],
+  "inputs": {
+    "dxf": {"recipe": "cadcraft-blueprint", "output": "dxf"}
+  },
+  "steps": [
+    {"command": "file.info", "params": {"title": "Accepted isn't paid: settlement service blueprint, vector", "author": "SideFX Learning Studio", "description": "CADCraft's settlement blueprint plate opened in VectorCraft from its DXF."}}
+  ],
+  "runs": [
+    ["run", "--in", "{in:dxf}", "--commands", "{steps}", "--scale", 2, "--export", "{out:svg}", "--export", "{out:png}"]
+  ],
+  "outputs": {
+    "svg": "blueprint-vector.svg",
+    "png": "blueprint-vector.png"
+  }
+}

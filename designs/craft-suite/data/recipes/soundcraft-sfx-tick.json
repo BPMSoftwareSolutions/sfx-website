@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "app": "soundcraft",
+  "title": "Clock tick",
+  "about": "One tick of the payment clock counting toward Friday: a bright square-wave click with a closed-hat noise tick under it. 0.25 s, mono 16-bit PCM at 16 kHz.",
+  "shows": "Two instrument tracks (a subtractive synth with a resonant low-pass, a drum synth hat) played from MIDI notes, all as parameter data, then the mono route the scene layer's format needs.",
+  "feeds": ["scene", "film"],
+  "files": {
+    "mono.txt": "session.new {\"name\":\"mono\",\"sample_rate\":48000,\"bit_depth\":24}\nfile.import_audio {\"path\":\"{work}/stereo.wav\"}\ntrack.split_into_mono {\"tracks\":[2]}\nfile.export_clips {\"dir\":\"{work}/mono\",\"clips\":[5],\"format\":\"wav\"}\n"
+  },
+  "steps": [
+    { "command": "session.new", "params": { "name": "clock-tick", "sample_rate": 48000, "bit_depth": 24 } },
+    { "command": "track.new", "params": { "kind": "instrument", "format": "mono", "name": "tick", "instrument": "subtractive_synth" } },
+    { "command": "mix.instrument", "params": { "track": "tick", "plugin": "subtractive_synth", "params": { "level": 0, "osc1_wave": 1, "osc2_wave": 1, "osc2_semitones": 12, "osc_mix": 40, "cutoff": 5200, "resonance": 45, "filter_env_amount": 60, "amp_attack": 0.5, "amp_decay": 22, "amp_sustain": 0, "amp_release": 18, "filter_decay": 15, "filter_sustain": 0, "velocity": 30 } } },
+    { "command": "track.new", "params": { "kind": "instrument", "format": "mono", "name": "click", "instrument": "drum_synth" } },
+    { "command": "mix.instrument", "params": { "track": "click", "plugin": "drum_synth", "params": { "level": -9, "hat_decay": 20 } } },
+    { "command": "midi.new_clip", "params": { "track": "tick", "start": 0, "length": 12000 } },
+    { "command": "midi.note_add", "params": { "clip": 3, "pitch": 84, "start_ticks": 0, "length_ticks": 60, "velocity": 110 } },
+    { "command": "midi.new_clip", "params": { "track": "click", "start": 0, "length": 12000 } },
+    { "command": "midi.note_add", "params": { "clip": 4, "pitch": 42, "start_ticks": 0, "length_ticks": 60, "velocity": 90 } },
+    { "command": "file.bounce_mix", "params": { "path": "{work}/stereo.wav", "format": "wav", "bit_depth": 24, "start": 0, "end": 12000 } }
+  ],
+  "runs": [
+    ["script", "{steps}"],
+    ["script", "{work}/mono.txt"],
+    ["convert", "{work}/mono/stereo.L.wav", "{out:wav}", "--rate", 16000, "--bit-depth", 16, "--no-dither", "--normalize"]
+  ],
+  "outputs": { "wav": "tick.wav" }
+}

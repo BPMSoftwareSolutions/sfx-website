@@ -1,0 +1,58 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-battery",
+  "kind": "mark",
+  "label": "Plate: the allowance spent",
+  "meaning": "A card's picture in which the error budget is spent: a red bolt strikes a battery of seven cells on a dial of 28 days, the top cell flashes red and drains, and six cells are left. Layers from data/crafted.",
+  "layer": "header",
+  "faces": [
+    {"id": "ground", "holds": "artwork", "required": true},
+    {"id": "body", "holds": "artwork", "required": true},
+    {"id": "cells", "holds": "artwork", "required": true},
+    {"id": "cell-top", "holds": "artwork", "required": true},
+    {"id": "cell-red", "holds": "artwork", "required": true},
+    {"id": "glass", "holds": "artwork", "required": true},
+    {"id": "caps", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
+    {"id": "body", "image": {"face": "body", "fit": "fill"}},
+    {"id": "cells", "image": {"face": "cells", "fit": "fill"}},
+    {"id": "cell-top", "joint": "drain", "image": {"face": "cell-top", "fit": "fill"}},
+    {"id": "cell-red", "joint": "red", "image": {"face": "cell-red", "fit": "fill"}},
+    {"id": "glass", "image": {"face": "glass", "fit": "fill"}},
+    {"id": "caps", "image": {"face": "caps", "fit": "fill"}},
+    {"id": "bolt-glow", "joint": "strike", "path": {"d": "M138 14 L190 92 L172 97 L232 166 L202 106 L220 101 L170 14 Z", "units": 530, "box": [0, 0, "w", "w"]}, "fill": "$anim.red", "opacity": 0.6, "filter": "soft-glow"},
+    {"id": "bolt", "joint": "strike", "path": {"d": "M138 14 L190 92 L172 97 L232 166 L202 106 L220 101 L170 14 Z", "units": 530, "box": [0, 0, "w", "w"]}, "fill": "$anim.red-light", "stroke": "$anim.red", "width": 3, "join": "round"},
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "drain", "label": "The top cell drains", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "red", "label": "The top cell flashes red", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "strike", "label": "A failure strikes", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Spend the allowance",
+        "seconds": 11,
+        "keys": [
+          {"at": 0, "joints": {"drain": 1, "red": 0, "strike": 0, "light": 0}},
+          {"at": 0.04, "joints": {"light": 0.6}},
+          {"at": 0.1, "joints": {"light": 0}},
+          {"at": 0.28, "joints": {"strike": 0, "red": 0}},
+          {"at": 0.3, "joints": {"strike": 1}},
+          {"at": 0.32, "joints": {"red": 1}},
+          {"at": 0.35, "joints": {"strike": 0.2}},
+          {"at": 0.36, "joints": {"red": 0.3}},
+          {"at": 0.39, "joints": {"red": 1, "strike": 0.9}},
+          {"at": 0.43, "joints": {"strike": 0}},
+          {"at": 0.48, "joints": {"red": 0.85, "drain": 1}},
+          {"at": 0.7, "joints": {"red": 0, "drain": 0}},
+          {"at": 1, "joints": {"drain": 0, "red": 0, "strike": 0}}
+        ]
+      }
+    }
+  }
+}

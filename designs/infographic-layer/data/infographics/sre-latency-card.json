@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "P95", "vars": {"tone": "magenta"}},
-    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A store and a bank, a stroke running between them", "artwork": {"picture": {"asset": "sketch-tile-partners"}}},
+    {"id": "portrait", "role": "node", "object": "plate-stopwatch", "box": [12, 116, 530, 450], "label": "A stopwatch timing a partner's reply: 95 in 100 at or below 725 ms", "artwork": {"ground": {"asset": "stopwatch-ground"}, "case": {"asset": "stopwatch-case"}, "wedge": {"asset": "stopwatch-wedge"}, "crown": {"asset": "stopwatch-crown"}, "glass": {"asset": "stopwatch-glass"}}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "P95", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Partner reply p95", "descriptor": "Reply time · 95 in 100 · Within the timeout", "claim": "95 in 100"}, "vars": {"tone": "magenta"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "magenta"}},
     {"id": "call", "role": "node", "object": "step-send", "box": [512.6, 193.5, 130, 165], "label": "Call sent", "lines": ["Call", "sent"], "vars": {"tone": "magenta"}},
@@ -47,7 +47,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
     {"act": "tells", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

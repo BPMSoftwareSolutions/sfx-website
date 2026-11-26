@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The Craft apps' own icons (designs/craft-suite, draft)",
+  "description": "Each app's icon as its repository ships it at the release the suite pins (data/suite.json), fetched by scripts/marks.mjs. An icon is kept (once, under its SHA-256 at data/marks/<sha256>.png) only when its licence lets us: its icon folder's LICENSE.txt grants MIT and Apache-2.0, or the folder has no licence of its own and the repository's LICENSE-MIT and LICENSE-APACHE cover it. Otherwise it is withheld, with the reason in the licence's own terms, and the review page draws that absence truthfully. The app colour and subject are read from the icon's README where it names them. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "size", "marks"],
+  "properties": {
+    "$schema": { "const": "../contracts/marks.draft.schema.json" },
+    "size": { "type": "integer", "enum": [64, 128, 256], "description": "The icon size fetched, in pixels (the hicolor folder it comes from)." },
+    "marks": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z-]{1,31}$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "license"],
+        "properties": {
+          "source": { "type": "string", "pattern": "^https://raw\\.githubusercontent\\.com/storytold/[a-z-]+/v[0-9.]+/assets/app-icon/hicolor/[0-9]+x[0-9]+/apps/ai\\.storyteller\\.[a-z-]+\\.png$" },
+          "license": { "type": "string", "minLength": 1, "description": "What licenses the icon: its own folder's licence, or the repository's when the folder has none." },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Present when the icon is kept." },
+          "withheld": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Present when the icon is not kept: why, in its licence's own terms." },
+          "colour": { "type": "string", "pattern": "^#[0-9a-f]{6}$", "description": "The app colour its icon README names (the full-bleed field); absent when it names none." },
+          "about": { "type": "string", "maxLength": 300, "description": "What the icon shows, as its README says." }
+        },
+        "oneOf": [{ "required": ["sha256"] }, { "required": ["withheld"] }]
+      }
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "texturecraft",
+ "title": "Stamped desk crate: ACCEPTED, path traced",
+ "about": "A wooden crate for the episode's stage: planks from the desk's own maps on the body, brushed steel on lid and handle, and the red ACCEPTED stamp placed on its front. A three-quarter path-traced hero render, its base colour map, and a glb.",
+ "shows": "A mesh prop baked and textured entirely from data: MaterialCraft maps used by reference, a smart steel material, a decal projected from the camera, a CPU path-traced render and a textured glb.",
+ "feeds": [
+  "film",
+  "scene",
+  "infographic"
+ ],
+ "inputs": {
+  "deskcolor": {
+   "recipe": "materialcraft-desk",
+   "output": "basecolor"
+  },
+  "desknormal": {
+   "recipe": "materialcraft-desk",
+   "output": "normal"
+  },
+  "deskrough": {
+   "recipe": "materialcraft-desk",
+   "output": "roughness"
+  }
+ },
+ "wrap": {
+  "open": "{work}/baked.tcraft",
+  "save": "{work}/crate.tcraft"
+ },
+ "steps": [
+  {
+   "command": "textureSet.select",
+   "params": {
+    "ts": 1
+   }
+  },
+  {
+   "command": "material.apply",
+   "params": {
+    "material": "steel_brushed_aniso"
+   }
+  },
+  {
+   "command": "textureSet.select",
+   "params": {
+    "ts": 2
+   }
+  },
+  {
+   "command": "material.apply",
+   "params": {
+    "material": "steel_brushed_aniso"
+   }
+  },
+  {
+   "command": "textureSet.select",
+   "params": {
+    "ts": 0
+   }
+  },
+  {
+   "command": "resource.import",
+   "params": {
+    "path": "{in:deskcolor}"
+   }
+  },
+  {
+   "command": "resource.import",
+   "params": {
+    "path": "{in:desknormal}"
+   }
+  },
+  {
+   "command": "resource.import",
+   "params": {
+    "path": "{in:deskrough}"
+   }
+  },
+  {
+   "command": "layer.add.fill",
+   "params": {
+    "name": "Desk planks",
+    "metallic": 0
+   }
+  },
+  {
+   "command": "layer.fill.set",
+   "params": {
+    "channel": "baseColor",
+    "image": "desk_basecolor.png"
+   }
+  },
+  {
+   "command": "layer.fill.set",
+   "params": {
+    "channel": "normal",
+    "image": "desk_normal.png",
+    "normalFormat": "openGl"
+   }
+  },
+  {
+   "command": "layer.fill.set",
+   "params": {
+    "channel": "roughness",
+    "image": "desk_roughness.png"
+   }
+  },
+  {
+   "command": "layer.fill.projection",
+   "params": {
+    "projection": "uv",
+    "scale": 1.0
+   }
+  },
+  {
+   "command": "resource.text",
+   "params": {
+    "text": "ACCEPTED",
+    "style": "Bold",
+    "size": 512,
+    "color": "#ff8f8f",
+    "name": "accepted"
+   }
+  },
+  {
+   "command": "camera.set",
+   "params": {
+    "yaw": 40,
+    "pitch": 20
+   }
+  },
+  {
+   "command": "layer.add.decal",
+   "params": {
+    "image": "Text_accepted.png",
+    "x": 258,
+    "y": 410,
+    "viewport": [
+     640,
+     640
+    ],
+    "size": [
+     1.5,
+     0.34
+    ],
+    "rotation": -5,
+    "name": "ACCEPTED stamp"
+   }
+  }
+ ],
+ "runs": [
+  [
+   "new",
+   "builtin:crate",
+   "{work}/base.tcraft",
+   "--resolution",
+   "1024"
+  ],
+  [
+   "bake",
+   "{work}/base.tcraft",
+   "-o",
+   "{work}/baked.tcraft",
+   "--resolution",
+   "1024",
+   "--maps",
+   "ambientOcclusion,curvature,thickness"
+  ],
+  [
+   "batch",
+   "{steps}"
+  ],
+  [
+   "export",
+   "{work}/crate.tcraft",
+   "{work}",
+   "--format",
+   "png",
+   "--size",
+   "1024"
+  ],
+  [
+   "render",
+   "{work}/crate.tcraft",
+   "{out:render}",
+   "--size",
+   "640x640",
+   "--view",
+   "3d",
+   "--yaw",
+   "40",
+   "--pitch",
+   "20",
+   "--cpu",
+   "--samples",
+   "48",
+   "--bounces",
+   "4"
+  ],
+  [
+   "run",
+   "{work}/crate.tcraft",
+   "file.exportMesh",
+   {
+    "path": "{out:glb}"
+   }
+  ]
+ ],
+ "outputs": {
+  "render": "crate-three-quarter.png",
+  "basecolor": "crate_Crate_baseColor.png",
+  "glb": "crate.glb"
+ }
+}

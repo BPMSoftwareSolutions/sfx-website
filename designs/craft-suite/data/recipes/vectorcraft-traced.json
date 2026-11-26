@@ -1,0 +1,55 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "vectorcraft",
+ "title": "The 3D stamp, traced to vectors",
+ "about": "The 3D PAID stamp picture turned back into flat layered vector shapes: what a raster hero becomes when it has to scale cleanly or be recoloured.",
+ "shows": "Image Trace: a raster another recipe made is opened, traced with the 16 Colors preset by colour and expanded to paths, then exported as SVG and PNG.",
+ "feeds": [
+  "infographic",
+  "print"
+ ],
+ "inputs": {
+  "art": {
+   "recipe": "vectorcraft-stamp-3d",
+   "output": "png"
+  }
+ },
+ "steps": [
+  {
+   "command": "select.all",
+   "params": {}
+  },
+  {
+   "command": "imageTrace.makeAndExpand",
+   "params": {
+    "preset": "16 Colors",
+    "byColor": true
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:svg}"
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:png}", "scale": 1.6
+   }
+  }
+ ],
+ "runs": [
+  [
+   "run",
+   "--in",
+   "{in:art}",
+   "--commands",
+   "{steps}"
+  ]
+ ],
+ "outputs": {
+  "svg": "paid-stamp-traced.svg",
+  "png": "paid-stamp-traced.png"
+ }
+}

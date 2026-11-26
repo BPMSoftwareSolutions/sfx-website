@@ -1,0 +1,907 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "vectorcraft",
+ "title": "The SLO tile in three states",
+ "about": "One settlement-service SLO tile (gauge, big percentage, status pill, what happened, which run) exported in its three states from a three-row data set: OK (paid 08:41), at risk (still reconciling 08:52) and breached (not paid at 09:00).",
+ "shows": "Variables and data sets: text and visibility variables bound to objects, a CSV imported as data sets, and one export per data set, so a dashboard's tiles are data rows, not redrawn art.",
+ "feeds": [
+  "dashboard",
+  "infographic"
+ ],
+ "files": {
+  "slo.csv": "#ok,#atrisk,#breached,value,detail,run\ntrue,false,false,99.7%,Paid 08:41 Friday - 19 min early,Run 14 - accepted Tue 08:02\nfalse,true,false,98.1%,Still reconciling at 08:52 - 8 min left,Run 15 - accepted Tue 08:02\nfalse,false,true,91.4%,Not paid at 09:00 - customers waiting,Run 16 - accepted Tue 08:02\n"
+ },
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "slo-tile",
+    "width": 480,
+    "height": 270,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 4,
+    "y": 4,
+    "width": 472,
+    "height": 262,
+    "radius": 24
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$1.id",
+    "color": "#14161b"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$1.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$1.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$1.id",
+    "name": "tile"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M64.0 176.0 A86 86 0 0 1 107.0 101.522"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$6.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$6.id",
+    "color": "#ff8f8f"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$6.id"
+    ],
+    "weight": 18
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$6.id",
+    "name": "band-breached"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M107.0 101.522 A86 86 0 0 1 179.414 95.186"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$11.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$11.id",
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$11.id"
+    ],
+    "weight": 18
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$11.id",
+    "name": "band-at-risk"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M179.414 95.186 A86 86 0 0 1 236.0 176.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$16.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$16.id",
+    "color": "#4ec9a0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$16.id"
+    ],
+    "weight": 18
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$16.id",
+    "name": "band-ok"
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 138,
+    "y": 164,
+    "width": 24,
+    "height": 24
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$21.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$21.id",
+    "color": "#2a2f6b"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$21.id"
+    ],
+    "weight": 3
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$21.id",
+    "name": "hub"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 150,
+    "y": 224,
+    "text": "SLO",
+    "size": 22,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#8a8f98",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$26.id",
+    "name": "slo-label"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 250,
+    "y": 60,
+    "text": "Settlement service",
+    "size": 22,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#f7f8f8",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$28.id",
+    "name": "title"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 250,
+    "y": 86,
+    "text": "Paid by Fri 09:00, not just accepted",
+    "size": 13,
+    "font": "Source Sans 3",
+    "style": "Regular",
+    "color": "#8a8f98",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$30.id",
+    "name": "subtitle"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M150 176 L209.816 148.107"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$32.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$32.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$32.id"
+    ],
+    "weight": 6,
+    "cap": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$32.id",
+    "name": "needle-ok"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 250,
+    "y": 196,
+    "width": 120,
+    "height": 30,
+    "radius": 15
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$37.id",
+    "color": "#4ec9a0"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$37.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$37.id",
+    "name": "pill-ok-shape"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 310,
+    "y": 217,
+    "text": "OK",
+    "size": 16,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#14161b",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$41.id",
+    "name": "pill-ok-word"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 250,
+    "y": 166,
+    "text": "00.0%",
+    "size": 58,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#4ec9a0",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$43.id",
+    "name": "value-ok"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$32.id",
+     "$37.id",
+     "$41.id",
+     "$43.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$45.id",
+    "name": "state-ok"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M150 176 L144.248 110.251"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$47.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$47.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$47.id"
+    ],
+    "weight": 6,
+    "cap": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$47.id",
+    "name": "needle-atrisk"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 250,
+    "y": 196,
+    "width": 120,
+    "height": 30,
+    "radius": 15
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$52.id",
+    "color": "#e2b53e"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$52.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$52.id",
+    "name": "pill-atrisk-shape"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 310,
+    "y": 217,
+    "text": "AT RISK",
+    "size": 16,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#14161b",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$56.id",
+    "name": "pill-atrisk-word"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 250,
+    "y": 166,
+    "text": "00.0%",
+    "size": 58,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#e2b53e",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$58.id",
+    "name": "value-atrisk"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$47.id",
+     "$52.id",
+     "$56.id",
+     "$58.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$60.id",
+    "name": "state-atrisk"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M150 176 L90.184 148.107"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$62.id",
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$62.id",
+    "color": "#f7f8f8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "ids": [
+     "$62.id"
+    ],
+    "weight": 6,
+    "cap": "round"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$62.id",
+    "name": "needle-breached"
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 250,
+    "y": 196,
+    "width": 120,
+    "height": 30,
+    "radius": 15
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "id": "$67.id",
+    "color": "#ff8f8f"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "id": "$67.id",
+    "none": true
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$67.id",
+    "name": "pill-breached-shape"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 310,
+    "y": 217,
+    "text": "BREACHED",
+    "size": 16,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#14161b",
+    "justify": "center"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$71.id",
+    "name": "pill-breached-word"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 250,
+    "y": 166,
+    "text": "00.0%",
+    "size": 58,
+    "font": "Source Sans 3",
+    "style": "Bold",
+    "color": "#ff8f8f",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$73.id",
+    "name": "value-breached"
+   }
+  },
+  {
+   "command": "object.group",
+   "params": {
+    "ids": [
+     "$62.id",
+     "$67.id",
+     "$71.id",
+     "$73.id"
+    ]
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$75.id",
+    "name": "state-breached"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 250,
+    "y": 244,
+    "text": "detail",
+    "size": 13,
+    "font": "Source Sans 3",
+    "style": "Regular",
+    "color": "#f7f8f8",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$77.id",
+    "name": "detail"
+   }
+  },
+  {
+   "command": "text.create",
+   "params": {
+    "x": 250,
+    "y": 258,
+    "text": "run",
+    "size": 12,
+    "font": "Source Sans 3",
+    "style": "Regular",
+    "color": "#8a8f98",
+    "justify": "left"
+   }
+  },
+  {
+   "command": "object.setProps",
+   "params": {
+    "id": "$79.id",
+    "name": "run"
+   }
+  },
+  {
+   "command": "variable.define",
+   "params": {
+    "name": "value",
+    "kind": "text"
+   }
+  },
+  {
+   "command": "variable.define",
+   "params": {
+    "name": "detail",
+    "kind": "text"
+   }
+  },
+  {
+   "command": "variable.define",
+   "params": {
+    "name": "run",
+    "kind": "text"
+   }
+  },
+  {
+   "command": "variable.define",
+   "params": {
+    "name": "ok",
+    "kind": "visibility"
+   }
+  },
+  {
+   "command": "variable.define",
+   "params": {
+    "name": "atrisk",
+    "kind": "visibility"
+   }
+  },
+  {
+   "command": "variable.define",
+   "params": {
+    "name": "breached",
+    "kind": "visibility"
+   }
+  },
+  {
+   "command": "variable.bind",
+   "params": {
+    "variable": "ok",
+    "ids": [
+     "$45.id"
+    ]
+   }
+  },
+  {
+   "command": "variable.bind",
+   "params": {
+    "variable": "value",
+    "ids": [
+     "$43.id"
+    ]
+   }
+  },
+  {
+   "command": "variable.bind",
+   "params": {
+    "variable": "atrisk",
+    "ids": [
+     "$60.id"
+    ]
+   }
+  },
+  {
+   "command": "variable.bind",
+   "params": {
+    "variable": "value",
+    "ids": [
+     "$58.id"
+    ]
+   }
+  },
+  {
+   "command": "variable.bind",
+   "params": {
+    "variable": "breached",
+    "ids": [
+     "$75.id"
+    ]
+   }
+  },
+  {
+   "command": "variable.bind",
+   "params": {
+    "variable": "value",
+    "ids": [
+     "$73.id"
+    ]
+   }
+  },
+  {
+   "command": "variable.bind",
+   "params": {
+    "variable": "detail",
+    "ids": [
+     "$77.id"
+    ]
+   }
+  },
+  {
+   "command": "variable.bind",
+   "params": {
+    "variable": "run",
+    "ids": [
+     "$79.id"
+    ]
+   }
+  },
+  {
+   "command": "dataset.import",
+   "params": {
+    "path": "{work}/slo.csv"
+   }
+  },
+  {
+   "command": "dataset.rename",
+   "params": {
+    "name": "Data Set 1",
+    "newName": "ok"
+   }
+  },
+  {
+   "command": "dataset.rename",
+   "params": {
+    "name": "Data Set 2",
+    "newName": "at-risk"
+   }
+  },
+  {
+   "command": "dataset.rename",
+   "params": {
+    "name": "Data Set 3",
+    "newName": "breached"
+   }
+  },
+  {
+   "command": "dataset.select",
+   "params": {
+    "name": "ok"
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:ok-svg}",
+    "svg": {
+     "outlineText": true
+    }
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:ok-png}",
+    "scale": 2
+   }
+  },
+  {
+   "command": "dataset.select",
+   "params": {
+    "name": "at-risk"
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:at-risk-svg}",
+    "svg": {
+     "outlineText": true
+    }
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:at-risk-png}",
+    "scale": 2
+   }
+  },
+  {
+   "command": "dataset.select",
+   "params": {
+    "name": "breached"
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:breached-svg}",
+    "svg": {
+     "outlineText": true
+    }
+   }
+  },
+  {
+   "command": "document.export",
+   "params": {
+    "path": "{out:breached-png}",
+    "scale": 2
+   }
+  }
+ ],
+ "outputs": {
+  "ok-svg": "slo-ok.svg",
+  "ok-png": "slo-ok.png",
+  "at-risk-svg": "slo-at-risk.svg",
+  "at-risk-png": "slo-at-risk.png",
+  "breached-svg": "slo-breached.svg",
+  "breached-png": "slo-breached.png"
+ }
+}

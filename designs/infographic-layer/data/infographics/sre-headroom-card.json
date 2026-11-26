@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "PEAK", "vars": {"tone": "purple"}},
-    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A clock face, the busiest hour a wedge at its rim", "artwork": {"picture": {"asset": "sketch-tile-peak"}}},
+    {"id": "portrait", "role": "node", "object": "plate-headroom", "box": [12, 116, 530, 450], "label": "Arrivals rising under the capacity the pods give: at the busiest minute, the room left", "artwork": {"ground": {"asset": "headroom-ground"}, "pods": {"asset": "headroom-pods"}, "room": {"asset": "headroom-room"}, "chart": {"asset": "headroom-chart"}, "stage": {"asset": "headroom-stage"}, "flag": {"asset": "headroom-flag"}, "ceiling": {"asset": "headroom-ceiling"}}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "PEAK", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Headroom at peak", "descriptor": "Busiest minute · Capacity · Room left", "claim": "The Surge"}, "vars": {"tone": "purple"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "purple"}},
     {"id": "pods", "role": "node", "object": "step-pods", "box": [512.6, 193.5, 130, 165], "label": "Pods give capacity", "lines": ["Pods give", "capacity"], "vars": {"tone": "purple"}},
@@ -47,7 +47,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
     {"act": "counts", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

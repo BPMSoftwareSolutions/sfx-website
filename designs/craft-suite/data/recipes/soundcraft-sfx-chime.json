@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "app": "soundcraft",
+  "title": "Payment chime",
+  "about": "The PAID moment: a rising three-note chime (E6, G6, C7) from sine bells, with a soft plate-reverb tail. 2.2 s, mono 16-bit PCM at 16 kHz.",
+  "shows": "Melody as MIDI note data on a subtractive synth patch (sine plus octave partial, long decay) with a plate-reverb insert, then the mono route the scene layer's format needs.",
+  "feeds": ["scene", "film"],
+  "files": {
+    "mono.txt": "session.new {\"name\":\"mono\",\"sample_rate\":48000,\"bit_depth\":24}\nfile.import_audio {\"path\":\"{work}/stereo.wav\"}\ntrack.split_into_mono {\"tracks\":[2]}\nfile.export_clips {\"dir\":\"{work}/mono\",\"clips\":[5],\"format\":\"wav\"}\n"
+  },
+  "steps": [
+    { "command": "session.new", "params": { "name": "payment-chime", "sample_rate": 48000, "bit_depth": 24 } },
+    { "command": "track.new", "params": { "kind": "instrument", "format": "mono", "name": "chime", "instrument": "subtractive_synth" } },
+    { "command": "mix.instrument", "params": { "track": "chime", "plugin": "subtractive_synth", "params": { "level": -3, "osc1_wave": 2, "osc2_wave": 2, "osc2_semitones": 12, "osc2_detune": 0, "osc_mix": 30, "cutoff": 14000, "resonance": 0, "filter_env_amount": 0, "amp_attack": 2, "amp_decay": 900, "amp_sustain": 0, "amp_release": 500, "velocity": 40 } } },
+    { "command": "mix.insert", "params": { "track": "chime", "slot": 0, "plugin": "plate_reverb", "params": { "mix": 28, "decay": 1.4, "pre_delay": 12 } } },
+    { "command": "midi.new_clip", "params": { "track": "chime", "start": 0, "length": 105600 } },
+    { "command": "midi.note_add", "params": { "clip": 2, "pitch": 88, "start_ticks": 0, "length_ticks": 300, "velocity": 100 } },
+    { "command": "midi.note_add", "params": { "clip": 2, "pitch": 91, "start_ticks": 240, "length_ticks": 300, "velocity": 105 } },
+    { "command": "midi.note_add", "params": { "clip": 2, "pitch": 96, "start_ticks": 480, "length_ticks": 900, "velocity": 115 } },
+    { "command": "file.bounce_mix", "params": { "path": "{work}/stereo.wav", "format": "wav", "bit_depth": 24, "start": 0, "end": 105600 } }
+  ],
+  "runs": [
+    ["script", "{steps}"],
+    ["script", "{work}/mono.txt"],
+    ["convert", "{work}/mono/stereo.L.wav", "{out:wav}", "--rate", 16000, "--bit-depth", 16, "--no-dither", "--normalize"]
+  ],
+  "outputs": { "wav": "chime.wav" }
+}

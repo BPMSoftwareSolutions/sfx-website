@@ -53,7 +53,7 @@ await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/timeline
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to, as their files stand, compiled again whenever one changes. */
-const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed', 'metrics', 'marks', 'landscape'];
+const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed', 'metrics', 'marks', 'landscape', 'crafted'];
 // An infographic's world (what its Spatial view stands of a run) is the application's own member, held to the application's contract (its editor
 // bundle, every reference inlined), so the design and the app hold one shape.
 const FILES = [...DRAFTS.map((n) => path.join(DESIGN, 'contracts', `${n}.draft.schema.json`)), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json'), path.join(ROOT, 'designs/scene-layer/contracts/artwork.draft.schema.json'), path.join(ROOT, 'contracts/editor/content/infographic.schema.json')];
@@ -140,6 +140,15 @@ export function loadLayer() {
     }
     if (!(layer.artwork ?? []).includes(set.catalog)) found.push(`data/layer.json photocraft sets: ${set.catalog} is none of the layer's artwork catalogs`);
   }
+  // The VectorCraft recipes (scripts/crafted.mjs makes them): each a document whose named layers are the assets it makes, one id across the catalogs.
+  const vc = layer.vectorcraft, crafted = vc ? folder(path.join(ROOT, vc.recipes)) : {};
+  for (const [id, r] of Object.entries(crafted)) {
+    if (!validators.crafted(r)) found.push(...said(`${vc.recipes}/${id}.json`, validators.crafted.errors));
+    else if (r.id !== id) found.push(`${vc.recipes}/${id}.json: its id is ${r.id}, not its file's name`);
+    else if (recipes[id]) found.push(`${vc.recipes}/${id}.json: recipe ${id} is already in ${recipeSet[id].recipes}`);
+    else for (const [asset, l] of Object.entries(r.layers)) if (!r.steps.some((/** @type {any} */ s) => s.command === 'layer.new' && s.params?.name === l.layer)) found.push(`${vc.recipes}/${id}.json: ${asset} names layer ${l.layer}, which no layer.new step makes`);
+  }
+  if (vc && !(layer.artwork ?? []).includes(vc.catalog)) found.push(`data/layer.json vectorcraft: ${vc.catalog} is none of the layer's artwork catalogs`);
   // The faces' recorded metrics a look may name, each held to its contract.
   const metricsDir = path.join(DESIGN, 'data/metrics');
   if (fs.existsSync(metricsDir)) for (const [id, m] of Object.entries(folder(metricsDir))) if (!validators.metrics(m)) found.push(...said(`data/metrics/${id}.json`, validators.metrics.errors));
@@ -161,7 +170,7 @@ export function loadLayer() {
   const diagrams = new Set(fs.readdirSync(path.join(ROOT, layer.diagrams)).filter((n) => n.endsWith('.json')).map((n) => path.basename(n, '.json')));
   // The engine reads the files the data names through the layer (src/lib/infographic/engine.js), and serves its artwork from here.
   const read = (/** @type {string} */ p) => json(path.join(ROOT, p)), exists = (/** @type {string} */ p) => fs.existsSync(path.join(ROOT, p));
-  return { layer, words, types, looks, effects: effects.effects ?? {}, hooks, artwork, motifs, recipes, recipeSet, marks, landscapes, infographics, sheets, diagrams, found, read, exists, artworkPath: ARTWORK_PATH };
+  return { layer, words, types, looks, effects: effects.effects ?? {}, hooks, artwork, motifs, recipes, recipeSet, crafted, marks, landscapes, infographics, sheets, diagrams, found, read, exists, artworkPath: ARTWORK_PATH };
 }
 /** @typedef {ReturnType<typeof loadLayer>} Layer */
 

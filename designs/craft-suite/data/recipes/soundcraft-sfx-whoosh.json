@@ -1,0 +1,33 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "app": "soundcraft",
+  "title": "Batch whoosh",
+  "about": "The batch leaving the store: pink noise that swells and sweeps from dark to bright and back, flanged. 1.4 s, mono 16-bit PCM at 16 kHz.",
+  "shows": "Plugin parameters automated by name as breakpoint data (an EQ low-pass opening and closing, a volume swell) on a signal-generator noise source, then the mono route the scene layer's format needs.",
+  "feeds": ["scene", "film"],
+  "files": {
+    "mono.txt": "session.new {\"name\":\"mono\",\"sample_rate\":48000,\"bit_depth\":24}\nfile.import_audio {\"path\":\"{work}/stereo.wav\"}\ntrack.split_into_mono {\"tracks\":[2]}\nfile.export_clips {\"dir\":\"{work}/mono\",\"clips\":[5],\"format\":\"wav\"}\n"
+  },
+  "steps": [
+    { "command": "session.new", "params": { "name": "batch-whoosh", "sample_rate": 48000, "bit_depth": 24 } },
+    { "command": "track.new", "params": { "kind": "instrument", "format": "mono", "name": "whoosh", "instrument": "subtractive_synth" } },
+    { "command": "mix.instrument", "params": { "track": "whoosh", "plugin": "subtractive_synth", "params": { "level": -48 } } },
+    { "command": "mix.insert", "params": { "track": "whoosh", "slot": 0, "plugin": "signal_generator", "params": { "waveform": 5, "level": -6 } } },
+    { "command": "mix.insert", "params": { "track": "whoosh", "slot": 1, "plugin": "eq_7band", "params": { "lpf_on": 1, "lpf_freq": 900, "hpf_on": 1, "hpf_freq": 250 } } },
+    { "command": "mix.insert", "params": { "track": "whoosh", "slot": 2, "plugin": "flanger", "params": { "rate": 0.9, "depth": 60, "mix": 35 } } },
+    { "command": "midi.new_clip", "params": { "track": "whoosh", "start": 0, "length": 67200 } },
+    { "command": "automation.set_point", "params": { "track": "whoosh", "param": "plugin:b:lpf_freq", "at": 0, "value": 900 } },
+    { "command": "automation.set_point", "params": { "track": "whoosh", "param": "plugin:b:lpf_freq", "at": { "seconds": 0.7 }, "value": 15000 } },
+    { "command": "automation.set_point", "params": { "track": "whoosh", "param": "plugin:b:lpf_freq", "at": { "seconds": 1.3 }, "value": 1200 } },
+    { "command": "automation.set_point", "params": { "track": "whoosh", "param": "volume", "at": 0, "value": -60 } },
+    { "command": "automation.set_point", "params": { "track": "whoosh", "param": "volume", "at": { "seconds": 0.65 }, "value": 0 } },
+    { "command": "automation.set_point", "params": { "track": "whoosh", "param": "volume", "at": { "seconds": 1.3 }, "value": -60 } },
+    { "command": "file.bounce_mix", "params": { "path": "{work}/stereo.wav", "format": "wav", "bit_depth": 24, "start": 0, "end": 67200 } }
+  ],
+  "runs": [
+    ["script", "{steps}"],
+    ["script", "{work}/mono.txt"],
+    ["convert", "{work}/mono/stereo.L.wav", "{out:wav}", "--rate", 16000, "--bit-depth", 16, "--no-dither", "--normalize"]
+  ],
+  "outputs": { "wav": "whoosh.wav" }
+}

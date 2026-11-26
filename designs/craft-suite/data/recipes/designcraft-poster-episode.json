@@ -1,0 +1,62 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "app": "designcraft",
+  "title": "Accepted isn't paid: the poster from the real art",
+  "about": "The 1080x1350 episode poster assembled from the episode's own finished art: PhotoCraft's key art as the hero, VectorCraft's six icons as a strip, and FigCraft's SLO tile as it reads when it holds and when it breaches.",
+  "shows": "DesignCraft placing three other Craft apps' PNGs, each linked by reference and sized by width, under token swatches and named paragraph styles, then exporting the one page as a PNG and a PDF with a fixed creation date.",
+  "feeds": ["print", "infographic", "film"],
+  "inputs": {
+    "art": {"recipe": "photocraft-key-art", "output": "png"},
+    "icons": {"recipe": "vectorcraft-icons", "output": "sheet"},
+    "tile-ok": {"recipe": "figcraft-slo-tile", "output": "ok-png"},
+    "tile-breached": {"recipe": "figcraft-slo-tile", "output": "breached-png"}
+  },
+  "steps": [
+    {"command": "file.new", "params": {"width": 1080, "height": 1350, "units": "points", "pages": 1, "margins": 0, "intent": "print", "title": "Accepted isn't paid: episode poster", "primaryTextFrame": false}},
+    {"command": "swatch.create", "params": {"name": "sfx-bg", "color": "#08090a"}},
+    {"command": "swatch.create", "params": {"name": "sfx-raise2", "color": "#1b1e24"}},
+    {"command": "swatch.create", "params": {"name": "sfx-accent", "color": "#5e6ad2"}},
+    {"command": "swatch.create", "params": {"name": "sfx-accent2", "color": "#8b93f0"}},
+    {"command": "swatch.create", "params": {"name": "sfx-gold", "color": "#e2b53e"}},
+    {"command": "swatch.create", "params": {"name": "sfx-green", "color": "#4ec9a0"}},
+    {"command": "swatch.create", "params": {"name": "sfx-danger", "color": "#ff8f8f"}},
+    {"command": "swatch.create", "params": {"name": "sfx-text", "color": "#f7f8f8"}},
+    {"command": "swatch.create", "params": {"name": "sfx-muted", "color": "#8a8f98"}},
+    {"command": "style.paragraph.create", "params": {"name": "Kicker", "chars": {"fontFamily": "Inter", "fontStyle": "Bold", "size": 26, "tracking": 200, "fill": "sfx-accent2"}, "para": {}}},
+    {"command": "style.paragraph.create", "params": {"name": "Deck", "chars": {"fontFamily": "Inter", "fontStyle": "Regular", "size": 27, "leading": {"kind": "points", "value": 37}, "fill": "sfx-muted"}, "para": {"hyphenate": false}}},
+    {"command": "style.paragraph.create", "params": {"name": "Credit", "chars": {"fontFamily": "Inter", "fontStyle": "Regular", "size": 20, "tracking": 20, "fill": "sfx-muted"}, "para": {}}},
+    {"command": "frame.create", "params": {"rect": [0, 0, 1080, 1350], "shape": "rectangle", "content": "unassigned"}},
+    {"command": "object.fill", "params": {"swatch": "sfx-bg", "ids": ["$13.id"]}},
+    {"command": "frame.create", "params": {"rect": [80, 48, 1000, 92], "content": "text", "text": "SIDEFX BUSINESS WORLD · EPISODE"}},
+    {"command": "text.select", "params": {"story": "$15.story", "anchor": 0, "focus": 32}},
+    {"command": "style.paragraph.apply", "params": {"name": "Kicker"}},
+    {"command": "file.place", "params": {"path": "{in:art}", "x": 0, "y": 100, "width": 1080}},
+    {"command": "file.place", "params": {"path": "{in:icons}", "x": 80, "y": 722, "width": 920}},
+    {"command": "frame.create", "params": {"rect": [110, 888, 1000, 923], "content": "text", "text": "ONE SLO, TWO ENDINGS"}},
+    {"command": "text.select", "params": {"story": "$20.story", "anchor": 0, "focus": 20}},
+    {"command": "style.paragraph.apply", "params": {"name": "Kicker"}},
+    {"command": "file.place", "params": {"path": "{in:tile-ok}", "x": 110, "y": 928, "width": 380}},
+    {"command": "file.place", "params": {"path": "{in:tile-breached}", "x": 590, "y": 928, "width": 380}},
+    {"command": "line.create", "params": {"a": [505, 1057], "b": [575, 1057]}},
+    {"command": "object.stroke", "params": {"swatch": "sfx-gold", "weight": 6, "cap": "round", "ids": ["$25.id"]}},
+    {"command": "line.create", "params": {"a": [575, 1057], "b": [559, 1041]}},
+    {"command": "object.stroke", "params": {"swatch": "sfx-gold", "weight": 6, "cap": "round", "ids": ["$27.id"]}},
+    {"command": "line.create", "params": {"a": [575, 1057], "b": [559, 1073]}},
+    {"command": "object.stroke", "params": {"swatch": "sfx-gold", "weight": 6, "cap": "round", "ids": ["$29.id"]}},
+    {"command": "frame.create", "params": {"rect": [80, 1202, 1000, 1272], "content": "text", "text": "Accepted at once on Tuesday, paid on Friday at 09:00. The same SLO reads green when it holds and red when it breaches."}},
+    {"command": "text.select", "params": {"story": "$31.story", "anchor": 0, "focus": 118}},
+    {"command": "style.paragraph.apply", "params": {"name": "Deck"}},
+    {"command": "frame.create", "params": {"rect": [80, 1282, 1000, 1310], "content": "text", "text": "Art: PhotoCraft key art  ·  VectorCraft icons  ·  FigCraft tiles  ·  Layout: DesignCraft"}},
+    {"command": "text.select", "params": {"story": "$34.story", "anchor": 0, "focus": 88}},
+    {"command": "style.paragraph.apply", "params": {"name": "Credit"}}
+  ],
+  "runs": [
+    ["script", "{steps}", "--save", "{work}/doc.designcraft"],
+    ["run", "--in", "{work}/doc.designcraft", "--scale", 1, "--export", "{out:png}"],
+    ["run", "--in", "{work}/doc.designcraft", "--pdf-options", {"created": 1767225600, "title": "Accepted isn't paid: episode poster"}, "--export", "{out:pdf}"]
+  ],
+  "outputs": {
+    "png": "episode-poster-art.png",
+    "pdf": "episode-poster-art.pdf"
+  }
+}

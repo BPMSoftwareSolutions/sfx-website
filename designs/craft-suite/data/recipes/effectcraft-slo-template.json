@@ -1,0 +1,708 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "effectcraft",
+ "title": "SLO tile template, three states",
+ "about": "The 'Paid by Friday 09:00' SLO tile as an Essential Graphics template: a gauge, a state badge and a caption, shown for OK, AT RISK and BREACHED from three small values files.",
+ "shows": "A template exported once (.ectemplate) and rendered many times with render-frame --template --values: one design, one tiny JSON per state, no rebuild.",
+ "feeds": [
+  "dashboard",
+  "film"
+ ],
+ "files": {
+  "ok.json": {
+   "Title": "Paid by Friday 09:00",
+   "Value": "99.8%",
+   "State": "OK",
+   "Caption": "Target 99.5% of runs",
+   "Gauge": 99.8,
+   "State Color": "#4ec9a0"
+  },
+  "at-risk.json": {
+   "Title": "Paid by Friday 09:00",
+   "Value": "97.1%",
+   "State": "AT RISK",
+   "Caption": "Target 99.5% of runs",
+   "Gauge": 97.1,
+   "State Color": "#e2b53e"
+  },
+  "breached.json": {
+   "Title": "Paid by Friday 09:00",
+   "Value": "88.4%",
+   "State": "BREACHED",
+   "Caption": "Target 99.5% of runs",
+   "Gauge": 88.4,
+   "State Color": "#ff8f8f"
+  }
+ },
+ "steps": [
+  {
+   "command": "comp.new",
+   "params": {
+    "name": "SLO Tile",
+    "width": 640,
+    "height": 360,
+    "frameRate": 30,
+    "duration": 3,
+    "background": "#08090a"
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "rounded",
+    "name": "Panel",
+    "size": [
+     608,
+     328
+    ],
+    "fill": "#14161b",
+    "stroke": "#6c7078",
+    "strokeWidth": 2,
+    "position": [
+     320,
+     180
+    ]
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "ellipse",
+    "name": "Gauge Track",
+    "size": [
+     190,
+     190
+    ],
+    "fill": null,
+    "stroke": "#1b1e24",
+    "strokeWidth": 20,
+    "position": [
+     160,
+     185
+    ]
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "ellipse",
+    "name": "Gauge Arc",
+    "size": [
+     190,
+     190
+    ],
+    "fill": null,
+    "stroke": "#4ec9a0",
+    "strokeWidth": 20,
+    "position": [
+     160,
+     185
+    ]
+   }
+  },
+  {
+   "command": "layer.addShapeItem",
+   "params": {
+    "layer": "Gauge Arc",
+    "kind": "trim",
+    "group": "contents/group"
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Gauge Arc",
+    "path": "contents/group/contents/stroke/cap",
+    "value": 1
+   }
+  },
+  {
+   "command": "prop.set",
+   "params": {
+    "layer": "Gauge Arc",
+    "path": "contents/group/contents/trim/end",
+    "value": 99
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "Gauge Value",
+    "text": "99.9%",
+    "size": 44,
+    "fill": "#f7f8f8",
+    "position": [
+     160,
+     200
+    ]
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "Tile Title",
+    "text": "Paid by Friday 09:00",
+    "size": 28,
+    "fill": "#f7f8f8",
+    "position": [
+     300,
+     100
+    ],
+    "justify": "left"
+   }
+  },
+  {
+   "command": "layer.newShape",
+   "params": {
+    "kind": "rounded",
+    "name": "State Badge",
+    "size": [
+     170,
+     52
+    ],
+    "fill": "#4ec9a0",
+    "position": [
+     385,
+     180
+    ]
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "State Text",
+    "text": "OK",
+    "size": 28,
+    "fill": "#08090a",
+    "position": [
+     385,
+     190
+    ]
+   }
+  },
+  {
+   "command": "layer.newText",
+   "params": {
+    "name": "Caption",
+    "text": "Target 99.5% of runs",
+    "size": 24,
+    "fill": "#8a8f98",
+    "position": [
+     300,
+     270
+    ],
+    "justify": "left"
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Panel",
+    "path": "transform/scale",
+    "time": 0,
+    "timeBase": "comp",
+    "value": [
+     92,
+     92
+    ]
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Panel",
+    "path": "transform/scale",
+    "time": 0.5,
+    "timeBase": "comp",
+    "value": [
+     100,
+     100
+    ]
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Panel",
+      "path": "transform/scale",
+      "time": 0
+     },
+     {
+      "layer": "Panel",
+      "path": "transform/scale",
+      "time": 0.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Panel",
+    "path": "transform/opacity",
+    "time": 0,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Panel",
+    "path": "transform/opacity",
+    "time": 0.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Panel",
+      "path": "transform/opacity",
+      "time": 0
+     },
+     {
+      "layer": "Panel",
+      "path": "transform/opacity",
+      "time": 0.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Gauge Track",
+    "path": "transform/opacity",
+    "time": 0,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Gauge Track",
+    "path": "transform/opacity",
+    "time": 0.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Gauge Track",
+      "path": "transform/opacity",
+      "time": 0
+     },
+     {
+      "layer": "Gauge Track",
+      "path": "transform/opacity",
+      "time": 0.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Gauge Arc",
+    "path": "transform/opacity",
+    "time": 0,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Gauge Arc",
+    "path": "transform/opacity",
+    "time": 0.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Gauge Arc",
+      "path": "transform/opacity",
+      "time": 0
+     },
+     {
+      "layer": "Gauge Arc",
+      "path": "transform/opacity",
+      "time": 0.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Gauge Value",
+    "path": "transform/opacity",
+    "time": 0,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Gauge Value",
+    "path": "transform/opacity",
+    "time": 0.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Gauge Value",
+      "path": "transform/opacity",
+      "time": 0
+     },
+     {
+      "layer": "Gauge Value",
+      "path": "transform/opacity",
+      "time": 0.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Tile Title",
+    "path": "transform/opacity",
+    "time": 0,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Tile Title",
+    "path": "transform/opacity",
+    "time": 0.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Tile Title",
+      "path": "transform/opacity",
+      "time": 0
+     },
+     {
+      "layer": "Tile Title",
+      "path": "transform/opacity",
+      "time": 0.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "State Badge",
+    "path": "transform/opacity",
+    "time": 0,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "State Badge",
+    "path": "transform/opacity",
+    "time": 0.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "State Badge",
+      "path": "transform/opacity",
+      "time": 0
+     },
+     {
+      "layer": "State Badge",
+      "path": "transform/opacity",
+      "time": 0.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "State Text",
+    "path": "transform/opacity",
+    "time": 0,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "State Text",
+    "path": "transform/opacity",
+    "time": 0.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "State Text",
+      "path": "transform/opacity",
+      "time": 0
+     },
+     {
+      "layer": "State Text",
+      "path": "transform/opacity",
+      "time": 0.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Caption",
+    "path": "transform/opacity",
+    "time": 0,
+    "timeBase": "comp",
+    "value": 0
+   }
+  },
+  {
+   "command": "prop.addKey",
+   "params": {
+    "layer": "Caption",
+    "path": "transform/opacity",
+    "time": 0.5,
+    "timeBase": "comp",
+    "value": 100
+   }
+  },
+  {
+   "command": "keys.select",
+   "params": {
+    "keys": [
+     {
+      "layer": "Caption",
+      "path": "transform/opacity",
+      "time": 0
+     },
+     {
+      "layer": "Caption",
+      "path": "transform/opacity",
+      "time": 0.5
+     }
+    ],
+    "timeBase": "comp"
+   }
+  },
+  {
+   "command": "keys.easyEase",
+   "params": {}
+  },
+  {
+   "command": "essential.addProperty",
+   "params": {
+    "comp": "SLO Tile",
+    "layer": "Tile Title",
+    "path": "text/sourceText",
+    "name": "Title"
+   }
+  },
+  {
+   "command": "essential.addProperty",
+   "params": {
+    "comp": "SLO Tile",
+    "layer": "Gauge Value",
+    "path": "text/sourceText",
+    "name": "Value"
+   }
+  },
+  {
+   "command": "essential.addProperty",
+   "params": {
+    "comp": "SLO Tile",
+    "layer": "State Text",
+    "path": "text/sourceText",
+    "name": "State"
+   }
+  },
+  {
+   "command": "essential.addProperty",
+   "params": {
+    "comp": "SLO Tile",
+    "layer": "Caption",
+    "path": "text/sourceText",
+    "name": "Caption"
+   }
+  },
+  {
+   "command": "essential.addProperty",
+   "params": {
+    "comp": "SLO Tile",
+    "layer": "Gauge Arc",
+    "path": "contents/group/contents/trim/end",
+    "name": "Gauge"
+   }
+  },
+  {
+   "command": "essential.addProperty",
+   "params": {
+    "comp": "SLO Tile",
+    "layer": "Gauge Arc",
+    "path": "contents/group/contents/stroke/color",
+    "name": "State Color"
+   }
+  },
+  {
+   "command": "essential.linkProperty",
+   "params": {
+    "comp": "SLO Tile",
+    "control": "State Color",
+    "layer": "State Badge",
+    "path": "contents/group/contents/fill/color"
+   }
+  },
+  {
+   "command": "essential.setName",
+   "params": {
+    "comp": "SLO Tile",
+    "name": "SLO Tile"
+   }
+  },
+  {
+   "command": "essential.exportTemplate",
+   "params": {
+    "comp": "SLO Tile",
+    "path": "{work}/slo-tile.ectemplate",
+    "name": "SLO Tile"
+   }
+  }
+ ],
+ "runs": [
+  [
+   "run",
+   "--commands",
+   "{steps}",
+   "--empty",
+   "--save-as",
+   "{work}/project.ecproj"
+  ],
+  [
+   "render-frame",
+   "--template",
+   "{work}/slo-tile.ectemplate",
+   "--values",
+   "{work}/ok.json",
+   "--time",
+   "1.5",
+   "--out",
+   "{out:ok}"
+  ],
+  [
+   "render-frame",
+   "--template",
+   "{work}/slo-tile.ectemplate",
+   "--values",
+   "{work}/at-risk.json",
+   "--time",
+   "1.5",
+   "--out",
+   "{out:at-risk}"
+  ],
+  [
+   "render-frame",
+   "--template",
+   "{work}/slo-tile.ectemplate",
+   "--values",
+   "{work}/breached.json",
+   "--time",
+   "1.5",
+   "--out",
+   "{out:breached}"
+  ]
+ ],
+ "outputs": {
+  "ok": "tile-ok.png",
+  "at-risk": "tile-at-risk.png",
+  "breached": "tile-breached.png"
+ }
+}

@@ -1,0 +1,1857 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "materialcraft",
+ "title": "Stamp-pad red ink, tileable PBR",
+ "about": "The red ink of the ACCEPTED stamp: uneven coverage with pin-holes on dark rubber, glossy where wet. Maps for base colour, normal, roughness, and a lit ball.",
+ "shows": "A material whose roughness and height follow its ink coverage mask, the same mask driving all three maps.",
+ "feeds": [
+  "scene",
+  "film",
+  "tabletop"
+ ],
+ "wrap": {
+  "open": "{work}/base.sbs",
+  "save": "{work}/material.sbs"
+ },
+ "steps": [
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "pixel_processor"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 13,
+    "param": "color_mode",
+    "value": false
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 13,
+    "param": "function",
+    "value": {
+     "t": "function",
+     "v": {
+      "nodes": [
+       {
+        "id": 1,
+        "op": "get_float2",
+        "inputs": [],
+        "pos": [
+         0.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "text",
+         "v": "$pos"
+        }
+       },
+       {
+        "id": 2,
+        "op": "swizzle1",
+        "inputs": [
+         1
+        ],
+        "pos": [
+         140.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "int",
+         "v": 0
+        }
+       },
+       {
+        "id": 3,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         280.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 512.0
+        }
+       },
+       {
+        "id": 4,
+        "op": "mul",
+        "inputs": [
+         2,
+         3
+        ],
+        "pos": [
+         420.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 5,
+        "op": "floor",
+        "inputs": [
+         4
+        ],
+        "pos": [
+         560.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 6,
+        "op": "get_float2",
+        "inputs": [],
+        "pos": [
+         700.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "text",
+         "v": "$pos"
+        }
+       },
+       {
+        "id": 7,
+        "op": "swizzle1",
+        "inputs": [
+         6
+        ],
+        "pos": [
+         840.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "int",
+         "v": 1
+        }
+       },
+       {
+        "id": 8,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         980.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 512.0
+        }
+       },
+       {
+        "id": 9,
+        "op": "mul",
+        "inputs": [
+         7,
+         8
+        ],
+        "pos": [
+         1120.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 10,
+        "op": "floor",
+        "inputs": [
+         9
+        ],
+        "pos": [
+         1260.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 11,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         1400.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 512.0
+        }
+       },
+       {
+        "id": 12,
+        "op": "mul",
+        "inputs": [
+         10,
+         11
+        ],
+        "pos": [
+         1540.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 13,
+        "op": "add",
+        "inputs": [
+         5,
+         12
+        ],
+        "pos": [
+         1680.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 14,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         1820.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 12.9898
+        }
+       },
+       {
+        "id": 15,
+        "op": "mul",
+        "inputs": [
+         13,
+         14
+        ],
+        "pos": [
+         1960.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 16,
+        "op": "sin",
+        "inputs": [
+         15
+        ],
+        "pos": [
+         2100.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 17,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         2240.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 43758.5453
+        }
+       },
+       {
+        "id": 18,
+        "op": "mul",
+        "inputs": [
+         16,
+         17
+        ],
+        "pos": [
+         2380.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 19,
+        "op": "get_float2",
+        "inputs": [],
+        "pos": [
+         2520.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "text",
+         "v": "$pos"
+        }
+       },
+       {
+        "id": 20,
+        "op": "swizzle1",
+        "inputs": [
+         19
+        ],
+        "pos": [
+         2660.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "int",
+         "v": 0
+        }
+       },
+       {
+        "id": 21,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         2800.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 512.0
+        }
+       },
+       {
+        "id": 22,
+        "op": "mul",
+        "inputs": [
+         20,
+         21
+        ],
+        "pos": [
+         2940.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 23,
+        "op": "floor",
+        "inputs": [
+         22
+        ],
+        "pos": [
+         3080.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 24,
+        "op": "get_float2",
+        "inputs": [],
+        "pos": [
+         3220.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "text",
+         "v": "$pos"
+        }
+       },
+       {
+        "id": 25,
+        "op": "swizzle1",
+        "inputs": [
+         24
+        ],
+        "pos": [
+         3360.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "int",
+         "v": 1
+        }
+       },
+       {
+        "id": 26,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         3500.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 512.0
+        }
+       },
+       {
+        "id": 27,
+        "op": "mul",
+        "inputs": [
+         25,
+         26
+        ],
+        "pos": [
+         3640.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 28,
+        "op": "floor",
+        "inputs": [
+         27
+        ],
+        "pos": [
+         3780.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 29,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         3920.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 512.0
+        }
+       },
+       {
+        "id": 30,
+        "op": "mul",
+        "inputs": [
+         28,
+         29
+        ],
+        "pos": [
+         4060.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 31,
+        "op": "add",
+        "inputs": [
+         23,
+         30
+        ],
+        "pos": [
+         4200.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 32,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         4340.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 12.9898
+        }
+       },
+       {
+        "id": 33,
+        "op": "mul",
+        "inputs": [
+         31,
+         32
+        ],
+        "pos": [
+         4480.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 34,
+        "op": "sin",
+        "inputs": [
+         33
+        ],
+        "pos": [
+         4620.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 35,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         4760.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 43758.5453
+        }
+       },
+       {
+        "id": 36,
+        "op": "mul",
+        "inputs": [
+         34,
+         35
+        ],
+        "pos": [
+         4900.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 37,
+        "op": "floor",
+        "inputs": [
+         36
+        ],
+        "pos": [
+         5040.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 38,
+        "op": "sub",
+        "inputs": [
+         18,
+         37
+        ],
+        "pos": [
+         5180.0,
+         0.0
+        ],
+        "type_code": 0
+       }
+      ],
+      "output": 38
+     }
+    }
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "blur"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 14,
+    "param": "intensity",
+    "value": 1.0
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 13,
+    "to": 14,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "levels"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 15,
+    "param": "in_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.4,
+      0.4,
+      0.4,
+      0.4
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 15,
+    "param": "in_mid",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 15,
+    "param": "in_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.6,
+      0.6,
+      0.6,
+      0.6
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 15,
+    "param": "out_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 15,
+    "param": "out_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 14,
+    "to": 15,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "pixel_processor"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 16,
+    "param": "color_mode",
+    "value": false
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 16,
+    "param": "function",
+    "value": {
+     "t": "function",
+     "v": {
+      "nodes": [
+       {
+        "id": 1,
+        "op": "get_float2",
+        "inputs": [],
+        "pos": [
+         0.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "text",
+         "v": "$pos"
+        }
+       },
+       {
+        "id": 2,
+        "op": "swizzle1",
+        "inputs": [
+         1
+        ],
+        "pos": [
+         140.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "int",
+         "v": 0
+        }
+       },
+       {
+        "id": 3,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         280.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 10.0
+        }
+       },
+       {
+        "id": 4,
+        "op": "mul",
+        "inputs": [
+         2,
+         3
+        ],
+        "pos": [
+         420.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 5,
+        "op": "floor",
+        "inputs": [
+         4
+        ],
+        "pos": [
+         560.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 6,
+        "op": "get_float2",
+        "inputs": [],
+        "pos": [
+         700.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "text",
+         "v": "$pos"
+        }
+       },
+       {
+        "id": 7,
+        "op": "swizzle1",
+        "inputs": [
+         6
+        ],
+        "pos": [
+         840.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "int",
+         "v": 1
+        }
+       },
+       {
+        "id": 8,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         980.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 10.0
+        }
+       },
+       {
+        "id": 9,
+        "op": "mul",
+        "inputs": [
+         7,
+         8
+        ],
+        "pos": [
+         1120.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 10,
+        "op": "floor",
+        "inputs": [
+         9
+        ],
+        "pos": [
+         1260.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 11,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         1400.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 10.0
+        }
+       },
+       {
+        "id": 12,
+        "op": "mul",
+        "inputs": [
+         10,
+         11
+        ],
+        "pos": [
+         1540.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 13,
+        "op": "add",
+        "inputs": [
+         5,
+         12
+        ],
+        "pos": [
+         1680.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 14,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         1820.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 21.17
+        }
+       },
+       {
+        "id": 15,
+        "op": "mul",
+        "inputs": [
+         13,
+         14
+        ],
+        "pos": [
+         1960.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 16,
+        "op": "sin",
+        "inputs": [
+         15
+        ],
+        "pos": [
+         2100.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 17,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         2240.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 31415.9
+        }
+       },
+       {
+        "id": 18,
+        "op": "mul",
+        "inputs": [
+         16,
+         17
+        ],
+        "pos": [
+         2380.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 19,
+        "op": "get_float2",
+        "inputs": [],
+        "pos": [
+         2520.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "text",
+         "v": "$pos"
+        }
+       },
+       {
+        "id": 20,
+        "op": "swizzle1",
+        "inputs": [
+         19
+        ],
+        "pos": [
+         2660.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "int",
+         "v": 0
+        }
+       },
+       {
+        "id": 21,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         2800.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 10.0
+        }
+       },
+       {
+        "id": 22,
+        "op": "mul",
+        "inputs": [
+         20,
+         21
+        ],
+        "pos": [
+         2940.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 23,
+        "op": "floor",
+        "inputs": [
+         22
+        ],
+        "pos": [
+         3080.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 24,
+        "op": "get_float2",
+        "inputs": [],
+        "pos": [
+         3220.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "text",
+         "v": "$pos"
+        }
+       },
+       {
+        "id": 25,
+        "op": "swizzle1",
+        "inputs": [
+         24
+        ],
+        "pos": [
+         3360.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "int",
+         "v": 1
+        }
+       },
+       {
+        "id": 26,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         3500.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 10.0
+        }
+       },
+       {
+        "id": 27,
+        "op": "mul",
+        "inputs": [
+         25,
+         26
+        ],
+        "pos": [
+         3640.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 28,
+        "op": "floor",
+        "inputs": [
+         27
+        ],
+        "pos": [
+         3780.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 29,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         3920.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 10.0
+        }
+       },
+       {
+        "id": 30,
+        "op": "mul",
+        "inputs": [
+         28,
+         29
+        ],
+        "pos": [
+         4060.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 31,
+        "op": "add",
+        "inputs": [
+         23,
+         30
+        ],
+        "pos": [
+         4200.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 32,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         4340.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 21.17
+        }
+       },
+       {
+        "id": 33,
+        "op": "mul",
+        "inputs": [
+         31,
+         32
+        ],
+        "pos": [
+         4480.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 34,
+        "op": "sin",
+        "inputs": [
+         33
+        ],
+        "pos": [
+         4620.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 35,
+        "op": "const_float1",
+        "inputs": [],
+        "pos": [
+         4760.0,
+         0.0
+        ],
+        "type_code": 0,
+        "value": {
+         "t": "float",
+         "v": 31415.9
+        }
+       },
+       {
+        "id": 36,
+        "op": "mul",
+        "inputs": [
+         34,
+         35
+        ],
+        "pos": [
+         4900.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 37,
+        "op": "floor",
+        "inputs": [
+         36
+        ],
+        "pos": [
+         5040.0,
+         0.0
+        ],
+        "type_code": 0
+       },
+       {
+        "id": 38,
+        "op": "sub",
+        "inputs": [
+         18,
+         37
+        ],
+        "pos": [
+         5180.0,
+         0.0
+        ],
+        "type_code": 0
+       }
+      ],
+      "output": 38
+     }
+    }
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "blur"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 17,
+    "param": "intensity",
+    "value": 32.0
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 16,
+    "to": 17,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "blur"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 18,
+    "param": "intensity",
+    "value": 24.0
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 17,
+    "to": 18,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "levels"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 19,
+    "param": "in_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.35,
+      0.35,
+      0.35,
+      0.35
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 19,
+    "param": "in_mid",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 19,
+    "param": "in_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.65,
+      0.65,
+      0.65,
+      0.65
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 19,
+    "param": "out_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 19,
+    "param": "out_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 18,
+    "to": 19,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "blend"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 20,
+    "param": "mode",
+    "value": 0
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 20,
+    "param": "opacity",
+    "value": 0.18
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 15,
+    "to": 20,
+    "toPort": "foreground"
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 19,
+    "to": 20,
+    "toPort": "background"
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "levels"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 21,
+    "param": "in_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.3,
+      0.3,
+      0.3,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 21,
+    "param": "in_mid",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 21,
+    "param": "in_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.72,
+      0.72,
+      0.72,
+      0.72
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 21,
+    "param": "out_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 21,
+    "param": "out_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 20,
+    "to": 21,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "gradient_map"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 22,
+    "param": "gradient",
+    "value": {
+     "t": "gradient",
+     "v": {
+      "keys": [
+       {
+        "pos": 0,
+        "color": [
+         0.10702310297826761,
+         0.02315336617811041,
+         0.024157632448504756,
+         1.0
+        ],
+        "midpoint": 0.5
+       },
+       {
+        "pos": 0.55,
+        "color": [
+         0.33245153634617935,
+         0.05780543019106723,
+         0.05780543019106723,
+         1.0
+        ],
+        "midpoint": 0.5
+       },
+       {
+        "pos": 1,
+        "color": [
+         0.7156935005064807,
+         0.10946171077829933,
+         0.10946171077829933,
+         1.0
+        ],
+        "midpoint": 0.5
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 21,
+    "to": 22,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 22,
+    "to": 2
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "levels"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 23,
+    "param": "in_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 23,
+    "param": "in_mid",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 23,
+    "param": "in_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 23,
+    "param": "out_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.62,
+      0.62,
+      0.62,
+      0.62
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 23,
+    "param": "out_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.32,
+      0.32,
+      0.32,
+      0.32
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 21,
+    "to": 23,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 23,
+    "to": 6
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "levels"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 24,
+    "param": "in_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 24,
+    "param": "in_mid",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 24,
+    "param": "in_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 24,
+    "param": "out_low",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.4,
+      0.4,
+      0.4,
+      0.4
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 24,
+    "param": "out_high",
+    "value": {
+     "t": "float4",
+     "v": [
+      0.6,
+      0.6,
+      0.6,
+      0.6
+     ]
+    }
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 21,
+    "to": 24,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "blur"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 25,
+    "param": "intensity",
+    "value": 1.0
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 24,
+    "to": 25,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 25,
+    "to": 10
+   }
+  },
+  {
+   "command": "graph.node.add",
+   "params": {
+    "def": "normal"
+   }
+  },
+  {
+   "command": "graph.node.param",
+   "params": {
+    "id": 26,
+    "param": "intensity",
+    "value": 0.3
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 25,
+    "to": 26,
+    "toPort": "input"
+   }
+  },
+  {
+   "command": "graph.connect",
+   "params": {
+    "from": 26,
+    "to": 4
+   }
+  },
+  {
+   "command": "graph.cook",
+   "params": {}
+  }
+ ],
+ "runs": [
+  [
+   "new",
+   "pbr",
+   "{work}/base.sbs",
+   "--size",
+   "512",
+   "--name",
+   "ink"
+  ],
+  [
+   "batch",
+   "{steps}"
+  ],
+  [
+   "export",
+   "{work}/material.sbs",
+   "{work}",
+   "--size",
+   "512",
+   "--depth",
+   "8"
+  ],
+  [
+   "render",
+   "{work}/material.sbs",
+   "{out:beauty}",
+   "--size",
+   "640x640",
+   "--view",
+   "3d",
+   "--scene",
+   "material_ball",
+   "--hq",
+   "--full",
+   "--displacement",
+   "0.004",
+   "--tiling",
+   "1"
+  ]
+ ],
+ "outputs": {
+  "basecolor": "ink_basecolor.png",
+  "normal": "ink_normal.png",
+  "roughness": "ink_roughness.png",
+  "beauty": "ink-beauty.png"
+ }
+}

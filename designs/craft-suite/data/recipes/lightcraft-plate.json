@@ -1,0 +1,135 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "lightcraft",
+ "title": "Teal night plate",
+ "about": "A teal night backdrop plate for the episode's scenes and key art: LightCraft's procedural mountain-and-pines photo, cropped to 16:9 and graded teal from the tokens' green, with a vignette and a seeded grain.",
+ "shows": "A develop-settings file as the look: teal grading, colour mixer, vignette and seeded grain applied by render in about a second, byte-stable. The demo library is procedural art, so the value is the grade, applied later to our own photographs.",
+ "feeds": [
+  "film",
+  "scene"
+ ],
+ "files": {
+  "teal-night.look.json": {
+   "light": {
+    "exposure": -0.9,
+    "contrast": 30,
+    "highlights": -40,
+    "shadows": 12,
+    "blacks": -12
+   },
+   "mixer": {
+    "blue": {
+     "hue": -100,
+     "sat": 15,
+     "lum": -15
+    },
+    "purple": {
+     "hue": -100,
+     "sat": 0,
+     "lum": -15
+    },
+    "magenta": {
+     "hue": -100,
+     "sat": -10,
+     "lum": 0
+    },
+    "aqua": {
+     "hue": 10,
+     "sat": 30,
+     "lum": -5
+    },
+    "green": {
+     "hue": 20,
+     "sat": 10
+    }
+   },
+   "grading": {
+    "shadows": {
+     "hue": 168,
+     "sat": 80,
+     "lum": -8
+    },
+    "midtones": {
+     "hue": 165,
+     "sat": 75,
+     "lum": 0
+    },
+    "highlights": {
+     "hue": 162,
+     "sat": 75,
+     "lum": 0
+    },
+    "blending": 70,
+    "balance": -10
+   },
+   "vignette": {
+    "amount": -55,
+    "midpoint": 40,
+    "feather": 70
+   },
+   "grain": {
+    "amount": 14,
+    "size": 25,
+    "roughness": 50,
+    "seed": 7
+   },
+   "effects": {
+    "clarity": 8,
+    "dehaze": 10
+   }
+  }
+ },
+ "steps": [
+  {
+   "command": "library.filter",
+   "params": {
+    "text": "LC01270"
+   }
+  },
+  {
+   "command": "library.selectAll",
+   "params": {}
+  },
+  {
+   "command": "crop.set",
+   "params": {
+    "rect": [
+     0,
+     0.078125,
+     1,
+     0.921875
+    ]
+   }
+  },
+  {
+   "command": "app.export",
+   "params": {
+    "dir": "{work}",
+    "format": "png",
+    "longEdge": 1920
+   }
+  }
+ ],
+ "runs": [
+  [
+   "run",
+   "--demo",
+   "{steps}"
+  ],
+  [
+   "render",
+   "{work}/LC01270.png",
+   "-o",
+   "{out:png}",
+   "--settings",
+   "{work}/teal-night.look.json",
+   "--size",
+   "1280",
+   "--opt",
+   "metadata=none"
+  ]
+ ],
+ "outputs": {
+  "png": "teal-night-plate.png"
+ }
+}

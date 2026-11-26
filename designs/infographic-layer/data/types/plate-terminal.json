@@ -1,0 +1,55 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-terminal",
+  "kind": "mark",
+  "label": "Plate: the store sends its batch",
+  "meaning": "A card's picture in which a store at closing sends its batch: the windows dim, the parcel on the terminal flies off along the lit route toward the steps, and the screen turns to a green check. Layers from data/crafted.",
+  "layer": "header",
+  "faces": [
+    {"id": "ground", "holds": "artwork", "required": true},
+    {"id": "window", "holds": "artwork", "required": true},
+    {"id": "terminal", "holds": "artwork", "required": true},
+    {"id": "sent", "holds": "artwork", "required": true},
+    {"id": "batch", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
+    {"id": "window", "joint": "dim", "image": {"face": "window", "fit": "fill"}},
+    {"id": "trail", "joint": "trail", "path": {"d": "M228 100 C300 52 420 44 545 150", "units": 530, "box": [0, 0, "w", "w"]}, "fill": "none", "stroke": "$feature.white", "width": 4, "dash": [0, 11], "cap": "round", "filter": "soft-glow"},
+    {"id": "terminal", "image": {"face": "terminal", "fit": "fill"}},
+    {"id": "sent", "joint": "sent", "image": {"face": "sent", "fit": "fill"}},
+    {"id": "batch", "joint": "gone", "image": {"face": "batch", "fit": "fill"}},
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "dim", "label": "The store's windows dim at closing", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "sent", "label": "The screen shows the batch sent", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "fly-x", "label": "The batch flies toward the steps", "type": "prismatic", "axis": "x", "min": 0, "max": 340, "home": 0},
+      {"id": "fly-y", "label": "The batch lifts and arcs", "type": "prismatic", "axis": "y", "min": -80, "max": 60, "home": 0, "parent": "fly-x"},
+      {"id": "shrink", "label": "The batch draws away", "type": "scale", "at": ["w * 216 / 530", "h * 92 / 450"], "min": 0.4, "max": 1, "home": 1, "parent": "fly-y"},
+      {"id": "gone", "label": "The batch is gone", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "shrink"},
+      {"id": "trail", "label": "The route lights", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Send the day's batch",
+        "seconds": 6,
+        "keys": [
+          {"at": 0, "joints": {"dim": 1, "sent": 0, "fly-x": 0, "fly-y": 0, "shrink": 1, "gone": 1, "trail": 0, "light": 0}},
+          {"at": 0.05, "joints": {"light": 0.6}},
+          {"at": 0.18, "joints": {"dim": 0.22, "light": 0}},
+          {"at": 0.22, "joints": {"fly-y": 0, "trail": 0}},
+          {"at": 0.28, "joints": {"fly-x": 0, "trail": 1}},
+          {"at": 0.5, "joints": {"fly-y": -34, "shrink": 1}},
+          {"at": 0.55, "joints": {"sent": 0}},
+          {"at": 0.62, "joints": {"sent": 1}},
+          {"at": 0.82, "joints": {"fly-x": 330, "fly-y": 55, "shrink": 0.5, "gone": 1}},
+          {"at": 0.9, "joints": {"gone": 0}},
+          {"at": 1, "joints": {"dim": 0.22, "sent": 1, "fly-x": 330, "fly-y": 55, "shrink": 0.5, "gone": 0, "trail": 0}}
+        ]
+      }
+    }
+  }
+}

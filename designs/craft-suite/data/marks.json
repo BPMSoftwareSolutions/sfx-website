@@ -1,0 +1,114 @@
+{
+  "$schema": "../contracts/marks.draft.schema.json",
+  "size": 128,
+  "marks": {
+    "photocraft": {
+      "source": "https://raw.githubusercontent.com/storytold/photocraft/v0.23.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.photocraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "bc03601d01b058a723f6c07b1af45281133148218ccd66de2c6c296ea706f56a",
+      "colour": "#2f7bf5",
+      "about": "nine-tailed kitsune with a brow diamond"
+    },
+    "vectorcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/vectorcraft/v0.24.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.vectorcraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "47f2061e3683ba8e7241c4783ca02207d29dfef0a7c94cd0eb8ea0a88dfc0b1e",
+      "colour": "#e8573f",
+      "about": "a regal engraved dragon, VectorCraft's mascot"
+    },
+    "effectcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/effectcraft/v0.25.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.effectcraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "4ad7caa4f43b4cbf3bcddda0ed23e471d392efbe8d0b4ce18107b5849f20dd2d",
+      "colour": "#e0368f",
+      "about": "a unicorn, as an engraved head-and-shoulders bust looking out of the tile"
+    },
+    "anicraft": {
+      "source": "https://raw.githubusercontent.com/storytold/anicraft/v0.2.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.anicraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "e6754980d8a2a4acd429f6e3e3ba5569c4a761a45102a81d7edc0ef35210ce47",
+      "colour": "#dac604",
+      "about": "an engraved rabbit, AniCraft's mascot"
+    },
+    "filmcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/filmcraft/v0.20.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.filmcraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "7ca8adb57a34d1f4bff8c7e976ac5fe73e69a89b4268d15b3b861c7e51c45a74",
+      "colour": "#8b5cf6",
+      "about": "an owl with ear tufts, in a frontal head-and-shoulders portrait"
+    },
+    "soundcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/soundcraft/v0.20.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.soundcraft.png",
+      "license": "MIT OR Apache-2.0 (the repository's; the icon folder has no licence of its own)",
+      "sha256": "0e7f4f83d82f5539530f62f85ccf8717dcc00c6d25a3dba57e2a65111e3b248b",
+      "colour": "#14a9c4"
+    },
+    "texturecraft": {
+      "source": "https://raw.githubusercontent.com/storytold/texturecraft/v0.6.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.texturecraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "ac629a038a215a13d86172286142502b6efd17618869652050f291d9745346d2",
+      "colour": "#c2672b",
+      "about": "an engraved zebra, TextureCraft's mascot"
+    },
+    "materialcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/materialcraft/v0.4.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.materialcraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "2844f2a4cf2b1d06c7eeaec8bddf13c69a0a1c3356e6767e8e97eb6b540a2c7c",
+      "colour": "#178a9c",
+      "about": "an engraved rhino, MaterialCraft's mascot"
+    },
+    "cadcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/cadcraft/v0.20.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.cadcraft.png",
+      "license": "MIT OR Apache-2.0 (the repository's; the icon folder has no licence of its own)",
+      "sha256": "c126ff5030d0a0f3e63f039bae81ca63ba71230da2e6fca54e08df1119ea3443"
+    },
+    "designcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/designcraft/v0.21.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.designcraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "0895763da92947cb6b1d38a018a6c7ffcda1cbb714a58f2e9bc08e0e2a2b94b4",
+      "colour": "#7bb51c"
+    },
+    "deckcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/deckcraft/v0.19.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.deckcraft.png",
+      "license": "MIT OR Apache-2.0 (the repository's; the icon folder has no licence of its own)",
+      "sha256": "1bf98b43bb0b21cb038ce063e71b9922e7f48c10d5b99afd046aa6c30642ca69"
+    },
+    "figcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/figcraft/v0.18.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.figcraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "13d5236adb30c2bd4ff3eb7bcb7bb5a70d8de2ef36a81a5ffaf43ea171c7f51b",
+      "colour": "#02da96",
+      "about": "chameleon"
+    },
+    "lightcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/lightcraft/v0.21.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.lightcraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "a1fc54a714b769fa627eb44b0dcc1230e5fc3643890fd3504811b4c05c4a913a",
+      "colour": "#f2a516",
+      "about": "lynx"
+    },
+    "pdfcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/pdfcraft/v0.22.0/assets/app-icon/hicolor/128x128/apps/ai.storyteller.pdfcraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "1933bbeaea290497facd328e917dafcc433d0c0caa9f1e207aa45ac1e430898c",
+      "colour": "#b70228",
+      "about": "a lion, in a frontal head-and-shoulders portrait, mane running off the bottom of the tile"
+    },
+    "wordcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/wordcraft/v0.19.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.wordcraft.png",
+      "license": "MIT OR Apache-2.0 (the repository's; the icon folder has no licence of its own)",
+      "sha256": "96505c7153c1b8a7e0cf0f90353fae669f4ed9de5524ba50ba99af79003cff43"
+    },
+    "gridcraft": {
+      "source": "https://raw.githubusercontent.com/storytold/gridcraft/v0.19.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.gridcraft.png",
+      "license": "MIT OR Apache-2.0 (its icon licence)",
+      "sha256": "01ef35442b8d466b52068fda67ab740309321c8bc813b62b9207dfc4116208e7",
+      "colour": "#1f9d55"
+    },
+    "craft-anything": {
+      "source": "https://raw.githubusercontent.com/storytold/craft-anything/v0.6.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.craft-anything.png",
+      "license": "assets/app-icon/LICENSE.txt",
+      "withheld": "It is NOT covered by Craft Anything's MIT OR Apache-2.0 license."
+    }
+  }
+}

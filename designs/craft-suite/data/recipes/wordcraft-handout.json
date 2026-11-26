@@ -1,0 +1,1320 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "wordcraft",
+ "title": "Facilitator handout",
+ "about": "The one-page facilitator handout for Accepted isn't paid: headline, the Tuesday-to-Friday journey as a coloured band, three short paragraphs and the week at a glance with ok and at-risk cells.",
+ "shows": "WordCraft sets a custom page, shaded tables, per-cell colour and type, and writes the PNG and PDF of one page in a single run, with no picture needed.",
+ "feeds": [
+  "print",
+  "tabletop"
+ ],
+ "wrap": {
+  "template": "blank",
+  "save": [
+   "{out:png}",
+   "{out:pdf}"
+  ]
+ },
+ "steps": [
+  {
+   "command": "layout.orientation",
+   "params": {
+    "value": "landscape"
+   }
+  },
+  {
+   "command": "layout.size",
+   "params": {
+    "width": 640,
+    "height": 360
+   }
+  },
+  {
+   "command": "layout.margins",
+   "params": {
+    "top": 20,
+    "bottom": 16,
+    "left": 30,
+    "right": 30
+   }
+  },
+  {
+   "command": "para.heading1"
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "2A2F6B"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 20
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Accepted isn't paid"
+   }
+  },
+  {
+   "command": "text.newParagraph"
+  },
+  {
+   "command": "styles.apply",
+   "params": {
+    "style": "Normal"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 10
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "5E6AD2"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Facilitator handout. Episode: Rosa's payroll, Theo's choice."
+   }
+  },
+  {
+   "command": "text.newParagraph"
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 10
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "insert.table",
+   "params": {
+    "rows": 1,
+    "cols": 3
+   }
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "E2B53E"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 12
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "3A2C00"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "ACCEPTED  Tue 09:00"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "5E6AD2"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 12
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "reconciliation  Wed to Thu"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "4EC9A0"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 12
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "06281F"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "PAID  Fri 09:00"
+   }
+  },
+  {
+   "command": "table.selectTable"
+  },
+  {
+   "command": "table.cellAlign",
+   "params": {
+    "value": "center"
+   }
+  },
+  {
+   "command": "table.borders",
+   "params": {
+    "kind": "all",
+    "width": 3,
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "table.rowHeight",
+   "params": {
+    "height": 28,
+    "rule": "atLeast"
+   }
+  },
+  {
+   "command": "caret.docEnd"
+  },
+  {
+   "command": "text.newParagraph"
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 3
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "para.spacing",
+   "params": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "command": "insert.table",
+   "params": {
+    "rows": 1,
+    "cols": 3
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Rosa runs payroll on Tuesday morning. The settlement service answers accepted at once, and Rosa relaxes. But accepted only means the request was received. Her team is paid when the money lands, and payday is Friday morning."
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Theo has to choose what the service is measured by. A count of acknowledgments looks perfect all week. A measure customers care about, paid by Friday 09:00, shows the real week: ok, at risk or breached."
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "The acknowledgment returns at once while the request goes on to reconciliation. Ask the group which of the two clocks belongs on the dashboard, and which one Rosa lives by."
+   }
+  },
+  {
+   "command": "table.selectTable"
+  },
+  {
+   "command": "table.borders",
+   "params": {
+    "kind": "none"
+   }
+  },
+  {
+   "command": "caret.docEnd"
+  },
+  {
+   "command": "text.newParagraph"
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 3
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "para.spacing",
+   "params": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "command": "text.newParagraph"
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 10
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "2A2F6B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "para.spacing",
+   "params": {
+    "before": 2,
+    "after": 3
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "The week at a glance: share of Tuesday's 1,200 batches paid, against the pace the SLO needs"
+   }
+  },
+  {
+   "command": "text.newParagraph"
+  },
+  {
+   "command": "insert.table",
+   "params": {
+    "rows": 5,
+    "cols": 4
+   }
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "5E6AD2"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Day"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "5E6AD2"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Paid"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "5E6AD2"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Pace for SLO"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "5E6AD2"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Status"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Tue 09:00"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "0.0%"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "0.0%"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "4EC9A0"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "06281F"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "ok"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Wed 09:00"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "43.0%"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "40.0%"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "4EC9A0"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "06281F"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "ok"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Thu 09:00"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "76.0%"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "80.0%"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "E2B53E"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "3A2C00"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "at risk"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "Fri 09:00"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "99.6%"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "FFFFFF"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "14161B"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "99.0%"
+   }
+  },
+  {
+   "command": "text.tab"
+  },
+  {
+   "command": "table.shading",
+   "params": {
+    "color": "4EC9A0"
+   }
+  },
+  {
+   "command": "format.size",
+   "params": {
+    "size": 9.5
+   }
+  },
+  {
+   "command": "format.color",
+   "params": {
+    "color": "06281F"
+   }
+  },
+  {
+   "command": "format.bold",
+   "params": {
+    "value": true
+   }
+  },
+  {
+   "command": "format.italic",
+   "params": {
+    "value": false
+   }
+  },
+  {
+   "command": "text.insert",
+   "params": {
+    "text": "ok"
+   }
+  },
+  {
+   "command": "table.selectTable"
+  },
+  {
+   "command": "table.cellAlign",
+   "params": {
+    "value": "centerLeft"
+   }
+  },
+  {
+   "command": "table.borders",
+   "params": {
+    "kind": "all",
+    "width": 0.75,
+    "color": "D8DAE0"
+   }
+  }
+ ],
+ "runs": [
+  [
+   "run",
+   "--script",
+   "{steps}",
+   "--author",
+   "SideFX Learning Studio"
+  ]
+ ],
+ "outputs": {
+  "png": "handout.png",
+  "pdf": {
+   "file": "handout.pdf",
+   "varies": "WordCraft writes the time it ran into the PDF (CreationDate and ModDate); SOURCE_DATE_EPOCH does not fix it."
+  }
+ }
+}

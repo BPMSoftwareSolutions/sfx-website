@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A craft recipe (designs/craft-suite, draft)",
+  "description": "One piece made by one Craft app, as data: its steps (each a command of the app's own catalogue and its parameters), the outputs it writes, and its inputs, each named by reference to another recipe's output and never copied in. scripts/craft.mjs writes the steps in the form the app's driver takes (data/apps.json driver), runs the app's CLI (data/suite.json), and keeps each output by its SHA-256. Placeholders, in any string of the steps, wrap, files and runs: {work} the recipe's own folder, {base} the folder that holds every recipe's folder for this run (an app's read root, so it reads its inputs), {steps} the steps file (in runs; for an argv driver, an argument that is exactly {steps} becomes the steps), {in:<name>} an input's file, {out:<name>} an output's file. An argument of runs that is an object is passed as its JSON. Building a piece writes data only. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "app",
+    "title",
+    "about",
+    "shows",
+    "feeds",
+    "steps",
+    "outputs"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/recipe.draft.schema.json"
+    },
+    "app": {
+      "type": "string",
+      "pattern": "^[a-z][a-z-]{1,31}$",
+      "description": "The app that makes it: a key of data/suite.json apps, with a driver in data/apps.json."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "What the piece is, in the episode's terms."
+    },
+    "shows": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "What it proves the app can do for our content: the feature it uses."
+    },
+    "feeds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "infographic",
+          "scene",
+          "film",
+          "dashboard",
+          "studio",
+          "tabletop",
+          "print"
+        ]
+      },
+      "description": "Which of our layers it is made for."
+    },
+    "inputs": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,31}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "recipe",
+          "output"
+        ],
+        "properties": {
+          "recipe": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,47}$"
+          },
+          "output": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,31}$"
+          }
+        }
+      },
+      "description": "Each input is another recipe's output, read where it is made; the catalog records the digest it was made from."
+    },
+    "wrap": {
+      "type": "object",
+      "description": "For an app whose steps file is an object (its driver's steps.wrap names the member that holds the steps): the rest of that object."
+    },
+    "files": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,63}(/[a-z0-9][a-z0-9._-]{0,63}){0,3}$"
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "object",
+          "array"
+        ]
+      },
+      "description": "Data files the app reads from the recipe's folder, written there before it runs (a template's values, a data set's CSV, a plotter's settings): a string is written as text, an object or array as JSON. Never code."
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]*$",
+            "description": "A command of the app's own catalogue (its CLI's commands)."
+          },
+          "params": {
+            "type": [
+              "object",
+              "array"
+            ],
+            "description": "Its parameters as the app's catalogue gives them."
+          }
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": [
+                "string",
+                "number",
+                "object"
+              ]
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "argv"
+            ],
+            "properties": {
+              "argv": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": [
+                    "string",
+                    "number",
+                    "object"
+                  ]
+                }
+              },
+              "stdin": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A file (placeholders filled) given to the CLI on standard input, such as {steps} for a session that reads requests."
+              },
+              "stdout": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A file (placeholders filled) the CLI standard output is written to, such as {out:report} for a tool that answers on stdout."
+              }
+            }
+          }
+        ]
+      },
+      "description": "The CLI invocations, in order, when the driver's are not the ones this piece needs (a render of a named composition, a second export)."
+    },
+    "outputs": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{0,31}$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}\\.[A-Za-z0-9]{2,8}$"
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "varies"
+            ],
+            "properties": {
+              "file": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}\\.[A-Za-z0-9]{2,8}$"
+              },
+              "varies": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "Why its bytes change from run to run although its data does not (a creation time the app writes and no setting fixes). --check reports it as varying, never as the same."
+              }
+            }
+          }
+        ]
+      },
+      "description": "Each output's file, written in the recipe's folder. Those whose extension data/apps.json keep names are kept by digest in data/made; the others (video) are made again from the data. An output whose bytes the app changes every run says so (varies) and why."
+    }
+  }
+}

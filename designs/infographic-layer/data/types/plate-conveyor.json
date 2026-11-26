@@ -1,0 +1,63 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-conveyor",
+  "kind": "mark",
+  "label": "Plate: batches arrive and are counted",
+  "meaning": "A card's picture in which arrivals are counted a minute: the belt steps the stores' parcels slot by slot through a counting gate whose lamp pulses as each passes, while a gold hand sweeps the minute dial once. Layers from data/crafted.",
+  "layer": "header",
+  "faces": [
+    {"id": "ground", "holds": "artwork", "required": true},
+    {"id": "belt", "holds": "artwork", "required": true},
+    {"id": "slats", "holds": "artwork", "required": true},
+    {"id": "parcels", "holds": "artwork", "required": true},
+    {"id": "gate", "holds": "artwork", "required": true},
+    {"id": "lamp", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
+    {"id": "hand", "joint": "hand", "path": {"d": "M50 0 L100 94 L50 100 L0 94 Z", "units": 100, "box": ["w * 246 / 530", "h * 42 / 450", "w * 8 / 530", "h * 86 / 450"]}, "fill": "@gold", "filter": "soft-glow"},
+    {"id": "hub", "circle": {"at": ["w * 250 / 530", "h * 128 / 450"], "r": 7}, "fill": "@gold"},
+    {"id": "belt", "image": {"face": "belt", "fit": "fill"}},
+    {"id": "slats", "joint": "belt", "image": {"face": "slats", "fit": "fill"}},
+    {"id": "parcels", "joint": "slide", "image": {"face": "parcels", "fit": "fill"}},
+    {"id": "gate", "image": {"face": "gate", "fit": "fill"}},
+    {"id": "lamp", "joint": "pulse", "image": {"face": "lamp", "fit": "fill"}},
+    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "slide", "label": "The parcels move a slot", "type": "prismatic", "axis": "x", "min": 0, "max": 90, "home": 0},
+      {"id": "belt", "label": "The belt moves with them", "type": "prismatic", "axis": "x", "min": 0, "max": 90, "home": 0},
+      {"id": "pulse", "label": "The gate counts one", "type": "scale", "at": ["w * 429 / 530", "h * 187 / 450"], "min": 1, "max": 1.3, "home": 1},
+      {"id": "hand", "label": "A minute runs", "type": "revolute", "at": ["w * 250 / 530", "h * 128 / 450"], "min": 0, "max": 360, "home": 0},
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Count the arrivals",
+        "seconds": 11,
+        "keys": [
+          {"at": 0, "joints": {"slide": 0, "belt": 0, "pulse": 1, "hand": 0, "light": 0.6}},
+          {"at": 0.06, "joints": {"light": 0}},
+          {"at": 0.16, "joints": {"pulse": 1}},
+          {"at": 0.2, "joints": {"pulse": 1.3}},
+          {"at": 0.24, "joints": {"slide": 90, "belt": 90, "pulse": 1}},
+          {"at": 0.241, "joints": {"slide": 0, "belt": 0}},
+          {"at": 0.38, "joints": {"pulse": 1}},
+          {"at": 0.42, "joints": {"pulse": 1.3}},
+          {"at": 0.46, "joints": {"slide": 90, "belt": 90, "pulse": 1}},
+          {"at": 0.461, "joints": {"slide": 0, "belt": 0}},
+          {"at": 0.6, "joints": {"pulse": 1}},
+          {"at": 0.64, "joints": {"pulse": 1.3}},
+          {"at": 0.68, "joints": {"slide": 90, "belt": 90, "pulse": 1}},
+          {"at": 0.681, "joints": {"slide": 0, "belt": 0}},
+          {"at": 0.82, "joints": {"pulse": 1}},
+          {"at": 0.86, "joints": {"pulse": 1.3}},
+          {"at": 0.9, "joints": {"slide": 90, "belt": 90, "pulse": 1}},
+          {"at": 0.901, "joints": {"slide": 0, "belt": 0}},
+          {"at": 1, "joints": {"slide": 0, "belt": 0, "pulse": 1, "hand": 360}}
+        ]
+      }
+    }
+  }
+}

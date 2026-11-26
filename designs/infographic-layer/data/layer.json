@@ -407,6 +407,16 @@
       "header": "sheet.header"
     }
   },
+  "filmcraft": {
+    "version": "0.20.1",
+    "timebases": [24, 25, 30, 50, 60],
+    "formats": {"mp4": "h264", "mov": "prores", "gif": "gif"}
+  },
+  "vectorcraft": {
+    "version": "0.24.1",
+    "recipes": "designs/infographic-layer/data/crafted",
+    "catalog": "designs/infographic-layer/data/artwork.json"
+  },
   "photocraft": {
     "version": "0.23.1",
     "commit": "45066c482",

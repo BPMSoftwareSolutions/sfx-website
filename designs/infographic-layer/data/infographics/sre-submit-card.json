@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "Q1", "vars": {"tone": "blue"}},
-    {"id": "portrait", "role": "node", "object": "image-plate", "box": [12, 116, 530, 450], "label": "A store at closing: the clerk sends the day's settlement batch from the terminal", "artwork": {"picture": {"asset": "sketch-store-closing"}}},
+    {"id": "portrait", "role": "node", "object": "plate-terminal", "box": [12, 116, 530, 450], "label": "A store at closing: its terminal sends the day's settlement batch", "artwork": {"ground": {"asset": "terminal-ground"}, "window": {"asset": "terminal-window"}, "terminal": {"asset": "terminal-body"}, "sent": {"asset": "terminal-sent"}, "batch": {"asset": "terminal-batch"}}},
     {
       "id": "banner",
       "role": "header",
@@ -79,7 +79,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
     {"act": "counts", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "count-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "count-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

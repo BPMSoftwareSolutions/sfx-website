@@ -914,6 +914,28 @@
       },
       "description": "How a sheet stands several infographics' traces at once (data/sheets): each panel the window of its diagram its trace reaches, every card where the diagram has it, the panels in a grid of the sheet's columns at one scale, its types and its sizes (the look's tokens) as data."
     },
+    "filmcraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "timebases", "formats"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "The FilmCraft release whose CLI scripts/video.mjs hands its frames to (FILMCRAFT_CLI or --filmcraft), checked against its --version first."},
+        "timebases": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": {"type": "number", "exclusiveMinimum": 0, "maximum": 240}, "description": "The whole frame rates FilmCraft reads an image sequence at (its media.indeterminateTimebase), lowest first: the frames are read at the lowest that is a whole multiple of the film's rate, and played at the speed that brings them back to it."},
+        "formats": {"type": "object", "minProperties": 1, "propertyNames": {"type": "string", "pattern": "^[a-z0-9]{1,8}$"}, "additionalProperties": {"enum": ["h264", "hevc", "prores", "gif"]}, "description": "The format FilmCraft exports for each file extension of the film made."}
+      },
+      "description": "How a film is made with FilmCraft instead of ffmpeg (scripts/video.mjs --encoder filmcraft): the frames Chrome films imported as one image sequence, a sequence of the film's size and rate made from it, and the film exported by FilmCraft's own encoders. The CLI is not in the repository: it is the release named here."
+    },
+    "vectorcraft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "recipes", "catalog"],
+      "properties": {
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$", "description": "The VectorCraft release whose CLI scripts/crafted.mjs runs (VECTORCRAFT_CLI or --cli), checked against its --version first."},
+        "recipes": {"$ref": "#/$defs/folder", "description": "The folder of its recipes (contracts/crafted.draft.schema.json), one file each."},
+        "catalog": {"$ref": "#/$defs/file", "description": "The artwork catalog its layers are retained in (contracts/artwork.draft.schema.json), one of the layer's artwork catalogs and shared with a PhotoCraft set; its PNGs beside it in artwork/."}
+      },
+      "description": "Artwork drawn with VectorCraft instead of PhotoCraft: live 3D (revolve, extrude, inflate under coloured lights), gradients, glows and textures. Each picture is one document whose named layers are exported alone, so a type lays them one over another and its rig moves each part."
+    },
     "photocraft": {
       "type": "object",
       "additionalProperties": false,
