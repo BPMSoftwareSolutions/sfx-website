@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A card picture's storyboard (designs/infographic-layer, draft)",
+  "description": "What a card's picture does at each step of its flow, as data. Each beat is one step: the picture's joints move through keys counted within the beat (0 as the dot reaches the step, 1 as it reaches the next), and props from the library stand on the picture for it. scripts/storyboard.mjs writes the picture's run, its start and its artwork, and each prop's thing and tracks, from this; every time comes from the card's own flow, so nothing here is a second.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "card", "picture", "beats"],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/storyboard.draft.schema.json"
+    },
+    "card": {
+      "$ref": "#/$defs/name",
+      "description": "The infographic the picture is on: its file's name in data/infographics."
+    },
+    "picture": {
+      "$ref": "#/$defs/name",
+      "description": "The thing in that card that is the picture. Its type is a plate, its art the recipe of the same name in data/crafted."
+    },
+    "beats": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {"$ref": "#/$defs/beat"},
+      "description": "One beat for each step of the card's flow, in the flow's order."
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    },
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step"],
+      "properties": {
+        "step": {
+          "$ref": "#/$defs/name",
+          "description": "The step: its thing in the card's flow."
+        },
+        "keys": {
+          "type": "object",
+          "maxProperties": 8,
+          "propertyNames": {"$ref": "#/$defs/name"},
+          "additionalProperties": {"$ref": "#/$defs/keys"},
+          "description": "A joint of the picture's rig and where it stands within this beat."
+        },
+        "props": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {"$ref": "#/$defs/prop"},
+          "description": "Props from the library that stand on the picture for this beat."
+        }
+      }
+    },
+    "keys": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 24,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {"type": "number", "minimum": 0, "maximum": 1, "description": "When within the beat: 0 as the dot reaches the step, 1 as it reaches the next."},
+          {"type": "number", "description": "The joint's value then, within its range."}
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "description": "[when, value] pairs in order of when."
+    },
+    "prop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prop", "box", "label"],
+      "properties": {
+        "prop": {
+          "type": "string",
+          "pattern": "^prop-[a-z0-9][a-z0-9-]{0,58}$",
+          "description": "The prop: its type data/types/<prop>.json, its art the recipe data/crafted/<prop>.json."
+        },
+        "box": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {"type": "number"},
+          "description": "Where it stands in the picture's own units (its recipe's width and height): left, top, width, height."
+        },
+        "enter": {
+          "enum": ["appear", "act"],
+          "description": "appear (the default): hidden until its beat, then shown and played; act: shown throughout, played at its beat."
+        },
+        "at": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "When within the beat it starts (default 0)."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "What it shows, for its thing's label."
+        }
+      }
+    }
+  }
+}

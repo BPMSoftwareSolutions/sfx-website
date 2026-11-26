@@ -671,16 +671,6 @@
         900
       ]
     },
-    "terminal-sent": {
-      "sha256": "c34c69903b93c292c1b53d92b879cad8238d419b3bc22c65445d3faf858a87a0",
-      "description": "The terminal's screen once the batch is sent: green, with a white check, on the screen's own plane.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-terminal",
-      "size": [
-        1060,
-        900
-      ]
-    },
     "terminal-batch": {
       "sha256": "4fc227205a562dbf0c346bd5059fb1381650756ad065d5081f1b7a239ef51dd2",
       "description": "The day's settlement batch as a parcel: a lit white cube on the terminal's top, a blue band and a gold seal.",
@@ -821,18 +811,8 @@
         900
       ]
     },
-    "gateway-stream": {
-      "sha256": "af021b831ed6540074c35c53eae4f2347246d04d6e3fc43e1ad090dc156d54c7",
-      "description": "A row of requests at the height of the opening: lit blue spheres for status reads and one gold cube for a submission.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-gateway",
-      "size": [
-        1060,
-        900
-      ]
-    },
     "gateway-field": {
-      "sha256": "36d0e6bc6be1948bed2675b44e996b5835f827ff6b95a3cfbc5636bb0f237c32",
+      "sha256": "8130fcd99a9ad452220a700e8f26cc988b4e0974e76d43ce631b9b0a93c28253",
       "description": "A see-through cyan field filling the arch's opening, on the arch's own plane.",
       "producer": "VectorCraft CLI 0.24.1",
       "recipe": "plate-gateway",
@@ -1022,8 +1002,8 @@
       ]
     },
     "stopwatch-wedge": {
-      "sha256": "e16a77e2fc1da8c43d9ee425ec47c5cc3c1fb58f0b6f6b8b49857ab6274f5df2",
-      "description": "A magenta sweep on the dial from 0 to 725 ms of the second, its edge lit: 95 replies in 100 at or below it.",
+      "sha256": "415b3868c2aff32ec117a27235995a186b1c0cde88069c7c78da89bc3fb68c01",
+      "description": "A magenta sweep on the dial from 0 to 725 ms of the second: 95 replies in 100 at or below it.",
       "producer": "VectorCraft CLI 0.24.1",
       "recipe": "plate-stopwatch",
       "size": [
@@ -1064,16 +1044,6 @@
     "headroom-pods": {
       "sha256": "28da665fee65d2f8a75f5725eba90a30f2ad73b8be53120dc6da51af900b3c6c",
       "description": "Two server pods, one each side, their lamps and lights lit: the capacity they give.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-headroom",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "headroom-room": {
-      "sha256": "2257ff312b6bc46b4d07e508672ca63faeb0ade980c10230492291c2e199bfa1",
-      "description": "The room left between the busiest minute and capacity: a soft violet field and a dashed double arrow.",
       "producer": "VectorCraft CLI 0.24.1",
       "recipe": "plate-headroom",
       "size": [
@@ -1169,6 +1139,406 @@
       "size": [
         1060,
         900
+      ]
+    },
+    "terminal-eligible": {
+      "sha256": "f47aab803f95fc0d2f383b268d25c157da664344054db8f23ed21bc73b3e9e46",
+      "description": "The terminal's screen as the batch is checked: a white funnel taking batches in, on the screen's own plane.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-terminal",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "terminal-admitted": {
+      "sha256": "a16625f07d48fd4f265ce6c45496d1e80ba44647c17eaa93733b88d5b7b6c567",
+      "description": "The terminal's screen as the gateway admits the batch: a white shield with a check, on the screen's own plane.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-terminal",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "terminal-counted": {
+      "sha256": "00f2ad85fc2efe43f01c2d441d88da236114e7132c6e241726e0d11ef00d1b33",
+      "description": "The terminal's screen as the success is counted: a dial with its needle up and three counted batches, on the screen's own plane.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-terminal",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "terminal-objective": {
+      "sha256": "d0986fb38766082ba0bbe2ea7a578e7b119013942ff6c45458fbd7fdbddb02b5",
+      "description": "The terminal's screen against the objective: green, a white target with a gold arrow in its bullseye, on the screen's own plane.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-terminal",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "candle-glow": {
+      "sha256": "15eb40ee43f72298f3ea42ad00e60e2578b98e0d40cbfe31d4add9611b97d1d8",
+      "description": "The flame's bloom as the budget burns: a warm glow around it and embers rising.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-candle",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "headroom-ghost": {
+      "sha256": "14ac67526587949f33e14647997ad34a2da03077d8f5b51eda33b8a1658da41a",
+      "description": "The ridge's own footprint on the stage, faint violet and unlit: where the arrivals will rise. It stays, so the poster at rest is not bare.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-headroom",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "headroom-field": {
+      "sha256": "7c3319819430d480bdb79140a5c1c2acff821b2a59be92f6c6bcec797ae1a7d8",
+      "description": "The room left between the summit and the ceiling: a soft violet field with a dashed edge, by itself.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-headroom",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "headroom-measure": {
+      "sha256": "dff11b49fa81329ed4692200ee8528b1fbfe3adf8f228aa09755e33b965297e3",
+      "description": "The measure of the peak against capacity: a dashed gold line across at the summit's height and a dashed double arrow up to the ceiling, by itself.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-headroom",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "hourglass-ack": {
+      "sha256": "bbd452ecb181cbea747e5e03272e3d5e4fbb4bd22bb41fb07c185d88cb0cba3f",
+      "description": "The first milestone on the dial, near 1 o'clock: a cream envelope with a red wax seal on a brass-rimmed coin. The partner acknowledges.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-hourglass",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "hourglass-confirm": {
+      "sha256": "ebde385b53013d54c796423241df7f891eb30800a755da9a000096e1da03838a",
+      "description": "The second milestone on the dial, near 2 o'clock: a green rubber-stamp seal ring with a check on a brass-rimmed coin. The partner confirms.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-hourglass",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "hourglass-reconcile": {
+      "sha256": "4b6cd34234a9e982401ed124cd55c6ccab3c9c1ead309a51ea73ce4c923009ce",
+      "description": "The third milestone on the dial, near 3 o'clock: a stack of three blue ledger disks with a green lamp on a brass-rimmed coin. The ledger reconciles.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-hourglass",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "stopwatch-envelope": {
+      "sha256": "856304e4f7e59fb421e9babec1950a36ebcc13b2a0107528029fc7e6f8d88572",
+      "description": "A cream envelope sealed in red wax, the call that goes out and the reply that comes back: it waits behind the stopwatch's case.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "stopwatch-bars-fast": {
+      "sha256": "3b7dfd24e581d04329c3f07cf8c6fcf5d9477c9f372786aa2c9d120f410e6852",
+      "description": "The fastest replies, lit: the first six bars of the sorted replies, bevelled and glowing, over the faint ones.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "stopwatch-bars-slow": {
+      "sha256": "a06a0efe281b52893731b819a27c104cd4496b09907b1d1671fe73d397245882",
+      "description": "The rest of the replies, lit: the middle ones up to the 95th in magenta, the slowest five in a hundred in red.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "stopwatch-marker": {
+      "sha256": "6f78c6f5bf9850b1d4d9bcaa11a3adc60a3dfb65a0fa85a5524c1f65a2111014",
+      "description": "The 95th percentile's marker: a dashed plumb line on a base with a gold pennant, standing between the 95th reply and the slow tail.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "stopwatch-limit": {
+      "sha256": "9bb787bc374329d511f4a9413a2627c404c69a128b7fefa67d4978c4bfbe26b0",
+      "description": "The timeout's limit on the dial: a gold ring on the bezel, a red limit notch at the top, and the sweep's rim lit.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "battery-badge": {
+      "sha256": "6e022031fd37c8c4853ee0328480de55f172625e8cd3149cb90324e4343723c4",
+      "description": "A target medal on a gold bezel, red and white rings: the objective that sets the allowance.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "battery-period": {
+      "sha256": "ad2d6de5e7617b1bd001a3ba3d3eaef46264e2d9e8adf98ae342ff2061f3df5e",
+      "description": "The dial's 28 day ticks and ring, bright: the whole period lit.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "battery-cells-lit": {
+      "sha256": "de7308f5f1aa490287fa933c9ce3cfc4f6e76e89f8263e365dd4bccb928b8be8",
+      "description": "The six remaining cells in brighter green with a glow: what is left.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "battery-window": {
+      "sha256": "e90153ddc0ffdaf2ac7a21d071e26aabacc3dac9d9b40cbcf27bbbec9363907c",
+      "description": "A gold frame that lands on the dial's last 6 hours: the window shown against the 28 days.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "match-magnifier": {
+      "sha256": "c90727cab0bfa7b2533f28d26742a8490c4ef3297274da4c5ea5a4d1819c25ca",
+      "description": "A brass magnifying glass on a walnut handle, its lens showing the claim lit: the header magnified and the claim's barcode glowing.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-match",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "match-dup": {
+      "sha256": "268615936fba92b2db572456b7e5b5c338b1d76e161ce3a5dd4b5e74a72cf6e3",
+      "description": "A dashed, see-through copy of the store receipt with a red cross: the second posting that is refused.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-match",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "match-stamp": {
+      "sha256": "7134352932082732fb4b27f14599601844f8221009d617842813f0fd87feb1b7",
+      "description": "The partner's green stamp: a scalloped seal with a ring and a check.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-match",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "match-clock": {
+      "sha256": "bb9bb98f3aefd005f505e76806fab69020dbbdd425c925682a98a42d7abb59f2",
+      "description": "A small green clock badge for the seal: matched by the deadline.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-match",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "conveyor-stores-lit": {
+      "sha256": "18db997712ecd9b4d0a578524dc4cc3af33680e5758ea8109b657fde4e91512d",
+      "description": "The three stores lit up as they send: warm halos, bright windows and glowing roof lines.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-conveyor",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "conveyor-readout": {
+      "sha256": "ae5049b734f6a61fffa98065f7c0e65bfed2e5616fedd4e5abbac96efd881265",
+      "description": "A readout on a neck over the counting gate: a glass panel with a line chart whose last point glows green, the value now.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-conveyor",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "conveyor-busiest": {
+      "sha256": "a14420d72b22e8657bfecd0ab0bd23e6c016503ce9dfe111eee6f8d821111b79",
+      "description": "The busiest minute: a gold level line from the chart's tallest peak across to now, a gold ring on the peak and a gold flag planted on it.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-conveyor",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "replay-delay": {
+      "sha256": "5143d13a2a316840717d3a491c5f9a63812702c9612671db4bb81774ad4507f7",
+      "description": "A small lit hourglass with brass caps and posts, gold sand and a red glow: the delay found.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-replay",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "replay-claim": {
+      "sha256": "ee47382df9eb3cdf35b8f7c97216f16e851620e6d82ddc2f2e45f4d3e0fc9ab7",
+      "description": "A gold lens ring and handle over the parcel's key tag, with a warm glow: the claim taken.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-replay",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "replay-ghost": {
+      "sha256": "18c26ec599ea87e454275d35e18cee0eb758ec316e962014f87bf35e41cd8d3f",
+      "description": "A dashed, see-through copy of the parcel with its key tag: the second posting.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-replay",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "replay-cross": {
+      "sha256": "29c6dc5dd6d133ad86304e900a330297208d2c07b787d7c48c96cf53605af543",
+      "description": "A red cross, lit and glowing: the second posting refused.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-replay",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "gateway-frames": {
+      "sha256": "a3412d6477ed8901246cdec9c83b8c35dc8b5fc79933aec0d149bd3d412ad983",
+      "description": "Two steel bezels with dark glass on the arch's own plane, one each side of the arch: the tally on the left and the share bar on the right, waiting dark.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-gateway",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "gateway-sub": {
+      "sha256": "c40fa1a3604c8e38ba85c6682627ce722dc6d96584d3a6737d97a13dfd5b8020",
+      "description": "The one gold submission, a lit cube, alone in the arch's opening.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-gateway",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "gateway-reads": {
+      "sha256": "3e49074b06334454df505c26ebcd8c72de867096badcd0752178ea034dddbe8e",
+      "description": "A wave of fourteen lit blue spheres, the status reads, in seven pairs across the height of the opening.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-gateway",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "gateway-tally": {
+      "sha256": "1bd7a35eacb72911141cf143ca57911cd5894a6878ca6e3b292e8da1c5ea184b",
+      "description": "The tally lit on its glass: twenty-four blue squares and one gold, every request counted.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-gateway",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "gateway-share": {
+      "sha256": "3c823204033e9704935728e5bf668d74c587ab93e82b0adca2a869ab311e190e",
+      "description": "The share bar's scale lit on its glass: five cyan rules from empty to full.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-gateway",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "gateway-bar": {
+      "sha256": "139718e070e5866fb9faf913b42aeab8544ec91ec73e2eec3403033637f21617",
+      "description": "The share bar's column: a tall blue column of reads (95.2 %) over a thin gold sliver of submissions.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-gateway",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "prop-fail-slip-slip": {
+      "sha256": "d838d7f521c283683c02e38e7d572244f1cbb31ede6bde0dcf3cf49af7d35820",
+      "description": "A failed submission's slip, crossed in red, tumbling as it falls into the flame.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-fail-slip",
+      "size": [
+        112,
+        116
+      ]
+    },
+    "prop-balance-balance-stand": {
+      "sha256": "0ac28de74a71aaba66bbd4557dd9ce8fe7dcd216a2f1fe990301c137f631a765",
+      "description": "A brass balance's turned base and post, with its shadow, beside the candle.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-balance",
+      "size": [
+        392,
+        444
+      ]
+    },
+    "prop-balance-balance-beam": {
+      "sha256": "458d1977d9f9552f48f98df40af8c5216d7357f284e7b2bb132af0967e08a9a1",
+      "description": "The balance's beam and pans: a small red token, the failed share, against a stack of gold coins, the allowed share.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-balance",
+      "size": [
+        392,
+        444
       ]
     }
   }

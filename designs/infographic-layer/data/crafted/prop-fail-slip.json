@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/crafted.draft.schema.json",
+  "id": "prop-fail-slip",
+  "description": "A failed submission's slip, crossed in red and tumbling, that falls into a flame or a fire and is spent.",
+  "scale": 2,
+  "steps": [
+    {"command": "file.new", "params": {"name": "prop-fail-slip", "width": 56, "height": 58, "units": "Pixels", "backgroundContents": "transparent", "created": 1767225600}},
+    {"command": "layer.new", "params": {"name": "slip", "top": true}},
+    {"command": "shape.rectangle", "params": {"x": 15, "y": 12, "width": 26, "height": 34, "radius": 3}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"gradient": {"kind": "linear", "stops": [{"offset": 0, "color": "#fffaf0"}, {"offset": 1, "color": "#efe0c2"}], "angle": -90}}},
+    {"command": "path.create", "params": {"d": "M21 23 L35 37 M35 23 L21 37"}},
+    {"command": "paint.setFill", "params": {"none": true}},
+    {"command": "paint.setStroke", "params": {"color": "#dc2626"}},
+    {"command": "stroke.set", "params": {"weight": 3.5, "cap": "round"}},
+    {"command": "path.create", "params": {"d": "M20 17 H32"}},
+    {"command": "paint.setFill", "params": {"none": true}},
+    {"command": "paint.setStroke", "params": {"color": "#9ca3af"}},
+    {"command": "stroke.set", "params": {"weight": 1.6, "cap": "round"}},
+    {"command": "select.set", "params": {"ids": ["$2.id", "$5.id", "$9.id"]}},
+    {"command": "object.group", "params": {}},
+    {"command": "effect.apply", "params": {"effect": "threeD.rotate", "params": {"rotationX": 10, "rotationY": 24, "rotationZ": 14, "perspectiveAngle": 0, "shade": true, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#fdba74", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 40}}}
+  ],
+  "layers": {
+    "prop-fail-slip-slip": {"layer": "slip", "description": "A failed submission's slip, crossed in red, tumbling as it falls into the flame."}
+  }
+}

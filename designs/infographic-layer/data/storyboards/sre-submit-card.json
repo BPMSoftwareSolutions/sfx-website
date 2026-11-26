@@ -1,0 +1,41 @@
+{
+  "$schema": "../../contracts/storyboard.draft.schema.json",
+  "card": "sre-submit-card",
+  "picture": "portrait",
+  "beats": [
+    {
+      "step": "send",
+      "keys": {
+        "dim": [[0.2, 0.22]],
+        "trail": [[0.15, 0], [0.275, 1]],
+        "fly-x": [[0.275, 0], [0.65, 330]],
+        "fly-y": [[0.275, 0], [0.45, -34], [0.65, 50]]
+      }
+    },
+    {
+      "step": "eligible",
+      "keys": {
+        "trail": [[0, 1], [0.3, 0.35]],
+        "eligible": [[0, 0], [0.075, 1]]
+      }
+    },
+    {
+      "step": "admit",
+      "keys": {
+        "admitted": [[0, 0], [0.075, 1]]
+      }
+    },
+    {
+      "step": "count",
+      "keys": {
+        "counted": [[0, 0], [0.075, 1]]
+      }
+    },
+    {
+      "step": "objective",
+      "keys": {
+        "objective": [[0, 0], [0.075, 1]]
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-fail-slip",
+  "kind": "mark",
+  "label": "Prop: a failed submission",
+  "meaning": "A prop a card's picture stands where a submission fails: a slip crossed in red falls from above into its place, a flame or a fire, and is spent there. Its art is data/crafted/prop-fail-slip.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "slip", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "slip", "joint": "slip", "image": {"face": "slip", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "drop", "label": "It falls into place", "type": "prismatic", "axis": "y", "min": -130, "max": 0, "home": 0},
+      {"id": "slip", "label": "It is spent", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "drop"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Fall and be spent",
+        "seconds": 1.524,
+        "keys": [
+          {"at": 0, "joints": {"drop": -130, "slip": 1}},
+          {"at": 0.7826, "joints": {"drop": 0, "slip": 1}},
+          {"at": 1, "joints": {"drop": 0, "slip": 0}}
+        ]
+      }
+    }
+  }
+}

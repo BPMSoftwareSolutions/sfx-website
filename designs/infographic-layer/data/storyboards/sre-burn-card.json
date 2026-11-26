@@ -1,0 +1,53 @@
+{
+  "$schema": "../../contracts/storyboard.draft.schema.json",
+  "card": "sre-burn-card",
+  "picture": "portrait",
+  "beats": [
+    {
+      "step": "fail",
+      "keys": {
+        "sway": [[0.55, 0], [0.675, -3], [0.85, 3]],
+        "flick": [[0.55, 1], [0.675, 1.25], [0.85, 0.94]]
+      },
+      "props": [
+        {"prop": "prop-fail-slip", "box": [222, 50, 56, 58], "at": 0.1, "label": "A failed submission's slip falls into the flame"}
+      ]
+    },
+    {
+      "step": "weigh",
+      "keys": {
+        "sway": [[0, 0], [0.3, -2], [0.7, 2]],
+        "flick": [[0, 1.06], [0.3, 0.96], [0.7, 1.05]]
+      },
+      "props": [
+        {"prop": "prop-balance", "box": [300, 180, 196, 222], "enter": "act", "label": "A brass balance weighs the failed share, a red token, against the allowed share, a stack of gold"}
+      ]
+    },
+    {
+      "step": "burns",
+      "keys": {
+        "sink": [[0, 0]],
+        "sway": [[0, 0], [0.25, -3], [0.55, 2], [0.8, -2]],
+        "flick": [[0, 1], [0.25, 1.22], [0.55, 0.96], [0.8, 1.12]],
+        "glow": [[0, 0], [0.25, 1]]
+      }
+    },
+    {
+      "step": "drains",
+      "keys": {
+        "sink": [[0, 5], [0.9, 28]],
+        "sway": [[0, 1], [0.9, -1]],
+        "flick": [[0, 0.97], [0.9, 1.06]],
+        "glow": [[0.9, 0.75]]
+      }
+    },
+    {
+      "step": "period",
+      "keys": {
+        "sway": [[0, 0]],
+        "flick": [[0, 1]],
+        "day": [[0, 0], [0.175, 49], [0.225, 49], [0.4, 98], [0.45, 98], [0.625, 147], [0.675, 147], [0.85, 196]]
+      }
+    }
+  ]
+}

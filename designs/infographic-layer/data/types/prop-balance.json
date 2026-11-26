@@ -1,0 +1,33 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-balance",
+  "kind": "mark",
+  "label": "Prop: a balance",
+  "meaning": "A prop a card's picture stands where one share is weighed against another: a brass balance whose beam tips toward the heavier pan, overshoots and settles. Its art is data/crafted/prop-balance.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "balance-stand", "holds": "artwork", "required": true},
+    {"id": "balance-beam", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "stand", "image": {"face": "balance-stand", "fit": "fill"}},
+    {"id": "beam", "joint": "tip", "image": {"face": "balance-beam", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "tip", "label": "The beam tips toward the heavier pan", "type": "revolute", "at": ["w * 105 / 196", "h * 25 / 222"], "min": -12, "max": 12, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Weigh one share against the other",
+        "seconds": 1.855,
+        "keys": [
+          {"at": 0, "joints": {"tip": 0}},
+          {"at": 0.4286, "joints": {"tip": 11}},
+          {"at": 0.7143, "joints": {"tip": 7}},
+          {"at": 1, "joints": {"tip": 9}}
+        ]
+      }
+    }
+  }
+}

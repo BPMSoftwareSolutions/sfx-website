@@ -3,51 +3,62 @@
   "id": "plate-candle",
   "kind": "mark",
   "label": "Plate: the budget burns",
-  "meaning": "A card's picture in which the error budget burns at a pace: a candle in a brass cup burns slowly down its scale of 28 days, its flame flickering and swaying, flaring as failures burn it. Layers from data/crafted.",
+  "meaning": "A card's picture that tells its flow: the flame flares as a failure falls in, burns and blooms, the candle drains down its scale, and a frame walks the 28 days; the slip and the balance are props. Layers from data/crafted.",
   "layer": "header",
   "faces": [
     {"id": "ground", "holds": "artwork", "required": true},
     {"id": "cup-back", "holds": "artwork", "required": true},
     {"id": "candle", "holds": "artwork", "required": true},
+    {"id": "glow", "holds": "artwork", "required": true},
     {"id": "flame", "holds": "artwork", "required": true},
     {"id": "cup", "holds": "artwork", "required": true}
   ],
   "parts": [
     {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
     {"id": "marker", "joint": "sink", "path": {"d": "M0 0 L100 50 L0 100 Z", "units": 100, "box": ["w * 136 / 530", "h * 136 / 450", "w * 12 / 530", "h * 12 / 450"]}, "fill": "@gold", "filter": "soft-glow"},
+    {"id": "day-frame", "joint": "day", "path": {"d": "M10 0 H90 Q100 0 100 50 Q100 100 90 100 H10 Q0 100 0 50 Q0 0 10 0 Z", "units": 100, "box": ["w * 104 / 530", "h * 135 / 450", "w * 32 / 530", "h * 14 / 450"]}, "fill": "@gold", "fillOpacity": 0.3, "stroke": "@gold", "width": 2.2, "filter": "soft-glow"},
+    {"id": "day-pointer", "joint": "day", "path": {"d": "M0 0 L100 50 L0 100 Z", "units": 100, "box": ["w * 90 / 530", "h * 136 / 450", "w * 11 / 530", "h * 12 / 450"]}, "fill": "@gold", "filter": "soft-glow"},
     {"id": "cup-back", "image": {"face": "cup-back", "fit": "fill"}},
     {"id": "candle", "joint": "sink", "image": {"face": "candle", "fit": "fill"}},
+    {"id": "glow", "joint": "glow", "image": {"face": "glow", "fit": "fill"}},
     {"id": "flame", "joint": "flick", "image": {"face": "flame", "fit": "fill"}},
-    {"id": "cup", "image": {"face": "cup", "fit": "fill"}},
-    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+    {"id": "cup", "image": {"face": "cup", "fit": "fill"}}
   ],
   "rig": {
     "joints": [
-      {"id": "sink", "label": "The candle burns down", "type": "prismatic", "axis": "y", "min": 0, "max": 28, "home": 0},
+      {"id": "sink", "label": "The allowance drains", "type": "prismatic", "axis": "y", "min": 0, "max": 28, "home": 0},
       {"id": "sway", "label": "The flame sways", "type": "revolute", "at": ["w * 250 / 530", "h * 128 / 450"], "min": -4, "max": 4, "home": 0, "parent": "sink"},
-      {"id": "flick", "label": "The flame flickers", "type": "scale", "at": ["w * 250 / 530", "h * 128 / 450"], "min": 0.9, "max": 1.25, "home": 1, "parent": "sway"},
-      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+      {"id": "flick", "label": "The flame flickers and flares", "type": "scale", "at": ["w * 250 / 530", "h * 128 / 450"], "min": 0.9, "max": 1.25, "home": 1, "parent": "sway"},
+      {"id": "glow", "label": "The budget burns", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "sink"},
+      {"id": "day", "label": "1× runs the 28 days, week by week", "type": "prismatic", "axis": "y", "min": 0, "max": 196, "home": 0}
     ],
     "actions": {
       "run": {
-        "label": "Burn the budget",
-        "seconds": 11,
+        "label": "Burn the budget, step by step",
+        "seconds": 13.25,
         "keys": [
-          {"at": 0, "joints": {"sink": 0, "sway": 0, "flick": 1, "light": 0.6}},
-          {"at": 0.05, "joints": {"light": 0}},
-          {"at": 0.1, "joints": {"flick": 1.08, "sway": 3}},
-          {"at": 0.18, "joints": {"flick": 0.94, "sway": -2}},
-          {"at": 0.26, "joints": {"flick": 1.06, "sway": 2}},
-          {"at": 0.34, "joints": {"flick": 0.95, "sway": -3}},
-          {"at": 0.42, "joints": {"flick": 1.06, "sway": 1}},
-          {"at": 0.5, "joints": {"flick": 1.25, "sway": -2}},
-          {"at": 0.56, "joints": {"flick": 0.96, "sway": 3}},
-          {"at": 0.64, "joints": {"flick": 1.18, "sway": -1}},
-          {"at": 0.72, "joints": {"flick": 0.95, "sway": 2}},
-          {"at": 0.8, "joints": {"flick": 1.07, "sway": -3}},
-          {"at": 0.88, "joints": {"flick": 0.94, "sway": 1}},
-          {"at": 0.95, "joints": {"flick": 1.04, "sway": -1}},
-          {"at": 1, "joints": {"sink": 28, "sway": 0, "flick": 1}}
+          {"at": 0, "joints": {"sink": 0, "sway": 0, "flick": 1, "glow": 0, "day": 0}},
+          {"at": 0.11, "joints": {"sway": 0, "flick": 1}},
+          {"at": 0.135, "joints": {"sway": -3, "flick": 1.25}},
+          {"at": 0.17, "joints": {"sway": 3, "flick": 0.94}},
+          {"at": 0.2, "joints": {"sway": 0, "flick": 1.06}},
+          {"at": 0.26, "joints": {"sway": -2, "flick": 0.96}},
+          {"at": 0.34, "joints": {"sway": 2, "flick": 1.05}},
+          {"at": 0.4, "joints": {"sink": 0, "sway": 0, "flick": 1, "glow": 0}},
+          {"at": 0.45, "joints": {"sway": -3, "flick": 1.22, "glow": 1}},
+          {"at": 0.51, "joints": {"sway": 2, "flick": 0.96}},
+          {"at": 0.56, "joints": {"sway": -2, "flick": 1.12}},
+          {"at": 0.6, "joints": {"sink": 5, "sway": 1, "flick": 0.97}},
+          {"at": 0.78, "joints": {"sink": 28, "sway": -1, "flick": 1.06, "glow": 0.75}},
+          {"at": 0.8, "joints": {"sway": 0, "flick": 1, "day": 0}},
+          {"at": 0.835, "joints": {"day": 49}},
+          {"at": 0.845, "joints": {"day": 49}},
+          {"at": 0.88, "joints": {"day": 98}},
+          {"at": 0.89, "joints": {"day": 98}},
+          {"at": 0.925, "joints": {"day": 147}},
+          {"at": 0.935, "joints": {"day": 147}},
+          {"at": 0.97, "joints": {"day": 196}},
+          {"at": 1, "joints": {"sink": 28, "sway": 0, "flick": 1, "glow": 0.75, "day": 196}}
         ]
       }
     }

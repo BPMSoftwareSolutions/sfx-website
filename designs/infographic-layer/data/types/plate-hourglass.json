@@ -3,10 +3,13 @@
   "id": "plate-hourglass",
   "kind": "mark",
   "label": "Plate: the deadline runs",
-  "meaning": "A card's picture in which a deadline runs: an hourglass's sand drains as a bead of light runs round its dial toward the 4-hour mark; the work lands first, the bead stops short and a spark bursts. Layers from data/crafted.",
+  "meaning": "A card's picture that tells its flow: sand drains as a bead runs the 4-hour dial, lighting the partner's envelope, the stamp and the ledger in turn, then stops short of the mark and a spark bursts: on time. Layers from data/crafted.",
   "layer": "header",
   "faces": [
     {"id": "ground", "holds": "artwork", "required": true},
+    {"id": "ack", "holds": "artwork", "required": true},
+    {"id": "confirm", "holds": "artwork", "required": true},
+    {"id": "reconcile", "holds": "artwork", "required": true},
     {"id": "sand-bottom", "holds": "artwork", "required": true},
     {"id": "sand-top", "holds": "artwork", "required": true},
     {"id": "glass", "holds": "artwork", "required": true},
@@ -16,14 +19,17 @@
     {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
     {"id": "bead-halo", "joint": "hand", "circle": {"at": ["w * 240 / 530", "h * 50 / 450"], "r": 15}, "fill": "@spark", "filter": "soft-glow"},
     {"id": "bead", "joint": "hand", "circle": {"at": ["w * 240 / 530", "h * 50 / 450"], "r": 6.5}, "fill": "$feature.white", "stroke": "$anim.spark", "width": 2.5},
+    {"id": "ack", "joint": "ack", "image": {"face": "ack", "fit": "fill"}},
+    {"id": "confirm", "joint": "confirm", "image": {"face": "confirm", "fit": "fill"}},
+    {"id": "reconcile", "joint": "reconcile", "image": {"face": "reconcile", "fit": "fill"}},
     {"id": "stream", "joint": "stream", "path": {"d": "M0 0 H100 V100 H0 Z", "units": 100, "box": ["w * 238.6 / 530", "h * 231 / 450", "w * 2.8 / 530", "h * 116 / 450"]}, "fill": "@gold"},
     {"id": "sand-bottom", "joint": "bottom", "image": {"face": "sand-bottom", "fit": "fill"}},
     {"id": "sand-top", "joint": "top", "image": {"face": "sand-top", "fit": "fill"}},
     {"id": "glass", "image": {"face": "glass", "fit": "fill"}},
     {"id": "frame", "image": {"face": "frame", "fit": "fill"}},
-    {"id": "spark-halo", "joint": "spark", "circle": {"at": ["w * 419.2 / 530", "h * 263.6 / 450"], "r": 30}, "fill": "@spark", "filter": "soft-glow"},
-    {"id": "spark", "joint": "spark", "path": {"d": "M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0 Z", "units": 100, "box": ["w * 391.2 / 530", "h * 235.6 / 450", "w * 56 / 530", "h * 56 / 450"]}, "fill": "$feature.white", "filter": "soft-glow"},
-    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+    {"id": "spark-halo", "circle": {"at": ["w * 411.0 / 530", "h * 294.2 / 450"], "r": 38}, "fill": "@spark", "filter": "soft-glow", "joint": "spark"},
+    {"id": "spark-ring", "joint": "spark", "circle": {"at": ["w * 411.0 / 530", "h * 294.2 / 450"], "r": 24}, "fill": "none", "stroke": "$feature.white", "width": 3},
+    {"id": "spark", "path": {"d": "M50 0 C53 40 60 47 100 50 C60 53 53 60 50 100 C47 60 40 53 0 50 C40 47 47 40 50 0 Z", "units": 100, "box": ["w * 371.0 / 530", "h * 254.2 / 450", "w * 80 / 530", "h * 80 / 450"]}, "fill": "$feature.white", "joint": "spark"}
   ],
   "rig": {
     "joints": [
@@ -31,22 +37,36 @@
       {"id": "top", "label": "The top empties", "type": "scale", "at": ["w * 240 / 530", "h * 231 / 450"], "min": 0.12, "max": 1, "home": 1},
       {"id": "bottom", "label": "The bottom fills", "type": "scale", "at": ["w * 240 / 530", "h * 346 / 450"], "min": 0.3, "max": 1, "home": 0.3},
       {"id": "stream", "label": "Sand runs", "type": "light", "min": 0, "max": 1, "home": 0},
-      {"id": "pop", "label": "The spark bursts", "type": "scale", "at": ["w * 419.2 / 530", "h * 263.6 / 450"], "min": 0.2, "max": 1.4, "home": 0.2},
-      {"id": "spark", "label": "On time", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "pop"},
-      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+      {"id": "ack", "label": "The partner acknowledges: the envelope lights", "type": "light", "min": 0.4, "max": 1, "home": 0.4},
+      {"id": "confirm", "label": "The partner confirms: the stamp lights", "type": "light", "min": 0.4, "max": 1, "home": 0.4},
+      {"id": "reconcile", "label": "The ledger reconciles: the ledger lights", "type": "light", "min": 0.4, "max": 1, "home": 0.4},
+      {"id": "spark", "label": "Within 4 hours: on time", "type": "light", "min": 0, "max": 1, "home": 0}
     ],
     "actions": {
       "run": {
-        "label": "Let the deadline run",
-        "seconds": 12.4,
+        "label": "Let the deadline run, step by step",
+        "seconds": 13.25,
         "keys": [
-          {"at": 0, "joints": {"hand": 0, "top": 1, "bottom": 0.3, "stream": 0, "pop": 0.2, "spark": 0, "light": 0}},
-          {"at": 0.03, "joints": {"stream": 1, "light": 0.6}},
-          {"at": 0.08, "joints": {"light": 0}},
-          {"at": 0.86, "joints": {"hand": 100, "top": 0.12, "bottom": 1, "stream": 1, "pop": 0.2, "spark": 0}},
-          {"at": 0.9, "joints": {"stream": 0, "pop": 1.4, "spark": 1}},
-          {"at": 0.96, "joints": {"pop": 1, "spark": 0.85}},
-          {"at": 1, "joints": {"hand": 100, "top": 0.12, "bottom": 1, "pop": 1, "spark": 0.85}}
+          {"at": 0, "joints": {"hand": 0, "top": 1, "bottom": 0.3, "stream": 0, "ack": 0.4, "confirm": 0.4, "reconcile": 0.4, "spark": 0}},
+          {"at": 0.02, "joints": {"stream": 1}},
+          {"at": 0.19, "joints": {"ack": 0.4}},
+          {"at": 0.2, "joints": {"hand": 30}},
+          {"at": 0.23, "joints": {"ack": 1}},
+          {"at": 0.25, "joints": {"hand": 30}},
+          {"at": 0.39, "joints": {"confirm": 0.4}},
+          {"at": 0.4, "joints": {"hand": 60}},
+          {"at": 0.43, "joints": {"confirm": 1}},
+          {"at": 0.45, "joints": {"hand": 60}},
+          {"at": 0.59, "joints": {"reconcile": 0.4}},
+          {"at": 0.6, "joints": {"hand": 90}},
+          {"at": 0.63, "joints": {"reconcile": 1}},
+          {"at": 0.65, "joints": {"hand": 90}},
+          {"at": 0.8, "joints": {"hand": 110, "spark": 0}},
+          {"at": 0.84, "joints": {"spark": 1}},
+          {"at": 0.92, "joints": {"spark": 0.85}},
+          {"at": 0.97, "joints": {"stream": 1}},
+          {"at": 0.99, "joints": {"stream": 0}},
+          {"at": 1, "joints": {"hand": 110, "top": 0.12, "bottom": 1, "stream": 0, "ack": 1, "confirm": 1, "reconcile": 1, "spark": 0.85}}
         ]
       }
     }

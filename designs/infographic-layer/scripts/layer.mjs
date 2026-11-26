@@ -53,7 +53,7 @@ await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/timeline
 const TIMELINE = /** @type {any} */ (globalThis).SFXTimeline;
 
 /** The contracts the layer holds its data to, as their files stand, compiled again whenever one changes. */
-const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed', 'metrics', 'marks', 'landscape', 'crafted'];
+const DRAFTS = ['infographic', 'type', 'look', 'effects', 'layer', 'hooks', 'recipe', 'motif', 'artwork', 'sheet', 'flow-layouts', 'flow-layouts-observed', 'metrics', 'marks', 'landscape', 'crafted', 'storyboard'];
 // An infographic's world (what its Spatial view stands of a run) is the application's own member, held to the application's contract (its editor
 // bundle, every reference inlined), so the design and the app hold one shape.
 const FILES = [...DRAFTS.map((n) => path.join(DESIGN, 'contracts', `${n}.draft.schema.json`)), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json'), path.join(ROOT, 'designs/scene-layer/contracts/artwork.draft.schema.json'), path.join(ROOT, 'contracts/editor/content/infographic.schema.json')];

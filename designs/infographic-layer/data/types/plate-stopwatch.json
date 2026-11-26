@@ -3,46 +3,67 @@
   "id": "plate-stopwatch",
   "kind": "mark",
   "label": "Plate: 95 replies in 100",
-  "meaning": "A card's picture in which a reply is timed: the crown clicks, the gold hand runs as the magenta sweep fills, and the crown clicks again with the hand stopped at 725 ms, the 95th percentile of the replies behind it. Layers from data/crafted.",
+  "meaning": "A card's picture that tells its flow: a call flies out of the stopwatch, the hand runs and the reply flies back, the replies light and the 95th's marker lands, then the timeout's limit lights. Layers from data/crafted.",
   "layer": "header",
   "faces": [
     {"id": "ground", "holds": "artwork", "required": true},
+    {"id": "fast", "holds": "artwork", "required": true},
+    {"id": "slow", "holds": "artwork", "required": true},
+    {"id": "marker", "holds": "artwork", "required": true},
+    {"id": "envelope", "holds": "artwork", "required": true},
     {"id": "case", "holds": "artwork", "required": true},
     {"id": "wedge", "holds": "artwork", "required": true},
     {"id": "crown", "holds": "artwork", "required": true},
-    {"id": "glass", "holds": "artwork", "required": true}
+    {"id": "glass", "holds": "artwork", "required": true},
+    {"id": "limit", "holds": "artwork", "required": true}
   ],
   "parts": [
     {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
+    {"id": "fast", "image": {"face": "fast", "fit": "fill"}, "joint": "fast"},
+    {"id": "slow", "image": {"face": "slow", "fit": "fill"}, "joint": "slow"},
+    {"id": "marker", "image": {"face": "marker", "fit": "fill"}, "joint": "marker"},
+    {"id": "envelope", "image": {"face": "envelope", "fit": "fill"}, "joint": "env-x"},
     {"id": "case", "image": {"face": "case", "fit": "fill"}},
-    {"id": "wedge", "joint": "wedge", "image": {"face": "wedge", "fit": "fill"}},
+    {"id": "wedge", "image": {"face": "wedge", "fit": "fill"}, "joint": "wedge"},
     {"id": "hand", "joint": "hand", "path": {"d": "M50 0 L100 94 L50 100 L0 94 Z", "units": 100, "box": ["w * 236 / 530", "h * 160 / 450", "w * 8 / 530", "h * 92 / 450"]}, "fill": "@gold", "filter": "soft-glow"},
     {"id": "hub", "circle": {"at": ["w * 240 / 530", "h * 252 / 450"], "r": 8}, "fill": "@gold"},
     {"id": "glass", "image": {"face": "glass", "fit": "fill"}},
-    {"id": "crown", "joint": "press", "image": {"face": "crown", "fit": "fill"}},
-    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+    {"id": "limit", "image": {"face": "limit", "fit": "fill"}, "joint": "timeout"},
+    {"id": "crown", "image": {"face": "crown", "fit": "fill"}, "joint": "press"}
   ],
   "rig": {
     "joints": [
+      {"id": "env-x", "label": "The call flies out and the reply flies back", "type": "prismatic", "axis": "x", "min": 0, "max": 320, "home": 0},
       {"id": "press", "label": "The crown clicks", "type": "prismatic", "axis": "y", "min": 0, "max": 7, "home": 0},
       {"id": "hand", "label": "The hand runs", "type": "revolute", "at": ["w * 240 / 530", "h * 252 / 450"], "min": 0, "max": 261, "home": 0},
       {"id": "wedge", "label": "95 in 100 at or below", "type": "light", "min": 0, "max": 1, "home": 0},
-      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+      {"id": "fast", "label": "The fastest replies light", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "slow", "label": "The rest of the replies light", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "marker", "label": "The 95th's marker lands", "type": "prismatic", "axis": "y", "min": -420, "max": 0, "home": -420},
+      {"id": "timeout", "label": "The timeout's limit lights", "type": "light", "min": 0, "max": 1, "home": 0}
     ],
     "actions": {
       "run": {
-        "label": "Time the reply",
-        "seconds": 11,
+        "label": "Time the reply, then sort the replies",
+        "seconds": 13.25,
         "keys": [
-          {"at": 0, "joints": {"press": 0, "hand": 0, "wedge": 0, "light": 0.6}},
-          {"at": 0.05, "joints": {"light": 0, "press": 0}},
-          {"at": 0.08, "joints": {"press": 7}},
-          {"at": 0.11, "joints": {"press": 0, "hand": 0, "wedge": 0}},
-          {"at": 0.75, "joints": {"hand": 261, "wedge": 1}},
-          {"at": 0.76, "joints": {"press": 0}},
-          {"at": 0.79, "joints": {"press": 7}},
-          {"at": 0.82, "joints": {"press": 0}},
-          {"at": 1, "joints": {"press": 0, "hand": 261, "wedge": 1}}
+          {"at": 0, "joints": {"env-x": 0, "press": 0, "hand": 0, "wedge": 0, "fast": 0, "slow": 0, "marker": -420, "timeout": 0}},
+          {"at": 0.015, "joints": {"press": 7}},
+          {"at": 0.035, "joints": {"env-x": 0, "press": 0}},
+          {"at": 0.14, "joints": {"env-x": 320}},
+          {"at": 0.215, "joints": {"hand": 0, "wedge": 0}},
+          {"at": 0.42, "joints": {"env-x": 320}},
+          {"at": 0.51, "joints": {"env-x": 0}},
+          {"at": 0.52, "joints": {"press": 0, "hand": 261, "wedge": 1}},
+          {"at": 0.535, "joints": {"press": 7}},
+          {"at": 0.555, "joints": {"press": 0}},
+          {"at": 0.6, "joints": {"fast": 0, "slow": 0}},
+          {"at": 0.645, "joints": {"fast": 1, "slow": 0}},
+          {"at": 0.69, "joints": {"slow": 1, "marker": -420}},
+          {"at": 0.785, "joints": {"marker": 0}},
+          {"at": 0.8, "joints": {"timeout": 0}},
+          {"at": 0.86, "joints": {"timeout": 1}},
+          {"at": 1, "joints": {"env-x": 0, "press": 0, "hand": 261, "wedge": 1, "fast": 1, "slow": 1, "marker": 0, "timeout": 1}}
         ]
       }
     }

@@ -1,0 +1,39 @@
+{
+  "$schema": "../../contracts/storyboard.draft.schema.json",
+  "card": "sre-headroom-card",
+  "picture": "portrait",
+  "beats": [
+    {
+      "step": "pods",
+      "keys": {
+        "power": [[0.5, 1]],
+        "capacity": [[0.3, 0.45], [0.85, 1]]
+      }
+    },
+    {
+      "step": "plotted",
+      "keys": {
+        "rise": [[0, 100], [0.7, 0]]
+      }
+    },
+    {
+      "step": "busiest",
+      "keys": {
+        "drop": [[0, -60], [0.5, 0]],
+        "flag": [[0, 0], [0.15, 1]]
+      }
+    },
+    {
+      "step": "weigh",
+      "keys": {
+        "measure": [[0, 0], [0.5, 1]]
+      }
+    },
+    {
+      "step": "room",
+      "keys": {
+        "room": [[0, 0], [0.6, 1]]
+      }
+    }
+  ]
+}

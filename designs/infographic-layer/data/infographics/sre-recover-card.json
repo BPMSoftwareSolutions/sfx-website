@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "Q4", "vars": {"tone": "orange"}},
-    {"id": "portrait", "role": "node", "object": "plate-replay", "box": [12, 116, 530, 450], "label": "A delayed batch inside a replay ring: replayed with its identity, then verified", "artwork": {"ground": {"asset": "replay-ground"}, "halo": {"asset": "replay-halo"}, "ring": {"asset": "replay-ring"}, "parcel": {"asset": "replay-parcel"}, "check": {"asset": "replay-check"}}},
+    {"id": "portrait", "role": "node", "object": "plate-replay", "box": [12, 116, 530, 450], "label": "A delayed batch inside a replay ring: found, claimed, replayed with its identity, refused a second posting, then verified", "artwork": {"ground": {"asset": "replay-ground"}, "halo": {"asset": "replay-halo"}, "delay": {"asset": "replay-delay"}, "ring": {"asset": "replay-ring"}, "parcel": {"asset": "replay-parcel"}, "claim": {"asset": "replay-claim"}, "check": {"asset": "replay-check"}, "ghost": {"asset": "replay-ghost"}, "cross": {"asset": "replay-cross"}}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "Q4", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Can operators recover delayed work?", "descriptor": "Oldest unresolved · Replay · Verify", "claim": "The Replay"}, "vars": {"tone": "orange"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Recovered", "vars": {"tone": "orange"}},
     {"id": "delay", "role": "node", "object": "step-hourglass", "box": [512.6, 193.5, 130, 165], "label": "Find the delay", "lines": ["Find the", "delay"], "vars": {"tone": "orange"}},
@@ -47,7 +47,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.3, "repeat": "once", "trace": "how"},
     {"act": "recovered", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

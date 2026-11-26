@@ -18,7 +18,12 @@
  *   - every class the stylesheet styles is drawn by a page or toggled by the runtime, and every class a page draws is styled (the Spatial view's
  *     figure by the scene layer's stylesheet, which the page loads for it).
  *
- *   node designs/infographic-layer/scripts/check.mjs
+ *   - every card picture's storyboard (scripts/storyboard.mjs): held to its contract, and its picture's run, start, artwork and props as it writes them.
+ *
+ *   node designs/infographic-layer/scripts/check.mjs [<infographic> ...]
+ *
+ * Named infographics are checked alone, in seconds: each in both views, in every theme and both ways its flows play, and its storyboard. The checks of
+ * the whole layer (the sheets, the pages and their hooks and styles, the files, the artwork) run only when none is named.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -29,11 +34,15 @@ import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, gallery
 import { sceneOf } from './spatial.mjs';
 import { sheetOf, sheetProblems } from './sheet.mjs';
 import { withLayouts } from './layouts.mjs';
+import { storyboards } from './storyboard.mjs';
 
 const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
 const scenes = await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/layer.mjs')).href);
 const started = Date.now();
 const L = loadLayer();
+const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+for (const id of only) if (!L.infographics[id]) { console.error(`${id}: none of the layer's infographics`); process.exit(2); }
+const named = (/** @type {string} */ id) => !only.length || only.includes(id);
 const read = (/** @type {string} */ p) => fs.readFileSync(p, 'utf8');
 let found = 0;
 const report = (/** @type {string} */ what, /** @type {string[]} */ list, /** @type {string} */ held) => { found += list.length; console.log(list.length ? `${what}: ${list.length} found\n  ${list.join('\n  ')}` : `${what}: holds (${held})`); };
@@ -50,6 +59,7 @@ const pages = [];
 const S = scenes.loadLayer();
 const holding = new Set();
 for (const id of Object.keys(L.infographics)) {
+  if (!named(id)) continue;
   const p = problems(L, id);
   if (p.length) { report(id, p, ''); continue; }
   holding.add(id);
@@ -61,7 +71,7 @@ for (const id of Object.keys(L.infographics)) {
 }
 // The sheets: each held to its contract, its panels' infographics' own checks and every check a laid-out infographic is held to; its Spatial view
 // the scene layer's own checks; its page built.
-for (const id of Object.keys(L.sheets)) {
+for (const id of only.length ? [] : Object.keys(L.sheets)) {
   const p = sheetProblems(L, id);
   if (p.length) { report(`sheet ${id}`, p, ''); continue; }
   const { X, time } = sheetOf(L, id), { flatOnly, ...scene } = sceneOf(L, /** @type {any} */ (X), time, S.catalog, S.artwork);
@@ -78,7 +88,7 @@ let themed = 0;
 for (const T of L.layer.themes.list) {
   const own = (/** @type {string} */ look) => (L.looks[look]?.theme ?? 'dark') === T.id;
   for (const id of Object.keys(L.infographics)) {
-    if (own(L.infographics[id].look) || problems(L, id).length) continue;
+    if (!named(id) || own(L.infographics[id].look) || problems(L, id).length) continue;
     const X = expand(L, id, { theme: T.id }), file = `data/infographics/${id}.json in the ${T.id} theme`;
     themeFindings.push(...standingProblems(L, file, X));
     const { flatOnly, ...scene } = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork);
@@ -86,7 +96,7 @@ for (const T of L.layer.themes.list) {
     themeFindings.push(...scenes.problems(S, scene.id).map((/** @type {string} */ f) => `${file} Spatial: ${f}`));
     themed += 1;
   }
-  for (const id of Object.keys(L.sheets)) {
+  for (const id of only.length ? [] : Object.keys(L.sheets)) {
     if (own(L.sheets[id].look) || sheetProblems(L, id).length) continue;
     const { X, time } = sheetOf(L, id, { theme: T.id }), file = `data/sheets/${id}.json in the ${T.id} theme`;
     themeFindings.push(...standingProblems(L, file, X));
@@ -96,7 +106,7 @@ for (const T of L.layer.themes.list) {
     themed += 1;
   }
   const first = Object.keys(L.infographics)[0], sheet = Object.keys(L.sheets)[0];
-  pages.push(pageOf(L, first, { theme: T.id }), ...(sheet ? [sheetPageOf(L, sheet, { theme: T.id })] : []));
+  if (!only.length) pages.push(pageOf(L, first, { theme: T.id }), ...(sheet ? [sheetPageOf(L, sheet, { theme: T.id })] : []));
 }
 report('themes', themeFindings, `${themed} drawings in a theme other than their look's, every token resolved, every number one, both views; pages in ${L.layer.themes.list.map((/** @type {any} */ t) => t.label).join(' and ')}`);
 // Every infographic with more than one flow plays them one at a time or all at once (its page's switch): the other way from how its time opens, it
@@ -115,6 +125,17 @@ for (const id of holding) {
   switched += 1;
 }
 report('flows', flowFindings, `${switched} infographics with more than one flow, each also held the other way (one at a time, or all at once), both views, its page built`);
+// Every card picture's storyboard: held to its contract, and its picture's run, start, artwork and props as scripts/storyboard.mjs writes them.
+const boards = storyboards(L).filter((b) => named(b.name)), boardFindings = [];
+for (const b of boards) {
+  boardFindings.push(...b.problems);
+  for (const [file, text] of b.writes ?? []) if (!fs.existsSync(file) || read(file) !== text) boardFindings.push(`${path.relative(DESIGN, file)}: not what data/storyboards/${b.name}.json makes (node designs/infographic-layer/scripts/storyboard.mjs ${b.name})`);
+}
+report('storyboards', boardFindings, `${boards.length} card pictures, each its storyboard's: one beat a step, as the dot reaches it`);
+if (only.length) {
+  console.log(`${found ? `${found} found` : 'everything holds'} in ${((Date.now() - started) / 1000).toFixed(1)} s for ${only.join(', ')}`);
+  process.exit(found ? 1 : 0);
+}
 const galleries = L.layer.photocraft.sets.filter((/** @type {any} */ s) => s.gallery).map((/** @type {any} */ s) => s.gallery);
 const others = [...L.layer.themes.list.flatMap((/** @type {any} */ t) => [reviewOf(L, { theme: t.id }), ...galleries.map((/** @type {string} */ g) => galleryOf(L, g, { theme: t.id }))]), refusedOf(L, Object.keys(L.infographics)[0], ['a finding'])];
 
@@ -184,9 +205,9 @@ for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js
 for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
 // Every PhotoCraft set's recipes folder and catalog are kept by its declaration (data/layer.json photocraft sets), so a new set is data only.
 const setKept = [...L.layer.photocraft.sets, ...(L.layer.vectorcraft ? [L.layer.vectorcraft] : [])].flatMap((/** @type {any} */ s) => [path.basename(s.recipes), path.basename(s.catalog)]);
-const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'motifs', 'artwork', 'originals', 'metrics', 'marks', 'landscapes', 'layer.json', 'effects.json', 'hooks.json', ...setKept]);
+const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'motifs', 'artwork', 'originals', 'metrics', 'marks', 'landscapes', 'storyboards', 'layer.json', 'effects.json', 'hooks.json', ...setKept]);
 for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
-for (const dir of ['infographics', 'sheets', 'types', 'looks', 'motifs', 'metrics', 'marks', 'landscapes', ...setKept.filter((n) => !n.endsWith('.json'))]) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
+for (const dir of ['infographics', 'sheets', 'types', 'looks', 'motifs', 'metrics', 'marks', 'landscapes', 'storyboards', ...setKept.filter((n) => !n.endsWith('.json'))]) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
 report('files', fileFindings, 'nothing for an infographic but its data');
 
 // The layer's artwork, in every set (data/layer.json photocraft sets): each asset retained once by a digest that holds, made from a recipe of its own

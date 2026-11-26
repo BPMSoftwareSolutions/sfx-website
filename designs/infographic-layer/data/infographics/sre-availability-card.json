@@ -12,7 +12,7 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "REQ", "vars": {"tone": "navy"}},
-    {"id": "portrait", "role": "node", "object": "plate-gateway", "box": [12, 116, 530, 450], "label": "A gateway arch with requests streaming through: reads and submissions, every one counted", "artwork": {"ground": {"asset": "gateway-ground"}, "stream": {"asset": "gateway-stream"}, "field": {"asset": "gateway-field"}, "arch": {"asset": "gateway-arch"}, "lamp-base": {"asset": "gateway-lamp-base"}, "lamp": {"asset": "gateway-lamp"}}},
+    {"id": "portrait", "role": "node", "object": "plate-gateway", "box": [12, 116, 530, 450], "label": "A gateway arch that serves a submission and a wave of status reads, a tally that counts every request and a share bar of reads over submissions", "artwork": {"ground": {"asset": "gateway-ground"}, "frames": {"asset": "gateway-frames"}, "field": {"asset": "gateway-field"}, "reads": {"asset": "gateway-reads"}, "sub": {"asset": "gateway-sub"}, "arch": {"asset": "gateway-arch"}, "lamp-base": {"asset": "gateway-lamp-base"}, "lamp": {"asset": "gateway-lamp"}, "tally": {"asset": "gateway-tally"}, "share": {"asset": "gateway-share"}, "bar": {"asset": "gateway-bar"}}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "REQ", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Request availability", "descriptor": "Every gateway request · Submissions and reads", "claim": "Every Request"}, "vars": {"tone": "navy"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "navy"}},
     {"id": "submit", "role": "node", "object": "step-send", "box": [512.6, 193.5, 130, 165], "label": "Batch submitted", "lines": ["Batch", "submitted"], "vars": {"tone": "navy"}},
@@ -47,7 +47,7 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.3, "repeat": "once", "trace": "how"},
     {"act": "counts", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

@@ -417,6 +417,10 @@
     "recipes": "designs/infographic-layer/data/crafted",
     "catalog": "designs/infographic-layer/data/artwork.json"
   },
+  "storyboard": {
+    "folder": "designs/infographic-layer/data/storyboards",
+    "fade": {"hide": 0.001, "show": 0.3}
+  },
   "photocraft": {
     "version": "0.23.1",
     "commit": "45066c482",

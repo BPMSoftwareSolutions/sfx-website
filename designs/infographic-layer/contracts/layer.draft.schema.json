@@ -936,6 +936,24 @@
       },
       "description": "Artwork drawn with VectorCraft instead of PhotoCraft: live 3D (revolve, extrude, inflate under coloured lights), gradients, glows and textures. Each picture is one document whose named layers are exported alone, so a type lays them one over another and its rig moves each part."
     },
+    "storyboard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["folder", "fade"],
+      "properties": {
+        "folder": {"$ref": "#/$defs/folder", "description": "The folder of the card pictures' storyboards (contracts/storyboard.draft.schema.json), one file each, named for its card."},
+        "fade": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hide", "show"],
+          "properties": {
+            "hide": {"type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Seconds a prop that appears at its beat takes to be hidden at its trace's start: as short as a fade can be, so it stands hidden from the start."},
+            "show": {"type": "number", "exclusiveMinimum": 0, "maximum": 3, "description": "Seconds a prop that appears takes to be shown as its beat starts."}
+          }
+        }
+      },
+      "description": "How a card picture's storyboard is made into what plays it (scripts/storyboard.mjs): where the storyboards are, and how a prop that appears at its beat fades in."
+    },
     "photocraft": {
       "type": "object",
       "additionalProperties": false,

@@ -3,13 +3,16 @@
   "id": "plate-terminal",
   "kind": "mark",
   "label": "Plate: the store sends its batch",
-  "meaning": "A card's picture in which a store at closing sends its batch: the windows dim, the parcel on the terminal flies off along the lit route toward the steps, and the screen turns to a green check. Layers from data/crafted.",
+  "meaning": "A card's picture that tells its flow: the store closes and its batch flies along the lit route into the steps, then the terminal's screen shows each step as the dot reaches it. Layers from data/crafted.",
   "layer": "header",
   "faces": [
     {"id": "ground", "holds": "artwork", "required": true},
     {"id": "window", "holds": "artwork", "required": true},
     {"id": "terminal", "holds": "artwork", "required": true},
-    {"id": "sent", "holds": "artwork", "required": true},
+    {"id": "eligible", "holds": "artwork", "required": true},
+    {"id": "admitted", "holds": "artwork", "required": true},
+    {"id": "counted", "holds": "artwork", "required": true},
+    {"id": "objective", "holds": "artwork", "required": true},
     {"id": "batch", "holds": "artwork", "required": true}
   ],
   "parts": [
@@ -17,37 +20,44 @@
     {"id": "window", "joint": "dim", "image": {"face": "window", "fit": "fill"}},
     {"id": "trail", "joint": "trail", "path": {"d": "M228 100 C300 52 420 44 545 150", "units": 530, "box": [0, 0, "w", "w"]}, "fill": "none", "stroke": "$feature.white", "width": 4, "dash": [0, 11], "cap": "round", "filter": "soft-glow"},
     {"id": "terminal", "image": {"face": "terminal", "fit": "fill"}},
-    {"id": "sent", "joint": "sent", "image": {"face": "sent", "fit": "fill"}},
-    {"id": "batch", "joint": "gone", "image": {"face": "batch", "fit": "fill"}},
-    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+    {"id": "eligible", "joint": "eligible", "image": {"face": "eligible", "fit": "fill"}},
+    {"id": "admitted", "joint": "admitted", "image": {"face": "admitted", "fit": "fill"}},
+    {"id": "counted", "joint": "counted", "image": {"face": "counted", "fit": "fill"}},
+    {"id": "objective", "joint": "objective", "image": {"face": "objective", "fit": "fill"}},
+    {"id": "batch", "joint": "fly-y", "image": {"face": "batch", "fit": "fill"}}
   ],
   "rig": {
     "joints": [
       {"id": "dim", "label": "The store's windows dim at closing", "type": "light", "min": 0, "max": 1, "home": 1},
-      {"id": "sent", "label": "The screen shows the batch sent", "type": "light", "min": 0, "max": 1, "home": 0},
-      {"id": "fly-x", "label": "The batch flies toward the steps", "type": "prismatic", "axis": "x", "min": 0, "max": 340, "home": 0},
-      {"id": "fly-y", "label": "The batch lifts and arcs", "type": "prismatic", "axis": "y", "min": -80, "max": 60, "home": 0, "parent": "fly-x"},
-      {"id": "shrink", "label": "The batch draws away", "type": "scale", "at": ["w * 216 / 530", "h * 92 / 450"], "min": 0.4, "max": 1, "home": 1, "parent": "fly-y"},
-      {"id": "gone", "label": "The batch is gone", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "shrink"},
       {"id": "trail", "label": "The route lights", "type": "light", "min": 0, "max": 1, "home": 0},
-      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+      {"id": "fly-x", "label": "The batch flies into the steps", "type": "prismatic", "axis": "x", "min": 0, "max": 340, "home": 0},
+      {"id": "fly-y", "label": "The batch lifts and arcs", "type": "prismatic", "axis": "y", "min": -80, "max": 60, "home": 0, "parent": "fly-x"},
+      {"id": "eligible", "label": "The screen: is it eligible?", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "admitted", "label": "The screen: the gateway admits it", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "counted", "label": "The screen: the success is counted", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "objective", "label": "The screen: against the objective", "type": "light", "min": 0, "max": 1, "home": 0}
     ],
     "actions": {
       "run": {
-        "label": "Send the day's batch",
-        "seconds": 6,
+        "label": "Send the batch, then follow it step by step",
+        "seconds": 13.25,
         "keys": [
-          {"at": 0, "joints": {"dim": 1, "sent": 0, "fly-x": 0, "fly-y": 0, "shrink": 1, "gone": 1, "trail": 0, "light": 0}},
-          {"at": 0.05, "joints": {"light": 0.6}},
-          {"at": 0.18, "joints": {"dim": 0.22, "light": 0}},
-          {"at": 0.22, "joints": {"fly-y": 0, "trail": 0}},
-          {"at": 0.28, "joints": {"fly-x": 0, "trail": 1}},
-          {"at": 0.5, "joints": {"fly-y": -34, "shrink": 1}},
-          {"at": 0.55, "joints": {"sent": 0}},
-          {"at": 0.62, "joints": {"sent": 1}},
-          {"at": 0.82, "joints": {"fly-x": 330, "fly-y": 55, "shrink": 0.5, "gone": 1}},
-          {"at": 0.9, "joints": {"gone": 0}},
-          {"at": 1, "joints": {"dim": 0.22, "sent": 1, "fly-x": 330, "fly-y": 55, "shrink": 0.5, "gone": 0, "trail": 0}}
+          {"at": 0, "joints": {"dim": 1, "trail": 0, "fly-x": 0, "fly-y": 0, "eligible": 0, "admitted": 0, "counted": 0, "objective": 0}},
+          {"at": 0.03, "joints": {"trail": 0}},
+          {"at": 0.04, "joints": {"dim": 0.22}},
+          {"at": 0.055, "joints": {"trail": 1, "fly-x": 0, "fly-y": 0}},
+          {"at": 0.09, "joints": {"fly-y": -34}},
+          {"at": 0.13, "joints": {"fly-x": 330, "fly-y": 50}},
+          {"at": 0.2, "joints": {"trail": 1, "eligible": 0}},
+          {"at": 0.215, "joints": {"eligible": 1}},
+          {"at": 0.26, "joints": {"trail": 0.35}},
+          {"at": 0.4, "joints": {"admitted": 0}},
+          {"at": 0.415, "joints": {"admitted": 1}},
+          {"at": 0.6, "joints": {"counted": 0}},
+          {"at": 0.615, "joints": {"counted": 1}},
+          {"at": 0.8, "joints": {"objective": 0}},
+          {"at": 0.815, "joints": {"objective": 1}},
+          {"at": 1, "joints": {"dim": 0.22, "trail": 0.35, "fly-x": 330, "fly-y": 50, "eligible": 1, "admitted": 1, "counted": 1, "objective": 1}}
         ]
       }
     }

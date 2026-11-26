@@ -3,52 +3,69 @@
   "id": "plate-replay",
   "kind": "mark",
   "label": "Plate: delayed work replayed",
-  "meaning": "A card's picture in which delayed work is recovered: the parcel trembles under a red halo, the replay ring turns once as it draws back and is sent again with its key, the halo clears and a check pops. Layers from data/crafted.",
+  "meaning": "A picture that tells its flow: an hourglass flares with the stalled batch, a lens lights its key tag, the ring turns and the batch is sent again, a dashed copy takes a red cross and goes, the halo clears and a check pops.",
   "layer": "header",
   "faces": [
     {"id": "ground", "holds": "artwork", "required": true},
     {"id": "halo", "holds": "artwork", "required": true},
+    {"id": "delay", "holds": "artwork", "required": true},
     {"id": "ring", "holds": "artwork", "required": true},
     {"id": "parcel", "holds": "artwork", "required": true},
-    {"id": "check", "holds": "artwork", "required": true}
+    {"id": "claim", "holds": "artwork", "required": true},
+    {"id": "check", "holds": "artwork", "required": true},
+    {"id": "ghost", "holds": "artwork", "required": true},
+    {"id": "cross", "holds": "artwork", "required": true}
   ],
   "parts": [
     {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
     {"id": "halo", "joint": "halo", "image": {"face": "halo", "fit": "fill"}},
+    {"id": "delay", "joint": "halo", "image": {"face": "delay", "fit": "fill"}},
     {"id": "ring", "joint": "spin", "image": {"face": "ring", "fit": "fill"}},
     {"id": "parcel", "joint": "back", "image": {"face": "parcel", "fit": "fill"}},
+    {"id": "claim", "joint": "tag", "image": {"face": "claim", "fit": "fill"}},
     {"id": "check", "joint": "check", "image": {"face": "check", "fit": "fill"}},
-    {"id": "light", "joint": "light", "layer": "overlay", "rect": {}, "fill": "none", "stroke": "$feature.white", "width": 4}
+    {"id": "ghost", "joint": "dup-x", "image": {"face": "ghost", "fit": "fill"}},
+    {"id": "cross", "joint": "cross", "image": {"face": "cross", "fit": "fill"}}
   ],
   "rig": {
     "joints": [
-      {"id": "halo", "label": "The batch is stalled", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "halo", "label": "The batch is stalled: the hourglass and halo flare", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "tag", "label": "The claim is found: a lens lights its key tag", "type": "light", "min": 0, "max": 1, "home": 0},
       {"id": "spin", "label": "The replay ring turns", "type": "revolute", "at": ["w * 240 / 530", "h * 222 / 450"], "min": 0, "max": 360, "home": 0},
-      {"id": "back", "label": "The batch draws back and is sent again", "type": "prismatic", "axis": "x", "min": -40, "max": 4, "home": 0},
+      {"id": "back", "label": "The batch trembles, draws back and is sent again", "type": "prismatic", "axis": "x", "min": -40, "max": 6, "home": 0},
+      {"id": "dup-x", "label": "A second posting slides in from the steps and away", "type": "prismatic", "axis": "x", "min": 0, "max": 340, "home": 330},
+      {"id": "cross", "label": "The second posting takes a red cross", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "dup-x"},
       {"id": "pop", "label": "The check pops", "type": "scale", "at": ["w * 296 / 530", "h * 172 / 450"], "min": 0.2, "max": 1.3, "home": 0.2},
-      {"id": "check", "label": "Verified", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "pop"},
-      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+      {"id": "check", "label": "Verified", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "pop"}
     ],
     "actions": {
       "run": {
-        "label": "Replay the delayed batch",
-        "seconds": 11,
+        "label": "Recover the delayed batch, step by step",
+        "seconds": 13.25,
         "keys": [
-          {"at": 0, "joints": {"halo": 1, "spin": 0, "back": 0, "pop": 0.2, "check": 0, "light": 0}},
-          {"at": 0.04, "joints": {"light": 0.6}},
-          {"at": 0.1, "joints": {"light": 0, "back": 0}},
-          {"at": 0.12, "joints": {"back": 4}},
-          {"at": 0.14, "joints": {"back": -4}},
-          {"at": 0.16, "joints": {"back": 4}},
-          {"at": 0.18, "joints": {"back": -4}},
-          {"at": 0.2, "joints": {"back": 0}},
-          {"at": 0.35, "joints": {"spin": 0, "back": 0, "halo": 1}},
-          {"at": 0.6, "joints": {"spin": 360, "back": -40}},
-          {"at": 0.7, "joints": {"back": 0, "halo": 0}},
-          {"at": 0.82, "joints": {"pop": 0.2, "check": 0}},
-          {"at": 0.88, "joints": {"pop": 1.25, "check": 1}},
+          {"at": 0, "joints": {"halo": 1, "tag": 0, "spin": 0, "back": 0, "dup-x": 330, "cross": 0, "pop": 0.2, "check": 0}},
+          {"at": 0.03, "joints": {"halo": 0.35, "back": 4}},
+          {"at": 0.06, "joints": {"halo": 1, "back": -4}},
+          {"at": 0.09, "joints": {"halo": 0.45, "back": 4}},
+          {"at": 0.12, "joints": {"halo": 1, "back": -4}},
+          {"at": 0.16, "joints": {"back": 0}},
+          {"at": 0.2, "joints": {"tag": 0}},
+          {"at": 0.235, "joints": {"tag": 1}},
+          {"at": 0.3, "joints": {"tag": 0.55}},
+          {"at": 0.35, "joints": {"tag": 1}},
+          {"at": 0.4, "joints": {"tag": 0, "spin": 0, "back": 0}},
+          {"at": 0.5, "joints": {"spin": 200, "back": -34}},
+          {"at": 0.56, "joints": {"spin": 360, "back": -34}},
+          {"at": 0.575, "joints": {"back": 6}},
+          {"at": 0.6, "joints": {"back": 0, "dup-x": 330, "cross": 0}},
+          {"at": 0.66, "joints": {"dup-x": 100}},
+          {"at": 0.69, "joints": {"dup-x": 116, "cross": 0}},
+          {"at": 0.725, "joints": {"dup-x": 112, "cross": 1}},
+          {"at": 0.79, "joints": {"dup-x": 330, "cross": 1}},
+          {"at": 0.8, "joints": {"halo": 1, "cross": 0, "pop": 0.2, "check": 0}},
+          {"at": 0.88, "joints": {"halo": 0, "pop": 1.25, "check": 1}},
           {"at": 0.94, "joints": {"pop": 1}},
-          {"at": 1, "joints": {"halo": 0, "spin": 360, "back": 0, "pop": 1, "check": 1}}
+          {"at": 1, "joints": {"halo": 0, "tag": 0, "spin": 360, "back": 0, "dup-x": 330, "cross": 0, "pop": 1, "check": 1}}
         ]
       }
     }

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../contracts/storyboard.draft.schema.json",
+  "card": "sre-latency-card",
+  "picture": "portrait",
+  "beats": [
+    {
+      "step": "call",
+      "keys": {
+        "env-x": [[0.175, 0], [0.7, 320]],
+        "press": [[0.075, 7], [0.175, 0]]
+      }
+    },
+    {
+      "step": "timer",
+      "keys": {
+        "hand": [[0.075, 0]],
+        "wedge": [[0.075, 0]]
+      }
+    },
+    {
+      "step": "reply",
+      "keys": {
+        "env-x": [[0.1, 320], [0.55, 0]],
+        "press": [[0.6, 0], [0.675, 7], [0.775, 0]],
+        "hand": [[0.6, 261]],
+        "wedge": [[0.6, 1]]
+      }
+    },
+    {
+      "step": "sorted",
+      "keys": {
+        "fast": [[0, 0], [0.225, 1]],
+        "slow": [[0, 0], [0.225, 0], [0.45, 1]],
+        "marker": [[0.45, -420], [0.925, 0]]
+      }
+    },
+    {
+      "step": "timeout",
+      "keys": {
+        "timeout": [[0, 0], [0.3, 1]]
+      }
+    }
+  ]
+}

@@ -12,7 +12,9 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "BURN", "vars": {"tone": "orange"}},
-    {"id": "portrait", "role": "node", "object": "plate-candle", "box": [12, 116, 530, 450], "label": "A candle burning down against 28 days: the pace the budget is spent at", "artwork": {"ground": {"asset": "candle-ground"}, "cup-back": {"asset": "candle-cup-back"}, "candle": {"asset": "candle-wax"}, "flame": {"asset": "candle-flame"}, "cup": {"asset": "candle-cup"}}},
+    {"id": "portrait", "role": "node", "object": "plate-candle", "box": [12, 116, 530, 450], "label": "Failures feed a candle that burns down its scale of 28 days, weighed against the allowance on a brass balance", "artwork": {"ground": {"asset": "candle-ground"}, "cup-back": {"asset": "candle-cup-back"}, "candle": {"asset": "candle-wax"}, "glow": {"asset": "candle-glow"}, "flame": {"asset": "candle-flame"}, "cup": {"asset": "candle-cup"}}},
+    {"id": "beat-fail-fail-slip", "role": "node", "object": "prop-fail-slip", "box": [234, 166, 56, 58], "label": "A failed submission's slip falls into the flame", "artwork": {"slip": {"asset": "prop-fail-slip-slip"}}},
+    {"id": "beat-weigh-balance", "role": "node", "object": "prop-balance", "box": [312, 296, 196, 222], "label": "A brass balance weighs the failed share, a red token, against the allowed share, a stack of gold", "artwork": {"balance-stand": {"asset": "prop-balance-balance-stand"}, "balance-beam": {"asset": "prop-balance-balance-beam"}}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "BURN", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Burn rate", "descriptor": "Failed share · Allowed share · The pace", "claim": "The Pace"}, "vars": {"tone": "orange"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Measured", "vars": {"tone": "orange"}},
     {"id": "fail", "role": "node", "object": "step-fail", "box": [512.6, 193.5, 130, 165], "label": "Submissions fail", "lines": ["Submissions", "fail"], "vars": {"tone": "orange"}},
@@ -47,7 +49,11 @@
   ],
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
-    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.4, "repeat": "once", "trace": "how"},
+    {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.3, "repeat": "once", "trace": "how"},
+    {"tween": "beat-fail-fail-slip", "channel": "show", "start": 0, "seconds": 0.001, "from": 0, "to": 0, "trace": "how"},
+    {"tween": "beat-fail-fail-slip", "channel": "show", "start": 0.565, "seconds": 0.3, "from": 0, "to": 1, "trace": "how"},
+    {"act": "beat-fail-fail-slip", "action": "run", "start": 0.565, "repeat": "once", "trace": "how"},
+    {"act": "beat-weigh-balance", "action": "run", "start": 2.95, "repeat": "once", "trace": "how"},
     {"act": "means", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

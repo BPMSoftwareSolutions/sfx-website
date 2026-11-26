@@ -1,0 +1,47 @@
+{
+  "$schema": "../../contracts/storyboard.draft.schema.json",
+  "card": "sre-on-time-card",
+  "picture": "portrait",
+  "beats": [
+    {
+      "step": "accepted",
+      "keys": {
+        "stream": [[0.1, 1]],
+        "ack": [[0.95, 0.4]]
+      }
+    },
+    {
+      "step": "acknowledged",
+      "keys": {
+        "hand": [[0, 30], [0.25, 30]],
+        "ack": [[0.15, 1]],
+        "confirm": [[0.95, 0.4]]
+      }
+    },
+    {
+      "step": "confirmed",
+      "keys": {
+        "hand": [[0, 60], [0.25, 60]],
+        "confirm": [[0.15, 1]],
+        "reconcile": [[0.95, 0.4]]
+      }
+    },
+    {
+      "step": "reconciled",
+      "keys": {
+        "hand": [[0, 90], [0.25, 90]],
+        "reconcile": [[0.15, 1]]
+      }
+    },
+    {
+      "step": "deadline",
+      "keys": {
+        "hand": [[0, 110]],
+        "top": [[1, 0.12]],
+        "bottom": [[1, 1]],
+        "stream": [[0.85, 1], [0.95, 0]],
+        "spark": [[0, 0], [0.2, 1], [0.6, 0.85]]
+      }
+    }
+  ]
+}
