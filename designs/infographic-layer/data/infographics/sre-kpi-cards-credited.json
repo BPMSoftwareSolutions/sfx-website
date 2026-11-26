@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-kpi-cards-credited",
+  "title": "The SRE dashboard's KPIs, as poster cards · Credited",
+  "about": "The KPI board placed by reference with its author's credit in the corner of every card's Myth or Truth? panel, so it stays in frame as the camera follows each card in turn: for the GIF of the board.",
+  "source": {
+    "description": "The board, placed by reference, with the author's credit over each card.",
+    "from": "designs/sre-dashboard/data/workspaces/retail-settlement-sre.json"
+  },
+  "look": "sre-poster",
+  "canvas": {"size": [2446, 2688]},
+  "opening": false,
+  "placed": [{"infographic": "sre-kpi-cards", "at": [0, 0], "as": ""}],
+  "things": [
+    {"id": "credit-availability", "role": "note", "object": "author-credit", "box": [983, 810, 196, 50], "boxes": {"photo": [983, 810, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
+    {"id": "credit-budget", "role": "note", "object": "author-credit", "box": [2206, 810, 196, 50], "boxes": {"photo": [2206, 810, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
+    {"id": "credit-submissions", "role": "note", "object": "author-credit", "box": [983, 1706, 196, 50], "boxes": {"photo": [983, 1706, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
+    {"id": "credit-latency", "role": "note", "object": "author-credit", "box": [2206, 1706, 196, 50], "boxes": {"photo": [2206, 1706, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
+    {"id": "credit-headroom", "role": "note", "object": "author-credit", "box": [983, 2602, 196, 50], "boxes": {"photo": [983, 2602, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
+    {"id": "credit-burn", "role": "note", "object": "author-credit", "box": [2206, 2602, 196, 50], "boxes": {"photo": [2206, 2602, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}}
+  ],
+  "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
+  "time": {"autoplay": false, "loop": false, "captions": true}
+}
