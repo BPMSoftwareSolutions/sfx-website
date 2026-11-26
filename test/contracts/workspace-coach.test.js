@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * The workspace coach's worker, called as the app calls it, against a fake estate that answers from the coach contracts' own examples
- * (src/server/workbench/workspace-coach.js). What no schema states is proven here: a question is one admission of the estate's ask-model as the
+ * The workspace coach's worker, called as the app calls it, against a fake estate that uses the coach contracts' examples with the current scenario's
+ * measurements (src/server/workbench/workspace-coach.js). What no schema states is proven here: a question is one admission of the estate's ask-model as the
  * person and lands an answered turn, kept by run and digest; a proposal the dashboard's rules refuse goes back to the same conversation as a finding
  * in the policy's word, and the mended answer holds; running the proposal evaluates it with no run and then explains it, held to the result; a model
  * that is unavailable and the hourly admissions each stop the turn in their own state; viewing or polling admits nothing, one turn runs at a time,
- * a session's end stops the worker before its next admission (X11), and a turn whose worker stopped is recorded uncertain when it is read. Every
- * expectation is read from the contracts, the policy and the workspace; no word is typed here.
+ * a session's end stops the worker before its next admission (X11), and a turn whose worker stopped is recorded uncertain when it is read.
+ * Assertions use the reply fixtures, the contracts and the policy.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -25,12 +25,12 @@ import { assertContract, contractId } from '../helpers/contracts.js';
 import { examplesOf } from '../helpers/learning-world.js';
 
 const WORKSPACE = 'retail-settlement-sre';
-/** The scenario the answer and explanation examples were recorded at. */
+/** The recorded example's scenario, evaluated with the shipped model. */
 const SCENARIO = 'stores=682&batches=3&peak=35&reads=84&range=h6&pod-floor=4&choose-calls=queued-calls';
 const COACH = `${contractId('workbench/workspace-view.schema.json')}#/$defs/coach`;
 const CALL = contractId('workbench/workspace-coach-call.schema.json');
-const [answerExample] = examplesOf('workbench/workspace-coach/answer.schema.json');
-const [explanationExample] = examplesOf('workbench/workspace-coach/explanation.schema.json');
+const [recordedAnswer] = examplesOf('workbench/workspace-coach/answer.schema.json');
+const [recordedExplanation] = examplesOf('workbench/workspace-coach/explanation.schema.json');
 const completedRun = examplesOf('external/sfx-api/run.schema.json')[0].run;
 const quiet = { error() {}, warn() {}, info() {} };
 const tick = () => new Promise((done) => setTimeout(done, 5));
@@ -38,6 +38,41 @@ const validators = { answer: answerValidator, explanation: explanationValidator,
 /** The engine the worker uses, for what only it knows: a lever's label, what a held change is told. */
 const engine = createCoach({ L: workspaceLayer, workspace: WORKSPACE, coach: workspaceCoaches[WORKSPACE], policy, validators });
 const { evidence } = policy.model;
+
+// Keep the recorded sessions as historical evidence. The fake estate answers about the current run.
+const baseline = engine.records(SCENARIO);
+/** @param {string} name */
+const factAtBaseline = (name) => baseline.facts[name];
+const podFloor = 10;
+const proposal = {
+  ...recordedAnswer.proposal,
+  changes: [{ lever: 'pod-floor', to: podFloor }],
+  evidence: recordedAnswer.proposal.evidence.map((/** @type {any} */ entry) => {
+    const fact = factAtBaseline(entry.name);
+    return { ...entry, value: Number(fact.value.toFixed(fact.digits ?? 0)), why: fact.label };
+  }),
+  expected: recordedAnswer.proposal.expected.map((/** @type {any} */ entry) => ({ ...entry, why: factAtBaseline(entry.name).label })),
+};
+const experiment = engine.evaluate(SCENARIO, proposal);
+assert.ok(experiment.accepted, 'the example proposes an allowed change');
+const goal = experiment.goal;
+const answerExample = {
+  ...recordedAnswer,
+  notice: { ...recordedAnswer.notice, text: `Health is ${goal.before} against a target of ${goal.target}.` },
+  try: { text: `Raise the pod floor to ${podFloor}.` },
+  watch: { text: `Check whether health reaches ${goal.target} as capacity headroom rises.` },
+  proposal: { ...proposal, hypothesis: 'Increasing the pod floor raises capacity headroom and the health score.' },
+};
+const explanationExample = {
+  ...recordedExplanation,
+  moved: recordedExplanation.moved.map((/** @type {any} */ entry) => {
+    const value = experiment.values.find((/** @type {any} */ value) => value.name === entry.name);
+    assert.ok(value, `${entry.name} moved in the example experiment`);
+    return { ...entry, before: value.before, after: value.after, why: value.label };
+  }),
+  lesson: `With a pod floor of ${podFloor}, health moved from ${goal.before} to ${goal.after}.`,
+  next: { question: 'What happens at a higher peak load?', why: 'Peak demand determines how much capacity headroom the service needs.' },
+};
 
 /** Set a value at a JSON pointer. @param {any} doc @param {string} pointer @param {unknown} value */
 function setAt(doc, pointer, value) {
