@@ -25,6 +25,11 @@ function onFace(m, x, y) {
 }
 
 window.SFXSpatialEngine = class extends Engine {
+	// The plate look already paints its cast shadows. Skip the shadow samples on that artwork.
+	frameLight(program) {
+		super.frameLight(program);
+		if (program === this.relief && this.solidLight.drawing.shadow === 0) this.gl.uniform1f(program.uShadowOn, 0);
+	}
 	render() {
 		this.pickFaces = [];
 		super.render();
@@ -37,24 +42,30 @@ window.SFXSpatialEngine = class extends Engine {
 			const face = this.pieceMatrix(matrix, piece.crop, 0.5);
 			this.pickFaces.push({ owner, piece, clip: Engine.math.mul(this.vp, face) });
 		}
-		super.draw(kind, matrix, color, emission, alpha, hot && piece ? 1 : dim, hot, more);
+		const painted = piece && this.pbr && this.solidLight.drawing.shadow === 0;
+		const fade = hot ? 1 : dim;
+		const count = painted ? this.reliefs.length : 0;
+		super.draw(kind, matrix, color, emission, alpha, piece ? (painted ? 1 : fade) : dim, hot, more);
+		// On opaque paper a dimmed plate retains its surface. Fade its ink toward the paper
+		// so the dark rim and shadow underneath cannot bleed through the white dish.
+		if (painted && this.reliefs.length > count) this.reliefs[count].fade = fade ?? 1;
 	}
 	pick(items, x, y) {
 		if (!this.pickFaces?.length) return super.pick(items, x, y);
 		const clipX = 2 * x / this.width - 1, clipY = 1 - 2 * y / this.height;
-		let nearest = Infinity, picked = null;
-		for (const { owner, piece, clip } of this.pickFaces) {
-			const hit = onFace(clip, clipX, clipY);
-			if (!hit || hit.depth > nearest) continue;
-			const image = piece.image;
-			const px = Math.min(image.width - 1, Math.floor(hit.u * image.width));
-			const py = Math.min(image.height - 1, Math.floor(hit.v * image.height));
-			if (image.getContext('2d').getImageData(px, py, 1, 1).data[3]) {
-				picked = owner;
-				nearest = hit.depth;
-			}
+		const hits = [];
+		for (const face of this.pickFaces) {
+			const hit = onFace(face.clip, clipX, clipY);
+			if (hit) hits.push({ ...hit, face });
 		}
-		return picked;
+		hits.sort((a, b) => a.depth - b.depth);
+		for (const { u, v, face } of hits) {
+			const image = face.piece.image;
+			const px = Math.min(image.width - 1, Math.floor(u * image.width));
+			const py = Math.min(image.height - 1, Math.floor(v * image.height));
+			if (image.getContext('2d').getImageData(px, py, 1, 1).data[3]) return face.owner;
+		}
+		return null;
 	}
 };
 })();

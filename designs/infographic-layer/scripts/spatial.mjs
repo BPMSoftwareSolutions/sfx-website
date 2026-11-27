@@ -150,6 +150,6 @@ export function spatialView(L, X, time) {
   const found = [...made, ...scenes.problems(S, scene.id)];
   if (found.length) return { figure: '', data: '', scripts: [], found, flatOnly };
   const view = figureOf(S, scene.id);
-  if (R) view.scripts.splice(view.scripts.indexOf('/designs/scene-layer/scripts/scene.js'), 0, '/designs/infographic-layer/scripts/relief-pick.js');
+  if (R && X.time?.opens) view.scripts.splice(view.scripts.indexOf('/designs/scene-layer/scripts/scene.js'), 0, '/designs/infographic-layer/scripts/relief-pick.js');
   return { ...view, found: [], flatOnly };
 }

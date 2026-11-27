@@ -11,7 +11,7 @@
       "additionalProperties": false,
       "required": ["palette"],
       "properties": {
-        "drawingShadow": { "type": "number", "minimum": 0, "maximum": 1, "description": "Strength of additional cast shadows on relief artwork. A look that paints its own contact and cast shadows can set this to zero." },
+        "drawingShadow": { "type": "number", "minimum": 0, "maximum": 1, "description": "Strength of additional cast shadows on relief artwork. Use zero for slides painted on opaque paper. Their authored shadows are retained and inactive ink fades toward the stand’s paper color." },
         "palette": {
           "type": "object",
           "minProperties": 1,
