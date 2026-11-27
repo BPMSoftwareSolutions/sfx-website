@@ -569,6 +569,7 @@ if (window.ResizeObserver) new ResizeObserver(reframe).observe(frameEl);
 
 /* The start: the picked trace's parts lit, the rest dimmed; the toggles as they stand; playing unless the person asks for less motion. */
 figure.style.setProperty('--ig-dim', String(D.dim));
+if (D.hot) figure.style.setProperty('--ig-hot', String(D.hot));
 figure.classList.toggle('is-still', still);
 stillEl.checked = still;
 pressed(tools.captions, captions);

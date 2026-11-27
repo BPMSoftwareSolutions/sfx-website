@@ -309,6 +309,10 @@
       "purpose": "How much a part off the picked trace shows: the look's dim."
     },
     {
+      "name": "--ig-hot",
+      "purpose": "The color a hovered button and the trace it opens glow in: the look's token the layer's flow.hot names, when it has one."
+    },
+    {
       "name": "--ig-aspect",
       "purpose": "The drawing's own shape, which a sheet's figure takes so its panels stand at one scale."
     },

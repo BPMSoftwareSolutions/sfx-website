@@ -1,0 +1,46 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "intake-glass",
+  "title": "Every request, captured and routed to its next action",
+  "about": "A presentation slide of glass discs over a blue band: Intake's four steps, Capture, Triage, Route and Accept, as four columns of one band running from royal to sky blue, each under a frosted disc with its icon. A dotted line of light runs through the discs in order. Hover a stage and the way a request reaches it lights; press its disc and its trace plays.",
+  "source": {
+    "description": "Its words are SideFX's own, from the site's Intake page: the kicker and headline from its hero, the line under it and the four steps with their words from its How it works section. Its icons are the site's own (src/views/icons.js inbox, layers, route and check, read by reference into the glyphs as site-* by scripts/glyphs.mjs), its typeface the site's Inter. Its layout and light, the band of four columns darkest at the left, each shaded where the one before overlaps it, and frosted glass discs standing over the band's top edge, follow the owner's reference panel, measured from it.",
+    "from": "src/content/pages/intake.json"
+  },
+  "look": "glass-deck",
+  "canvas": {"size": [2000, 1120]},
+  "opening": false,
+  "time": {"autoplay": false, "loop": false, "captions": false, "tour": false, "opens": true},
+  "things": [
+    {"id": "paper", "role": "header", "object": "spoke-paper", "box": [0, 0, 2000, 1120], "label": "The slide's page"},
+    {"id": "heading", "role": "header", "object": "glass-heading", "box": [200, 60, 1600, 190], "label": "Every request, captured and routed to its next action", "faces": {"kicker": "Intake", "sub": "Four steps between “someone asked” and “someone owns it”."}},
+
+    {"id": "capture", "vars": {"tone": "deep"}, "role": "node", "object": "glass-stage", "box": [40, 434, 480, 560], "label": "Capture", "glyph": "site-inbox",
+     "faces": {"copy": ["Requests arrive from chat,", "email, support, forms and", "agent findings, with the", "original thread attached."]}},
+    {"id": "triage", "vars": {"tone": "ocean"}, "role": "node", "object": "glass-stage", "box": [520, 434, 480, 560], "label": "Triage", "glyph": "site-layers",
+     "faces": {"copy": ["An agent de-duplicates,", "groups by next action and", "drafts a summary with sources", "for a person to confirm."]}},
+    {"id": "route", "vars": {"tone": "steel"}, "role": "node", "object": "glass-stage", "box": [1000, 434, 480, 560], "label": "Route", "glyph": "site-route",
+     "faces": {"copy": ["Watcher profiles match", "the request to the owners", "and agents whose scope", "it falls in."]}},
+    {"id": "accept", "vars": {"tone": "sky"}, "role": "node", "object": "glass-stage", "box": [1480, 434, 480, 560], "label": "Accept", "glyph": "site-check",
+     "faces": {"copy": ["Once its intake contract", "is satisfied, the request", "becomes planned work —", "ready for Plan."]}},
+    {"id": "in", "role": "node", "object": "glass-port", "box": [32, 459, 16, 16], "label": "Where requests come in: chat, email, support, forms and agent findings"}
+  ],
+  "links": [
+    {"id": "arrive", "object": "glass-light", "from": "in", "to": "capture", "route": [[40, 467], [280, 467]]},
+    {"id": "capture--triage", "object": "glass-light", "from": "capture", "to": "triage", "route": [[280, 467], [760, 467]]},
+    {"id": "triage--route", "object": "glass-light", "from": "triage", "to": "route", "route": [[760, 467], [1240, 467]]},
+    {"id": "route--accept", "object": "glass-light", "from": "route", "to": "accept", "route": [[1240, 467], [1720, 467]]}
+  ],
+  "flows": [
+    {"id": "capture", "label": "Capture", "steps": [["arrive"]]},
+    {"id": "triage", "label": "Triage", "steps": [["arrive"], ["capture--triage"]]},
+    {"id": "route", "label": "Route", "steps": [["arrive"], ["capture--triage"], ["triage--route"]]},
+    {"id": "accept", "label": "Accept", "steps": [["arrive"], ["capture--triage"], ["triage--route"], ["route--accept"]]}
+  ],
+  "tracks": [
+    {"shot": ["capture", "triage", "route", "accept"], "start": 0, "fixed": true, "glide": 0, "trace": "capture"},
+    {"shot": ["capture", "triage", "route", "accept"], "start": 0, "fixed": true, "glide": 0, "trace": "triage"},
+    {"shot": ["capture", "triage", "route", "accept"], "start": 0, "fixed": true, "glide": 0, "trace": "route"},
+    {"shot": ["capture", "triage", "route", "accept"], "start": 0, "fixed": true, "glide": 0, "trace": "accept"}
+  ]
+}

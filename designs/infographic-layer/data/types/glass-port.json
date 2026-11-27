@@ -1,0 +1,33 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "glass-port",
+  "kind": "mark",
+  "label": "Slide port: where a band's flow comes in",
+  "meaning": "Where a request enters a band of stages: a small white bead on the band's edge in a soft ring of light, on the dotted line it starts; it swells and glows as a trace leaves it.",
+  "layer": "things",
+  "faces": [
+    {"id": "label", "holds": "words", "required": true}
+  ],
+  "parts": [
+    {"id": "halo", "joint": "light", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 8"}, "fill": "$glass.glow", "opacity": 0.85, "filter": "soft-glow"},
+    {"id": "ring", "joint": "pulse", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 3"}, "fill": "none", "stroke": "$glass.white", "width": 1.5, "strokeOpacity": 0.55},
+    {"id": "bead", "joint": "pulse", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 3"}, "fill": "$glass.white"}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "The port glows", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "pulse", "label": "The bead swells", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.8, "max": 1.6, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "a request coming in",
+        "seconds": 0.7,
+        "keys": [
+          {"at": 0, "joints": {"light": 0, "pulse": 1}},
+          {"at": 0.25, "joints": {"light": 1, "pulse": 1.35}},
+          {"at": 1, "joints": {"light": 0, "pulse": 1}}
+        ]
+      }
+    }
+  }
+}

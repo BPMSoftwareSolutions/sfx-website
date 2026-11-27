@@ -220,6 +220,10 @@
           "$ref": "#/$defs/name",
           "description": "The choice an infographic's flows become, each an option the viewer picks as a trace."
         },
+        "hot": {
+          "$ref": "#/$defs/tokenPath",
+          "description": "The look token of the color a hovered button and the trace it opens glow in (the page's --ig-hot). A look without it glows in the stylesheet's own."
+        },
         "timing": {
           "type": "object",
           "additionalProperties": false,

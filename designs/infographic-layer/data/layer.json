@@ -69,6 +69,7 @@
     "press": "press",
     "click": "click",
     "choice": "trace",
+    "hot": "motion.hot",
     "timing": {
       "lead": "motion.timing.lead",
       "minStep": "motion.timing.minStep",

@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "glass-deck",
+  "label": "A presentation slide of glass discs over a blue band",
+  "theme": "light",
+  "about": "The reference panel's light, measured from it: four columns of one band from royal to sky blue, each shaded along its left edge where the one before overlaps it, and frosted glass discs, near white at the top, steel blue through the middle and clear at the foot, so paper and band show through. In SideFX's type, on white slide paper.",
+  "over": "sidefx-deck",
+  "font": "deck.font",
+  "metrics": "designs/infographic-layer/data/metrics/inter.json",
+  "tokens": [
+    {
+      "set": {
+        "spoke": {
+          "paper": ["#FFFFFF", "#FFFFFF"],
+          "fx": { "liftBlur": 12 }
+        },
+        "motion": { "hot": "#7FB8EA" },
+        "glass": {
+          "tones": {
+            "deep": { "panel": "#0951A8", "fold": 0, "rl": 22, "rr": 0 },
+            "ocean": { "panel": "#174E84", "fold": 1, "rl": 0, "rr": 0 },
+            "steel": { "panel": "#436C8E", "fold": 1, "rl": 0, "rr": 0 },
+            "sky": { "panel": "#659CC1", "fold": 1, "rl": 0, "rr": 22 }
+          },
+          "disc": { "r": 165, "y": 33 },
+          "foldWidth": 64,
+          "fold": "#0B1A2A",
+          "shadow": "#06264D",
+          "white": "#FFFFFF",
+          "top": "#F6F9FB",
+          "frost": "#E6EEF4",
+          "mist": "#CBDAE7",
+          "haze": "#ABC6DD",
+          "steel": "#8DB2D6",
+          "tint": "#5F8FC4",
+          "icon": "#FFFFFF",
+          "title": "#FFFFFF",
+          "copy": "#E9F0F7",
+          "light": "#FFFFFF",
+          "glow": "#BFD9F2",
+          "head": { "kicker": "#0951A8", "title": "#1F2A37", "sub": "#55606C", "rule": "#659CC1" }
+        }
+      }
+    }
+  ],
+  "paints": {
+    "glass-face": {
+      "linear": {"from": [0.5, 0], "to": [0.5, 1]},
+      "stops": [[0, "$glass.top", 1], [0.06, "$glass.frost", 0.98], [0.14, "$glass.mist", 0.96], [0.22, "$glass.haze", 0.93], [0.3, "$glass.steel", 0.9], [0.4, "$glass.tint", 0.85], [0.6, "$glass.tint", 0.66], [0.8, "$glass.tint", 0.2], [1, "$glass.tint", 0]]
+    },
+    "glass-rim": {
+      "linear": {"from": [0.25, 0], "to": [0.75, 1]},
+      "stops": [[0, "$glass.white", 0.95], [0.45, "$glass.white", 0.62], [1, "$glass.white", 0.5]]
+    },
+    "glass-fold": {
+      "linear": {"from": [0, 0.5], "to": [1, 0.5]},
+      "stops": [[0, "$glass.fold", 0.55], [0.15, "$glass.fold", 0.36], [0.35, "$glass.fold", 0.18], [0.6, "$glass.fold", 0.07], [1, "$glass.fold", 0]]
+    },
+    "glass-sheen": {
+      "linear": {"from": [0.5, 0], "to": [0.5, 1]},
+      "stops": [[0, "$glass.white", 0.2], [0.5, "$glass.white", 0.08], [1, "$glass.white", 0]]
+    }
+  }
+}

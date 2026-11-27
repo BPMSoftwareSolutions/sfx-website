@@ -1,0 +1,35 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "glass-heading",
+  "kind": "mark",
+  "label": "Slide heading: kicker, headline and line, centred",
+  "meaning": "A slide's heading set above its band: the kicker in the band's first blue, the headline in dark display type and the line that says what the band shows, each centred; a short rule under the kicker lights as the slide plays.",
+  "layer": "labels",
+  "faces": [
+    {"id": "label", "holds": "words", "required": true},
+    {"id": "kicker", "holds": "words", "required": true},
+    {"id": "sub", "holds": "words", "required": true}
+  ],
+  "parts": [
+    {"id": "kicker", "text": {"face": "kicker", "at": ["w / 2", 28], "size": 22, "weight": 700, "color": "$glass.head.kicker", "upper": true, "anchor": "middle"}},
+    {"id": "rule", "joint": "light", "line": {"from": ["w / 2 - 36", 48], "to": ["w / 2 + 36", 48]}, "stroke": "$glass.head.rule", "width": 3, "cap": "round"},
+    {"id": "words", "text": {"face": "label", "at": ["w / 2", 106], "size": 52, "weight": 700, "color": "$glass.head.title", "anchor": "middle"}},
+    {"id": "sub", "text": {"face": "sub", "at": ["w / 2", 160], "size": 26, "weight": 400, "color": "$glass.head.sub", "anchor": "middle"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "The rule under the kicker lights", "type": "light", "min": 0, "max": 1, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "the slide's heading",
+        "seconds": 0.8,
+        "keys": [
+          {"at": 0, "joints": {"light": 0.3}},
+          {"at": 0.3, "joints": {"light": 1}},
+          {"at": 1, "joints": {"light": 1}}
+        ]
+      }
+    }
+  }
+}

@@ -168,7 +168,7 @@ const glyphOf = (markup, name) => {
 };
 {
   const { icon } = await import(pathToFileURL(path.join(ROOT, 'src/views/icons.js')).href);
-  for (const name of ['target', 'doc', 'agent', 'receipt', 'gate', 'check']) G[`site-${name}`] = glyphOf(String(icon(name)), `site ${name}`);
+  for (const name of ['target', 'doc', 'agent', 'receipt', 'gate', 'check', 'inbox', 'layers', 'route']) G[`site-${name}`] = glyphOf(String(icon(name)), `site ${name}`);
 }
 // The app's own icons (src/views/workbench/icons.js), read from its sprite where the app keeps them, as app-<name>: the SRE dashboard's KPIs drawn
 // with the icons the app draws them with.

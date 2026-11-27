@@ -130,6 +130,8 @@ function pageData(L, X, time) {
   const W = L.words;
   return {
     id: X.id, W: X.W, H: X.H, trace: X.together ? null : X.trace, dim: X.look.dim,
+    // The color its buttons glow in, hovered: the look's token the layer names, when the look has one (else the stylesheet's own).
+    hot: L.layer.flow.hot ? (L.layer.flow.hot.split('.').reduce((/** @type {any} */ o, /** @type {string} */ k) => o?.[k], Tk) ?? null) : null,
     scene: time.scene, settings: time.settings, opened: time.opened,
     flows: time.options.map((/** @type {any} */ o) => ({ id: o.id, label: o.label, from: o.from, to: o.to,
       chapters: time.scene.chapters.filter((/** @type {any} */ c) => c.start >= o.from && c.start < o.to).map((/** @type {any} */ c) => c.id) })),

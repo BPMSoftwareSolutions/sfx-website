@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "glass-light",
+  "kind": "link",
+  "label": "Slide trace: a dotted line of light through the glass",
+  "meaning": "The way a request travels from one stage to the next: a faint dotted line of white light across the band at the discs' centres, passing behind each frosted disc so it shows through the glass; lit, its dots march toward the stage it reaches.",
+  "layer": "links",
+  "parts": [
+    {"id": "dots", "route": {"r": 0, "back": 0}, "fill": "none", "stroke": "$glass.light", "strokeOpacity": 0.5, "width": 5, "dash": [0, 16], "cap": "round"}
+  ]
+}
