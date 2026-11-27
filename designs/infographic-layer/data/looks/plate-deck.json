@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "plate-deck",
+  "label": "A presentation slide of thin plates",
+  "theme": "light",
+  "about": "The SideFX slide in thin white plates: each button a plate a few units thick, a slight shadow under it, a thin two-tone ring of navy and sky; navy connectors from a central plate.",
+  "over": "sidefx-deck",
+  "font": "deck.font",
+  "metrics": "designs/infographic-layer/data/metrics/inter.json",
+  "tokens": [
+    {
+      "set": {
+        "plate": {
+          "navy": "#1B2A5C",
+          "sky": "#8FB3E2",
+          "face-hi": "#FFFFFF",
+          "face-lo": "#ECEFF4",
+          "edge": "#D3D9E2",
+          "rim": "#E4E8EE",
+          "title": "#1E2442",
+          "label": "#1E2442",
+          "icon": "#1B2A5C",
+          "node": "#FFFFFF"
+        }
+      }
+    }
+  ],
+  "paints": {
+    "plate-face": {
+      "radial": {"at": [0.4, 0.32], "r": 0.8},
+      "stops": [[0, "$plate.face-hi", 1], [0.68, "$plate.face-hi", 1], [1, "$plate.face-lo", 1]]
+    }
+  }
+}

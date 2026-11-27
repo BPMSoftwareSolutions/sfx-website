@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-line",
+  "kind": "link",
+  "label": "Slide connector: a thin navy line",
+  "meaning": "A thin navy line from a slide's centre to a node, along a node's bracket, or from a node to its plate.",
+  "layer": "links",
+  "parts": [
+    {"id": "line", "route": {"r": 0, "back": 0}, "fill": "none", "stroke": "$plate.navy", "width": 3, "cap": "round", "join": "round"}
+  ]
+}

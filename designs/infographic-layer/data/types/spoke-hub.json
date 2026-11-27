@@ -29,8 +29,8 @@
       {"id": "light", "label": "The hub glows", "type": "light", "min": 0, "max": 1, "home": 0},
       {"id": "press", "label": "The disc sinks under a finger", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.9, "max": 1.1, "home": 1},
       {"id": "dent", "label": "The disc's face dents", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "press"},
-      {"id": "spin", "label": "The arrow spins round the disc", "type": "revolute", "at": ["w / 2", "h / 2"], "min": 0, "max": 720, "home": 0},
-      {"id": "spark", "label": "The mark's spark runs round its ring", "type": "revolute", "at": ["w / 2 - 107", "h / 2 - 109"], "min": 0, "max": 720, "home": 0, "parent": "press"}
+      {"id": "spin", "label": "The arrow spins round the disc, the way it points", "type": "revolute", "at": ["w / 2", "h / 2"], "min": -720, "max": 0, "home": 0},
+      {"id": "spark", "label": "The mark's spark runs round its ring", "type": "revolute", "at": ["w / 2 - 107", "h / 2 - 109"], "min": -720, "max": 0, "home": 0, "parent": "press"}
     ],
     "actions": {
       "run": {
@@ -58,8 +58,8 @@
           {"at": 0.06, "joints": {"press": 0.955, "dent": 1}},
           {"at": 0.15, "joints": {"press": 1.025, "dent": 0, "light": 0.9}},
           {"at": 0.22, "joints": {"press": 1, "spin": 0, "spark": 0}},
-          {"at": 0.9, "joints": {"spin": 720, "spark": 720, "light": 0.5}},
-          {"at": 1, "joints": {"press": 1, "dent": 0, "light": 0, "spin": 720, "spark": 720}}
+          {"at": 0.9, "joints": {"spin": -720, "spark": -720, "light": 0.5}},
+          {"at": 1, "joints": {"press": 1, "dent": 0, "light": 0, "spin": -720, "spark": -720}}
         ]
       }
     }

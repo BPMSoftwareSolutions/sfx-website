@@ -1,0 +1,62 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-kpi-plates",
+  "title": "What Does the SRE Dashboard Measure?",
+  "about": "A presentation slide of thin plates: the question at the centre, the SRE dashboard's six KPIs as buttons around it, joined by navy connectors. Hover a plate and its connector lights; press it and its trace plays.",
+  "source": {
+    "description": "Its words and icons are our own: each KPI's name from its SRE card (REQ, ERR, NOW, P95, PEAK and BURN, in the board's order), each icon the app's own (src/views/workbench/icons.js, read into the glyphs as app-*). Its layout and look, thin plates with a slight shadow, a two-tone ring and connectors from a central plate, follow the owner's reference infographic.",
+    "from": "designs/infographic-layer/data/infographics/sre-kpi-cards.json"
+  },
+  "look": "plate-deck",
+  "canvas": {"size": [2000, 1120]},
+  "opening": false,
+  "time": {"autoplay": false, "loop": false, "captions": false, "tour": false, "opens": true},
+  "things": [
+    {"id": "paper", "role": "header", "object": "spoke-paper", "box": [0, 0, 2000, 1120], "label": "The slide's page"},
+    {"id": "hub", "role": "node", "object": "plate-hub", "box": [800, 360, 400, 400], "label": "What does the SRE dashboard measure?", "lines": ["What Does the", "SRE Dashboard", "Measure?"]},
+
+    {"id": "node-left", "role": "node", "object": "plate-node", "box": [665, 545, 30, 30], "label": "Where the centre's line meets the left bracket", "glyph": "cross-mark"},
+    {"id": "node-req", "role": "node", "object": "plate-node", "box": [717.6, 379.4, 22, 22], "label": "Where Request availability leaves the bracket"},
+    {"id": "node-now", "role": "node", "object": "plate-node", "box": [717.6, 718.6, 22, 22], "label": "Where Submissions now leaves the bracket"},
+    {"id": "node-right", "role": "node", "object": "plate-node", "box": [1305, 545, 30, 30], "label": "Where the centre's line meets the right bracket", "glyph": "cross-mark"},
+    {"id": "node-p95", "role": "node", "object": "plate-node", "box": [1260.4, 379.4, 22, 22], "label": "Where Partner reply p95 leaves the bracket"},
+    {"id": "node-burn", "role": "node", "object": "plate-node", "box": [1260.4, 718.6, 22, 22], "label": "Where Burn rate leaves the bracket"},
+
+    {"id": "btn-req", "role": "node", "object": "plate-button", "box": [422.1, 153.8, 240, 240], "label": "REQ · Request availability", "lines": ["Request", "availability"], "glyph": "app-check-circle"},
+    {"id": "btn-err", "role": "node", "object": "plate-button", "box": [340, 440, 240, 240], "label": "ERR · Error budget left", "lines": ["Error budget", "left"], "glyph": "app-hourglass"},
+    {"id": "btn-now", "role": "node", "object": "plate-button", "box": [422.1, 726.2, 240, 240], "label": "NOW · Submissions now", "lines": ["Submissions", "now"], "glyph": "app-funnel"},
+    {"id": "btn-p95", "role": "node", "object": "plate-button", "box": [1337.9, 153.8, 240, 240], "label": "P95 · Partner reply p95", "lines": ["Partner reply", "p95"], "glyph": "app-stopwatch"},
+    {"id": "btn-peak", "role": "node", "object": "plate-button", "box": [1420, 440, 240, 240], "label": "PEAK · Headroom at peak", "lines": ["Headroom", "at peak"], "glyph": "app-gauge"},
+    {"id": "btn-burn", "role": "node", "object": "plate-button", "box": [1337.9, 726.2, 240, 240], "label": "BURN · Burn rate", "lines": ["Burn rate"], "glyph": "app-trend"}
+  ],
+  "links": [
+    {"id": "stem-left", "object": "plate-line", "from": "hub", "to": "node-left", "route": [[800, 560], [680, 560]]},
+    {"id": "stem-right", "object": "plate-line", "from": "hub", "to": "node-right", "route": [[1200, 560], [1320, 560]]},
+    {"id": "arc-req", "object": "plate-line", "from": "node-left", "to": "node-req", "route": [[680, 560], [680.8, 537.7], [683.1, 515.5], [687, 493.5], [692.4, 471.8], [699.3, 450.6], [707.7, 429.8], [717.5, 409.8], [728.6, 390.4]]},
+    {"id": "arc-now", "object": "plate-line", "from": "node-left", "to": "node-now", "route": [[680, 560], [680.8, 582.3], [683.1, 604.5], [687, 626.5], [692.4, 648.2], [699.3, 669.4], [707.7, 690.2], [717.5, 710.2], [728.6, 729.6]]},
+    {"id": "arc-p95", "object": "plate-line", "from": "node-right", "to": "node-p95", "route": [[1320, 560], [1319.2, 537.7], [1316.9, 515.5], [1313, 493.5], [1307.6, 471.8], [1300.7, 450.6], [1292.3, 429.8], [1282.5, 409.8], [1271.4, 390.4]]},
+    {"id": "arc-burn", "object": "plate-line", "from": "node-right", "to": "node-burn", "route": [[1320, 560], [1319.2, 582.3], [1316.9, 604.5], [1313, 626.5], [1307.6, 648.2], [1300.7, 669.4], [1292.3, 690.2], [1282.5, 710.2], [1271.4, 729.6]]},
+    {"id": "to-req", "object": "plate-line", "from": "node-req", "to": "btn-req", "route": [[728.6, 390.4], [626.9, 326.8]]},
+    {"id": "to-err", "object": "plate-line", "from": "node-left", "to": "btn-err", "route": [[680, 560], [560, 560]]},
+    {"id": "to-now", "object": "plate-line", "from": "node-now", "to": "btn-now", "route": [[728.6, 729.6], [626.9, 793.2]]},
+    {"id": "to-p95", "object": "plate-line", "from": "node-p95", "to": "btn-p95", "route": [[1271.4, 390.4], [1373.1, 326.8]]},
+    {"id": "to-peak", "object": "plate-line", "from": "node-right", "to": "btn-peak", "route": [[1320, 560], [1440, 560]]},
+    {"id": "to-burn", "object": "plate-line", "from": "node-burn", "to": "btn-burn", "route": [[1271.4, 729.6], [1373.1, 793.2]]}
+  ],
+  "flows": [
+    {"id": "req", "label": "Request availability", "steps": [["stem-left"], ["arc-req"], ["to-req"]]},
+    {"id": "err", "label": "Error budget left", "steps": [["stem-left"], ["to-err"]]},
+    {"id": "now", "label": "Submissions now", "steps": [["stem-left"], ["arc-now"], ["to-now"]]},
+    {"id": "p95", "label": "Partner reply p95", "steps": [["stem-right"], ["arc-p95"], ["to-p95"]]},
+    {"id": "peak", "label": "Headroom at peak", "steps": [["stem-right"], ["to-peak"]]},
+    {"id": "burn", "label": "Burn rate", "steps": [["stem-right"], ["arc-burn"], ["to-burn"]]}
+  ],
+  "tracks": [
+    {"shot": ["btn-req", "btn-now", "btn-p95", "btn-burn", "btn-err", "btn-peak"], "start": 0, "fixed": true, "glide": 0, "trace": "req"},
+    {"shot": ["btn-req", "btn-now", "btn-p95", "btn-burn", "btn-err", "btn-peak"], "start": 0, "fixed": true, "glide": 0, "trace": "err"},
+    {"shot": ["btn-req", "btn-now", "btn-p95", "btn-burn", "btn-err", "btn-peak"], "start": 0, "fixed": true, "glide": 0, "trace": "now"},
+    {"shot": ["btn-req", "btn-now", "btn-p95", "btn-burn", "btn-err", "btn-peak"], "start": 0, "fixed": true, "glide": 0, "trace": "p95"},
+    {"shot": ["btn-req", "btn-now", "btn-p95", "btn-burn", "btn-err", "btn-peak"], "start": 0, "fixed": true, "glide": 0, "trace": "peak"},
+    {"shot": ["btn-req", "btn-now", "btn-p95", "btn-burn", "btn-err", "btn-peak"], "start": 0, "fixed": true, "glide": 0, "trace": "burn"}
+  ]
+}

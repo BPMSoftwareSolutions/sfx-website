@@ -1,0 +1,35 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-hub",
+  "kind": "mark",
+  "label": "Slide plate: the centre",
+  "meaning": "The question a slide answers, on a large thin white plate at its centre: a few units thick, a slight shadow under it; it glows as a trace leaves it.",
+  "layer": "things",
+  "faces": [
+    {"id": "label", "holds": "words", "required": true}
+  ],
+  "parts": [
+    {"id": "shadow", "circle": {"at": ["w / 2 + 5", "h / 2 + 12"], "r": "w / 2 - 12"}, "fill": "$spoke.shade", "fillOpacity": 0.3, "filter": "button-shadow"},
+    {"id": "edge", "circle": {"at": ["w / 2", "h / 2 + 5"], "r": "w / 2 - 12"}, "fill": "$plate.edge"},
+    {"id": "face", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 12"}, "fill": "@plate-face", "stroke": "$plate.rim", "width": 1.5},
+    {"id": "sheen", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 16"}, "fill": "@face-sheen"},
+    {"id": "words", "text": {"face": "label", "at": ["w / 2", "h / 2 + 16"], "size": 44, "weight": 700, "color": "$plate.title", "lineHeight": 52, "anchor": "middle"}},
+    {"id": "glow", "joint": "light", "layer": "overlay", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 8"}, "fill": "none", "stroke": "$feature.tones.royal.glow", "width": 10, "filter": "soft-glow"}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "The centre glows", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "the question a slide answers",
+        "seconds": 1,
+        "keys": [
+          {"at": 0, "joints": {"light": 0}},
+          {"at": 0.3, "joints": {"light": 0.9}},
+          {"at": 1, "joints": {"light": 0}}
+        ]
+      }
+    }
+  }
+}

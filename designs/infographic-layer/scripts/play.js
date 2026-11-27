@@ -469,6 +469,8 @@ svg.addEventListener('pointerdown', (e) => {
 	// A thing whose type declares a press sinks under the pointer (a presentation's button, its face dented for the finger).
 	const hit = e.target.closest && e.target.closest('[data-ig-thing]'), id = hit && hit.getAttribute('data-ig-thing'), info = id && D.things[id];
 	pressing = pointers.size === 1 && info && D.types[info.type] && D.types[info.type].actions[D.flow.press] && !info.backdrop ? { id, at: performance.now() } : null;
+	// The drawing holds the pointer from here (a drag moves the camera), so the release lands on the drawing: the thing pressed is kept now.
+	drag.thing = pointers.size === 1 ? id : null;
 	if (pressing) request();
 });
 svg.addEventListener('pointermove', (e) => {
@@ -498,8 +500,7 @@ const release = (e) => {
 	pointers.delete(e.pointerId);
 	if (pressing) { pressing = null; request(); }
 	if (drag && !drag.moved && pointers.size === 0) {
-		const hit = e.target.closest && e.target.closest('[data-ig-thing]');
-		if (hit) pickThing(hit.getAttribute('data-ig-thing'));
+		if (drag.thing) pickThing(drag.thing);
 		if (hot) setTrace(hot);
 	}
 	if (!pointers.size) drag = null;

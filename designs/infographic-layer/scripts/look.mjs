@@ -128,22 +128,32 @@ if (parity) {
       await sleep(every);
       await shoot(`${id}${trace ? `-${trace}` : ''}-press${k + 1}-${control}`);
     }
-    // The pointer over a thing, and a press of it, as a person's mouse gives them (pointer events the page's runtime reads).
-    const point = (/** @type {string} */ thing, /** @type {string[]} */ kinds) => page.evaluate(`(() => {
-      const g = document.querySelector('[data-ig-thing="' + ${JSON.stringify(thing)} + '"]');
-      if (!g) return null;
-      for (const kind of ${JSON.stringify(kinds)}) (kind === 'pointerover' ? g : g).dispatchEvent(new PointerEvent(kind, { bubbles: true, pointerId: 1, isPrimary: true }));
-      return { cursor: getComputedStyle(g).cursor, opens: g.getAttribute('data-ig-opens'), lit: document.querySelectorAll('.is-hot').length, dimmed: document.querySelectorAll('.is-off').length, trace: new URL(location.href).searchParams.get('trace') };
-    })()`);
+    // The pointer over a thing, and a press of it, as a person's mouse gives them: the browser's own mouse, moved to the middle of the thing's
+    // button (the group the keyboard reaches, else its first), hit-tested and held by the drawing as a real press is. Each line says which thing
+    // the mouse is over, so a walk never passes on events a person's mouse would not give.
+    const point = async (/** @type {string} */ thing, /** @type {string[]} */ kinds) => {
+      const at = await page.evaluate(`(() => {
+        const g = document.querySelector('[data-ig-thing="' + ${JSON.stringify(thing)} + '"][tabindex]') || document.querySelector('[data-ig-thing="' + ${JSON.stringify(thing)} + '"]');
+        if (!g) return null;
+        const r = g.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      })()`);
+      if (!at) return null;
+      for (const kind of kinds) await page.mouse(kind, at.x, at.y);
+      return page.evaluate(`(() => {
+        const el = document.elementFromPoint(${at.x}, ${at.y}), g = el && el.closest('[data-ig-thing]');
+        return { over: g ? g.getAttribute('data-ig-thing') : 'nothing', cursor: el ? getComputedStyle(el).cursor : 'none', opens: g && g.getAttribute('data-ig-opens'), lit: document.querySelectorAll('.is-hot').length, dimmed: document.querySelectorAll('.is-off').length, trace: new URL(location.href).searchParams.get('trace') };
+      })()`);
+    };
     for (const thing of hover ? hover.split(',') : []) {
-      const found = await point(thing, ['pointerover']);
-      console.log(`${thing}: ${found ? `cursor ${found.cursor}, opens ${found.opens ?? 'nothing'}, ${found.lit} parts lit` : 'no such thing drawn'}`);
+      const found = await point(thing, ['mouseMoved']);
+      console.log(`${thing}: ${found ? `the mouse over ${found.over}, cursor ${found.cursor}, opens ${found.opens ?? 'nothing'}, ${found.lit} parts lit` : 'no such thing drawn'}`);
       await sleep(400);
       await shoot(`${id}-hover-${thing}`);
     }
     for (const thing of opens ? opens.split(',') : []) {
-      const found = await point(thing, ['pointerover', 'pointerdown', 'pointerup']);
-      console.log(`${thing} pressed: ${found ? `its trace ${found.trace ?? 'none'} picked, ${found.dimmed} parts off it dimmed` : 'no such thing drawn'}`);
+      const found = await point(thing, ['mouseMoved', 'mousePressed', 'mouseReleased']);
+      console.log(`${thing} clicked: ${found ? `the mouse over ${found.over}, its trace ${found.trace ?? 'none'} picked, ${found.dimmed} parts off it dimmed` : 'no such thing drawn'}`);
       await sleep(every);
       await shoot(`${id}-open-${thing}`);
     }
@@ -152,29 +162,28 @@ if (parity) {
       .map((j) => j.getAttribute('data-ig-joint') + ' ' + (j.getAttribute('transform') || 'opacity ' + (j.getAttribute('opacity') ?? 1)))
       .filter((v, i, all) => all.indexOf(v) === i).join('; '))()`);
     for (const thing of held ? held.split(',') : []) {
-      const found = await point(thing, ['pointerover', 'pointerdown']);
+      const found = await point(thing, ['mouseMoved', 'mousePressed']);
       if (!found) { console.log(`${thing}: no such thing drawn`); continue; }
       await sleep(400);
-      console.log(`${thing} held: ${await joints(thing)}`);
+      console.log(`${thing} held, the mouse over ${found.over}: ${await joints(thing)}`);
       await shoot(`${id}-hold-${thing}`);
-      await point(thing, ['pointerup']);
+      await point(thing, ['mouseReleased']);
       await sleep(every);
       console.log(`${thing} let go: ${await joints(thing)}`);
       await shoot(`${id}-release-${thing}`);
     }
-    // Enter held on a thing's button and let go, as a keyboard gives it: the key events go to the group the page made focusable.
-    const key = (/** @type {string} */ thing, /** @type {string} */ kind) => page.evaluate(`(() => {
-      const g = document.querySelector('[data-ig-thing="' + ${JSON.stringify(thing)} + '"][tabindex]');
-      if (!g) return false;
-      g.focus();
-      g.dispatchEvent(new KeyboardEvent(${JSON.stringify(kind)}, { key: 'Enter', bubbles: true }));
-      return true;
-    })()`);
+    // Enter held on a thing's button and let go, as a keyboard gives it: the button the page made focusable takes the focus, and the browser's own
+    // key goes to it.
+    const key = async (/** @type {string} */ thing, /** @type {string} */ kind) => {
+      const focused = kind === 'keyDown' ? await page.evaluate(`(() => { const g = document.querySelector('[data-ig-thing="' + ${JSON.stringify(thing)} + '"][tabindex]'); if (!g) return false; g.focus(); return true; })()`) : true;
+      if (focused) await page.key(kind, 'Enter');
+      return focused;
+    };
     for (const thing of entered ? entered.split(',') : []) {
-      if (!(await key(thing, 'keydown'))) { console.log(`${thing}: no button the keyboard reaches`); continue; }
+      if (!(await key(thing, 'keyDown'))) { console.log(`${thing}: no button the keyboard reaches`); continue; }
       await sleep(400);
       console.log(`${thing} Enter held: ${await joints(thing)}`);
-      await key(thing, 'keyup');
+      await key(thing, 'keyUp');
       await sleep(every);
       const trace = await page.evaluate(`new URL(location.href).searchParams.get('trace')`);
       console.log(`${thing} Enter let go: ${await joints(thing)}; trace ${trace ?? 'none'}`);

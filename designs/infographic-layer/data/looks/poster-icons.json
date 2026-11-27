@@ -52,7 +52,13 @@
             "site-agent": {"ink":[4,20],"shapes":[{"rect":[4,7,16,12,3]},{"path":"M12 3v4M9 12h.01M15 12h.01M9.5 16h5"}]},
             "site-receipt": {"ink":[6,18],"shapes":[{"path":"M6 3h12v18l-3-2-3 2-3-2-3 2z"},{"path":"M9 8h6M9 12h6M9 16h3"}]},
             "site-gate": {"ink":[4,20],"shapes":[{"path":"M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"},{"path":"M4 11h16M12 3v8"}]},
-            "site-check": {"ink":[5,19],"shapes":[{"path":"m5 12.5 4.5 4.5L19 7.5"}]}
+            "site-check": {"ink":[5,19],"shapes":[{"path":"m5 12.5 4.5 4.5L19 7.5"}]},
+            "app-check-circle": {"ink":[3.5,20.5],"shapes":[{"circle":[12,12,8.5]},{"path":"m8.5 12.2 2.4 2.4 4.8-4.8"}]},
+            "app-hourglass": {"ink":[6.5,17.5],"shapes":[{"path":"M6.5 3.5h11M6.5 20.5h11"},{"path":"M8 3.5v2.6a4 4 0 0 0 1.5 3.1L12 12l2.5-2.8A4 4 0 0 0 16 6.1V3.5"},{"path":"M8 20.5v-2.6a4 4 0 0 1 1.5-3.1L12 12l2.5 2.8a4 4 0 0 1 1.5 3.1v2.6"},{"path":"M10.5 18.5h3"}]},
+            "app-funnel": {"ink":[4.2,19.8],"shapes":[{"path":"M4.2 5.2h15.6l-6.1 7.1v6.4l-3.4-1.9v-4.5z"},{"circle":[8.5,2.6,0.8],"paint":"fill"},{"circle":[12,2.6,0.8],"paint":"fill"},{"circle":[15.5,2.6,0.8],"paint":"fill"}]},
+            "app-stopwatch": {"ink":[5,19],"shapes":[{"circle":[12,13.5,7]},{"path":"M12 13.5V9.9M9.8 3.5h4.4M12 3.5v3M17.6 7.6 19 6.2"}]},
+            "app-gauge": {"ink":[4.4,19.6],"shapes":[{"path":"M4.4 17a7.6 7.6 0 1 1 15.2 0"},{"path":"m12 17 3.8-5.2"},{"circle":[12,17,1.5],"paint":"fill"},{"path":"m7.2 9.8.9.9M12 7.6v1.3M16.8 9.8l-.9.9"}]},
+            "app-trend": {"ink":[4,20],"shapes":[{"path":"m4 17.5 5.2-5.2 3.6 3.6L20 8.7"},{"path":"M14.6 8.7H20v5.4"}]}
           }
         }
       }

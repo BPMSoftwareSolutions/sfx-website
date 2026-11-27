@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "plate-node",
+  "kind": "mark",
+  "label": "Slide node: where connectors meet",
+  "meaning": "Where a slide's connectors meet: a small white ring in navy, a mark in it where the centre's line joins (its glyph); it pulses as a trace passes.",
+  "layer": "things",
+  "faces": [
+    {"id": "label", "holds": "words", "required": true},
+    {"id": "glyph", "holds": "glyph", "required": false}
+  ],
+  "parts": [
+    {"id": "halo", "joint": "light", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 6"}, "fill": "$feature.tones.royal.glow", "opacity": 0.8},
+    {"id": "ring", "joint": "pulse", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 1.5"}, "fill": "$plate.node", "stroke": "$plate.navy", "width": 3},
+    {"id": "mark", "joint": "pulse", "when": "glyph", "glyph": {"face": "glyph", "at": ["w / 2 - 8", "h / 2 - 8"], "size": 16, "color": "$plate.navy", "stroke": 2.6}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "The node glows", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "pulse", "label": "The node pulses", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.8, "max": 1.5, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "where connectors meet",
+        "seconds": 0.7,
+        "keys": [
+          {"at": 0, "joints": {"light": 0, "pulse": 1}},
+          {"at": 0.25, "joints": {"light": 1, "pulse": 1.3}},
+          {"at": 1, "joints": {"light": 0, "pulse": 1}}
+        ]
+      }
+    }
+  }
+}

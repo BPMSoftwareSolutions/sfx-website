@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * The poster's glyphs whose shapes are computed (a scalloped badge, a dashed ring, a fan's blades, a graph's lines trimmed to its nodes, dot grids),
- * and the site's own icons read where the site keeps them (src/views/icons.js, as site-<name>), written into the poster-icons look (data/looks/poster-icons.json icons.glyphs), each in a 24-unit box, outline only, its ink the shapes' extent.
+ * and the site's and the app's own icons read where they are kept (src/views/icons.js as site-<name>, src/views/workbench/icons.js's sprite as
+ * app-<name>), written into the poster-icons look (data/looks/poster-icons.json icons.glyphs), each in a 24-unit box, outline only, its ink the shapes' extent.
  * Change a number here and run it again; the look keeps every other glyph as it is. --sheet draws every glyph of the look on a contact sheet in
  * Chrome, large and at the size a card draws it (throwaway images, written to the folder named).
  *
@@ -151,19 +152,33 @@ const pathXs = (d) => {
   }
   return xs;
 };
+/** An icon's markup as a glyph: its circles, rectangles and paths, a shape the icon fills (fill="currentColor") filled, its ink their horizontal extent. @param {string} markup @param {string} name */
+const glyphOf = (markup, name) => {
+  const attrs = (/** @type {string} */ s) => Object.fromEntries([...s.matchAll(/([a-z-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+  /** @type {any[]} */
+  const shapes = [], xs = [];
+  for (const [, tag, rest] of markup.matchAll(/<(circle|rect|path)\b([^>]*)\/>/g)) {
+    const a = attrs(rest), filled = a.fill === 'currentColor' ? { paint: 'fill' } : {};
+    if (tag === 'circle') { const [cx, cy, r] = [a.cx, a.cy, a.r].map(Number); shapes.push({ circle: [cx, cy, r], ...filled }); xs.push(cx - r, cx + r); }
+    else if (tag === 'rect') { const [x, y, w, h] = [a.x, a.y, a.width, a.height].map(Number); shapes.push({ ...rect(x, y, w, h, Number(a.rx ?? 0)), ...filled }); xs.push(x, x + w); }
+    else { shapes.push({ path: a.d, ...filled }); xs.push(...pathXs(a.d)); }
+  }
+  if (!shapes.length) throw new Error(`the icon ${name} has no circle, rectangle or path`);
+  return { ink: [r2(Math.min(...xs)), r2(Math.max(...xs))], shapes };
+};
 {
   const { icon } = await import(pathToFileURL(path.join(ROOT, 'src/views/icons.js')).href);
-  const attrs = (/** @type {string} */ s) => Object.fromEntries([...s.matchAll(/([a-z-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
-  for (const name of ['target', 'doc', 'agent', 'receipt', 'gate', 'check']) {
-    const shapes = [], xs = [];
-    for (const [, tag, rest] of String(icon(name)).matchAll(/<(circle|rect|path)\b([^>]*)\/>/g)) {
-      const a = attrs(rest);
-      if (tag === 'circle') { const [cx, cy, r] = [a.cx, a.cy, a.r].map(Number); shapes.push({ circle: [cx, cy, r] }); xs.push(cx - r, cx + r); }
-      else if (tag === 'rect') { const [x, y, w, h] = [a.x, a.y, a.width, a.height].map(Number); shapes.push(rect(x, y, w, h, Number(a.rx ?? 0))); xs.push(x, x + w); }
-      else { shapes.push({ path: a.d }); xs.push(...pathXs(a.d)); }
-    }
-    if (!shapes.length) throw new Error(`the site's icon ${name} has no circle, rectangle or path`);
-    G[`site-${name}`] = { ink: [r2(Math.min(...xs)), r2(Math.max(...xs))], shapes };
+  for (const name of ['target', 'doc', 'agent', 'receipt', 'gate', 'check']) G[`site-${name}`] = glyphOf(String(icon(name)), `site ${name}`);
+}
+// The app's own icons (src/views/workbench/icons.js), read from its sprite where the app keeps them, as app-<name>: the SRE dashboard's KPIs drawn
+// with the icons the app draws them with.
+{
+  const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+  const sprite = String(iconSprite());
+  for (const name of ['check-circle', 'hourglass', 'funnel', 'stopwatch', 'gauge', 'trend']) {
+    const m = sprite.match(new RegExp(`<symbol id="i-${name}"[^>]*>([\\s\\S]*?)</symbol>`));
+    if (!m) throw new Error(`the app's sprite has no icon ${name}`);
+    G[`app-${name}`] = glyphOf(m[1], `app ${name}`);
   }
 }
 

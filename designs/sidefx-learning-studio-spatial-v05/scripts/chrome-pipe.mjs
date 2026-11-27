@@ -91,6 +91,10 @@ export async function launch({ webgl = false, args = [] } = {}) {
         sleep,
         /** Runs a script in every document this tab opens from now on, before the document's own scripts (a probe a look reads back). */
         async onNew(source) { await call('Page.addScriptToEvaluateOnNewDocument', { source }); },
+        /** The mouse as a person moves and presses it (moved, pressed or released at x, y in the page): trusted input, hit-tested and captured as a real one is. */
+        /** A key as a person presses it (keyDown or keyUp, to whatever has the focus): trusted input. */
+        async key(kind, key) { await call('Input.dispatchKeyEvent', { type: kind, key, code: key, windowsVirtualKeyCode: { Enter: 13, ' ': 32 }[key] ?? 0 }); },
+        async mouse(kind, x, y) { await call('Input.dispatchMouseEvent', { type: kind, x, y, button: kind === 'mouseMoved' ? 'none' : 'left', buttons: kind === 'mousePressed' ? 1 : 0, clickCount: kind === 'mouseMoved' ? 0 : 1 }); },
         async screenshot(file) {
           const { data } = await call('Page.captureScreenshot', { format: 'png' });
           writeFileSync(file, Buffer.from(data, 'base64'));
