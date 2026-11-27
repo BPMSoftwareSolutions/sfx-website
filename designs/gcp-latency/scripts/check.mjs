@@ -1,0 +1,234 @@
+// @ts-check
+/**
+ * Everything the GCP latency workbench design holds, checked in seconds with no browser, no estate and no network. Prints one line per check and exits 1
+ * on any finding.
+ *
+ *   node designs/gcp-latency/scripts/check.mjs
+ *
+ * What it holds:
+ *   - the draft contracts compile, each under its own $id; the catalogue, the methods, the words and every case hold theirs, and each contract's examples too;
+ *   - every reference in the data: a hop's product, a model lever's product setting, a finding's methods, charts and settings, a chart's and a span's
+ *     hop, signal and cause, a verification's hop, signal and query, a resource a setting needs on its hop, a proposal's settings and values;
+ *   - every glyph the data and the words name is the app's (src/views/workbench/icons.js), every mark has a retained tile in the infographic layer;
+ *   - every export a case names is there with the SHA-256 it names;
+ *   - every view: at the case's settings, at its proposal, and with each setting at its least and most (or each option), it holds the view contract,
+ *     has no problem, and fills every placeholder; the same settings give the same view, byte for byte;
+ *   - the words: every key app.js and the engine look up is declared in data/panel.json, and every key declared is looked up;
+ *   - the pages carry no inline script or style of their own.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import Ajv2020 from 'ajv/dist/2020.js';
+import { DESIGN, ROOT, load, viewOf } from './engine.mjs';
+
+const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+const { figuresOf } = await import(pathToFileURL(path.join(ROOT, 'designs/workspace-layer/scripts/figures.mjs')).href);
+
+let failed = 0;
+/** @param {string} what @param {string[]} findings */
+function report(what, findings) {
+  if (!findings.length) { console.log(`holds: ${what}`); return; }
+  for (const f of findings) { failed += 1; console.log(`FAILS: ${what}: ${f}`); }
+}
+const read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+const errorsOf = (/** @type {any} */ v, /** @type {string} */ where) => (v.errors ?? []).map((/** @type {any} */ e) => `${where}${e.instancePath} ${e.message}${e.params?.additionalProperty ? ` (${e.params.additionalProperty})` : ''}`);
+
+// The contracts.
+const NAMES = ['catalogue', 'methods', 'panel', 'case', 'view'];
+const ajv = new Ajv2020({ allErrors: true, strict: false });
+/** @type {Record<string, any>} */
+const schemas = {};
+/** @type {Record<string, any>} */
+const V = {};
+{
+  /** @type {string[]} */
+  const found = [];
+  for (const n of NAMES) {
+    schemas[n] = read(path.join(DESIGN, 'contracts', `${n}.draft.schema.json`));
+    if (schemas[n].$id !== `https://www.sidefx.io/designs/gcp-latency/${n}.draft.json`) found.push(`${n}: its $id is ${schemas[n].$id}`);
+    try { V[n] = ajv.compile(schemas[n]); } catch (e) { found.push(`${n}: ${/** @type {Error} */ (e).message}`); }
+    for (const [i, ex] of (schemas[n].examples ?? []).entries()) if (V[n] && !V[n](ex)) found.push(...errorsOf(V[n], `${n} example ${i}`));
+  }
+  report('the draft contracts compile, under their own ids, with their examples', found);
+}
+
+const D = load();
+report('data/catalogue.json holds its contract', V.catalogue(D.catalogue) ? [] : errorsOf(V.catalogue, 'catalogue'));
+report('data/methods.json holds its contract', V.methods(read(path.join(DESIGN, 'data/methods.json'))) ? [] : errorsOf(V.methods, 'methods'));
+report('data/panel.json holds its contract', V.panel(D.panel) ? [] : errorsOf(V.panel, 'panel'));
+for (const [id, c] of Object.entries(D.cases)) report(`data/cases/${id}.json holds its contract`, V.case(c) ? (c.id === id ? [] : [`its id is ${c.id}`]) : errorsOf(V.case, id));
+
+// The catalogue's own references: families, causes' signals and settings, glyphs, marks.
+const glyphs = new Set(iconNames);
+const F = figuresOf();
+{
+  /** @type {string[]} */
+  const found = [];
+  const glyph = (/** @type {string} */ g, /** @type {string} */ where) => { if (!glyphs.has(g)) found.push(`${where}: ${g} is not one of the app's glyphs`); };
+  for (const [fid, f] of Object.entries(D.catalogue.families)) glyph(/** @type {any} */ (f).glyph, `family ${fid}`);
+  for (const [pid, p] of Object.entries(D.catalogue.products)) {
+    const P = /** @type {any} */ (p);
+    if (!D.catalogue.families[P.family]) found.push(`${pid}: no family ${P.family}`);
+    glyph(P.glyph, pid);
+    if (P.mark && !F.markOf(P.mark)) found.push(`${pid}: no artwork catalog of the infographic layer has ${P.mark}`);
+    for (const [sid, s] of Object.entries(P.signals)) {
+      if (!D.catalogue.kinds[/** @type {any} */ (s).kind]) found.push(`${pid}.${sid}: no kind ${/** @type {any} */ (s).kind}`);
+      if (!D.catalogue.resources[/** @type {any} */ (s).resource]) found.push(`${pid}.${sid}: no filter for resource ${/** @type {any} */ (s).resource}`);
+    }
+    for (const [lid, l] of Object.entries(P.levers)) glyph(/** @type {any} */ (l).glyph, `${pid}.${lid}`);
+    for (const [cid, c] of Object.entries(P.causes)) {
+      for (const s of /** @type {any} */ (c).reads) if (!P.signals[s]) found.push(`${pid} cause ${cid}: reads ${s}, which ${pid} does not emit`);
+      for (const l of /** @type {any} */ (c).levers) if (!P.levers[l]) found.push(`${pid} cause ${cid}: names setting ${l}, which ${pid} does not have`);
+    }
+  }
+  for (const [mid, m] of Object.entries(D.methods)) glyph(/** @type {any} */ (m).glyph, `method ${mid}`);
+  for (const [k, w] of Object.entries(D.panel.words)) if (k.endsWith('.glyph')) glyph(/** @type {string} */ (w), `word ${k}`);
+  report('the catalogue: families, signals, causes, glyphs and marks', found);
+}
+
+// Each case's references.
+for (const [id, c] of Object.entries(D.cases)) {
+  /** @type {string[]} */
+  const found = [];
+  const C = /** @type {any} */ (c);
+  const hop = (/** @type {string} */ h, /** @type {string} */ where) => { if (!C.path.hops[h]) { found.push(`${where}: no hop ${h}`); return null; } return D.catalogue.products[C.path.hops[h].product]; };
+  for (const [hid, h] of Object.entries(C.path.hops)) if (!D.catalogue.products[/** @type {any} */ (h).product]) found.push(`hop ${hid}: no product ${/** @type {any} */ (h).product}`);
+  const placed = C.path.columns.flat();
+  for (const hid of Object.keys(C.path.hops)) if (placed.filter((/** @type {string} */ x) => x === hid).length !== 1) found.push(`hop ${hid}: placed ${placed.filter((/** @type {string} */ x) => x === hid).length} times in the columns`);
+  for (const hid of placed) if (!C.path.hops[hid]) found.push(`columns: no hop ${hid}`);
+  for (const e of C.path.edges) { hop(e.from, 'edge'); hop(e.to, 'edge'); }
+  const charts = new Set(C.charts.map((/** @type {any} */ ch) => ch.id));
+  for (const ch of C.charts) {
+    hop(ch.hop, `chart ${ch.id}`);
+    const p = hop(ch.of ?? ch.hop, `chart ${ch.id}`);
+    if (p && !p.signals[ch.signal]) found.push(`chart ${ch.id}: ${C.path.hops[ch.of ?? ch.hop].product} emits no ${ch.signal}`);
+    if (ch.query && !C.queries?.[ch.query]) found.push(`chart ${ch.id}: no query ${ch.query}`);
+    for (const l of [...ch.lines, ...(ch.second?.lines ?? [])]) {
+      if (l.from.export && !C.observed?.exports[l.from.export]) found.push(`chart ${ch.id}: no export ${l.from.export}`);
+      if (l.from.signal && !C.model?.signals[l.from.signal]) found.push(`chart ${ch.id}: no signal ${l.from.signal}`);
+    }
+    for (const m of ch.marks ?? []) if (!C.findings.some((/** @type {any} */ f) => f.id === m.finding)) found.push(`chart ${ch.id}: marks no finding ${m.finding}`);
+    if (ch.threshold && ch.threshold !== 'objective' && !(ch.threshold in (C.model?.levers ?? {})) && !(ch.threshold in (C.model?.facts ?? {}))) found.push(`chart ${ch.id}: its threshold ${ch.threshold} is no setting or fact`);
+  }
+  for (const f of C.findings) {
+    hop(f.hop, `finding ${f.id}`);
+    for (const ch of f.charts ?? []) if (!charts.has(ch)) found.push(`finding ${f.id}: no chart ${ch}`);
+    for (const u of f.uses ?? []) { if (!D.methods[u.method] || D.methods[u.method].basis !== 'observed') found.push(`finding ${f.id}: ${u.method} is no observed method`); if (!C.observed?.exports[u.on.export]) found.push(`finding ${f.id}: no export ${u.on.export}`); }
+    if (f.method && (!D.methods[f.method] || D.methods[f.method].basis !== 'model')) found.push(`finding ${f.id}: ${f.method} is no model method`);
+    for (const l of f.levers ?? []) if (!C.model?.levers[l]) found.push(`finding ${f.id}: no setting ${l}`);
+  }
+  for (const x of C.verify) {
+    if (x.hop) { const p = hop(x.hop, `verify ${x.id}`); if (p && x.signal && !p.signals[x.signal]) found.push(`verify ${x.id}: ${C.path.hops[x.hop].product} emits no ${x.signal}`); }
+    if (x.query && !C.queries?.[x.query]) found.push(`verify ${x.id}: no query ${x.query}`);
+  }
+  if (C.observed) {
+    for (const [k, x] of Object.entries(C.observed.exports)) {
+      const X = /** @type {any} */ (x);
+      if (!C.queries[X.query]) found.push(`export ${k}: no query ${X.query}`);
+    }
+  }
+  if (C.model) {
+    for (const [lid, b] of Object.entries(C.model.levers)) {
+      const B = /** @type {any} */ (b);
+      const p = hop(B.hop, `setting ${lid}`);
+      const l = p?.levers[B.lever];
+      if (p && !l) { found.push(`setting ${lid}: ${C.path.hops[B.hop].product} has no setting ${B.lever}`); continue; }
+      if (!l) continue;
+      const h = C.path.hops[B.hop];
+      if (l.iac.tool === 'opentofu' && !h.resources?.[l.iac.resource]) found.push(`setting ${lid}: hop ${B.hop} names no ${l.iac.resource}`);
+      if (l.iac.tool === 'apigee-bundle' && !h.bundle) found.push(`setting ${lid}: hop ${B.hop} names no bundle`);
+      if (l.options && !l.options.map(String).includes(String(B.value))) found.push(`setting ${lid}: ${B.value} is not one of its options`);
+      if (l.range && (B.value < l.range.min || B.value > l.range.max)) found.push(`setting ${lid}: ${B.value} is outside its range`);
+      if (l.requires && !C.model.facts[l.requires.fact]) found.push(`setting ${lid}: requires fact ${l.requires.fact}, which the model lacks`);
+    }
+    for (const s of C.model.spans) { const p = hop(s.hop, `span ${s.label}`); if (p && s.cause && !p.causes[s.cause]) found.push(`span ${s.label}: ${C.path.hops[s.hop].product} has no cause ${s.cause}`); if (s.signal && !C.model.signals[s.signal]) found.push(`span ${s.label}: no signal ${s.signal}`); }
+    for (const [sid, s] of Object.entries(C.model.signals)) { const S = /** @type {any} */ (s); const p = hop(S.hop, `signal ${sid}`); if (p && !p.signals[S.signal]) found.push(`signal ${sid}: ${C.path.hops[S.hop].product} emits no ${S.signal}`); }
+    if (!C.model.signals[C.model.objective.signal]) found.push(`objective: no signal ${C.model.objective.signal}`);
+    for (const [k] of Object.entries(C.proposal?.levers ?? {})) if (!C.model.levers[k]) found.push(`proposal: no setting ${k}`);
+  }
+  report(`${id}: every reference`, found);
+}
+
+// The exports, by digest.
+for (const [id, c] of Object.entries(D.cases)) {
+  const C = /** @type {any} */ (c);
+  if (!C.observed) continue;
+  /** @type {string[]} */
+  const found = [];
+  const { createHash } = await import('node:crypto');
+  for (const [k, x] of Object.entries(C.observed.exports)) {
+    const X = /** @type {any} */ (x), file = path.join(ROOT, X.file);
+    if (!fs.existsSync(file)) { found.push(`${k}: ${X.file} is not there`); continue; }
+    const d = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    if (d !== X.sha256) found.push(`${k}: ${X.file} has SHA-256 ${d}`);
+  }
+  report(`${id}: the exports are there, by their digests`, found);
+}
+
+// Every view: at the case's settings, its proposal, and each setting at its ends or options. Each holds the view contract, has no problem, and is the
+// same when asked again.
+for (const [id, c] of Object.entries(D.cases)) {
+  const C = /** @type {any} */ (c);
+  /** @type {Record<string, string>[]} */
+  const sets = [{}];
+  if (C.proposal) sets.push(Object.fromEntries(Object.entries(C.proposal.levers).map(([k, v]) => [k, String(v)])));
+  for (const [lid, b] of Object.entries(C.model?.levers ?? {})) {
+    const l = D.catalogue.products[C.path.hops[/** @type {any} */ (b).hop].product].levers[/** @type {any} */ (b).lever];
+    for (const v of l.options ?? [l.range.min, l.range.max]) sets.push({ [lid]: String(v) });
+  }
+  /** @type {string[]} */
+  const found = [];
+  for (const s of sets) {
+    const where = Object.keys(s).length ? Object.entries(s).map(([k, v]) => `${k}=${v}`).join('&').slice(0, 80) : 'as it is';
+    const v = viewOf(D, id, s);
+    if (!V.view(v)) found.push(...errorsOf(V.view, `${where}: view`));
+    for (const p of /** @type {any} */ (v).problems) found.push(`${where}: ${p}`);
+    if (JSON.stringify(v) !== JSON.stringify(viewOf(D, id, s))) found.push(`${where}: a second view is not the same`);
+  }
+  report(`${id}: ${sets.length} views hold the view contract, with no problem, the same each time`, found);
+}
+
+// The words: every key looked up is declared, every key declared is looked up.
+{
+  const sources = ['app.js', 'scripts/engine.mjs'].map((f) => fs.readFileSync(path.join(DESIGN, f), 'utf8'));
+  /** @type {Set<string>} */
+  const used = new Set();
+  /** @type {RegExp[]} */
+  const patterns = [];
+  for (const src of sources) {
+    // Each call's arguments, to its matching parenthesis.
+    for (const m of src.matchAll(/\b(?:word|say)\(/g)) {
+      let depth = 1, i = /** @type {number} */ (m.index) + m[0].length;
+      const start = i;
+      while (i < src.length && depth) { const ch = src[i]; if (ch === '(') depth += 1; else if (ch === ')') depth -= 1; i += 1; }
+      const args = src.slice(start, i - 1).replace(/^D,\s*/, '');
+      const first = args.split(/,\s*\{/)[0];
+      for (const lit of first.matchAll(/'([a-z][a-zA-Z0-9-]*(?:\.[a-zA-Z0-9-]+)*)'/g)) if (lit[1].includes('.') || lit[1] in D.panel.words) used.add(lit[1]);
+      const tpl = /^`([^`]+)`/.exec(first.trim());
+      if (tpl) patterns.push(new RegExp(`^${tpl[1].replace(/[.]/g, '\\.').replace(/\$\{[^}]+\}/g, '[a-zA-Z0-9-]+')}$`));
+    }
+  }
+  const declared = Object.keys(D.panel.words);
+  /** @type {string[]} */
+  const found = [];
+  for (const k of used) if (!(k in D.panel.words)) found.push(`${k} is looked up and not declared`);
+  for (const p of patterns) if (!declared.some((k) => p.test(k))) found.push(`${p} is looked up and matches no declared word`);
+  for (const k of declared) if (!used.has(k) && !patterns.some((p) => p.test(k))) found.push(`${k} is declared and never looked up`);
+  report(`the words: ${used.size} looked up by name and ${patterns.length} by pattern, ${declared.length} declared`, found);
+}
+
+// The pages: no inline script or style of their own.
+{
+  /** @type {string[]} */
+  const found = [];
+  for (const f of ['index.html', 'prototype.html']) {
+    const html = fs.readFileSync(path.join(DESIGN, f), 'utf8');
+    if (/<script(?![^>]*\bsrc=)[^>]*>/i.test(html)) found.push(`${f}: an inline script`);
+    if (/<style\b|\sstyle="/i.test(html)) found.push(`${f}: an inline style`);
+  }
+  report('the pages carry no inline script or style', found);
+}
+
+console.log(failed ? `${failed} findings.` : 'Everything holds.');
+process.exit(failed ? 1 : 0);

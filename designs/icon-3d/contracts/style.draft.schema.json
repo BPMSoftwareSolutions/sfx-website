@@ -1,0 +1,416 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "How an icon stands up as solids (designs/icon-3d, draft)",
+  "description": "The one style every icon is stood up in, by scripts/solidify.mjs and scripts/inventory.mjs: how its outlines are traced, how deep its strokes, fills and panel stand, its plinth and post, where its colors come from, how it moves and how an inventory's scene lays its objects out. Lengths are shares of the icon's size or of its stroke's width, so an icon on any grid stands the same way. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "size",
+    "scale",
+    "trace",
+    "spline",
+    "strokes",
+    "fills",
+    "panel",
+    "plinth",
+    "post",
+    "colors",
+    "finish",
+    "motion",
+    "scene"
+  ],
+  "$defs": {
+    "share": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 4
+    },
+    "finish": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metallic",
+        "roughness"
+      ],
+      "properties": {
+        "metallic": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "roughness": {
+          "type": "number",
+          "minimum": 0.045,
+          "maximum": 1
+        }
+      }
+    },
+    "role": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+      "description": "A color of a tone, by its name in the look's tones (icon, halo, band, rule, edge ...)."
+    },
+    "palette": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "One of the Spatial palette’s named colors (contracts/generated/learning-spatial-colors.json), as every primitive part’s is."
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "../contracts/style.draft.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "size": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 1000,
+      "description": "The icon's longest side, ink and stroke included, in the model's millimetres."
+    },
+    "scale": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "description": "How much of the scene's world a millimetre of the model is."
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cells",
+        "tolerance",
+        "corner",
+        "spacing",
+        "step"
+      ],
+      "properties": {
+        "cells": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 2048,
+          "description": "Grid cells across the icon's longest side, where its outlines are measured."
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.05,
+          "description": "How far a run of an outline may stray from a straight line and still be drawn as one, as a share of the icon’s grid."
+        },
+        "corner": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 180,
+          "description": "Degrees an outline must turn to be cut there into runs, each rounded on its own."
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.1,
+          "description": "The longest piece a curve is cut into, as a share of the icon's grid."
+        },
+        "spacing": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "How many grid cells apart a curved run’s points are kept, so the spline fitted through them follows the outline and cannot swing out between far points."
+        }
+      }
+    },
+    "spline": {
+      "type": "number",
+      "minimum": 0.0001,
+      "maximum": 1,
+      "description": "How far, in millimetres, a spline may stray from the outline's points it is fitted through."
+    },
+    "strokes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "depth",
+        "bevel",
+        "taper"
+      ],
+      "properties": {
+        "depth": {
+          "$ref": "#/$defs/share",
+          "description": "Its depth, as a share of the icon’s widest stroke."
+        },
+        "bevel": {
+          "$ref": "#/$defs/share",
+          "description": "How deep its bevel runs at the front and at the back, as a share of the icon’s widest stroke."
+        },
+        "taper": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 80,
+          "description": "The bevel’s angle in degrees: its walls lean in this far toward its face."
+        }
+      },
+      "description": "Each stroke: a wall, straight through its middle and bevelled toward its front and back faces."
+    },
+    "fills": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "depth",
+        "bevel",
+        "taper"
+      ],
+      "properties": {
+        "depth": {
+          "$ref": "#/$defs/share",
+          "description": "Its depth, as a share of the icon’s widest stroke."
+        },
+        "bevel": {
+          "$ref": "#/$defs/share",
+          "description": "How deep its bevel runs at the front and at the back, as a share of the icon’s widest stroke."
+        },
+        "taper": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 80,
+          "description": "The bevel’s angle in degrees: its walls lean in this far toward its face."
+        }
+      },
+      "description": "Each filled shape: a slab, bevelled as a stroke is."
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inset",
+        "depth",
+        "least"
+      ],
+      "properties": {
+        "inset": {
+          "$ref": "#/$defs/share",
+          "description": "How far inside the strokes' outer edge the panel's rim stands, as a share of the widest stroke (over a half: past the strokes' middle, so a stroke on its own encloses nothing)."
+        },
+        "depth": {
+          "$ref": "#/$defs/share",
+          "description": "The panel's depth, as a share of the widest stroke."
+        },
+        "least": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The smallest piece of panel kept, as a share of the icon's bounds."
+        }
+      }
+    },
+    "plinth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "radius",
+        "height",
+        "sink",
+        "color"
+      ],
+      "properties": {
+        "radius": {
+          "$ref": "#/$defs/share"
+        },
+        "height": {
+          "$ref": "#/$defs/share"
+        },
+        "sink": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.1,
+          "description": "How far the icon’s lowest point stands into the plinth, as a share of its size."
+        },
+        "color": {
+          "$ref": "#/$defs/palette"
+        }
+      },
+      "description": "The disc the icon stands on: a primitive part of the scene grammar, not a body of the model."
+    },
+    "post": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "radius",
+        "gap",
+        "color"
+      ],
+      "properties": {
+        "radius": {
+          "$ref": "#/$defs/share"
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.1,
+          "description": "How far behind the icon’s back the post stands, as a share of its size."
+        },
+        "color": {
+          "$ref": "#/$defs/palette"
+        }
+      },
+      "description": "The post behind the icon, up to its middle, that its shapes turn about: a primitive part."
+    },
+    "colors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tones",
+        "look",
+        "tone",
+        "strokes",
+        "panel"
+      ],
+      "properties": {
+        "tones": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9.]*$",
+          "description": "Where the look keeps its tones (a token path)."
+        },
+        "look": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The look whose tones color the icons (the infographic layer's looks)."
+        },
+        "tone": {
+          "$ref": "#/$defs/role",
+          "description": "The tone an icon takes when nothing names one."
+        },
+        "strokes": {
+          "$ref": "#/$defs/role",
+          "description": "The tone's color for strokes and fills an icon draws in its card's color."
+        },
+        "panel": {
+          "$ref": "#/$defs/role"
+        }
+      }
+    },
+    "finish": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strokes",
+        "panel"
+      ],
+      "properties": {
+        "strokes": {
+          "$ref": "#/$defs/finish"
+        },
+        "panel": {
+          "$ref": "#/$defs/finish"
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seconds",
+        "sway",
+        "pop",
+        "popShare",
+        "act"
+      ],
+      "properties": {
+        "seconds": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 60,
+          "description": "How long an object's run lasts."
+        },
+        "sway": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 90,
+          "description": "Degrees the icon turns either way on its plinth, so its depth shows."
+        },
+        "pop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How far, in the scene's units, each shape steps toward the viewer in the order it is drawn."
+        },
+        "popShare": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.5,
+          "description": "How much of the run a shape's step takes."
+        },
+        "act": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "When in the run a shape's own act starts and ends."
+        }
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "floor",
+        "row",
+        "spacing",
+        "wave",
+        "rest",
+        "view"
+      ],
+      "properties": {
+        "floor": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The scene layer's type the objects stand on."
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 40
+        },
+        "spacing": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 20
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "wave": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Seconds between one object's run and the next's."
+        },
+        "rest": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "view": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The camera's opening view, one of the scene layer's."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/gcp-latency/panel.draft.json",
+  "title": "The workbench's words",
+  "description": "Every English word the review page and the prototype show that is not from a case, the catalogue or the methods: a flat map of keys to sentences, each with its {placeholders} filled when it is shown. A key ending in .glyph names one of the app's glyphs (src/views/workbench/icons.js). app.js and the engine hold no word of their own; check.mjs holds that every key they use is declared and every key declared is used.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["words"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "words": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9-]*(\\.[a-zA-Z0-9-]+)*$" }, "additionalProperties": { "type": "string", "minLength": 1 } }
+  },
+  "examples": [{ "words": { "tab.path": "Path", "tab.path.glyph": "route", "wf.ms": "{ms} ms" } }]
+}

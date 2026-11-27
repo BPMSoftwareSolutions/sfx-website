@@ -1,0 +1,114 @@
+{
+  "$schema": "../contracts/methods.draft.schema.json",
+  "about": "How the workbench reasons, as data: each method says what it reads, the rule it applies, the policy values the rule uses, and the tool that runs it. A finding names the method that made it, so every claim on a page can be rerun from the command line.",
+  "methods": {
+    "period": {
+      "label": "Timer period",
+      "glyph": "clock",
+      "reads": "A count series, hour by hour.",
+      "rule": "The median calls an hour gives the period of a caller on a timer: 3600 / calls. A single strict timer keeps the running sum of (calls − 3600 / period) inside a band about one call wide each day; two free-running timers scatter it by up to two.",
+      "policy": { "steady-band": 1.1 },
+      "basis": "observed",
+      "tool": "node designs/gcp-latency/scripts/gcp-api-traffic.mjs <export>"
+    },
+    "shift": {
+      "label": "Level shift",
+      "glyph": "difference",
+      "reads": "A count series, hour by hour.",
+      "rule": "The one split that best divides the series into two levels, found again with one-hour bursts left out, so a restart's burst cannot move it. A shift counts when it is more than ten times its standard error and more than 1% of the mean.",
+      "policy": { "least-t": 10, "least-share": 0.01, "burst-sd": 4 },
+      "basis": "observed",
+      "tool": "node designs/gcp-latency/scripts/gcp-api-traffic.mjs <export>"
+    },
+    "presence": {
+      "label": "Stopped or started",
+      "glyph": "signal-off",
+      "reads": "A latency series by method, hour by hour.",
+      "rule": "A method present in most hours on one side of a moment and in few on the other stopped or started there: the share of hours present moves by more than 0.8.",
+      "policy": { "least-change": 0.8 },
+      "basis": "observed",
+      "tool": "node designs/gcp-latency/scripts/gcp-api-traffic.mjs <export>"
+    },
+    "recovery": {
+      "label": "Calls behind a median",
+      "glyph": "calc",
+      "reads": "A median latency series by method, with no count by method.",
+      "rule": "Cloud Monitoring interpolates a percentile inside power-of-two microsecond buckets, so a median allows only certain counts: N ≥ 2k·max(f, 1 − f) for the smallest k that makes 2fk whole. Over many hours, the most a method's median allows is its rate. The rule is tested each run against the count export's hourly totals.",
+      "policy": { "tolerance-calls": 3 },
+      "basis": "observed",
+      "tool": "node designs/gcp-latency/scripts/gcp-api-traffic.mjs <export>"
+    },
+    "single-call": {
+      "label": "One slow call",
+      "glyph": "finding",
+      "reads": "A median latency series by method.",
+      "rule": "A median at a bucket's midpoint (f = ½) allows a single call. An hour whose median is many times the method's usual one, at a midpoint, is one slow call, not a slow API.",
+      "policy": { "least-factor": 4 },
+      "basis": "observed",
+      "tool": "node designs/gcp-latency/scripts/gcp-api-traffic.mjs <export>"
+    },
+    "steady": {
+      "label": "Steady latency",
+      "glyph": "trend",
+      "reads": "The overall p50, p95 and p99 series.",
+      "rule": "The API's own latency, hour by hour, with the same split as a level shift: no shift means the API did not slow down.",
+      "policy": {},
+      "basis": "observed",
+      "tool": "node designs/gcp-latency/scripts/gcp-api-traffic.mjs <export>"
+    },
+    "decompose": {
+      "label": "Where the time goes",
+      "glyph": "waterfall",
+      "reads": "The p99 request's spans, hop by hop.",
+      "rule": "Each hop's span at the busiest moment, largest first. Stacking each span at its own p99 is the path's worst case, when the slow spans coincide; the build reads the p99 request's own spans from Cloud Trace.",
+      "policy": {},
+      "basis": "model",
+      "tool": "node designs/gcp-latency/scripts/investigate.mjs <case> --at peak"
+    },
+    "cold-start": {
+      "label": "Cold starts",
+      "glyph": "hourglass",
+      "reads": "Cloud Run startup latency and instance count, with the load.",
+      "rule": "The instances the load needs now beyond the fewest kept warm start cold, and a request at the p99 lands on one: its wait is the startup time × (1 − fewest / needed), shorter by the startup boost.",
+      "policy": { "boost-factor": 0.55, "scale-at": 0.6 },
+      "basis": "model",
+      "tool": "node designs/gcp-latency/scripts/investigate.mjs <case>"
+    },
+    "saturation": {
+      "label": "Saturated pods",
+      "glyph": "gauge",
+      "reads": "The pods' CPU of their request, the autoscaler's replicas, and the load.",
+      "rule": "Each pod a queue: utilization ρ = demand ÷ (pods × CPU each), and the p99 wait in the queue S·ln(100ρ)/(1 − ρ) for a service time S. Saturated when ρ passes 0.8 at the most pods.",
+      "policy": { "saturated-at": 0.8, "most-rho": 0.95 },
+      "basis": "model",
+      "tool": "node designs/gcp-latency/scripts/investigate.mjs <case>"
+    },
+    "connections": {
+      "label": "Connections past the limit",
+      "glyph": "plug",
+      "reads": "The client's instances and pool size, and the database's most connections.",
+      "rule": "Instances × pool against max_connections. Past it, a connection is refused and the client retries after its backoff, which the request at the p99 pays.",
+      "policy": {},
+      "basis": "model",
+      "tool": "node designs/gcp-latency/scripts/investigate.mjs <case>"
+    },
+    "cache-tail": {
+      "label": "Cache misses at the tail",
+      "glyph": "history",
+      "reads": "The callout's latency, cached and not, and how often its answer changes.",
+      "rule": "The share of misses is refresh ÷ (TTL + refresh). The p50 request is served from cache when misses are under half; the p99 request only when they are under one in a hundred.",
+      "policy": { "p99-miss": 0.01, "p50-miss": 0.5 },
+      "basis": "model",
+      "tool": "node designs/gcp-latency/scripts/investigate.mjs <case>"
+    },
+    "objective": {
+      "label": "Against the objective",
+      "glyph": "target",
+      "reads": "The end-to-end p99 over the day.",
+      "rule": "The share of the day's points over the objective, and the worst of them.",
+      "policy": {},
+      "basis": "model",
+      "tool": "node designs/gcp-latency/scripts/investigate.mjs <case>"
+    }
+  }
+}

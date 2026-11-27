@@ -657,6 +657,116 @@
         }
       }
     },
+    "solidcraft-a-situation-icon-batch-teal": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "3aec6dfb498a69f5a770f72adc69db1828e10109d097b7e34c95d5aa014906e7",
+          "bytes": 536352,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-a-situation-icon-interface-purple": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "72b0d1058c28a63c0a422528512a70237ccb84bb418f940857c948bb96388c12",
+          "bytes": 544800,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-a-situation-icon-partners-purple": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "ad916b412274c6748d5ac5b477e5f059d110bd5f80e2a4152fad739d7fb4da07",
+          "bytes": 1033244,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-a-situation-icon-peak-teal": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "9cc79b0c31f041cdd6242b4a4dfea4974a4161755368cea0169698f610d70726",
+          "bytes": 397020,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-a-situation-icon-reads-teal": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "4a94bc15f67225b06964be8e414bab8b2c6b825fbe39c02b9da8aaf54b3b7f46",
+          "bytes": 674104,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-a-situation-icon-regions-blue": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "f3de101c7e9c8d44582ebe6ab3d5ff058c13d29a5d3ae300769fb91913834238",
+          "bytes": 352372,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-a-situation-icon-retention-teal": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "f542d013e9ec5b6066d0f410f273987a19d92da5332a6c1d9b7e0f56fb5de49b",
+          "bytes": 819348,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-a-situation-icon-size-blue": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "26b1152bc39b13239c373d95f770ad13561f1d325378c26d1f4493ca63cbfe71",
+          "bytes": 224248,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-a-situation-icon-stores-teal": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "41bd25d14ff53cba3ee60b117db6783c9f8af3f7cd0af59d685fd0e6216c7870",
+          "bytes": 553164,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-a-situation-icon-timeout-orange": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "0dcdddc573f43262aadfb28519bbf9e77ecf047fe2de711ad26cbc8169594dee",
+          "bytes": 579576,
+          "kept": true
+        }
+      }
+    },
     "solidcraft-burn-candle": {
       "producer": "solidcraft-cli 0.50.0",
       "outputs": {
@@ -664,6 +774,149 @@
           "file": "model.glb",
           "sha256": "9b922bc1f8e38ebe7e976864c234255a3d4b6ee2d5d9dd8c899f8729790c675c",
           "bytes": 948196,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-check-circle-blue": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "092ce33eea9b729671bb270828fc1dbba105ce08cc99b0e7e8c3dec661f5fb33",
+          "bytes": 267820,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-check-circle-purple": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "bffe413dad48f9929948b2ef5ce05a62ef49c0c79be8086a62f5247f4a1cf229",
+          "bytes": 267828,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-clock-slate": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "8f579b02d97c23325182a53eeed51463bfe86738a008cf04b89e827127a6744f",
+          "bytes": 257752,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-database-blue": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "4d987778d58d3d04734236306ab139d43ab5e1634bd897ff3fea3671b9288bb6",
+          "bytes": 423420,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-document-purple": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "a01adcdb54da45f9d63a5d3a4dfa2b2dea8193c8c723849dbf2ed440c9afb1d1",
+          "bytes": 385864,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-document-teal": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "230cede7e76f7387fe6452f1136681947e2f7979acb80a25c6e46c5abd40683d",
+          "bytes": 385864,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-file-purple": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "9fe86675d1af11b43f989c0127d782f9afc7ed928e5e21af8a1eeb57a3bd2dbd",
+          "bytes": 232032,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-layers-blue": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "01f7cb129b716170bc8b0d02a309b94f8ebbff9118216c9373914eb768c4f6db",
+          "bytes": 232160,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-refresh-purple": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "477dcb4e2d53d489eab4a8e22652d60cdcf04dc3ba482597d3f519d48cf44850",
+          "bytes": 382520,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-refresh-teal": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "b44099abec733d4f688c99441ebb0c5355b9c98888a5f99d1eacb9392c1187be",
+          "bytes": 382520,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-route-orange": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "772dc3281acbdf5f469878828fe38a154e0e9e7964a06bac570f1816b01a4a61",
+          "bytes": 628068,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-route-purple": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "e8dc3aaf6151d75e01109ecbc98c25f2e5045393d051a113af987964a5416d31",
+          "bytes": 628096,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-g-stack-poster-user-teal": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "860297d050a57e77ae1ec31fc656623326d46b439d40137a4a74f98fd8a9eb9a",
+          "bytes": 317720,
           "kept": true
         }
       }

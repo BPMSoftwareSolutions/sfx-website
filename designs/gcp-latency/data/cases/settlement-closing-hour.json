@@ -1,0 +1,206 @@
+{
+  "$schema": "../../contracts/case.draft.schema.json",
+  "id": "settlement-closing-hour",
+  "title": "Settlement API: batch submissions at closing hour",
+  "service": "settlement-v1: Apigee X, Cloud Run, pods on GKE Autopilot, Cloud SQL",
+  "project": "design fixture",
+  "symptom": "A store's batch submission takes over 2 s at closing, 21:00, against an objective of 800 ms at the p99. Off-peak it is fine.",
+  "basis": "fixture",
+  "fixture": "Every signal here is generated from the declared model by the workspace engine's seeded generator; no system is connected. The build reads the estate's own telemetry under the same contract.",
+  "iac": { "revision": "the settlement service's revision", "basis": "a fixture: these resources are not in infra/gcp-integration" },
+  "path": {
+    "columns": [["stores"], ["lb"], ["apigee"], ["admission"], ["dispatch", "ledger", "status-cache"], ["partner"]],
+    "hops": {
+      "stores": { "product": "store-client", "name": "Store terminals", "detail": "batch submissions at closing" },
+      "lb": { "product": "load-balancer", "name": "settlement", "detail": "global, HTTPS", "resources": { "google_compute_backend_service": { "name": "settlement", "file": "edge.tf" } } },
+      "apigee": { "product": "apigee", "name": "settlement-v1", "detail": "proxy with a store-profile callout", "bundle": "apigee/settlement-v1", "resources": { "google_apigee_api": { "name": "settlement_v1", "file": "apigee.tf" } } },
+      "admission": { "product": "cloud-run", "name": "settlement-admission", "detail": "us-east4", "resources": { "google_cloud_run_v2_service": { "name": "settlement_admission", "file": "settlement-admission.tf" } } },
+      "dispatch": { "product": "gke-workload", "name": "partner-dispatch", "detail": "Deployment and HPA, namespace settlement", "resources": { "kubernetes_horizontal_pod_autoscaler_v2": { "name": "partner_dispatch", "file": "partner-dispatch.tf" }, "kubernetes_deployment_v1": { "name": "partner_dispatch", "file": "partner-dispatch.tf" } } },
+      "ledger": { "product": "cloud-sql", "name": "ledger", "detail": "PostgreSQL 16, Enterprise edition", "resources": { "google_sql_database_instance": { "name": "ledger", "file": "ledger.tf" } } },
+      "status-cache": { "product": "memorystore", "name": "status-cache", "detail": "BASIC, 4 GB" },
+      "partner": { "product": "partner", "name": "Partner API", "detail": "outside Google Cloud" }
+    },
+    "edges": [
+      { "from": "stores", "to": "lb" },
+      { "from": "lb", "to": "apigee" },
+      { "from": "apigee", "to": "admission" },
+      { "from": "admission", "to": "dispatch" },
+      { "from": "admission", "to": "ledger" },
+      { "from": "admission", "to": "status-cache" },
+      { "from": "dispatch", "to": "partner" }
+    ]
+  },
+  "model": {
+    "facts": {
+      "peak-rps": { "label": "Busiest load", "value": 420, "unit": "requests/s", "about": "Batch submissions a second at 21:00." },
+      "lb-rtt": { "label": "Client round trip", "value": 38, "unit": "ms", "about": "The stores' networks to Google's edge, at the p99." },
+      "apigee-overhead": { "label": "Proxy policies", "value": 26, "unit": "ms", "about": "Key check, spike arrest and the proxy's own steps." },
+      "callout-ms": { "label": "Store-profile callout", "value": 180, "unit": "ms", "about": "The profile service's answer, at the p99, when it is not cached." },
+      "cached-ms": { "label": "Profile from the cache", "value": 6, "unit": "ms", "about": "The ResponseCache lookup on a hit." },
+      "profile-refresh": { "label": "A store's requests apart", "value": 20, "unit": "s", "about": "How far apart one store's requests come at closing: a cached profile misses once per TTL." },
+      "run-handler": { "label": "Admission's handler", "value": 120, "unit": "ms", "about": "At one vCPU; four fifths of it is CPU." },
+      "run-startup": { "label": "Admission's startup", "value": 1450, "unit": "ms", "about": "A new instance's start, from Cloud Run's startup latency." },
+      "dispatch-cpu": { "label": "CPU a dispatch needs", "value": 0.008, "unit": "vCPU-seconds", "digits": 3, "about": "The pods' CPU for one request." },
+      "partner-ms": { "label": "Partner's reply", "value": 140, "unit": "ms", "about": "The partner's answer at the p99, outside Google Cloud." },
+      "sql-query": { "label": "Ledger query", "value": 22, "unit": "ms", "about": "The admission's write, at the p99, from Query Insights." },
+      "connect-backoff": { "label": "Connection retry", "value": 250, "unit": "ms", "about": "The pool's wait before it asks again for a refused connection." },
+      "redis-ms": { "label": "Status read", "value": 1, "unit": "ms", "about": "Memorystore's answer." },
+      "sql-edition": { "label": "Cloud SQL edition", "value": "ENTERPRISE", "about": "The ledger's edition." }
+    },
+    "levers": {
+      "lb-timeout": { "hop": "lb", "lever": "timeout", "value": 30 },
+      "profile-ttl": { "hop": "apigee", "lever": "response-cache-ttl", "value": 0 },
+      "run-min": { "hop": "admission", "lever": "min-instances", "value": 2 },
+      "run-max": { "hop": "admission", "lever": "max-instances", "value": 40 },
+      "run-concurrency": { "hop": "admission", "lever": "concurrency", "value": 8 },
+      "run-cpu": { "hop": "admission", "lever": "cpu", "value": 1 },
+      "run-boost": { "hop": "admission", "lever": "startup-boost", "value": 0 },
+      "run-pool": { "hop": "admission", "lever": "db-pool", "value": 8 },
+      "gke-min": { "hop": "dispatch", "lever": "min-replicas", "value": 2 },
+      "gke-max": { "hop": "dispatch", "lever": "max-replicas", "value": 8 },
+      "gke-target": { "hop": "dispatch", "lever": "target", "value": 80 },
+      "gke-cpu": { "hop": "dispatch", "lever": "cpu-request", "value": 0.5 },
+      "sql-max": { "hop": "ledger", "lever": "max-connections", "value": 100 },
+      "sql-pooling": { "hop": "ledger", "lever": "pooling", "value": 0 }
+    },
+    "signals": {
+      "load": { "label": "Batch submissions", "unit": "requests/s", "digits": 1, "level": "{peak-rps}", "shape": "day", "peak-hour": 21, "peak-share": 30, "noise": 0.03, "span": 24, "end": 24, "step": 5, "hop": "lb", "signal": "requests" },
+      "needed": { "label": "Instances the load needs", "unit": "instances", "digits": 0, "from": { "l": "load" }, "is": "min({run-max}, max(1, ceil({l} * {run-handler} * (0.2 + 0.8 / {run-cpu}) / 1000 / ({run-concurrency} * 0.6))))", "hop": "admission", "signal": "instances" },
+      "instances": { "label": "Instances", "unit": "instances", "digits": 0, "from": { "n": "needed" }, "is": "max({run-min}, {n})", "hop": "admission", "signal": "instances" },
+      "cold": { "label": "Cold start at the p99", "unit": "ms", "digits": 0, "from": { "n": "needed" }, "is": "{run-startup} * if({run-boost} == 1, 0.55, 1) * max(0, 1 - {run-min} / {n})", "hop": "admission", "signal": "startup" },
+      "handler": { "label": "Handler", "unit": "ms", "digits": 0, "from": { "l": "load" }, "is": "{run-handler} * (0.2 + 0.8 / {run-cpu})", "hop": "admission", "signal": "latency" },
+      "pods": { "label": "Pods", "unit": "pods", "digits": 0, "from": { "l": "load" }, "is": "min({gke-max}, max({gke-min}, ceil({l} * {dispatch-cpu} / ({gke-cpu} * {gke-target} / 100))))", "hop": "dispatch", "signal": "cpu-request" },
+      "rho": { "label": "Pods' CPU of their request", "unit": "share", "digits": 2, "from": { "l": "load", "p": "pods" }, "is": "min(0.95, {l} * {dispatch-cpu} / ({p} * {gke-cpu}))", "hop": "dispatch", "signal": "cpu-request" },
+      "queue": { "label": "Queue at the pods, p99", "unit": "ms", "digits": 0, "from": { "r": "rho" }, "is": "{dispatch-cpu} * 1000 / {gke-cpu} * max(0, ln(100 * {r})) / (1 - {r})", "hop": "dispatch", "signal": "cpu-limit" },
+      "service": { "label": "A pod's work", "unit": "ms", "digits": 0, "from": { "l": "load" }, "is": "{dispatch-cpu} * 1000 / {gke-cpu}", "hop": "dispatch", "signal": "cpu-request" },
+      "connections": { "label": "Connections asked for", "unit": "connections", "digits": 0, "from": { "i": "instances" }, "is": "{i} * {run-pool}", "hop": "ledger", "signal": "backends" },
+      "pool-wait": { "label": "Waiting for a connection", "unit": "ms", "digits": 0, "from": { "c": "connections" }, "is": "if({c} > {sql-max} and {sql-pooling} == 0, {connect-backoff}, 0)", "hop": "ledger", "signal": "backends" },
+      "callout": { "label": "Store-profile callout, p99", "unit": "ms", "digits": 0, "from": { "l": "load" }, "is": "if({profile-refresh} / ({profile-ttl} + {profile-refresh}) < 0.01, {cached-ms}, {callout-ms})", "hop": "apigee", "signal": "policy" },
+      "callout-p50": { "label": "Store-profile callout, p50", "unit": "ms", "digits": 0, "from": { "l": "load" }, "is": "if({profile-refresh} / ({profile-ttl} + {profile-refresh}) < 0.5, {cached-ms}, {callout-ms})", "hop": "apigee", "signal": "policy" },
+      "p99": { "label": "End to end, p99", "unit": "ms", "digits": 0, "from": { "c": "callout", "k": "cold", "h": "handler", "q": "queue", "s": "service", "w": "pool-wait" }, "is": "{lb-rtt} + {apigee-overhead} + {c} + {k} + {h} + {q} + {s} + {partner-ms} + {sql-query} + {w} + {redis-ms}", "hop": "lb", "signal": "total" }
+    },
+    "objective": { "label": "p99 under 800 ms", "signal": "p99", "ms": 800 },
+    "spans": [
+      { "hop": "lb", "label": "Client round trip", "value": "{lb-rtt}", "cause": "client-network" },
+      { "hop": "apigee", "label": "Proxy policies", "value": "{apigee-overhead}" },
+      { "hop": "apigee", "label": "Store-profile callout", "signal": "callout", "cause": "callout" },
+      { "hop": "admission", "label": "Cold start", "signal": "cold", "cause": "cold-start" },
+      { "hop": "admission", "label": "Handler", "signal": "handler", "cause": "slow-handler" },
+      { "hop": "dispatch", "label": "Queue at the pods", "signal": "queue", "cause": "saturation" },
+      { "hop": "dispatch", "label": "A pod's work", "signal": "service" },
+      { "hop": "partner", "label": "Partner's reply", "value": "{partner-ms}" },
+      { "hop": "ledger", "label": "Waiting for a connection", "signal": "pool-wait", "cause": "connections" },
+      { "hop": "ledger", "label": "Ledger query", "value": "{sql-query}" },
+      { "hop": "status-cache", "label": "Status read", "value": "{redis-ms}" }
+    ],
+    "costs": [
+      { "label": "Admission kept warm", "value": "{run-min} * {run-cpu} * 24", "unit": "vCPU-hours a day", "about": "The fewest instances times their vCPU, all day." },
+      { "label": "Pods", "value": "{pods-mean} * {gke-cpu} * 24", "unit": "vCPU-hours a day", "about": "The day's average pods times the CPU each requests." }
+    ]
+  },
+  "proposal": {
+    "title": "Warm the floor, give the pods room, cache the profile",
+    "levers": { "run-min": 7, "run-cpu": 2, "run-boost": 1, "gke-max": 16, "gke-target": 60, "gke-cpu": 1, "profile-ttl": 3600 },
+    "why": "The three largest spans at 21:00 are the cold start, the queue at the pods and the callout. Seven instances at two vCPU are what the closing load needs, so none starts cold; pods of a whole vCPU at a 60% target leave each under 0.6 of its CPU; an hour's cache keeps misses under one in a hundred, which is what the p99 needs. Connections stay under the ledger's limit."
+  },
+  "charts": [
+    { "id": "p99", "title": "End to end, p99, over the day", "hop": "lb", "signal": "total", "unit": "ms", "lines": [{ "label": "p99", "tone": "warn", "from": { "signal": "p99" } }], "threshold": "objective" },
+    { "id": "load", "title": "Batch submissions a second", "hop": "lb", "signal": "requests", "unit": "requests/s", "lines": [{ "label": "Load", "tone": "info", "from": { "signal": "load" } }] },
+    { "id": "callout", "title": "Store-profile callout, p50 and p99", "hop": "apigee", "signal": "policy", "unit": "ms", "lines": [{ "label": "p99", "tone": "warn", "from": { "signal": "callout" } }, { "label": "p50", "tone": "good", "from": { "signal": "callout-p50" } }] },
+    { "id": "instances", "title": "Admission's instances: needed and running", "hop": "admission", "signal": "instances", "unit": "instances", "lines": [{ "label": "Needed", "tone": "warn", "from": { "signal": "needed" } }, { "label": "Running", "tone": "good", "from": { "signal": "instances" } }] },
+    { "id": "cold", "title": "Cold start a p99 request waits for", "hop": "admission", "signal": "startup", "unit": "ms", "lines": [{ "label": "Cold start", "tone": "warn", "from": { "signal": "cold" } }] },
+    { "id": "pods", "title": "partner-dispatch: pods and their CPU", "hop": "dispatch", "signal": "cpu-request", "unit": "pods", "lines": [{ "label": "Pods", "tone": "info", "from": { "signal": "pods" } }], "second": { "unit": "share of request", "lines": [{ "label": "CPU of request", "tone": "warn", "from": { "signal": "rho" } }] } },
+    { "id": "queue", "title": "Queue at the pods, p99", "hop": "dispatch", "signal": "cpu-limit", "unit": "ms", "lines": [{ "label": "Queue", "tone": "warn", "from": { "signal": "queue" } }] },
+    { "id": "connections", "title": "Connections asked of the ledger", "hop": "ledger", "signal": "backends", "unit": "connections", "lines": [{ "label": "Asked for", "tone": "info", "from": { "signal": "connections" } }], "threshold": "sql-max" }
+  ],
+  "findings": [
+    {
+      "id": "objective",
+      "hop": "lb",
+      "verdict": "act",
+      "otherwise": "met",
+      "method": "objective",
+      "title": "Closing hour breaks the p99 objective",
+      "title-otherwise": "The p99 objective holds all day",
+      "holds": "{p99-max} > 800",
+      "levers": [],
+      "claim": "The p99 reaches {p99-max} ms at the busiest point, against 800 ms; {p99-over} of the day's points are over it.",
+      "claim-otherwise": "The p99 peaks at {p99-max} ms, under 800 ms at every point of the day.",
+      "charts": ["p99", "load"]
+    },
+    {
+      "id": "cold-starts",
+      "hop": "admission",
+      "verdict": "act",
+      "otherwise": "resolved",
+      "method": "cold-start",
+      "title": "Admission starts instances cold at 21:00",
+      "title-otherwise": "No cold start reaches the p99",
+      "holds": "{cold-peak} > 0",
+      "claim": "At 21:00 the load needs {needed-peak} instances and {run-min} are kept warm, so a request at the p99 waits {cold-peak} ms for a start: {run-startup} ms each, with the startup boost {run-boost-words}.",
+      "claim-otherwise": "The floor of {run-min} warm instances covers the {needed-peak} the closing load needs.",
+      "levers": ["run-min", "run-boost", "run-cpu"],
+      "charts": ["instances", "cold"]
+    },
+    {
+      "id": "pods-saturated",
+      "hop": "dispatch",
+      "verdict": "act",
+      "otherwise": "resolved",
+      "method": "saturation",
+      "title": "partner-dispatch's pods are at their limit",
+      "title-otherwise": "partner-dispatch's pods have room",
+      "holds": "{rho-peak} >= 0.8",
+      "claim": "At 21:00 the autoscaler runs {pods-peak} pods against a most of {gke-max}, each at {rho-peak} of the {gke-cpu} vCPU it requests. A request queues {queue-peak} ms at the p99.",
+      "claim-otherwise": "At 21:00, {pods-peak} pods run at {rho-peak} of their CPU; the p99 queue is {queue-peak} ms.",
+      "levers": ["gke-max", "gke-target", "gke-cpu"],
+      "charts": ["pods", "queue"]
+    },
+    {
+      "id": "callout-tail",
+      "hop": "apigee",
+      "verdict": "act",
+      "otherwise": "resolved",
+      "method": "cache-tail",
+      "title": "The store-profile callout is on every p99 request",
+      "title-otherwise": "The p99 request's profile comes from the cache",
+      "holds": "{callout-peak} > {cached-ms}",
+      "claim": "With the cache at {profile-ttl} s, {miss-share} of requests miss it, so the p99 request waits {callout-peak} ms for the profile service and the p50 {callout-p50-peak} ms. The p99 is served from cache only when misses are under 1%.",
+      "claim-otherwise": "With the cache at {profile-ttl} s, {miss-share} of requests miss it: under 1%, so the p99 request takes the profile from the cache in {callout-peak} ms.",
+      "facts": { "miss-share": { "value": "{profile-refresh} / ({profile-ttl} + {profile-refresh}) * 100", "digits": 1, "unit": "%" } },
+      "levers": ["profile-ttl"],
+      "charts": ["callout"]
+    },
+    {
+      "id": "connections",
+      "hop": "ledger",
+      "verdict": "act",
+      "otherwise": "watch",
+      "method": "connections",
+      "title": "The ledger refuses connections at 21:00",
+      "title-otherwise": "The ledger's connections hold, by a margin",
+      "holds": "{connections-max} > {sql-max} and {sql-pooling} == 0",
+      "claim": "{instances-max} admission instances each open {run-pool} connections: {connections-max} against the ledger's {sql-max}. A refused connection retries after {connect-backoff} ms, which the p99 pays.",
+      "claim-otherwise": "{instances-max} admission instances each open {run-pool} connections: {connections-max} of the ledger's {sql-max}. More warm instances or a larger pool would pass it.",
+      "levers": ["run-pool", "sql-max", "sql-pooling", "run-min"],
+      "charts": ["connections"]
+    },
+    {
+      "id": "client-network",
+      "hop": "lb",
+      "verdict": "expected",
+      "otherwise": "expected",
+      "method": "decompose",
+      "title": "The stores' own networks take 38 ms",
+      "holds": "{lb-rtt} > 0",
+      "claim": "The round trip from the stores to Google's edge is {lb-rtt} ms at the p99: outside the service, and the same whatever is configured behind it.",
+      "levers": [],
+      "charts": ["load"]
+    }
+  ],
+  "verify": [
+    { "id": "no-cold", "title": "Instances are warm before 21:00", "hop": "admission", "signal": "instances", "how": "Active instances at 20:55 on each of the next seven closing days.", "expect": "At least the instances the load needs at 21:00, so startup latency has no sample between 20:55 and 21:15." },
+    { "id": "pods-room", "title": "The pods have room at the busiest hour", "hop": "dispatch", "signal": "cpu-request", "how": "The pods' CPU of their request at 21:00, each closing day.", "expect": "Under 0.8, with the autoscaler below its most pods." },
+    { "id": "p99-held", "title": "The objective holds at closing", "hop": "lb", "signal": "total", "how": "Total latency at the p99 by the hour, seven closing days after the apply.", "expect": "Under 800 ms every hour; the level-shift method dates the drop to the apply." }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "$schema": "../../contracts/inventory.draft.schema.json",
+ "id": "retail-closing-hour",
+ "title": "Retail closing hour: its icons in solids",
+ "about": "Every icon the Retail closing hour infographic draws on its cards, stood up as a SolidCraft object in its card's tone and named by its card: the inventory a simulation of the closing day stands its world with.",
+ "from": { "infographic": "retail-closing-hour" },
+ "acts": {
+  "glyph:stack-poster/clock": [{ "label": "The hands go round", "shapes": [2], "turn": 360, "about": [12, 12], "axis": "z" }],
+  "glyph:stack-poster/refresh": [{ "label": "The arrows go round", "shapes": [1, 2, 3, 4], "turn": -360, "about": [12, 12], "axis": "z" }],
+  "art:situation-icon-timeout": [{ "label": "The elapsed hand sweeps", "shapes": ["Elapsed time"], "turn": 360, "about": [64, 68.8], "axis": "z" }],
+  "art:situation-icon-retention": [{ "label": "The retention clock runs", "shapes": ["Retention clock hands"], "turn": 360, "about": [78.4, 78.4], "axis": "z" }],
+  "art:situation-icon-regions": [{ "label": "The globe turns", "shapes": ["Meridians"], "turn": 360, "about": [64, 64], "axis": "y" }]
+ }
+}

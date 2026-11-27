@@ -1,0 +1,21 @@
+/* The review page of designs/icon-3d: the app's own tokens (public/css/site.css), laid out as the other designs' review pages are. */
+.i3-page { background: var(--bg); color: var(--text); }
+.i3-main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
+.i3-head h1 { margin: 6px 0 10px; }
+.i3-head p { max-width: 72ch; color: var(--text-2, var(--text)); line-height: 1.55; }
+.i3-badge { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent, #8b9cff); margin: 0; }
+.i3-steps { max-width: 72ch; padding-left: 20px; line-height: 1.6; }
+.i3-steps li { margin: 4px 0; }
+.i3-card { margin-top: 28px; padding: 20px 22px; border: 1px solid var(--line, rgba(255, 255, 255, 0.12)); border-radius: 14px; background: var(--bg-2, rgba(255, 255, 255, 0.03)); }
+.i3-card h2 { margin: 0 0 6px; }
+.i3-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+.i3-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.i3-tile { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid var(--line, rgba(255, 255, 255, 0.1)); border-radius: 12px; min-width: 0; }
+.i3-open { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; border-radius: 10px; }
+.i3-open:hover .i3-name, .i3-open:focus-visible .i3-name { text-decoration: underline; }
+.i3-open:focus-visible { outline: 2px solid var(--accent, #8b9cff); outline-offset: 3px; }
+.i3-icon { flex: none; width: 52px; height: 52px; padding: 8px; border-radius: 50%; background: var(--i3-halo); box-sizing: border-box; }
+.i3-icon svg { display: block; width: 100%; height: 100%; }
+.i3-name { font-weight: 600; }
+.i3-quiet { color: var(--text-3, var(--muted, #9aa3b2)); font-size: 12.5px; overflow-wrap: anywhere; }
+.i3-found { color: var(--warn, #f0b429); }

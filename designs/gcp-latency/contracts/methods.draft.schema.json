@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/gcp-latency/methods.draft.json",
+  "title": "How the workbench reasons",
+  "description": "Each method a finding may name: what it reads, the rule it applies in words, the policy values the rule uses (never literals in code), whether it runs on observed exports or on a case's model, and the command that runs it. An observed method's arithmetic is gcp-api-traffic.mjs's; a model method's is the case's own formulas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["methods"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string" },
+    "methods": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["label", "glyph", "reads", "rule", "policy", "basis", "tool"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1 },
+          "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "reads": { "type": "string", "minLength": 1 },
+          "rule": { "type": "string", "minLength": 1 },
+          "policy": { "type": "object", "additionalProperties": { "type": "number" } },
+          "basis": { "enum": ["observed", "model"] },
+          "tool": { "type": "string", "pattern": "^node designs/gcp-latency/scripts/[a-z-]+\\.mjs" }
+        }
+      }
+    }
+  }
+}

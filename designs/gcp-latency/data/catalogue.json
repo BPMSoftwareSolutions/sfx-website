@@ -1,0 +1,871 @@
+{
+  "$schema": "../contracts/catalogue.draft.schema.json",
+  "about": "Every Google Cloud product a request can pass through, as data: the latency signals it emits in Cloud Monitoring, the causes of latency it is known for, and the settings that change them, each with the place in the infrastructure code that holds it. A product is added here, with no code. Metric names were checked against Google's metrics lists on 2026-11-27.",
+  "kinds": {
+    "distribution": {
+      "perSeriesAligner": "ALIGN_DELTA",
+      "crossSeriesReducer": "REDUCE_PERCENTILE_99",
+      "about": "A distribution, read at its p99 across the series."
+    },
+    "percentile": {
+      "perSeriesAligner": "ALIGN_MEAN",
+      "crossSeriesReducer": "REDUCE_MAX",
+      "about": "A percentile gauge, its worst series."
+    },
+    "gauge": {
+      "perSeriesAligner": "ALIGN_MEAN",
+      "crossSeriesReducer": "REDUCE_MEAN",
+      "about": "A gauge, averaged across the series."
+    },
+    "count": {
+      "perSeriesAligner": "ALIGN_RATE",
+      "crossSeriesReducer": "REDUCE_SUM",
+      "about": "A count, as a rate summed across the series."
+    }
+  },
+  "resources": {
+    "https_lb_rule": "resource.labels.backend_target_name = \"{name}\"",
+    "apigee.googleapis.com/Proxy": "resource.labels.proxy_name = \"{name}\"",
+    "apigee.googleapis.com/ProxyV2": "resource.labels.proxy_name = \"{name}\"",
+    "apigee.googleapis.com/Target": "resource.labels.proxy_name = \"{name}\"",
+    "cloud_run_revision": "resource.labels.service_name = \"{name}\"",
+    "k8s_container": "resource.labels.container_name = \"{name}\"",
+    "prometheus_target": "metric.labels.container = \"{name}\"",
+    "cloudsql_database": "resource.labels.database_id = ends_with(\":{name}\")",
+    "cloudsql_instance_database": "resource.labels.resource_id = ends_with(\":{name}\")",
+    "redis_instance": "resource.labels.instance_id = ends_with(\"/{name}\")",
+    "consumed_api": "resource.labels.service = \"{name}\"",
+    "api": "resource.labels.service = \"{name}\""
+  },
+  "families": {
+    "client": {
+      "label": "Callers",
+      "glyph": "person-required"
+    },
+    "edge": {
+      "label": "Edge",
+      "glyph": "globe"
+    },
+    "gateway": {
+      "label": "API gateway",
+      "glyph": "shield"
+    },
+    "compute": {
+      "label": "Compute",
+      "glyph": "cube"
+    },
+    "workload": {
+      "label": "Pods",
+      "glyph": "cluster"
+    },
+    "data": {
+      "label": "Data",
+      "glyph": "database"
+    },
+    "google-api": {
+      "label": "Google APIs",
+      "glyph": "cloud"
+    },
+    "control-plane": {
+      "label": "Google-managed controllers",
+      "glyph": "reconcile"
+    }
+  },
+  "products": {
+    "store-client": {
+      "title": "Store terminals",
+      "short": "Stores",
+      "family": "client",
+      "glyph": "company",
+      "role": "The point-of-sale clients that submit a batch at closing.",
+      "signals": {},
+      "levers": {},
+      "causes": {}
+    },
+    "load-balancer": {
+      "title": "External Application Load Balancer",
+      "short": "Load balancer",
+      "family": "edge",
+      "mark": "mark-google-cloud",
+      "glyph": "route",
+      "role": "Ends TLS at Google's edge, close to the client, and sends each request to a backend service.",
+      "signals": {
+        "total": {
+          "label": "Total latency",
+          "metric": "loadbalancing.googleapis.com/https/total_latencies",
+          "resource": "https_lb_rule",
+          "kind": "distribution",
+          "unit": "ms",
+          "about": "From the first byte of the request to the last byte of the response, as the load balancer sees them."
+        },
+        "backend": {
+          "label": "Backend latency",
+          "metric": "loadbalancing.googleapis.com/https/backend_latencies",
+          "resource": "https_lb_rule",
+          "kind": "distribution",
+          "unit": "ms",
+          "about": "From the request sent to the backend to the last byte of its response: everything behind the load balancer."
+        },
+        "rtt": {
+          "label": "Client round trip",
+          "metric": "loadbalancing.googleapis.com/https/frontend_tcp_rtt",
+          "resource": "https_lb_rule",
+          "kind": "distribution",
+          "unit": "ms",
+          "about": "The smoothed TCP round trip between the client and the edge: the client's network, not the service."
+        },
+        "requests": {
+          "label": "Requests",
+          "metric": "loadbalancing.googleapis.com/https/request_count",
+          "resource": "https_lb_rule",
+          "kind": "count",
+          "unit": "1",
+          "about": "Requests by response code class and cache result."
+        }
+      },
+      "levers": {
+        "timeout": {
+          "label": "Backend timeout",
+          "unit": "s",
+          "glyph": "clock",
+          "about": "How long the load balancer waits for the backend before it answers 502. It bounds the worst case; it does not make a request faster.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_compute_backend_service",
+            "attribute": "timeout_sec",
+            "format": "number"
+          },
+          "range": {
+            "min": 1,
+            "max": 300,
+            "step": 1
+          }
+        },
+        "cdn": {
+          "label": "Cloud CDN",
+          "glyph": "layers",
+          "about": "Serves cacheable responses from the edge. A batch submission is a POST, which Cloud CDN does not cache.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_compute_backend_service",
+            "attribute": "enable_cdn",
+            "format": "bool"
+          },
+          "options": [
+            0,
+            1
+          ]
+        }
+      },
+      "causes": {
+        "client-network": {
+          "label": "The client's network",
+          "about": "A long round trip between the client and Google's edge. It is outside the service; only placing the edge nearer the clients moves it.",
+          "reads": [
+            "rtt"
+          ],
+          "levers": []
+        }
+      }
+    },
+    "apigee": {
+      "title": "Apigee X",
+      "short": "Apigee",
+      "family": "gateway",
+      "mark": "mark-google-cloud",
+      "glyph": "shield",
+      "role": "Runs the API proxy: keys, quotas, spike arrest and the policies the proxy declares, then calls the target.",
+      "signals": {
+        "proxy": {
+          "label": "Proxy latency",
+          "metric": "apigee.googleapis.com/proxy/latencies",
+          "resource": "apigee.googleapis.com/Proxy",
+          "kind": "distribution",
+          "unit": "ms",
+          "about": "The whole exchange through the proxy, its policies and the target together (beta metric)."
+        },
+        "target": {
+          "label": "Target latency",
+          "metric": "apigee.googleapis.com/target/latencies",
+          "resource": "apigee.googleapis.com/Target",
+          "kind": "distribution",
+          "unit": "ms",
+          "about": "The time the target took to answer the proxy (beta metric). The proxy's own time is the difference."
+        },
+        "policy": {
+          "label": "Policy latency",
+          "metric": "apigee.googleapis.com/policyv2/latencies_percentile",
+          "resource": "apigee.googleapis.com/ProxyV2",
+          "kind": "percentile",
+          "unit": "ms",
+          "about": "Each policy's time at a percentile, as a gauge (beta metric). A service callout's wait shows here."
+        }
+      },
+      "levers": {
+        "response-cache-ttl": {
+          "label": "Response cache",
+          "unit": "s",
+          "glyph": "history",
+          "about": "How long a ResponseCache policy keeps a callout's answer (ExpirySettings/TimeoutInSeconds). Zero is no cache. A cache moves the p99 only when fewer than one request in a hundred misses it.",
+          "iac": {
+            "tool": "apigee-bundle",
+            "file": "apiproxy/policies/RC-store-profile.xml",
+            "element": "ResponseCache/ExpirySettings/TimeoutInSeconds",
+            "format": "number",
+            "absent-at": 0
+          },
+          "options": [
+            0,
+            60,
+            300,
+            3600
+          ]
+        },
+        "io-timeout": {
+          "label": "Target read timeout",
+          "unit": "ms",
+          "glyph": "hourglass",
+          "about": "How long the proxy waits for the target's answer (io.timeout.millis, 55000 by default). It bounds the worst case; it does not move the p99.",
+          "iac": {
+            "tool": "apigee-bundle",
+            "file": "apiproxy/targets/default.xml",
+            "element": "TargetEndpoint/HTTPTargetConnection/Properties",
+            "property": "io.timeout.millis",
+            "format": "number"
+          },
+          "range": {
+            "min": 1000,
+            "max": 120000,
+            "step": 1000
+          }
+        }
+      },
+      "causes": {
+        "callout": {
+          "label": "A service callout on every request",
+          "about": "A policy that calls another service before the target waits for that call each time. Cached, it waits only on a miss.",
+          "reads": [
+            "policy"
+          ],
+          "levers": [
+            "response-cache-ttl"
+          ]
+        },
+        "slow-target": {
+          "label": "The target is slow",
+          "about": "Target latency close to proxy latency: the time is behind Apigee, in the service it calls.",
+          "reads": [
+            "target",
+            "proxy"
+          ],
+          "levers": []
+        }
+      }
+    },
+    "api-gateway": {
+      "title": "API Gateway",
+      "short": "API Gateway",
+      "family": "gateway",
+      "mark": "mark-google-cloud",
+      "glyph": "shield",
+      "role": "A managed gateway for an OpenAPI description: keys and authentication, then the backend.",
+      "signals": {
+        "latency": {
+          "label": "Request latency",
+          "metric": "serviceruntime.googleapis.com/api/request_latencies",
+          "resource": "api",
+          "kind": "distribution",
+          "unit": "s",
+          "about": "The gateway's managed service, as Service Infrastructure records it."
+        }
+      },
+      "levers": {
+        "deadline": {
+          "label": "Backend deadline",
+          "unit": "s",
+          "glyph": "clock",
+          "about": "The x-google-backend deadline in the API's OpenAPI document.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_api_gateway_api_config",
+            "attribute": "openapi_documents.document.contents",
+            "format": "string"
+          },
+          "range": {
+            "min": 1,
+            "max": 300,
+            "step": 1
+          }
+        }
+      },
+      "causes": {}
+    },
+    "cloud-run": {
+      "title": "Cloud Run",
+      "short": "Cloud Run",
+      "family": "compute",
+      "mark": "mark-google-cloud",
+      "glyph": "bolt",
+      "role": "Runs a container per request load, scaling instances out and in, to zero unless told otherwise.",
+      "signals": {
+        "latency": {
+          "label": "Request latency",
+          "metric": "run.googleapis.com/request_latencies",
+          "resource": "cloud_run_revision",
+          "kind": "distribution",
+          "unit": "ms",
+          "about": "From the request reaching the revision to its response leaving it."
+        },
+        "startup": {
+          "label": "Startup latency",
+          "metric": "run.googleapis.com/container/startup_latencies",
+          "resource": "cloud_run_revision",
+          "kind": "distribution",
+          "unit": "ms",
+          "about": "How long a new instance took to start (beta metric). A request that waits for one pays it."
+        },
+        "instances": {
+          "label": "Instances",
+          "metric": "run.googleapis.com/container/instance_count",
+          "resource": "cloud_run_revision",
+          "kind": "gauge",
+          "unit": "1",
+          "about": "Instances by state, active or idle."
+        },
+        "concurrency": {
+          "label": "Requests an instance holds",
+          "metric": "run.googleapis.com/container/max_request_concurrencies",
+          "resource": "cloud_run_revision",
+          "kind": "distribution",
+          "unit": "1",
+          "about": "The most requests each instance held at once."
+        },
+        "cpu": {
+          "label": "CPU",
+          "metric": "run.googleapis.com/container/cpu/utilizations",
+          "resource": "cloud_run_revision",
+          "kind": "distribution",
+          "unit": "%",
+          "about": "The share of its CPU each instance used."
+        }
+      },
+      "levers": {
+        "min-instances": {
+          "label": "Fewest instances",
+          "unit": "instances",
+          "glyph": "layers",
+          "about": "Instances Cloud Run keeps started and ready, whatever the load. Google: “you can set a minimum number of instances to avoid slow container start times and reduce service latency.” They are billed while idle.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_cloud_run_v2_service",
+            "attribute": "template.scaling.min_instance_count",
+            "format": "number"
+          },
+          "range": {
+            "min": 0,
+            "max": 40,
+            "step": 1
+          }
+        },
+        "max-instances": {
+          "label": "Most instances",
+          "unit": "instances",
+          "glyph": "stages",
+          "about": "The most instances Cloud Run starts. Past it, requests wait for a free slot.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_cloud_run_v2_service",
+            "attribute": "template.scaling.max_instance_count",
+            "format": "number"
+          },
+          "range": {
+            "min": 1,
+            "max": 100,
+            "step": 1
+          }
+        },
+        "concurrency": {
+          "label": "Requests an instance holds",
+          "unit": "requests",
+          "glyph": "parallel",
+          "about": "How many requests one instance takes at once (80 by default with a whole vCPU). Fewer means more instances for the same load.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_cloud_run_v2_service",
+            "attribute": "template.max_instance_request_concurrency",
+            "format": "number"
+          },
+          "range": {
+            "min": 1,
+            "max": 80,
+            "step": 1
+          }
+        },
+        "cpu": {
+          "label": "vCPU an instance",
+          "unit": "vCPU",
+          "glyph": "gauge",
+          "about": "The CPU limit of each instance. A CPU-bound handler finishes sooner with more.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_cloud_run_v2_service",
+            "attribute": "template.containers.resources.limits",
+            "key": "cpu",
+            "format": "string"
+          },
+          "options": [
+            1,
+            2,
+            4
+          ]
+        },
+        "startup-boost": {
+          "label": "Startup CPU boost",
+          "glyph": "bolt",
+          "about": "Google: “provides additional CPU during instance startup time and for 10 seconds after the instance has started.” A start is shorter; it still happens.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_cloud_run_v2_service",
+            "attribute": "template.containers.resources.startup_cpu_boost",
+            "format": "bool"
+          },
+          "options": [
+            0,
+            1
+          ]
+        },
+        "db-pool": {
+          "label": "Database connections an instance opens",
+          "unit": "connections",
+          "glyph": "plug",
+          "about": "The service's own pool size, set by an environment variable. Every instance opens this many, so instances times pool must stay under the database's limit.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_cloud_run_v2_service",
+            "attribute": "template.containers.env",
+            "match": {
+              "name": "DB_POOL_MAX"
+            },
+            "field": "value",
+            "format": "string"
+          },
+          "range": {
+            "min": 1,
+            "max": 20,
+            "step": 1
+          }
+        }
+      },
+      "causes": {
+        "cold-start": {
+          "label": "Cold starts while scaling out",
+          "about": "A request that arrives while the instance it lands on is still starting waits for the start.",
+          "reads": [
+            "startup",
+            "instances"
+          ],
+          "levers": [
+            "min-instances",
+            "startup-boost",
+            "cpu"
+          ]
+        },
+        "slow-handler": {
+          "label": "A CPU-bound handler",
+          "about": "The handler's own time, which more CPU shortens when it is CPU-bound.",
+          "reads": [
+            "latency",
+            "cpu"
+          ],
+          "levers": [
+            "cpu"
+          ]
+        }
+      }
+    },
+    "gke-workload": {
+      "title": "Pods on GKE Autopilot",
+      "short": "Pods",
+      "family": "workload",
+      "mark": "mark-kubernetes",
+      "glyph": "cluster",
+      "role": "A Deployment's pods behind a Service, scaled by a HorizontalPodAutoscaler on their CPU.",
+      "signals": {
+        "cpu-limit": {
+          "label": "CPU of its limit",
+          "metric": "kubernetes.io/container/cpu/limit_utilization",
+          "resource": "k8s_container",
+          "kind": "gauge",
+          "unit": "1",
+          "about": "CPU used over the container's limit; near 1, the container is throttled."
+        },
+        "cpu-request": {
+          "label": "CPU of its request",
+          "metric": "kubernetes.io/container/cpu/request_utilization",
+          "resource": "k8s_container",
+          "kind": "gauge",
+          "unit": "1",
+          "about": "CPU used over what the pod requests: what the autoscaler compares with its target."
+        },
+        "throttled": {
+          "label": "Throttled periods",
+          "metric": "prometheus.googleapis.com/container_cpu_cfs_throttled_periods_total/counter",
+          "resource": "prometheus_target",
+          "kind": "count",
+          "unit": "1",
+          "about": "CPU periods the kernel held the container back, from GKE's cAdvisor metrics package."
+        },
+        "restarts": {
+          "label": "Restarts",
+          "metric": "kubernetes.io/container/restart_count",
+          "resource": "k8s_container",
+          "kind": "count",
+          "unit": "1",
+          "about": "Container restarts."
+        }
+      },
+      "levers": {
+        "min-replicas": {
+          "label": "Fewest pods",
+          "unit": "pods",
+          "glyph": "layers",
+          "about": "The autoscaler's minimum replicas.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "kubernetes",
+            "resource": "kubernetes_horizontal_pod_autoscaler_v2",
+            "attribute": "spec.min_replicas",
+            "format": "number"
+          },
+          "range": {
+            "min": 1,
+            "max": 50,
+            "step": 1
+          }
+        },
+        "max-replicas": {
+          "label": "Most pods",
+          "unit": "pods",
+          "glyph": "stages",
+          "about": "The autoscaler's maximum replicas. At it, the load queues on the pods it has.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "kubernetes",
+            "resource": "kubernetes_horizontal_pod_autoscaler_v2",
+            "attribute": "spec.max_replicas",
+            "format": "number"
+          },
+          "range": {
+            "min": 1,
+            "max": 100,
+            "step": 1
+          }
+        },
+        "target": {
+          "label": "Scale out at CPU",
+          "unit": "% of request",
+          "glyph": "target",
+          "about": "The autoscaler adds a pod when the pods' average CPU passes this share of what they request.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "kubernetes",
+            "resource": "kubernetes_horizontal_pod_autoscaler_v2",
+            "attribute": "spec.metric.resource.target.average_utilization",
+            "format": "number"
+          },
+          "range": {
+            "min": 30,
+            "max": 95,
+            "step": 5
+          }
+        },
+        "cpu-request": {
+          "label": "CPU a pod requests",
+          "unit": "vCPU",
+          "glyph": "gauge",
+          "about": "On Autopilot the request is what a pod gets. A CPU-bound request finishes sooner with more.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "kubernetes",
+            "resource": "kubernetes_deployment_v1",
+            "attribute": "spec.template.spec.container.resources.requests",
+            "key": "cpu",
+            "format": "millicores"
+          },
+          "options": [
+            0.25,
+            0.5,
+            1,
+            2
+          ]
+        },
+        "compute-class": {
+          "label": "Compute class",
+          "glyph": "blocks",
+          "about": "The Autopilot compute class the pods ask for by the node selector cloud.google.com/compute-class.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "kubernetes",
+            "resource": "kubernetes_deployment_v1",
+            "attribute": "spec.template.spec.node_selector",
+            "key": "cloud.google.com/compute-class",
+            "format": "string"
+          },
+          "options": [
+            "Balanced",
+            "Scale-Out"
+          ]
+        }
+      },
+      "causes": {
+        "saturation": {
+          "label": "Pods at their limit",
+          "about": "The autoscaler at its most pods while the pods run near their CPU: each request queues behind the others.",
+          "reads": [
+            "cpu-request",
+            "cpu-limit",
+            "throttled"
+          ],
+          "levers": [
+            "max-replicas",
+            "target",
+            "cpu-request"
+          ]
+        }
+      }
+    },
+    "gke-cluster": {
+      "title": "Google Kubernetes Engine (Autopilot)",
+      "short": "GKE",
+      "family": "compute",
+      "mark": "mark-kubernetes",
+      "glyph": "cluster",
+      "role": "The cluster: its control plane, its nodes, and the Google-managed controllers that keep them.",
+      "signals": {},
+      "levers": {
+        "release-channel": {
+          "label": "Release channel",
+          "glyph": "release",
+          "about": "How soon the cluster takes new versions of GKE and of its managed controllers.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_container_cluster",
+            "attribute": "release_channel.channel",
+            "format": "string"
+          },
+          "options": [
+            "RAPID",
+            "REGULAR",
+            "STABLE"
+          ]
+        }
+      },
+      "causes": {}
+    },
+    "cloud-sql": {
+      "title": "Cloud SQL for PostgreSQL",
+      "short": "Cloud SQL",
+      "family": "data",
+      "mark": "mark-postgresql",
+      "glyph": "database",
+      "role": "The authoritative store, reached through a pool of connections each client opens.",
+      "signals": {
+        "backends": {
+          "label": "Connections",
+          "metric": "cloudsql.googleapis.com/database/postgresql/num_backends",
+          "resource": "cloudsql_database",
+          "kind": "gauge",
+          "unit": "1",
+          "about": "Connections open to the database."
+        },
+        "cpu": {
+          "label": "CPU",
+          "metric": "cloudsql.googleapis.com/database/cpu/utilization",
+          "resource": "cloudsql_database",
+          "kind": "gauge",
+          "unit": "%",
+          "about": "The share of its CPU the instance used."
+        },
+        "query": {
+          "label": "Query latency",
+          "metric": "cloudsql.googleapis.com/database/postgresql/insights/aggregate/latencies",
+          "resource": "cloudsql_instance_database",
+          "kind": "distribution",
+          "unit": "us",
+          "about": "Query time from Query Insights, in microseconds."
+        }
+      },
+      "levers": {
+        "max-connections": {
+          "label": "Most connections",
+          "unit": "connections",
+          "glyph": "plug",
+          "about": "The database flag max_connections. More connections cost the instance memory.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_sql_database_instance",
+            "attribute": "settings.database_flags",
+            "match": {
+              "name": "max_connections"
+            },
+            "field": "value",
+            "format": "string"
+          },
+          "range": {
+            "min": 25,
+            "max": 1000,
+            "step": 25
+          }
+        },
+        "pooling": {
+          "label": "Managed connection pooling",
+          "glyph": "rows",
+          "about": "Cloud SQL pools connections for its clients (settings.connection_pool_config). It needs the Enterprise Plus edition.",
+          "requires": {
+            "fact": "sql-edition",
+            "is": "ENTERPRISE_PLUS",
+            "otherwise": "This instance is the Enterprise edition: managed pooling needs Enterprise Plus."
+          },
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_sql_database_instance",
+            "attribute": "settings.connection_pool_config.connection_pooling_enabled",
+            "format": "bool"
+          },
+          "options": [
+            0,
+            1
+          ]
+        }
+      },
+      "causes": {
+        "connections": {
+          "label": "More connections asked for than allowed",
+          "about": "Every instance of every client opens its pool. Past max_connections a new connection is refused and the client retries.",
+          "reads": [
+            "backends"
+          ],
+          "levers": [
+            "max-connections",
+            "pooling"
+          ]
+        }
+      }
+    },
+    "memorystore": {
+      "title": "Memorystore for Redis",
+      "short": "Memorystore",
+      "family": "data",
+      "mark": "mark-redis",
+      "glyph": "bolt",
+      "role": "A cache in front of the store for reads that tolerate a little staleness.",
+      "signals": {
+        "per-call": {
+          "label": "Time a call",
+          "metric": "redis.googleapis.com/commands/usec_per_call",
+          "resource": "redis_instance",
+          "kind": "gauge",
+          "unit": "us",
+          "about": "Each command's average time, in microseconds."
+        },
+        "cpu-seconds": {
+          "label": "CPU seconds",
+          "metric": "redis.googleapis.com/stats/cpu_utilization",
+          "resource": "redis_instance",
+          "kind": "count",
+          "unit": "s",
+          "about": "CPU seconds the instance used: a quantity, not a share."
+        }
+      },
+      "levers": {
+        "tier": {
+          "label": "Tier",
+          "glyph": "layers",
+          "about": "BASIC, one node; STANDARD_HA, a replica that takes over.",
+          "iac": {
+            "tool": "opentofu",
+            "provider": "google",
+            "resource": "google_redis_instance",
+            "attribute": "tier",
+            "format": "string"
+          },
+          "options": [
+            "BASIC",
+            "STANDARD_HA"
+          ]
+        }
+      },
+      "causes": {}
+    },
+    "compute-api": {
+      "title": "Compute Engine API",
+      "short": "Compute API",
+      "family": "google-api",
+      "mark": "mark-google-cloud",
+      "glyph": "cloud",
+      "role": "Google's API for the project's networks, disks, instances and load balancing, which controllers call to keep them as declared.",
+      "signals": {
+        "requests": {
+          "label": "Requests",
+          "metric": "serviceruntime.googleapis.com/api/request_count",
+          "resource": "consumed_api",
+          "kind": "count",
+          "unit": "1",
+          "about": "Calls the project made to the API, by method, response code and credential."
+        },
+        "latency": {
+          "label": "Request latency",
+          "metric": "serviceruntime.googleapis.com/api/request_latencies",
+          "resource": "consumed_api",
+          "kind": "distribution",
+          "unit": "s",
+          "about": "Each call's time inside Google's API, in seconds; its buckets are powers of two in microseconds."
+        }
+      },
+      "levers": {},
+      "causes": {
+        "expected-probe": {
+          "label": "A controller that expects not found",
+          "about": "A health check that fetches something which should not exist and treats the 404 as healthy.",
+          "reads": [
+            "requests"
+          ],
+          "levers": []
+        }
+      }
+    },
+    "gke-controller": {
+      "title": "A GKE-managed controller",
+      "short": "Controller",
+      "family": "control-plane",
+      "mark": "mark-kubernetes",
+      "glyph": "reconcile",
+      "role": "A controller Google runs for the cluster, calling Google's APIs as its service agent on a timer of its own.",
+      "signals": {},
+      "levers": {},
+      "causes": {}
+    },
+    "partner": {
+      "title": "Settlement partner API",
+      "short": "Partner",
+      "family": "client",
+      "glyph": "globe",
+      "role": "The partner's own API, outside Google Cloud: seen only as the span of the call to it.",
+      "signals": {},
+      "levers": {},
+      "causes": {}
+    }
+  }
+}

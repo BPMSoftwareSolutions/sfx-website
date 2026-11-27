@@ -1,0 +1,589 @@
+{
+  "$schema": "../../contracts/case.draft.schema.json",
+  "id": "compute-api-404",
+  "title": "Compute Engine API: 120 not-found answers an hour",
+  "service": "GKE Autopilot cluster sfx-development, us-east4",
+  "project": "sidefx-514513",
+  "symptom": "One call in eight to the Compute Engine API answers 404, every hour, for two weeks, and successful calls fell by about 30 an hour after Nov 20.",
+  "basis": "observed",
+  "observed": {
+    "by": "Cloud Monitoring exports the owner downloaded from Metrics Explorer",
+    "exports": {
+      "traffic": {
+        "file": "designs/learning-studio/Traffic_by_response_code.csv",
+        "sha256": "1a869d14d7c34d17dbc0c32e132bcf1685a3b1fd1bc27a69cec0063772978531",
+        "query": "codes"
+      },
+      "methods": {
+        "file": "designs/learning-studio/Latency_by_API_method_(median).csv",
+        "sha256": "a691aeddaceee01c46de36b62f96c8583aeda46c297e748a2a1befc85ea1c329",
+        "query": "methods"
+      },
+      "overall": {
+        "file": "designs/learning-studio/Overall_latency.zip",
+        "sha256": "120d80331aa8e6b5bad8a4930bffd9eb185e0223f7e738fd5033eb2302b564ad",
+        "query": "overall"
+      }
+    }
+  },
+  "iac": {
+    "revision": "infra/gcp-integration/revision-1c",
+    "basis": "applied 2026-11-12; no change since"
+  },
+  "queries": {
+    "codes": {
+      "label": "Calls an hour by response code",
+      "metric": "serviceruntime.googleapis.com/api/request_count",
+      "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_count\" AND resource.type=\"consumed_api\" AND resource.labels.service=\"compute.googleapis.com\"",
+      "alignmentPeriod": "3600s",
+      "perSeriesAligner": "ALIGN_RATE",
+      "crossSeriesReducer": "REDUCE_SUM",
+      "groupByFields": [
+        "metric.labels.response_code"
+      ],
+      "promql": "sum by (response_code) (rate(serviceruntime_googleapis_com:api_request_count{monitored_resource=\"consumed_api\", service=\"compute.googleapis.com\"}[1h])) * 3600"
+    },
+    "methods": {
+      "label": "Median latency by method",
+      "metric": "serviceruntime.googleapis.com/api/request_latencies",
+      "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_latencies\" AND resource.type=\"consumed_api\" AND resource.labels.service=\"compute.googleapis.com\"",
+      "alignmentPeriod": "3600s",
+      "perSeriesAligner": "ALIGN_DELTA",
+      "crossSeriesReducer": "REDUCE_PERCENTILE_50",
+      "groupByFields": [
+        "resource.labels.method"
+      ]
+    },
+    "overall": {
+      "label": "p50, p95 and p99 over every method",
+      "metric": "serviceruntime.googleapis.com/api/request_latencies",
+      "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_latencies\" AND resource.type=\"consumed_api\" AND resource.labels.service=\"compute.googleapis.com\"",
+      "alignmentPeriod": "3600s",
+      "perSeriesAligner": "ALIGN_DELTA",
+      "crossSeriesReducer": "REDUCE_PERCENTILE_50 · _95 · _99",
+      "groupByFields": []
+    },
+    "settle": {
+      "label": "The export that settles who calls",
+      "metric": "serviceruntime.googleapis.com/api/request_count",
+      "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_count\" AND resource.type=\"consumed_api\" AND resource.labels.service=\"compute.googleapis.com\"",
+      "alignmentPeriod": "3600s",
+      "perSeriesAligner": "ALIGN_RATE",
+      "crossSeriesReducer": "REDUCE_SUM",
+      "groupByFields": [
+        "resource.labels.method",
+        "metric.labels.response_code",
+        "resource.labels.credential_id"
+      ]
+    }
+  },
+  "path": {
+    "columns": [
+      [
+        "ingress-probe",
+        "pd-csi",
+        "psc-endpoint",
+        "subnet-reader"
+      ],
+      [
+        "compute-api"
+      ]
+    ],
+    "hops": {
+      "ingress-probe": {
+        "product": "gke-controller",
+        "name": "Ingress controller",
+        "detail": "GLBC SystemHealth permission probe",
+        "methods": [
+          "compute.v1.BackendServicesService.Get"
+        ]
+      },
+      "pd-csi": {
+        "product": "gke-controller",
+        "name": "PD CSI driver",
+        "detail": "csi-attacher reconcile, each minute, 3 zones",
+        "methods": [
+          "compute.v1.DisksService.List",
+          "compute.v1.RegionDisksService.List"
+        ]
+      },
+      "psc-endpoint": {
+        "product": "gke-controller",
+        "name": "Private endpoint",
+        "detail": "the control plane's PSC forwarding rule and address (by elimination)",
+        "methods": [
+          "compute.v1.RegionForwardingRulesService.Get",
+          "compute.v1.RegionAddressesService.Get"
+        ]
+      },
+      "subnet-reader": {
+        "product": "gke-controller",
+        "name": "Unidentified",
+        "detail": "read the subnetwork every 2 minutes until Nov 20",
+        "methods": [
+          "compute.v1.SubnetworksService.Get"
+        ]
+      },
+      "compute-api": {
+        "product": "compute-api",
+        "name": "compute.googleapis.com",
+        "detail": "as the project's consumed API"
+      }
+    },
+    "edges": [
+      {
+        "from": "ingress-probe",
+        "to": "compute-api"
+      },
+      {
+        "from": "pd-csi",
+        "to": "compute-api"
+      },
+      {
+        "from": "psc-endpoint",
+        "to": "compute-api"
+      },
+      {
+        "from": "subnet-reader",
+        "to": "compute-api"
+      }
+    ]
+  },
+  "charts": [
+    {
+      "id": "codes",
+      "title": "Calls an hour by response code",
+      "hop": "compute-api",
+      "signal": "requests",
+      "query": "codes",
+      "unit": "calls an hour",
+      "lines": [
+        {
+          "label": "200",
+          "tone": "good",
+          "from": {
+            "export": "traffic",
+            "series": "response_code=200",
+            "as": "hourly"
+          }
+        },
+        {
+          "label": "404",
+          "tone": "warn",
+          "from": {
+            "export": "traffic",
+            "series": "response_code=404",
+            "as": "hourly"
+          }
+        }
+      ],
+      "marks": [
+        {
+          "finding": "nov20-drop"
+        }
+      ]
+    },
+    {
+      "id": "beat",
+      "title": "The 404s against a 30-second beat",
+      "hop": "ingress-probe",
+      "signal": "requests",
+      "query": "codes",
+      "unit": "calls ahead of the beat",
+      "lines": [
+        {
+          "label": "Running drift",
+          "tone": "warn",
+          "from": {
+            "export": "traffic",
+            "series": "response_code=404",
+            "as": "drift"
+          }
+        }
+      ],
+      "of": "compute-api"
+    },
+    {
+      "id": "probe",
+      "title": "BackendServicesService.Get, calls an hour its median allows",
+      "hop": "ingress-probe",
+      "signal": "latency",
+      "query": "methods",
+      "unit": "calls an hour (least)",
+      "lines": [
+        {
+          "label": "Get",
+          "tone": "warn",
+          "from": {
+            "export": "methods",
+            "series": "compute.v1.BackendServicesService.Get",
+            "as": "calls"
+          }
+        }
+      ],
+      "of": "compute-api"
+    },
+    {
+      "id": "disks",
+      "title": "Disk lists, calls an hour their medians allow",
+      "hop": "pd-csi",
+      "signal": "latency",
+      "query": "methods",
+      "unit": "calls an hour (least)",
+      "lines": [
+        {
+          "label": "Disks.List",
+          "tone": "info",
+          "from": {
+            "export": "methods",
+            "series": "compute.v1.DisksService.List",
+            "as": "calls"
+          }
+        },
+        {
+          "label": "RegionDisks.List",
+          "tone": "good",
+          "from": {
+            "export": "methods",
+            "series": "compute.v1.RegionDisksService.List",
+            "as": "calls"
+          }
+        }
+      ],
+      "of": "compute-api"
+    },
+    {
+      "id": "psc",
+      "title": "Regional Gets, calls an hour their medians allow",
+      "hop": "psc-endpoint",
+      "signal": "latency",
+      "query": "methods",
+      "unit": "calls an hour (least)",
+      "lines": [
+        {
+          "label": "RegionForwardingRules.Get",
+          "tone": "info",
+          "from": {
+            "export": "methods",
+            "series": "compute.v1.RegionForwardingRulesService.Get",
+            "as": "calls"
+          }
+        },
+        {
+          "label": "RegionAddresses.Get",
+          "tone": "good",
+          "from": {
+            "export": "methods",
+            "series": "compute.v1.RegionAddressesService.Get",
+            "as": "calls"
+          }
+        }
+      ],
+      "of": "compute-api"
+    },
+    {
+      "id": "subnet",
+      "title": "SubnetworksService.Get, calls an hour its median allows",
+      "hop": "subnet-reader",
+      "signal": "latency",
+      "query": "methods",
+      "unit": "calls an hour (least)",
+      "lines": [
+        {
+          "label": "Subnetworks.Get",
+          "tone": "info",
+          "from": {
+            "export": "methods",
+            "series": "compute.v1.SubnetworksService.Get",
+            "as": "calls"
+          }
+        }
+      ],
+      "marks": [
+        {
+          "finding": "nov20-drop"
+        }
+      ],
+      "of": "compute-api"
+    },
+    {
+      "id": "allocations",
+      "title": "AllocationsService.AggregatedList, median an hour",
+      "hop": "compute-api",
+      "signal": "latency",
+      "query": "methods",
+      "unit": "ms",
+      "lines": [
+        {
+          "label": "p50",
+          "tone": "info",
+          "from": {
+            "export": "methods",
+            "series": "compute.v1.AllocationsService.AggregatedList",
+            "as": "ms"
+          }
+        }
+      ]
+    },
+    {
+      "id": "overall",
+      "title": "The API's own latency, every method",
+      "hop": "compute-api",
+      "signal": "latency",
+      "query": "overall",
+      "unit": "ms",
+      "lines": [
+        {
+          "label": "p50",
+          "tone": "good",
+          "from": {
+            "export": "overall",
+            "series": "Overall_latency_1.csv",
+            "as": "ms"
+          }
+        },
+        {
+          "label": "p95",
+          "tone": "info",
+          "from": {
+            "export": "overall",
+            "series": "Overall_latency_2.csv",
+            "as": "ms"
+          }
+        },
+        {
+          "label": "p99",
+          "tone": "warn",
+          "from": {
+            "export": "overall",
+            "series": "Overall_latency_3.csv",
+            "as": "ms"
+          }
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "probe-404",
+      "hop": "ingress-probe",
+      "verdict": "expected",
+      "otherwise": "open",
+      "title": "The 404s are the Ingress controller's permission probe",
+      "uses": [
+        {
+          "as": "nf",
+          "method": "period",
+          "on": {
+            "export": "traffic",
+            "series": "response_code=404"
+          }
+        },
+        {
+          "as": "get",
+          "method": "recovery",
+          "on": {
+            "export": "methods",
+            "series": "compute.v1.BackendServicesService.Get"
+          }
+        }
+      ],
+      "holds": "{nf-steady} >= {nf-days} - 4 and abs({get-calls} - {nf-rate}) <= 3",
+      "claim": "{nf-rate} not-found answers an hour, one every {nf-period} s, in all {nf-windows} hours. In {nf-steady} of {nf-days} days the running count kept that beat within {nf-band} calls, as one strict timer does. BackendServicesService.Get is the only method whose median allows that rate: {get-calls} calls an hour.",
+      "source": {
+        "title": "GKE: troubleshooting Ingress",
+        "url": "https://cloud.google.com/kubernetes-engine/docs/troubleshooting/ingress",
+        "quote": "The Ingress controller performs periodic checks of service account permissions by fetching a test resource from your Google Cloud project. You will see this as a GET of the (non-existent) global BackendService with the name k8s-ingress-svc-acct-permission-check-probe. As this resource shouldn't normally exist, the GET request will return \"not found\". This is expected"
+      },
+      "decision": "No change. Google documents this not-found as expected, and nothing it calls is slow.",
+      "charts": [
+        "codes",
+        "beat",
+        "probe"
+      ]
+    },
+    {
+      "id": "disk-lists",
+      "hop": "pd-csi",
+      "verdict": "expected",
+      "otherwise": "open",
+      "title": "The disk lists are the PD CSI driver reconciling each minute",
+      "uses": [
+        {
+          "as": "disks",
+          "method": "recovery",
+          "on": {
+            "export": "methods",
+            "series": "compute.v1.DisksService.List"
+          }
+        },
+        {
+          "as": "regional",
+          "method": "recovery",
+          "on": {
+            "export": "methods",
+            "series": "compute.v1.RegionDisksService.List"
+          }
+        }
+      ],
+      "holds": "{regional-calls} == 60 and {disks-calls} >= 180",
+      "claim": "Disks.List's median allows {disks-calls} calls an hour and RegionDisks.List's {regional-calls}: one list of each zone's disks in three zones, and one of the region's, every minute. That is the csi-attacher's one-minute reconcile.",
+      "decision": "No change. A minute's reconcile is the driver's default.",
+      "charts": [
+        "disks"
+      ]
+    },
+    {
+      "id": "psc-gets",
+      "hop": "psc-endpoint",
+      "verdict": "expected",
+      "otherwise": "open",
+      "title": "The regional Gets are once a minute, and succeed",
+      "uses": [
+        {
+          "as": "rules",
+          "method": "recovery",
+          "on": {
+            "export": "methods",
+            "series": "compute.v1.RegionForwardingRulesService.Get"
+          }
+        },
+        {
+          "as": "addresses",
+          "method": "recovery",
+          "on": {
+            "export": "methods",
+            "series": "compute.v1.RegionAddressesService.Get"
+          }
+        },
+        {
+          "as": "nf",
+          "method": "period",
+          "on": {
+            "export": "traffic",
+            "series": "response_code=404"
+          }
+        }
+      ],
+      "holds": "{rules-calls} == 60 and {addresses-calls} == 60 and {nf-steady} >= {nf-days} - 4",
+      "claim": "RegionForwardingRules.Get and RegionAddresses.Get allow {rules-calls} and {addresses-calls} calls an hour. Two callers each once a minute would not keep the 404s within one call of a 30-second beat, so these two answer 200. The cluster's private endpoint is a regional forwarding rule and address, the likeliest thing they read; that rests on elimination, since the caller's code is not public.",
+      "decision": "No change.",
+      "charts": [
+        "psc"
+      ]
+    },
+    {
+      "id": "nov20-drop",
+      "hop": "subnet-reader",
+      "verdict": "open",
+      "otherwise": "open",
+      "title": "Successful calls fell by 30 an hour on Nov 20",
+      "uses": [
+        {
+          "as": "ok",
+          "method": "shift",
+          "on": {
+            "export": "traffic",
+            "series": "response_code=200"
+          }
+        },
+        {
+          "as": "subnet",
+          "method": "presence",
+          "on": {
+            "export": "methods",
+            "series": "compute.v1.SubnetworksService.Get"
+          }
+        },
+        {
+          "as": "subnetrate",
+          "method": "recovery",
+          "on": {
+            "export": "methods",
+            "series": "compute.v1.SubnetworksService.Get"
+          }
+        }
+      ],
+      "holds": "{ok-change} < 0 and {subnet-stopped} == 1 and abs({ok-change} + {subnetrate-calls}) <= 2",
+      "claim": "Successful calls went from {ok-before} to {ok-after} an hour ({ok-change} ± {ok-se}) from {ok-at}, the hour SubnetworksService.Get stopped. It had been in {subnet-before} of hours at {subnetrate-calls} calls an hour, one every 2 minutes, and was last seen {subnet-edge}. A burst of {ok-burst} calls followed at {ok-burst-window}, as a controller's restart makes. It was not an OpenTofu run: a plan reads the subnetwork, and there is no Subnetworks.Get after.",
+      "open": "Which controller read the subnetwork, and what changed on the cluster that hour. The cluster's operations for Nov 20 answer it; they need the owner's sign-in.",
+      "decision": "No change until the caller is known. Nothing got slower.",
+      "charts": [
+        "codes",
+        "subnet"
+      ]
+    },
+    {
+      "id": "allocation-spikes",
+      "hop": "compute-api",
+      "verdict": "expected",
+      "otherwise": "act",
+      "title": "The allocation “spikes” are single slow calls",
+      "uses": [
+        {
+          "as": "spike",
+          "method": "single-call",
+          "on": {
+            "export": "methods",
+            "series": "compute.v1.AllocationsService.AggregatedList"
+          }
+        }
+      ],
+      "holds": "{spike-hours} >= 1 and {spike-single} == {spike-hours}",
+      "claim": "{spike-hours} hours of AllocationsService.AggregatedList have a median over {spike-factor} times its usual {spike-usual} ms: {spike-list}. Each sits at the midpoint of its power-of-two bucket, which a single call allows. One slow call each, not a slow API.",
+      "decision": "No change.",
+      "charts": [
+        "allocations"
+      ]
+    },
+    {
+      "id": "api-steady",
+      "hop": "compute-api",
+      "verdict": "expected",
+      "otherwise": "act",
+      "title": "The Compute API itself did not slow down",
+      "uses": [
+        {
+          "as": "p99",
+          "method": "steady",
+          "on": {
+            "export": "overall",
+            "series": "Overall_latency_3.csv"
+          }
+        },
+        {
+          "as": "p50",
+          "method": "steady",
+          "on": {
+            "export": "overall",
+            "series": "Overall_latency_1.csv"
+          }
+        },
+        {
+          "as": "fit",
+          "method": "recovery",
+          "on": {
+            "export": "overall",
+            "series": "Overall_latency_1.csv"
+          }
+        }
+      ],
+      "holds": "{p99-shifted} == 0",
+      "claim": "Over every method the median held at {p50-median} ms and the p99 at {p99-median} ms, with no level shift in either. The recovery rule held against the count export in {fit-fits} of {fit-checked} hours, so the numbers above it can be trusted.",
+      "decision": "No change.",
+      "charts": [
+        "overall"
+      ]
+    }
+  ],
+  "verify": [
+    {
+      "id": "settle",
+      "title": "Export calls by method, response code and credential",
+      "query": "settle",
+      "how": "Metrics Explorer, Consumed API, Request count, service compute.googleapis.com, Nov 13 to 27, grouped by method, response code and credential, downloaded as CSV. Then: node designs/gcp-latency/scripts/gcp-api-traffic.mjs <the file>.",
+      "expect": "BackendServicesService.Get with response code 404 at 120 an hour under one credential, the Ingress controller's service agent; and which credential read the subnetwork until Nov 20.",
+      "build": "In the build, an estate read of Cloud Monitoring makes this export, as the owner, with no Console."
+    }
+  ]
+}

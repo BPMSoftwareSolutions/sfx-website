@@ -23,6 +23,7 @@
 .sl-find-said { color: var(--muted); }
 .sl-run-card dl { max-height: 40vh; overflow-y: auto; }
 .sl-run-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sl-run-actions [hidden] { display: none; }
 @media (max-width: 767px) { .sl-find-input, .sl-find button { min-height: 44px; } .sl-find-label { flex-basis: 100%; flex-wrap: wrap; } .sl-find-input { flex: 1 1 auto; width: auto; } }
 
 .sl-labels { position: absolute; inset: 0; pointer-events: none; z-index: 1; }

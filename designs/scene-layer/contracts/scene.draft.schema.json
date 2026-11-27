@@ -1956,7 +1956,7 @@
         },
         "per": {
           "$ref": "#/$defs/id",
-          "description": "The members stand at the member of this population (an earlier one of the scene's) they belong to: the units of a region stand in that region, at at from it.",
+          "description": "The members stand at the member of this population (an earlier one of the scene's) they belong to: the units of a region stand in that region, at at from it. Members counted by the same population of the model as the one they stand per are each that member's own, one at each, at at from it in world units (each store's clerk, counter and clock in that store; each partner's interface at that partner); its columns and spacing then lay nothing out.",
           "x-ref": "populations"
         },
         "marker": {

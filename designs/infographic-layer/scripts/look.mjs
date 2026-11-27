@@ -37,6 +37,12 @@
  *              cursor, the trace picked and the clock, with a screenshot over it, held and let go (--every milliseconds after)
  *   --spatial  opens the infographic's page on its Spatial view and looks after that many milliseconds; with --trace, on that trace, and with a
  *              moment, paused there
+ *   --at       with --spatial, shows the scene at that second of its play as its page asks it to (sl-show): a world's run at that moment
+ *              (Retail closing hour: 300 is 18:00 simulated), paused there
+ *   --camera   with --spatial, then moves the camera and looks again after each step (semicolon-separated): tool:<id> presses a camera control with
+ *              the browser's own mouse (top, tilted, fit ...), <x>,<y>,<n> turns the wheel n notches toward that point of the page (negative: out),
+ *              pick:<x>,<y> presses the mouse there; each look prints the card a pick opens. --camera "tool:top;950,430,4;pick:632,553" looks
+ *              down, closes in on a part of the world and picks what stands there
  *   a gallery  a recipe set's own page by its name (data/layer.json photocraft sets, emblems): opened and looked at, with how many of its pieces
  *              are drawn
  *   --parity   draws the diagram it reads twice at rest, by the studio's renderer and by this layer, each onto a canvas in Chrome, and prints how
@@ -55,7 +61,7 @@ const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0
 const hover = option('--hover'), opens = option('--open'), held = option('--hold'), entered = option('--enter');
 const spatialOpen = option('--spatial-open');
 const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme'), layout = option('--layout'), stand = option('--stand'), flows = option('--flows');
-const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial');
+const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial'), at = option('--at'), camera = option('--camera');
 const reduced = flag('--reduced'), parity = flag('--parity'), settle = Number(option('--settle') ?? 1300);
 const [id, out, ...moments] = args;
 if (!id || !out) { console.error('usage: look.mjs <infographic-or-sheet-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press ids] [--parity] [--spatial <ms>]'); process.exit(2); }
@@ -138,7 +144,25 @@ if (parity) {
   await page.goto(`${server.url}${where}?${q}${layout ? `&layout=${encodeURIComponent(layout)}` : ''}`);
   await page.until('document.querySelector("[data-sl-figure][data-sl-ready]") || document.querySelector("[data-sl-failed]") || document.querySelector("[data-ig-spatial] .ig-found")', 30000).catch(() => null);
   await sleep(Number(spatial));
-  await shoot(`${id}${trace ? `-${trace}` : ''}-spatial${moments.length ? `-t${moments[0]}` : ''}`);
+  if (at !== undefined) { await page.evaluate(`document.querySelector('[data-sl-figure]').dispatchEvent(new CustomEvent('sl-show', { detail: { at: ${Number(at)} } }))`); await sleep(settle); }
+  await shoot(`${id}${trace ? `-${trace}` : ''}-spatial${moments.length ? `-t${moments[0]}` : ''}${at !== undefined ? `-at${at}` : ''}`);
+  for (const [k, step] of (camera ? camera.split(';').filter(Boolean) : []).entries()) {
+    const [verb, rest] = step.includes(':') ? step.split(':') : ['wheel', step];
+    if (verb === 'tool') {
+      const xy = JSON.parse(await page.evaluate(`JSON.stringify((() => { const b = document.querySelector('[data-sl-tool="${rest}"]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })())`));
+      if (!xy) { console.log(`${step}: the scene has no such control`); continue; }
+      await page.mouse('mouseMoved', xy[0], xy[1]); await page.mouse('mousePressed', xy[0], xy[1]); await page.mouse('mouseReleased', xy[0], xy[1]);
+    } else if (verb === 'pick') {
+      const [x, y] = rest.split(',').map(Number);
+      await page.mouse('mouseMoved', x, y); await sleep(150); await page.mouse('mousePressed', x, y); await page.mouse('mouseReleased', x, y);
+    } else {
+      const [x, y, n] = rest.split(',').map(Number);
+      await page.evaluate(`(() => { const c = document.elementFromPoint(${x}, ${y}); for (let k = 0; k < ${Math.abs(n)}; k++) c.dispatchEvent(new WheelEvent('wheel', { clientX: ${x}, clientY: ${y}, deltaY: ${n > 0 ? -120 : 120}, bubbles: true, cancelable: true })); })()`);
+    }
+    await sleep(settle);
+    await shoot(`${id}-spatial-camera-${k + 1}`);
+    console.log(`  card: ${await page.evaluate(`(() => { const c = document.querySelector('[data-sl-card]:not([hidden])'); return c ? c.innerText.replace(/\\s+/g, ' ').trim() : null; })()`)}`);
+  }
 } else {
   const base = `${server.url}${where}`, q = [trace ? `trace=${encodeURIComponent(trace)}` : '', theme ? `theme=${encodeURIComponent(theme)}` : '', layout ? `layout=${encodeURIComponent(layout)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : '', flows ? `flows=${encodeURIComponent(flows)}` : ''].filter(Boolean).join('&');
   const shots = live !== undefined ? [null] : moments.length ? moments.map(Number) : [null];

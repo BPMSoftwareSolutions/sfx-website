@@ -712,9 +712,9 @@
         "plaque": {
           "face": "detail",
           "at": [
-            4.72,
+            5.5,
             1.2,
-            -0.22
+            -0.35
           ],
           "scale": 0.7
         }
@@ -1370,16 +1370,16 @@
           "at": [
             0.1,
             0.12,
-            -0.1
+            0.78
           ],
-          "columns": 10,
-          "rows": 8,
+          "columns": 12,
+          "rows": 4,
           "spacing": [
-            0.42,
-            0.14,
-            0.32
+            0.32,
+            0.07,
+            0.22
           ],
-          "scale": 1.4,
+          "scale": 1.2,
           "stands": [
             "transactions"
           ],
@@ -1400,6 +1400,78 @@
             "scale": 0.42
           }
         },
+        "placement": "illustrative"
+      },
+      {
+        "id": "counters",
+        "label": "Closing counter",
+        "object": "retail-checkout",
+        "count": {
+          "population": "stores"
+        },
+        "stands": [
+          "batches"
+        ],
+        "per": "stores",
+        "at": [
+          -0.121,
+          0.0242,
+          -0.077
+        ],
+        "scale": 0.22,
+        "columns": 1,
+        "spacing": [
+          1,
+          1
+        ],
+        "placement": "illustrative"
+      },
+      {
+        "id": "clerks",
+        "label": "Closing clerk",
+        "object": "retail-clerk",
+        "count": {
+          "population": "stores"
+        },
+        "stands": [
+          "clerk"
+        ],
+        "per": "stores",
+        "at": [
+          -0.0682,
+          0.0242,
+          -0.2464
+        ],
+        "scale": 0.22,
+        "columns": 1,
+        "spacing": [
+          1,
+          1
+        ],
+        "placement": "illustrative"
+      },
+      {
+        "id": "clocks",
+        "label": "Closing-hour clock",
+        "object": "retail-clock",
+        "count": {
+          "population": "stores"
+        },
+        "stands": [
+          "peak"
+        ],
+        "per": "stores",
+        "at": [
+          0.297,
+          0.341,
+          -0.3036
+        ],
+        "scale": 0.22,
+        "columns": 1,
+        "spacing": [
+          1,
+          1
+        ],
         "placement": "illustrative"
       },
       {
@@ -1475,6 +1547,52 @@
         "spacing": [
           3.4,
           3
+        ],
+        "placement": "illustrative"
+      },
+      {
+        "id": "interfaces",
+        "label": "Partner interface",
+        "object": "connector",
+        "count": {
+          "population": "partners"
+        },
+        "stands": [
+          "protocol"
+        ],
+        "per": "partners",
+        "at": [
+          -1.2,
+          0,
+          1.75
+        ],
+        "columns": 1,
+        "spacing": [
+          1,
+          1
+        ],
+        "placement": "illustrative"
+      },
+      {
+        "id": "pickups",
+        "label": "File pickup",
+        "object": "job",
+        "count": {
+          "population": "partners"
+        },
+        "stands": [
+          "pickup"
+        ],
+        "per": "partners",
+        "at": [
+          1.2,
+          0,
+          1.75
+        ],
+        "columns": 1,
+        "spacing": [
+          1,
+          1
         ],
         "placement": "illustrative"
       }
@@ -1561,13 +1679,14 @@
         "at": [
           0,
           0,
-          1.75
+          2.2
         ],
-        "columns": 8,
-        "rows": 4
+        "columns": 4,
+        "rows": 6
       },
       {
-        "object": "work-token",
+        "object": "message",
+        "scale": 0.22,
         "spacing": [
           0.34,
           0.26,
@@ -1587,7 +1706,8 @@
         "rows": 6
       },
       {
-        "object": "work-token",
+        "object": "report",
+        "scale": 0.2,
         "spacing": [
           0.34,
           0.26,
@@ -1607,7 +1727,8 @@
         "rows": 6
       },
       {
-        "object": "work-token",
+        "object": "check",
+        "scale": 0.2,
         "spacing": [
           0.34,
           0.26,

@@ -1,0 +1,78 @@
+{
+ "$schema": "../contracts/style.draft.schema.json",
+ "about": "How an icon stands up as solids: its strokes raised as walls with bevelled front and back edges, its filled shapes as slabs, the region its strokes enclose filled as a porcelain panel inside them, standing on a plinth with a post behind it, in its card’s tone. Every length is a share of the icon’s size or of its stroke’s width, so any icon of any grid stands the same way.",
+ "size": 96,
+ "scale": 0.01,
+ "trace": {
+  "cells": 420,
+  "tolerance": 0.004,
+  "corner": 40,
+  "spacing": 2.5,
+  "step": 0.01
+ },
+ "spline": 0.03,
+ "strokes": {
+  "depth": 1.35,
+  "bevel": 0.28,
+  "taper": 40
+ },
+ "fills": {
+  "depth": 1.35,
+  "bevel": 0.28,
+  "taper": 40
+ },
+ "panel": {
+  "inset": 0.58,
+  "depth": 0.55,
+  "least": 0.02
+ },
+ "plinth": {
+  "radius": 0.42,
+  "height": 0.07,
+  "sink": 0.004,
+  "color": "white"
+ },
+ "post": {
+  "radius": 0.035,
+  "gap": 0.004,
+  "color": "metal"
+ },
+ "colors": {
+  "tones": "feature.tones",
+  "look": "stack-poster",
+  "tone": "blue",
+  "strokes": "icon",
+  "panel": "halo"
+ },
+ "finish": {
+  "strokes": {
+   "metallic": 0.12,
+   "roughness": 0.3
+  },
+  "panel": {
+   "metallic": 0,
+   "roughness": 0.55
+  }
+ },
+ "motion": {
+  "seconds": 6,
+  "sway": 24,
+  "pop": 0.045,
+  "popShare": 0.12,
+  "act": [
+   0.15,
+   0.85
+  ]
+ },
+ "scene": {
+  "floor": "studio-floor",
+  "row": 5,
+  "spacing": [
+   2.1,
+   2.3
+  ],
+  "wave": 0.45,
+  "rest": 1.5,
+  "view": "tilted"
+ }
+}

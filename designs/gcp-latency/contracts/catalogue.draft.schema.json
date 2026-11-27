@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/gcp-latency/catalogue.draft.json",
+  "title": "The products a request passes through",
+  "description": "Every Google Cloud product the workbench knows, as data: its family, its mark (an artwork asset of the infographic layer) or glyph (the app's), the Cloud Monitoring signals it emits, the causes of latency it is known for, and the settings that change them, each with the place in the infrastructure code that holds it. kinds gives each kind of metric its aligner and reducer; resources gives each monitored resource the filter that names one resource of it. A product is added here, with no code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["families", "kinds", "resources", "products"],
+  "$defs": {
+    "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "metric", "resource", "kind", "unit", "about"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "metric": { "type": "string", "pattern": "^([a-z]+\\.)+(googleapis\\.com|io)/[A-Za-z0-9_/]+$" },
+        "resource": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["distribution", "percentile", "gauge", "count"] },
+        "unit": { "enum": ["ms", "us", "s", "%", "1"] },
+        "about": { "type": "string", "minLength": 1 }
+      }
+    },
+    "iac": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tool", "provider", "resource", "attribute", "format"],
+          "properties": {
+            "tool": { "const": "opentofu" },
+            "provider": { "enum": ["google", "kubernetes"] },
+            "resource": { "type": "string", "pattern": "^(google|kubernetes)_[a-z0-9_]+$" },
+            "attribute": { "type": "string", "pattern": "^[a-z_]+(\\.[a-z_]+)*$" },
+            "key": { "type": "string", "minLength": 1, "description": "A map attribute's key the setting is (limits' cpu, a node selector's label)." },
+            "match": { "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": { "type": "string" }, "description": "A repeated block's member the setting is in (an env entry by its name)." },
+            "field": { "type": "string", "pattern": "^[a-z_]+$", "description": "With match: the field of that member that holds the setting." },
+            "format": { "enum": ["number", "bool", "string", "millicores"] }
+          },
+          "dependentRequired": { "match": ["field"] }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tool", "file", "element", "format"],
+          "properties": {
+            "tool": { "const": "apigee-bundle" },
+            "file": { "type": "string", "pattern": "^apiproxy/[a-z]+/[A-Za-z0-9._-]+\\.xml$" },
+            "element": { "type": "string", "pattern": "^[A-Za-z]+(/[A-Za-z.]+)*$" },
+            "property": { "type": "string", "minLength": 1, "description": "A Property element's name under the element." },
+            "absent-at": { "type": "number", "description": "The value at which the policy is not in the bundle at all." },
+            "format": { "enum": ["number", "string"] }
+          }
+        }
+      ]
+    },
+    "lever": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "glyph", "about", "iac"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "unit": { "type": "string", "minLength": 1 },
+        "glyph": { "$ref": "#/$defs/glyph" },
+        "about": { "type": "string", "minLength": 1 },
+        "iac": { "$ref": "#/$defs/iac" },
+        "range": { "type": "object", "additionalProperties": false, "required": ["min", "max", "step"], "properties": { "min": { "type": "number" }, "max": { "type": "number" }, "step": { "type": "number", "exclusiveMinimum": 0 } } },
+        "options": { "type": "array", "minItems": 2, "items": { "type": ["number", "string"] } },
+        "requires": { "type": "object", "additionalProperties": false, "required": ["fact", "is", "otherwise"], "properties": { "fact": { "$ref": "#/$defs/id" }, "is": { "type": "string" }, "otherwise": { "type": "string" } } }
+      },
+      "oneOf": [{ "required": ["range"] }, { "required": ["options"] }]
+    },
+    "cause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "about", "reads", "levers"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1 },
+        "about": { "type": "string", "minLength": 1 },
+        "reads": { "type": "array", "items": { "$ref": "#/$defs/id" } },
+        "levers": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string" },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["perSeriesAligner", "crossSeriesReducer", "about"], "properties": { "perSeriesAligner": { "type": "string", "pattern": "^ALIGN_[A-Z_]+$" }, "crossSeriesReducer": { "type": "string", "pattern": "^REDUCE_[A-Z0-9_]+$" }, "about": { "type": "string" } } }
+    },
+    "resources": { "type": "object", "additionalProperties": { "type": "string", "pattern": "\\{name\\}" } },
+    "families": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["label", "glyph"], "properties": { "label": { "type": "string" }, "glyph": { "$ref": "#/$defs/glyph" } } }
+    },
+    "products": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "short", "family", "glyph", "role", "signals", "levers", "causes"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1 },
+          "short": { "type": "string", "minLength": 1 },
+          "family": { "$ref": "#/$defs/id" },
+          "mark": { "type": "string", "pattern": "^mark-[a-z0-9-]+$" },
+          "glyph": { "$ref": "#/$defs/glyph" },
+          "role": { "type": "string", "minLength": 1 },
+          "signals": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/signal" } },
+          "levers": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/lever" } },
+          "causes": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/cause" } }
+        }
+      }
+    }
+  }
+}

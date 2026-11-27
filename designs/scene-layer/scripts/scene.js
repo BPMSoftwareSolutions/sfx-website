@@ -851,8 +851,9 @@ layRun() {
 	for (const p of SC.populations || []) {
 		const [dx, dz] = p.spacing, slots = [], holder = p.per ? pops.get(p.per) : null, G = p.group;
 		if (p.count.population) {
-			const n = R.populations[p.count.population].count;
-			for (let m = 0; m < n; m++) slots.push({ m, k: 0, at: place(m, p.at, G, p.columns, dx, dz, p.align) });
+			// A member that stands per the same population of the model is that member's own (each store's clerk): it stands at its member, at at from it.
+			const n = R.populations[p.count.population].count, own = holder && holder.p.count.population === p.count.population;
+			for (let m = 0; m < n; m++) slots.push({ m, k: 0, at: own ? add(holder.slots[m].at, p.at) : place(m, p.at, G, p.columns, dx, dz, p.align) });
 		} else {
 			const g = run.stages.findIndex((x) => x.id === p.count.units), byK = new Map();
 			for (const u of run.units) if (u.g === g) { if (!byK.has(u.k)) byK.set(u.k, []); byK.get(u.k).push(u); }

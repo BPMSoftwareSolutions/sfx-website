@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An inventory of icon objects (designs/icon-3d, draft)",
+  "description": "The objects a scene needs, each an icon stood up in solids: read from an infographic (every card that draws an icon, in its card's tone, named by the card's label) or listed by reference, and what each icon's own parts act out when it plays its run. scripts/inventory.mjs makes each icon's SolidCraft model (one for each icon and tone), the object type that stands it and the scene that stands them all, and holds them to the scene layer's checks. Nothing of an icon or a card is copied here: both are named by reference. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "title", "about"],
+  "oneOf": [{ "required": ["from"] }, { "required": ["items"] }],
+  "$defs": {
+    "ref": { "type": "string", "pattern": "^(glyph:[a-z][a-z0-9-]*/[a-z0-9][a-z0-9-]*|art:[a-z][a-z0-9-]*)$", "description": "An icon: glyph:<look>/<name> (a glyph of an infographic look) or art:<asset> (an infographic artwork drawn as a PhotoCraft vector)." },
+    "tone": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$", "description": "One of the look's tones (designs/icon-3d/data/style.json colors)." },
+    "act": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "shapes", "turn", "about", "axis"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "What it shows, in a few words." },
+        "shapes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "oneOf": [{ "type": "integer", "minimum": 1, "maximum": 99 }, { "type": "string", "minLength": 1, "maxLength": 60 }] }, "description": "The icon's shapes that act together: by their number in the order the icon draws them (a glyph's), or by their name (an artwork's)." },
+        "turn": { "type": "number", "minimum": -1440, "maximum": 1440, "not": { "const": 0 }, "description": "Degrees they turn over the act." },
+        "about": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "The point they turn about, on the icon's own grid (y down, as the icon is drawn)." },
+        "axis": { "enum": ["z", "y"], "description": "z: they turn in the icon's plane (hands round a dial, arrows round their circle); y: about the upright through that point (a globe's meridians)." }
+      }
+    }
+  },
+  "properties": {
+    "$schema": { "const": "../../contracts/inventory.draft.schema.json" },
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,40}$" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "about": { "type": "string", "minLength": 1, "maxLength": 400 },
+    "from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["infographic"],
+      "properties": { "infographic": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$", "description": "An infographic of the infographic layer: every card that draws a glyph, or a logo whose artwork is a vector, stands as its icon's object, in its card's tone, named by its card's label." } }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "icon", "tone", "label"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+          "icon": { "$ref": "#/$defs/ref" },
+          "tone": { "$ref": "#/$defs/tone" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 40 }
+        }
+      },
+      "description": "The objects, listed: each an icon by reference, in a tone, with the name it stands under."
+    },
+    "acts": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/ref" },
+      "additionalProperties": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/act" } },
+      "description": "What an icon's own parts act out as it plays its run, by the icon's reference, wherever it stands. Every shape without an act steps forward in the order the icon draws it."
+    }
+  }
+}
