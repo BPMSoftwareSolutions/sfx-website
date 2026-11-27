@@ -1732,8 +1732,8 @@
       ]
     },
     "spoke-stage-arc": {
-      "sha256": "5e4f3f8124219bbc727f5e6a5ac9501df2e5e72c3218b71298b7311db5cffe67",
-      "description": "The white ribbon that sweeps beneath the hub from the left and rises at the right into an arrow: a top face with a sheen, a shaded inner wall, a cut end showing its thickness, a soft cast shadow.",
+      "sha256": "d1c949c22356fa7d55ce159b0977fb58baea6bcaea237faec6212fe51c285987",
+      "description": "One continuous matte ribbon, pale gray at its bend and white at its arrowhead, casting a soft shadow along the lower and right edges.",
       "producer": "VectorCraft CLI 0.24.1",
       "recipe": "plate-spoke-stage",
       "size": [
@@ -1742,8 +1742,8 @@
       ]
     },
     "spoke-stage-disc": {
-      "sha256": "b6991a5c433efb10e2a76d7b585863bfa68690f2f7609627745ccfa6e6154928",
-      "description": "The hub's raised white disc: a bevelled rim, a sheen on its face, a large soft shadow below and to the right.",
+      "sha256": "2cea0e5e1b1deaa7639c8b89a99f364f7b631652631043856f88a5e10051ec04",
+      "description": "The hub's shallow white face with a fine rolled lip, a shaded upper-left wall and a soft lower-right cast shadow.",
       "producer": "VectorCraft CLI 0.24.1",
       "recipe": "plate-spoke-stage",
       "size": [

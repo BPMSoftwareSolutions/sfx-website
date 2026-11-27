@@ -3,7 +3,7 @@
   "id": "spoke-service",
   "kind": "mark",
   "label": "Slide service: a button",
-  "meaning": "One service on a slide, as a button: a thick lit ring in its tone round a raised white face, in the face a smooth dish for a finger with its icon pressed into it; it springs and glows as its trace arrives and sinks a little under a finger.",
+  "meaning": "A colored button carries a shallow white plate. Light rolls across the whole face and its lower-right edge casts a shadow onto the ring. The plate sinks when pressed and springs back as its trace plays.",
   "layer": "things",
   "vars": {
     "tone": "feature.tones"
@@ -40,20 +40,6 @@
       "filter": "soft-glow"
     },
     {
-      "id": "lift",
-      "joint": "spring",
-      "circle": {
-        "at": [
-          "w / 2 + 5",
-          "h / 2 + 9"
-        ],
-        "r": "w / 2 - 6"
-      },
-      "fill": "$spoke.shade",
-      "fillOpacity": 0.4,
-      "filter": "button-shadow"
-    },
-    {
       "id": "ring",
       "joint": "spring",
       "circle": {
@@ -61,25 +47,9 @@
           "w / 2",
           "h / 2"
         ],
-        "r": "w / 2 - 13"
+        "r": "w / 2"
       },
-      "fill": "none",
-      "stroke": "$feature.tones.{tone}.edge",
-      "width": 26
-    },
-    {
-      "id": "ring-sheen",
-      "joint": "spring",
-      "circle": {
-        "at": [
-          "w / 2",
-          "h / 2"
-        ],
-        "r": "w / 2 - 13"
-      },
-      "fill": "none",
-      "stroke": "@ring-sheen",
-      "width": 26
+      "fill": "$feature.tones.{tone}.edge"
     },
     {
       "id": "well",
@@ -89,9 +59,9 @@
           "w / 2",
           "h / 2"
         ],
-        "r": "w / 2 - 26"
+        "r": "w / 2 - 24"
       },
-      "fill": "@dish"
+      "fill": "$spoke.dish-lo"
     },
     {
       "id": "disc",
@@ -101,24 +71,10 @@
           "w / 2",
           "h / 2"
         ],
-        "r": "w / 2 - 27"
+        "r": "w / 2 - 24"
       },
-      "fill": "@spoke-disc",
-      "stroke": "$spoke.rim",
-      "width": 2,
+      "fill": "@plate-edge",
       "filter": "cast"
-    },
-    {
-      "id": "face-sheen",
-      "joint": "press",
-      "circle": {
-        "at": [
-          "w / 2",
-          "h / 2"
-        ],
-        "r": "w / 2 - 29"
-      },
-      "fill": "@face-sheen"
     },
     {
       "id": "dish",
@@ -128,7 +84,7 @@
           "w / 2",
           "h / 2"
         ],
-        "r": 52
+        "r": "w / 2 - 26"
       },
       "fill": "@dish",
       "filter": "dish"
@@ -141,25 +97,10 @@
           "w / 2",
           "h / 2"
         ],
-        "r": 52
+        "r": "w / 2 - 26"
       },
       "fill": "@dish",
       "filter": "dish-deep"
-    },
-    {
-      "id": "dish-lip",
-      "joint": "press",
-      "circle": {
-        "at": [
-          "w / 2",
-          "h / 2"
-        ],
-        "r": 53.5
-      },
-      "fill": "none",
-      "stroke": "@dish-lip",
-      "width": 3,
-      "filter": "soften"
     },
     {
       "id": "icon",
@@ -167,12 +108,12 @@
       "glyph": {
         "face": "glyph",
         "at": [
-          "w / 2 - 34",
-          "h / 2 - 34"
+          "w / 2 - 45",
+          "h / 2 - 45"
         ],
-        "size": 68,
+        "size": 90,
         "color": "$spoke.icon",
-        "stroke": 1.5
+        "stroke": 1.2
       },
       "filter": "deboss"
     }

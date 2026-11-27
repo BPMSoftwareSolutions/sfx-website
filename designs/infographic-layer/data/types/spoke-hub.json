@@ -14,7 +14,7 @@
   "parts": [
     {"id": "arc", "joint": "spin", "layer": "canvas", "in": "stage", "image": {"face": "arc", "fit": "fill"}},
     {"id": "disc", "joint": "press", "layer": "canvas", "in": "stage", "image": {"face": "disc", "fit": "fill"}},
-    {"id": "dent", "joint": "dent", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 12"}, "fill": "@spoke-disc", "filter": "dish-deep"},
+    {"id": "dent", "joint": "dent", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 5"}, "fill": "@spoke-disc", "filter": "dish-deep"},
     {"id": "ring", "joint": "press", "circle": {"at": ["w / 2 - 107", "h / 2 - 109"], "r": 27}, "fill": "none", "stroke": "$brand.ring", "width": 4.8},
     {"id": "core", "joint": "press", "circle": {"at": ["w / 2 - 107", "h / 2 - 109"], "r": 10.2}, "fill": "$brand.ring"},
     {"id": "spark", "joint": "spark", "circle": {"at": ["w / 2 - 107", "h / 2 - 136"], "r": 4.8}, "fill": "$brand.gold"},

@@ -26,41 +26,40 @@
           "title": "#565C63",
           "text": "#22272D",
           "hub": "#4C525A",
-          "icon": "#6A7179",
+          "icon": "#676767",
           "trace": "#A7B0BC",
           "rim": "#E2E6EB",
           "rule-light": "#8FB6DD",
           "rule": "#4769D8",
           "disc-hi": "#FFFFFF",
-          "disc-mid": "#F4F6F9",
-          "disc-lo": "#E1E5EB",
-          "shade": "#4F5B6E",
+          "disc-mid": "#F1F1F1",
+          "disc-lo": "#E1E1E1",
+          "shade": "#262626",
           "hi": "#FFFFFF",
           "deep": "#08152E",
-          "dish-lo": "#C2C9D4",
+          "dish-lo": "#CECECE",
           "fx": {
             "liftBlur": 9,
             "castBlur": 6,
-            "castX": 5,
-            "castY": 8,
-            "castOpacity": 0.4,
-            "dishX": 5,
-            "dishY": 6.5,
-            "dishBlur": 5,
-            "dishOpacity": 0.64,
-            "deepX": 8,
-            "deepY": 10,
-            "deepBlur": 7,
-            "deepOpacity": 0.62,
+            "castX": 9,
+            "castY": 12,
+            "castOpacity": 0.57,
+            "dishX": 3,
+            "dishY": 4,
+            "dishBlur": 8,
+            "dishOpacity": 0.12,
+            "deepX": 5,
+            "deepY": 6,
+            "deepBlur": 9,
+            "deepOpacity": 0.38,
             "embossX": 0.9,
             "embossY": 1.3,
             "embossOpacity": 0.95,
             "softBlur": 0.9
           },
           "paper": [
-            "#FCFCFD",
-            "#F8F9FB",
-            "#F1F3F6"
+            "#FCFCFC",
+            "#FCFCFC"
           ]
         },
         "feature": {
@@ -270,88 +269,28 @@
   ],
   "paints": {
     "spoke-disc": {
-      "radial": {
-        "at": [
-          0.42,
-          0.36
-        ],
-        "r": 0.75
-      },
-      "stops": [
-        [
-          0,
-          "$spoke.disc-hi",
-          1
-        ],
-        [
-          0.65,
-          "$spoke.disc-mid",
-          1
-        ],
-        [
-          1,
-          "$spoke.disc-lo",
-          1
-        ]
-      ]
-    },
-    "ring-sheen": {
       "linear": {
         "from": [
-          0,
-          0
+          0.13,
+          0.1
         ],
         "to": [
-          1,
-          1
+          0.88,
+          0.86
         ]
       },
       "stops": [
         [
           0,
-          "$spoke.hi",
-          0.5
+          "$spoke.disc-lo"
         ],
         [
-          0.34,
-          "$spoke.hi",
-          0
-        ],
-        [
-          0.62,
-          "$spoke.deep",
-          0
+          0.4,
+          "$spoke.disc-mid"
         ],
         [
           1,
-          "$spoke.deep",
-          0.32
-        ]
-      ]
-    },
-    "face-sheen": {
-      "radial": {
-        "at": [
-          0.3,
-          0.2
-        ],
-        "r": 0.62
-      },
-      "stops": [
-        [
-          0,
-          "$spoke.hi",
-          0.95
-        ],
-        [
-          0.6,
-          "$spoke.hi",
-          0.25
-        ],
-        [
-          1,
-          "$spoke.hi",
-          0
+          "$spoke.disc-hi"
         ]
       ]
     },
@@ -359,62 +298,33 @@
       "linear": {
         "from": [
           0.12,
-          0.05
+          0.13
         ],
         "to": [
-          0.88,
-          0.95
+          0.87,
+          0.87
         ]
       },
       "stops": [
         [
           0,
-          "$spoke.dish-lo",
-          1
+          "$spoke.dish-lo"
         ],
         [
-          0.5,
-          "$spoke.disc-mid",
-          1
+          0.28,
+          "$spoke.disc-lo"
         ],
         [
-          1,
-          "$spoke.disc-hi",
-          1
-        ]
-      ]
-    },
-    "dish-lip": {
-      "linear": {
-        "from": [
-          0,
-          0
-        ],
-        "to": [
-          1,
-          1
-        ]
-      },
-      "stops": [
-        [
-          0,
-          "$spoke.hi",
-          0
+          0.57,
+          "$spoke.disc-mid"
         ],
         [
-          0.5,
-          "$spoke.hi",
-          0
-        ],
-        [
-          0.85,
-          "$spoke.hi",
-          1
+          0.93,
+          "$spoke.disc-hi"
         ],
         [
           1,
-          "$spoke.hi",
-          1
+          "$spoke.disc-hi"
         ]
       ]
     },
@@ -449,6 +359,32 @@
           1,
           "$spoke.hi",
           0
+        ]
+      ]
+    },
+    "plate-edge": {
+      "linear": {
+        "from": [
+          0.12,
+          0.12
+        ],
+        "to": [
+          0.88,
+          0.88
+        ]
+      },
+      "stops": [
+        [
+          0,
+          "$spoke.disc-hi"
+        ],
+        [
+          0.54,
+          "$spoke.disc-mid"
+        ],
+        [
+          1,
+          "$spoke.dish-lo"
         ]
       ]
     }
