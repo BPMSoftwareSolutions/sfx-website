@@ -6,7 +6,7 @@
  * the page threw. A walk, not a check: it shows the page drawing, and the owner's eye judges it. Exit 1 when the page throws.
  *
  *   node designs/infographic-layer/scripts/look.mjs <infographic-or-sheet-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press <control>,...]
- *                                                    [--hover <thing>,...] [--open <thing>,...] [--hold <thing>,...]
+ *                                                    [--hover <thing>,...] [--open <thing>,...] [--hold <thing>,...] [--enter <thing>,...]
  *                                                    [--every <ms>] [--width <px>] [--height <px>] [--reduced] [--spatial <ms>] [--parity]
  *
  *   seconds    moments of the picked trace's path to look at; each opens the page at ?t=<seconds>, paused there
@@ -17,6 +17,7 @@
  *   --open     hovers and presses each thing named in turn, a screenshot --every milliseconds after each (a presentation's button plays its trace)
  *   --hold     presses each thing named and holds it: prints its joints as they stand under the pointer, a screenshot; then lets go, prints
  *              them again and a screenshot --every milliseconds later (a presentation's button sinks, then plays its trace)
+ *   --enter    the same from the keyboard: focuses each thing's button and holds Enter down, then lets it go
  *   --press    presses the page's controls in turn, a screenshot after each, --every milliseconds apart (default 1200): a time or camera control
  *              of the view that shows, by the id its layer's data gives it (next, play, captions, zoom-in, fit ...), a trace by its id (04-4), or a
  *              view (flat, spatial); a name no
@@ -44,7 +45,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
-const hover = option('--hover'), opens = option('--open'), held = option('--hold');
+const hover = option('--hover'), opens = option('--open'), held = option('--hold'), entered = option('--enter');
 const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme'), layout = option('--layout');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial');
 const reduced = flag('--reduced'), parity = flag('--parity'), settle = Number(option('--settle') ?? 1300);
@@ -160,6 +161,24 @@ if (parity) {
       await sleep(every);
       console.log(`${thing} let go: ${await joints(thing)}`);
       await shoot(`${id}-release-${thing}`);
+    }
+    // Enter held on a thing's button and let go, as a keyboard gives it: the key events go to the group the page made focusable.
+    const key = (/** @type {string} */ thing, /** @type {string} */ kind) => page.evaluate(`(() => {
+      const g = document.querySelector('[data-ig-thing="' + ${JSON.stringify(thing)} + '"][tabindex]');
+      if (!g) return false;
+      g.focus();
+      g.dispatchEvent(new KeyboardEvent(${JSON.stringify(kind)}, { key: 'Enter', bubbles: true }));
+      return true;
+    })()`);
+    for (const thing of entered ? entered.split(',') : []) {
+      if (!(await key(thing, 'keydown'))) { console.log(`${thing}: no button the keyboard reaches`); continue; }
+      await sleep(400);
+      console.log(`${thing} Enter held: ${await joints(thing)}`);
+      await key(thing, 'keyup');
+      await sleep(every);
+      const trace = await page.evaluate(`new URL(location.href).searchParams.get('trace')`);
+      console.log(`${thing} Enter let go: ${await joints(thing)}; trace ${trace ?? 'none'}`);
+      await shoot(`${id}-enter-${thing}`);
     }
   }
 }

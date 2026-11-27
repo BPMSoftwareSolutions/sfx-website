@@ -2,21 +2,35 @@
   "$schema": "../../contracts/type.draft.schema.json",
   "id": "spoke-hub",
   "kind": "mark",
-  "label": "Slide hub: what every spoke serves",
-  "meaning": "The hub a slide's services spoke from: its name centred in two lines over two short rules, on the stage's disc, glowing as a trace leaves it.",
+  "label": "Slide hub: the big button every spoke serves",
+  "meaning": "A slide's centre as one big button: a raised disc in an arc rising into an arrow (crafted, in its stage box), its maker's mark, name and lines. Pressed, it sinks; let go, it springs back and the arrow spins twice round it.",
   "layer": "things",
   "faces": [
-    {"id": "label", "holds": "words", "required": true}
+    {"id": "label", "holds": "words", "required": true},
+    {"id": "brand", "holds": "words", "required": true},
+    {"id": "arc", "holds": "artwork", "required": true},
+    {"id": "disc", "holds": "artwork", "required": true}
   ],
   "parts": [
-    {"id": "glow", "joint": "light", "layer": "overlay", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 2"}, "fill": "none", "stroke": "$feature.tones.royal.glow", "width": 10, "filter": "soft-glow"},
-    {"id": "words", "text": {"face": "label", "at": ["w / 2", "h / 2 + 2"], "size": 44, "weight": 600, "color": "$spoke.hub", "lineHeight": 54, "anchor": "middle"}},
-    {"id": "rule-light", "line": {"from": ["w / 2 - 78", "h / 2 + 92"], "to": ["w / 2 + 78", "h / 2 + 92"]}, "stroke": "$spoke.rule-light", "width": 5},
-    {"id": "rule", "line": {"from": ["w / 2 - 62", "h / 2 + 128"], "to": ["w / 2 + 62", "h / 2 + 128"]}, "stroke": "$spoke.rule", "width": 5}
+    {"id": "arc", "joint": "spin", "layer": "canvas", "in": "stage", "image": {"face": "arc", "fit": "fill"}},
+    {"id": "disc", "joint": "press", "layer": "canvas", "in": "stage", "image": {"face": "disc", "fit": "fill"}},
+    {"id": "dent", "joint": "dent", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 12"}, "fill": "@spoke-disc", "filter": "dish-deep"},
+    {"id": "ring", "joint": "press", "circle": {"at": ["w / 2 - 107", "h / 2 - 109"], "r": 27}, "fill": "none", "stroke": "$brand.ring", "width": 4.8},
+    {"id": "core", "joint": "press", "circle": {"at": ["w / 2 - 107", "h / 2 - 109"], "r": 10.2}, "fill": "$brand.ring"},
+    {"id": "spark", "joint": "spark", "circle": {"at": ["w / 2 - 107", "h / 2 - 136"], "r": 4.8}, "fill": "$brand.gold"},
+    {"id": "name", "joint": "press", "text": {"face": "brand", "at": ["w / 2 - 57", "h / 2 - 89"], "size": 56, "weight": 700, "color": "$brand.name"}},
+    {"id": "words", "joint": "press", "text": {"face": "label", "at": ["w / 2", "h / 2 + 2"], "size": 44, "weight": 600, "color": "$spoke.hub", "lineHeight": 54, "anchor": "middle"}},
+    {"id": "rule-light", "joint": "press", "line": {"from": ["w / 2 - 78", "h / 2 + 92"], "to": ["w / 2 + 78", "h / 2 + 92"]}, "stroke": "$spoke.rule-light", "width": 5},
+    {"id": "rule", "joint": "press", "line": {"from": ["w / 2 - 62", "h / 2 + 128"], "to": ["w / 2 + 62", "h / 2 + 128"]}, "stroke": "$spoke.rule", "width": 5},
+    {"id": "glow", "joint": "light", "layer": "overlay", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 2"}, "fill": "none", "stroke": "$feature.tones.royal.glow", "width": 10, "filter": "soft-glow"}
   ],
   "rig": {
     "joints": [
-      {"id": "light", "label": "The hub glows", "type": "light", "min": 0, "max": 1, "home": 0}
+      {"id": "light", "label": "The hub glows", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "press", "label": "The disc sinks under a finger", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.9, "max": 1.1, "home": 1},
+      {"id": "dent", "label": "The disc's face dents", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "press"},
+      {"id": "spin", "label": "The arrow spins round the disc", "type": "revolute", "at": ["w / 2", "h / 2"], "min": 0, "max": 720, "home": 0},
+      {"id": "spark", "label": "The mark's spark runs round its ring", "type": "revolute", "at": ["w / 2 - 107", "h / 2 - 109"], "min": 0, "max": 720, "home": 0, "parent": "press"}
     ],
     "actions": {
       "run": {
@@ -26,6 +40,26 @@
           {"at": 0, "joints": {"light": 0}},
           {"at": 0.3, "joints": {"light": 0.9}},
           {"at": 1, "joints": {"light": 0}}
+        ]
+      },
+      "press": {
+        "label": "a finger presses the big button",
+        "seconds": 0.12,
+        "keys": [
+          {"at": 0, "joints": {"press": 1, "dent": 0}},
+          {"at": 1, "joints": {"press": 0.955, "dent": 1}}
+        ]
+      },
+      "click": {
+        "label": "springs back, the arrow spinning twice round it",
+        "seconds": 2.6,
+        "keys": [
+          {"at": 0, "joints": {"press": 0.955, "dent": 1, "light": 0, "spin": 0, "spark": 0}},
+          {"at": 0.06, "joints": {"press": 0.955, "dent": 1}},
+          {"at": 0.15, "joints": {"press": 1.025, "dent": 0, "light": 0.9}},
+          {"at": 0.22, "joints": {"press": 1, "spin": 0, "spark": 0}},
+          {"at": 0.9, "joints": {"spin": 720, "spark": 720, "light": 0.5}},
+          {"at": 1, "joints": {"press": 1, "dent": 0, "light": 0, "spin": 720, "spark": 720}}
         ]
       }
     }

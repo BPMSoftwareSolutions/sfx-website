@@ -129,6 +129,14 @@
     {
       "selector": "[data-ig-link] [data-ig-body] path[stroke-dasharray]",
       "purpose": "A link's dotted or dashed body: lit on a hovered button's trace, its dots march one period of their own dash at a time."
+    },
+    {
+      "selector": "[data-ig-presses]",
+      "purpose": "A thing that sinks under a press and opens no trace, a button of its own (a slide's big button): Enter or Space presses it and letting go clicks it."
+    },
+    {
+      "selector": "[data-ig-toolbar]",
+      "purpose": "The camera toolbar over the frame: where it would stand over the drawing framed whole, the drawing is laid out below it."
     }
   ],
   "toggledClasses": [
@@ -307,6 +315,10 @@
     {
       "name": "--ig-march",
       "purpose": "How far a lit dotted body's dots march in one beat: one period of its own dash, backward along the path so they run toward the button."
+    },
+    {
+      "name": "--ig-band",
+      "purpose": "How far below the frame's top the drawing is laid out, clear of the camera toolbar (0 where the toolbar stands beside the drawing)."
     }
   ]
 }

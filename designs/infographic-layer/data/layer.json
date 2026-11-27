@@ -67,6 +67,7 @@
     "arrive": "run",
     "pick": "run",
     "press": "press",
+    "click": "click",
     "choice": "trace",
     "timing": {
       "lead": "motion.timing.lead",

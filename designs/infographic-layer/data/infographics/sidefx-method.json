@@ -13,7 +13,6 @@
   "time": {"autoplay": false, "loop": false, "captions": false, "tour": false, "opens": true},
   "things": [
     {"id": "paper", "role": "header", "object": "spoke-paper", "box": [0, 0, 2100, 1430], "label": "The slide's page"},
-    {"id": "stage", "role": "header", "object": "spoke-stage", "box": [530, 90, 910, 840], "label": "A white arc sweeps beneath the hub and rises into an arrow", "artwork": {"arc": {"asset": "spoke-stage-arc"}, "disc": {"asset": "spoke-stage-disc"}}},
     {"id": "title", "role": "header", "object": "spoke-title", "box": [40, 50, 1150, 232], "label": "Trace Every Outcome Back to the Intent That Asked for It With the SideFX Method", "lines": ["Trace Every Outcome Back to the", "Intent That Asked for It With", "the SideFX Method"]},
     {"id": "benefit-tools", "role": "label", "object": "spoke-benefit", "box": [44, 310, 640, 92], "label": "Nothing falls between tools, because there is only one.", "lines": ["Nothing falls between tools,", "because there is only one."], "vars": {"tone": "teal"}},
     {"id": "benefit-gaps", "role": "label", "object": "spoke-benefit", "box": [44, 412, 640, 92], "label": "Missing evidence shows up as a gap, never as a pass.", "lines": ["Missing evidence shows up", "as a gap, never as a pass."], "vars": {"tone": "sky"}},
@@ -21,8 +20,7 @@
     {"id": "benefit-status", "role": "label", "object": "spoke-benefit", "box": [44, 616, 640, 92], "label": "Status updates itself from the work.", "lines": ["Status updates itself", "from the work."], "vars": {"tone": "peri"}},
     {"id": "principles", "role": "label", "object": "spoke-heading", "box": [1480, 140, 600, 50], "label": "Seven Principles We Build By", "vars": {"tone": "deep"}},
     {"id": "aside", "role": "label", "object": "spoke-aside", "box": [1482, 186, 590, 232], "label": "The seven principles we build by", "faces": {"body": ["Start from intent - Contracts make", "work checkable - Delegate with scope -", "Evidence is observed, not assumed -", "Review is a gate, not a ceremony -", "Retain what you learn - Momentum", "over ceremony."]}},
-    {"id": "brand", "role": "label", "object": "spoke-brand", "box": [797, 372, 285, 72], "label": "SideFX"},
-    {"id": "hub", "role": "node", "object": "spoke-hub", "box": [720, 297, 440, 440], "label": "From intent to shipped outcome", "lines": ["From Intent to", "Shipped Outcome"]},
+    {"id": "hub", "role": "node", "object": "spoke-hub", "box": [716, 293, 448, 448], "boxes": {"stage": [530, 90, 1000, 920]}, "label": "SideFX: from intent to shipped outcome", "lines": ["From Intent to", "Shipped Outcome"], "faces": {"brand": "SideFX"}, "artwork": {"arc": {"asset": "spoke-stage-arc"}, "disc": {"asset": "spoke-stage-disc"}}},
 
     {"id": "stop-intent", "role": "node", "object": "spoke-stop", "box": [644, 655, 36, 36], "label": "Where Intent leaves the arc", "vars": {"tone": "deep"}},
     {"id": "end-intent", "role": "node", "object": "spoke-stop", "box": [507, 745, 22, 22], "label": "Where the spoke reaches Intent", "vars": {"tone": "deep"}},

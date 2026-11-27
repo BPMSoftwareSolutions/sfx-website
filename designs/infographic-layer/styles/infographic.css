@@ -80,14 +80,18 @@
 
 /* The drawing: its type; a part off the picked trace dims (the look's dim, set by the runtime; the studio's .3 without it); the motion hides when the
  * person stops it or asks for less motion. */
-.ig{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+/* The drawing fills its frame, below the camera toolbar where the toolbar would stand over it (--ig-band, which the runtime sets). */
+.ig{position:absolute;top:var(--ig-band,0px);left:0;display:block;width:100%;height:calc(100% - var(--ig-band,0px));touch-action:none;cursor:grab;user-select:none}
 .ig:active{cursor:grabbing}
 .ig text{font-kerning:normal;text-rendering:geometricPrecision}
 .ig-part{transition:opacity .3s}
 .ig-part.is-off{opacity:var(--ig-dim,.3)}
 /* A presentation's buttons: each opens its trace. Hovered or focused, its trace lights and its dots march toward it, one period of their own dash
    (--ig-march, which the runtime reads from each dotted body) a beat. */
-.ig [data-ig-opens]{cursor:pointer;outline:none}
+.ig [data-ig-opens],.ig [data-ig-presses]{cursor:pointer;outline:none}
+.ig [data-ig-presses]:focus-visible{filter:drop-shadow(0 0 10px var(--ig-hot,rgba(68,102,214,.5)))}
+/* What lies on the canvas is the ground: its artwork takes no pointer, so a click there reaches what stands on it, not the artwork's bounds. */
+.ig [data-ig-layer="canvas"] [data-ig-art]{pointer-events:none}
 .ig-part.is-hot{opacity:1}
 .ig [data-ig-link].is-hot [data-ig-body]{filter:drop-shadow(0 0 5px var(--ig-hot,rgba(68,102,214,.7)))}
 .ig [data-ig-link].is-hot [data-ig-body] path{animation:ig-march .5s linear infinite}

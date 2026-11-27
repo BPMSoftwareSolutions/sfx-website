@@ -88,6 +88,25 @@ const opened = (svg, X, W) => {
   }
   return out;
 };
+/**
+ * A drawing's things that sink under a press (their type declares the layer's press action) and open no trace, marked as buttons of their own
+ * (data-ig-presses): the pointer turns to a hand over them, the keyboard reaches the group drawn in the type's own layer, and a screen reader names
+ * it by the thing's label. The runtime presses and clicks them.
+ * @param {string} svg @param {any} X @param {import('./layer.mjs').Layer} L
+ */
+const pressable = (svg, X, L) => {
+  let out = svg;
+  const order = /** @type {string[]} */ (L.layer.layers);
+  for (const t of X.things) {
+    const type = L.types[t.object];
+    if (!type?.rig?.actions?.[L.layer.flow.press] || out.includes(`<g data-ig-thing="${t.id}" data-ig-opens=`)) continue;
+    // Its groups come in the layers' order: the one in the type's own layer follows one for each layer below it that its parts are drawn in.
+    const own = order.indexOf(type.layer), below = new Set(type.parts.map((/** @type {any} */ p) => p.layer ?? type.layer).filter((/** @type {string} */ l) => order.indexOf(l) < own)).size;
+    let k = 0;
+    out = out.replace(new RegExp(`<g data-ig-thing="${t.id}"`, 'g'), (m) => `${m} data-ig-presses${k++ === below ? ` tabindex="0" role="button" aria-label="${esc(t.label)}"` : ''}`);
+  }
+  return out;
+};
 
 /**
  * The data an infographic's page carries for its runtime: its time on the scene layer's clock, where each thing stands and how its type moves, the
@@ -116,7 +135,7 @@ function pageData(L, X, time) {
       chapters: time.scene.chapters.filter((/** @type {any} */ c) => c.start >= o.from && c.start < o.to).map((/** @type {any} */ c) => c.id) })),
     captions: X.time.captions ?? false, tour: Boolean(X.time.tour ?? L.layer.time.tour),
     things, types, channels: L.layer.channels, camera: L.layer.camera, time: L.layer.time, parallax: X.ig.backdrop?.parallax ?? 0,
-    dot: { count: Math.round(d(trail.count)), lag: d(trail.lag) }, flow: { arrive: L.layer.flow.arrive, pick: L.layer.flow.pick, press: L.layer.flow.press },
+    dot: { count: Math.round(d(trail.count)), lag: d(trail.lag) }, flow: { arrive: L.layer.flow.arrive, pick: L.layer.flow.pick, press: L.layer.flow.press, click: L.layer.flow.click },
     words: { speed: W.speed, stepOf: W.spatial?.stepOf ?? '{k} / {n}', play: W.spatial?.play, pause: W.spatial?.pause, still: W.stillHint, opening: W.opening },
   };
 }
@@ -210,7 +229,7 @@ ${embed ? '        <input type="hidden" name="embed" value="">\n' : ''}        <
  */
 function figurePage(L, X, time, at) {
   const W = L.words, data = pageData(L, X, time);
-  const svg = opened(drawSvg(X, { prefix: at.prefix }), X, W);
+  const svg = pressable(opened(drawSvg(X, { prefix: at.prefix }), X, W), X, L);
   // Its Spatial view: the scene layer's own figure of it, in this figure beside the Flat view, or what the scene layer finds in it.
   const sp = spatialView(L, X, time);
   const spatial = sp.found.length
@@ -262,7 +281,7 @@ ${X.flows.length ? `      <span class="ig-meta">${esc(at.sheet ? fill(W.panels, 
 ${traces}    <div class="ig-frame" data-ig-frame tabindex="0" role="region" aria-label="${esc(X.title)}">
       ${svg}
       <p class="ig-caption" data-ig-caption aria-live="polite" hidden></p>
-      <div class="ig-toolbar" role="toolbar" aria-label="${esc(W.camera)}">
+      <div class="ig-toolbar" data-ig-toolbar role="toolbar" aria-label="${esc(W.camera)}">
         ${L.layer.controls.camera.map(tool).join('')}
         <span class="ig-sep" aria-hidden="true"></span>
         <span role="group" aria-label="${esc(W.time)}">${timeControls.map((/** @type {any} */ c) => timeControl(c)).join('')}</span>

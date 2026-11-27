@@ -74,6 +74,7 @@ let playing = !still && D.scene.time.autoplay;
 let speed = 0;
 let following = Boolean((D.scene.direction && D.scene.direction.rules && D.scene.direction.rules.length) || (D.settings.direction.rules || []).length);
 let captions = store.get('captions') === null ? D.captions : store.get('captions') === 'on';
+// Each thing picked or clicked, the action it plays (its click when its type declares one, else its pick) and when it began.
 const picked = new Map();
 // The thing a pointer presses now, and when the press began: it plays its press, held at the last key, until the pointer lifts or drags.
 let pressing = null;
@@ -141,7 +142,23 @@ const C = D.camera, canvas = [0, 0, D.W, D.H];
 figure.style.setProperty('--ig-aspect', String(D.W / D.H));
 /* The camera frames in the drawing's own shape, as the page lays it out, so what it frames fills the frame: the whole canvas at home, centred. */
 let aspect = D.W / D.H;
-const measure = () => { const r = svg.getBoundingClientRect(); if (r.width > 0 && r.height > 0) aspect = r.width / r.height; };
+/* The camera toolbar stands over the frame's top right. Where it would stand over the drawing framed whole, the drawing is laid out below it
+ * (--ig-band: down to the toolbar's foot and as far again as the toolbar stands from the frame's top), so the toolbar never covers what the
+ * camera frames, at any zoom. A toolbar put away (a film) keeps no band. */
+const toolbarEl = figure.querySelector('[data-ig-toolbar]');
+let band = -1;
+function clearOfToolbar() {
+	const f = frameEl.getBoundingClientRect(), t = toolbarEl ? toolbarEl.getBoundingClientRect() : null;
+	if (!(f.width > 0 && f.height > 0)) return;
+	let next = 0;
+	if (t && t.height > 0) {
+		const k = Math.min(f.width / D.W, f.height / D.H), w = D.W * k, h = D.H * k, left = f.left + (f.width - w) / 2, top = f.top + (f.height - h) / 2;
+		const inner = f.top + frameEl.clientTop;
+		if (t.left < left + w && t.right > left && t.top < top + h && t.bottom > top) next = Math.ceil(t.bottom - inner + (t.top - inner));
+	}
+	if (next !== band) { band = next; figure.style.setProperty('--ig-band', `${band}px`); }
+}
+const measure = () => { clearOfToolbar(); const r = svg.getBoundingClientRect(); if (r.width > 0 && r.height > 0) aspect = r.width / r.height; };
 const homeView = () => (aspect > D.W / D.H ? [(D.W - D.H * aspect) / 2, 0, D.H * aspect, D.H] : [0, (D.H - D.W / aspect) / 2, D.W, D.W / aspect]);
 measure();
 let view = homeView(), glide = null, lastFocus = null;
@@ -200,7 +217,7 @@ function draw(now) {
 		let values = null;
 		const pick = picked.get(id);
 		if (pressing && pressing.id === id && type && type.actions[D.flow.press]) values = keysAt(type.actions[D.flow.press], (now - pressing.at) / 1000, false);
-		else if (pick !== undefined && type && type.actions[D.flow.pick] && (now - pick) / 1000 < type.actions[D.flow.pick].seconds) values = keysAt(type.actions[D.flow.pick], (now - pick) / 1000, false);
+		else if (pick && type && type.actions[pick.action] && (now - pick.at) / 1000 < type.actions[pick.action].seconds) values = keysAt(type.actions[pick.action], (now - pick.at) / 1000, false);
 		else {
 			const p = s.pose[id];
 			if (p && type && type.actions[p.action]) values = keysAt(type.actions[p.action], p.elapsed, p.loop);
@@ -269,7 +286,7 @@ function frame(now) {
 	}
 	draw(now);
 	if (playing || glide || picked.size || pressing) {
-		for (const [id, at] of picked) { const type = D.types[(D.things[id] || {}).type]; if (!type || !type.actions[D.flow.pick] || (now - at) / 1000 > type.actions[D.flow.pick].seconds) picked.delete(id); }
+		for (const [id, p] of picked) { const type = D.types[(D.things[id] || {}).type]; if (!type || !type.actions[p.action] || (now - p.at) / 1000 > type.actions[p.action].seconds) picked.delete(id); }
 		raf = requestAnimationFrame(frame);
 	} else last = 0;
 }
@@ -470,12 +487,19 @@ svg.addEventListener('pointermove', (e) => {
 	setView(bounded([drag.view[0] - dx, drag.view[1] - dy, drag.view[2], drag.view[3]]));
 	request();
 });
+/** A thing picked: it plays its click (a press ended without a drag) when its type declares one, else its pick. */
+function pickThing(id) {
+	const info = D.things[id], type = info && D.types[info.type];
+	if (!type || info.backdrop) return;
+	const action = type.actions[D.flow.click] ? D.flow.click : type.actions[D.flow.pick] ? D.flow.pick : null;
+	if (action) { picked.set(id, { at: performance.now(), action }); request(); }
+}
 const release = (e) => {
 	pointers.delete(e.pointerId);
 	if (pressing) { pressing = null; request(); }
 	if (drag && !drag.moved && pointers.size === 0) {
-		const hit = e.target.closest && e.target.closest('[data-ig-thing]'), id = hit && hit.getAttribute('data-ig-thing'), info = id && D.things[id];
-		if (info && D.types[info.type] && D.types[info.type].actions[D.flow.pick] && !D.things[id].backdrop) { picked.set(id, performance.now()); request(); }
+		const hit = e.target.closest && e.target.closest('[data-ig-thing]');
+		if (hit) pickThing(hit.getAttribute('data-ig-thing'));
 		if (hot) setTrace(hot);
 	}
 	if (!pointers.size) drag = null;
@@ -497,14 +521,26 @@ svg.addEventListener('pointerover', (e) => { if (!drag) heat(openerOf(e.target))
 svg.addEventListener('pointerleave', () => { if (!drag) heat(null); });
 svg.addEventListener('focusin', (e) => heat(openerOf(e.target)));
 svg.addEventListener('focusout', () => heat(null));
+/* Enter or Space on a button (a trace's, or a thing that sinks under a press) does what a pointer does: the key down presses it, the key up lets
+ * it go, and it plays its click, its trace too when it opens one. */
+const buttonOf = (el) => (el && el.closest ? el.closest('[data-ig-opens]') || el.closest('[data-ig-presses]') : null);
 svg.addEventListener('keydown', (e) => {
-	const id = e.key === 'Enter' ? openerOf(e.target) : null;
-	if (!id) return;
+	const g = (e.key === 'Enter' || e.key === ' ') ? buttonOf(e.target) : null;
+	if (!g) return;
 	e.preventDefault(); e.stopPropagation();
-	// Enter does what a press does: the button plays its pick, and its trace plays.
-	const thing = e.target.getAttribute('data-ig-thing'), info = thing && D.things[thing];
-	if (info && D.types[info.type] && D.types[info.type].actions[D.flow.pick]) { picked.set(thing, performance.now()); request(); }
-	setTrace(id);
+	if (e.repeat) return;
+	const id = g.getAttribute('data-ig-thing'), info = D.things[id];
+	pressing = info && D.types[info.type] && D.types[info.type].actions[D.flow.press] ? { id, at: performance.now() } : null;
+	request();
+});
+svg.addEventListener('keyup', (e) => {
+	const g = (e.key === 'Enter' || e.key === ' ') ? buttonOf(e.target) : null;
+	if (!g) return;
+	e.preventDefault(); e.stopPropagation();
+	pressing = null;
+	pickThing(g.getAttribute('data-ig-thing'));
+	const id = openerOf(g);
+	if (id) setTrace(id);
 });
 /* A lit trace's dotted parts march one period of their own dash at a time (--ig-march), so the dots run on without a jump. */
 for (const p of svg.querySelectorAll('[data-ig-link] [data-ig-body] path[stroke-dasharray]')) {
