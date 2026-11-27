@@ -63,6 +63,8 @@ const changes = (el, key, value) => { let m = memo.get(el); if (!m) memo.set(el,
 
 /* ------------------------------------------------------------------ the trace and its path on the clock */
 let trace = D.trace, P = TIME.path(choice ? { [choice]: trace } : {});
+// A slide whose traces open from its buttons (data-ig-opens) has none open at rest: Spatial is told a trace once one is opened, as Flat dims none till then.
+let opened = !svg.querySelector('[data-ig-opens]');
 const flowOf = (id) => D.flows.find((f) => f.id === id);
 // The part that plays again: the picked trace, or, with none picked (a sheet, every trace at once), everything after the opening.
 const traceStart = () => (flowOf(trace) ? P.played(flowOf(trace).from) : P.played(D.opened || 0));
@@ -309,7 +311,7 @@ function setPlaying(on) {
 }
 function setTrace(id) {
 	if (!flowOf(id)) return;
-	trace = id;
+	trace = id; opened = true;
 	P = TIME.path(choice ? { [choice]: trace } : {});
 	for (const part of onParts) part.classList.toggle('is-off', !(part.getAttribute('data-ig-on') || '').split(' ').includes(trace));
 	for (const a of figure.querySelectorAll('[data-ig-trace]')) { if (a.getAttribute('data-ig-trace') === id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
@@ -327,6 +329,8 @@ function setTrace(id) {
  * and only while Spatial still shows then; while Flat shows, the scene stands paused out of sight. */
 const spatialEl = figure.querySelector('[data-ig-spatial]');
 const sceneFigure = spatialEl ? spatialEl.querySelector('[data-sl-figure]') : null;
+/* A button pressed in Spatial opens its trace as a press on the Flat drawing's does: the chips, both views and the clock follow it. */
+if (sceneFigure) sceneFigure.addEventListener('sl-open', (e) => { const d = e.detail || {}; if (!flowOf(d.option)) return; e.preventDefault(); setTrace(d.option); });
 const toolsEl = figure.querySelector('[data-ig-tools]');
 let shown = 'flat', resume = false;
 function whenSceneReady(fn) {
@@ -337,7 +341,7 @@ function whenSceneReady(fn) {
 }
 /* The scene told what to show: the trace and the moment, whether it plays, and (only as the view switches to it: while it shows, Captions is its own)
  * whether captions show. */
-const tellScene = (play, more = {}) => whenSceneReady(() => { if (shown === 'spatial') sceneFigure.dispatchEvent(new CustomEvent('sl-show', { detail: { choose: choice ? { [choice]: trace } : {}, at: clock, play, ...more } })); });
+const tellScene = (play, more = {}) => whenSceneReady(() => { if (shown === 'spatial') sceneFigure.dispatchEvent(new CustomEvent('sl-show', { detail: { choose: choice && opened ? { [choice]: trace } : {}, at: clock, play, ...more } })); });
 function showView(next) {
 	if (!spatialEl || next === shown) return;
 	shown = next;

@@ -17,6 +17,10 @@
     "camera"
   ],
   "properties": {
+    "labels": {
+      "const": "focus",
+      "description": "Its things' labels show only while the keyboard is on them (a slide whose words are printed on its parts): each still names its thing on its card and for the keyboard, and none floats over the scene otherwise. Absent: the labels show, up to the layer's budget."
+    },
     "$schema": {
       "const": "../../contracts/scene.draft.schema.json"
     },
@@ -574,9 +578,10 @@
     "route": {
       "enum": [
         "arc",
-        "floor"
+        "floor",
+        "page"
       ],
-      "description": "Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length) or floor (straight from the top of the ground under one thing to the top of the ground under the other)."
+      "description": "Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length), floor (straight from the top of the ground under one thing to the top of the ground under the other) or page (along a standing page, straight from one thing to the other just in front of it, as a slide's connectors run)."
     },
     "start": {
       "type": "number",
@@ -646,6 +651,16 @@
           "maximum": 1,
           "description": "How bright it stands: its colors and glow drawn at this share, as a figure dims a part its trace does not reach. Absent: 1."
         },
+        "opens": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["choice", "option"],
+          "properties": {
+            "choice": { "$ref": "#/$defs/id", "x-ref": "choices" },
+            "option": { "$ref": "#/$defs/id" }
+          },
+          "description": "The trace this thing opens, as a slide's button does: the pointer over it lights that trace and turns to a hand, a press sinks it (its type's press action, held), and letting go springs it back (its release action) and plays that option of the choice from its start. Absent: a pick shows its card."
+        },
         "trace": {
           "type": "object",
           "additionalProperties": false,
@@ -669,7 +684,7 @@
               "description": "The options of that choice it lies on."
             }
           },
-          "description": "The traces it lies on, for a scene that plays one trace at a time: it stands at its dim, which it carries, while another option of the choice plays, and at full brightness while one of its own plays. Absent: it stands as its dim says on every option."
+          "description": "The traces it lies on, for a scene that plays one trace at a time: it stands at its dim, which it carries, while another option of the choice that someone opened plays (a page that holds the scene tells it which, as the Flat view's own pick does), and at full brightness while one of its own plays or none is open yet. Absent: it stands as its dim says on every option."
         },
         "label": {
           "$ref": "#/$defs/words",
@@ -737,8 +752,11 @@
       ],
       "properties": {
         "ground": {
-          "$ref": "objects#/$defs/partColor",
-          "description": "The face's color under the words."
+          "oneOf": [
+            { "$ref": "objects#/$defs/partColor" },
+            { "const": "none" }
+          ],
+          "description": "The face's color under the words; none: the words alone, on whatever the face stands on (a slide's words on its plate)."
         },
         "align": {
           "enum": [
@@ -780,7 +798,10 @@
                 "description": "The line's height as a part of the face's height; a line too wide for the face is drawn smaller."
               },
               "color": {
-                "$ref": "objects#/$defs/partColor"
+                "oneOf": [
+                  { "$ref": "objects#/$defs/partColor" },
+                  { "type": "object", "additionalProperties": false, "required": ["rgb"], "properties": { "rgb": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } }, "description": "An ink of its own, as a slide prints its words in its look's colours whatever the theme (a slide is its own page)." }
+                ]
               },
               "weight": {
                 "enum": [

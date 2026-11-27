@@ -66,32 +66,36 @@
       6.8
      ],
      [
-      80,
-      6.253
+      85,
+      5.6
      ],
      [
-      70,
-      5.707
+      81,
+      4.55
      ],
      [
-      58,
-      5.23
+      76,
+      3.75
      ],
      [
-      44,
-      4.875
+      68,
+      3.1
      ],
      [
-      28,
-      4.671
+      56,
+      2.72
      ],
      [
-      12,
-      4.606
+      40,
+      2.55
+     ],
+     [
+      20,
+      2.5
      ],
      [
       0,
-      4.6
+      2.5
      ]
     ]
    }
@@ -102,7 +106,7 @@
     "points": [
      [
       0,
-      4.6
+      2.5
      ],
      [
       0,
@@ -217,7 +221,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-req-glyph"
    }
   },
@@ -242,7 +246,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-req-stroke0"
    }
   },
@@ -279,7 +283,7 @@
      [
       -3.6957,
       36.1793,
-      5.783
+      3.683
      ]
     ],
     "radius": 1.279,
@@ -290,7 +294,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-req-stroke1"
    }
   },
@@ -327,7 +331,7 @@
      [
       1.63,
       38.6616,
-      5.732
+      3.632
      ]
     ],
     "radius": 1.216,
@@ -349,7 +353,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-req-ring0"
    }
   },
@@ -389,12 +393,12 @@
      [
       19.2583,
       38,
-      5.8
+      3.7
      ],
      [
       16.1583,
       38,
-      5.8
+      3.7
      ]
     ],
     "radius": 1.3,
@@ -416,7 +420,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-glyph"
    }
   },
@@ -441,7 +445,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke0"
    }
   },
@@ -478,7 +482,7 @@
      [
       0,
       57.2583,
-      5.783
+      3.683
      ]
     ],
     "radius": 1.279,
@@ -489,7 +493,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke1"
    }
   },
@@ -526,7 +530,7 @@
      [
       0,
       21.8167,
-      5.732
+      3.632
      ]
     ],
     "radius": 1.216,
@@ -548,7 +552,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke2"
    }
   },
@@ -585,7 +589,7 @@
      [
       -6.8333,
       53,
-      5.681
+      3.581
      ]
     ],
     "radius": 1.153,
@@ -607,7 +611,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke3"
    }
   },
@@ -648,7 +652,7 @@
      [
       -8.8292,
       46.0666,
-      5.63
+      3.53
      ]
     ],
     "radius": 1.09,
@@ -670,7 +674,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke4"
    }
   },
@@ -707,7 +711,7 @@
      [
       -1.4479,
       41.949,
-      5.766
+      3.666
      ]
     ],
     "radius": 1.258,
@@ -729,7 +733,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke5"
    }
   },
@@ -766,7 +770,7 @@
      [
       1.4666,
       41.9323,
-      5.715
+      3.615
      ]
     ],
     "radius": 1.195,
@@ -788,7 +792,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke6"
    }
   },
@@ -829,7 +833,7 @@
      [
       8.8517,
       46.0557,
-      5.664
+      3.564
      ]
     ],
     "radius": 1.132,
@@ -851,7 +855,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke7"
    }
   },
@@ -888,7 +892,7 @@
      [
       6.8583,
       53,
-      5.613
+      3.513
      ]
     ],
     "radius": 1.069,
@@ -910,7 +914,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke8"
    }
   },
@@ -947,7 +951,7 @@
      [
       -9.8833,
       23,
-      5.749
+      3.649
      ]
     ],
     "radius": 1.237,
@@ -969,7 +973,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke9"
    }
   },
@@ -1010,7 +1014,7 @@
      [
       -8.8743,
       29.9552,
-      5.698
+      3.598
      ]
     ],
     "radius": 1.174,
@@ -1032,7 +1036,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke10"
    }
   },
@@ -1069,7 +1073,7 @@
      [
       -3.7231,
       36.0824,
-      5.647
+      3.547
      ]
     ],
     "radius": 1.111,
@@ -1091,7 +1095,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke11"
    }
   },
@@ -1128,7 +1132,7 @@
      [
       3.7044,
       36.0657,
-      5.783
+      3.683
      ]
     ],
     "radius": 1.279,
@@ -1150,7 +1154,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke12"
    }
   },
@@ -1191,7 +1195,7 @@
      [
       8.8968,
       29.9661,
-      5.732
+      3.632
      ]
     ],
     "radius": 1.216,
@@ -1213,7 +1217,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke13"
    }
   },
@@ -1250,7 +1254,7 @@
      [
       9.8583,
       23,
-      5.681
+      3.581
      ]
     ],
     "radius": 1.153,
@@ -1272,7 +1276,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-err-stroke14"
    }
   },
@@ -1309,7 +1313,7 @@
      [
       0,
       25.9583,
-      5.63
+      3.53
      ]
     ],
     "radius": 1.09,
@@ -1331,7 +1335,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-glyph"
    }
   },
@@ -1356,7 +1360,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-stroke0"
    }
   },
@@ -1393,7 +1397,7 @@
      [
       0,
       53.7167,
-      5.783
+      3.683
      ]
     ],
     "radius": 1.279,
@@ -1404,7 +1408,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-stroke1"
    }
   },
@@ -1441,7 +1445,7 @@
      [
       11.0526,
       43.7771,
-      5.732
+      3.632
      ]
     ],
     "radius": 1.216,
@@ -1463,7 +1467,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-stroke2"
    }
   },
@@ -1500,7 +1504,7 @@
      [
       5.0417,
       30.7083,
-      5.681
+      3.581
      ]
     ],
     "radius": 1.153,
@@ -1522,7 +1526,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-stroke3"
    }
   },
@@ -1559,7 +1563,7 @@
      [
       -0.7195,
       24.7333,
-      5.63
+      3.53
      ]
     ],
     "radius": 1.09,
@@ -1581,7 +1585,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-stroke4"
    }
   },
@@ -1618,7 +1622,7 @@
      [
       -5.0917,
       32.6875,
-      5.766
+      3.666
      ]
     ],
     "radius": 1.258,
@@ -1640,7 +1644,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-stroke5"
    }
   },
@@ -1677,7 +1681,7 @@
      [
       -11.0526,
       43.7771,
-      5.715
+      3.615
      ]
     ],
     "radius": 1.195,
@@ -1699,7 +1703,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-dot0"
    }
   },
@@ -1732,7 +1736,7 @@
      [
       -5.625,
       57.5833,
-      5.995
+      3.895
      ]
     ],
     "radius": 1.032,
@@ -1754,7 +1758,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-dot1"
    }
   },
@@ -1787,7 +1791,7 @@
      [
       1.6667,
       57.5833,
-      5.929
+      3.829
      ]
     ],
     "radius": 0.969,
@@ -1809,7 +1813,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-now-dot2"
    }
   },
@@ -1842,7 +1846,7 @@
      [
       8.9584,
       57.5833,
-      6.08
+      3.98
      ]
     ],
     "radius": 1.137,
@@ -1864,7 +1868,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-p95-glyph"
    }
   },
@@ -1889,7 +1893,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-p95-stroke0"
    }
   },
@@ -1926,7 +1930,7 @@
      [
       -1.55,
       38.625,
-      5.783
+      3.683
      ]
     ],
     "radius": 1.279,
@@ -1937,7 +1941,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-p95-stroke1"
    }
   },
@@ -1974,7 +1978,7 @@
      [
       0,
       57.2333,
-      5.732
+      3.632
      ]
     ],
     "radius": 1.216,
@@ -1996,7 +2000,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-p95-stroke2"
    }
   },
@@ -2033,7 +2037,7 @@
      [
       1.5,
       52.5833,
-      5.681
+      3.581
      ]
     ],
     "radius": 1.153,
@@ -2055,7 +2059,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-p95-stroke3"
    }
   },
@@ -2092,7 +2096,7 @@
      [
       12.082,
       49.668,
-      5.63
+      3.53
      ]
     ],
     "radius": 1.09,
@@ -2114,7 +2118,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-p95-ring0"
    }
   },
@@ -2154,12 +2158,12 @@
      [
       16.1333,
       34.875,
-      5.8
+      3.7
      ],
      [
       13.0333,
       34.875,
-      5.8
+      3.7
      ]
     ],
     "radius": 1.3,
@@ -2181,7 +2185,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-peak-glyph"
    }
   },
@@ -2206,7 +2210,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-peak-stroke0"
    }
   },
@@ -2247,7 +2251,7 @@
      [
       0,
       44.9667,
-      5.783
+      3.683
      ]
     ],
     "radius": 1.279,
@@ -2258,7 +2262,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-peak-stroke1"
    }
   },
@@ -2295,7 +2299,7 @@
      [
       2.7271,
       33.8998,
-      5.732
+      3.632
      ]
     ],
     "radius": 1.216,
@@ -2317,7 +2321,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-peak-stroke2"
    }
   },
@@ -2354,7 +2358,7 @@
      [
       -8.0018,
       42.7065,
-      5.681
+      3.581
      ]
     ],
     "radius": 1.153,
@@ -2376,7 +2380,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-peak-stroke3"
    }
   },
@@ -2413,7 +2417,7 @@
      [
       1.475,
       45.8125,
-      5.63
+      3.53
      ]
     ],
     "radius": 1.09,
@@ -2435,7 +2439,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-peak-stroke4"
    }
   },
@@ -2472,7 +2476,7 @@
      [
       10.1585,
       40.5498,
-      5.766
+      3.666
      ]
     ],
     "radius": 1.258,
@@ -2494,7 +2498,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-peak-dot0"
    }
   },
@@ -2527,7 +2531,7 @@
      [
       3.125,
       27.5833,
-      5.483
+      3.383
      ]
     ],
     "radius": 0.863,
@@ -2549,7 +2553,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-burn-glyph"
    }
   },
@@ -2574,7 +2578,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-burn-stroke0"
    }
   },
@@ -2611,7 +2615,7 @@
      [
       -12.346,
       33.0544,
-      5.783
+      3.683
      ]
     ],
     "radius": 1.279,
@@ -2622,7 +2626,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-burn-stroke1"
    }
   },
@@ -2659,7 +2663,7 @@
      [
       -1.005,
       34.7033,
-      5.732
+      3.632
      ]
     ],
     "radius": 1.216,
@@ -2681,7 +2685,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-burn-stroke2"
    }
   },
@@ -2718,7 +2722,7 @@
      [
       8.106,
       38.4357,
-      5.681
+      3.581
      ]
     ],
     "radius": 1.153,
@@ -2740,7 +2744,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-burn-stroke3"
    }
   },
@@ -2777,7 +2781,7 @@
      [
       11.0417,
       46.35,
-      5.63
+      3.53
      ]
     ],
     "radius": 1.09,
@@ -2799,7 +2803,7 @@
    "command": "sketch.create",
    "params": {
     "plane": "XY",
-    "offset": 4.4,
+    "offset": 2.3,
     "name": "icon-burn-stroke4"
    }
   },
@@ -2836,7 +2840,7 @@
      [
       18.2167,
       39.25,
-      5.766
+      3.666
      ]
     ],
     "radius": 1.258,

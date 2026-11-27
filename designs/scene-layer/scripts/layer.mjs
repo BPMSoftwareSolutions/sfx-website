@@ -155,11 +155,23 @@ export function linesOf(L, scene) {
     return [{ i, text: x.say, voice, clip }];
   });
 }
+/** How far a box of these half sizes reaches along x, y and z once turned (rotate: x, then y, then z, in radians, as the engine turns a part). The
+ * runtime measures a turned part the same way (scripts/scene.js halfOf). @param {number[] | undefined} r @param {number[]} h */
+export const turnedHalf = (r, h) => {
+  if (!r || !r.some(Boolean)) return h;
+  const [cx, cy, cz] = r.map(Math.cos), [sx, sy, sz] = r.map(Math.sin);
+  // Rx·Ry·Rz, row by row.
+  const M = [[cy * cz, -cy * sz, sy], [sx * sy * cz + cx * sz, -sx * sy * sz + cx * cz, -sx * cy], [-cx * sy * cz + sx * sz, cx * sy * sz + sx * cz, cx * cy]];
+  return M.map((row) => row.reduce((a, m, j) => a + Math.abs(m) * h[j], 0));
+};
 /** A type's box at scale 1, from the middle of its foot: its parts and its joints' parts at home, each copy of a repeat. @param {any} type */
 export const boxOf = (type) => {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const p of [...type.parts, ...type.rig.joints.flatMap((/** @type {any} */ j) => j.parts)]) {
-    const h = p.mesh === 'box' || p.mesh === 'wedge' || p.mesh === 'solid' ? p.size.map((/** @type {number} */ v) => v / 2) : p.mesh === 'sphere' ? p.size : [p.size[0], p.size[1] / 2, p.size[2]];
+    const h0 = p.mesh === 'box' || p.mesh === 'wedge' || p.mesh === 'solid' ? p.size.map((/** @type {number} */ v) => v / 2) : p.mesh === 'sphere' ? p.size : [p.size[0], p.size[1] / 2, p.size[2]];
+    // A turned part, as far as its farthest reach every way (as the runtime measures it).
+    // A turned solid, as far as its box reaches once turned (the shapes of the grammar measure as they always have).
+    const h = p.mesh === 'solid' ? turnedHalf(p.rotate, h0) : h0;
     for (let k = 0; k < (p.repeat ? p.repeat.count : 1); k++) for (let i = 0; i < 3; i++) {
       const c = p.at[i] + (p.repeat ? p.repeat.step[i] * k : 0);
       lo[i] = Math.min(lo[i], c - h[i]); hi[i] = Math.max(hi[i], c + h[i]);
@@ -238,11 +250,16 @@ export function spaceOf(L, scene, left) {
     }
     return least;
   };
+  /** How high a thing stands: from its box's foot to its top, where it stands. @param {any} t @param {{at: number[], facing: number}} [placed] */
+  const heightOf = (t, placed) => { const b = boxOf(L.catalog[t.object]); return [toWorld(things, t.id, [0, b.lo[1], 0], placed)[1], toWorld(things, t.id, [0, b.hi[1], 0], placed)[1]]; };
+  /** Whether two things share any height (they can stand in each other only where they do). @param {any} a @param {any} b @param {(t: any) => any} placedOf */
+  const sharesHeight = (a, b, placedOf) => { const p = heightOf(a, placedOf(a)), q = heightOf(b, placedOf(b)); return Math.min(p[1], q[1]) - Math.max(p[0], q[0]) > S.overlap; };
   for (const [when, placedOf] of /** @type {[string, (t: any) => any][]} */ ([['at their homes', () => undefined], ['where the scene leaves them', (t) => left[t.id]]])) {
     const feet = standing.map((/** @type {any} */ t) => foot(t, placedOf(t)));
     for (let i = 0; i < standing.length; i++) for (let j = i + 1; j < standing.length; j++) {
       if (when !== 'at their homes' && !left[standing[i].id] && !left[standing[j].id]) continue;
       if (holds.get(standing[i].id)?.has(standing[j].id) || holds.get(standing[j].id)?.has(standing[i].id)) continue;
+      if (!sharesHeight(standing[i], standing[j], placedOf)) continue;
       const d = depth(feet[i], feet[j]);
       if (d > S.overlap) out.push(`/things: ${standing[i].id} and ${standing[j].id} stand in each other ${when}, by ${Math.round(d * 100) / 100} (more than ${S.overlap}): move one of them apart`);
     }

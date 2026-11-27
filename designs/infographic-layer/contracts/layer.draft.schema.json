@@ -500,6 +500,27 @@
           "$ref": "#/$defs/name",
           "description": "The scene layer's object a note stands as."
         },
+        "stands": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "upright": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["board", "foot", "page", "gap", "view", "edges", "fade"],
+              "properties": {
+                "board": { "type": "string", "minLength": 1, "description": "The object the page stands as: the scene layer's catalog type (a standing board)." },
+                "foot": { "type": "number", "minimum": 0, "maximum": 10, "description": "How high the page's bottom edge stands above the floor, in world units." },
+                "page": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "The page's width and height in canvas units as the board is made; a slide of another size scales it." },
+                "gap": { "type": "number", "minimum": 0, "maximum": 1, "description": "How far in front of the page a thing stands." },
+                "view": { "type": "object", "additionalProperties": false, "required": ["tilt", "azimuth"], "properties": { "tilt": { "type": "number", "minimum": 0, "maximum": 90 }, "azimuth": { "type": "number", "minimum": -360, "maximum": 360 } }, "description": "The view the scene opens on, facing the page." },
+                "edges": { "type": "object", "additionalProperties": false, "required": ["dim", "reached", "active", "focus"], "properties": { "focus": { "type": "object", "additionalProperties": false, "required": ["width", "opacity", "arrow"], "properties": { "width": { "type": "number", "minimum": 0, "maximum": 20 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "arrow": { "type": "number", "minimum": 0, "maximum": 1 } } },  "dim": { "type": "object", "additionalProperties": false, "required": ["width", "opacity", "arrow"], "properties": { "width": { "type": "number", "minimum": 0, "maximum": 20 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "arrow": { "type": "number", "minimum": 0, "maximum": 1 } } }, "reached": { "type": "object", "additionalProperties": false, "required": ["width", "opacity", "arrow"], "properties": { "width": { "type": "number", "minimum": 0, "maximum": 20 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "arrow": { "type": "number", "minimum": 0, "maximum": 1 } } }, "active": { "type": "object", "additionalProperties": false, "required": ["width", "opacity", "arrow"], "properties": { "width": { "type": "number", "minimum": 0, "maximum": 20 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "arrow": { "type": "number", "minimum": 0, "maximum": 1 } } } }, "description": "How its connectors are drawn at rest (dim), once a trace has passed (reached) and while one flows (active): width in pixels, opacity, and the arrowhead's (0: none, as a slide draws its connectors)." },
+                "fade": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "The colour a part off the playing trace fades toward: the page's, as the Flat drawing fades a part toward its paper." }
+              }
+            }
+          },
+          "description": "How an infographic that says it stands (its spatial.stand) is stood up: a slide standing upright as a page on the floor."
+        },
         "fallback": {
           "$ref": "#/$defs/name",
           "description": "The object a thing stands as when nothing names one."

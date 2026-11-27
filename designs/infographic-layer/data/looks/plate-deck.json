@@ -7,6 +7,7 @@
   "over": "sidefx-deck",
   "font": "deck.font",
   "metrics": "designs/infographic-layer/data/metrics/inter.json",
+  "spatial": {"palette": {"edge": "$plate.navy", "dot": "$plate.navy", "focus": "$feature.tones.royal.glow"}},
   "tokens": [
     {
       "set": {

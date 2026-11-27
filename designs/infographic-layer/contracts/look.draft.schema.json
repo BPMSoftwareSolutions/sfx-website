@@ -6,6 +6,21 @@
   "additionalProperties": false,
   "required": ["$schema", "id", "label", "about", "tokens", "font", "metrics"],
   "properties": {
+    "spatial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["palette"],
+      "properties": {
+        "palette": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "enum": ["edge", "dot", "focus", "core"] },
+          "additionalProperties": { "type": "string", "pattern": "^\\$[a-z][a-zA-Z0-9.{}-]*$" },
+          "description": "Spatial's palette names this look colours from its own tokens, laid over the theme's: a slide's connectors (edge) and dots (dot) in its own ink."
+        }
+      },
+      "description": "How the look colours its Spatial view."
+    },
     "$schema": { "const": "../../contracts/look.draft.schema.json" },
     "id": { "$ref": "#/$defs/name" },
     "label": { "type": "string", "minLength": 1, "maxLength": 60 },

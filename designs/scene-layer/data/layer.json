@@ -6,13 +6,14 @@
     "engine": "scripts/solid-engine.js",
     "models": { "catalog": "designs/craft-suite/data/made.json", "dir": "designs/craft-suite/data/made", "path": "/designs/craft-suite/made/" },
     "light": {
-      "exposure": 1.05,
-      "key": { "direction": [-0.8, 0.85, -0.75], "color": "#fff6ea", "intensity": 3.2, "specular": 0.4, "shadow": { "size": 2048, "softness": 3.5, "bias": 0.0006, "strength": 0.82 } },
-      "fill": { "direction": [0.75, 0.5, 0.7], "color": "#e6eeff", "intensity": 0.75 },
+      "exposure": 1.0,
+      "tone": "neutral",
+      "key": { "direction": [-0.55, 0.62, 0.56], "color": "#fffaf2", "intensity": 2.6, "specular": 0.4, "shadow": { "size": 2048, "softness": 9, "bias": 0.0006, "strength": 0.6 } },
+      "fill": { "direction": [0.7, 0.1, 0.7], "color": "#eef3ff", "intensity": 0.3 },
       "sky": { "top": "bg", "horizon": "metal", "ground": "floor", "intensity": 0.7 },
       "softboxes": [
-        { "direction": [-0.35, 0.75, -0.9], "spread": 0.07, "color": "#ffffff", "intensity": 1.1 },
-        { "direction": [0.85, 0.6, -0.2], "spread": 0.08, "color": "#eef4ff", "intensity": 0.6 }
+        { "direction": [-0.45, 0.6, 0.66], "spread": 0.1, "color": "#ffffff", "intensity": 1.0 },
+        { "direction": [0.8, 0.3, 0.5], "spread": 0.08, "color": "#eef4ff", "intensity": 0.4 }
       ],
       "parts": { "roughness": 0.55, "metallic": 0 },
       "glass": { "blur": 4, "bend": 0.05, "tint": 0.92, "shadow": 0.55 },
@@ -156,8 +157,7 @@
   },
   "flow": {
     "arrive": "run",
-    "dwell": 0.3
-  },
+    "dwell": 0.3, "hot": 0.7 },
   "say": {
     "action": "talk",
     "moves": [
@@ -249,6 +249,7 @@
     "show": "always",
     "route": "arc",
     "floor": 0.05,
+    "page": 0.008,
     "shown": true
   },
   "follow": {
@@ -257,7 +258,7 @@
   },
   "camera": {
     "limits": {
-      "tiltMax": 70,
+      "tiltMax": 85,
       "pitchMax": 88,
       "zoomMin": 0.35,
       "zoomMax": 40

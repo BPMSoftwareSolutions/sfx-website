@@ -333,6 +333,7 @@
     "figure": "emblem",
     "otherwise": "run",
     "fallback": "component",
+    "stands": { "upright": { "board": "slide-board", "foot": 0.5217, "page": [2000, 1120], "gap": 0.004, "view": { "tilt": 84, "azimuth": 0 }, "edges": { "dim": { "width": 2.6, "opacity": 1, "arrow": 0 }, "reached": { "width": 2.6, "opacity": 1, "arrow": 0 }, "active": { "width": 3.6, "opacity": 1, "arrow": 0 }, "focus": { "width": 4.2, "opacity": 1, "arrow": 0 } }, "fade": "#FFFFFF" } },
     "view": "tilted",
     "art": {
       "backdrop": {

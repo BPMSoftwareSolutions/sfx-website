@@ -15,6 +15,7 @@
  *                                            or what the scene layer finds in it
  */
 import { sceneOf as standUp } from '../../../src/lib/infographic/spatial.js';
+import { wordsOn, tokenAt } from '../../../src/lib/infographic/draw.js';
 import * as scenes from '../../scene-layer/scripts/layer.mjs';
 import { figureOf } from '../../scene-layer/scripts/pages.mjs';
 
@@ -25,6 +26,28 @@ import { figureOf } from '../../scene-layer/scripts/pages.mjs';
  */
 export function sceneOf(L, X, time, catalog, artwork) {
   const scene = standUp(L, X, time, catalog, artwork), face = L.layer.spatial.figure, otherwise = L.layer.spatial.otherwise;
+  // An infographic that stands upright (its spatial.stand: a slide) stands as a page on the floor (data/layer.json spatial.stands): every thing on
+  // the page where the Flat layout has it, facing the viewer, its links running along the page, and the scene opening on the page's face.
+  const stand = X.ig.spatial?.stand ? L.layer.spatial.stands?.[X.ig.spatial.stand] : undefined;
+  if (stand) {
+    const unit = L.layer.spatial.unit, centre = stand.foot + X.H / 2 / unit, r = (/** @type {number} */ v) => Math.round(v * 1e4) / 1e4;
+    for (const t of scene.things) if (!t.ground && !t.on) t.at = [t.at[0], r(centre - t.at[2]), r(stand.gap + t.at[1])];
+    const k = [X.W / stand.page[0], X.H / stand.page[1]];
+    scene.things.splice(1, 0, { id: 'stand-page', object: stand.board, at: [0, 0, 0], ...(k[0] !== 1 || k[1] !== 1 ? { scale: [r(k[0]), r(k[1]), 1] } : {}) });
+    scene.views = [...(scene.views ?? []), { id: 'upright', ...stand.view }];
+    scene.camera = { view: 'upright', frame: ['stand-page'] };
+    for (const x of scene.tracks) if (x.shot) x.view = 'upright';
+    scene.arrows = { ...(scene.arrows ?? {}), route: 'page' };
+    // Its words are on its parts, as on the Flat drawing: no label floats over the page; each shows only while the keyboard is on its part.
+    scene.labels = 'focus';
+    scene.objects = [...new Set(scene.things.map((/** @type {any} */ t) => t.object))];
+  }
+  // A slide whose traces open from the things that end them (its time's opens): each such thing opens its trace in Spatial too, as on the Flat drawing.
+  const choice = time.scene.choices?.[0]?.id;
+  if (X.time?.opens && choice) for (const f of X.flows) {
+    const last = f.steps.flat().at(-1), end = X.links.find((/** @type {any} */ l) => l.id === last)?.to, t = scene.things.find((/** @type {any} */ x) => x.id === end);
+    if (t) t.opens = { choice, option: f.id };
+  }
   // A state a 2D type plays (a finding's glow, a cell's regression, a chamber's verdict) that the object its part stands as has no action for plays
   // that object's own (data/layer.json spatial otherwise), so every change of state still shows in Spatial.
   if (otherwise) {
@@ -47,6 +70,41 @@ export function sceneOf(L, X, time, catalog, artwork) {
 }
 
 /**
+ * Each thing's words, printed in Spatial as the Flat drawing prints them: on the face of its object named as the 2D face that holds them, in its 2D
+ * type's own size, weight and ink (the look's token), with no ground, so the words stand on the solid itself. A header of a standing slide prints on
+ * the page's head face, its lines in the order its type sets them. Sizes are the 2D's: a line's height on the face is its size in canvas units over the
+ * face's height in canvas units, less the print's fill. @param {any} L @param {any} X @param {any} scene @param {any} S the scene layer
+ */
+function printWords(L, X, scene, S) {
+  const unit = L.layer.spatial.unit, fill = S.layer.print.fill, byId = new Map(X.things.map((/** @type {any} */ t) => [t.id, t]));
+  const r = (/** @type {number} */ v) => Math.round(v * 1e4) / 1e4;
+  /** A 2D text part's line on a face of this height. @param {any} t2 @param {any} part @param {string[]} words @param {number} high */
+  const linesOf = (t2, part, words, high) => {
+    const type2 = X.types[t2.object], vars = { ...(type2.defaults ?? {}), ...(t2.vars ?? {}) }, txt = part.text;
+    const ink = typeof txt.color === 'string' && txt.color.startsWith('$') ? tokenAt(X.look.tokens, txt.color.slice(1), vars) : txt.color;
+    const weight = txt.weight >= 700 ? 800 : txt.weight >= 600 ? 600 : 400;
+    return words.map((w) => ({ text: txt.upper ? w.toUpperCase() : w, height: r(Math.min(1, txt.size / fill / (high * unit))), color: { rgb: String(ink).slice(0, 7) }, weight }));
+  };
+  const textParts = (/** @type {any} */ t2) => (X.types[t2.object]?.parts ?? []).filter((/** @type {any} */ p) => p.text?.face);
+  for (const st of scene.things) {
+    const t2 = byId.get(st.id), faces = S.catalog[st.object]?.faces ?? [];
+    if (!t2 || !faces.length) continue;
+    for (const f of faces) {
+      const part = textParts(t2).find((/** @type {any} */ p) => p.text.face === f.id), words = part ? wordsOn(t2, f.id) : null;
+      if (!part || !words?.length) continue;
+      st.faces = { ...(st.faces ?? {}), [f.id]: { ground: 'none', lines: linesOf(t2, part, words, f.size[1]) } };
+    }
+  }
+  // A standing slide's header (its heading) on the page's head face: every text part of its type, top to bottom.
+  const page = scene.things.find((/** @type {any} */ t) => t.id === 'stand-page'), head = page && (S.catalog[page.object]?.faces ?? []).find((/** @type {any} */ f) => f.id === 'head');
+  if (head) for (const t2 of X.things.filter((/** @type {any} */ t) => t.role === 'header' && textParts(t).length)) {
+    const parts = textParts(t2).sort((/** @type {any} */ a, /** @type {any} */ b) => Number(a.text.at[1]) - Number(b.text.at[1]));
+    const lines = parts.flatMap((/** @type {any} */ p) => { const w = wordsOn(t2, p.text.face); return w?.length ? linesOf(t2, p, w, head.size[1]) : []; });
+    if (lines.length) page.faces = { ...(page.faces ?? {}), head: { ground: 'none', lines } };
+  }
+}
+
+/**
  * The scene layer's own figure of an infographic's scene, after the scene layer's own checks, for the infographic's page to hold beside its Flat view;
  * or, where those checks find something, what they find.
  * @param {any} L @param {any} X @param {any} time
@@ -56,6 +114,17 @@ export function spatialView(L, X, time) {
   // The theme's colors laid over the scene layer's palette by name (its ground, floor, grid, rim ...), so both views stand on one ground.
   const T = L.layer.themes.list.find((/** @type {any} */ x) => x.id === (X.look.theme ?? 'dark')), rgb = (/** @type {string} */ hex) => [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1000) / 1000);
   if (T.spatial.palette) S.spatial = { ...S.spatial, palette: { ...S.spatial.palette, ...Object.fromEntries(Object.entries(T.spatial.palette).map(([name, hex]) => [name, rgb(/** @type {string} */ (hex))])) } };
+  // The look's own Spatial colours (a slide's connectors and dots in its ink), from its tokens, over the theme's.
+  const own = L.looks[X.look.id]?.spatial?.palette;
+  if (own) S.spatial = { ...S.spatial, palette: { ...S.spatial.palette, ...Object.fromEntries(Object.entries(own).map(([name, token]) => [name, rgb(String(tokenAt(X.look.tokens, String(token).slice(1))).slice(0, 7))])) } };
+  // A standing slide draws its connectors as its Flat drawing does (solid, no arrowheads), and a part off the playing trace fades toward its page.
+  const stand = X.ig.spatial?.stand ? L.layer.spatial.stands?.[X.ig.spatial.stand] : undefined;
+  if (stand) {
+    const { focus, ...states } = stand.edges;
+    S.spatial = { ...S.spatial, edges: { ...S.spatial.edges, states: { ...S.spatial.edges.states, ...states }, focus: { ...S.spatial.edges.focus, ...focus } } };
+    if (S.layer.solid) S.layer.solid = { ...S.layer.solid, light: { ...S.layer.solid.light, fade: { rgb: stand.fade } } };
+  }
+  printWords(L, X, scene, S);
   S.scenes[scene.id] = scene;
   const found = scenes.problems(S, scene.id);
   return found.length ? { figure: '', data: '', scripts: [], found: [...found], flatOnly } : { ...figureOf(S, scene.id), found: [], flatOnly };

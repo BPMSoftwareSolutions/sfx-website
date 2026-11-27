@@ -701,13 +701,24 @@
         }
       }
     },
+    "solidcraft-slide-board": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "7eb43fff6afdce03fc3765391234ba8c7447c72693a012c97df7c320c93cb5dd",
+          "bytes": 8336,
+          "kept": true
+        }
+      }
+    },
     "solidcraft-sre-hub": {
       "producer": "solidcraft-cli 0.50.0",
       "outputs": {
         "model": {
           "file": "model.glb",
-          "sha256": "e8af59212f3b9ca0a6afdadc99d035a23f98fda7b273525ba1ebabb4b9a32ab0",
-          "bytes": 741164,
+          "sha256": "a514a998367e3889e25c97b2b9fc676ce902d46ffbd1059d36d9d454002368d5",
+          "bytes": 802964,
           "kept": true
         }
       }
@@ -717,8 +728,8 @@
       "outputs": {
         "model": {
           "file": "model.glb",
-          "sha256": "6d535d4a70b1217a366fabc71ed4dad70fc58a21ed265a86f49b2806947a12a1",
-          "bytes": 1670556,
+          "sha256": "89cd207e0c2f3cd34a79ab9e1acea8b58492af02f54dfd3e6c9b7530d0c67b5c",
+          "bytes": 1706892,
           "kept": true
         }
       }

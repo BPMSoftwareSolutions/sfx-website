@@ -11,6 +11,7 @@
   "canvas": {"size": [2000, 1120]},
   "opening": false,
   "time": {"autoplay": false, "loop": false, "captions": false, "tour": false, "opens": true},
+  "spatial": {"stand": "upright"},
   "things": [
     {"id": "paper", "role": "header", "object": "spoke-paper", "box": [0, 0, 2000, 1120], "label": "The slide's page"},
     {"id": "heading", "role": "header", "object": "glass-heading", "box": [200, 60, 1600, 190], "label": "Every request, captured and routed to its next action", "faces": {"kicker": "Intake", "sub": "Four steps between “someone asked” and “someone owns it”."}},

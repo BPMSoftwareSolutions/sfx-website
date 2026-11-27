@@ -41,14 +41,18 @@ const linear = (t) => t;
 const sizeOf = (s) => (Array.isArray(s) ? s : [s || 1, s || 1, s || 1]);
 
 /* ---------------------------------------------------------------- colors, parts and a type's box */
-const colorOf = (ref, tint) => (typeof ref === 'string' ? (ref === 'tint' ? tint : P[ref]) : blend(colorOf(ref.mix[0], tint), colorOf(ref.mix[1], tint), ref.mix[2]));
+const colorOf = (ref, tint) => (typeof ref === 'string' ? (ref === 'tint' ? tint : P[ref]) : ref.rgb ? [1, 3, 5].map((i) => parseInt(ref.rgb.slice(i, i + 2), 16) / 255) : blend(colorOf(ref.mix[0], tint), colorOf(ref.mix[1], tint), ref.mix[2]));
 /* A part's color: a solid with none keeps its model's own colors (white multiplies them by nothing). */
 const partColor = (p, tint) => (p.color === undefined && p.mesh === 'solid' ? [1, 1, 1] : colorOf(p.color, tint));
 /* How far a part reaches from its middle along x, y and z; a turned part, as far as its farthest reach every way. */
 const halfOf = (p) => {
 	const h = p.mesh === 'box' || p.mesh === 'wedge' || p.mesh === 'solid' ? scale(p.size, 0.5) : p.mesh === 'sphere' ? p.size.slice() : [p.size[0], p.size[1] / 2, p.size[2]];
-	if (p.rotate && p.rotate.some(Boolean)) { const m = Math.max(h[0], h[1], h[2]); return [m, m, m]; }
-	return h;
+	if (!p.rotate || !p.rotate.some(Boolean)) return h;
+	if (p.mesh !== 'solid') { const m = Math.max(h[0], h[1], h[2]); return [m, m, m]; }
+	// A turned solid (x, then y, then z, as the engine turns a part): its box's reach along each axis (scripts/layer.mjs turnedHalf measures the same).
+	const [cx, cy, cz] = p.rotate.map(Math.cos), [sx, sy, sz] = p.rotate.map(Math.sin);
+	const M = [[cy * cz, -cy * sz, sy], [sx * sy * cz + cx * sz, -sx * sy * sz + cx * cz, -sx * cy], [-cx * sy * cz + sx * sz, cx * sy * sz + sx * cz, cx * cy]];
+	return M.map((row) => row.reduce((a, m, j) => a + Math.abs(m) * h[j], 0));
 };
 /* A type's box at home: every part, every joint's parts, every copy. */
 const boundsOf = (type) => {
@@ -77,7 +81,7 @@ const printed = (print, face, tint, font) => {
 	const cv = document.createElement('canvas');
 	cv.width = Math.max(8, Math.round(w * k)); cv.height = Math.max(8, Math.round(h * k));
 	const g = cv.getContext('2d'), X = cv.width, Y = cv.height, pad = R.pad * X, inset = (print.inset || 0) * X, align = print.align || 'center';
-	g.fillStyle = rgb(colorOf(print.ground, tint)); g.fillRect(0, 0, X, Y);
+	if (print.ground !== 'none') { g.fillStyle = rgb(colorOf(print.ground, tint)); g.fillRect(0, 0, X, Y); }
 	const x0 = (align === 'end' ? inset : 0) + pad, x1 = X - (align === 'start' ? inset : 0) - pad, room = x1 - x0, cx = (x0 + x1) / 2;
 	const n = print.lines.length, tall = print.lines.map((l) => l.height * Y), spaces = tall.map((t, i) => (i === n - 1 ? 0 : code ? R.code.gap * t : R.gap * Y));
 	const total = tall.reduce((a, b) => a + b, 0) + spaces.reduce((a, b) => a + b, 0), face0 = code ? R.code.font : font;
@@ -188,7 +192,7 @@ function effectsMixer(settings) {
 
 /* ---------------------------------------------------------------- the camera's hand (the engine's, on promotion): a drag turns, shift or the right button
  * pans, the wheel and a pinch zoom; a tap that does not move picks. */
-const gestures = (engine, host, touched, tapped) => {
+const gestures = (engine, host, touched, tapped, hovered, pressed) => {
 	const K = engine.controls, canvas = engine.canvas, ptrs = new Map();
 	let g = null;
 	canvas.style.setProperty('touch-action', 'none');
@@ -201,10 +205,13 @@ const gestures = (engine, host, touched, tapped) => {
 		try { host.setPointerCapture(e.pointerId); } catch (err) { /* already released */ }
 		const c = engine.cam;
 		if (ptrs.size === 1) g = { kind: e.button > 0 || e.shiftKey ? 'pan' : 'turn', x: e.clientX, y: e.clientY, az: c.az, tilt: c.tilt, px: c.px, py: c.py, moved: false };
+		// A press on a button (a thing that opens a trace) sinks it while it is held; a second finger or any other button lets it go.
+		if (pressed) { const b = canvas.getBoundingClientRect(); if (ptrs.size === 1 && g.kind === 'turn') pressed(e.clientX - b.left, e.clientY - b.top); else pressed(null); }
 		else if (ptrs.size === 2) { const [mx, my, dist] = two(); g = { kind: 'pinch', dist, mx, my, d: c.dist, px: c.px, py: c.py, moved: true, told: false }; }
 	});
 	host.addEventListener('pointermove', (e) => {
-		if (!ptrs.has(e.pointerId) || !g) return;
+		// The pointer over the scene, no button down: what it is over (a button lights its trace, the pointer a hand).
+		if (!ptrs.has(e.pointerId) || !g) { if (!ptrs.size && hovered) { const b = canvas.getBoundingClientRect(); hovered(free(e.target) ? e.clientX - b.left : null, e.clientY - b.top); } return; }
 		ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
 		if (g.kind === 'pinch') {
 			if (ptrs.size < 2) return;
@@ -215,16 +222,18 @@ const gestures = (engine, host, touched, tapped) => {
 		}
 		const dx = e.clientX - g.x, dy = e.clientY - g.y;
 		if (!g.moved && Math.hypot(dx, dy) < 4) return;
-		if (!g.moved) { g.moved = true; touched(); }
+		if (!g.moved) { g.moved = true; touched(); if (pressed) pressed(null); }
 		if (g.kind === 'turn') engine.setCamera({ az: g.az - dx * K.turn, tilt: g.tilt - dy * K.tilt }); else engine.setCamera({ px: g.px + dx, py: g.py + dy });
 	});
 	const up = (e) => {
 		if (!ptrs.delete(e.pointerId)) return;
 		const tap = g && g.kind === 'turn' && !g.moved && !ptrs.size;
 		g = null;
+		if (pressed) pressed(null);
 		if (tap) { const b = canvas.getBoundingClientRect(); tapped(e.clientX - b.left, e.clientY - b.top); }
 	};
-	host.addEventListener('pointerup', up); host.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); g = null; });
+	host.addEventListener('pointerup', up); host.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); g = null; if (pressed) pressed(null); });
+	host.addEventListener('pointerleave', () => { if (hovered && !ptrs.size) hovered(null); });
 	host.addEventListener('wheel', (e) => {
 		e.preventDefault(); touched();
 		const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1), [mx, my] = rel(e.clientX, e.clientY);
@@ -248,7 +257,7 @@ class Scene extends GL {
 		this.labels = new Map($$('[data-sl-label]', host).map((e) => [e.getAttribute('data-sl-label'), e]));
 		this.readout = $('[data-sl-readout]', host);
 		this.made = {}; this.path = TIME.path(this.made); this.p = 0; this.state = this.path.at(this.path.authored(0));
-		this.picked = null; this.selected = null; this.followId = null; this.chosen = null; this.opens = SC.camera.view; this.following = true; this.settled = false;
+		this.hot = null; this.pressing = null; this.picked = null; this.selected = null; this.followId = null; this.chosen = null; this.opens = SC.camera.view; this.following = true; this.settled = false;
 		if (RUNNING) this.layRun();
 		const opening = this.pointsOf(SC.camera.frame, this.state);
 		// A scene that plays a run frames its populations too: every member stands in the opening shot.
@@ -257,7 +266,7 @@ class Scene extends GL {
 		this.ready = true; this.live = true;
 		this.resize();
 		this.setCamera(this.fitView(this.opens));
-		gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y) => this.pickAt(x, y));
+		gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y) => this.pickAt(x, y), (x, y) => this.hover(x, y), (x, y) => this.press(x, y));
 	}
 	onResize() { this.measureRoom(); if (this.following) this.aim(true); }
 	/* The room the panels over the canvas leave the camera: the layer's room at the top, the bottom and the sides, and, on a canvas wide enough, the
@@ -276,12 +285,12 @@ class Scene extends GL {
 	/* A choice made: the path changes from where the scene is. */
 	choose(choice, option) { this.made = Object.assign({}, this.made, { [choice]: option }); this.path = TIME.path(this.made); this.at(this.p); }
 	reset() { this.made = {}; this.path = TIME.path(this.made); this.at(0); }
-	/* The share a thing stands at now: on a trace (its trace), full while one of its own options of that choice plays and its dim while another
-	 * does; else its dim (scene contract, thing trace). */
+	/* The share a thing stands at now: on a trace (its trace), its dim only while another option of that choice someone opened plays (a page
+	 * that opens one tells the scene, sl-show), full while its own plays or none is open; else its dim (scene contract, thing trace). */
 	dimOf(t) {
 		if (!t.trace) return t.dim;
-		const c = (SC.choices || []).find((x) => x.id === t.trace.choice), now = (this.made && this.made[t.trace.choice]) || (c && c.chosen);
-		return t.trace.options.includes(now) ? undefined : t.dim;
+		const now = this.made && this.made[t.trace.choice];
+		return now === undefined || t.trace.options.includes(now) ? undefined : t.dim;
 	}
 
 	/* A thing's matrix, from its holder's when it is on one: where it stands (or where its track has it), its turn and its size. */
@@ -305,11 +314,11 @@ class Scene extends GL {
 	}
 	/* A type's parts compiled for a tint and a dim: the shape, the matrix and the color of each, the fixed ones and each joint's; a dimmed thing's colors
 	 * and glow drawn at its share (a part its trace does not reach, as its figure dims it). */
-	kitOf(id, tintRef, dim) {
-		const key = id + '|' + JSON.stringify(tintRef || null) + '|' + (dim ?? 1);
+	kitOf(id, tintRef, dim, lit = 0) {
+		const key = id + '|' + JSON.stringify(tintRef || null) + '|' + (dim ?? 1) + '|' + lit;
 		if (!this.kits.has(key)) {
 			const type = TY[id], tint = colorOf(tintRef || SP.tints[0], P[SP.tints[0]]), k = dim ?? 1;
-			const compile = (list) => expand(list).map((p) => ({ mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: partColor(p, tint).map((c) => c * k), glow: (p.glow || 0) * k, dim: k }));
+			const compile = (list) => expand(list).map((p) => ({ mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: partColor(p, tint).map((c) => c * k), glow: (p.glow || 0) * k, dim: k, hot: lit }));
 			this.kits.set(key, { tint, parts: compile(type.parts), joints: new Map(type.rig.joints.map((j) => [j.id, compile(j.parts)])) });
 		}
 		return this.kits.get(key);
@@ -317,6 +326,7 @@ class Scene extends GL {
 	/* The action a thing plays now: the one its pick plays while it runs, else the one its tracks have it play. */
 	actionOf(t) {
 		const type = TY[t.object];
+		if (this.pressing && this.pressing.id === t.id && type.rig.actions.press) return { action: 'press', elapsed: (performance.now() - this.pressing.t0) / 1000, loop: false };
 		if (this.picked && this.picked.id === t.id) {
 			const a = type.rig.actions[this.picked.action], run = (performance.now() - this.picked.t0) / 1000;
 			if (a && run < a.seconds) return { action: this.picked.action, elapsed: run, loop: false };
@@ -351,6 +361,8 @@ class Scene extends GL {
 	/* Where a link's route is, a share t of the way: its arc, or on the floor straight from the top of the ground under its start to the top of the
 	 * ground under its end (floors), the layer's floor above it. */
 	routePoint(l, t, feet, floors) {
+		// Along a standing page: straight from one foot to the other, the layer's floor in front of the page (+z).
+		if (l.route === 'page') { const p = feet.get(l.from), q = feet.get(l.to); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t + LY.arrows.page]; }
 		if (l.route !== 'floor') return this.arcPoint(l, t, feet);
 		const p = feet.get(l.from), q = feet.get(l.to), a = floors.get(l.from), b = floors.get(l.to);
 		return [p[0] + (q[0] - p[0]) * t, a + (b - a) * t + LY.arrows.floor, p[2] + (q[2] - p[2]) * t];
@@ -370,11 +382,11 @@ class Scene extends GL {
 			this.behind = under;
 			for (const t of SC.things) {
 				if (!!t.ground !== under) continue;
-				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, this.dimOf(t)), values = this.poseOf(t);
-				for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow, undefined, p.dim);
+				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, this.dimOf(t), this.onHot(t.id) ? LY.flow.hot : 0), values = this.poseOf(t);
+				for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow, undefined, p.dim, p.hot);
 				for (const j of type.rig.joints) {
 					const jm = mul(m, this.chainOf(type.rig, values, j.id));
-					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow, undefined, p.dim);
+					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow, undefined, p.dim, p.hot);
 				}
 				for (const f of type.faces || []) {
 					const key = t.id + '|' + f.id, timed = st.printing[key];
@@ -407,10 +419,11 @@ class Scene extends GL {
 		for (const l of this.links.values()) {
 			const flowing = st.active.has(l.id);
 			if (!this.arrowsShown || l.show === 'never' || (l.show === 'flowing' && !flowing)) continue;
-			const s = E.states[flowing ? 'active' : st.reached.has(l.id) ? 'reached' : 'dim'], tone = l.tone ? colorOf(l.tone, P[SP.tints[0]]) : col;
+			// A link on the trace the pointer lights draws as the focus does, in its color, as the Flat view's lit connectors.
+			const lit = this.onHot(l.from) && this.onHot(l.to), s = lit ? E.focus : E.states[flowing ? 'active' : st.reached.has(l.id) ? 'reached' : 'dim'], tone = l.tone ? colorOf(l.tone, P[SP.tints[0]]) : lit ? P[E.focus.color] : col;
 			let prev = this.routePoint(l, 0, feet, floors);
 			for (let i = 1; i <= E.segments; i++) { const p = this.routePoint(l, i / E.segments, feet, floors); this.tube(prev, p, s.width, tone, s.opacity); prev = p; }
-			const tip = this.routePoint(l, E.arrow.at, feet, floors), before = this.routePoint(l, E.arrow.before, feet, floors), dir = norm(sub(tip, before)), side = norm(cross(dir, [0, 1, 0])), base = sub(tip, scale(dir, E.arrow.length));
+			const tip = this.routePoint(l, E.arrow.at, feet, floors), before = this.routePoint(l, E.arrow.before, feet, floors), dir = norm(sub(tip, before)), side = norm(cross(dir, l.route === 'page' ? [0, 0, 1] : [0, 1, 0])), base = sub(tip, scale(dir, E.arrow.length));
 			for (const k of [1, -1]) this.tube(add(base, scale(side, E.arrow.half * k)), tip, s.width, tone, s.arrow);
 		}
 		// A flow's dots go their link's way whether its arrow shows or not, in its link's tone when it has one; on the floor they ride on it.
@@ -418,6 +431,7 @@ class Scene extends GL {
 		for (const d of st.dots) {
 			const l = this.links.get(d.link), p = this.routePoint(l, clamp(d.u, 0, 1), feet, floors), s = Dt.radius, c = s * Dt.coreScale;
 			if (l.route === 'floor') p[1] += s;
+			if (l.route === 'page') p[2] += s;
 			this.draw('sphere', model(p, [s, s, s]), l.tone ? colorOf(l.tone, P[SP.tints[0]]) : P[Dt.color], LY.dots.glow);
 			this.draw('sphere', model(p, [c, c, c]), P[Dt.core], LY.dots.coreGlow);
 		}
@@ -567,7 +581,31 @@ class Scene extends GL {
 		return k >= 1;
 	}
 	/* A tap: the thing nearest it, by the middle of its box, picked; the ground is never picked. */
-	pickAt(x, y) { this.hooks.onPick(this.pick(this.candidates(), x, y)); }
+	pickAt(x, y) { const id = this.pick(this.candidates(), x, y), t = id ? this.things.get(id) : null; if (t && t.opens) { this.open(t); return; } this.hooks.onPick(id); }
+	/* The thing at a point that opens a trace (a slide's button), or none. */
+	openerAt(x, y) { const id = x == null ? null : this.pick(this.candidates(), x, y), t = id ? this.things.get(id) : null; return t && t.opens ? t : null; }
+	/* The pointer over a button lights its trace (every part and link on it) and turns to a hand (data-sl-hot), as the Flat view's buttons do. */
+	hover(x, y) { const t = this.openerAt(x, y); this.heat(t ? t.opens.option : null); }
+	heat(option) { if (option === this.hot) return; this.hot = option; this.host.toggleAttribute('data-sl-hot', Boolean(option)); this.request(); }
+	/* A press on a button sinks it (its press action, held at its end) until it is let go; a press elsewhere, or none, lets go. */
+	press(x, y) {
+		const t = this.openerAt(x, y), id = t && TY[t.object].rig.actions.press ? t.id : null;
+		if ((this.pressing ? this.pressing.id : null) === id) return;
+		this.pressing = id ? { id, t0: performance.now() } : null;
+		this.animateFor(id ? TY[t.object].rig.actions.press.seconds : 0.1);
+	}
+	/* A button let go: it springs back (its release action, else the pick's) and its trace opens: the page that holds the scene plays it (sl-open), or
+	 * the scene, on its own, chooses it and plays it from its start. */
+	open(t) {
+		const acts = TY[t.object].rig.actions, action = acts.release ? 'release' : LY.pick.action;
+		this.picked = { id: t.id, action, t0: performance.now() };
+		this.animateFor(acts[action] ? acts[action].seconds : 0.5);
+		this.hooks.onOpen(t.opens);
+	}
+	/* Frames for a while, so a press or a release moves while the scene stands paused. */
+	animateFor(seconds) { const until = performance.now() + seconds * 1000 + 50, tick = () => { this.request(); if (performance.now() < until) window.requestAnimationFrame(tick); }; tick(); }
+	/* Whether a thing lies on the trace the pointer lights. */
+	onHot(id) { const t = this.things.get(id); return Boolean(this.hot && t && t.trace && t.trace.options.includes(this.hot)); }
 	/* Everything that can be picked, one at a time: every thing (never the ground) at the middle of its box, then every occurrence of the run, however
 	 * many there are, never gathered into one list (234,872 waiting receipts are as many candidates). */
 	* candidates() {
@@ -1090,7 +1128,16 @@ const soundFrame = () => {
 try {
 	const artwork = await loadImages(D.artwork);
 	// beside: where the open card ends over the canvas, so what a run's card frames stands clear of it.
-	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { keep('follow', false); press(); showFollow(); }, onPick: (id) => pickThing(id),
+	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { keep('follow', false); press(); showFollow(); }, onPick: (id) => pickThing(id), onOpen: (opens) => {
+		// A page that holds the scene plays the trace a button opens (it takes sl-open); on its own the scene chooses it and plays it from its start.
+		const e = new CustomEvent('sl-open', { detail: { choice: opens.choice, option: opens.option }, cancelable: true });
+		figure.dispatchEvent(e);
+		if (e.defaultPrevented) return;
+		const o = TIME.choices.find((x) => x.id === opens.choice)?.options.find((y) => y.id === opens.option);
+		scene.choose(opens.choice, opens.option); answered.add(opens.choice); given[opens.choice] = opens.option;
+		if (o) seek(scene.path.played(o.from));
+		setPlaying(!calm());
+	},
 		beside: () => (card && !card.hidden ? card.getBoundingClientRect().right - host.getBoundingClientRect().left : 0) });
 	// The person who moved the camera keeps it: their choice, kept in this browser, holds from the start of every showing until they ask the camera back
 	// with a camera tool (Top, Tilted, Fit, Follow). Nothing else asks it back: not a jump in time, not the page telling the scene its moment, not a redraw.
@@ -1275,7 +1322,11 @@ const pickThing = (id) => {
 	show();
 	wake();
 };
-for (const [id, el] of scene.labels) el.addEventListener('click', () => pickThing(el.getAttribute('aria-pressed') === 'true' ? null : id));
+for (const [id, el] of scene.labels) {
+	const t = scene.things.get(id);
+	el.addEventListener('click', () => { if (t && t.opens) scene.open(t); else pickThing(el.getAttribute('aria-pressed') === 'true' ? null : id); });
+	if (t && t.opens) { el.addEventListener('focus', () => scene.heat(t.opens.option)); el.addEventListener('blur', () => scene.heat(null)); }
+}
 for (const b of $$('[data-sl-card-close]')) b.addEventListener('click', () => pickThing(null));
 for (const b of $$('[data-sl-follow]')) b.addEventListener('click', () => {
 	const id = b.getAttribute('data-sl-follow');

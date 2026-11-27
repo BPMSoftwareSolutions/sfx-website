@@ -155,7 +155,7 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
     <div class="sl-host" data-sl-host>
       <canvas class="sl-canvas" data-sl-canvas role="img" aria-label="${esc(W.scene)}"></canvas>
       <div class="sl-labels">
-${labeled.map((/** @type {any} */ t) => `        <button type="button" class="sl-pill" data-sl-label="${t.id}" aria-pressed="false" hidden>${esc(t.label)}</button>`).join('\n')}
+${labeled.map((/** @type {any} */ t) => `        <button type="button" class="sl-pill" data-sl-label="${t.id}"${scene.labels === 'focus' ? ' data-sl-focus-only' : ''} aria-pressed="false" hidden>${esc(t.label)}</button>`).join('\n')}
       </div>
       <div class="sl-toolbar" role="toolbar" aria-label="${esc(W.camera)}">
         ${L.layer.controls.camera.map(tool).join('')}

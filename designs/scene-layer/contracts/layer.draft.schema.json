@@ -111,10 +111,11 @@
         "light": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["exposure", "key", "fill", "sky", "softboxes", "parts", "glass", "rim", "fade"],
+          "required": ["exposure", "tone", "key", "fill", "sky", "softboxes", "parts", "glass", "rim", "fade"],
           "description": "How the solid engine lights a scene, physically based: one key light that casts soft shadows, a fill, a sky and ground the theme's palette colours, softboxes that the glossy surfaces reflect, and how glass bends and frosts what is behind it.",
           "properties": {
             "exposure": { "type": "number", "minimum": 0.1, "maximum": 8, "description": "The light's overall brightness before it is mapped to the screen." },
+            "tone": { "enum": ["neutral", "aces"], "description": "How light is mapped to the screen: neutral keeps a white page white and a colour its own hue until it is very bright (a slide's inks); aces compresses highlights as film does." },
             "key": {
               "type": "object", "additionalProperties": false, "required": ["direction", "color", "intensity", "specular", "shadow"],
               "properties": {
@@ -157,7 +158,7 @@
               }
             },
             "rim": { "type": "number", "minimum": 0, "maximum": 1 },
-            "fade": { "$ref": "objects#/$defs/partColor", "description": "The palette colour a dimmed thing (one off the trace that plays) fades toward, at its dim, as the Flat drawing fades a part toward its paper." }
+            "fade": { "oneOf": [{ "$ref": "objects#/$defs/partColor" }, { "type": "object", "additionalProperties": false, "required": ["rgb"], "properties": { "rgb": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } } }], "description": "The colour a dimmed thing (one off the trace that plays) fades toward, at its dim, as the Flat drawing fades a part toward its paper: a palette colour, or an ink of its own (a slide's page)." }
           }
         }
       }
@@ -241,6 +242,7 @@
           "$ref": "#/$defs/name",
           "description": "The action a link's end plays when what passes along the link arrives. Every type a scene uses declares it."
         },
+        "hot": { "type": "number", "minimum": 0, "maximum": 2, "description": "How much more the things of a trace a button opens glow while the pointer or the keyboard is on that button." },
         "dwell": {
           "type": "number",
           "minimum": 0,
@@ -881,6 +883,7 @@
           ],
           "description": "Which way a link's arrow and its dots go: arc (through the air from one thing to the other, arched by its length: the spatial policy's edges) or floor (straight from the top of the ground under one thing to the top of the ground under the other)."
         },
+        "page": { "type": "number", "minimum": 0, "maximum": 1, "description": "How far in front of a standing page a link on the page route runs (a slide's connectors lie on its paper)." },
         "floor": {
           "type": "number",
           "minimum": 0,

@@ -1,0 +1,17 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "solidcraft",
+ "title": "A slide's page, standing as a board",
+ "about": "The white page a presentation slide is drawn on, standing upright on two dark feet, 2000 by 1120 millimetres (the slide's canvas units), so a slide's plates, discs and connectors stand on it in its Spatial view as they lie on its paper in Flat.",
+ "shows": "A rounded box and filleted feet, each body with its own finish carried into glTF.",
+ "feeds": ["scene"],
+ "steps": [
+  {"command": "solid.box", "params": {"length": 2000, "width": 24, "height": 1120, "corner": [-1000, 0, 60], "body_name": "Page"}},
+  {"command": "solid.fillet", "params": {"edges": [[-1000, 12, 60], [1000, 12, 60], [-1000, 12, 1180], [1000, 12, 1180]], "radius": 24, "body": "Page"}},
+  {"command": "solid.box", "params": {"length": 60, "width": 260, "height": 64, "corner": [-760, -118, 0], "operation": "new", "body_name": "Feet"}},
+  {"command": "solid.box", "params": {"length": 60, "width": 260, "height": 64, "corner": [700, -118, 0], "operation": "join", "targets": ["Feet"]}},
+  {"command": "appearance.assign", "params": {"bodies": ["Page"], "color": "#FFFFFF", "pbr": {"metallic": 0, "roughness": 0.62, "dielectric_ior": 1.5}}},
+  {"command": "appearance.assign", "params": {"bodies": ["Feet"], "color": "#2A2D35", "pbr": {"metallic": 0.6, "roughness": 0.4, "dielectric_ior": 1.5}}}
+ ],
+ "outputs": {"model": "model.glb"}
+}

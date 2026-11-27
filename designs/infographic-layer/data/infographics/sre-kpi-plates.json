@@ -11,6 +11,7 @@
   "canvas": {"size": [2000, 1120]},
   "opening": false,
   "time": {"autoplay": false, "loop": false, "captions": false, "tour": false, "opens": true},
+  "spatial": {"stand": "upright"},
   "things": [
     {"id": "paper", "role": "header", "object": "spoke-paper", "box": [0, 0, 2000, 1120], "label": "The slide's page"},
     {"id": "hub", "role": "node", "object": "plate-hub", "box": [800, 360, 400, 400], "label": "What does the SRE dashboard measure?", "lines": ["What Does the", "SRE Dashboard", "Measure?"], "spatial": {"object": "solid-hub"}},

@@ -1,340 +1,2246 @@
 {
   "$schema": "../../contracts/objects.draft.schema.json",
   "types": {
-    "solid-hub": {
-      "label": "Centre plate",
-      "meaning": "The question a slide answers, on a thin white plate: a shallow dish ringed by a rolled lip, modelled in SolidCraft (its model, solidcraft-sre-hub) and lit as it stands.",
-      "labelHeight": 0.5,
+    "slide-board": {
+      "label": "Slide page",
+      "meaning": "The white page a slide is drawn on, standing upright on two feet, so the slide's parts stand on it facing the viewer as they lie on its paper in Flat (SolidCraft, solidcraft-slide-board).",
+      "labelHeight": 10.4,
+      "surface": true,
       "parts": [
-        { "mesh": "cylinder", "at": [0, 0.001, 0], "size": [1.45, 0.002, 1.45], "color": "shadow" }
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-slide-board",
+          "bodies": [
+            "Feet"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "lift", "label": "The centre lifts", "type": "prismatic", "axis": "y",
-            "at": [0, 0, 0], "min": 0, "max": 0.06, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-sre-hub", "bodies": ["Hub"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "lean",
+            "label": "The page leans back",
+            "type": "revolute",
+            "axis": "x",
+            "at": [
+              0,
+              0.52,
+              0
+            ],
+            "min": -2,
+            "max": 2,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-slide-board",
+                "bodies": [
+                  "Page"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The centre lifts and settles", "seconds": 1, "keys": [
-            { "at": 0, "joints": { "lift": 0 } },
-            { "at": 0.35, "joints": { "lift": 0.05 } },
-            { "at": 1, "joints": { "lift": 0 } }
-          ] }
+          "run": {
+            "label": "The page leans back and settles",
+            "seconds": 1.2,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "lean": 0
+                }
+              },
+              {
+                "at": 0.4,
+                "joints": {
+                  "lean": -1
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "lean": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "head",
+          "at": [
+            0,
+            8.9131,
+            0.002
+          ],
+          "size": [
+            13.913,
+            1.652
+          ],
+          "joint": "lean"
+        }
+      ]
+    },
+    "solid-hub": {
+      "label": "Centre plate",
+      "meaning": "The question a slide answers, on a thin white plate standing on the page: a shallow dish ringed by a rolled lip (SolidCraft, solidcraft-sre-hub).",
+      "labelHeight": 1.9,
+      "parts": [
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.06
+          ],
+          "size": [
+            1.2,
+            0.12,
+            1.2
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "lift",
+            "label": "The centre lifts",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              0,
+              0,
+              0.12
+            ],
+            "min": 0,
+            "max": 0.06,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-sre-hub",
+                "bodies": [
+                  "Hub"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.12
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "The centre lifts and settles",
+            "seconds": 1,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "lift": 0
+                }
+              },
+              {
+                "at": 0.35,
+                "joints": {
+                  "lift": 0.05
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "lift": 0
+                }
+              }
+            ]
+          }
+        }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            -0.05,
+            0.1843
+          ],
+          "size": [
+            2.9,
+            1.65
+          ],
+          "joint": "lift"
+        }
+      ]
     },
     "solid-node-cross": {
       "label": "Connector node",
-      "meaning": "Where the centre's line meets a bracket: a small white puck in a navy ring with a raised cross, modelled in SolidCraft (solidcraft-sre-hub). The cross turns as a trace passes.",
+      "meaning": "Where the centre's line meets a bracket: a small white puck in a navy ring with a raised cross (SolidCraft, solidcraft-sre-hub). The cross turns as a trace passes.",
       "labelHeight": 0.35,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-sre-hub", "bodies": ["Node", "Node-ring"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.01
+          ],
+          "size": [
+            0.08,
+            0.02,
+            0.08
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        },
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-sre-hub",
+          "bodies": [
+            "Node",
+            "Node-ring"
+          ],
+          "at": [
+            0,
+            0,
+            0.02
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "turn", "label": "The cross turns", "type": "revolute", "axis": "y",
-            "at": [0, 0.0348, 0], "min": 0, "max": 90, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-sre-hub", "bodies": ["Cross"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "turn",
+            "label": "The cross turns",
+            "type": "revolute",
+            "axis": "z",
+            "at": [
+              0,
+              0,
+              0.0548
+            ],
+            "min": 0,
+            "max": 90,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-sre-hub",
+                "bodies": [
+                  "Cross"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.02
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The cross turns a quarter", "seconds": 0.7, "keys": [
-            { "at": 0, "joints": { "turn": 0 } },
-            { "at": 1, "joints": { "turn": 90 } }
-          ] }
+          "run": {
+            "label": "The cross turns a quarter",
+            "seconds": 0.7,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "turn": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "turn": 90
+                }
+              }
+            ]
+          }
         }
       }
     },
     "solid-node": {
       "label": "Bracket node",
-      "meaning": "Where a KPI's connector leaves the bracket: a small white puck in a navy ring, modelled in SolidCraft (solidcraft-sre-hub) at 22 of its 30 millimetres. Its ring lifts as a trace passes.",
+      "meaning": "Where a KPI's connector leaves the bracket: a small white puck in a navy ring (SolidCraft, solidcraft-sre-hub), at 22 of its 30 millimetres. Its ring lifts as a trace passes.",
       "labelHeight": 0.3,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-sre-hub", "bodies": ["Node"], "at": [0, 0, 0], "size": [0.0063768, 0.0063768, 0.0063768] }
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.008
+          ],
+          "size": [
+            0.06,
+            0.016,
+            0.06
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        },
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-sre-hub",
+          "bodies": [
+            "Node"
+          ],
+          "at": [
+            0,
+            0,
+            0.016
+          ],
+          "size": [
+            0.0063768,
+            0.0063768,
+            0.0063768
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "pulse", "label": "The ring lifts", "type": "prismatic", "axis": "y",
-            "at": [0, 0, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-sre-hub", "bodies": ["Node-ring"], "at": [0, 0, 0], "size": [0.0063768, 0.0063768, 0.0063768] }]
+            "id": "pulse",
+            "label": "The ring lifts",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              0,
+              0,
+              0.016
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-sre-hub",
+                "bodies": [
+                  "Node-ring"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.016
+                ],
+                "size": [
+                  0.0063768,
+                  0.0063768,
+                  0.0063768
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The ring lifts and settles", "seconds": 0.7, "keys": [
-            { "at": 0, "joints": { "pulse": 0 } },
-            { "at": 0.3, "joints": { "pulse": 0.015 } },
-            { "at": 1, "joints": { "pulse": 0 } }
-          ] }
+          "run": {
+            "label": "The ring lifts and settles",
+            "seconds": 0.7,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "pulse": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "pulse": 0.015
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "pulse": 0
+                }
+              }
+            ]
+          }
         }
       }
     },
     "solid-glass-capture": {
       "label": "Intake stage",
-      "meaning": "Capture, a stage of Intake: a column of the blue band with a frosted glass disc resting over its top edge and its icon etched on the glass (SolidCraft, solidcraft-intake-glass).",
-      "labelHeight": 0.7,
+      "meaning": "Capture, a stage of Intake: a column of the blue band on the page, a frosted glass disc resting on it over its top edge, its icon etched on the glass (SolidCraft, solidcraft-intake-glass).",
+      "labelHeight": 3.0,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-intake-glass", "bodies": ["Column-capture"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-intake-glass",
+          "bodies": [
+            "Column-capture"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The disc settles", "type": "prismatic", "axis": "-y",
-            "at": [0, 0.27826, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-intake-glass", "bodies": ["Glass", "Etch-inbox"], "at": [0, 0.27826, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The disc settles",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.27826
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-intake-glass",
+                "bodies": [
+                  "Glass",
+                  "Etch-inbox"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.27826
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The disc settles and lifts", "seconds": 0.9, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.017 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The disc settles and lifts",
+            "seconds": 0.9,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.017
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.017
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.017
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            0.16,
+            0.2813
+          ],
+          "size": [
+            4.0,
+            0.5
+          ]
+        },
+        {
+          "id": "copy",
+          "at": [
+            0,
+            -1.57,
+            0.2813
+          ],
+          "size": [
+            4.0,
+            1.4
+          ]
+        }
+      ]
     },
     "solid-glass-triage": {
       "label": "Intake stage",
-      "meaning": "Triage, a stage of Intake: a column of the blue band with a frosted glass disc resting over its top edge and its icon etched on the glass (SolidCraft, solidcraft-intake-glass).",
-      "labelHeight": 0.7,
+      "meaning": "Triage, a stage of Intake: a column of the blue band on the page, a frosted glass disc resting on it over its top edge, its icon etched on the glass (SolidCraft, solidcraft-intake-glass).",
+      "labelHeight": 3.0,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-intake-glass", "bodies": ["Column-triage"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-intake-glass",
+          "bodies": [
+            "Column-triage"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The disc settles", "type": "prismatic", "axis": "-y",
-            "at": [0, 0.26087, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-intake-glass", "bodies": ["Glass", "Etch-layers"], "at": [0, 0.26087, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The disc settles",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.26087
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-intake-glass",
+                "bodies": [
+                  "Glass",
+                  "Etch-layers"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.26087
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The disc settles and lifts", "seconds": 0.9, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.017 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The disc settles and lifts",
+            "seconds": 0.9,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.017
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.017
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.017
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            0.16,
+            0.2639
+          ],
+          "size": [
+            4.0,
+            0.5
+          ]
+        },
+        {
+          "id": "copy",
+          "at": [
+            0,
+            -1.57,
+            0.2639
+          ],
+          "size": [
+            4.0,
+            1.4
+          ]
+        }
+      ]
     },
     "solid-glass-route": {
       "label": "Intake stage",
-      "meaning": "Route, a stage of Intake: a column of the blue band with a frosted glass disc resting over its top edge and its icon etched on the glass (SolidCraft, solidcraft-intake-glass).",
-      "labelHeight": 0.7,
+      "meaning": "Route, a stage of Intake: a column of the blue band on the page, a frosted glass disc resting on it over its top edge, its icon etched on the glass (SolidCraft, solidcraft-intake-glass).",
+      "labelHeight": 3.0,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-intake-glass", "bodies": ["Column-route"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-intake-glass",
+          "bodies": [
+            "Column-route"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The disc settles", "type": "prismatic", "axis": "-y",
-            "at": [0, 0.24348, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-intake-glass", "bodies": ["Glass", "Etch-route"], "at": [0, 0.24348, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The disc settles",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.24348
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-intake-glass",
+                "bodies": [
+                  "Glass",
+                  "Etch-route"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.24348
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The disc settles and lifts", "seconds": 0.9, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.017 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The disc settles and lifts",
+            "seconds": 0.9,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.017
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.017
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.017
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            0.16,
+            0.2465
+          ],
+          "size": [
+            4.0,
+            0.5
+          ]
+        },
+        {
+          "id": "copy",
+          "at": [
+            0,
+            -1.57,
+            0.2465
+          ],
+          "size": [
+            4.0,
+            1.4
+          ]
+        }
+      ]
     },
     "solid-glass-accept": {
       "label": "Intake stage",
-      "meaning": "Accept, a stage of Intake: a column of the blue band with a frosted glass disc resting over its top edge and its icon etched on the glass (SolidCraft, solidcraft-intake-glass).",
-      "labelHeight": 0.7,
+      "meaning": "Accept, a stage of Intake: a column of the blue band on the page, a frosted glass disc resting on it over its top edge, its icon etched on the glass (SolidCraft, solidcraft-intake-glass).",
+      "labelHeight": 3.0,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-intake-glass", "bodies": ["Column-accept"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-intake-glass",
+          "bodies": [
+            "Column-accept"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The disc settles", "type": "prismatic", "axis": "-y",
-            "at": [0, 0.22609, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-intake-glass", "bodies": ["Glass", "Etch-check"], "at": [0, 0.22609, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The disc settles",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.22609
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-intake-glass",
+                "bodies": [
+                  "Glass",
+                  "Etch-check"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.22609
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The disc settles and lifts", "seconds": 0.9, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.017 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The disc settles and lifts",
+            "seconds": 0.9,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.017
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.017
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.017
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            0.16,
+            0.2291
+          ],
+          "size": [
+            4.0,
+            0.5
+          ]
+        },
+        {
+          "id": "copy",
+          "at": [
+            0,
+            -1.57,
+            0.2291
+          ],
+          "size": [
+            4.0,
+            1.4
+          ]
+        }
+      ]
     },
     "solid-glass-port": {
       "label": "Intake port",
-      "meaning": "Where requests come in: a white bead in a thin ring on the band's left edge, modelled in SolidCraft (solidcraft-intake-glass). It lifts as a request arrives.",
+      "meaning": "Where requests come in: a white bead in a thin ring on the band's left edge (SolidCraft, solidcraft-intake-glass). It lifts as a request arrives.",
       "labelHeight": 0.3,
       "parts": [
-        { "mesh": "cylinder", "at": [0, 0.001, 0], "size": [0.04, 0.002, 0.04], "color": "shadow" }
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.001
+          ],
+          "size": [
+            0.04,
+            0.002,
+            0.04
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "pulse", "label": "The bead lifts", "type": "prismatic", "axis": "y",
-            "at": [0, 0, 0], "min": 0, "max": 0.03, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-intake-glass", "bodies": ["Port"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "pulse",
+            "label": "The bead lifts",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "min": 0,
+            "max": 0.03,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-intake-glass",
+                "bodies": [
+                  "Port"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The bead lifts and settles", "seconds": 0.7, "keys": [
-            { "at": 0, "joints": { "pulse": 0 } },
-            { "at": 0.3, "joints": { "pulse": 0.025 } },
-            { "at": 1, "joints": { "pulse": 0 } }
-          ] }
+          "run": {
+            "label": "The bead lifts and settles",
+            "seconds": 0.7,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "pulse": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "pulse": 0.025
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "pulse": 0
+                }
+              }
+            ]
+          }
         }
       }
     },
     "solid-plate-req": {
       "label": "KPI plate",
-      "meaning": "Request availability, an SRE KPI, on a thin plate: a white dished face with the app's icon raised on it, in a sky rim (SolidCraft, solidcraft-sre-plates). It presses in as its trace plays.",
-      "labelHeight": 0.45,
+      "meaning": "Request availability, an SRE KPI, on a thin plate standing on the page: a white dished face with the app's icon raised on it, in a sky rim (SolidCraft, solidcraft-sre-plates).",
+      "labelHeight": 1.1,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Rim-sky"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.045
+          ],
+          "size": [
+            0.3,
+            0.09,
+            0.3
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        },
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-sre-plates",
+          "bodies": [
+            "Rim-sky"
+          ],
+          "at": [
+            0,
+            0,
+            0.09
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The face presses in", "type": "prismatic", "axis": "-y",
-            "at": [0, 0, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Face", "Icon-req"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The face presses in",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.09
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-sre-plates",
+                "bodies": [
+                  "Face",
+                  "Icon-req"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.09
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The face presses in and springs back", "seconds": 0.8, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.016 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The face presses in and springs back",
+            "seconds": 0.8,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.016
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            -0.4,
+            0.1335
+          ],
+          "size": [
+            1.45,
+            0.56
+          ],
+          "joint": "press"
+        }
+      ]
     },
     "solid-plate-err": {
       "label": "KPI plate",
-      "meaning": "Error budget left, an SRE KPI, on a thin plate: a white dished face with the app's icon raised on it, in a navy rim (SolidCraft, solidcraft-sre-plates). It presses in as its trace plays.",
-      "labelHeight": 0.45,
+      "meaning": "Error budget left, an SRE KPI, on a thin plate standing on the page: a white dished face with the app's icon raised on it, in a navy rim (SolidCraft, solidcraft-sre-plates).",
+      "labelHeight": 1.1,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Rim-navy"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.045
+          ],
+          "size": [
+            0.3,
+            0.09,
+            0.3
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        },
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-sre-plates",
+          "bodies": [
+            "Rim-navy"
+          ],
+          "at": [
+            0,
+            0,
+            0.09
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The face presses in", "type": "prismatic", "axis": "-y",
-            "at": [0, 0, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Face", "Icon-err"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The face presses in",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.09
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-sre-plates",
+                "bodies": [
+                  "Face",
+                  "Icon-err"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.09
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The face presses in and springs back", "seconds": 0.8, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.016 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The face presses in and springs back",
+            "seconds": 0.8,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.016
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            -0.4,
+            0.1335
+          ],
+          "size": [
+            1.45,
+            0.56
+          ],
+          "joint": "press"
+        }
+      ]
     },
     "solid-plate-now": {
       "label": "KPI plate",
-      "meaning": "Submissions now, an SRE KPI, on a thin plate: a white dished face with the app's icon raised on it, in a sky rim (SolidCraft, solidcraft-sre-plates). It presses in as its trace plays.",
-      "labelHeight": 0.45,
+      "meaning": "Submissions now, an SRE KPI, on a thin plate standing on the page: a white dished face with the app's icon raised on it, in a sky rim (SolidCraft, solidcraft-sre-plates).",
+      "labelHeight": 1.1,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Rim-sky"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.045
+          ],
+          "size": [
+            0.3,
+            0.09,
+            0.3
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        },
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-sre-plates",
+          "bodies": [
+            "Rim-sky"
+          ],
+          "at": [
+            0,
+            0,
+            0.09
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The face presses in", "type": "prismatic", "axis": "-y",
-            "at": [0, 0, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Face", "Icon-now"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The face presses in",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.09
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-sre-plates",
+                "bodies": [
+                  "Face",
+                  "Icon-now"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.09
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The face presses in and springs back", "seconds": 0.8, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.016 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The face presses in and springs back",
+            "seconds": 0.8,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.016
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            -0.4,
+            0.1335
+          ],
+          "size": [
+            1.45,
+            0.56
+          ],
+          "joint": "press"
+        }
+      ]
     },
     "solid-plate-p95": {
       "label": "KPI plate",
-      "meaning": "Partner reply p95, an SRE KPI, on a thin plate: a white dished face with the app's icon raised on it, in a navy rim (SolidCraft, solidcraft-sre-plates). It presses in as its trace plays.",
-      "labelHeight": 0.45,
+      "meaning": "Partner reply p95, an SRE KPI, on a thin plate standing on the page: a white dished face with the app's icon raised on it, in a navy rim (SolidCraft, solidcraft-sre-plates).",
+      "labelHeight": 1.1,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Rim-navy"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.045
+          ],
+          "size": [
+            0.3,
+            0.09,
+            0.3
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        },
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-sre-plates",
+          "bodies": [
+            "Rim-navy"
+          ],
+          "at": [
+            0,
+            0,
+            0.09
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The face presses in", "type": "prismatic", "axis": "-y",
-            "at": [0, 0, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Face", "Icon-p95"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The face presses in",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.09
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-sre-plates",
+                "bodies": [
+                  "Face",
+                  "Icon-p95"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.09
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The face presses in and springs back", "seconds": 0.8, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.016 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The face presses in and springs back",
+            "seconds": 0.8,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.016
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            -0.4,
+            0.1335
+          ],
+          "size": [
+            1.45,
+            0.56
+          ],
+          "joint": "press"
+        }
+      ]
     },
     "solid-plate-peak": {
       "label": "KPI plate",
-      "meaning": "Headroom at peak, an SRE KPI, on a thin plate: a white dished face with the app's icon raised on it, in a sky rim (SolidCraft, solidcraft-sre-plates). It presses in as its trace plays.",
-      "labelHeight": 0.45,
+      "meaning": "Headroom at peak, an SRE KPI, on a thin plate standing on the page: a white dished face with the app's icon raised on it, in a sky rim (SolidCraft, solidcraft-sre-plates).",
+      "labelHeight": 1.1,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Rim-sky"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.045
+          ],
+          "size": [
+            0.3,
+            0.09,
+            0.3
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        },
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-sre-plates",
+          "bodies": [
+            "Rim-sky"
+          ],
+          "at": [
+            0,
+            0,
+            0.09
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The face presses in", "type": "prismatic", "axis": "-y",
-            "at": [0, 0, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Face", "Icon-peak"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The face presses in",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.09
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-sre-plates",
+                "bodies": [
+                  "Face",
+                  "Icon-peak"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.09
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The face presses in and springs back", "seconds": 0.8, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.016 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The face presses in and springs back",
+            "seconds": 0.8,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.016
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            -0.4,
+            0.1335
+          ],
+          "size": [
+            1.45,
+            0.56
+          ],
+          "joint": "press"
+        }
+      ]
     },
     "solid-plate-burn": {
       "label": "KPI plate",
-      "meaning": "Burn rate, an SRE KPI, on a thin plate: a white dished face with the app's icon raised on it, in a navy rim (SolidCraft, solidcraft-sre-plates). It presses in as its trace plays.",
-      "labelHeight": 0.45,
+      "meaning": "Burn rate, an SRE KPI, on a thin plate standing on the page: a white dished face with the app's icon raised on it, in a navy rim (SolidCraft, solidcraft-sre-plates).",
+      "labelHeight": 1.1,
       "parts": [
-        { "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Rim-navy"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }
+        {
+          "mesh": "cylinder",
+          "at": [
+            0,
+            0,
+            0.045
+          ],
+          "size": [
+            0.3,
+            0.09,
+            0.3
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ],
+          "color": "shadow"
+        },
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-sre-plates",
+          "bodies": [
+            "Rim-navy"
+          ],
+          "at": [
+            0,
+            0,
+            0.09
+          ],
+          "size": [
+            0.0086957,
+            0.0086957,
+            0.0086957
+          ],
+          "rotate": [
+            1.5707963,
+            0,
+            0
+          ]
+        }
       ],
       "rig": {
         "joints": [
           {
-            "id": "press", "label": "The face presses in", "type": "prismatic", "axis": "-y",
-            "at": [0, 0, 0], "min": 0, "max": 0.02, "home": 0,
-            "parts": [{ "mesh": "solid", "solid": "solidcraft-sre-plates", "bodies": ["Face", "Icon-burn"], "at": [0, 0, 0], "size": [0.0086957, 0.0086957, 0.0086957] }]
+            "id": "press",
+            "label": "The face presses in",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0.09
+            ],
+            "min": 0,
+            "max": 0.02,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-sre-plates",
+                "bodies": [
+                  "Face",
+                  "Icon-burn"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0.09
+                ],
+                "size": [
+                  0.0086957,
+                  0.0086957,
+                  0.0086957
+                ],
+                "rotate": [
+                  1.5707963,
+                  0,
+                  0
+                ]
+              }
+            ]
           }
         ],
         "actions": {
-          "run": { "label": "The face presses in and springs back", "seconds": 0.8, "keys": [
-            { "at": 0, "joints": { "press": 0 } },
-            { "at": 0.3, "joints": { "press": 0.016 } },
-            { "at": 1, "joints": { "press": 0 } }
-          ] }
+          "run": {
+            "label": "The face presses in and springs back",
+            "seconds": 0.8,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 0.3,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          },
+          "press": {
+            "label": "It sinks under a finger",
+            "seconds": 0.12,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0.016
+                }
+              }
+            ]
+          },
+          "release": {
+            "label": "It springs back",
+            "seconds": 0.28,
+            "keys": [
+              {
+                "at": 0,
+                "joints": {
+                  "press": 0.016
+                }
+              },
+              {
+                "at": 0.6,
+                "joints": {
+                  "press": -0.0
+                }
+              },
+              {
+                "at": 1,
+                "joints": {
+                  "press": 0
+                }
+              }
+            ]
+          }
         }
-      }
+      },
+      "faces": [
+        {
+          "id": "label",
+          "at": [
+            0,
+            -0.4,
+            0.1335
+          ],
+          "size": [
+            1.45,
+            0.56
+          ],
+          "joint": "press"
+        }
+      ]
     }
   }
 }

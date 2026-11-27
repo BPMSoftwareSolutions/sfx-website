@@ -94,17 +94,18 @@ const LIGHT = 'precision highp float;'
 	+ 'varying vec3 vNormal;varying vec3 vWorld;varying vec4 vLight;'
 	+ 'uniform vec3 uEye;uniform vec3 uKeyDir;uniform vec3 uKeyColor;uniform float uKeySpec;uniform vec3 uFillDir;uniform vec3 uFillColor;'
 	+ 'uniform vec3 uSkyTop;uniform vec3 uSkyHorizon;uniform vec3 uSkyGround;uniform vec4 uBox[4];uniform vec3 uBoxColor[4];'
-	+ 'uniform vec3 uRimColor;uniform float uRim;uniform float uExposure;uniform vec3 uFadeTo;uniform float uFade;'
+	+ 'uniform vec3 uRimColor;uniform float uRim;uniform float uExposure;uniform float uTone;uniform vec3 uFadeTo;uniform float uFade;uniform vec3 uHotColor;uniform float uHot;'
 	+ 'uniform sampler2D uShadow;uniform vec4 uShadowParams;uniform float uShadowOn;uniform float uGlassLight;'
 	+ 'vec3 lin(vec3 c){return pow(max(c,vec3(0.0)),vec3(2.2));}'
-	+ 'vec3 screen(vec3 c){c*=uExposure;c=(c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14);return pow(clamp(c,0.0,1.0),vec3(1.0/2.2));}'
+	+ 'vec3 neutral(vec3 c){float x=min(c.r,min(c.g,c.b));c-=x<0.08?x-6.25*x*x:0.04;float pk=max(c.r,max(c.g,c.b));if(pk<0.76)return c;float np=1.0-0.0576/(pk+0.24-0.76);c*=np/pk;return mix(c,vec3(np),1.0-1.0/(0.15*(pk-np)+1.0));}'
+	+ 'vec3 screen(vec3 c){c*=uExposure;c=uTone>0.5?neutral(c):(c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14);return pow(clamp(c,0.0,1.0),vec3(1.0/2.2));}'
 	+ 'vec3 sky(vec3 d,float rough){float y=d.y;vec3 c=y>0.0?mix(uSkyHorizon,uSkyTop,pow(clamp(y,0.0,1.0),0.55)):mix(uSkyHorizon,uSkyGround,pow(clamp(-y,0.0,1.0),0.45));'
 	+ 'for(int i=0;i<4;i++){float w=uBox[i].w+rough*rough*0.85;c+=uBoxColor[i]*(uBox[i].w/w)*smoothstep(1.0-w,1.0-w*0.3,dot(d,uBox[i].xyz));}return c;}'
 	+ 'float unpack(vec2 c){return dot(c,vec2(1.0,1.0/255.0));}'
 	+ 'float lit(float ndl){if(uShadowOn<0.5)return 1.0;vec3 p=vLight.xyz/vLight.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;'
 	+ 'float bias=uShadowParams.z*(1.0+3.0*(1.0-ndl));float s=0.0;vec2 r=vec2(uShadowParams.x*uShadowParams.y);'
-	+ 'for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec2 o=(vec2(float(i),float(j))-1.5)/1.5*r;vec4 t=texture2D(uShadow,p.xy+o);s+=p.z-bias>unpack(t.rg)?0.0:(p.z-bias>unpack(t.ba)?uGlassLight:1.0);}'
-	+ 'return mix(1.0-uShadowParams.w,1.0,s/16.0);}'
+	+ 'for(int i=0;i<6;i++)for(int j=0;j<6;j++){vec2 o=(vec2(float(i),float(j))-2.5)/2.5*r;vec4 t=texture2D(uShadow,p.xy+o);s+=p.z-bias>unpack(t.rg)?0.0:(p.z-bias>unpack(t.ba)?uGlassLight:1.0);}'
+	+ 'return mix(1.0-uShadowParams.w,1.0,s/36.0);}'
 	+ 'vec3 shade(vec3 albedo,float metal,float rough,float glow,out float NdV){vec3 N=normalize(vNormal);vec3 V=normalize(uEye-vWorld);if(dot(N,V)<0.0)N=-N;'
 	+ 'rough=clamp(rough,0.045,1.0);float a=rough*rough;vec3 F0=mix(vec3(0.04),albedo,metal);NdV=max(dot(N,V),0.001);'
 	+ 'vec3 L=normalize(uKeyDir);vec3 H=normalize(L+V);float NdL=max(dot(N,L),0.0);float NdH=max(dot(N,H),0.0);float VdH=max(dot(V,H),0.0);'
@@ -114,7 +115,7 @@ const LIGHT = 'precision highp float;'
 	+ 'c+=kd*albedo/3.14159*uFillColor*max(dot(N,normalize(uFillDir)),0.0);'
 	+ 'vec3 irr=mix(uSkyGround,uSkyTop,N.y*0.5+0.5);vec3 R=reflect(-V,N);vec3 Fr=F0+(max(vec3(1.0-rough),F0)-F0)*pow(1.0-NdV,5.0);'
 	+ 'c+=kd*albedo*irr*(0.55+0.45*sh)+Fr*sky(R,rough)*(0.65+0.35*sh);'
-	+ 'c+=uRimColor*uRim*pow(1.0-NdV,3.0)+albedo*glow*1.6;return c;}';
+	+ 'c+=uRimColor*uRim*pow(1.0-NdV,3.0)+albedo*glow*1.6+uHotColor*uHot*1.8*pow(1.0-NdV,2.0);return c;}';
 const FS = LIGHT + 'uniform vec3 uColor;uniform vec3 uBase;uniform float uMetal;uniform float uRough;uniform float uEmission;uniform float uAlpha;uniform float uUnlit;'
 	+ 'void main(){if(uUnlit>0.5){gl_FragColor=vec4(uColor,uAlpha);return;}float ndv;vec3 c=shade(lin(uColor)*uBase,uMetal,uRough,uEmission,ndv);gl_FragColor=vec4(mix(uFadeTo,screen(c),uFade),uAlpha);}';
 /* Glass: what is behind it (the frame drawn so far), bent along its surface, frosted by its roughness, tinted by its colour; then the sky and the key
@@ -157,7 +158,7 @@ class SolidSpatialEngine extends Base {
 				for (const n of names) u[n] = gl.getUniformLocation(p, n);
 				return u;
 			};
-			const lightNames = ['uGlassLight', 'uEye', 'uKeyDir', 'uKeyColor', 'uKeySpec', 'uFillDir', 'uFillColor', 'uSkyTop', 'uSkyHorizon', 'uSkyGround', 'uBox', 'uBoxColor', 'uRimColor', 'uRim', 'uExposure', 'uFadeTo', 'uFade', 'uShadow', 'uShadowParams', 'uShadowOn', 'uMVP', 'uModel', 'uNormalMat', 'uLightVP'];
+			const lightNames = ['uGlassLight', 'uEye', 'uKeyDir', 'uKeyColor', 'uKeySpec', 'uFillDir', 'uFillColor', 'uSkyTop', 'uSkyHorizon', 'uSkyGround', 'uBox', 'uBoxColor', 'uRimColor', 'uRim', 'uExposure', 'uTone', 'uFadeTo', 'uFade', 'uHotColor', 'uHot', 'uShadow', 'uShadowParams', 'uShadowOn', 'uMVP', 'uModel', 'uNormalMat', 'uLightVP'];
 			this.lit = program(VS, FS, [...lightNames, 'uColor', 'uBase', 'uMetal', 'uRough', 'uEmission', 'uAlpha', 'uUnlit']);
 			this.glass = program(VS, FS_GLASS, [...lightNames, 'uColor', 'uBase', 'uRough', 'uEmission', 'uIor', 'uScene', 'uScreen', 'uView', 'uBend', 'uBlur', 'uTint']);
 			this.depth = program(VS_DEPTH, FS_DEPTH, ['uMVP', 'uGlass']);
@@ -185,6 +186,7 @@ class SolidSpatialEngine extends Base {
 	/* A palette colour by name (or a mix of two), as a part names one. */
 	tone(ref) {
 		if (typeof ref === 'string') return this.palette[ref] || ONE;
+		if (ref && ref.rgb) return hex(ref.rgb);
 		if (ref && ref.mix) return blend(this.tone(ref.mix[0]), this.tone(ref.mix[1]), ref.mix[2]);
 		return ONE;
 	}
@@ -199,8 +201,8 @@ class SolidSpatialEngine extends Base {
 		S.softboxes.slice(0, 4).forEach((b, i) => { const d = norm(b.direction); boxes.set([d[0], d[1], d[2], b.spread], i * 4); colors.set(I(hex(b.color), b.intensity), i * 3); });
 		for (let i = S.softboxes.length; i < 4; i++) boxes.set([0, -1, 0, 0.0001], i * 4);
 		gl.uniform4fv(u.uBox, boxes); gl.uniform3fv(u.uBoxColor, colors);
-		gl.uniform3fv(u.uRimColor, this.palette[this.lighting.rim.color] || ONE); gl.uniform1f(u.uRim, S.rim); gl.uniform1f(u.uExposure, S.exposure);
-		gl.uniform3fv(u.uFadeTo, this.tone(S.fade));
+		gl.uniform3fv(u.uRimColor, this.palette[this.lighting.rim.color] || ONE); gl.uniform1f(u.uRim, S.rim); gl.uniform1f(u.uExposure, S.exposure); gl.uniform1f(u.uTone, S.tone === 'neutral' ? 1 : 0);
+		gl.uniform3fv(u.uFadeTo, this.tone(S.fade)); gl.uniform3fv(u.uHotColor, lin(this.tone('focus')));
 		gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.activeTexture(gl.TEXTURE0);
 		gl.uniform1i(u.uShadow, 1);
 		gl.uniform4fv(u.uShadowParams, [1 / S.key.shadow.size, S.key.shadow.softness, S.key.shadow.bias, S.key.shadow.strength]);
@@ -251,7 +253,7 @@ class SolidSpatialEngine extends Base {
 
 	/* One shape with its matrix, color (r, g, b in 0..1), glow and opacity: lit at once when it is opaque, kept for after the frame's opaque surfaces
 	 * when it is glass or see-through. A solid draws each of its bodies' primitives in its own finish, its colour multiplied by the part's. */
-	draw(kind, m, color, emission, alpha, dim) {
+	draw(kind, m, color, emission, alpha, dim, hot) {
 		const b = this.meshes.get(kind);
 		if (!b) return;
 		// A dimmed part (a thing off the trace that plays) fades toward the light's fade colour: its own colour and glow, at its share.
@@ -262,11 +264,11 @@ class SolidSpatialEngine extends Base {
 			const fm = mul(m, b.fit);
 			if (this.soft) { for (const p of b.prims) this.softMesh(p, fm, color.map((v, i) => v * Math.pow(p.finish.base[i], 1 / 2.2)), emission || 0, (alpha == null ? 1 : alpha) * p.finish.alpha); return; }
 			if (!this.pbr) { for (const p of b.prims) this.plain(p, fm, color.map((v, i) => v * Math.pow(p.finish.base[i], 1 / 2.2)), emission, alpha); return; }
-			for (const p of b.prims) this.part(p, fm, color, emission, alpha, p.finish, fade);
+			for (const p of b.prims) this.part(p, fm, color, emission, alpha, p.finish, fade, hot);
 			return;
 		}
 		if (!this.pbr) { super.draw(kind, m, color, emission, alpha); return; }
-		this.part(b, m, color, emission, alpha, null, fade);
+		this.part(b, m, color, emission, alpha, null, fade, hot);
 	}
 	/* A solid's primitive in the shared engine's own light, where this WebGL cannot hold the solid light. */
 	plain(buf, m, color, emission, alpha) {
@@ -275,21 +277,21 @@ class SolidSpatialEngine extends Base {
 		gl.uniform3fv(loc.uColor, color); gl.uniform1f(loc.uEmission, emission || 0); gl.uniform1f(loc.uAlpha, alpha == null ? 1 : alpha);
 		this.triangles(buf, true);
 	}
-	part(buf, m, color, emission, alpha, finish, fade = 1) {
+	part(buf, m, color, emission, alpha, finish, fade = 1, hot = 0) {
 		const a = (alpha == null ? 1 : alpha) * (finish ? finish.alpha : 1), glass = finish && finish.transmission > 0.01;
 		if (glass || a < 0.995) {
 			const c = xform(m, [0, 0, 0]), d = sub(c, this.eye);
-			this.later.push({ buf, m, color, emission, alpha: a, finish, glass, fade, far: d[0] * d[0] + d[1] * d[1] + d[2] * d[2] });
+			this.later.push({ buf, m, color, emission, alpha: a, finish, glass, fade, hot, far: d[0] * d[0] + d[1] * d[1] + d[2] * d[2] });
 			if (glass) this.drawnGlass.push({ buf, m });
 			return;
 		}
 		this.drawn.push({ buf, m });
-		this.surface(this.lit, buf, m, color, emission, 1, finish, fade);
+		this.surface(this.lit, buf, m, color, emission, 1, finish, fade, hot);
 	}
 	/* One surface drawn with a program: its matrices, its colour and finish, then its triangles. */
-	surface(u, buf, m, color, emission, alpha, finish, fade = 1) {
+	surface(u, buf, m, color, emission, alpha, finish, fade = 1, hot = 0) {
 		const gl = this.gl, P = this.solidLight.parts;
-		gl.uniform1f(u.uFade, fade);
+		gl.uniform1f(u.uFade, fade); gl.uniform1f(u.uHot, hot || 0);
 		gl.uniformMatrix4fv(u.uModel, false, m); gl.uniformMatrix4fv(u.uMVP, false, mul(this.vp, m)); gl.uniformMatrix3fv(u.uNormalMat, false, normal3(m));
 		gl.uniform3fv(u.uColor, color); gl.uniform3fv(u.uBase, finish ? (u === this.glass && finish.tint) || finish.base : ONE);
 		gl.uniform1f(u.uRough, finish ? finish.roughness : P.roughness); gl.uniform1f(u.uEmission, emission || 0);
@@ -311,7 +313,7 @@ class SolidSpatialEngine extends Base {
 		const gl = this.gl, u = this.lit, dyn = this.dyn;
 		gl.bindBuffer(gl.ARRAY_BUFFER, dyn.position); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
 		gl.disableVertexAttribArray(1); gl.vertexAttrib3f(1, 0, 1, 0);
-		gl.uniform1f(u.uUnlit, 1); gl.uniform1f(u.uFade, 1); gl.uniformMatrix4fv(u.uModel, false, ident()); gl.uniformMatrix4fv(u.uMVP, false, this.vp); gl.uniformMatrix3fv(u.uNormalMat, false, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+		gl.uniform1f(u.uUnlit, 1); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uHot, 0); gl.uniformMatrix4fv(u.uModel, false, ident()); gl.uniformMatrix4fv(u.uMVP, false, this.vp); gl.uniformMatrix3fv(u.uNormalMat, false, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
 		gl.uniform3fv(u.uColor, color); gl.uniform1f(u.uAlpha, alpha);
 		gl.drawArrays(gl.LINES, 0, points.length / 3);
 		gl.uniform1f(u.uUnlit, 0); gl.enableVertexAttribArray(1);
@@ -356,10 +358,10 @@ class SolidSpatialEngine extends Base {
 				gl.uniform1i(u.uScene, 2); gl.uniform2fv(u.uScreen, [this.canvas.width, this.canvas.height]); gl.uniformMatrix4fv(u.uView, false, lookAt(this.eye, this.target));
 				gl.uniform1f(u.uBend, G.bend); gl.uniform1f(u.uBlur, G.blur * this.dpr); gl.uniform1f(u.uTint, G.tint);
 				gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.disable(gl.BLEND);
-				this.surface(u, x.buf, x.m, x.color, x.emission, 1, x.finish, x.fade);
+				this.surface(u, x.buf, x.m, x.color, x.emission, 1, x.finish, x.fade, x.hot);
 				gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND);
 				gl.useProgram(this.lit.prog);
-			} else this.surface(this.lit, x.buf, x.m, x.color, x.emission, x.alpha, x.finish, x.fade);
+			} else this.surface(this.lit, x.buf, x.m, x.color, x.emission, x.alpha, x.finish, x.fade, x.hot);
 		}
 		gl.depthMask(true);
 	}

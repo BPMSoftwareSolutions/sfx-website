@@ -28,6 +28,9 @@
  *   --theme    opens the page in that theme (dark, light: data/layer.json themes)
  *   --layout   opens the Reveal flow of the diagram named, in that layout (data/layer.json layouts); --press layout=<id> picks one from its
  *              drop-down. The id studio opens the Learning Studio's Reveal flows with their Layout drop-downs
+ *   --spatial-open  opens the page on its Spatial view and, with the browser's own mouse, moves onto each thing named (a button that opens a
+ *              trace) on the canvas until the scene says the pointer is over it (data-sl-hot), presses and holds it, then lets it go; prints the
+ *              cursor, the trace picked and the clock, with a screenshot over it, held and let go (--every milliseconds after)
  *   --spatial  opens the infographic's page on its Spatial view and looks after that many milliseconds; with --trace, on that trace, and with a
  *              moment, paused there
  *   a gallery  a recipe set's own page by its name (data/layer.json photocraft sets, emblems): opened and looked at, with how many of its pieces
@@ -46,6 +49,7 @@ const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
 const hover = option('--hover'), opens = option('--open'), held = option('--hold'), entered = option('--enter');
+const spatialOpen = option('--spatial-open');
 const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme'), layout = option('--layout');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial');
 const reduced = flag('--reduced'), parity = flag('--parity'), settle = Number(option('--settle') ?? 1300);
@@ -60,7 +64,7 @@ const saidFace = LAYER.types[LAYER.layer.sheet.types.caption].faces[0].id;
 fs.mkdirSync(out, { recursive: true });
 
 const server = await start(0);
-const browser = await launch(spatial || (press ?? '').split(',').includes('spatial') ? { webgl: true } : {});
+const browser = await launch(spatial || spatialOpen || (press ?? '').split(',').includes('spatial') ? { webgl: true } : {});
 const page = await browser.page({ width, height, reducedMotion: reduced });
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 /** What the page shows now, in the view that shows: Flat's clock, step, caption, dots and camera, or the Spatial scene's clock, chapter and caption. */
@@ -103,6 +107,28 @@ if (parity) {
   console.log(`${id} parity: ${result}`);
   await page.goto(`${server.url}today/${id}.svg`); await page.screenshot(path.join(out, `${id}-today.png`));
   await page.goto(`${server.url}stills/${id}.svg`); await page.screenshot(path.join(out, `${id}-layer.png`));
+} else if (spatialOpen) {
+  // A Spatial button walked as a person does: the mouse moved onto the thing on the canvas (from its label's place down its face, until the scene says
+  // the pointer is over a button), pressed and held, then let go; what the page shows at each.
+  await page.goto(`${server.url}${where}?${['view=spatial', theme ? `theme=${encodeURIComponent(theme)}` : ''].filter(Boolean).join('&')}`);
+  await page.until('document.querySelector("[data-sl-figure][data-sl-ready]") || document.querySelector("[data-sl-failed]")', 30000).catch(() => null);
+  await sleep(1500);
+  const state = async () => JSON.parse(await page.until(`JSON.stringify({ hot: !!document.querySelector('[data-sl-host][data-sl-hot]'), cursor: getComputedStyle(document.querySelector('[data-sl-host]')).cursor, trace: document.querySelector('[data-ig-trace][aria-current]')?.textContent ?? null, clock: document.querySelector('[data-sl-clock]')?.textContent ?? null })`, 5000));
+  for (const thing of spatialOpen.split(',')) {
+    const at = JSON.parse(await page.until(`(() => { const el = document.querySelector('[data-sl-label="${thing}"]'); if (!el) return 'null'; const r = el.getBoundingClientRect(); return JSON.stringify([r.left + r.width / 2, r.bottom]); })()`, 5000));
+    if (!at) { console.log(`${thing}: no label on the canvas`); continue; }
+    let over = null;
+    for (let dy = 0; dy <= 240 && !over; dy += 6) { await page.mouse('mouseMoved', at[0], at[1] + dy); await sleep(40); if ((await state()).hot) over = [at[0], at[1] + dy]; }
+    if (!over) { console.log(`${thing}: the pointer found no button below its label`); continue; }
+    console.log(`${thing}: over it at ${over.map(Math.round).join(', ')}`, JSON.stringify(await state()));
+    await shoot(`${id}-spatial-${thing}-hover`);
+    await page.mouse('mousePressed', over[0], over[1]); await sleep(300);
+    console.log(`${thing}: held`, JSON.stringify(await state()));
+    await shoot(`${id}-spatial-${thing}-held`);
+    await page.mouse('mouseReleased', over[0], over[1]); await sleep(every);
+    console.log(`${thing}: let go`, JSON.stringify(await state()));
+    await shoot(`${id}-spatial-${thing}-open`);
+  }
 } else if (spatial) {
   const q = ['view=spatial', trace ? `trace=${encodeURIComponent(trace)}` : '', moments.length ? `t=${moments[0]}` : '', theme ? `theme=${encodeURIComponent(theme)}` : ''].filter(Boolean).join('&');
   await page.goto(`${server.url}${where}?${q}${layout ? `&layout=${encodeURIComponent(layout)}` : ''}`);

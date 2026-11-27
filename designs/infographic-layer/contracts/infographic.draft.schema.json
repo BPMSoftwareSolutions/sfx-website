@@ -402,6 +402,15 @@
       "$ref": "app-infographic#/properties/world",
       "description": "The operating world its Spatial view stands of a run of a model: the application's own member (contracts/content/infographic.schema.json world), with every member of every population its own object, every item its own token and every moving item its own dot."
     },
+    "spatial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stand"],
+      "properties": {
+        "stand": { "enum": ["upright"], "description": "How it stands in Spatial: upright, a slide standing as a page on the floor (data/layer.json spatial.stands), every thing on the page where the Flat layout has it, facing the viewer. Absent: laid on the floor." }
+      },
+      "description": "How the infographic stands in its Spatial view."
+    },
     "time": {
       "type": "object",
       "additionalProperties": false,

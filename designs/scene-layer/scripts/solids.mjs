@@ -8,7 +8,7 @@
  * As written, a solid part says where its model's origin stands (at) and how much of the world a millimetre of the model is (size). As the layer loads,
  * standSolids() stands each one, in memory, as the box its bodies fill: at becomes the middle of that box and size its width, height and depth, so
  * every check and the runtime measure a solid as they measure a box, and the page tells the engine where its model is (src) and the millimetres the box
- * holds (model), so the engine fits the bodies into it. A turned solid turns about the middle of its box, as every part does.
+ * holds (model), so the engine fits the bodies into it. A turned solid turns about its model's origin.
  *
  *   import { modelOf, standSolids } from './solids.mjs';
  *   modelOf(settings, recipe)            { recipe, sha256, file, src, bodies: Map(name -> { lo, hi }) }, each body's bounds in millimetres, y up; or { found }
@@ -108,6 +108,16 @@ export function modelBytes(settings, digest) {
   return bytes.readUInt32LE(0) === 0x46546c67 && createHash('sha256').update(bytes).digest('hex') === digest ? bytes : null;
 }
 
+/** A vector turned by a part's rotate ([x, y, z] in radians), as the engine's model() turns: about z first, then y, then x. @param {number[] | undefined} r @param {number[]} v */
+const turn = (r, v) => {
+  if (!r) return v;
+  let [x, y, z] = v;
+  [x, y] = [x * Math.cos(r[2]) - y * Math.sin(r[2]), x * Math.sin(r[2]) + y * Math.cos(r[2])];
+  [x, z] = [x * Math.cos(r[1]) + z * Math.sin(r[1]), -x * Math.sin(r[1]) + z * Math.cos(r[1])];
+  [y, z] = [y * Math.cos(r[0]) - z * Math.sin(r[0]), y * Math.sin(r[0]) + z * Math.cos(r[0])];
+  return [x, y, z];
+};
+
 /** Whether a part is a solid. @param {any} p */
 const isSolid = (p) => p.mesh === 'solid';
 /** Every part of a type: its own and every joint's. @param {any} type */
@@ -134,7 +144,10 @@ export function standSolids(catalog, settings) {
       const lo = [0, 1, 2].map((i) => Math.min(...names.map((/** @type {string} */ n) => m.bodies.get(n).lo[i])));
       const hi = [0, 1, 2].map((i) => Math.max(...names.map((/** @type {string} */ n) => m.bodies.get(n).hi[i])));
       const s = p.size, round = (/** @type {number} */ v) => Math.round(v * 1e6) / 1e6;
-      p.at = [0, 1, 2].map((i) => round(p.at[i] + ((lo[i] + hi[i]) / 2) * s[i]));
+      // The box's middle, turned about the model's origin as the part is turned (x, then y, then z, as the engine turns a part), so a turned
+      // solid turns about its own origin, which stands where the part says.
+      const c = turn(p.rotate, [0, 1, 2].map((i) => ((lo[i] + hi[i]) / 2) * s[i]));
+      p.at = [0, 1, 2].map((i) => round(p.at[i] + c[i]));
       p.size = [0, 1, 2].map((i) => round(Math.max(1e-6, (hi[i] - lo[i]) * s[i])));
       p.bodies = names;
       p.src = m.src;

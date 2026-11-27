@@ -270,6 +270,10 @@
     {
       "attribute": "data-sl-item",
       "purpose": "The batch the Show its receipts button lays out, as the card picked says"
+    },
+    {
+      "attribute": "data-sl-hot",
+      "purpose": "The pointer is over a button that opens a trace: it shows a hand."
     }
   ],
   "customProperties": [
