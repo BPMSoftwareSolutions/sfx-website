@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-target",
+  "kind": "mark",
+  "label": "Prop: a target medal",
+  "meaning": "A prop a card's picture stands where an objective is set: a target medal on a gold bezel, red and white rings, that lights and pulses once. Its art is data/crafted/prop-target.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "badge", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "badge", "joint": "light", "image": {"face": "badge", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "The medal lights", "type": "light", "min": 0, "max": 1, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "Light and pulse",
+        "seconds": 1.325,
+        "keys": [
+          {"at": 0, "joints": {"light": 0.3}},
+          {"at": 0.3, "joints": {"light": 1}},
+          {"at": 0.6, "joints": {"light": 0.65}},
+          {"at": 1, "joints": {"light": 1}}
+        ]
+      }
+    }
+  }
+}

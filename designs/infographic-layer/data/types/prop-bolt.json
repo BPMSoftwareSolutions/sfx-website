@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-bolt",
+  "kind": "mark",
+  "label": "Prop: a failure strikes",
+  "meaning": "A prop a card's picture stands where a failure strikes: a red bolt with a soft glow that flashes, flickers and is gone. Drawn only with vector parts, so it has no recipe.",
+  "layer": "header",
+  "faces": [],
+  "parts": [
+    {"id": "bolt-glow", "joint": "strike", "path": {"d": "M48 14 L100 92 L82 97 L142 166 L112 106 L130 101 L80 14 Z", "units": 180, "box": [0, 0, "w", "w"]}, "fill": "$anim.red", "opacity": 0.6, "filter": "soft-glow"},
+    {"id": "bolt", "joint": "strike", "path": {"d": "M48 14 L100 92 L82 97 L142 166 L112 106 L130 101 L80 14 Z", "units": 180, "box": [0, 0, "w", "w"]}, "fill": "$anim.red-light", "stroke": "$anim.red", "width": 3, "join": "round"}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "strike", "label": "A failure strikes", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Strike and be gone",
+        "seconds": 1.7225,
+        "keys": [
+          {"at": 0, "joints": {"strike": 0}},
+          {"at": 0.1538, "joints": {"strike": 1}},
+          {"at": 0.4615, "joints": {"strike": 0.25}},
+          {"at": 0.6154, "joints": {"strike": 0.9}},
+          {"at": 1, "joints": {"strike": 0}}
+        ]
+      }
+    }
+  }
+}

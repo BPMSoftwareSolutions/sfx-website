@@ -419,7 +419,8 @@
   },
   "storyboard": {
     "folder": "designs/infographic-layer/data/storyboards",
-    "fade": {"hide": 0.001, "show": 0.3}
+    "fade": {"hide": 0.001, "show": 0.3},
+    "spatial": "token"
   },
   "photocraft": {
     "version": "0.23.1",

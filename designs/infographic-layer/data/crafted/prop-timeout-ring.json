@@ -1,0 +1,33 @@
+{
+  "$schema": "../../contracts/crafted.draft.schema.json",
+  "id": "prop-timeout-ring",
+  "description": "A gold ring on a stopwatch's bezel with a red tick at its top: the timeout every call must beat.",
+  "scale": 2,
+  "steps": [
+    {"command": "file.new", "params": {"name": "prop-timeout-ring", "width": 260, "height": 260, "units": "Pixels", "backgroundContents": "transparent", "created": 1767225600}},
+    {"command": "layer.new", "params": {"name": "limit", "top": true}},
+    {"command": "shape.ellipse", "params": {"x": 6, "y": 8, "width": 248, "height": 248}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#000000"}},
+    {"command": "transparency.set", "params": {"opacity": 0}},
+    {"command": "shape.ellipse", "params": {"x": 15, "y": 17, "width": 230, "height": 230}},
+    {"command": "paint.setFill", "params": {"none": true}},
+    {"command": "paint.setStroke", "params": {"color": "#fbbf24"}},
+    {"command": "stroke.set", "params": {"weight": 4.5, "cap": "round"}},
+    {"command": "path.create", "params": {"d": "M130 31 A101 101 0 1 1 30.25 147.8"}},
+    {"command": "paint.setFill", "params": {"none": true}},
+    {"command": "paint.setStroke", "params": {"color": "#fff7d6"}},
+    {"command": "stroke.set", "params": {"weight": 3.6, "cap": "round"}},
+    {"command": "shape.rectangle", "params": {"x": 126.5, "y": 11, "width": 7, "height": 24, "radius": 2.5}},
+    {"command": "paint.setStroke", "params": {"color": "#fecaca"}},
+    {"command": "stroke.set", "params": {"weight": 1.2, "cap": "round"}},
+    {"command": "paint.setFill", "params": {"color": "#ef4444"}},
+    {"command": "select.set", "params": {"ids": ["$2.id", "$6.id", "$10.id", "$14.id"]}},
+    {"command": "object.group", "params": {}},
+    {"command": "effect.apply", "params": {"effect": "threeD.rotate", "params": {"perspectiveAngle": 0, "shade": false, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#f0abfc", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 55, "rotationX": -8, "rotationY": 0, "rotationZ": 0}}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#fbbf24", "opacity": 85, "blur": 7}}}
+  ],
+  "layers": {
+    "prop-timeout-ring-limit": {"layer": "limit", "description": "The timeout's limit on the dial: a gold ring on the bezel, a red limit notch at the top, and the sweep's rim lit."}
+  }
+}

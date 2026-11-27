@@ -1,0 +1,47 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-tally",
+  "kind": "mark",
+  "label": "Prop: a tally of requests",
+  "meaning": "A prop a card's picture stands where every request is counted: a lit tally of twenty-five squares on the arch's plane that lights row by row as the requests are counted, the one gold among the blue. Its art is data/crafted/prop-tally.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "tally-1", "holds": "artwork", "required": true},
+    {"id": "tally-2", "holds": "artwork", "required": true},
+    {"id": "tally-3", "holds": "artwork", "required": true},
+    {"id": "tally-4", "holds": "artwork", "required": true},
+    {"id": "tally-5", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "row-1", "joint": "row-1", "image": {"face": "tally-1", "fit": "fill"}},
+    {"id": "row-2", "joint": "row-2", "image": {"face": "tally-2", "fit": "fill"}},
+    {"id": "row-3", "joint": "row-3", "image": {"face": "tally-3", "fit": "fill"}},
+    {"id": "row-4", "joint": "row-4", "image": {"face": "tally-4", "fit": "fill"}},
+    {"id": "row-5", "joint": "row-5", "image": {"face": "tally-5", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "row-1", "label": "The first row is counted", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "row-2", "label": "The second row is counted, the gold one with it", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "row-3", "label": "The third row is counted", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "row-4", "label": "The fourth row is counted", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "row-5", "label": "The last row is counted", "type": "light", "min": 0, "max": 1, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "Count every request, row by row",
+        "seconds": 2.2,
+        "keys": [
+          {"at": 0, "joints": {"row-1": 0, "row-2": 0, "row-3": 0, "row-4": 0, "row-5": 0}},
+          {"at": 0.08, "joints": {"row-1": 0}},
+          {"at": 0.2, "joints": {"row-1": 1, "row-2": 0}},
+          {"at": 0.35, "joints": {"row-2": 1, "row-3": 0}},
+          {"at": 0.5, "joints": {"row-3": 1, "row-4": 0}},
+          {"at": 0.65, "joints": {"row-4": 1, "row-5": 0}},
+          {"at": 0.8, "joints": {"row-5": 1}},
+          {"at": 1, "joints": {"row-1": 1, "row-2": 1, "row-3": 1, "row-4": 1, "row-5": 1}}
+        ]
+      }
+    }
+  }
+}

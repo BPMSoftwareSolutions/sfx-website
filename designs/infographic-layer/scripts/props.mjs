@@ -7,23 +7,26 @@
  * and end, and each step a selection or a layer names numbered again. Effects carry no points, so a 3D object turns and lights as it did and the layer
  * makes the same pixels in its own box. The prop's document is the box's size, at the recipe's scale; its assets are named <prop>-<layer>.
  *
- *   node designs/infographic-layer/scripts/props.mjs <recipe> <prop> --layers <layer>[,<layer>...] --box <x>,<y>,<width>,<height> --description "<what>" [--move]
+ *   node designs/infographic-layer/scripts/props.mjs <recipe> <prop> --layers <layer>[,<layer>...] --box <x>,<y>,<width>,<height> --description "<what>"
+ *                                                    [--scale <1-4>] [--move]
  *
+ *   --scale  render the prop at this scale (default the recipe's), so art lifted from something small stays sharp in a larger box
  *   --move   take the layers out of the recipe too: their steps and their assets go, and the steps after them are numbered again
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { DESIGN } from './layer.mjs';
-import { compact } from './storyboard.mjs';
+import { movePath, recipeText } from './layers.mjs';
 
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ f) => { const i = args.indexOf(f); return i < 0 ? null : args.splice(i, 2)[1]; };
 const move = args.includes('--move');
-const layersArg = option('--layers'), boxArg = option('--box'), description = option('--description');
+const layersArg = option('--layers'), boxArg = option('--box'), description = option('--description'), scaleArg = option('--scale');
 const [recipeId, prop] = args.filter((a) => !a.startsWith('--'));
 if (!recipeId || !prop || !layersArg || !boxArg || !description) { console.error('usage: props.mjs <recipe> <prop> --layers <a,b> --box <x,y,w,h> --description "<what>" [--move]'); process.exit(2); }
 if (!/^prop-[a-z0-9][a-z0-9-]*$/.test(prop)) { console.error(`${prop}: a prop is named prop-<name>`); process.exit(2); }
 const [bx, by, bw, bh] = boxArg.split(',').map(Number);
+const fmt = (/** @type {number} */ v) => String(Math.round(v * 1000) / 1000 + 0);
 const names = layersArg.split(',');
 const dir = path.join(DESIGN, 'data/crafted'), file = path.join(dir, `${recipeId}.json`);
 const recipe = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -40,24 +43,6 @@ const span = (/** @type {string} */ name) => {
 const spans = names.map(span);
 const taken = new Set(spans.flatMap(([a, b]) => Array.from({ length: b - a }, (_, k) => a + k)));
 
-const fmt = (/** @type {number} */ v) => String(Math.round(v * 1000) / 1000 + 0);
-/** A path's absolute points moved by (dx, dy); relative commands stand as they are. @param {string} d @param {number} dx @param {number} dy */
-export function movePath(d, dx, dy) {
-  const tokens = d.match(/[A-Za-z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) ?? [];
-  const out = [];
-  let cmd = '', n = 0;
-  for (const t of tokens) {
-    if (/[A-Za-z]/.test(t)) { cmd = t; n = 0; out.push(t); continue; }
-    let v = Number(t);
-    if (cmd === 'H') v -= dx;
-    else if (cmd === 'V') v -= dy;
-    else if (cmd === 'A') { const k = n % 7; if (k === 5) v -= dx; else if (k === 6) v -= dy; }
-    else if ('MLTCSQ'.includes(cmd)) v -= n % 2 === 0 ? dx : dy;
-    n += 1;
-    out.push(fmt(v));
-  }
-  return out.join(' ').replace(/([A-Za-z]) /g, '$1');
-}
 /** A step with its points moved and the steps it names numbered by map. @param {any} s @param {Map<number, number>} map @param {number} dx @param {number} dy */
 function moved(s, map, dx, dy) {
   const c = structuredClone(s), p = c.params ?? {};
@@ -74,14 +59,6 @@ function moved(s, map, dx, dy) {
   return c;
 }
 
-/** A recipe as its files are written: its steps one to a line. @param {any} r */
-const recipeText = (r) => {
-  const head = Object.entries(r).filter(([k]) => k !== 'steps' && k !== 'layers').map(([k, v]) => `  ${JSON.stringify(k)}: ${compact(v)},`);
-  const body = r.steps.map((/** @type {any} */ s, /** @type {number} */ i) => `    ${compact(s)}${i < r.steps.length - 1 ? ',' : ''}`);
-  const layers = Object.entries(r.layers).map(([k, v], i, all) => `    ${JSON.stringify(k)}: ${compact(v)}${i < all.length - 1 ? ',' : ''}`);
-  return `{\n${head.join('\n')}\n  "steps": [\n${body.join('\n')}\n  ],\n  "layers": {\n${layers.join('\n')}\n  }\n}\n`;
-};
-
 // The prop: a document of the box's size, then each layer's steps moved.
 const first = steps[0];
 /** @type {any[]} */
@@ -96,7 +73,7 @@ for (const name of names) {
   const was = Object.entries(recipe.layers).find(([, l]) => /** @type {any} */ (l).layer === name);
   layers[`${prop}-${name}`] = { layer: name, description: /** @type {any} */ (was?.[1])?.description ?? `${prop}'s ${name}.` };
 }
-const made = { $schema: recipe.$schema, id: prop, description, scale: recipe.scale, steps: out, layers };
+const made = { $schema: recipe.$schema, id: prop, description, scale: scaleArg ? Number(scaleArg) : recipe.scale, steps: out, layers };
 fs.writeFileSync(path.join(dir, `${prop}.json`), recipeText(made));
 console.log(`data/crafted/${prop}.json: ${out.length} steps, layers ${names.join(', ')} from ${recipeId}, a ${bw} × ${bh} document`);
 

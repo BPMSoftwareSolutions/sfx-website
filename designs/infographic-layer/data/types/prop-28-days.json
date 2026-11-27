@@ -1,0 +1,52 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-28-days",
+  "kind": "mark",
+  "label": "Prop: a dial of 28 days",
+  "meaning": "A prop a card's picture stands where a window is read against a 28-day period: the dial's ring lights, its four weeks light one by one, and a gold frame lands on the window shown. Its art is data/crafted/prop-28-days.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "ring", "holds": "artwork", "required": true},
+    {"id": "period", "holds": "artwork", "required": true},
+    {"id": "period-2", "holds": "artwork", "required": true},
+    {"id": "period-3", "holds": "artwork", "required": true},
+    {"id": "period-4", "holds": "artwork", "required": true},
+    {"id": "window", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "ring", "joint": "ring", "image": {"face": "ring", "fit": "fill"}},
+    {"id": "week-1", "joint": "week-1", "image": {"face": "period", "fit": "fill"}},
+    {"id": "week-2", "joint": "week-2", "image": {"face": "period-2", "fit": "fill"}},
+    {"id": "week-3", "joint": "week-3", "image": {"face": "period-3", "fit": "fill"}},
+    {"id": "week-4", "joint": "week-4", "image": {"face": "period-4", "fit": "fill"}},
+    {"id": "window", "joint": "frame", "image": {"face": "window", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "ring", "label": "The ring lights", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "week-1", "label": "Week 1 lights", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "week-2", "label": "Week 2 lights", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "week-3", "label": "Week 3 lights", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "week-4", "label": "Week 4 lights", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "drop", "label": "The frame lands on the window", "type": "prismatic", "axis": "y", "min": -40, "max": 8, "home": 0},
+      {"id": "frame", "label": "The frame shows", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "drop"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Read the window against the 28 days",
+        "seconds": 2.9,
+        "keys": [
+          {"at": 0, "joints": {"ring": 0, "week-1": 0, "week-2": 0, "week-3": 0, "week-4": 0, "drop": -40, "frame": 0}},
+          {"at": 0.1, "joints": {"ring": 1, "week-1": 1, "week-2": 0}},
+          {"at": 0.2, "joints": {"week-2": 1, "week-3": 0}},
+          {"at": 0.31, "joints": {"week-3": 1, "week-4": 0}},
+          {"at": 0.41, "joints": {"week-4": 1, "frame": 0}},
+          {"at": 0.47, "joints": {"frame": 1}},
+          {"at": 0.66, "joints": {"drop": 7}},
+          {"at": 0.83, "joints": {"drop": 0, "week-1": 1, "week-2": 1, "week-3": 1, "week-4": 1}},
+          {"at": 1, "joints": {"ring": 1, "week-1": 0.55, "week-2": 0.55, "week-3": 0.55, "week-4": 0.55, "drop": 0, "frame": 1}}
+        ]
+      }
+    }
+  }
+}

@@ -871,16 +871,6 @@
         900
       ]
     },
-    "battery-cells": {
-      "sha256": "6956f70a6114405c90384006fe70c4c9c5d2d0b2e433c9e13b7637a226a51674",
-      "description": "Six lit green cells stacked in the tube: what is left of the allowance.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-battery",
-      "size": [
-        1060,
-        900
-      ]
-    },
     "battery-cell-top": {
       "sha256": "5fe286044366a3962e94a861fb4ea4973e3f8166582da16d1215f79bf088d40e",
       "description": "The seventh cell at the top, green: the part of the allowance a failure spends.",
@@ -994,16 +984,6 @@
     "stopwatch-case": {
       "sha256": "297ab55621d52db40f716f6c5feffac728853fa900f24c6990dfceb418e71fbc",
       "description": "A steel stopwatch case, bevelled and lit, its black dial with sixty ticks, and its side button.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-stopwatch",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "stopwatch-wedge": {
-      "sha256": "415b3868c2aff32ec117a27235995a186b1c0cde88069c7c78da89bc3fb68c01",
-      "description": "A magenta sweep on the dial from 0 to 725 ms of the second: 95 replies in 100 at or below it.",
       "producer": "VectorCraft CLI 0.24.1",
       "recipe": "plate-stopwatch",
       "size": [
@@ -1221,48 +1201,8 @@
         900
       ]
     },
-    "hourglass-ack": {
-      "sha256": "bbd452ecb181cbea747e5e03272e3d5e4fbb4bd22bb41fb07c185d88cb0cba3f",
-      "description": "The first milestone on the dial, near 1 o'clock: a cream envelope with a red wax seal on a brass-rimmed coin. The partner acknowledges.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-hourglass",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "hourglass-confirm": {
-      "sha256": "ebde385b53013d54c796423241df7f891eb30800a755da9a000096e1da03838a",
-      "description": "The second milestone on the dial, near 2 o'clock: a green rubber-stamp seal ring with a check on a brass-rimmed coin. The partner confirms.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-hourglass",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "hourglass-reconcile": {
-      "sha256": "4b6cd34234a9e982401ed124cd55c6ccab3c9c1ead309a51ea73ce4c923009ce",
-      "description": "The third milestone on the dial, near 3 o'clock: a stack of three blue ledger disks with a green lamp on a brass-rimmed coin. The ledger reconciles.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-hourglass",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "stopwatch-envelope": {
-      "sha256": "856304e4f7e59fb421e9babec1950a36ebcc13b2a0107528029fc7e6f8d88572",
-      "description": "A cream envelope sealed in red wax, the call that goes out and the reply that comes back: it waits behind the stopwatch's case.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-stopwatch",
-      "size": [
-        1060,
-        900
-      ]
-    },
     "stopwatch-bars-fast": {
-      "sha256": "3b7dfd24e581d04329c3f07cf8c6fcf5d9477c9f372786aa2c9d120f410e6852",
+      "sha256": "4d564493014a789d181130c631856a8551f7b4962788d8b65b2b00b8dad4a162",
       "description": "The fastest replies, lit: the first six bars of the sorted replies, bevelled and glowing, over the faint ones.",
       "producer": "VectorCraft CLI 0.24.1",
       "recipe": "plate-stopwatch",
@@ -1281,89 +1221,9 @@
         900
       ]
     },
-    "stopwatch-marker": {
-      "sha256": "6f78c6f5bf9850b1d4d9bcaa11a3adc60a3dfb65a0fa85a5524c1f65a2111014",
-      "description": "The 95th percentile's marker: a dashed plumb line on a base with a gold pennant, standing between the 95th reply and the slow tail.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-stopwatch",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "stopwatch-limit": {
-      "sha256": "9bb787bc374329d511f4a9413a2627c404c69a128b7fefa67d4978c4bfbe26b0",
-      "description": "The timeout's limit on the dial: a gold ring on the bezel, a red limit notch at the top, and the sweep's rim lit.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-stopwatch",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "battery-badge": {
-      "sha256": "6e022031fd37c8c4853ee0328480de55f172625e8cd3149cb90324e4343723c4",
-      "description": "A target medal on a gold bezel, red and white rings: the objective that sets the allowance.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-battery",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "battery-period": {
-      "sha256": "ad2d6de5e7617b1bd001a3ba3d3eaef46264e2d9e8adf98ae342ff2061f3df5e",
-      "description": "The dial's 28 day ticks and ring, bright: the whole period lit.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-battery",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "battery-cells-lit": {
-      "sha256": "de7308f5f1aa490287fa933c9ce3cfc4f6e76e89f8263e365dd4bccb928b8be8",
-      "description": "The six remaining cells in brighter green with a glow: what is left.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-battery",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "battery-window": {
-      "sha256": "e90153ddc0ffdaf2ac7a21d071e26aabacc3dac9d9b40cbcf27bbbec9363907c",
-      "description": "A gold frame that lands on the dial's last 6 hours: the window shown against the 28 days.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-battery",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "match-magnifier": {
-      "sha256": "c90727cab0bfa7b2533f28d26742a8490c4ef3297274da4c5ea5a4d1819c25ca",
-      "description": "A brass magnifying glass on a walnut handle, its lens showing the claim lit: the header magnified and the claim's barcode glowing.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-match",
-      "size": [
-        1060,
-        900
-      ]
-    },
     "match-dup": {
-      "sha256": "268615936fba92b2db572456b7e5b5c338b1d76e161ce3a5dd4b5e74a72cf6e3",
+      "sha256": "c6c2b03fb86791302cc45b90b9015325f9042fc29bb06fb2090e2b9dbef049ae",
       "description": "A dashed, see-through copy of the store receipt with a red cross: the second posting that is refused.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-match",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "match-stamp": {
-      "sha256": "7134352932082732fb4b27f14599601844f8221009d617842813f0fd87feb1b7",
-      "description": "The partner's green stamp: a scalloped seal with a ring and a check.",
       "producer": "VectorCraft CLI 0.24.1",
       "recipe": "plate-match",
       "size": [
@@ -1421,16 +1281,6 @@
         900
       ]
     },
-    "replay-claim": {
-      "sha256": "ee47382df9eb3cdf35b8f7c97216f16e851620e6d82ddc2f2e45f4d3e0fc9ab7",
-      "description": "A gold lens ring and handle over the parcel's key tag, with a warm glow: the claim taken.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-replay",
-      "size": [
-        1060,
-        900
-      ]
-    },
     "replay-ghost": {
       "sha256": "18c26ec599ea87e454275d35e18cee0eb758ec316e962014f87bf35e41cd8d3f",
       "description": "A dashed, see-through copy of the parcel with its key tag: the second posting.",
@@ -1481,29 +1331,9 @@
         900
       ]
     },
-    "gateway-tally": {
-      "sha256": "1bd7a35eacb72911141cf143ca57911cd5894a6878ca6e3b292e8da1c5ea184b",
-      "description": "The tally lit on its glass: twenty-four blue squares and one gold, every request counted.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-gateway",
-      "size": [
-        1060,
-        900
-      ]
-    },
     "gateway-share": {
       "sha256": "3c823204033e9704935728e5bf668d74c587ab93e82b0adca2a869ab311e190e",
       "description": "The share bar's scale lit on its glass: five cyan rules from empty to full.",
-      "producer": "VectorCraft CLI 0.24.1",
-      "recipe": "plate-gateway",
-      "size": [
-        1060,
-        900
-      ]
-    },
-    "gateway-bar": {
-      "sha256": "139718e070e5866fb9faf913b42aeab8544ec91ec73e2eec3403033637f21617",
-      "description": "The share bar's column: a tall blue column of reads (95.2 %) over a thin gold sliver of submissions.",
       "producer": "VectorCraft CLI 0.24.1",
       "recipe": "plate-gateway",
       "size": [
@@ -1539,6 +1369,366 @@
       "size": [
         392,
         444
+      ]
+    },
+    "match-dup-cross": {
+      "sha256": "604b543bdebf91a454402bea9e002ecb24d07e64ba59284fab759e74b1f6dfac",
+      "description": "The red cross a refused copy takes as it strikes: a bevelled red cross with a soft glow, on the copy.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-match",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "prop-envelope-envelope": {
+      "sha256": "da83c9098cdbf640350bddcdb67e557d91d82c884e0df6dbe5062e7d47ace5de",
+      "description": "A cream envelope sealed in red wax, the call that goes out and the reply that comes back: it waits behind the stopwatch's case.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-envelope",
+      "size": [
+        256,
+        184
+      ]
+    },
+    "prop-seal-stamp": {
+      "sha256": "f49ae94e53970f66f228598832017120168cabfd26841ff4c2b5b686b30e7233",
+      "description": "The partner's green stamp: a scalloped seal with a ring and a check.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-seal",
+      "size": [
+        162,
+        166
+      ]
+    },
+    "prop-magnifier-magnifier": {
+      "sha256": "584718fcd745c4b2b335f173d25277ff3efdef22c26bde93e3d13d945058d41a",
+      "description": "A brass magnifying glass on a walnut handle, its lens showing the claim lit: the header magnified and the claim's barcode glowing.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-magnifier",
+      "size": [
+        296,
+        300
+      ]
+    },
+    "prop-ledger-ledger": {
+      "sha256": "43e0dc03888020e20697b7521ac81fa7ca5e4957e5114428e207886f2cfa2cfc",
+      "description": "Three lit blue tiers stacked like a database, with a green lamp.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ledger",
+      "size": [
+        216,
+        252
+      ]
+    },
+    "prop-tally-tally-1": {
+      "sha256": "52939ab7c7b6d4d3754a11266578d293aa6c717de688ca64eabc1f02b66aa664",
+      "description": "The tally's first row of five requests counted: blue squares lit on the glass.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tally",
+      "size": [
+        224,
+        224
+      ]
+    },
+    "prop-tally-tally-2": {
+      "sha256": "3736eb1175de5760213ccf77afacbb9774e3ff9bc88f213b35f3fe5016a473e6",
+      "description": "The tally's second row of requests counted: four blue squares and the one gold.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tally",
+      "size": [
+        224,
+        224
+      ]
+    },
+    "prop-tally-tally-3": {
+      "sha256": "ac3d1f34cc085bf2808246b6938d1c81407fd6e3d261ad7a792522d208b65524",
+      "description": "The tally's third row of five requests counted.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tally",
+      "size": [
+        224,
+        224
+      ]
+    },
+    "prop-tally-tally-4": {
+      "sha256": "81eb09c3c84a4da8206324f830a37b74150738d49a5b1247a11b16eb3cc55afa",
+      "description": "The tally's fourth row of five requests counted.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tally",
+      "size": [
+        224,
+        224
+      ]
+    },
+    "prop-tally-tally-5": {
+      "sha256": "0c590660524f1d9124dddd01693a9068de129419c2110c85a3455a8bbb392883",
+      "description": "The tally's last row of five requests counted.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tally",
+      "size": [
+        224,
+        224
+      ]
+    },
+    "prop-share-bar-bar-1": {
+      "sha256": "803055097be912a861b642f6c2a91320ccb47ae6a7cc179d8e68627aefcfd5b4",
+      "description": "The share bar's lowest slice of the column of reads.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-share-bar",
+      "size": [
+        104,
+        220
+      ]
+    },
+    "prop-share-bar-bar-2": {
+      "sha256": "25b4d20726da62e6bc264459b90fbf687ca1a0c8b107fae2f7d9904ff5c5f9b3",
+      "description": "The share bar's second slice of the column of reads.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-share-bar",
+      "size": [
+        104,
+        220
+      ]
+    },
+    "prop-share-bar-bar-3": {
+      "sha256": "cd2239a72985a32bd00cc0b510a9c992df3fb2c32df8207e230b36e60f1cb0aa",
+      "description": "The share bar's third slice of the column of reads.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-share-bar",
+      "size": [
+        104,
+        220
+      ]
+    },
+    "prop-share-bar-bar-4": {
+      "sha256": "ef4ec1632537d8f7e19914c3014b5af9db803ff07f55b906a49a92c2bd4a392c",
+      "description": "The share bar's top slice of the column of reads.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-share-bar",
+      "size": [
+        104,
+        220
+      ]
+    },
+    "prop-share-bar-bar-sliver": {
+      "sha256": "716d66514e006c7a58956445eb56b82830d2a395c285ed6c8b5cf1b6a6e343d5",
+      "description": "The thin gold sliver of submissions at the base of the share bar.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-share-bar",
+      "size": [
+        104,
+        220
+      ]
+    },
+    "battery-cell-1": {
+      "sha256": "eb597155676fddc58bce33e187392597f0b2039d8ab5f9ff7034c33fbff419ef",
+      "description": "Six lit green cells stacked in the tube: what is left of the allowance.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "battery-cell-6": {
+      "sha256": "877ff2e4e3998580b50a73a0d78b5ed7ce4bb2dd63372d7b27551a6d60145985",
+      "description": "cell-1's part from its step 183.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "battery-cell-5": {
+      "sha256": "7c8eaca35a2575a4a7c9f660c0d64b7ab584114893070ad9d24f51fa57979b67",
+      "description": "cell-1's part from its step 179.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "battery-cell-4": {
+      "sha256": "fc1b78ff7a3815efa3d8283881f2c89fb378a832a3ba9935b7f78a3741cc4aa3",
+      "description": "cell-1's part from its step 175.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "battery-cell-3": {
+      "sha256": "ded28e36d72f896d11d4ca3e31462b54ef4b8c1aef86c526badd9f9def7eac70",
+      "description": "cell-1's part from its step 171.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "battery-cell-2": {
+      "sha256": "05f11046e84bde3ff382a73121d53c4da896e576a7d125ea13d3c4d8e1fba1e4",
+      "description": "cell-1's part from its step 167.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-battery",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "prop-target-badge": {
+      "sha256": "8864f0116cea3b8f63e726b83e3ebd60ae13713addd19e4a51380bef52d94767",
+      "description": "A target medal on a gold bezel, red and white rings: the objective that sets the allowance.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-target",
+      "size": [
+        220,
+        224
+      ]
+    },
+    "prop-cells-glow-cells-lit": {
+      "sha256": "441ee90b132790fbfa0e30b6e0043f179396f716f9a8bf094001cd925db96f3e",
+      "description": "The six remaining cells in brighter green with a glow: what is left.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-cells-glow",
+      "size": [
+        304,
+        460
+      ]
+    },
+    "stopwatch-bars-fast-2": {
+      "sha256": "5272a3f57e0532b5bd78c96f0efef9a7afd19dd72400cad4808e41941b1e37ae",
+      "description": "The middle two of the fast replies' bars, lit.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "stopwatch-bars-fast-3": {
+      "sha256": "8cf9f58c16fd6e130f8b6f0427e1db1dfbb27cd60049f90131874f30efcb2f65",
+      "description": "The last two of the fast replies' bars, up to the 95th percentile, lit.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "stopwatch-sweep-1": {
+      "sha256": "28b75a259f98a8f248b65b9fc96e78e8a0f6f1df4fe270ad5200520411651a5a",
+      "description": "The magenta sweep's first third, from 0 to 87 degrees of the dial: the reply's time filling as the hand passes.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "stopwatch-sweep-2": {
+      "sha256": "e2f5c7f585d93f5f412ebafeed277fd774f3243e0ac464ea3934aa74df401b9f",
+      "description": "The magenta sweep's second third, from 87 to 174 degrees of the dial: the reply's time filling as the hand passes.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "stopwatch-sweep-3": {
+      "sha256": "fb63646466272df4c465e9b32421b497bb969fb965fe9cf12b7671703dca99c6",
+      "description": "The magenta sweep's third third, from 174 to 261 degrees of the dial: the reply's time filling as the hand passes.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-stopwatch",
+      "size": [
+        1060,
+        900
+      ]
+    },
+    "prop-p95-marker-marker": {
+      "sha256": "36a2e55df3bbb34f672433dd503d0cac982222f7cea8eb59d25339c23acd7e0e",
+      "description": "The 95th percentile's marker: a dashed plumb line on a base with a gold pennant, standing between the 95th reply and the slow tail.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-p95-marker",
+      "size": [
+        124,
+        196
+      ]
+    },
+    "prop-timeout-ring-limit": {
+      "sha256": "ab6b6fc075a0826a76de55e20b10594586b37f36cca931fa4cb9105cbb731cf2",
+      "description": "The timeout's limit on the dial: a gold ring on the bezel, a red limit notch at the top, and the sweep's rim lit.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-timeout-ring",
+      "size": [
+        520,
+        520
+      ]
+    },
+    "prop-28-days-period": {
+      "sha256": "ff9de81050788b22798126f42abb40e2adae3ef7ec65c121400a0603fab8268a",
+      "description": "Week 1 of the dial: its first seven ticks.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-28-days",
+      "size": [
+        824,
+        880
+      ]
+    },
+    "prop-28-days-period-2": {
+      "sha256": "20ec7e2934571357b74d17b4f79701213729bc639649b341b88e55a44190f7e8",
+      "description": "Week 2 of the dial: its next seven ticks.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-28-days",
+      "size": [
+        824,
+        880
+      ]
+    },
+    "prop-28-days-period-3": {
+      "sha256": "0a9e8a3fedb1cab51e35572d2523dcf204fdd0f45b55468c671046ab9fdc22a2",
+      "description": "Week 3 of the dial: its next seven ticks.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-28-days",
+      "size": [
+        824,
+        880
+      ]
+    },
+    "prop-28-days-period-4": {
+      "sha256": "e348a979a6ec713f375ceb2396fe618a26ff1f2b5385f20d99869b9bdeeb6f00",
+      "description": "Week 4 of the dial: its last seven ticks and its ring.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-28-days",
+      "size": [
+        824,
+        880
+      ]
+    },
+    "prop-28-days-window": {
+      "sha256": "9d0611b4e29bb9236e237b6a93d77c35228bde22a2474ae6a6a50bede1a3fd07",
+      "description": "A gold frame that lands on the dial's last 6 hours: the window shown against the 28 days.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-28-days",
+      "size": [
+        824,
+        880
+      ]
+    },
+    "prop-28-days-ring": {
+      "sha256": "619dd93f587a2cfd24d2cd0e7ff287df1bccd545ba1da3eeb1d811037c3427cd",
+      "description": "The dial's lit ring: the 28 days the window is read against.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-28-days",
+      "size": [
+        824,
+        880
       ]
     }
   }

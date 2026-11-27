@@ -87,6 +87,10 @@
           "items": {"type": "number"},
           "description": "Where it stands in the picture's own units (its recipe's width and height): left, top, width, height."
         },
+        "action": {
+          "$ref": "#/$defs/name",
+          "description": "Which of the prop's actions it plays at its beat (default run): a prop can offer several, such as an envelope flying out and flying back."
+        },
         "enter": {
           "enum": ["appear", "act"],
           "description": "appear (the default): hidden until its beat, then shown and played; act: shown throughout, played at its beat."

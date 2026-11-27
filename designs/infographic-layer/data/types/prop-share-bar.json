@@ -1,0 +1,47 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-share-bar",
+  "kind": "mark",
+  "label": "Prop: a share bar",
+  "meaning": "A prop a card's picture stands where reads outweigh submissions: a thin gold sliver at the base, and over it a column of blue reads that rises slice by slice from the bottom to its height. Its art is data/crafted/prop-share-bar.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "bar-sliver", "holds": "artwork", "required": true},
+    {"id": "bar-1", "holds": "artwork", "required": true},
+    {"id": "bar-2", "holds": "artwork", "required": true},
+    {"id": "bar-3", "holds": "artwork", "required": true},
+    {"id": "bar-4", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "sliver", "joint": "sliver", "image": {"face": "bar-sliver", "fit": "fill"}},
+    {"id": "slice-1", "joint": "slice-1", "image": {"face": "bar-1", "fit": "fill"}},
+    {"id": "slice-2", "joint": "slice-2", "image": {"face": "bar-2", "fit": "fill"}},
+    {"id": "slice-3", "joint": "slice-3", "image": {"face": "bar-3", "fit": "fill"}},
+    {"id": "slice-4", "joint": "slice-4", "image": {"face": "bar-4", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "sliver", "label": "The sliver of submissions stands at the base", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "slice-1", "label": "The column's lowest slice of reads", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "slice-2", "label": "The column's second slice", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "slice-3", "label": "The column's third slice", "type": "light", "min": 0, "max": 1, "home": 1},
+      {"id": "slice-4", "label": "The column's top slice, its full height", "type": "light", "min": 0, "max": 1, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "The column of reads rises over the sliver",
+        "seconds": 2,
+        "keys": [
+          {"at": 0, "joints": {"sliver": 0, "slice-1": 0, "slice-2": 0, "slice-3": 0, "slice-4": 0}},
+          {"at": 0.1, "joints": {"sliver": 1}},
+          {"at": 0.25, "joints": {"slice-1": 0}},
+          {"at": 0.4, "joints": {"slice-1": 1, "slice-2": 0}},
+          {"at": 0.55, "joints": {"slice-2": 1, "slice-3": 0}},
+          {"at": 0.7, "joints": {"slice-3": 1, "slice-4": 0}},
+          {"at": 0.85, "joints": {"slice-4": 1}},
+          {"at": 1, "joints": {"sliver": 1, "slice-1": 1, "slice-2": 1, "slice-3": 1, "slice-4": 1}}
+        ]
+      }
+    }
+  }
+}

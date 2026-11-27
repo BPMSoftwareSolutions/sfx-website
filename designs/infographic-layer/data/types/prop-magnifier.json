@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-magnifier",
+  "kind": "mark",
+  "label": "Prop: a magnifier",
+  "meaning": "A prop a card's picture stands where a claim is found: a brass magnifier drops in, settles on its claim, its lens lighting the barcode, and lifts away. Its art is data/crafted/prop-magnifier.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "magnifier", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "magnifier", "joint": "seen", "image": {"face": "magnifier", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "lens", "label": "It drops in and lifts away", "type": "prismatic", "axis": "y", "min": -260, "max": 30, "home": 0},
+      {"id": "seen", "label": "It shows", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "lens"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Find the claim",
+        "seconds": 2.65,
+        "keys": [
+          {"at": 0, "joints": {"lens": -240, "seen": 1}},
+          {"at": 0.35, "joints": {"lens": 0}},
+          {"at": 0.85, "joints": {"lens": 0, "seen": 1}},
+          {"at": 1, "joints": {"lens": -240, "seen": 0}}
+        ]
+      }
+    }
+  }
+}

@@ -12,7 +12,10 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "Q2", "vars": {"tone": "purple"}},
-    {"id": "portrait", "role": "node", "object": "plate-hourglass", "box": [12, 116, 530, 450], "label": "An hourglass on a dial: the 4 hours a batch has to be confirmed and reconciled", "artwork": {"ground": {"asset": "hourglass-ground"}, "ack": {"asset": "hourglass-ack"}, "confirm": {"asset": "hourglass-confirm"}, "reconcile": {"asset": "hourglass-reconcile"}, "sand-bottom": {"asset": "hourglass-sand-bottom"}, "sand-top": {"asset": "hourglass-sand-top"}, "glass": {"asset": "hourglass-glass"}, "frame": {"asset": "hourglass-frame"}}},
+    {"id": "portrait", "role": "node", "object": "plate-hourglass", "box": [12, 116, 530, 450], "label": "An hourglass on a dial: the 4 hours a batch has to be confirmed and reconciled", "artwork": {"ground": {"asset": "hourglass-ground"}, "sand-bottom": {"asset": "hourglass-sand-bottom"}, "sand-top": {"asset": "hourglass-sand-top"}, "glass": {"asset": "hourglass-glass"}, "frame": {"asset": "hourglass-frame"}}},
+    {"id": "beat-acknowledged-envelope", "role": "node", "object": "prop-envelope", "box": [301, 160, 84, 60], "label": "The partner's acknowledgment arrives as the bead reaches 1 o'clock", "artwork": {"envelope": {"asset": "prop-envelope-envelope"}}, "spatial": {"object": "token"}},
+    {"id": "beat-confirmed-seal", "role": "node", "object": "prop-seal", "box": [373.5, 220, 72, 74], "label": "The partner's confirmation is stamped as the bead reaches 2 o'clock", "artwork": {"stamp": {"asset": "prop-seal-stamp"}}, "spatial": {"object": "token"}},
+    {"id": "beat-reconciled-ledger", "role": "node", "object": "prop-ledger", "box": [407, 316.5, 54, 63], "label": "The ledger reconciles as the bead reaches 3 o'clock", "artwork": {"ledger": {"asset": "prop-ledger-ledger"}}, "spatial": {"object": "token"}},
     {
       "id": "banner",
       "role": "header",
@@ -80,6 +83,15 @@
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
     {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.3, "repeat": "once", "trace": "how"},
+    {"tween": "beat-acknowledged-envelope", "channel": "show", "start": 0, "seconds": 0.001, "from": 0, "to": 0, "trace": "how"},
+    {"tween": "beat-acknowledged-envelope", "channel": "show", "start": 3.268, "seconds": 0.3, "from": 0, "to": 1, "trace": "how"},
+    {"act": "beat-acknowledged-envelope", "action": "run", "start": 3.268, "repeat": "once", "trace": "how"},
+    {"tween": "beat-confirmed-seal", "channel": "show", "start": 0, "seconds": 0.001, "from": 0, "to": 0, "trace": "how"},
+    {"tween": "beat-confirmed-seal", "channel": "show", "start": 5.918, "seconds": 0.3, "from": 0, "to": 1, "trace": "how"},
+    {"act": "beat-confirmed-seal", "action": "run", "start": 5.918, "repeat": "once", "trace": "how"},
+    {"tween": "beat-reconciled-ledger", "channel": "show", "start": 0, "seconds": 0.001, "from": 0, "to": 0, "trace": "how"},
+    {"tween": "beat-reconciled-ledger", "channel": "show", "start": 8.568, "seconds": 0.3, "from": 0, "to": 1, "trace": "how"},
+    {"act": "beat-reconciled-ledger", "action": "run", "start": 8.568, "repeat": "once", "trace": "how"},
     {"act": "on-time", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

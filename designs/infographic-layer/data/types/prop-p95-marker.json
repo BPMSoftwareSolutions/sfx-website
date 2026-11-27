@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-p95-marker",
+  "kind": "mark",
+  "label": "Prop: a percentile marker",
+  "meaning": "A prop a card's picture stands where replies are sorted: a dashed marker with a small flag drops onto the 95th percentile and lights. Its art is data/crafted/prop-p95-marker.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "marker", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "marker", "joint": "seen", "image": {"face": "marker", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "drop", "label": "It drops into place", "type": "prismatic", "axis": "y", "min": -60, "max": 0, "home": 0},
+      {"id": "seen", "label": "It lights", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "drop"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Mark the 95th",
+        "seconds": 0.9,
+        "keys": [
+          {"at": 0, "joints": {"drop": -60, "seen": 0}},
+          {"at": 0.7, "joints": {"drop": 0, "seen": 1}},
+          {"at": 0.85, "joints": {"drop": -4}},
+          {"at": 1, "joints": {"drop": 0, "seen": 1}}
+        ]
+      }
+    }
+  }
+}

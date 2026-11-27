@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/crafted.draft.schema.json",
+  "id": "prop-magnifier",
+  "description": "A brass magnifying glass on a walnut handle whose lens finds a claim and lights its barcode.",
+  "scale": 2,
+  "steps": [
+    {"command": "file.new", "params": {"name": "prop-magnifier", "width": 148, "height": 150, "units": "Pixels", "backgroundContents": "transparent", "created": 1767225600}},
+    {"command": "layer.new", "params": {"name": "magnifier", "top": true}},
+    {"command": "path.create", "params": {"d": "M80 79.2 L140.7 16.5 L131.3 7.5 L70.6 70.2 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#6b3f1d"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 9, "bevel": "rounded", "bevelWidth": 2.5, "bevelHeight": 2.5, "rotationX": -10, "rotationY": 0, "rotationZ": 0, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#5eead4", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 40}}},
+    {"command": "path.create", "params": {"d": "M82.4 79.2 L93.3 67.9 L81.5 56.5 L70.6 67.8 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#d6a24a"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 10, "bevel": "rounded", "bevelWidth": 2.5, "bevelHeight": 2.5, "rotationX": -10, "rotationY": 0, "rotationZ": 0, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#5eead4", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 40}}},
+    {"command": "shape.ellipse", "params": {"x": 10, "y": 60, "width": 80, "height": 80}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"gradient": {"kind": "linear", "stops": [{"offset": 0, "color": "#ffffff"}, {"offset": 1, "color": "#d4f5ef"}], "angle": -60}}},
+    {"command": "shape.rectangle", "params": {"x": 22, "y": 77, "width": 56, "height": 12, "radius": 6}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#374151"}},
+    {"command": "shape.rectangle", "params": {"x": 20, "y": 96, "width": 60, "height": 22, "radius": 6}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#fde047"}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#f59e0b", "opacity": 90, "blur": 9}}},
+    {"command": "path.create", "params": {"d": "M29.5 99 V113 M34.2 99 V113 M39.4 99 V113 M44.6 99 V113 M49.3 99 V113 M54 99 V113 M59.2 99 V113 M64.9 99 V113 M69.6 99 V113 M74.3 99 V113"}},
+    {"command": "paint.setFill", "params": {"none": true}},
+    {"command": "paint.setStroke", "params": {"color": "#78350f"}},
+    {"command": "stroke.set", "params": {"weight": 1.8, "cap": "butt"}},
+    {"command": "path.create", "params": {"d": "M7 100 A43 43 0 1 1 93 100 A43 43 0 1 1 7 100 ZM11.5 100 A38.5 38.5 0 1 0 88.5 100 A38.5 38.5 0 1 0 11.5 100 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#c8923a"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 10, "bevel": "rounded", "bevelWidth": 3, "bevelHeight": 3, "rotationX": -10, "rotationY": 0, "rotationZ": 0, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#5eead4", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 40}}},
+    {"command": "select.none", "params": {}}
+  ],
+  "layers": {
+    "prop-magnifier-magnifier": {"layer": "magnifier", "description": "A brass magnifying glass on a walnut handle, its lens showing the claim lit: the header magnified and the claim's barcode glowing."}
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/crafted.draft.schema.json",
+  "id": "prop-ledger",
+  "description": "A ledger as the step icons draw it: three lit blue tiers stacked like a database, and a green lamp that says it reconciles.",
+  "scale": 3,
+  "steps": [
+    {"command": "file.new", "params": {"name": "prop-ledger", "width": 72, "height": 84, "units": "Pixels", "backgroundContents": "transparent", "created": 1767225600}},
+    {"command": "layer.new", "params": {"name": "ledger", "top": true}},
+    {"command": "path.create", "params": {"d": "M36 14 L62 14 L62 30 L36 30 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#7cc4ff"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.revolve", "params": {"angle": 360, "edge": "left", "rotationX": -18, "rotationY": 0, "rotationZ": 0, "segments": 64, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#a5c8ff", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}], "ambient": 40}}},
+    {"command": "path.create", "params": {"d": "M36 34 L62 34 L62 50 L36 50 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#4a9ae8"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.revolve", "params": {"angle": 360, "edge": "left", "rotationX": -18, "rotationY": 0, "rotationZ": 0, "segments": 64, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#a5c8ff", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}], "ambient": 40}}},
+    {"command": "path.create", "params": {"d": "M36 54 L62 54 L62 70 L36 70 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#2f72c4"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.revolve", "params": {"angle": 360, "edge": "left", "rotationX": -18, "rotationY": 0, "rotationZ": 0, "segments": 64, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#a5c8ff", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}], "ambient": 40}}},
+    {"command": "shape.ellipse", "params": {"x": 49, "y": 60, "width": 8, "height": 8}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#8bffc0"}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#34d399", "opacity": 90, "blur": 6}}}
+  ],
+  "layers": {
+    "prop-ledger-ledger": {"layer": "ledger", "description": "Three lit blue tiers stacked like a database, with a green lamp."}
+  }
+}

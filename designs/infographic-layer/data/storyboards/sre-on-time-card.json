@@ -6,32 +6,35 @@
     {
       "step": "accepted",
       "keys": {
-        "stream": [[0.1, 1]],
-        "ack": [[0.95, 0.4]]
+        "stream": [[0.1, 1]]
       }
     },
     {
       "step": "acknowledged",
       "keys": {
-        "hand": [[0, 30], [0.25, 30]],
-        "ack": [[0.15, 1]],
-        "confirm": [[0.95, 0.4]]
-      }
+        "hand": [[0, 30], [0.25, 30]]
+      },
+      "props": [
+        {"prop": "prop-envelope", "box": [289, 44, 84, 60], "at": 0.12, "label": "The partner's acknowledgment arrives as the bead reaches 1 o'clock"}
+      ]
     },
     {
       "step": "confirmed",
       "keys": {
-        "hand": [[0, 60], [0.25, 60]],
-        "confirm": [[0.15, 1]],
-        "reconcile": [[0.95, 0.4]]
-      }
+        "hand": [[0, 60], [0.25, 60]]
+      },
+      "props": [
+        {"prop": "prop-seal", "box": [361.5, 104, 72, 74], "at": 0.12, "label": "The partner's confirmation is stamped as the bead reaches 2 o'clock"}
+      ]
     },
     {
       "step": "reconciled",
       "keys": {
-        "hand": [[0, 90], [0.25, 90]],
-        "reconcile": [[0.15, 1]]
-      }
+        "hand": [[0, 90], [0.25, 90]]
+      },
+      "props": [
+        {"prop": "prop-ledger", "box": [395, 200.5, 54, 63], "at": 0.12, "label": "The ledger reconciles as the bead reaches 3 o'clock"}
+      ]
     },
     {
       "step": "deadline",
@@ -40,7 +43,8 @@
         "top": [[1, 0.12]],
         "bottom": [[1, 1]],
         "stream": [[0.85, 1], [0.95, 0]],
-        "spark": [[0, 0], [0.2, 1], [0.6, 0.85]]
+        "spark": [[0, 0], [0.2, 1], [0.6, 0.85]],
+        "pop": [[0, 0.3], [0.2, 1.35], [0.45, 1]]
       }
     }
   ]

@@ -6,20 +6,27 @@
     {
       "step": "objective",
       "keys": {
-        "objective": [[0, 0.3], [0.15, 1], [0.3, 0.65], [0.5, 1]],
-        "charge": [[0, 0.22], [0.15, 0.22], [0.3, 0.5], [0.5, 0.35]],
-        "drain": [[0, 0.22], [0.5, 0.22]],
-        "window": [[0, -100]]
-      }
+        "charge-1": [[0, 0.22], [0.05, 0.22], [0.18, 1]],
+        "charge-2": [[0, 0.22], [0.18, 0.22], [0.31, 1]],
+        "charge-3": [[0, 0.22], [0.31, 0.22], [0.44, 1]],
+        "charge-4": [[0, 0.22], [0.44, 0.22], [0.57, 1]],
+        "charge-5": [[0, 0.22], [0.57, 0.22], [0.7, 1]],
+        "charge-6": [[0, 0.22], [0.7, 0.22], [0.83, 1]],
+        "drain": [[0, 0.22], [0.83, 0.22], [0.96, 1]]
+      },
+      "props": [
+        {"prop": "prop-target", "box": [308, 102, 110, 112], "label": "A target medal lights: the objective that sets the allowance"}
+      ]
     },
     {
       "step": "fails",
       "keys": {
-        "charge": [[0, 1]],
-        "strike": [[0, 0], [0.1, 1], [0.3, 0.25], [0.4, 0.9], [0.65, 0]],
         "red": [[0, 0], [0.1, 0.3], [0.65, 0]],
         "drain": [[0, 1]]
-      }
+      },
+      "props": [
+        {"prop": "prop-bolt", "box": [90, 0, 180, 180], "label": "A failure strikes the battery"}
+      ]
     },
     {
       "step": "spent",
@@ -30,17 +37,15 @@
     },
     {
       "step": "window",
-      "keys": {
-        "period": [[0, 0], [0.3, 1]],
-        "window": [[0.3, -100], [0.6, 7], [0.8, 0]]
-      }
+      "props": [
+        {"prop": "prop-28-days", "box": [34, 0, 412, 440], "label": "The 28-day dial lights week by week and a gold frame lands on the last 6 hours"}
+      ]
     },
     {
       "step": "left",
-      "keys": {
-        "period": [[0, 1], [0.15, 0.55]],
-        "left": [[0, 0], [0.15, 1], [0.35, 0.55], [0.55, 1], [1, 0.8]]
-      }
+      "props": [
+        {"prop": "prop-cells-glow", "box": [164, 154, 152, 230], "label": "The cells that are left glow"}
+      ]
     }
   ]
 }

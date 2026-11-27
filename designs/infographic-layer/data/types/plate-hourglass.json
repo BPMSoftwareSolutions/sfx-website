@@ -3,13 +3,10 @@
   "id": "plate-hourglass",
   "kind": "mark",
   "label": "Plate: the deadline runs",
-  "meaning": "A card's picture that tells its flow: sand drains as a bead runs the 4-hour dial, lighting the partner's envelope, the stamp and the ledger in turn, then stops short of the mark and a spark bursts: on time. Layers from data/crafted.",
+  "meaning": "A card's picture that tells its flow: the sand runs from when the batch is accepted, the bead runs round the 4-hour dial past each milestone, a prop for each, and stops short of 4 with a spark. Layers from data/crafted.",
   "layer": "header",
   "faces": [
     {"id": "ground", "holds": "artwork", "required": true},
-    {"id": "ack", "holds": "artwork", "required": true},
-    {"id": "confirm", "holds": "artwork", "required": true},
-    {"id": "reconcile", "holds": "artwork", "required": true},
     {"id": "sand-bottom", "holds": "artwork", "required": true},
     {"id": "sand-top", "holds": "artwork", "required": true},
     {"id": "glass", "holds": "artwork", "required": true},
@@ -19,9 +16,6 @@
     {"id": "ground", "image": {"face": "ground", "fit": "fill"}},
     {"id": "bead-halo", "joint": "hand", "circle": {"at": ["w * 240 / 530", "h * 50 / 450"], "r": 15}, "fill": "@spark", "filter": "soft-glow"},
     {"id": "bead", "joint": "hand", "circle": {"at": ["w * 240 / 530", "h * 50 / 450"], "r": 6.5}, "fill": "$feature.white", "stroke": "$anim.spark", "width": 2.5},
-    {"id": "ack", "joint": "ack", "image": {"face": "ack", "fit": "fill"}},
-    {"id": "confirm", "joint": "confirm", "image": {"face": "confirm", "fit": "fill"}},
-    {"id": "reconcile", "joint": "reconcile", "image": {"face": "reconcile", "fit": "fill"}},
     {"id": "stream", "joint": "stream", "path": {"d": "M0 0 H100 V100 H0 Z", "units": 100, "box": ["w * 238.6 / 530", "h * 231 / 450", "w * 2.8 / 530", "h * 116 / 450"]}, "fill": "@gold"},
     {"id": "sand-bottom", "joint": "bottom", "image": {"face": "sand-bottom", "fit": "fill"}},
     {"id": "sand-top", "joint": "top", "image": {"face": "sand-top", "fit": "fill"}},
@@ -37,36 +31,29 @@
       {"id": "top", "label": "The top empties", "type": "scale", "at": ["w * 240 / 530", "h * 231 / 450"], "min": 0.12, "max": 1, "home": 1},
       {"id": "bottom", "label": "The bottom fills", "type": "scale", "at": ["w * 240 / 530", "h * 346 / 450"], "min": 0.3, "max": 1, "home": 0.3},
       {"id": "stream", "label": "Sand runs", "type": "light", "min": 0, "max": 1, "home": 0},
-      {"id": "ack", "label": "The partner acknowledges: the envelope lights", "type": "light", "min": 0.4, "max": 1, "home": 0.4},
-      {"id": "confirm", "label": "The partner confirms: the stamp lights", "type": "light", "min": 0.4, "max": 1, "home": 0.4},
-      {"id": "reconcile", "label": "The ledger reconciles: the ledger lights", "type": "light", "min": 0.4, "max": 1, "home": 0.4},
-      {"id": "spark", "label": "Within 4 hours: on time", "type": "light", "min": 0, "max": 1, "home": 0}
+      {"id": "pop", "label": "The spark bursts", "type": "scale", "at": ["w * 411 / 530", "h * 294.2 / 450"], "min": 0.3, "max": 1.4, "home": 1},
+      {"id": "spark", "label": "Within 4 hours: on time", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "pop"}
     ],
     "actions": {
       "run": {
         "label": "Let the deadline run, step by step",
         "seconds": 13.25,
         "keys": [
-          {"at": 0, "joints": {"hand": 0, "top": 1, "bottom": 0.3, "stream": 0, "ack": 0.4, "confirm": 0.4, "reconcile": 0.4, "spark": 0}},
+          {"at": 0, "joints": {"hand": 0, "top": 1, "bottom": 0.3, "stream": 0, "pop": 1, "spark": 0}},
           {"at": 0.02, "joints": {"stream": 1}},
-          {"at": 0.19, "joints": {"ack": 0.4}},
           {"at": 0.2, "joints": {"hand": 30}},
-          {"at": 0.23, "joints": {"ack": 1}},
           {"at": 0.25, "joints": {"hand": 30}},
-          {"at": 0.39, "joints": {"confirm": 0.4}},
           {"at": 0.4, "joints": {"hand": 60}},
-          {"at": 0.43, "joints": {"confirm": 1}},
           {"at": 0.45, "joints": {"hand": 60}},
-          {"at": 0.59, "joints": {"reconcile": 0.4}},
           {"at": 0.6, "joints": {"hand": 90}},
-          {"at": 0.63, "joints": {"reconcile": 1}},
           {"at": 0.65, "joints": {"hand": 90}},
-          {"at": 0.8, "joints": {"hand": 110, "spark": 0}},
-          {"at": 0.84, "joints": {"spark": 1}},
+          {"at": 0.8, "joints": {"hand": 110, "pop": 0.3, "spark": 0}},
+          {"at": 0.84, "joints": {"pop": 1.35, "spark": 1}},
+          {"at": 0.89, "joints": {"pop": 1}},
           {"at": 0.92, "joints": {"spark": 0.85}},
           {"at": 0.97, "joints": {"stream": 1}},
           {"at": 0.99, "joints": {"stream": 0}},
-          {"at": 1, "joints": {"hand": 110, "top": 0.12, "bottom": 1, "stream": 0, "ack": 1, "confirm": 1, "reconcile": 1, "spark": 0.85}}
+          {"at": 1, "joints": {"hand": 110, "top": 0.12, "bottom": 1, "stream": 0, "pop": 1, "spark": 0.85}}
         ]
       }
     }

@@ -1,0 +1,38 @@
+{
+  "$schema": "../../contracts/crafted.draft.schema.json",
+  "id": "prop-target",
+  "description": "A target medal on a gold bezel with red and white rings: the objective.",
+  "scale": 2,
+  "steps": [
+    {"command": "file.new", "params": {"name": "prop-target", "width": 110, "height": 112, "units": "Pixels", "backgroundContents": "transparent", "created": 1767225600}},
+    {"command": "layer.new", "params": {"name": "badge", "top": true}},
+    {"command": "shape.ellipse", "params": {"x": 20, "y": 22, "width": 68, "height": 68}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#d6a24a"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 14, "bevel": "rounded", "bevelWidth": 2, "bevelHeight": 2, "rotationX": -16, "rotationY": -26, "rotationZ": 0, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#fdba74", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 34}}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#fbbf24", "opacity": 85, "blur": 14}}},
+    {"command": "shape.ellipse", "params": {"x": 26, "y": 28, "width": 56, "height": 56}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#dc2626"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 8, "bevel": "rounded", "bevelWidth": 2, "bevelHeight": 2, "rotationX": -16, "rotationY": -26, "rotationZ": 0, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#fdba74", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 34}}},
+    {"command": "shape.ellipse", "params": {"x": 32, "y": 34, "width": 44, "height": 44}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#f8fafc"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 8, "bevel": "rounded", "bevelWidth": 2, "bevelHeight": 2, "rotationX": -16, "rotationY": -26, "rotationZ": 0, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#fdba74", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 34}}},
+    {"command": "shape.ellipse", "params": {"x": 38, "y": 40, "width": 32, "height": 32}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#dc2626"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 8, "bevel": "rounded", "bevelWidth": 2, "bevelHeight": 2, "rotationX": -16, "rotationY": -26, "rotationZ": 0, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#fdba74", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 34}}},
+    {"command": "shape.ellipse", "params": {"x": 44, "y": 46, "width": 20, "height": 20}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#f8fafc"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 8, "bevel": "rounded", "bevelWidth": 2, "bevelHeight": 2, "rotationX": -16, "rotationY": -26, "rotationZ": 0, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#fdba74", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 34}}},
+    {"command": "shape.ellipse", "params": {"x": 49, "y": 51, "width": 10, "height": 10}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#dc2626"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 8, "bevel": "rounded", "bevelWidth": 2, "bevelHeight": 2, "rotationX": -16, "rotationY": -26, "rotationZ": 0, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#fdba74", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 34}}}
+  ],
+  "layers": {
+    "prop-target-badge": {"layer": "badge", "description": "A target medal on a gold bezel, red and white rings: the objective that sets the allowance."}
+  }
+}

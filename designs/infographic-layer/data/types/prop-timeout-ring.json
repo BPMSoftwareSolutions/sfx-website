@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-timeout-ring",
+  "kind": "mark",
+  "label": "Prop: a timeout ring",
+  "meaning": "A prop a card's picture stands where calls must beat a timeout: a gold ring with a red tick lights round a stopwatch's bezel, flares and settles. Its art is data/crafted/prop-timeout-ring.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "limit", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "limit", "joint": "glow", "image": {"face": "limit", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "The ring lights", "type": "light", "min": 0, "max": 1, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "Light the timeout",
+        "seconds": 1.1,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0}},
+          {"at": 0.45, "joints": {"glow": 1}},
+          {"at": 0.7, "joints": {"glow": 0.6}},
+          {"at": 1, "joints": {"glow": 1}}
+        ]
+      }
+    }
+  }
+}

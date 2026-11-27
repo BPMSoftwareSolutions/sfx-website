@@ -12,14 +12,13 @@
     },
     {
       "step": "claim",
-      "keys": {
-        "tag": [[0, 0], [0.175, 1], [0.5, 0.55], [0.75, 1]]
-      }
+      "props": [
+        {"prop": "prop-magnifier", "box": [276, 180, 118, 120], "label": "A magnifier finds the batch's claim on its key tag"}
+      ]
     },
     {
       "step": "replay",
       "keys": {
-        "tag": [[0, 0]],
         "spin": [[0, 0], [0.5, 200], [0.8, 360]],
         "back": [[0, 0], [0.5, -34], [0.8, -34], [0.875, 6]]
       }

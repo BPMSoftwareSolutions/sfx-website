@@ -1,0 +1,41 @@
+{
+  "$schema": "../../contracts/crafted.draft.schema.json",
+  "id": "prop-p95-marker",
+  "description": "A dashed marker with a small flag at the 95th percentile of the replies sorted by time.",
+  "scale": 2,
+  "steps": [
+    {"command": "file.new", "params": {"name": "prop-p95-marker", "width": 62, "height": 98, "units": "Pixels", "backgroundContents": "transparent", "created": 1767225600}},
+    {"command": "layer.new", "params": {"name": "marker", "top": true}},
+    {"command": "shape.rectangle", "params": {"x": 8.5, "y": 40, "width": 3, "height": 5, "radius": 1}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#fde68a"}},
+    {"command": "shape.rectangle", "params": {"x": 8.5, "y": 47.5, "width": 3, "height": 5, "radius": 1}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#fde68a"}},
+    {"command": "shape.rectangle", "params": {"x": 8.5, "y": 55, "width": 3, "height": 5, "radius": 1}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#fde68a"}},
+    {"command": "shape.rectangle", "params": {"x": 8.5, "y": 62.5, "width": 3, "height": 5, "radius": 1}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#fde68a"}},
+    {"command": "shape.rectangle", "params": {"x": 8.5, "y": 70, "width": 3, "height": 5, "radius": 1}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#fde68a"}},
+    {"command": "shape.rectangle", "params": {"x": 8.5, "y": 77.5, "width": 3, "height": 5, "radius": 1}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#fde68a"}},
+    {"command": "shape.ellipse", "params": {"x": 5.5, "y": 83, "width": 9, "height": 9}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#fde68a"}},
+    {"command": "path.create", "params": {"d": "M11 10 L52 10 L43 23 L52 36 L11 36 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#f6c66a"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.extrude", "params": {"depth": 9, "bevel": "rounded", "bevelWidth": 2, "bevelHeight": 2, "perspectiveAngle": 0, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#f0abfc", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 36, "rotationX": -8, "rotationY": 0, "rotationZ": 0}}},
+    {"command": "shape.rectangle", "params": {"x": 8.5, "y": 6, "width": 3.5, "height": 34, "radius": 1.5}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#fff3c4"}}
+  ],
+  "layers": {
+    "prop-p95-marker-marker": {"layer": "marker", "description": "The 95th percentile's marker: a dashed plumb line on a base with a gold pennant, standing between the 95th reply and the slow tail."}
+  }
+}

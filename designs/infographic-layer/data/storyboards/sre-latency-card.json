@@ -6,39 +6,48 @@
     {
       "step": "call",
       "keys": {
-        "env-x": [[0.175, 0], [0.7, 320]],
         "press": [[0.075, 7], [0.175, 0]]
-      }
+      },
+      "props": [
+        {"prop": "prop-envelope", "box": [378, 120, 110, 79], "action": "out", "at": 0.175, "label": "The call to the partner flies out"}
+      ]
     },
     {
       "step": "timer",
       "keys": {
         "hand": [[0.075, 0]],
-        "wedge": [[0.075, 0]]
+        "sweep-1": [[0.075, 0], [0.67, 1]],
+        "sweep-2": [[0.67, 0]]
       }
     },
     {
       "step": "reply",
       "keys": {
-        "env-x": [[0.1, 320], [0.55, 0]],
         "press": [[0.6, 0], [0.675, 7], [0.775, 0]],
         "hand": [[0.6, 261]],
-        "wedge": [[0.6, 1]]
-      }
+        "sweep-2": [[0.005, 1]],
+        "sweep-3": [[0.005, 0], [0.6, 1]]
+      },
+      "props": [
+        {"prop": "prop-envelope", "box": [378, 120, 110, 79], "action": "in", "at": 0.1, "label": "The partner's reply flies back"}
+      ]
     },
     {
       "step": "sorted",
       "keys": {
-        "fast": [[0, 0], [0.225, 1]],
-        "slow": [[0, 0], [0.225, 0], [0.45, 1]],
-        "marker": [[0.45, -420], [0.925, 0]]
-      }
+        "fast": [[0, 0], [0.12, 1]],
+        "fast-2": [[0.12, 0], [0.24, 1]],
+        "fast-3": [[0.24, 0], [0.36, 1]]
+      },
+      "props": [
+        {"prop": "prop-p95-marker", "box": [336, 314, 62, 98], "at": 0.45, "label": "A dashed marker lands at the 95th percentile of the replies"}
+      ]
     },
     {
       "step": "timeout",
-      "keys": {
-        "timeout": [[0, 0], [0.3, 1]]
-      }
+      "props": [
+        {"prop": "prop-timeout-ring", "box": [110, 120, 260, 260], "label": "The timeout lights as a gold ring on the stopwatch's bezel"}
+      ]
     }
   ]
 }

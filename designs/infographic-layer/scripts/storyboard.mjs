@@ -10,10 +10,11 @@
  * the run's length. From a storyboard this writes, and nothing else:
  *   - in the picture's type: its run action's seconds and keys (key 0 every joint at home, the last key every joint where it ends up);
  *   - in the card: the picture's run track's start; the picture's artwork (each face bound to the asset its recipe's layer of that name makes); and for
- *     each prop a thing, beat-<step>-<prop>, in the picture's box with the step's vars it takes, and its tracks: hidden from the start, then shown and played at
- *     its beat (appear), or played at its beat (act).
+ *     each prop a thing, beat-<step>-<prop>, in the picture's box with the step's vars it takes, standing in Spatial as the layer's storyboard
+ *     object (a marker on the picture, which stands there as one object), and its tracks: hidden from the start, then shown and played at
+ *     its beat (appear), or played at its beat (act); played is its run, or the action it names.
  * It holds what the contract cannot: one beat per step in the flow's order; every joint the picture's, every value in its range, every joint's keys in
- * order, at most 24 keys in all; each prop a prop type with its recipe; each prop inside the picture and clear of the card's other things and of the
+ * order, at most 24 keys in all; each prop a prop type, with its recipe when it holds artwork; each prop inside the picture and clear of the card's other things and of the
  * beat's other props.
  *
  *   node designs/infographic-layer/scripts/storyboard.mjs [<card> ...]           write each storyboard's picture and props (default: every storyboard)
@@ -186,7 +187,8 @@ export function compile(L, sb) {
     for (const p of b.props ?? []) {
       const id = `beat-${b.step}-${p.prop.slice('prop-'.length)}`, ptype = L.types[p.prop], precipe = L.crafted[p.prop];
       if (!ptype) { problems.push(`${sb.card} beat ${b.step}: no prop type ${p.prop}`); continue; }
-      if (!precipe) { problems.push(`${sb.card} beat ${b.step}: no recipe ${p.prop} in data/crafted`); continue; }
+      const drawn = (ptype.faces ?? []).some((/** @type {any} */ f) => f.holds === 'artwork');
+      if (drawn && !precipe) { problems.push(`${sb.card} beat ${b.step}: no recipe ${p.prop} in data/crafted`); continue; }
       if (things.some((t) => t.id === id)) { problems.push(`${sb.card} beat ${b.step}: ${p.prop} stands twice`); continue; }
       const box = [round(px + (p.box[0] * pw) / W, 1), round(py + (p.box[1] * ph) / H, 1), round((p.box[2] * pw) / W, 1), round((p.box[3] * ph) / H, 1)];
       if (!inside(box, pic.box)) problems.push(`${sb.card} beat ${b.step}: ${p.prop} stands outside the picture`);
@@ -195,7 +197,7 @@ export function compile(L, sb) {
       const step = card.things.find((/** @type {any} */ t) => t.id === b.step);
       // The step's vars the prop takes (its type's vars), such as its tone.
       const vars = Object.fromEntries(Object.entries(step?.vars ?? {}).filter(([k]) => Object.hasOwn(ptype.vars ?? {}, k)));
-      const thing = { id, role: 'node', object: p.prop, box, label: p.label, artwork: artworkOf(ptype, precipe, problems), ...(Object.keys(vars).length ? { vars } : {}) };
+      const thing = { id, role: 'node', object: p.prop, box, label: p.label, ...(drawn ? { artwork: artworkOf(ptype, precipe, problems) } : {}), ...(Object.keys(vars).length ? { vars } : {}), spatial: { object: L.layer.storyboard.spatial } };
       here.push(thing);
       things.push(thing);
       const s = round(a[k] + (p.at ?? 0) * (a[k + 1] - a[k]), 3), fade = L.layer.storyboard?.fade;
@@ -203,7 +205,9 @@ export function compile(L, sb) {
         if (!fade) { problems.push('data/layer.json names no storyboard fade (its hide and show seconds)'); continue; }
         tracks.push({ tween: id, channel: 'show', start: 0, seconds: fade.hide, from: 0, to: 0, trace: flow }, { tween: id, channel: 'show', start: s, seconds: fade.show, from: 0, to: 1, trace: flow });
       }
-      tracks.push({ act: id, action: 'run', start: s, repeat: 'once', trace: flow });
+      const action = p.action ?? 'run';
+      if (!ptype.rig?.actions?.[action]) problems.push(`${sb.card} beat ${b.step}: ${p.prop} has no action ${action}`);
+      tracks.push({ act: id, action, start: s, repeat: 'once', trace: flow });
     }
   });
   return { problems, type, typeRun: { seconds, keys }, start, artwork: artworkOf(type, recipe, problems), things, tracks, run };

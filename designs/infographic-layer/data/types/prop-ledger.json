@@ -1,0 +1,30 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-ledger",
+  "kind": "mark",
+  "label": "Prop: a ledger",
+  "meaning": "A prop a card's picture stands where a ledger reconciles: three lit blue tiers stacked like a database pop into place with their green lamp lit. Its art is data/crafted/prop-ledger.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "ledger", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "ledger", "joint": "pop", "image": {"face": "ledger", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "pop", "label": "It pops", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.3, "max": 1.2, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "Reconcile",
+        "seconds": 0.7,
+        "keys": [
+          {"at": 0, "joints": {"pop": 0.3}},
+          {"at": 0.6, "joints": {"pop": 1.15}},
+          {"at": 1, "joints": {"pop": 1}}
+        ]
+      }
+    }
+  }
+}

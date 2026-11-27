@@ -1,0 +1,43 @@
+{
+  "$schema": "../../contracts/crafted.draft.schema.json",
+  "id": "prop-cells-glow",
+  "description": "The six remaining cells in brighter green with a glow: what is left.",
+  "scale": 2,
+  "steps": [
+    {"command": "file.new", "params": {"name": "prop-cells-glow", "width": 152, "height": 230, "units": "Pixels", "backgroundContents": "transparent", "created": 1767225600}},
+    {"command": "layer.new", "params": {"name": "cells-lit", "top": true}},
+    {"command": "path.create", "params": {"d": "M76 185 L134 185 L134 204 L76 204 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#4ade80"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.revolve", "params": {"angle": 360, "edge": "left", "rotationX": -7, "rotationY": 0, "rotationZ": 0, "segments": 96, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#86efac", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 62}}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#bbf7d0", "opacity": 85, "blur": 12}}},
+    {"command": "path.create", "params": {"d": "M76 153 L134 153 L134 172 L76 172 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#4ade80"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.revolve", "params": {"angle": 360, "edge": "left", "rotationX": -7, "rotationY": 0, "rotationZ": 0, "segments": 96, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#86efac", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 62}}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#bbf7d0", "opacity": 85, "blur": 12}}},
+    {"command": "path.create", "params": {"d": "M76 121 L134 121 L134 140 L76 140 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#4ade80"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.revolve", "params": {"angle": 360, "edge": "left", "rotationX": -7, "rotationY": 0, "rotationZ": 0, "segments": 96, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#86efac", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 62}}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#bbf7d0", "opacity": 85, "blur": 12}}},
+    {"command": "path.create", "params": {"d": "M76 89 L134 89 L134 108 L76 108 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#4ade80"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.revolve", "params": {"angle": 360, "edge": "left", "rotationX": -7, "rotationY": 0, "rotationZ": 0, "segments": 96, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#86efac", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 62}}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#bbf7d0", "opacity": 85, "blur": 12}}},
+    {"command": "path.create", "params": {"d": "M76 57 L134 57 L134 76 L76 76 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#4ade80"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.revolve", "params": {"angle": 360, "edge": "left", "rotationX": -7, "rotationY": 0, "rotationZ": 0, "segments": 96, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#86efac", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 62}}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#bbf7d0", "opacity": 85, "blur": 12}}},
+    {"command": "path.create", "params": {"d": "M76 25 L134 25 L134 44 L76 44 Z"}},
+    {"command": "paint.setStroke", "params": {"none": true}},
+    {"command": "paint.setFill", "params": {"color": "#4ade80"}},
+    {"command": "effect.apply", "params": {"effect": "threeD.revolve", "params": {"angle": 360, "edge": "left", "rotationX": -7, "rotationY": 0, "rotationZ": 0, "segments": 96, "lights": [{"color": "#ffffff", "intensity": 88, "rotation": 135, "height": 42, "softness": 25, "behind": false}, {"color": "#86efac", "intensity": 55, "rotation": 5, "height": 12, "softness": 55, "behind": false}, {"color": "#ffcf7a", "intensity": 30, "rotation": -60, "height": 20, "softness": 50, "behind": true}], "ambient": 62}}},
+    {"command": "effect.apply", "params": {"effect": "stylize.outerGlow", "params": {"color": "#bbf7d0", "opacity": 85, "blur": 12}}}
+  ],
+  "layers": {
+    "prop-cells-glow-cells-lit": {"layer": "cells-lit", "description": "The six remaining cells in brighter green with a glow: what is left."}
+  }
+}

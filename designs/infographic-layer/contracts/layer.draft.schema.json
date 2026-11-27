@@ -939,9 +939,10 @@
     "storyboard": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["folder", "fade"],
+      "required": ["folder", "fade", "spatial"],
       "properties": {
         "folder": {"$ref": "#/$defs/folder", "description": "The folder of the card pictures' storyboards (contracts/storyboard.draft.schema.json), one file each, named for its card."},
+        "spatial": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "The scene layer's catalog object a prop stands as in a card's Spatial view: the picture stands as one object there, so a prop marks its moment on it without taking room of its own."},
         "fade": {
           "type": "object",
           "additionalProperties": false,

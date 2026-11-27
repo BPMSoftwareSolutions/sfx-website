@@ -9,9 +9,7 @@
         "flow": [[0, -200], [0.85, 330], [0.9, -500]],
         "sub": [[0, 0], [0.1, 1], [0.85, 1], [0.875, 0]],
         "reads": [[0, 0], [0.875, 0]],
-        "tally": [[0, 0]],
-        "share": [[0, 0]],
-        "bar": [[0, 0.1]]
+        "share": [[0, 0]]
       }
     },
     {
@@ -32,9 +30,11 @@
       "step": "count",
       "keys": {
         "field": [[0, 0.45]],
-        "pulse": [[0, 1]],
-        "tally": [[0, 0], [0.3, 1]]
-      }
+        "pulse": [[0, 1]]
+      },
+      "props": [
+        {"prop": "prop-tally", "box": [16, 62, 112, 112], "at": 0.04, "label": "Every request is counted: the tally lights row by row, the gold one among them"}
+      ]
     },
     {
       "step": "outweigh",
@@ -42,9 +42,11 @@
         "flow": [[0.5, 520], [0.55, 0]],
         "sub": [[0.5, 0], [1, 1]],
         "reads": [[0.5, 0], [1, 1]],
-        "share": [[0, 0], [0.1, 1]],
-        "bar": [[0, 0.1], [0.1, 0.1], [0.5, 1.1], [0.7, 1]]
-      }
+        "share": [[0, 0], [0.1, 1]]
+      },
+      "props": [
+        {"prop": "prop-share-bar", "box": [392, 62, 52, 110], "at": 0.1, "label": "Reads outweigh submissions: the blue column rises slice by slice over the gold sliver"}
+      ]
     }
   ]
 }

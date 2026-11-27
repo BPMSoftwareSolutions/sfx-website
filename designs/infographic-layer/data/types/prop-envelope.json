@@ -1,0 +1,49 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-envelope",
+  "kind": "mark",
+  "label": "Prop: an envelope",
+  "meaning": "A prop a card's picture stands where a message goes or comes: an envelope sealed with red wax pops into place (run), flies out to the right (out) or flies back and is read (in). Its art is data/crafted/prop-envelope.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "envelope", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "envelope", "joint": "seen", "image": {"face": "envelope", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "fly", "label": "It flies", "type": "prismatic", "axis": "x", "min": 0, "max": 340, "home": 0},
+      {"id": "pop", "label": "It pops", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.3, "max": 1.2, "home": 1, "parent": "fly"},
+      {"id": "seen", "label": "It is read", "type": "light", "min": 0, "max": 1, "home": 1, "parent": "pop"}
+    ],
+    "actions": {
+      "run": {
+        "label": "Pop into place",
+        "seconds": 0.7,
+        "keys": [
+          {"at": 0, "joints": {"fly": 0, "pop": 0.3, "seen": 1}},
+          {"at": 0.6, "joints": {"pop": 1.15}},
+          {"at": 1, "joints": {"pop": 1}}
+        ]
+      },
+      "out": {
+        "label": "Fly out",
+        "seconds": 1.39,
+        "keys": [
+          {"at": 0, "joints": {"fly": 0, "pop": 1, "seen": 1}},
+          {"at": 1, "joints": {"fly": 160}}
+        ]
+      },
+      "in": {
+        "label": "Fly back and be read",
+        "seconds": 1.6,
+        "keys": [
+          {"at": 0, "joints": {"fly": 160, "pop": 1, "seen": 1}},
+          {"at": 0.75, "joints": {"fly": 0, "seen": 1}},
+          {"at": 1, "joints": {"seen": 0}}
+        ]
+      }
+    }
+  }
+}

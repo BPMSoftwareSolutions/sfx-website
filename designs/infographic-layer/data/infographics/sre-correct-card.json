@@ -12,7 +12,9 @@
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "Q3", "vars": {"tone": "teal"}},
-    {"id": "portrait", "role": "node", "object": "plate-match", "box": [12, 116, 530, 450], "label": "A magnifier finds the claim on a store receipt, a second posting is refused, the partner stamps the statement, and a beam matches both records line by line before the deadline seal", "artwork": {"ground": {"asset": "match-ground"}, "receipt": {"asset": "match-receipt"}, "statement": {"asset": "match-statement"}, "dup": {"asset": "match-dup"}, "pair-1": {"asset": "match-pair-1"}, "pair-2": {"asset": "match-pair-2"}, "pair-3": {"asset": "match-pair-3"}, "stamp": {"asset": "match-stamp"}, "seal": {"asset": "match-seal"}, "clock": {"asset": "match-clock"}, "magnifier": {"asset": "match-magnifier"}}},
+    {"id": "portrait", "role": "node", "object": "plate-match", "box": [12, 116, 530, 450], "label": "A magnifier finds the claim on a store receipt, a second posting is refused, the partner stamps the statement, and a beam matches both records line by line before the deadline seal", "artwork": {"ground": {"asset": "match-ground"}, "receipt": {"asset": "match-receipt"}, "statement": {"asset": "match-statement"}, "dup": {"asset": "match-dup"}, "dup-cross": {"asset": "match-dup-cross"}, "pair-1": {"asset": "match-pair-1"}, "pair-2": {"asset": "match-pair-2"}, "pair-3": {"asset": "match-pair-3"}, "seal": {"asset": "match-seal"}, "clock": {"asset": "match-clock"}}},
+    {"id": "beat-claim-magnifier", "role": "node", "object": "prop-magnifier", "box": [112, 130, 148, 150], "label": "A magnifier finds the claim on the receipt and lights its barcode", "artwork": {"magnifier": {"asset": "prop-magnifier-magnifier"}}, "spatial": {"object": "token"}},
+    {"id": "beat-confirmed-seal", "role": "node", "object": "prop-seal", "box": [380, 180, 81, 83], "label": "The partner's confirmation is stamped onto the statement", "artwork": {"stamp": {"asset": "prop-seal-stamp"}}, "spatial": {"object": "token"}},
     {"id": "banner", "role": "header", "object": "feature-banner", "box": [12, 12, 1199, 104], "label": "Q3", "boxes": {"words": [300, 12, 620, 104], "badge": [950, 34.5, 230, 58.5]}, "faces": {"headline": "Is the result correct?", "descriptor": "Posted once · Confirmed · Every line matched", "claim": "The Match"}, "vars": {"tone": "teal"}},
     {"id": "how", "role": "group", "object": "steps-panel", "box": [509, 121.5, 686, 250], "label": "How it's Checked", "vars": {"tone": "teal"}},
     {"id": "claim", "role": "node", "object": "step-find", "box": [512.6, 193.5, 130, 165], "label": "Find the claim", "lines": ["Find the", "claim"], "vars": {"tone": "teal"}},
@@ -48,6 +50,12 @@
   "tracks": [
     {"shot": ["card"], "start": 0, "seconds": 19, "fixed": true, "glide": 0.8, "trace": "how"},
     {"act": "banner", "action": "run", "start": 0, "repeat": "once", "trace": "how"}, {"act": "portrait", "action": "run", "start": 0.3, "repeat": "once", "trace": "how"},
+    {"tween": "beat-claim-magnifier", "channel": "show", "start": 0, "seconds": 0.001, "from": 0, "to": 0, "trace": "how"},
+    {"tween": "beat-claim-magnifier", "channel": "show", "start": 0.3, "seconds": 0.3, "from": 0, "to": 1, "trace": "how"},
+    {"act": "beat-claim-magnifier", "action": "run", "start": 0.3, "repeat": "once", "trace": "how"},
+    {"tween": "beat-confirmed-seal", "channel": "show", "start": 0, "seconds": 0.001, "from": 0, "to": 0, "trace": "how"},
+    {"tween": "beat-confirmed-seal", "channel": "show", "start": 5.6, "seconds": 0.3, "from": 0, "to": 1, "trace": "how"},
+    {"act": "beat-confirmed-seal", "action": "run", "start": 5.6, "repeat": "once", "trace": "how"},
     {"act": "correct", "action": "pop", "start": 13.2, "repeat": "once", "trace": "how"},
     {"act": "yes-1", "action": "pop", "start": 13.4, "repeat": "once", "trace": "how"},
     {"act": "yes-2", "action": "pop", "start": 13.6, "repeat": "once", "trace": "how"},

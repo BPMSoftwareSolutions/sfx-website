@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-cells-glow",
+  "kind": "mark",
+  "label": "Prop: the cells that are left glow",
+  "meaning": "A prop a card's picture stands over a battery's remaining cells: the six cells in brighter green with a glow that lights, flickers and holds. Its art is data/crafted/prop-cells-glow.json.",
+  "layer": "header",
+  "faces": [
+    {"id": "cells-lit", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "cells-lit", "joint": "glow", "image": {"face": "cells-lit", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "glow", "label": "What is left glows", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Glow and hold",
+        "seconds": 2.65,
+        "keys": [
+          {"at": 0, "joints": {"glow": 0}},
+          {"at": 0.15, "joints": {"glow": 1}},
+          {"at": 0.35, "joints": {"glow": 0.55}},
+          {"at": 0.55, "joints": {"glow": 1}},
+          {"at": 1, "joints": {"glow": 0.8}}
+        ]
+      }
+    }
+  }
+}
