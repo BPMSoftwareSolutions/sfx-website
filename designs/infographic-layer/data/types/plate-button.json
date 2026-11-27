@@ -3,20 +3,23 @@
   "id": "plate-button",
   "kind": "mark",
   "label": "Slide plate: a thin button",
-  "meaning": "One item on a slide as a thin white plate: a few units thick, a slight shadow under it, a thin ring of navy and sky, its icon over its name. It sweeps its ring and glows as its trace arrives, and settles under a finger.",
+  "meaning": "A KPI on a shallow white dish inside a continuous colored rim. Its cast shadow softens into the paper. Pressing it seats the plate and playing its trace sends a highlight around the rim.",
   "layer": "things",
+  "vars": {"tone": "plate.tones"},
+  "defaults": {"tone": "navy"},
   "faces": [
     {"id": "label", "holds": "words", "required": true},
     {"id": "glyph", "holds": "glyph", "required": true}
   ],
   "parts": [
-    {"id": "shadow", "joint": "lift", "circle": {"at": ["w / 2 + 3", "h / 2 + 7"], "r": "w / 2 - 14"}, "fill": "$spoke.shade", "fillOpacity": 0.32, "filter": "button-shadow"},
-    {"id": "edge", "joint": "press", "circle": {"at": ["w / 2", "h / 2 + 3"], "r": "w / 2 - 14"}, "fill": "$plate.edge"},
-    {"id": "face", "joint": "press", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 14"}, "fill": "@plate-face", "stroke": "$plate.rim", "width": 1},
-    {"id": "sheen", "joint": "press", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 16"}, "fill": "@face-sheen"},
-    {"id": "ring-sky", "joint": "offset", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 22"}, "fill": "none", "stroke": "$plate.sky", "width": 3.5, "dash": [197.75, 418], "cap": "round"},
-    {"id": "ring-navy", "joint": "sweep", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 22"}, "fill": "none", "stroke": "$plate.navy", "width": 3.5, "dash": [390, 225.75], "cap": "round"},
-    {"id": "icon", "joint": "press", "glyph": {"face": "glyph", "at": ["w / 2 - 27", "h / 2 - 66"], "size": 54, "color": "$plate.icon", "stroke": 1.7}},
+    {"id": "shadow", "joint": "lift", "circle": {"at": ["w * 0.572", "h * 0.595"], "r": "w / 2 - 14"}, "fill": "@plate-cast", "filter": "button-shadow"},
+    {"id": "contact", "circle": {"at": ["w / 2 + 3", "h / 2 + 5"], "r": "w / 2 - 16"}, "fill": "$spoke.shade", "fillOpacity": 0.19, "filter": "button-shadow"},
+    {"id": "edge", "joint": "press", "circle": {"at": ["w / 2 + 1", "h / 2 + 2"], "r": "w / 2 - 14"}, "fill": "$plate.tones.{tone}.shade"},
+    {"id": "rim", "joint": "press", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 14"}, "fill": "@plate-band"},
+    {"id": "lip", "joint": "press", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 29"}, "fill": "@plate-lip"},
+    {"id": "face", "joint": "press", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 32"}, "fill": "@plate-well", "filter": "dish"},
+    {"id": "ring-sheen", "joint": "glint", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 21"}, "fill": "none", "stroke": "$plate.white", "width": 3, "dash": [48, 600], "cap": "round"},
+    {"id": "icon", "joint": "press", "glyph": {"face": "glyph", "at": ["w / 2 - 25", "h / 2 - 63"], "size": 50, "color": "$plate.icon", "stroke": 1.5}},
     {"id": "words", "joint": "press", "text": {"face": "label", "at": ["w / 2", "h / 2 + 40"], "size": 21, "weight": 600, "color": "$plate.label", "lineHeight": 26, "anchor": "middle"}},
     {"id": "glow", "joint": "light", "layer": "overlay", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 10"}, "fill": "none", "stroke": "$feature.tones.royal.glow", "width": 10, "filter": "soft-glow"}
   ],
@@ -25,18 +28,18 @@
       {"id": "light", "label": "The plate glows", "type": "light", "min": 0, "max": 1, "home": 0},
       {"id": "press", "label": "The plate settles under a finger", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.9, "max": 1.1, "home": 1},
       {"id": "lift", "label": "Its shadow tightens as it settles", "type": "light", "min": 0, "max": 1, "home": 1},
-      {"id": "sweep", "label": "Its ring sweeps round", "type": "revolute", "at": ["w / 2", "h / 2"], "min": -400, "max": 400, "home": -30, "parent": "press"},
-      {"id": "offset", "label": "The sky arc follows the navy one", "type": "revolute", "at": ["w / 2", "h / 2"], "min": 0, "max": 360, "home": 236.2, "parent": "sweep"}
+      {"id": "sweep", "label": "A highlight sweeps around the rim", "type": "revolute", "at": ["w / 2", "h / 2"], "min": -400, "max": 400, "home": -30, "parent": "press"},
+      {"id": "glint", "label": "A traveling highlight catches the rim", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "sweep"}
     ],
     "actions": {
       "run": {
         "label": "a plate as its trace arrives",
         "seconds": 1.2,
         "keys": [
-          {"at": 0, "joints": {"light": 0, "press": 1, "sweep": -30, "offset": 236.2}},
-          {"at": 0.25, "joints": {"light": 1, "press": 1.04}},
+          {"at": 0, "joints": {"light": 0, "press": 1, "sweep": -30, "glint": 0}},
+          {"at": 0.25, "joints": {"light": 1, "press": 1.04, "glint": 0.7}},
           {"at": 0.5, "joints": {"press": 0.99}},
-          {"at": 1, "joints": {"light": 0.35, "press": 1, "sweep": 330, "offset": 236.2}}
+          {"at": 1, "joints": {"light": 0.35, "press": 1, "sweep": 330, "glint": 0}}
         ]
       },
       "press": {

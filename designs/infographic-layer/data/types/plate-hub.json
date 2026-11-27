@@ -3,16 +3,17 @@
   "id": "plate-hub",
   "kind": "mark",
   "label": "Slide plate: the centre",
-  "meaning": "The question a slide answers, on a large thin white plate at its centre: a few units thick, a slight shadow under it; it glows as a trace leaves it.",
+  "meaning": "The central question sits in a broad shallow well with a rolled white edge. The plate casts a diagonal shadow on the paper and glows as a trace leaves it.",
   "layer": "things",
   "faces": [
     {"id": "label", "holds": "words", "required": true}
   ],
   "parts": [
-    {"id": "shadow", "circle": {"at": ["w / 2 + 5", "h / 2 + 12"], "r": "w / 2 - 12"}, "fill": "$spoke.shade", "fillOpacity": 0.3, "filter": "button-shadow"},
-    {"id": "edge", "circle": {"at": ["w / 2", "h / 2 + 5"], "r": "w / 2 - 12"}, "fill": "$plate.edge"},
-    {"id": "face", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 12"}, "fill": "@plate-face", "stroke": "$plate.rim", "width": 1.5},
-    {"id": "sheen", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 16"}, "fill": "@face-sheen"},
+    {"id": "shadow", "circle": {"at": ["w * 0.60", "h * 0.63"], "r": "w / 2 - 13"}, "fill": "@plate-cast", "filter": "button-shadow"},
+    {"id": "contact", "circle": {"at": ["w / 2 + 5", "h / 2 + 8"], "r": "w / 2 - 13"}, "fill": "$spoke.shade", "fillOpacity": 0.19, "filter": "button-shadow"},
+    {"id": "edge", "circle": {"at": ["w / 2 + 1", "h / 2 + 4"], "r": "w / 2 - 12"}, "fill": "@plate-lip"},
+    {"id": "lip", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 12"}, "fill": "@plate-lip"},
+    {"id": "face", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 15"}, "fill": "@plate-well", "filter": "dish"},
     {"id": "words", "text": {"face": "label", "at": ["w / 2", "h / 2 + 16"], "size": 44, "weight": 700, "color": "$plate.title", "lineHeight": 52, "anchor": "middle"}},
     {"id": "glow", "joint": "light", "layer": "overlay", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 8"}, "fill": "none", "stroke": "$feature.tones.royal.glow", "width": 10, "filter": "soft-glow"}
   ],

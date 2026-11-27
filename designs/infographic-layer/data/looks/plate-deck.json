@@ -3,32 +3,53 @@
   "id": "plate-deck",
   "label": "A presentation slide of thin plates",
   "theme": "light",
-  "about": "The SideFX slide in thin white plates: each button a plate a few units thick, a slight shadow under it, a thin two-tone ring of navy and sky; navy connectors from a central plate.",
+  "about": "Smooth white plates on white paper. A soft inner wall gives the face a shallow dip. A thin rolled lip catches the light and the plate casts its own shadow down and to the right.",
   "over": "sidefx-deck",
   "font": "deck.font",
   "metrics": "designs/infographic-layer/data/metrics/inter.json",
   "tokens": [
     {
       "set": {
+        "spoke": {
+          "paper": ["#FFFFFF", "#FFFFFF"],
+          "shade": "#353639",
+          "fx": { "liftBlur": 6, "dishX": 5, "dishY": 6, "dishBlur": 9, "dishOpacity": 0.17 }
+        },
         "plate": {
           "navy": "#1B2A5C",
-          "sky": "#8FB3E2",
-          "face-hi": "#FFFFFF",
-          "face-lo": "#ECEFF4",
-          "edge": "#D3D9E2",
-          "rim": "#E4E8EE",
-          "title": "#1E2442",
-          "label": "#1E2442",
-          "icon": "#1B2A5C",
+          "tones": {
+            "navy": { "ink": "#10124E", "light": "#202465", "shade": "#070A31" },
+            "sky": { "ink": "#4E89BD", "light": "#639BC9", "shade": "#34577C" }
+          },
+          "well": "#D7D8DA",
+          "half": "#E8E8E9",
+          "soft": "#F6F6F6",
+          "white": "#FFFFFF",
+          "edge": "#C6C7C9",
+          "title": "#303134",
+          "label": "#303134",
+          "icon": "#71777C",
           "node": "#FFFFFF"
         }
       }
     }
   ],
   "paints": {
-    "plate-face": {
-      "radial": {"at": [0.4, 0.32], "r": 0.8},
-      "stops": [[0, "$plate.face-hi", 1], [0.68, "$plate.face-hi", 1], [1, "$plate.face-lo", 1]]
+    "plate-well": {
+      "linear": {"from": [0.12, 0.10], "to": [0.84, 0.82]},
+      "stops": [[0, "$plate.well"], [0.24, "$plate.half"], [0.46, "$plate.soft"], [0.69, "$plate.white"], [1, "$plate.white"]]
+    },
+    "plate-lip": {
+      "linear": {"from": [0.18, 0.08], "to": [0.78, 0.96]},
+      "stops": [[0, "$plate.white"], [0.54, "$plate.white"], [0.82, "$plate.soft"], [1, "$plate.edge"]]
+    },
+    "plate-band": {
+      "linear": {"from": [0.08, 0.24], "to": [0.9, 0.86]},
+      "stops": [[0, "$plate.tones.{tone}.light"], [0.25, "$plate.tones.{tone}.ink"], [0.74, "$plate.tones.{tone}.ink"], [1, "$plate.tones.{tone}.shade"]]
+    },
+    "plate-cast": {
+      "radial": {"at": [0.39, 0.36], "r": 0.66},
+      "stops": [[0, "$spoke.shade", 0.37], [0.69, "$spoke.shade", 0.35], [0.84, "$spoke.shade", 0.26], [0.94, "$spoke.shade", 0.13], [1, "$spoke.shade", 0.025]]
     }
   }
 }

@@ -4,7 +4,7 @@
   "title": "What Does the SRE Dashboard Measure?",
   "about": "A presentation slide of thin plates: the question at the centre, the SRE dashboard's six KPIs as buttons around it, joined by navy connectors. Hover a plate and its connector lights; press it and its trace plays.",
   "source": {
-    "description": "Its words and icons are our own: each KPI's name from its SRE card (REQ, ERR, NOW, P95, PEAK and BURN, in the board's order), each icon the app's own (src/views/workbench/icons.js, read into the glyphs as app-*). Its layout and look, thin plates with a slight shadow, a two-tone ring and connectors from a central plate, follow the owner's reference infographic.",
+    "description": "Its words and icons are our own: each KPI's name from its SRE card (REQ, ERR, NOW, P95, PEAK and BURN, in the board's order), each icon the app's own (src/views/workbench/icons.js, read into the glyphs as app-*). Its layout and look, dished faces, alternating blue rims and shadows falling away from the central plate, follow the owner's reference infographic.",
     "from": "designs/infographic-layer/data/infographics/sre-kpi-cards.json"
   },
   "look": "plate-deck",
@@ -22,11 +22,11 @@
     {"id": "node-p95", "role": "node", "object": "plate-node", "box": [1260.4, 379.4, 22, 22], "label": "Where Partner reply p95 leaves the bracket"},
     {"id": "node-burn", "role": "node", "object": "plate-node", "box": [1260.4, 718.6, 22, 22], "label": "Where Burn rate leaves the bracket"},
 
-    {"id": "btn-req", "role": "node", "object": "plate-button", "box": [422.1, 153.8, 240, 240], "label": "REQ · Request availability", "lines": ["Request", "availability"], "glyph": "app-check-circle"},
+    {"id": "btn-req", "vars": {"tone": "sky"}, "role": "node", "object": "plate-button", "box": [422.1, 153.8, 240, 240], "label": "REQ · Request availability", "lines": ["Request", "availability"], "glyph": "app-check-circle"},
     {"id": "btn-err", "role": "node", "object": "plate-button", "box": [340, 440, 240, 240], "label": "ERR · Error budget left", "lines": ["Error budget", "left"], "glyph": "app-hourglass"},
-    {"id": "btn-now", "role": "node", "object": "plate-button", "box": [422.1, 726.2, 240, 240], "label": "NOW · Submissions now", "lines": ["Submissions", "now"], "glyph": "app-funnel"},
+    {"id": "btn-now", "vars": {"tone": "sky"}, "role": "node", "object": "plate-button", "box": [422.1, 726.2, 240, 240], "label": "NOW · Submissions now", "lines": ["Submissions", "now"], "glyph": "app-funnel"},
     {"id": "btn-p95", "role": "node", "object": "plate-button", "box": [1337.9, 153.8, 240, 240], "label": "P95 · Partner reply p95", "lines": ["Partner reply", "p95"], "glyph": "app-stopwatch"},
-    {"id": "btn-peak", "role": "node", "object": "plate-button", "box": [1420, 440, 240, 240], "label": "PEAK · Headroom at peak", "lines": ["Headroom", "at peak"], "glyph": "app-gauge"},
+    {"id": "btn-peak", "vars": {"tone": "sky"}, "role": "node", "object": "plate-button", "box": [1420, 440, 240, 240], "label": "PEAK · Headroom at peak", "lines": ["Headroom", "at peak"], "glyph": "app-gauge"},
     {"id": "btn-burn", "role": "node", "object": "plate-button", "box": [1337.9, 726.2, 240, 240], "label": "BURN · Burn rate", "lines": ["Burn rate"], "glyph": "app-trend"}
   ],
   "links": [
