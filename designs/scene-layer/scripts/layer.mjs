@@ -32,7 +32,36 @@ export const ROOT = path.resolve(DESIGN, '..', '..');
 const app = (/** @type {string} */ p) => import(pathToFileURL(path.join(ROOT, p)).href);
 const json = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
-const { rigProblems } = await app('src/lib/spatial-rig.js');
+const { rigProblems: shippedRigProblems } = await app('src/lib/spatial-rig.js');
+/**
+ * The rig rules a type holds. A type every part of which is a drawing (a Flat drawing stood in relief: designs/infographic-layer/scripts/relief.mjs)
+ * moves a picture on a page, not a mechanism: its joints are its 2D type's, held to that type's rules where the 2D type is checked, so the rules of
+ * contact (a pivot touching what it turns, a slide staying on what it slides on) are not its own; it holds what makes a rig a rig: the actions a pick and
+ * an arrival play, each joint after its parent with its home in its range, and every action's keys from at 0 to at 1 in order, each joint they name one
+ * of its own and within its range. Every other type holds the shipped rules (src/lib/spatial-rig.js) as it always has.
+ * @param {string} name @param {any[]} fixed @param {any} rig @param {{ wanted: string[] }} options
+ */
+const rigProblems = (name, fixed, rig, options) => {
+  const parts = [...fixed, ...(rig?.joints ?? []).flatMap((/** @type {any} */ j) => j.parts)];
+  if (!rig || !parts.length || parts.some((/** @type {any} */ p) => p.mesh !== 'drawing')) return shippedRigProblems(name, fixed, rig, options);
+  const out = [], missing = options.wanted.filter((a) => !rig.actions?.[a]), joints = new Map();
+  if (missing.length) out.push(`${name} declares no ${missing.join(', ')} action`);
+  for (const j of rig.joints) {
+    if (j.parent && !joints.has(j.parent)) out.push(`${name} ${j.id}: its parent ${j.parent} is not a joint before it`);
+    if (!(j.min < j.max && j.home >= j.min && j.home <= j.max)) out.push(`${name} ${j.id}: home ${j.home} is outside ${j.min} to ${j.max}`);
+    joints.set(j.id, j);
+  }
+  for (const [action, a] of Object.entries(rig.actions ?? {})) {
+    const at = /** @type {any[]} */ (a.keys).map((x) => x.at);
+    if (!(at[0] === 0 && at.at(-1) === 1 && at.every((v, i) => !i || v >= at[i - 1]))) out.push(`${name} action ${action}: keys run from at 0 to at 1, in order`);
+    for (const key of a.keys) for (const [id, v] of Object.entries(key.joints)) {
+      const j = joints.get(id);
+      if (!j) out.push(`${name} action ${action}: ${id} is no joint of it`);
+      else if (!(/** @type {number} */ (v) >= j.min && /** @type {number} */ (v) <= j.max)) out.push(`${name} action ${action}: ${id} ${v} is outside ${j.min} to ${j.max}`);
+    }
+  }
+  return out;
+};
 const { containmentProblems } = await app('src/lib/scene-containment.js');
 const { spatialPolicy, resolvePalette } = await app('src/policy/learning-spatial.js');
 const { iconNames } = await app('src/views/workbench/icons.js');
@@ -131,6 +160,8 @@ export const holdClips = (list, file) => { const { validators: v } = contracts()
 /** What the agent loop's settings break of their contract; [] when they hold. @param {any} loop @returns {string[]} */
 export const holdLoop = (loop) => { const { validators: v } = contracts(); return v.loop(loop) ? [] : said('data/loop.json', v.loop.errors); };
 /** What a scene's brief breaks of its contract; [] when it holds. @param {any} brief @returns {string[]} */
+/** What the objects contract finds in a type made in memory (an infographic's relief, a picture's object), by where it is said. @param {any} type @param {string} where */
+export const holdType = (type, where) => { const { validators: v } = contracts(); return v.type(type) ? [] : said(where, v.type.errors); };
 export const holdBrief = (brief) => { const { validators: v } = contracts(); return v.brief(brief) ? [] : said('the brief', v.brief.errors); };
 /** A draft contract as it is on disk, for a model to answer in. @param {string} name */
 export const contractOf = (name) => contracts().SCHEMAS[name];
@@ -168,10 +199,9 @@ export const turnedHalf = (r, h) => {
 export const boxOf = (type) => {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const p of [...type.parts, ...type.rig.joints.flatMap((/** @type {any} */ j) => j.parts)]) {
-    const h0 = p.mesh === 'box' || p.mesh === 'wedge' || p.mesh === 'solid' ? p.size.map((/** @type {number} */ v) => v / 2) : p.mesh === 'sphere' ? p.size : [p.size[0], p.size[1] / 2, p.size[2]];
-    // A turned part, as far as its farthest reach every way (as the runtime measures it).
-    // A turned solid, as far as its box reaches once turned (the shapes of the grammar measure as they always have).
-    const h = p.mesh === 'solid' ? turnedHalf(p.rotate, h0) : h0;
+    const h0 = p.mesh === 'box' || p.mesh === 'wedge' || p.mesh === 'solid' || p.mesh === 'drawing' ? p.size.map((/** @type {number} */ v) => v / 2) : p.mesh === 'sphere' ? p.size : [p.size[0], p.size[1] / 2, p.size[2]];
+    // A turned solid or drawing, as far as its box reaches once turned (the shapes of the grammar measure as they always have).
+    const h = p.mesh === 'solid' || p.mesh === 'drawing' ? turnedHalf(p.rotate, h0) : h0;
     for (let k = 0; k < (p.repeat ? p.repeat.count : 1); k++) for (let i = 0; i < 3; i++) {
       const c = p.at[i] + (p.repeat ? p.repeat.step[i] * k : 0);
       lo[i] = Math.min(lo[i], c - h[i]); hi[i] = Math.max(hi[i], c + h[i]);

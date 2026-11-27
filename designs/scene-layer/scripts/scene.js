@@ -38,18 +38,40 @@ const free = (t) => !(t && t.closest && t.closest('button, input, label'));
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const linear = (t) => t;
+/* An action whose ease is smooth (a 2D type's motion, as the infographic layer's runtime plays it): each joint eased smoothly between the keys either
+ * side that name it, held at its first before it and at its last after, so a key names only the joints it moves (objects contract, action ease). */
+const smoothstep = (u) => u * u * (3 - 2 * u);
+const smoothAt = (keys, u) => {
+	const out = {};
+	for (const j of new Set(keys.flatMap((k) => Object.keys(k.joints)))) {
+		let a = null, b = null;
+		for (const k of keys) { if (!(j in k.joints)) continue; if (k.at <= u) a = k; else { b = k; break; } }
+		out[j] = !a ? b.joints[j] : !b ? a.joints[j] : a.joints[j] + (b.joints[j] - a.joints[j]) * smoothstep(clamp((u - a.at) / Math.max(1e-6, b.at - a.at), 0, 1));
+	}
+	return out;
+};
+/* Where a link that runs through points (a standing page's drawn route) is, a share t of its length along them. */
+const along = (l, t) => {
+	const pts = l.points;
+	if (!l.lengths) { let total = 0; l.lengths = pts.map((q, i) => (i ? (total += Math.hypot(q[0] - pts[i - 1][0], q[1] - pts[i - 1][1], q[2] - pts[i - 1][2])) : 0)); }
+	const L = l.lengths, want = clamp(t, 0, 1) * L[L.length - 1];
+	let i = 1;
+	while (i < L.length - 1 && L[i] < want) i++;
+	const k = L[i] > L[i - 1] ? (want - L[i - 1]) / (L[i] - L[i - 1]) : 0, a = pts[i - 1], b = pts[i];
+	return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+};
 const sizeOf = (s) => (Array.isArray(s) ? s : [s || 1, s || 1, s || 1]);
 
 /* ---------------------------------------------------------------- colors, parts and a type's box */
 const colorOf = (ref, tint) => (typeof ref === 'string' ? (ref === 'tint' ? tint : P[ref]) : ref.rgb ? [1, 3, 5].map((i) => parseInt(ref.rgb.slice(i, i + 2), 16) / 255) : blend(colorOf(ref.mix[0], tint), colorOf(ref.mix[1], tint), ref.mix[2]));
 /* A part's color: a solid with none keeps its model's own colors (white multiplies them by nothing). */
-const partColor = (p, tint) => (p.color === undefined && p.mesh === 'solid' ? [1, 1, 1] : colorOf(p.color, tint));
+const partColor = (p, tint) => (p.color === undefined && (p.mesh === 'solid' || p.mesh === 'drawing') ? [1, 1, 1] : colorOf(p.color, tint));
 /* How far a part reaches from its middle along x, y and z; a turned part, as far as its farthest reach every way. */
 const halfOf = (p) => {
-	const h = p.mesh === 'box' || p.mesh === 'wedge' || p.mesh === 'solid' ? scale(p.size, 0.5) : p.mesh === 'sphere' ? p.size.slice() : [p.size[0], p.size[1] / 2, p.size[2]];
+	const h = p.mesh === 'box' || p.mesh === 'wedge' || p.mesh === 'solid' || p.mesh === 'drawing' ? scale(p.size, 0.5) : p.mesh === 'sphere' ? p.size.slice() : [p.size[0], p.size[1] / 2, p.size[2]];
 	if (!p.rotate || !p.rotate.some(Boolean)) return h;
-	if (p.mesh !== 'solid') { const m = Math.max(h[0], h[1], h[2]); return [m, m, m]; }
-	// A turned solid (x, then y, then z, as the engine turns a part): its box's reach along each axis (scripts/layer.mjs turnedHalf measures the same).
+	if (p.mesh !== 'solid' && p.mesh !== 'drawing') { const m = Math.max(h[0], h[1], h[2]); return [m, m, m]; }
+	// A turned solid or drawing (x, then y, then z, as the engine turns a part): its box's reach along each axis (scripts/layer.mjs turnedHalf measures the same).
 	const [cx, cy, cz] = p.rotate.map(Math.cos), [sx, sy, sz] = p.rotate.map(Math.sin);
 	const M = [[cy * cz, -cy * sz, sy], [sx * sy * cz + cx * sz, -sx * sy * sz + cx * cz, -sx * cy], [-cx * sy * cz + sx * sz, cx * sy * sz + sx * cz, cx * cy]];
 	return M.map((row) => row.reduce((a, m, j) => a + Math.abs(m) * h[j], 0));
@@ -112,6 +134,67 @@ async function loadImages(urls) {
 		images.set(url, image);
 	}));
 	return images;
+}
+
+/* A scene drawn from a drawing (scene.drawing: a Flat drawing stood in relief) shows the drawing's pieces: each an SVG its source serves, drawn here once
+ * at its size and cut to its own outline (the smallest box that holds every pixel it paints), with the faces its words are set in (the page's own
+ * @font-face, for every family it names) and the artwork it shows held inside it, as an SVG drawn as an image reaches for nothing outside itself. */
+let PIECES = new Map();
+async function loadDrawing(src) {
+	const reply = await fetch(src);
+	if (!reply.ok) throw new Error(src + ': ' + reply.status);
+	const { pieces } = await reply.json();
+	const asData = (blob) => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = fail; r.readAsDataURL(blob); });
+	const held = new Map(), hold = (url) => {
+		if (!held.has(url)) held.set(url, fetch(url).then((x) => { if (!x.ok) throw new Error(url + ': ' + x.status); return x.blob(); }).then(asData));
+		return held.get(url);
+	};
+	const rules = [];
+	for (const sheet of document.styleSheets) { let list = []; try { list = Array.from(sheet.cssRules); } catch (e) { continue; } for (const r of list) if (r instanceof CSSFontFaceRule) rules.push(r); }
+	const unquote = (v) => v.replace(/&#39;|&quot;|['"]/g, '').trim();
+	const facesOf = new Map(), facesFor = (families) => {
+		const key = families.join('|');
+		if (!facesOf.has(key)) facesOf.set(key, Promise.all(rules.filter((r) => families.includes(unquote(r.style.getPropertyValue('font-family')))).map(async (r) => {
+			const m = /url\(["']?([^"')]+)["']?\)/.exec(r.style.getPropertyValue('src'));
+			if (!m) return '';
+			const data = await hold(new URL(m[1], (r.parentStyleSheet && r.parentStyleSheet.href) || location.href).href);
+			const said = ['font-family', 'font-style', 'font-weight', 'font-stretch', 'unicode-range'].map((k) => { const v = r.style.getPropertyValue(k); return v ? k + ':' + v + ';' : ''; }).join('');
+			return '@font-face{' + said + 'src:url(' + data + ')}';
+		})).then((list) => list.join('')));
+		return facesOf.get(key);
+	};
+	const out = new Map();
+	await Promise.all(Object.entries(pieces).map(async ([key, p]) => {
+		let svg = p.svg;
+		for (const url of new Set([...svg.matchAll(/href="([^"#][^"]*)"/g)].map((m) => m[1]))) {
+			const data = await hold(new URL(url.replace(/&amp;/g, '&'), location.href).href);
+			svg = svg.split('href="' + url + '"').join('href="' + data + '"');
+		}
+		if (/<text\b/.test(svg)) {
+			const named = /font-family="([^"]*)"/.exec(svg), css = named ? await facesFor(named[1].split(',').map(unquote).filter(Boolean)) : '';
+			if (css) svg = svg.replace(/(<svg\b[^>]*>)/, '$1<style>' + css + '</style>');
+		}
+		const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), image = new Image();
+		image.src = url;
+		try { await image.decode(); } finally { URL.revokeObjectURL(url); }
+		const [w, h] = p.px, c = document.createElement('canvas');
+		c.width = w; c.height = h;
+		const g = c.getContext('2d', { willReadFrequently: true });
+		g.drawImage(image, 0, 0, w, h);
+		const a = g.getImageData(0, 0, w, h).data;
+		let x0 = w, y0 = h, x1 = -1, y1 = -1;
+		for (let y = 0; y < h; y++) {
+			const row = y * w * 4;
+			for (let x = 0; x < w; x++) if (a[row + x * 4 + 3] > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+		}
+		if (x1 < 0) return;
+		x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(w - 1, x1 + 1); y1 = Math.min(h - 1, y1 + 1);
+		const cut = document.createElement('canvas');
+		cut.width = x1 - x0 + 1; cut.height = y1 - y0 + 1;
+		cut.getContext('2d').drawImage(c, x0, y0, cut.width, cut.height, 0, 0, cut.width, cut.height);
+		out.set(key, { image: cut, crop: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h] });
+	}));
+	return out;
 }
 
 /* Sound follows the timeline. The mixer only decodes immutable clips and keeps active sources in step with their authored phase. */
@@ -254,6 +337,8 @@ class Scene extends GL {
 		this.boxes = new Map(Object.entries(TY).map(([id, type]) => [id, boundsOf(type)]));
 		this.kits = new Map(); this.prints = new Map(); this.font = window.getComputedStyle(document.body).fontFamily;
 		this.artwork = artwork;
+		// The pieces a scene drawn from a drawing shows (scene.drawing), each cut to its outline (loadDrawing), for the engine's drawing parts.
+		this.pieces = PIECES;
 		this.labels = new Map($$('[data-sl-label]', host).map((e) => [e.getAttribute('data-sl-label'), e]));
 		this.readout = $('[data-sl-readout]', host);
 		this.made = {}; this.path = TIME.path(this.made); this.p = 0; this.state = this.path.at(this.path.authored(0));
@@ -269,6 +354,17 @@ class Scene extends GL {
 		gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y) => this.pickAt(x, y), (x, y) => this.hover(x, y), (x, y) => this.press(x, y));
 	}
 	onResize() { this.measureRoom(); if (this.following) this.aim(true); }
+	/* A joint's move: a growth (scale) grows what it carries about its pivot across the plane its axis is normal to, by its value over its home; a light
+	 * moves nothing (its parts show at its value); a slide and a turn as the engine moves them. */
+	jointMove(j, value) {
+		if (j.type === 'light') return model([0, 0, 0], [1, 1, 1]);
+		if (j.type === 'scale') {
+			const k = value / (j.home || 1e-3), s = [k, k, k];
+			s['xyz'.indexOf(j.axis.slice(-1))] = 1;
+			return mul(mul(model(j.at, [1, 1, 1]), model([0, 0, 0], s)), model(scale(j.at, -1), [1, 1, 1]));
+		}
+		return super.jointMove(j, value);
+	}
 	/* The room the panels over the canvas leave the camera: the layer's room at the top, the bottom and the sides, and, on a canvas wide enough, the
 	 * room left of the readout, where it stands. */
 	measureRoom() {
@@ -340,8 +436,8 @@ class Scene extends GL {
 	 * share of the way to its max (a share above 0) or its min (below), at home in a pause. */
 	poseOf(t) {
 		const rig = TY[t.object].rig, o = this.state.over[t.id], valuesOf = (p) => {
-			const a = p && rig.actions[p.action];
-			return a ? GL.keysAt(p.loop ? linear : this.ease, a.keys, p.loop ? (p.elapsed / a.seconds) % 1 : clamp(p.elapsed / a.seconds, 0, 1)) : null;
+			const a = p && rig.actions[p.action], u = a && (p.loop ? ((p.elapsed / a.seconds) % 1 + 1) % 1 : clamp(p.elapsed / a.seconds, 0, 1));
+			return a ? (a.ease === 'smooth' ? smoothAt(a.keys, u) : GL.keysAt(p.loop ? linear : this.ease, a.keys, u)) : null;
 		};
 		const own = valuesOf(this.actionOf(t)), saying = valuesOf(o);
 		let values = saying ? Object.assign(own || {}, saying) : own;
@@ -362,7 +458,11 @@ class Scene extends GL {
 	 * ground under its end (floors), the layer's floor above it. */
 	routePoint(l, t, feet, floors) {
 		// Along a standing page: straight from one foot to the other, the layer's floor in front of the page (+z).
-		if (l.route === 'page') { const p = feet.get(l.from), q = feet.get(l.to); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t + LY.arrows.page]; }
+		// Through its points (as its drawing runs) when it has them, else straight from one foot to the other; the layer's floor in front of the page (+z).
+		if (l.route === 'page') {
+			if (l.points) { const q = along(l, t); return [q[0], q[1], q[2] + LY.arrows.page]; }
+			const p = feet.get(l.from), q = feet.get(l.to); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t + LY.arrows.page];
+		}
 		if (l.route !== 'floor') return this.arcPoint(l, t, feet);
 		const p = feet.get(l.from), q = feet.get(l.to), a = floors.get(l.from), b = floors.get(l.to);
 		return [p[0] + (q[0] - p[0]) * t, a + (b - a) * t + LY.arrows.floor, p[2] + (q[2] - p[2]) * t];
@@ -382,11 +482,16 @@ class Scene extends GL {
 			this.behind = under;
 			for (const t of SC.things) {
 				if (!!t.ground !== under) continue;
+				// How much of it shows (a fade with no face: the whole thing, as a Flat tween shows it), and each light joint's parts at its value.
+				const show = clamp(st.opacity[t.id + '|'] ?? 1, 0, 1);
+				if (show <= 0.001) continue;
 				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, this.dimOf(t), this.onHot(t.id) ? LY.flow.hot : 0), values = this.poseOf(t);
-				for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow, undefined, p.dim, p.hot);
+				for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow, show < 1 ? show : undefined, p.dim, p.hot);
 				for (const j of type.rig.joints) {
+					const a = show * (j.type === 'light' ? clamp(values && values[j.id] != null ? values[j.id] : j.home, 0, 1) : 1);
+					if (a <= 0.001) continue;
 					const jm = mul(m, this.chainOf(type.rig, values, j.id));
-					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow, undefined, p.dim, p.hot);
+					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow, a < 1 ? a : undefined, p.dim, p.hot);
 				}
 				for (const f of type.faces || []) {
 					const key = t.id + '|' + f.id, timed = st.printing[key];
@@ -1127,6 +1232,7 @@ const soundFrame = () => {
 };
 try {
 	const artwork = await loadImages(D.artwork);
+	if (SC.drawing) PIECES = await loadDrawing(SC.drawing.src);
 	// beside: where the open card ends over the canvas, so what a run's card frames stands clear of it.
 	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { keep('follow', false); press(); showFollow(); }, onPick: (id) => pickThing(id), onOpen: (opens) => {
 		// A page that holds the scene plays the trace a button opens (it takes sl-open); on its own the scene chooses it and plays it from its start.

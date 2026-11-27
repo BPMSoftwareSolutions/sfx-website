@@ -28,7 +28,7 @@
         "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "What it is called." },
         "meaning": { "type": "string", "minLength": 10, "maxLength": 200, "description": "One line, in plain words, that says what it is." },
         "labelHeight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000, "description": "How far above its foot its label hangs, in its own units: a little above its top." },
-        "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" }, "description": "The shapes that stay, in the order they are drawn." },
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/part" }, "description": "The shapes that stay, in the order they are drawn: none, when every part rides a joint (a piece of a drawing that only lights or moves)." },
         "rig": { "$ref": "#/$defs/rig" },
         "faces": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/face" }, "description": "Flat surfaces a scene can bind text or artwork to. Absent: none." },
         "surface": { "const": true, "description": "Others stand and move on it (a road, a floor, a dock): a thing over it does not count as standing in it. Absent: a thing that stands." },
@@ -41,12 +41,13 @@
       "additionalProperties": false,
       "required": ["mesh", "at", "size"],
       "properties": {
-        "mesh": { "enum": ["box", "cylinder", "hex", "ring", "sphere", "cone", "wedge", "solid"], "description": "The shape, as the shipped grammar's: a unit box, cylinder, hexagonal prism, ring, sphere, cone or wedge; or a solid, a model a Craft app made (SolidCraft's binary glTF), drawn in the finish its model gives each body (DRAFT, the solid layer: designs/scene-layer/README.md)." },
+        "mesh": { "enum": ["box", "cylinder", "hex", "ring", "sphere", "cone", "wedge", "solid", "drawing"], "description": "The shape, as the shipped grammar's: a unit box, cylinder, hexagonal prism, ring, sphere, cone or wedge; or a drawing, a piece of a Flat drawing on the face of its box, cut out to its own outline and as deep as its box, exactly as the Flat drawing paints it (DRAFT, an infographic in relief: designs/infographic-layer/scripts/relief.mjs); or a solid, a model a Craft app made (SolidCraft's binary glTF), drawn in the finish its model gives each body (DRAFT, the solid layer: designs/scene-layer/README.md)." },
         "at": { "$ref": "#/$defs/vec3", "description": "Where the shape's center stands from the middle of the object's foot; a solid's: where its model's origin stands." },
         "size": { "$ref": "#/$defs/dim3", "description": "A box's and a wedge's full width, height and depth; a cylinder's, hex's, ring's and cone's radius (x and z) and height (y); a sphere's radii; a solid's scale on each axis: how much of the world a millimetre of its model is." },
         "color": { "$ref": "objects#/$defs/partColor", "description": "Its color; on a solid, the color its model's own colors are multiplied by. Absent, on a solid only: its model's own colors." },
         "solid": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,47}$", "description": "A solid only: the Craft recipe that made its model (designs/craft-suite/data/recipes/<id>.json), whose model output that suite's catalog retains by digest (data/made.json)." },
         "bodies": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 64 }, "description": "A solid only: the bodies of its model this part draws, by the names the model gives them. Absent: every body." },
+        "drawing": { "type": "string", "pattern": "^p[0-9]{1,5}$", "description": "A drawing only: the piece of the scene's drawing it shows (the scene's drawing serves each piece by this key), on its box's face (+z), the piece's box filling the face." },
         "rotate": { "$ref": "#/$defs/vec3", "description": "Turns about x, y and z in radians, applied in that order, about the shape's center; a solid turns about its model's origin. Absent: none." },
         "glow": { "$ref": "#/$defs/unit", "description": "How much it shines past its lighting. Absent: none." },
         "taper": { "$ref": "#/$defs/unit", "description": "A cone only: its top radius as a part of its base radius. Absent: 0." },
@@ -65,7 +66,9 @@
       "allOf": [
         { "if": { "required": ["taper"] }, "then": { "properties": { "mesh": { "const": "cone" } } } },
         { "if": { "required": ["apex"] }, "then": { "properties": { "mesh": { "const": "wedge" } } } },
-        { "if": { "properties": { "mesh": { "const": "solid" } }, "required": ["mesh"] }, "then": { "required": ["solid"] }, "else": { "required": ["color"], "not": { "anyOf": [{ "required": ["solid"] }, { "required": ["bodies"] }] } } }
+        { "if": { "properties": { "mesh": { "const": "solid" } }, "required": ["mesh"] }, "then": { "required": ["solid"], "not": { "required": ["drawing"] } }, "else": { "not": { "anyOf": [{ "required": ["solid"] }, { "required": ["bodies"] }] } } },
+        { "if": { "properties": { "mesh": { "const": "drawing" } }, "required": ["mesh"] }, "then": { "required": ["drawing"], "not": { "required": ["color"] } }, "else": { "not": { "required": ["drawing"] } } },
+        { "if": { "properties": { "mesh": { "enum": ["solid", "drawing"] } }, "required": ["mesh"] }, "then": true, "else": { "required": ["color"] } }
       ]
     },
     "rig": {
@@ -87,19 +90,22 @@
     "joint": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "label", "type", "axis", "at", "min", "max", "home", "parts"],
+      "required": ["id", "label", "type", "min", "max", "home", "parts"],
       "properties": {
         "id": { "$ref": "#/$defs/name" },
         "label": { "type": "string", "minLength": 1, "maxLength": 40 },
         "parent": { "$ref": "#/$defs/name", "description": "The joint it rides on. Absent: the foot." },
-        "type": { "enum": ["revolute", "prismatic"], "description": "revolute turns about its axis, in degrees; prismatic slides along it, in the object's own units." },
+        "type": { "enum": ["revolute", "prismatic", "scale", "light"], "description": "revolute turns about its axis, in degrees; prismatic slides along it, in the object's own units; scale grows what it carries about its pivot across the plane its axis is normal to, its value a size against its home's; light moves nothing and shows the parts it carries (only those) as much as its value says, 0 none to 1 whole (a 2D type's joints: designs/infographic-layer)." },
         "axis": { "enum": ["x", "y", "z", "-x", "-y", "-z"] },
         "at": { "$ref": "#/$defs/vec3", "description": "The pivot, at home." },
         "min": { "type": "number", "minimum": -1000, "maximum": 1000 },
         "max": { "type": "number", "minimum": -1000, "maximum": 1000 },
         "home": { "type": "number", "minimum": -1000, "maximum": 1000 },
-        "parts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/part" }, "description": "The parts it carries, declared where they stand at home." }
-      }
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/part" }, "description": "The parts it carries, declared where they stand at home: none, when it carries only the joints below it." }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "light" } } }, "then": { "not": { "anyOf": [{ "required": ["axis"] }, { "required": ["at"] }] } }, "else": { "required": ["axis", "at"] } }
+      ]
     },
     "action": {
       "type": "object",
@@ -108,6 +114,7 @@
       "properties": {
         "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "What it is, in a few words." },
         "seconds": { "type": "number", "minimum": 0.1, "maximum": 600 },
+        "ease": { "const": "smooth", "description": "Each joint eased smoothly between the keys either side that name it, at its first key's value before it and its last's after, so a key names only the joints it moves (a 2D type's motion, as the infographic layer's runtime plays it). Absent: every joint eased between the two keys the moment stands between, in the Workbench's easing." },
         "keys": {
           "type": "array",
           "minItems": 2,

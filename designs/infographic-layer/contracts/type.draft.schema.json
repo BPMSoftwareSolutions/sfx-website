@@ -311,6 +311,10 @@
           ],
           "description": "Hidden until a page marks the thing or link (a Reveal flow's marked edge)."
         },
+        "casts": {
+          "const": true,
+          "description": "It is the shadow its thing casts, painted (a dark shape blurred under a panel): a Spatial view that stands the drawing in relief leaves it out, as its light casts that shadow (scripts/relief.mjs). Absent: it is drawn in every view."
+        },
         "rect": {
           "type": "object",
           "additionalProperties": false,

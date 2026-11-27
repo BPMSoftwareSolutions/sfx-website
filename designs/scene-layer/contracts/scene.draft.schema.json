@@ -17,6 +17,15 @@
     "camera"
   ],
   "properties": {
+    "drawing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["src"],
+      "properties": {
+        "src": { "type": "string", "pattern": "^/[A-Za-z0-9/_.~%-]+\\.json(\\?[A-Za-z0-9=&_.%-]*)?$", "description": "Where its pieces are served, built when asked for: { pieces: { <key>: { svg, box, px } } }, each piece an SVG of the drawing's own renderer, its box on the drawing's canvas and its size in pixels." }
+      },
+      "description": "The Flat drawing its drawing parts show (DRAFT, an infographic in relief: designs/infographic-layer/scripts/relief.mjs): the runtime draws each piece once at its size, cut to its own outline, the faces its words are set in and the artwork it shows held inside it. Absent: none."
+    },
     "labels": {
       "const": "focus",
       "description": "Its things' labels show only while the keyboard is on them (a slide whose words are printed on its parts): each still names its thing on its card and for the keyboard, and none floats over the scene otherwise. Absent: the labels show, up to the layer's budget."
@@ -248,6 +257,13 @@
           "route": {
             "$ref": "#/$defs/route",
             "description": "Which way its arrow and its dots go. Absent: the scene's arrows, else the layer's."
+          },
+          "points": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 64,
+            "items": { "$ref": "#/$defs/vec3" },
+            "description": "Where it runs along a standing page (route page), first to last, as its drawing runs (a Flat drawing's own route, in relief). Absent: straight from its start's foot to its end's."
           },
           "tone": {
             "$ref": "objects#/$defs/partColor",
@@ -1017,17 +1033,17 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["fade", "face", "start", "seconds", "from", "to", "easing"],
+          "required": ["fade", "start", "seconds", "from", "to", "easing"],
           "properties": {
             "fade": { "$ref": "#/$defs/id", "x-ref": "things" },
-            "face": { "$ref": "#/$defs/id", "x-ref": { "artworkFaceOfThing": "fade" } },
+            "face": { "$ref": "#/$defs/id", "x-ref": { "artworkFaceOfThing": "fade" }, "description": "The face whose artwork fades. Absent: the whole thing, every part of it (a thing a Flat tween shows, as it shows it)." },
             "start": { "$ref": "#/$defs/start" },
             "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 },
             "from": { "$ref": "#/$defs/opacity" },
             "to": { "$ref": "#/$defs/opacity" },
             "easing": { "enum": ["linear", "smooth"] }
           },
-          "description": "A timed change in opacity of a thing's artwork. The most recent fade in the chosen path sets the opacity and holds its final value."
+          "description": "A timed change in opacity of a thing's artwork, or of the whole thing. The most recent fade in the chosen path sets the opacity and holds its final value."
         },
         {
           "type": "object",

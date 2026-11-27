@@ -38,6 +38,7 @@
         "about": { "type": "string", "minLength": 1, "maxLength": 240 },
         "region": { "$ref": "#/$defs/region" },
         "units": { "enum": ["objectBoundingBox", "userSpaceOnUse"], "description": "What the region measures: the part's box (default) or the canvas." },
+        "casts": { "const": true, "description": "It paints the shadow its part casts beside the part itself: a Spatial view that stands the drawing in relief draws the part without it, as its light casts that shadow (scripts/relief.mjs). Absent: it is drawn in every view." },
         "steps": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "$ref": "#/$defs/step" } }
       }
     },

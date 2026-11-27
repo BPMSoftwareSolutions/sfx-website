@@ -333,7 +333,8 @@
     "figure": "emblem",
     "otherwise": "run",
     "fallback": "component",
-    "stands": { "upright": { "board": "slide-board", "foot": 0.5217, "page": [2000, 1120], "gap": 0.004, "view": { "tilt": 84, "azimuth": 0 }, "edges": { "dim": { "width": 2.6, "opacity": 1, "arrow": 0 }, "reached": { "width": 2.6, "opacity": 1, "arrow": 0 }, "active": { "width": 3.6, "opacity": 1, "arrow": 0 }, "focus": { "width": 4.2, "opacity": 1, "arrow": 0 } }, "fade": "#FFFFFF" } },
+    "stands": { "upright": { "board": "slide-board", "foot": 0.5217, "page": [2000, 1120], "gap": 0.004, "view": { "tilt": 84, "azimuth": 0 }, "edges": { "dim": { "width": 2.6, "opacity": 1, "arrow": 0 }, "reached": { "width": 2.6, "opacity": 1, "arrow": 0 }, "active": { "width": 3.6, "opacity": 1, "arrow": 0 }, "focus": { "width": 4.2, "opacity": 1, "arrow": 0 } }, "fade": "#FFFFFF" },
+      "relief": { "relief": true, "board": "slide-board", "foot": 0.5217, "page": [2000, 1120], "gap": 0.004, "view": { "tilt": 84, "azimuth": 0 }, "fade": "#FFFFFF", "margin": 3, "resolution": 2, "most": 4096, "depth": { "shape": 3, "detail": 1, "image": 0.5, "ink": 0.3, "glow": 0.2 }, "standoff": { "shape": 0.8, "detail": 0.15, "image": 0.15, "ink": 0, "glow": 0 }, "glows": ["soft-glow", "edge-glow", "pulse", "bloom", "haze", "soften"], "lift": { "depth": 2, "seconds": 0.6 }, "light": { "direction": [-0.18, 0.62, 0.76], "bias": 0.00012 } } },
     "view": "tilted",
     "art": {
       "backdrop": {

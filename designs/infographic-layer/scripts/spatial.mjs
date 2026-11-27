@@ -13,11 +13,15 @@
  *   sceneOf(L, X, time, catalog, artwork)   the scene an expanded infographic stands as
  *   spatialView(L, X, time)                  { figure, data, scripts, found, flatOnly }: the scene layer's figure of it, for the infographic's page,
  *                                            or what the scene layer finds in it
+ *
+ * An infographic that stands in relief (its spatial.stand: relief) stands as its own Flat drawing on the page instead (scripts/relief.mjs): every part
+ * the renderer draws, where it paints it, so its Spatial view cannot disagree with its Flat one.
  */
 import { sceneOf as standUp } from '../../../src/lib/infographic/spatial.js';
 import { wordsOn, tokenAt } from '../../../src/lib/infographic/draw.js';
 import * as scenes from '../../scene-layer/scripts/layer.mjs';
 import { figureOf } from '../../scene-layer/scripts/pages.mjs';
+import { standsInRelief, reliefScene } from './relief.mjs';
 
 /**
  * The scene an expanded infographic stands as (the app's sceneOf), with each card that wears an emblem stood as its provider's figure
@@ -110,7 +114,8 @@ function printWords(L, X, scene, S) {
  * @param {any} L @param {any} X @param {any} time
  */
 export function spatialView(L, X, time) {
-  const S = scenes.loadLayer(), { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
+  const S = scenes.loadLayer(), R = standsInRelief(L, X);
+  const { flatOnly, ...scene } = R ? reliefScene(L, X, time, standUp(L, X, time, S.catalog, S.artwork), S) : sceneOf(L, X, time, S.catalog, S.artwork);
   // The theme's colors laid over the scene layer's palette by name (its ground, floor, grid, rim ...), so both views stand on one ground.
   const T = L.layer.themes.list.find((/** @type {any} */ x) => x.id === (X.look.theme ?? 'dark')), rgb = (/** @type {string} */ hex) => [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1000) / 1000);
   if (T.spatial.palette) S.spatial = { ...S.spatial, palette: { ...S.spatial.palette, ...Object.fromEntries(Object.entries(T.spatial.palette).map(([name, hex]) => [name, rgb(/** @type {string} */ (hex))])) } };
@@ -118,14 +123,21 @@ export function spatialView(L, X, time) {
   const own = L.looks[X.look.id]?.spatial?.palette;
   if (own) S.spatial = { ...S.spatial, palette: { ...S.spatial.palette, ...Object.fromEntries(Object.entries(own).map(([name, token]) => [name, rgb(String(tokenAt(X.look.tokens, String(token).slice(1))).slice(0, 7))])) } };
   // A standing slide draws its connectors as its Flat drawing does (solid, no arrowheads), and a part off the playing trace fades toward its page.
-  const stand = X.ig.spatial?.stand ? L.layer.spatial.stands?.[X.ig.spatial.stand] : undefined;
+  const stand = X.ig.spatial?.stand && !R ? L.layer.spatial.stands?.[X.ig.spatial.stand] : undefined;
   if (stand) {
     const { focus, ...states } = stand.edges;
     S.spatial = { ...S.spatial, edges: { ...S.spatial.edges, states: { ...S.spatial.edges.states, ...states }, focus: { ...S.spatial.edges.focus, ...focus } } };
     if (S.layer.solid) S.layer.solid = { ...S.layer.solid, light: { ...S.layer.solid.light, fade: { rgb: stand.fade } } };
   }
-  printWords(L, X, scene, S);
+  /** @type {string[]} */
+  const made = [];
+  if (R) {
+    // A drawing in relief: its words are its drawing's, its parts fade toward its page, and its key light comes the way its painted shadows fall.
+    if (S.layer.solid) { const light = S.layer.solid.light; S.layer.solid = { ...S.layer.solid, light: { ...light, fade: { rgb: R.fade }, key: { ...light.key, direction: R.light.direction, shadow: { ...light.key.shadow, bias: R.light.bias } } } }; }
+    // Each type made from the drawing holds the scene layer's objects contract, as a type in its catalog does.
+    for (const id of scene.objects) if (id.startsWith('relief-')) { S.sourceOf[id] = `the relief of ${X.id}`; made.push(...scenes.holdType(S.catalog[id], `the relief of ${X.id} ${id}`)); }
+  } else printWords(L, X, scene, S);
   S.scenes[scene.id] = scene;
-  const found = scenes.problems(S, scene.id);
+  const found = [...made, ...scenes.problems(S, scene.id)];
   return found.length ? { figure: '', data: '', scripts: [], found: [...found], flatOnly } : { ...figureOf(S, scene.id), found: [], flatOnly };
 }

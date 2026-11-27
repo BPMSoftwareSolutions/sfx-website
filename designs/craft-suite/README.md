@@ -62,3 +62,18 @@ Measured on this Mac (x86_64, 16 GB), 2026-11-26.
 - **The scene layer's sound.** SoundCraft's effects fit `designs/scene-layer/data/sound` once the scene layer reads a WAV's chunks (they carry a JUNK chunk), or a canonical header is written when they are kept.
 - **The agent loop.** Every app serves MCP, so the consumer's loop can write a recipe, make it, look at it and fix it, as it writes a scene.
 - **A mesh part.** TextureCraft's textured GLBs need a mesh part kind in the one part grammar and a loader in the Spatial engine: the owner's call.
+
+## Films timed to a narration
+
+Prepare the recording once. The first command extracts and levels the original voice, aligns its words with local whisper.cpp, and writes a WAV and a recording manifest. The second reads a lesson's phrases and artwork, builds an editable EffectCraft project, and exports an MP4 with seekable chapters and optional English captions.
+
+```sh
+node designs/craft-suite/scripts/narration.mjs original.mov media/voice.json
+node designs/craft-suite/scripts/render-lesson.mjs lessons/my-lesson.json exports/my-lesson
+```
+
+The recording command uses the English base model. On this Mac the model and CLI live under `~/.local/share/craft-narration/`. On another machine set `WHISPER_MODEL` and `WHISPER_CLI` to their installed paths. A third argument accepts an existing whisper.cpp full JSON alignment produced for that recording with `-nfa -dtw base.en -ojf`. Subsequent edits reuse the saved alignment and WAV.
+
+The lesson follows `contracts/narrated-lesson.draft.schema.json`. Its recording and artwork paths resolve beside the lesson file. The first beat has a null cue. Each later beat names a phrase in the transcript, with a one-based occurrence when the speaker repeats it. A beat carries the on-screen copy, its picture and any motion. A silent clip can draw or transform the picture and hand off to its final still. Path reveals and image stamps use normalized coordinates within the picture. Repeated geometry can be named once under `paths`. A photographic push moves within a fixed frame.
+
+The default typography and placement come from `data/narrated-board.json`. A lesson can reference a different layout under the same contract. The exporter takes a new output directory for each revision. Its native project references the original local artwork and the prepared WAV. Each MP4 carries its own picture, narration and captions.

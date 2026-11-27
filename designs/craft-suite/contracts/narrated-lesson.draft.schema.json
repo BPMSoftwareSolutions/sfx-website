@@ -1,0 +1,38 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"A phrase-timed illustrated lesson",
+  "type":"object","additionalProperties":false,
+  "required":["title","recording","paper","ink","accent","assets","beats"],
+  "properties":{
+    "title":{"type":"string","minLength":1,"maxLength":60},
+    "recording":{"type":"string","minLength":1},
+    "layout":{"type":"string","minLength":1},
+    "paths":{"type":"object","additionalProperties":{"$ref":"#/$defs/path"}},
+    "paper":{"$ref":"#/$defs/color"},"ink":{"$ref":"#/$defs/color"},"accent":{"$ref":"#/$defs/color"},
+    "assets":{"type":"object","minProperties":1,"additionalProperties":{"type":"string","minLength":1}},
+    "beats":{"type":"array","minItems":1,"items":{
+      "type":"object","additionalProperties":false,"required":["cue","section","headline","note","art"],
+      "properties":{
+        "cue":{"oneOf":[{"type":"null"},{"$ref":"#/$defs/cue"}]},
+        "section":{"type":"string","minLength":1},"headline":{"$ref":"#/$defs/lines"},"note":{"$ref":"#/$defs/lines"},
+        "art":{"type":"string","minLength":1},"push":{"type":"number","minimum":1},"motion":{"type":"string","minLength":1},
+        "stamps":{"type":"array","items":{
+          "type":"object","additionalProperties":false,"required":["asset","at","width","angle","delay"],
+          "properties":{"asset":{"type":"string","minLength":1},"at":{"$ref":"#/$defs/point"},"width":{"type":"number","exclusiveMinimum":0,"maximum":1},"angle":{"type":"number"},"delay":{"type":"number","minimum":0}}
+        }},
+        "traces":{"type":"array","items":{
+          "type":"object","additionalProperties":false,"required":["color","width","delay","seconds"],
+          "oneOf":[{"required":["points"]},{"required":["path"]}],
+          "properties":{"points":{"$ref":"#/$defs/path"},"path":{"type":"string","minLength":1},"color":{"$ref":"#/$defs/color"},"width":{"type":"number","exclusiveMinimum":0},"delay":{"type":"number","minimum":0},"seconds":{"type":"number","exclusiveMinimum":0}}
+        }}
+      }
+    }}
+  },
+  "$defs":{
+    "color":{"type":"string","pattern":"^#[a-fA-F0-9]{6}$"},
+    "path":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/point"}},
+    "lines":{"type":"array","minItems":1,"maxItems":3,"items":{"type":"string","minLength":1}},
+    "cue":{"type":"object","additionalProperties":false,"required":["phrase"],"properties":{"phrase":{"type":"string","minLength":1},"occurrence":{"type":"integer","minimum":1}}},
+    "point":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":0,"maximum":1}}
+  }
+}

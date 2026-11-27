@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Layout for an illustrated narration board",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "frame",
+    "fps",
+    "section",
+    "title",
+    "headline",
+    "note",
+    "art",
+    "rule",
+    "progress"
+  ],
+  "properties": {
+    "frame": {
+      "$ref": "#/$defs/size"
+    },
+    "fps": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "section": {
+      "$ref": "#/$defs/typeStyle"
+    },
+    "title": {
+      "$ref": "#/$defs/typeStyle"
+    },
+    "headline": {
+      "$ref": "#/$defs/typeStyle"
+    },
+    "note": {
+      "$ref": "#/$defs/typeStyle"
+    },
+    "art": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "center",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "center": {
+          "$ref": "#/$defs/point"
+        },
+        "width": {
+          "$ref": "#/$defs/positive"
+        },
+        "height": {
+          "$ref": "#/$defs/positive"
+        }
+      }
+    },
+    "rule": {
+      "$ref": "#/$defs/rule"
+    },
+    "progress": {
+      "$ref": "#/$defs/rule"
+    }
+  },
+  "$defs": {
+    "positive": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "point": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number"
+      }
+    },
+    "size": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "typeStyle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "position",
+        "font",
+        "style",
+        "size"
+      ],
+      "properties": {
+        "position": {
+          "$ref": "#/$defs/point"
+        },
+        "font": {
+          "type": "string",
+          "minLength": 1
+        },
+        "style": {
+          "type": "string",
+          "minLength": 1
+        },
+        "size": {
+          "$ref": "#/$defs/positive"
+        },
+        "tracking": {
+          "type": "number"
+        },
+        "leading": {
+          "$ref": "#/$defs/positive"
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "points",
+        "width"
+      ],
+      "properties": {
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "width": {
+          "$ref": "#/$defs/positive"
+        }
+      }
+    }
+  }
+}

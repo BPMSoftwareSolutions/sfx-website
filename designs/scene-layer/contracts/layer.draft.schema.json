@@ -158,6 +158,21 @@
               }
             },
             "rim": { "type": "number", "minimum": 0, "maximum": 1 },
+            "drawing": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["slice", "side", "cut", "edge", "shadow", "soft", "reach"],
+              "properties": {
+                "slice": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "How far apart, in world units, a drawing part's slices stand behind its face, so it stands as deep as its box from every angle." },
+                "side": { "type": "number", "minimum": 0, "maximum": 1, "description": "How bright a slice behind the face is against the face: the side of what stands." },
+                "cut": { "type": "number", "minimum": 0, "maximum": 1, "description": "How opaque a pixel of the piece is to have a side: only what is solid stands deep (a glow, an edge's softness and a see-through paint have none)." },
+                "edge": { "type": "number", "minimum": 0, "maximum": 1, "description": "How opaque a pixel of the face is to be drawn at all (what is less is nothing)." },
+                "shadow": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much of its brightness a drawing gives up where the key light's shadow falls on it; where none falls it shows exactly as its Flat drawing paints it." },
+                "soft": { "type": "number", "minimum": 0, "maximum": 4, "description": "How wide the key light is, as the tangent of its half-angle: a shadow on a drawing softens by this much for every unit of distance to what casts it, so a print's is a hair and a card's a soft band, as a Flat drawing paints them." },
+                "reach": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.1, "description": "How far round a point, in parts of the shadow map's width, what casts on it is looked for: the softest shadow a drawing takes." }
+              },
+              "description": "How a drawing part (a piece of a Flat drawing in relief) stands and takes the light (DRAFT)."
+            },
             "fade": { "oneOf": [{ "$ref": "objects#/$defs/partColor" }, { "type": "object", "additionalProperties": false, "required": ["rgb"], "properties": { "rgb": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" } } }], "description": "The colour a dimmed thing (one off the trace that plays) fades toward, at its dim, as the Flat drawing fades a part toward its paper: a palette colour, or an ink of its own (a slide's page)." }
           }
         }

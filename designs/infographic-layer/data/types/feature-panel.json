@@ -9,7 +9,7 @@
   "defaults": {"tone": "pros"},
   "faces": [{"id": "label", "holds": "words", "required": true}],
   "parts": [
-    {"id": "shade", "joint": "shade", "rect": {"grow": [-2, -6, -2, 10], "r": 18}, "fill": "$feature.shade", "fillOpacity": 0.3, "filter": "soft-glow"},
+    {"id": "shade", "casts": true, "joint": "shade", "rect": {"grow": [-2, -6, -2, 10], "r": 18}, "fill": "$feature.shade", "fillOpacity": 0.3, "filter": "soft-glow"},
     {"id": "paper", "joint": "lift", "rect": {"r": 18}, "fill": "$feature.white"},
     {"id": "band", "joint": "lift", "rect": {"r": 18}, "fill": "$feature.tones.{tone}.band", "stroke": "$feature.tones.{tone}.edge", "width": 2.4},
     {"id": "label", "joint": "lift", "text": {"face": "label", "at": [22.5, 34.5], "size": 31, "weight": 700, "color": "$feature.tones.{tone}.ink"}},

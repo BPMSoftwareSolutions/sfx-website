@@ -1,0 +1,81 @@
+{
+  "frame": [
+    1280,
+    720
+  ],
+  "fps": 30,
+  "section": {
+    "position": [
+      65,
+      224
+    ],
+    "font": "Helvetica Neue",
+    "style": "Bold",
+    "size": 22,
+    "tracking": 75
+  },
+  "title": {
+    "position": [
+      64,
+      83
+    ],
+    "font": "Helvetica Neue",
+    "style": "Medium",
+    "size": 23,
+    "tracking": 75
+  },
+  "headline": {
+    "position": [
+      65,
+      311
+    ],
+    "font": "Baskerville",
+    "style": "Regular",
+    "size": 68,
+    "leading": 66
+  },
+  "note": {
+    "position": [
+      65,
+      492
+    ],
+    "font": "Helvetica Neue",
+    "style": "Regular",
+    "size": 26,
+    "leading": 37
+  },
+  "art": {
+    "center": [
+      891,
+      367
+    ],
+    "width": 662,
+    "height": 444
+  },
+  "rule": {
+    "points": [
+      [
+        64,
+        109
+      ],
+      [
+        1216,
+        109
+      ]
+    ],
+    "width": 1
+  },
+  "progress": {
+    "points": [
+      [
+        64,
+        653
+      ],
+      [
+        1216,
+        653
+      ]
+    ],
+    "width": 3
+  }
+}

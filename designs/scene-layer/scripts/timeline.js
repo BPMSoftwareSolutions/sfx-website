@@ -240,7 +240,7 @@ function make(scene, settings) {
 					} else if (x.fade !== undefined) {
 						const u = Math.min(1, run / x.seconds);
 						const t = x.easing === 'smooth' ? u * u * (3 - 2 * u) : u;
-						opacity[x.fade + '|' + x.face] = x.from + (x.to - x.from) * t;
+						opacity[x.fade + '|' + (x.face ?? '')] = x.from + (x.to - x.from) * t;
 					} else if (x.move !== undefined) {
 						const p = routeOf(x), u = Math.min(1, run / x.seconds);
 						place[x.move] = along(p, u * p.total);

@@ -9,6 +9,7 @@
   },
   "look": "sre-poster",
   "canvas": {"size": [1223, 896]},
+  "spatial": {"stand": "relief"},
   "opening": false,
   "things": [
     {"id": "card", "role": "group", "object": "product-card", "box": [12, 12, 1199, 872], "label": "ERR", "vars": {"tone": "green"}},

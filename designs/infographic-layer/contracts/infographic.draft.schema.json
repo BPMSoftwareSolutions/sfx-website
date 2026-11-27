@@ -407,7 +407,7 @@
       "additionalProperties": false,
       "required": ["stand"],
       "properties": {
-        "stand": { "enum": ["upright"], "description": "How it stands in Spatial: upright, a slide standing as a page on the floor (data/layer.json spatial.stands), every thing on the page where the Flat layout has it, facing the viewer. Absent: laid on the floor." }
+        "stand": { "enum": ["upright", "relief"], "description": "How it stands in Spatial: upright, a slide standing as a page on the floor (data/layer.json spatial.stands), every thing on the page where the Flat layout has it, facing the viewer; relief, its own Flat drawing standing as that page in relief, every part the renderer draws standing where it paints it, as deep as its kind and in front of what it paints over, moving as its 2D joints move it (scripts/relief.mjs). Absent: laid on the floor." }
       },
       "description": "How the infographic stands in its Spatial view."
     },

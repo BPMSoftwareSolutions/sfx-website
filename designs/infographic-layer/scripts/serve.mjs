@@ -19,7 +19,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, BASE, ARTWORK_PATH, loadLayer, problems, themeOf } from './layer.mjs';
+import { DESIGN, ROOT, BASE, ARTWORK_PATH, loadLayer, problems, themeOf, expand } from './layer.mjs';
+import { drawingOf } from './relief.mjs';
 import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, galleryOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
 import { sheetProblems } from './sheet.mjs';
 import { withLayouts } from './layouts.mjs';
@@ -97,6 +98,14 @@ async function answer(req, res) {
     if (kind === 'still') return send(res, 200, TYPES['.svg'], stillOf(L, id, { theme }));
     const today = todayOf(L, id);
     return today ? send(res, 200, TYPES['.svg'], today) : send(res, 404, TEXT, `${id} reads no diagram`);
+  }
+  // An infographic's drawing in relief: each piece of its Flat drawing alone, as its Spatial view stands it (scripts/relief.mjs), after every check.
+  if (p.startsWith(`${BASE}reliefs/`) && p.endsWith('.json')) {
+    const L = loadLayer(), id = p.slice(`${BASE}reliefs/`.length, -'.json'.length), { theme } = themeFor(L, url, req, L.infographics[id]?.look);
+    if (!Object.hasOwn(L.infographics, id)) return send(res, 404, TEXT, `no infographic ${id}`);
+    const found = problems(L, id);
+    if (found.length) return send(res, 422, TEXT, found.join('\n'));
+    return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(drawingOf(L, expand(L, id, { theme }))));
   }
   // A sheet's page (both its views) and its drawing at rest as an image, after every check its panels and it are held to.
   if (p.startsWith(`${BASE}sheets/`)) {

@@ -517,9 +517,31 @@
                 "edges": { "type": "object", "additionalProperties": false, "required": ["dim", "reached", "active", "focus"], "properties": { "focus": { "type": "object", "additionalProperties": false, "required": ["width", "opacity", "arrow"], "properties": { "width": { "type": "number", "minimum": 0, "maximum": 20 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "arrow": { "type": "number", "minimum": 0, "maximum": 1 } } },  "dim": { "type": "object", "additionalProperties": false, "required": ["width", "opacity", "arrow"], "properties": { "width": { "type": "number", "minimum": 0, "maximum": 20 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "arrow": { "type": "number", "minimum": 0, "maximum": 1 } } }, "reached": { "type": "object", "additionalProperties": false, "required": ["width", "opacity", "arrow"], "properties": { "width": { "type": "number", "minimum": 0, "maximum": 20 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "arrow": { "type": "number", "minimum": 0, "maximum": 1 } } }, "active": { "type": "object", "additionalProperties": false, "required": ["width", "opacity", "arrow"], "properties": { "width": { "type": "number", "minimum": 0, "maximum": 20 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "arrow": { "type": "number", "minimum": 0, "maximum": 1 } } } }, "description": "How its connectors are drawn at rest (dim), once a trace has passed (reached) and while one flows (active): width in pixels, opacity, and the arrowhead's (0: none, as a slide draws its connectors)." },
                 "fade": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "The colour a part off the playing trace fades toward: the page's, as the Flat drawing fades a part toward its paper." }
               }
+            },
+            "relief": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["relief", "board", "foot", "page", "gap", "view", "fade", "margin", "resolution", "most", "depth", "standoff", "glows", "lift", "light"],
+              "properties": {
+                "relief": { "const": true, "description": "The infographic's own Flat drawing stands on the page in relief (scripts/relief.mjs)." },
+                "board": { "type": "string", "minLength": 1, "description": "The object the page stands as: the scene layer's catalog type (a standing board)." },
+                "foot": { "type": "number", "minimum": 0, "maximum": 10, "description": "How high the page's bottom edge stands above the floor, in world units." },
+                "page": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "The page's width and height in canvas units as the board is made; a drawing of another size stands on it sized to its own." },
+                "gap": { "type": "number", "minimum": 0, "maximum": 1, "description": "How far in front of the page's face the drawing stands, in world units." },
+                "view": { "type": "object", "additionalProperties": false, "required": ["tilt", "azimuth"], "properties": { "tilt": { "type": "number", "minimum": 0, "maximum": 90 }, "azimuth": { "type": "number", "minimum": -180, "maximum": 180 } }, "description": "The view the scene opens in: facing the page." },
+                "fade": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "The colour a part off the playing trace fades toward: the page's, as the Flat drawing fades a part toward its paper." },
+                "margin": { "type": "number", "minimum": 0, "maximum": 200, "description": "How far past where a piece's parts paint its image reaches, in canvas units (a soft edge, an antialiased line), before it is cut to its outline." },
+                "resolution": { "type": "number", "exclusiveMinimum": 0, "maximum": 8, "description": "How many pixels a canvas unit of a piece is drawn at." },
+                "most": { "type": "integer", "minimum": 256, "maximum": 16384, "description": "The most pixels a piece's image is wide or tall; a larger piece is drawn at fewer pixels a unit." },
+                "depth": { "$ref": "#/$defs/reliefKinds", "description": "How deep each kind of piece stands, in canvas units: a shape a slab, a detail of its own thing's face less, artwork a sheet, ink (words, glyphs, lines) a print, a glow a film." },
+                "standoff": { "$ref": "#/$defs/reliefKinds", "description": "How far in front of the highest piece it covers each kind of piece stands, in canvas units." },
+                "glows": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "The effects that make a part light (a glow, a bloom, a haze): a part they filter is a glow, not a shape." },
+                "lift": { "type": "object", "additionalProperties": false, "required": ["depth", "seconds"], "properties": { "depth": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }, "seconds": { "type": "number", "minimum": 0.1, "maximum": 10 } }, "description": "How a thing whose type moves nothing answers a pick: it lifts this far toward the viewer (canvas units) and settles, over these seconds." },
+                "light": { "type": "object", "additionalProperties": false, "required": ["direction", "bias"], "properties": { "direction": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -1, "maximum": 1 } }, "bias": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.01 } }, "description": "The key light the drawing stands in: where it comes from (as the Flat drawing's painted shadows fall), and its shadow's bias, fine enough for a print's depth." }
+              }
             }
           },
-          "description": "How an infographic that says it stands (its spatial.stand) is stood up: a slide standing upright as a page on the floor."
+          "description": "How an infographic that says it stands (its spatial.stand) is stood up: a slide standing upright as a page on the floor, or its Flat drawing in relief."
         },
         "fallback": {
           "$ref": "#/$defs/name",
@@ -1060,6 +1082,7 @@
     }
   },
   "$defs": {
+    "reliefKinds": { "type": "object", "additionalProperties": false, "required": ["shape", "detail", "image", "ink", "glow"], "properties": { "shape": { "type": "number", "minimum": 0, "maximum": 100 }, "detail": { "type": "number", "minimum": 0, "maximum": 100, "description": "A shape standing on its own thing (a detail of its face)." }, "image": { "type": "number", "minimum": 0, "maximum": 100 }, "ink": { "type": "number", "minimum": 0, "maximum": 100 }, "glow": { "type": "number", "minimum": 0, "maximum": 100 } }, "description": "A number in canvas units for each kind of piece of a drawing in relief." },
     "name": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]{0,47}$"
