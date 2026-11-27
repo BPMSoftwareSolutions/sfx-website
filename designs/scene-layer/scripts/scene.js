@@ -163,8 +163,9 @@ async function loadDrawing(src) {
 		})).then((list) => list.join('')));
 		return facesOf.get(key);
 	};
-	const out = new Map();
-	await Promise.all(Object.entries(pieces).map(async ([key, p]) => {
+	const out = new Map(), queue = Object.entries(pieces);
+	// A few at a time, so the images being drawn never hold more than a few pieces' pixels at once.
+	const one = async ([key, p]) => {
 		let svg = p.svg;
 		for (const url of new Set([...svg.matchAll(/href="([^"#][^"]*)"/g)].map((m) => m[1]))) {
 			const data = await hold(new URL(url.replace(/&amp;/g, '&'), location.href).href);
@@ -193,7 +194,8 @@ async function loadDrawing(src) {
 		cut.width = x1 - x0 + 1; cut.height = y1 - y0 + 1;
 		cut.getContext('2d').drawImage(c, x0, y0, cut.width, cut.height, 0, 0, cut.width, cut.height);
 		out.set(key, { image: cut, crop: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h] });
-	}));
+	};
+	await Promise.all(Array.from({ length: SP.lighting.solid.drawing.together }, async () => { while (queue.length) await one(queue.shift()); }));
 	return out;
 }
 
@@ -354,17 +356,6 @@ class Scene extends GL {
 		gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y) => this.pickAt(x, y), (x, y) => this.hover(x, y), (x, y) => this.press(x, y));
 	}
 	onResize() { this.measureRoom(); if (this.following) this.aim(true); }
-	/* A joint's move: a growth (scale) grows what it carries about its pivot across the plane its axis is normal to, by its value over its home; a light
-	 * moves nothing (its parts show at its value); a slide and a turn as the engine moves them. */
-	jointMove(j, value) {
-		if (j.type === 'light') return model([0, 0, 0], [1, 1, 1]);
-		if (j.type === 'scale') {
-			const k = value / (j.home || 1e-3), s = [k, k, k];
-			s['xyz'.indexOf(j.axis.slice(-1))] = 1;
-			return mul(mul(model(j.at, [1, 1, 1]), model([0, 0, 0], s)), model(scale(j.at, -1), [1, 1, 1]));
-		}
-		return super.jointMove(j, value);
-	}
 	/* The room the panels over the canvas leave the camera: the layer's room at the top, the bottom and the sides, and, on a canvas wide enough, the
 	 * room left of the readout, where it stands. */
 	measureRoom() {

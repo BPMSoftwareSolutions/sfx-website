@@ -18,7 +18,7 @@
       "parts": { "roughness": 0.55, "metallic": 0 },
       "glass": { "blur": 4, "bend": 0.05, "tint": 0.92, "shadow": 0.55 },
       "rim": 0.08,
-      "drawing": { "slice": 0.006, "side": 0.78, "cut": 0.98, "edge": 0.004, "shadow": 0.42, "soft": 0.7, "reach": 0.008 },
+      "drawing": { "slice": 0.006, "side": 0.78, "cut": 0.98, "edge": 0.004, "shadow": 0.2, "soft": 0.9, "reach": 0.008, "casts": 0.008, "together": 6 },
       "fade": "floor"
     }
   },

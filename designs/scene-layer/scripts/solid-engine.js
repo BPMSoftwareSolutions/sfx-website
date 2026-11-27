@@ -6,6 +6,8 @@
  *             bright panels, a rim, and tone mapping; every number is data (settings.lighting.solid: the scene layer's data/layer.json solid.light)
  *   shadows   the key light's soft shadows, from a shadow map of what the frame before drew (a scene that stands still draws once more to settle them)
  *   glass     a body whose finish is glass bends and frosts what is behind it, tints it, and reflects the sky and the key light
+ *   joints    a joint that grows (scale: what it carries grows about its pivot across the plane its axis is normal to, its value a size against its
+ *             home's) and one that lights (light: it moves nothing, and the runtime shows the parts it carries at its value), as a 2D type's joints move
  *   drawings  a part whose mesh is drawing shows a piece of a Flat drawing (the page hands its pieces over, each cut to its outline: scripts/scene.js
  *             loadDrawing) on the square its box faces, as deep as its box (slices behind its face, a shade darker, where it is solid), casting the
  *             key light's shadow and taking it, and otherwise exactly as the Flat drawing paints it: the light paints no shading of its own on it
@@ -140,9 +142,10 @@ const FS_DEPTH = 'precision highp float;uniform float uGlass;void main(){vec2 e=
 const VS_DRAW = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;uniform mat4 uModel;uniform mat4 uLightVP;varying vec2 vUV;varying vec4 vLight;'
 	+ 'void main(){vLight=uLightVP*(uModel*vec4(aPosition,1.0));vUV=aUV;gl_Position=uMVP*vec4(aPosition,1.0);}';
 const FS_DRAW = 'precision highp float;varying vec2 vUV;varying vec4 vLight;uniform sampler2D uImage;uniform sampler2D uShadow;uniform vec4 uShadowParams;uniform float uShadowOn;'
-	+ 'uniform float uAlpha;uniform float uCut;uniform float uShade;uniform float uDark;uniform vec3 uFadeTo;uniform float uFade;uniform vec3 uHotColor;uniform float uHot;uniform vec2 uSoft;'
+	+ 'uniform float uAlpha;uniform float uCut;uniform float uShade;uniform float uDark;uniform vec3 uFadeTo;uniform float uFade;uniform vec3 uHotColor;uniform float uHot;uniform vec2 uSoft;uniform float uGap;'
 	+ 'float unpack(vec2 c){return dot(c,vec2(1.0,1.0/255.0));}'
-	+ 'float lit(){if(uShadowOn<0.5)return 1.0;vec3 p=vLight.xyz/vLight.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;float b=uShadowParams.z;'
+	// Only what stands far enough in front casts on it (light.drawing.casts): a print's own words and lines cast nothing, as on the Flat drawing.
+	+ 'float lit(){if(uShadowOn<0.5)return 1.0;vec3 p=vLight.xyz/vLight.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;float b=uShadowParams.z+uGap;'
 	// What casts on it, and how far in front: the farther, the softer (the light's depth runs twice its width, so its size reads in the map's own units).
 	+ 'float near=0.0,n=0.0;for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec2 o=(vec2(float(i),float(j))-1.5)/1.5*uSoft.y;float d=unpack(texture2D(uShadow,p.xy+o).rg);if(d<p.z-b){near+=d;n+=1.0;}}'
 	+ 'if(n<0.5)return 1.0;float pen=clamp((p.z-near/n)*uSoft.x,uShadowParams.x,uSoft.y);float s=0.0;'
@@ -184,7 +187,7 @@ class SolidSpatialEngine extends Base {
 			this.lit = program(VS, FS, [...lightNames, 'uColor', 'uBase', 'uMetal', 'uRough', 'uEmission', 'uAlpha', 'uUnlit']);
 			this.glass = program(VS, FS_GLASS, [...lightNames, 'uColor', 'uBase', 'uRough', 'uEmission', 'uIor', 'uScene', 'uScreen', 'uView', 'uBend', 'uBlur', 'uTint']);
 			this.depth = program(VS_DEPTH, FS_DEPTH, ['uMVP', 'uGlass']);
-			this.relief = program(VS_DRAW, FS_DRAW, [...lightNames, 'uImage', 'uAlpha', 'uCut', 'uShade', 'uDark', 'uSoft'], 'aUV');
+			this.relief = program(VS_DRAW, FS_DRAW, [...lightNames, 'uImage', 'uAlpha', 'uCut', 'uShade', 'uDark', 'uSoft', 'uGap'], 'aUV');
 			this.reliefDepth = program(VS_DRAW_DEPTH, FS_DRAW_DEPTH, ['uMVP', 'uImage'], 'aUV');
 			const buffer = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b; };
 			this.square = { at: buffer(SQUARE_AT), uv: buffer(SQUARE_UV) };
@@ -353,6 +356,16 @@ class SolidSpatialEngine extends Base {
 		gl.uniform1f(u.uUnlit, 0); gl.enableVertexAttribArray(1);
 	}
 
+	/* A joint's move: a growth about its pivot, a light none, a slide and a turn as the shared engine moves them. */
+	jointMove(j, value) {
+		if (j.type === 'light') return ident();
+		if (j.type === 'scale') {
+			const k = value / (j.home || 1e-3), s = [k, k, k];
+			s['xyz'.indexOf(j.axis.slice(-1))] = 1;
+			return mul(mul(Base.math.model(j.at, ONE), Base.math.model([0, 0, 0], s)), Base.math.model(scale(j.at, -1), ONE));
+		}
+		return super.jointMove(j, value);
+	}
 	/* A drawing part's piece (as the page cut it) and its texture, made once: premultiplied, so its edges blend clean. */
 	pieceTexture(key) {
 		const piece = this.pieces && this.pieces.get(key);
@@ -394,7 +407,7 @@ class SolidSpatialEngine extends Base {
 		}
 		out.sort((a, b) => b.far - a.far);
 		gl.useProgram(u.prog); this.frameLight(u);
-		gl.uniform1i(u.uImage, 0); gl.uniform1f(u.uDark, G.shadow); gl.uniform2fv(u.uSoft, [2 * G.soft, G.reach]);
+		gl.uniform1i(u.uImage, 0); gl.uniform1f(u.uDark, G.shadow); gl.uniform2fv(u.uSoft, [2 * G.soft, G.reach]); gl.uniform1f(u.uGap, G.casts / (this.lightSpan || 1));
 		gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
 		gl.bindBuffer(gl.ARRAY_BUFFER, this.square.at); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
 		gl.bindBuffer(gl.ARRAY_BUFFER, this.square.uv); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
@@ -416,7 +429,7 @@ class SolidSpatialEngine extends Base {
 		const lo = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])));
 		const mid = lo.map((v, i) => (v + hi[i]) / 2), r = Math.max(1, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) * 0.62);
 		const dir = norm(this.solidLight.key.direction), eye = add(mid, scale(dir, r * 3));
-		this.lightVP = mul(ortho(-r, r, -r, r, r, r * 5), lookAt(eye, mid));
+		this.lightVP = mul(ortho(-r, r, -r, r, r, r * 5), lookAt(eye, mid)); this.lightSpan = 4 * r;
 		const size = this.solidLight.key.shadow.size;
 		gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo); gl.viewport(0, 0, size, size);
 		gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);

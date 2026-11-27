@@ -370,9 +370,20 @@ A member, a unit or a pile is picked like a thing, and its card (`[data-sl-model
 
 `problems()` holds that a population's `holds` names what the model's items carry, that `polls` has the model's polls to play, and that `attempts` names a call stage. The simulation layer's check holds the run behind every occurrence (each record pending or in one batch, each batch's reads and numbered attempts), and its walk (`designs/simulation-layer/scripts/walk.mjs`) uses each one in the browser.
 
+## A Flat drawing in relief: drawing parts
+
+An infographic can stand in Spatial as its own Flat drawing (the infographic layer's relief: `designs/infographic-layer/scripts/relief.mjs`), so the grammar holds a few draft members for it, each generic and none naming an infographic:
+
+- **A drawing part** (`mesh: "drawing"`, `drawing: "<piece>"`): a piece of the scene's drawing (`scene.drawing.src` serves every piece as an SVG of the drawing's own renderer) on the face of its box, cut to its outline and as deep as its box. The runtime draws each piece once into an image (the page's own `@font-face` and the artwork held inside it, six at a time: `solid.light.drawing.together`); the solid engine stands it on a square, slices behind it where it is solid so it shows its side from an angle, lets it cast the key light's shadow and take it (softer the farther what casts it stands; only what stands clear of it, `casts`), and otherwise draws exactly its pixels. Pieces stand on parallel planes, so they are drawn far to near along the way they face, which is exact.
+- **Two joints a 2D type moves by:** `scale` grows what it carries about its pivot across the plane its axis is normal to (its value a size against its home's), and `light` moves nothing and shows only the parts it carries, as much as its value says. A joint may carry no parts of its own, only the joints below it, and a type's fixed parts may be none.
+- **Smooth actions** (`ease: "smooth"`): each joint eased between the keys either side that name it, so a key names only the joints it moves, as the infographic layer's runtime plays a 2D type.
+- **A whole thing fades** (a `fade` with no face), as a Flat tween shows a thing; **a link runs through its own points** along a standing page (`points`), as its drawing runs.
+- **The rig rules of a drawing:** a type every part of which is a drawing moves a picture on a page, not a mechanism. Its joints are its 2D type's, held to that type's rules where the 2D type is checked, so the rules of contact (a pivot touching what it turns, a slide staying on what it slides on) are not its own; it holds what makes a rig a rig (the actions a pick and an arrival play, each joint after its parent with its home in its range, every action's keys in order and in range). Every other type holds the shipped rules (`src/lib/spatial-rig.js`) as before.
+
 ## What promotion moves
 
 - **Into the engine** (`public/js/spatial-engine.js`): the camera's hand (gestures) and printing an image on a square. The runtime holds them once for every scene; the business world's stage and the estate's view each hold a copy today.
+- **Into the engine and the rig rules**, once the owner approves the relief: the drawing part, the scale and light joints and smooth actions (`scripts/solid-engine.js`), and their rules (a drawing's rig rules into `src/lib/spatial-rig.js`).
 - **Out of the part grammar:** its 10-world-unit bound on every coordinate and size. That limit was set for objects standing on a diagram's cells; an object of a scene (a 50 m freeway, a 10 m billboard) is another kind and borrows no limit (AGENTS.md rule 13). The objects draft keeps the grammar's members, meanings and rig rules exactly; only its bounds differ.
 - **The three runtimes** (the Learning Studio figure, the estate view, the business world's stage) become scenes under this contract, played by this runtime.
 

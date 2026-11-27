@@ -13,7 +13,8 @@
  *   import { modelOf, standSolids } from './solids.mjs';
  *   modelOf(settings, recipe)            { recipe, sha256, file, src, bodies: Map(name -> { lo, hi }) }, each body's bounds in millimetres, y up; or { found }
  *   standSolids(catalog, settings)       every solid part stood as its box, in place; returns what it found (a recipe never made, a body its model lacks)
- *   usesSolids(types)                    whether any of these types holds a solid or a drawing part (its page then loads the engine's next members)
+ *   usesSolids(types)                    whether any of these types holds a solid or a drawing part, or a joint that grows or lights (its page then
+ *                                        loads the engine's next members)
  *
  *   node designs/scene-layer/scripts/solids.mjs [<recipe> ...]   print each model's bodies and their bounds (default every model a type names)
  */
@@ -122,8 +123,9 @@ const turn = (r, v) => {
 const isSolid = (p) => p.mesh === 'solid';
 /** Every part of a type: its own and every joint's. @param {any} type */
 const partsOf = (type) => [...(type.parts ?? []), ...(type.rig?.joints ?? []).flatMap((/** @type {any} */ j) => j.parts ?? [])];
-/** Whether any of these types holds a part only the solid layer's engine draws: a solid, or a drawing (a piece of a Flat drawing in relief). @param {Record<string, any>} types */
-export const usesSolids = (types) => Object.values(types).some((t) => partsOf(t).some((p) => isSolid(p) || p.mesh === 'drawing'));
+/** Whether any of these types holds what only the solid layer's engine draws or moves: a solid, a drawing (a piece of a Flat drawing in relief), or
+ * a joint that grows or lights. @param {Record<string, any>} types */
+export const usesSolids = (types) => Object.values(types).some((t) => partsOf(t).some((p) => isSolid(p) || p.mesh === 'drawing') || (t.rig?.joints ?? []).some((/** @type {any} */ j) => j.type === 'scale' || j.type === 'light'));
 
 /**
  * Stands every solid part of the catalog, in place, as the box its bodies fill (see the head of this file), and says what it found: a recipe whose model
