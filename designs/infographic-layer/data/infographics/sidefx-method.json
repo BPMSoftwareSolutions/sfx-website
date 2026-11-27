@@ -1,0 +1,101 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sidefx-method",
+  "title": "The SideFX Method · From Intent to Shipped Outcome",
+  "about": "A presentation slide, hub and spokes: SideFX at the hub on a rising arc, the six stages every piece of work moves through as buttons, each on a dotted spoke from the arc. Hover a button and its spoke lights; press it and its trace plays.",
+  "source": {
+    "description": "Its words are SideFX's own, from the site: the six stages, the seven principles and their In SideFX lines (the method page), the four benefits (the home and product pages), the copyright line (the site's name and its footer). Its icons are the site's own (src/views/icons.js, as the glyphs site-*), its mark the site's (src/views/primitives.js brandMark). Its layout and lighting follow the owner's reference slide.",
+    "from": "src/content/pages/method.json"
+  },
+  "look": "sidefx-deck",
+  "canvas": {"size": [2100, 1430]},
+  "opening": false,
+  "time": {"autoplay": false, "loop": false, "captions": false, "tour": false, "opens": true},
+  "things": [
+    {"id": "paper", "role": "header", "object": "spoke-paper", "box": [0, 0, 2100, 1430], "label": "The slide's page"},
+    {"id": "stage", "role": "header", "object": "spoke-stage", "box": [530, 90, 910, 840], "label": "A white arc sweeps beneath the hub and rises into an arrow", "artwork": {"arc": {"asset": "spoke-stage-arc"}, "disc": {"asset": "spoke-stage-disc"}}},
+    {"id": "title", "role": "header", "object": "spoke-title", "box": [40, 50, 1150, 232], "label": "Trace Every Outcome Back to the Intent That Asked for It With the SideFX Method", "lines": ["Trace Every Outcome Back to the", "Intent That Asked for It With", "the SideFX Method"]},
+    {"id": "benefit-tools", "role": "label", "object": "spoke-benefit", "box": [44, 310, 640, 92], "label": "Nothing falls between tools, because there is only one.", "lines": ["Nothing falls between tools,", "because there is only one."], "vars": {"tone": "teal"}},
+    {"id": "benefit-gaps", "role": "label", "object": "spoke-benefit", "box": [44, 412, 640, 92], "label": "Missing evidence shows up as a gap, never as a pass.", "lines": ["Missing evidence shows up", "as a gap, never as a pass."], "vars": {"tone": "sky"}},
+    {"id": "benefit-routed", "role": "label", "object": "spoke-benefit", "box": [44, 514, 640, 92], "label": "Every outcome routed, evidenced and retained.", "lines": ["Every outcome routed,", "evidenced and retained."], "vars": {"tone": "royal"}},
+    {"id": "benefit-status", "role": "label", "object": "spoke-benefit", "box": [44, 616, 640, 92], "label": "Status updates itself from the work.", "lines": ["Status updates itself", "from the work."], "vars": {"tone": "peri"}},
+    {"id": "principles", "role": "label", "object": "spoke-heading", "box": [1480, 140, 600, 50], "label": "Seven Principles We Build By", "vars": {"tone": "deep"}},
+    {"id": "aside", "role": "label", "object": "spoke-aside", "box": [1482, 186, 590, 232], "label": "The seven principles we build by", "faces": {"body": ["Start from intent - Contracts make", "work checkable - Delegate with scope -", "Evidence is observed, not assumed -", "Review is a gate, not a ceremony -", "Retain what you learn - Momentum", "over ceremony."]}},
+    {"id": "brand", "role": "label", "object": "spoke-brand", "box": [797, 372, 285, 72], "label": "SideFX"},
+    {"id": "hub", "role": "node", "object": "spoke-hub", "box": [720, 297, 440, 440], "label": "From intent to shipped outcome", "lines": ["From Intent to", "Shipped Outcome"]},
+
+    {"id": "stop-intent", "role": "node", "object": "spoke-stop", "box": [644, 655, 36, 36], "label": "Where Intent leaves the arc", "vars": {"tone": "deep"}},
+    {"id": "end-intent", "role": "node", "object": "spoke-stop", "box": [507, 745, 22, 22], "label": "Where the spoke reaches Intent", "vars": {"tone": "deep"}},
+    {"id": "svc-intent", "role": "node", "object": "spoke-service", "box": [280, 730, 206, 206], "label": "Intent", "glyph": "site-target", "vars": {"tone": "deep"}},
+    {"id": "heading-intent", "role": "label", "object": "spoke-heading", "box": [40, 948, 420, 50], "label": "Intent", "vars": {"tone": "deep"}},
+    {"id": "copy-intent", "role": "label", "object": "spoke-copy", "box": [40, 990, 440, 150], "label": "What should change, and why it matters. Every issue, project and initiative links to a declared intent.", "lines": ["What should change, and", "why it matters. Every issue,", "project and initiative links", "to a declared intent."]},
+
+    {"id": "stop-contract", "role": "node", "object": "spoke-stop", "box": [761, 772, 36, 36], "label": "Where Contract leaves the arc", "vars": {"tone": "teal"}},
+    {"id": "end-contract", "role": "node", "object": "spoke-stop", "box": [685, 923, 22, 22], "label": "Where the spoke reaches Contract", "vars": {"tone": "teal"}},
+    {"id": "svc-contract", "role": "node", "object": "spoke-service", "box": [510, 967, 206, 206], "label": "Contract", "glyph": "site-doc", "vars": {"tone": "teal"}},
+    {"id": "heading-contract", "role": "label", "object": "spoke-heading", "box": [313, 1190, 420, 50], "label": "Contract", "vars": {"tone": "teal"}},
+    {"id": "copy-contract", "role": "label", "object": "spoke-copy", "box": [315, 1232, 460, 150], "label": "How we’ll know it’s done — checkable, not aspirational. Every capability resolves to a declared document.", "lines": ["How we’ll know it’s done —", "checkable, not aspirational.", "Every capability resolves", "to a declared document."]},
+
+    {"id": "stop-execution", "role": "node", "object": "spoke-stop", "box": [920, 815, 36, 36], "label": "Where Execution leaves the arc", "vars": {"tone": "sky"}},
+    {"id": "end-execution", "role": "node", "object": "spoke-stop", "box": [927, 987, 22, 22], "label": "Where the spoke reaches Execution", "vars": {"tone": "sky"}},
+    {"id": "svc-execution", "role": "node", "object": "spoke-service", "box": [834, 1057, 206, 206], "label": "Execution", "glyph": "site-agent", "vars": {"tone": "sky"}},
+    {"id": "heading-execution", "role": "label", "object": "spoke-heading", "box": [905, 1282, 420, 50], "label": "Execution", "vars": {"tone": "sky"}},
+    {"id": "copy-execution", "role": "label", "object": "spoke-copy", "box": [905, 1323, 520, 80], "label": "People and agents do the work inside declared scopes.", "lines": ["People and agents do the work", "inside declared scopes."]},
+
+    {"id": "stop-evidence", "role": "node", "object": "spoke-stop", "box": [1081, 772, 36, 36], "label": "Where Evidence leaves the arc", "vars": {"tone": "slate"}},
+    {"id": "end-evidence", "role": "node", "object": "spoke-stop", "box": [1171, 923, 22, 22], "label": "Where the spoke reaches Evidence", "vars": {"tone": "slate"}},
+    {"id": "svc-evidence", "role": "node", "object": "spoke-service", "box": [1157, 967, 206, 206], "label": "Evidence", "glyph": "site-receipt", "vars": {"tone": "slate"}},
+    {"id": "heading-evidence", "role": "label", "object": "spoke-heading", "box": [1385, 1102, 640, 50], "label": "Evidence", "vars": {"tone": "slate"}},
+    {"id": "copy-evidence", "role": "label", "object": "spoke-copy", "box": [1387, 1145, 640, 120], "label": "What actually happened, observed and recorded. Receipts record what was observed on every issue.", "lines": ["What actually happened, observed and", "recorded. Receipts record what was", "observed on every issue."]},
+
+    {"id": "stop-gates", "role": "node", "object": "spoke-stop", "box": [1197, 655, 36, 36], "label": "Where Gates leaves the arc", "vars": {"tone": "peri"}},
+    {"id": "end-gates", "role": "node", "object": "spoke-stop", "box": [1349, 745, 22, 22], "label": "Where the spoke reaches Gates", "vars": {"tone": "peri"}},
+    {"id": "svc-gates", "role": "node", "object": "spoke-service", "box": [1390, 732, 206, 206], "label": "Gates", "glyph": "site-gate", "vars": {"tone": "peri"}},
+    {"id": "heading-gates", "role": "label", "object": "spoke-heading", "box": [1625, 800, 440, 50], "label": "Gates", "vars": {"tone": "peri"}},
+    {"id": "copy-gates", "role": "label", "object": "spoke-copy", "box": [1625, 843, 440, 150], "label": "Evidence is checked against the contract. Work can’t be marked done while a gate is open.", "lines": ["Evidence is checked against", "the contract. Work can’t be", "marked done while a gate", "is open."]},
+
+    {"id": "stop-output", "role": "node", "object": "spoke-stop", "box": [1240, 495, 36, 36], "label": "Where Reviewable output leaves the arc", "vars": {"tone": "royal"}},
+    {"id": "end-output", "role": "node", "object": "spoke-stop", "box": [1414, 502, 22, 22], "label": "Where the spoke reaches Reviewable output", "vars": {"tone": "royal"}},
+    {"id": "svc-output", "role": "node", "object": "spoke-service", "box": [1480, 410, 206, 206], "label": "Reviewable output", "glyph": "site-check", "vars": {"tone": "royal"}},
+    {"id": "heading-output", "role": "label", "object": "spoke-heading", "box": [1715, 428, 360, 92], "label": "Reviewable Output", "lines": ["Reviewable", "Output"], "vars": {"tone": "royal"}},
+    {"id": "copy-output", "role": "label", "object": "spoke-copy", "box": [1716, 520, 380, 150], "label": "A shipped outcome anyone can verify later. Artifact digests are retained on every write.", "lines": ["A shipped outcome", "anyone can verify later.", "Artifact digests are", "retained on every write."]},
+
+    {"id": "note", "role": "label", "object": "spoke-note", "box": [1540, 1336, 440, 40], "label": "© 2026 SideFX"}
+  ],
+  "links": [
+    {"id": "hub--intent", "object": "flow-path", "from": "hub", "to": "stop-intent", "route": [[744.7, 626.6], [662, 673]]},
+    {"id": "spoke--intent", "object": "spoke-trace", "from": "stop-intent", "to": "end-intent", "route": [[662, 673], [518, 756]]},
+    {"id": "tab--intent", "object": "spoke-pointer", "from": "end-intent", "to": "svc-intent", "means": "deep", "route": [[518, 756], [465.5, 785.9]]},
+    {"id": "hub--contract", "object": "flow-path", "from": "hub", "to": "stop-contract", "route": [[826.2, 709.9], [779, 790]]},
+    {"id": "spoke--contract", "object": "spoke-trace", "from": "stop-contract", "to": "end-contract", "route": [[779, 790], [696, 934]]},
+    {"id": "tab--contract", "object": "spoke-pointer", "from": "end-contract", "to": "svc-contract", "means": "teal", "route": [[696, 934], [662.5, 988.9]]},
+    {"id": "hub--execution", "object": "flow-path", "from": "hub", "to": "stop-execution", "route": [[938.6, 741], [938, 833]]},
+    {"id": "spoke--execution", "object": "spoke-trace", "from": "stop-execution", "to": "end-execution", "route": [[938, 833], [938, 998]]},
+    {"id": "tab--execution", "object": "spoke-pointer", "from": "end-execution", "to": "svc-execution", "means": "sky", "route": [[938, 998], [937.6, 1065]]},
+    {"id": "hub--evidence", "object": "flow-path", "from": "hub", "to": "stop-evidence", "route": [[1052.7, 710.6], [1099, 790]]},
+    {"id": "spoke--evidence", "object": "spoke-trace", "from": "stop-evidence", "to": "end-evidence", "route": [[1099, 790], [1182, 934]]},
+    {"id": "tab--evidence", "object": "spoke-pointer", "from": "end-evidence", "to": "svc-evidence", "means": "slate", "route": [[1182, 934], [1212.7, 987.6]]},
+    {"id": "hub--gates", "object": "flow-path", "from": "hub", "to": "stop-gates", "route": [[1134.8, 627.5], [1215, 673]]},
+    {"id": "spoke--gates", "object": "spoke-trace", "from": "stop-gates", "to": "end-gates", "route": [[1215, 673], [1360, 756]]},
+    {"id": "tab--gates", "object": "spoke-pointer", "from": "end-gates", "to": "svc-gates", "means": "peri", "route": [[1360, 756], [1411.3, 786.5]]},
+    {"id": "hub--output", "object": "flow-path", "from": "hub", "to": "stop-output", "route": [[1164, 514.2], [1258, 513]]},
+    {"id": "spoke--output", "object": "spoke-trace", "from": "stop-output", "to": "end-output", "route": [[1258, 513], [1425, 513]]},
+    {"id": "tab--output", "object": "spoke-pointer", "from": "end-output", "to": "svc-output", "means": "royal", "route": [[1425, 513], [1488, 513]]}
+  ],
+  "flows": [
+    {"id": "intent", "label": "Intent", "steps": [["hub--intent"], ["spoke--intent"], ["tab--intent"]]},
+    {"id": "contract", "label": "Contract", "steps": [["hub--contract"], ["spoke--contract"], ["tab--contract"]]},
+    {"id": "execution", "label": "Execution", "steps": [["hub--execution"], ["spoke--execution"], ["tab--execution"]]},
+    {"id": "evidence", "label": "Evidence", "steps": [["hub--evidence"], ["spoke--evidence"], ["tab--evidence"]]},
+    {"id": "gates", "label": "Gates", "steps": [["hub--gates"], ["spoke--gates"], ["tab--gates"]]},
+    {"id": "output", "label": "Reviewable output", "steps": [["hub--output"], ["spoke--output"], ["tab--output"]]}
+  ],
+  "tracks": [
+    {"shot": ["title", "aside", "copy-contract", "copy-execution", "copy-gates", "copy-output", "note"], "start": 0, "fixed": true, "glide": 0, "trace": "intent"},
+    {"shot": ["title", "aside", "copy-contract", "copy-execution", "copy-gates", "copy-output", "note"], "start": 0, "fixed": true, "glide": 0, "trace": "contract"},
+    {"shot": ["title", "aside", "copy-contract", "copy-execution", "copy-gates", "copy-output", "note"], "start": 0, "fixed": true, "glide": 0, "trace": "execution"},
+    {"shot": ["title", "aside", "copy-contract", "copy-execution", "copy-gates", "copy-output", "note"], "start": 0, "fixed": true, "glide": 0, "trace": "evidence"},
+    {"shot": ["title", "aside", "copy-contract", "copy-execution", "copy-gates", "copy-output", "note"], "start": 0, "fixed": true, "glide": 0, "trace": "gates"},
+    {"shot": ["title", "aside", "copy-contract", "copy-execution", "copy-gates", "copy-output", "note"], "start": 0, "fixed": true, "glide": 0, "trace": "output"}
+  ]
+}

@@ -85,11 +85,19 @@
 .ig text{font-kerning:normal;text-rendering:geometricPrecision}
 .ig-part{transition:opacity .3s}
 .ig-part.is-off{opacity:var(--ig-dim,.3)}
+/* A presentation's buttons: each opens its trace. Hovered or focused, its trace lights and its dots march toward it, one period of their own dash
+   (--ig-march, which the runtime reads from each dotted body) a beat. */
+.ig [data-ig-opens]{cursor:pointer;outline:none}
+.ig-part.is-hot{opacity:1}
+.ig [data-ig-link].is-hot [data-ig-body]{filter:drop-shadow(0 0 5px var(--ig-hot,rgba(68,102,214,.7)))}
+.ig [data-ig-link].is-hot [data-ig-body] path{animation:ig-march .5s linear infinite}
+.ig [data-ig-thing].is-hot{filter:drop-shadow(0 0 10px var(--ig-hot,rgba(68,102,214,.5)))}
+@keyframes ig-march{to{stroke-dashoffset:var(--ig-march,0)}}
 /* Every flow playing at once: no trace is picked, so a part on any of them stands lit (as its Spatial view stands it). */
 .ig-figure.is-together .ig-part.is-off{opacity:1}
 .ig-focus{pointer-events:none}
 .ig-figure.is-still .ig-motion{display:none}
-@media (prefers-reduced-motion:reduce){.ig-motion{display:none}.ig-part{transition:none}}
+@media (prefers-reduced-motion:reduce){.ig-motion{display:none}.ig-part{transition:none}.ig [data-ig-link].is-hot [data-ig-body] path{animation:none}}
 
 /* Over the drawing: the controls, the step and the caption. */
 .ig-toolbar{position:absolute;top:10px;right:10px;display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--panel);border:1px solid var(--line);max-width:calc(100% - 20px);box-sizing:border-box}

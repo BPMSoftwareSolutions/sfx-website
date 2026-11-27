@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "spoke-copy",
+  "kind": "mark",
+  "label": "Slide copy: what a service does",
+  "meaning": "What a service does, under its name: plain body words from the left of their box.",
+  "layer": "labels",
+  "faces": [
+    {"id": "label", "holds": "words", "required": true}
+  ],
+  "parts": [
+    {"id": "words", "text": {"face": "label", "at": [0, "h / 2 + 11"], "size": 32, "weight": 400, "color": "$spoke.text", "lineHeight": 36}},
+    {"id": "underline", "joint": "light", "layer": "overlay", "line": {"from": [0, "h - 2"], "to": ["w", "h - 2"]}, "stroke": "$spoke.rule", "width": 3}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "what a service does",
+        "seconds": 0.8,
+        "keys": [
+          {"at": 0, "joints": {"light": 0}},
+          {"at": 0.2, "joints": {"light": 0.9}},
+          {"at": 1, "joints": {"light": 0}}
+        ]
+      }
+    }
+  }
+}

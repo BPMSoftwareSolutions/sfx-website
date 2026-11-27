@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "spoke-note",
+  "kind": "mark",
+  "label": "Slide note: the small print",
+  "meaning": "A slide's small print, such as its copyright line: small grey words that end at the right of their box.",
+  "layer": "labels",
+  "faces": [
+    {"id": "label", "holds": "words", "required": true}
+  ],
+  "parts": [
+    {"id": "words", "text": {"face": "label", "at": ["w", "h / 2 + 9"], "size": 26, "weight": 400, "color": "$deck.note", "anchor": "end"}},
+    {"id": "underline", "joint": "light", "layer": "overlay", "line": {"from": [0, "h - 2"], "to": ["w", "h - 2"]}, "stroke": "$deck.note", "width": 2}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "the small print",
+        "seconds": 0.8,
+        "keys": [
+          {"at": 0, "joints": {"light": 0}},
+          {"at": 0.2, "joints": {"light": 0.9}},
+          {"at": 1, "joints": {"light": 0}}
+        ]
+      }
+    }
+  }
+}

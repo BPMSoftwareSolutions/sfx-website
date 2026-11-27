@@ -1730,6 +1730,26 @@
         824,
         880
       ]
+    },
+    "spoke-stage-arc": {
+      "sha256": "3f0f49eb4770eb2ae7c01e5e5a6bccf6628fce4beb1b374a36d2f0aa459ae1f1",
+      "description": "The white ribbon that sweeps beneath the hub from the left and rises at the right into an arrow: a top face with a sheen, a shaded inner wall, a cut end showing its thickness, a soft cast shadow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-spoke-stage",
+      "size": [
+        1820,
+        1680
+      ]
+    },
+    "spoke-stage-disc": {
+      "sha256": "66a3ff65390719ae9cdc81bfdb7e2f15de4c9edb2a63d0673dd75bdb6b23e0c0",
+      "description": "The hub's raised white disc: a bevelled rim, a sheen on its face, a large soft shadow below and to the right.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "plate-spoke-stage",
+      "size": [
+        1820,
+        1680
+      ]
     }
   }
 }

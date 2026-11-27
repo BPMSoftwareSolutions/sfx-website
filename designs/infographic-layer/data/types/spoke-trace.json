@@ -1,0 +1,11 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "spoke-trace",
+  "kind": "link",
+  "label": "Slide trace: a dotted spoke",
+  "meaning": "The dotted spoke from where a service leaves the arc toward its button, in grey; lit, its dots march toward the button.",
+  "layer": "links",
+  "parts": [
+    {"id": "dots", "route": {"r": 0, "back": 0}, "fill": "none", "stroke": "$spoke.trace", "width": 7, "dash": [0, 15], "cap": "round"}
+  ]
+}

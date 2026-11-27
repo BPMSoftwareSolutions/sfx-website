@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "spoke-paper",
+  "kind": "mark",
+  "label": "Slide paper: the page a slide is on",
+  "meaning": "A slide's own page, near-white in every theme as a projected slide is, so its words, stage and buttons keep the ground they were drawn for when the page around it turns dark. Picked, a soft light passes over it.",
+  "layer": "canvas",
+  "parts": [
+    {"id": "paper", "rect": {}, "fill": "@spoke-paper"},
+    {"id": "sheen", "joint": "light", "rect": {}, "fill": "@spoke-paper-sheen"}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "A light passes over the slide", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "the slide catches the light",
+        "seconds": 1.2,
+        "keys": [
+          {"at": 0, "joints": {"light": 0}},
+          {"at": 0.35, "joints": {"light": 0.7}},
+          {"at": 1, "joints": {"light": 0}}
+        ]
+      }
+    }
+  }
+}

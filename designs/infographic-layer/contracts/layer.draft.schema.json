@@ -208,6 +208,10 @@
           "$ref": "#/$defs/name",
           "description": "The action a thing plays when the viewer picks it."
         },
+        "press": {
+          "$ref": "#/$defs/name",
+          "description": "The action a thing plays while the viewer presses it, held at its last key until the press ends (a presentation's button sinking under the finger); the pick follows when the press is not a drag."
+        },
         "choice": {
           "$ref": "#/$defs/name",
           "description": "The choice an infographic's flows become, each an option the viewer picks as a trace."

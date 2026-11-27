@@ -1,0 +1,33 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "spoke-hub",
+  "kind": "mark",
+  "label": "Slide hub: what every spoke serves",
+  "meaning": "The hub a slide's services spoke from: its name centred in two lines over two short rules, on the stage's disc, glowing as a trace leaves it.",
+  "layer": "things",
+  "faces": [
+    {"id": "label", "holds": "words", "required": true}
+  ],
+  "parts": [
+    {"id": "glow", "joint": "light", "layer": "overlay", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 2"}, "fill": "none", "stroke": "$feature.tones.royal.glow", "width": 10, "filter": "soft-glow"},
+    {"id": "words", "text": {"face": "label", "at": ["w / 2", "h / 2 + 2"], "size": 44, "weight": 600, "color": "$spoke.hub", "lineHeight": 54, "anchor": "middle"}},
+    {"id": "rule-light", "line": {"from": ["w / 2 - 78", "h / 2 + 92"], "to": ["w / 2 + 78", "h / 2 + 92"]}, "stroke": "$spoke.rule-light", "width": 5},
+    {"id": "rule", "line": {"from": ["w / 2 - 62", "h / 2 + 128"], "to": ["w / 2 + 62", "h / 2 + 128"]}, "stroke": "$spoke.rule", "width": 5}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "The hub glows", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "what every spoke serves",
+        "seconds": 1,
+        "keys": [
+          {"at": 0, "joints": {"light": 0}},
+          {"at": 0.3, "joints": {"light": 0.9}},
+          {"at": 1, "joints": {"light": 0}}
+        ]
+      }
+    }
+  }
+}

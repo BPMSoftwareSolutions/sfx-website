@@ -75,6 +75,8 @@ let speed = 0;
 let following = Boolean((D.scene.direction && D.scene.direction.rules && D.scene.direction.rules.length) || (D.settings.direction.rules || []).length);
 let captions = store.get('captions') === null ? D.captions : store.get('captions') === 'on';
 const picked = new Map();
+// The thing a pointer presses now, and when the press began: it plays its press, held at the last key, until the pointer lifts or drags.
+let pressing = null;
 /* A page opened at a moment (?t=<seconds>, as look.mjs opens it) stands there, paused unless it says ?play. */
 const query = new URLSearchParams(location.search);
 if (query.has('t')) { clock = clamp(Number(query.get('t')) || 0, 0, P.seconds); playing = query.has('play'); still = false; }
@@ -197,7 +199,8 @@ function draw(now) {
 		const info = D.things[id], type = info && D.types[info.type];
 		let values = null;
 		const pick = picked.get(id);
-		if (pick !== undefined && type && type.actions[D.flow.pick] && (now - pick) / 1000 < type.actions[D.flow.pick].seconds) values = keysAt(type.actions[D.flow.pick], (now - pick) / 1000, false);
+		if (pressing && pressing.id === id && type && type.actions[D.flow.press]) values = keysAt(type.actions[D.flow.press], (now - pressing.at) / 1000, false);
+		else if (pick !== undefined && type && type.actions[D.flow.pick] && (now - pick) / 1000 < type.actions[D.flow.pick].seconds) values = keysAt(type.actions[D.flow.pick], (now - pick) / 1000, false);
 		else {
 			const p = s.pose[id];
 			if (p && type && type.actions[p.action]) values = keysAt(type.actions[p.action], p.elapsed, p.loop);
@@ -265,7 +268,7 @@ function frame(now) {
 		}
 	}
 	draw(now);
-	if (playing || glide || picked.size) {
+	if (playing || glide || picked.size || pressing) {
 		for (const [id, at] of picked) { const type = D.types[(D.things[id] || {}).type]; if (!type || !type.actions[D.flow.pick] || (now - at) / 1000 > type.actions[D.flow.pick].seconds) picked.delete(id); }
 		raf = requestAnimationFrame(frame);
 	} else last = 0;
@@ -443,33 +446,71 @@ stillEl.addEventListener('change', () => {
 const pointers = new Map();
 let drag = null;
 const toCanvas = (e) => { const r = svg.getBoundingClientRect(), k = Math.max(view[2] / r.width, view[3] / r.height); return [view[0] + (e.clientX - r.left - (r.width - view[2] / k) / 2) * k, view[1] + (e.clientY - r.top - (r.height - view[3] / k) / 2) * k, k]; };
-svg.addEventListener('pointerdown', (e) => { pointers.set(e.pointerId, e); drag = { x: e.clientX, y: e.clientY, view: view.slice(), moved: false, pinch: pointers.size === 2 ? null : undefined }; svg.setPointerCapture(e.pointerId); });
+svg.addEventListener('pointerdown', (e) => {
+	pointers.set(e.pointerId, e); drag = { x: e.clientX, y: e.clientY, view: view.slice(), moved: false, pinch: pointers.size === 2 ? null : undefined };
+	try { svg.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks is not captured */ }
+	// A thing whose type declares a press sinks under the pointer (a presentation's button, its face dented for the finger).
+	const hit = e.target.closest && e.target.closest('[data-ig-thing]'), id = hit && hit.getAttribute('data-ig-thing'), info = id && D.things[id];
+	pressing = pointers.size === 1 && info && D.types[info.type] && D.types[info.type].actions[D.flow.press] && !info.backdrop ? { id, at: performance.now() } : null;
+	if (pressing) request();
+});
 svg.addEventListener('pointermove', (e) => {
 	if (!drag || !pointers.has(e.pointerId)) return;
 	pointers.set(e.pointerId, e);
 	if (pointers.size === 2) {
 		const [a, b] = [...pointers.values()], dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
 		if (drag.pinch) { const [cx, cy] = toCanvas({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }); zoomBy(dist / drag.pinch, cx, cy); }
-		drag.pinch = dist; drag.moved = true;
+		drag.pinch = dist; drag.moved = true; pressing = null;
 		return;
 	}
 	const [, , k] = toCanvas(e), dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
 	if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
-	drag.moved = true;
+	drag.moved = true; pressing = null;
 	following = false; pressed(tools.follow, false); glide = null;
 	setView(bounded([drag.view[0] - dx, drag.view[1] - dy, drag.view[2], drag.view[3]]));
 	request();
 });
 const release = (e) => {
 	pointers.delete(e.pointerId);
+	if (pressing) { pressing = null; request(); }
 	if (drag && !drag.moved && pointers.size === 0) {
 		const hit = e.target.closest && e.target.closest('[data-ig-thing]'), id = hit && hit.getAttribute('data-ig-thing'), info = id && D.things[id];
 		if (info && D.types[info.type] && D.types[info.type].actions[D.flow.pick] && !D.things[id].backdrop) { picked.set(id, performance.now()); request(); }
+		if (hot) setTrace(hot);
 	}
 	if (!pointers.size) drag = null;
 };
 svg.addEventListener('pointerup', release);
 svg.addEventListener('pointercancel', release);
+
+/* A presentation's buttons (the things the page marks data-ig-opens, where the infographic's traces open from the things that end them): hovering
+ * or focusing one lights its trace, every part on it, its dots marching toward the button, and the pointer turns to a hand; a press without a drag,
+ * or Enter, picks that trace and plays it. */
+let hot = null;
+function heat(id) {
+	if (id === hot) return;
+	hot = id;
+	for (const part of onParts) part.classList.toggle('is-hot', Boolean(id) && (part.getAttribute('data-ig-on') || '').split(' ').includes(id));
+}
+const openerOf = (el) => { const g = el && el.closest ? el.closest('[data-ig-opens]') : null; return g ? g.getAttribute('data-ig-opens') : null; };
+svg.addEventListener('pointerover', (e) => { if (!drag) heat(openerOf(e.target)); });
+svg.addEventListener('pointerleave', () => { if (!drag) heat(null); });
+svg.addEventListener('focusin', (e) => heat(openerOf(e.target)));
+svg.addEventListener('focusout', () => heat(null));
+svg.addEventListener('keydown', (e) => {
+	const id = e.key === 'Enter' ? openerOf(e.target) : null;
+	if (!id) return;
+	e.preventDefault(); e.stopPropagation();
+	// Enter does what a press does: the button plays its pick, and its trace plays.
+	const thing = e.target.getAttribute('data-ig-thing'), info = thing && D.things[thing];
+	if (info && D.types[info.type] && D.types[info.type].actions[D.flow.pick]) { picked.set(thing, performance.now()); request(); }
+	setTrace(id);
+});
+/* A lit trace's dotted parts march one period of their own dash at a time (--ig-march), so the dots run on without a jump. */
+for (const p of svg.querySelectorAll('[data-ig-link] [data-ig-body] path[stroke-dasharray]')) {
+	const period = (p.getAttribute('stroke-dasharray') || '').split(/[\s,]+/).map(Number).filter((v) => v >= 0).reduce((a, v) => a + v, 0);
+	if (period > 0) p.style.setProperty('--ig-march', `${-period}px`);
+}
 svg.addEventListener('wheel', (e) => { e.preventDefault(); const [cx, cy] = toCanvas(e); zoomBy(Math.exp(-e.deltaY * C.wheel), cx, cy); }, { passive: false });
 frameEl.addEventListener('keydown', (e) => {
 	const keys = { ' ': () => tools.play && tools.play.click(), '[': () => stepTo(-1), ']': () => stepTo(1), '+': () => zoomBy(C.step), '=': () => zoomBy(C.step), '-': () => zoomBy(1 / C.step), '0': () => tools.fit && tools.fit.click() };

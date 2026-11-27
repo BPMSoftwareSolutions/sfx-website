@@ -121,6 +121,14 @@
     {
       "selector": "[data-sl-figure]",
       "purpose": "The scene layer's figure in the Spatial view, told which trace, which moment and whether to play."
+    },
+    {
+      "selector": "[data-ig-opens]",
+      "purpose": "A presentation's button: a thing that opens the trace it ends, lit when hovered or focused and played when pressed."
+    },
+    {
+      "selector": "[data-ig-link] [data-ig-body] path[stroke-dasharray]",
+      "purpose": "A link's dotted or dashed body: lit on a hovered button's trace, its dots march one period of their own dash at a time."
     }
   ],
   "toggledClasses": [
@@ -138,6 +146,11 @@
       "class": "is-still",
       "styledIn": "designs/infographic-layer/styles/infographic.css",
       "purpose": "The figure stopped: its dots hidden, the drawing at rest."
+    },
+    {
+      "class": "is-hot",
+      "styledIn": "designs/infographic-layer/styles/infographic.css",
+      "purpose": "A part on the trace whose button is hovered or focused: lit, its dots marching toward the button."
     }
   ],
   "checkedClasses": [
@@ -218,6 +231,14 @@
     {
       "attribute": "data-sl-ready",
       "purpose": "The scene layer's runtime has taken its figure over, so it can be told what to show."
+    },
+    {
+      "attribute": "data-ig-opens",
+      "purpose": "Which trace a presentation's button opens."
+    },
+    {
+      "attribute": "stroke-dasharray",
+      "purpose": "A dotted body's dash, whose period its march travels."
     }
   ],
   "setAttributes": [
@@ -282,6 +303,10 @@
     {
       "name": "--ig-aspect",
       "purpose": "The drawing's own shape, which a sheet's figure takes so its panels stand at one scale."
+    },
+    {
+      "name": "--ig-march",
+      "purpose": "How far a lit dotted body's dots march in one beat: one period of its own dash, backward along the path so they run toward the button."
     }
   ]
 }

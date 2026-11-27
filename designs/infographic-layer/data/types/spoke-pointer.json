@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "spoke-pointer",
+  "kind": "link",
+  "label": "Slide pointer: a button's tab",
+  "meaning": "The last of a spoke, drawn as its button's tab: a solid point in the button's tone (its means names the tone) touching the ring where the spoke arrives.",
+  "layer": "links",
+  "vars": {"means": "feature.tones"},
+  "parts": [
+    {"id": "path", "route": {"r": 0, "back": 0}, "fill": "none", "stroke": "none"},
+    {"id": "tab", "head": {"length": 24, "width": 34, "notch": 0}, "fill": "$feature.tones.{means}.edge", "stroke": "$feature.tones.{means}.edge", "width": 1, "join": "round"}
+  ]
+}

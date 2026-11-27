@@ -66,6 +66,7 @@
   "flow": {
     "arrive": "run",
     "pick": "run",
+    "press": "press",
     "choice": "trace",
     "timing": {
       "lead": "motion.timing.lead",
@@ -246,7 +247,7 @@
     },
     {
       "set": {
-        "design": "Design · never ships",
+        "design": "Design · never ships", "openTrace": "Play {trace}",
         "title": "The infographic layer",
         "about": "One infographic contract, drawn by one 2D renderer and played by the scene layer's clock, so building an infographic writes data only. Every color, size and paint is its look's; every motion is its types' rig; artwork is PhotoCraft's, kept by digest.",
         "infographics": "Infographics",

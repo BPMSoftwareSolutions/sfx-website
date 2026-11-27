@@ -1,0 +1,291 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "spoke-service",
+  "kind": "mark",
+  "label": "Slide service: a button",
+  "meaning": "One service on a slide, as a button: a thick lit ring in its tone round a raised white face, in the face a smooth dish for a finger with its icon pressed into it; it springs and glows as its trace arrives and sinks a little under a finger.",
+  "layer": "things",
+  "vars": {
+    "tone": "feature.tones"
+  },
+  "defaults": {
+    "tone": "royal"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "glyph",
+      "holds": "glyph",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "glow",
+      "joint": "light",
+      "circle": {
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "r": "w / 2 + 4"
+      },
+      "fill": "none",
+      "stroke": "$feature.tones.{tone}.glow",
+      "width": 14,
+      "filter": "soft-glow"
+    },
+    {
+      "id": "lift",
+      "joint": "spring",
+      "circle": {
+        "at": [
+          "w / 2 + 5",
+          "h / 2 + 9"
+        ],
+        "r": "w / 2 - 6"
+      },
+      "fill": "$spoke.shade",
+      "fillOpacity": 0.4,
+      "filter": "button-shadow"
+    },
+    {
+      "id": "ring",
+      "joint": "spring",
+      "circle": {
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "r": "w / 2 - 13"
+      },
+      "fill": "none",
+      "stroke": "$feature.tones.{tone}.edge",
+      "width": 26
+    },
+    {
+      "id": "ring-sheen",
+      "joint": "spring",
+      "circle": {
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "r": "w / 2 - 13"
+      },
+      "fill": "none",
+      "stroke": "@ring-sheen",
+      "width": 26
+    },
+    {
+      "id": "well",
+      "joint": "spring",
+      "circle": {
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "r": "w / 2 - 26"
+      },
+      "fill": "@dish"
+    },
+    {
+      "id": "disc",
+      "joint": "press",
+      "circle": {
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "r": "w / 2 - 27"
+      },
+      "fill": "@spoke-disc",
+      "stroke": "$spoke.rim",
+      "width": 2,
+      "filter": "cast"
+    },
+    {
+      "id": "face-sheen",
+      "joint": "press",
+      "circle": {
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "r": "w / 2 - 29"
+      },
+      "fill": "@face-sheen"
+    },
+    {
+      "id": "dish",
+      "joint": "press",
+      "circle": {
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "r": 52
+      },
+      "fill": "@dish",
+      "filter": "dish"
+    },
+    {
+      "id": "dish-deep",
+      "joint": "dent",
+      "circle": {
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "r": 52
+      },
+      "fill": "@dish",
+      "filter": "dish-deep"
+    },
+    {
+      "id": "dish-lip",
+      "joint": "press",
+      "circle": {
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "r": 53.5
+      },
+      "fill": "none",
+      "stroke": "@dish-lip",
+      "width": 3,
+      "filter": "soften"
+    },
+    {
+      "id": "icon",
+      "joint": "press",
+      "glyph": {
+        "face": "glyph",
+        "at": [
+          "w / 2 - 34",
+          "h / 2 - 34"
+        ],
+        "size": 68,
+        "color": "$spoke.icon",
+        "stroke": 1.5
+      },
+      "filter": "deboss"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The button glows",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      },
+      {
+        "id": "spring",
+        "label": "The button springs",
+        "type": "scale",
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "min": 0.9,
+        "max": 1.15,
+        "home": 1
+      },
+      {
+        "id": "press",
+        "label": "The face sinks under a finger",
+        "type": "scale",
+        "at": [
+          "w / 2",
+          "h / 2"
+        ],
+        "min": 0.9,
+        "max": 1.1,
+        "home": 1,
+        "parent": "spring"
+      },
+      {
+        "id": "dent",
+        "label": "The dish deepens",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0,
+        "parent": "press"
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a button",
+        "seconds": 1.1,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0,
+              "spring": 1,
+              "press": 1,
+              "dent": 0
+            }
+          },
+          {
+            "at": 0.25,
+            "joints": {
+              "light": 1,
+              "spring": 1.1,
+              "press": 1.03,
+              "dent": 0
+            }
+          },
+          {
+            "at": 0.55,
+            "joints": {
+              "spring": 0.98,
+              "press": 0.97,
+              "dent": 0.5
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.35,
+              "spring": 1,
+              "press": 1,
+              "dent": 0
+            }
+          }
+        ]
+      },
+      "press": {
+        "label": "a finger presses the button",
+        "seconds": 0.12,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "spring": 1,
+              "press": 1,
+              "dent": 0
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "spring": 1,
+              "press": 0.95,
+              "dent": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

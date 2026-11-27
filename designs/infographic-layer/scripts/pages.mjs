@@ -63,6 +63,32 @@ ${switcher}    <p class="ig-badge">${esc(W.design)}</p>
     <p>${esc(about)}</p>
 ${back ? `    <p><a href="${BASE}">${esc(W.back)}</a></p>\n` : ''}  </header>`;
 
+/** The thing a trace ends at: the last of its links' far end. @param {any} X @param {string} id */
+const endOf = (X, id) => {
+  const f = X.flows.find((/** @type {any} */ x) => x.id === id), last = f?.steps.flat().at(-1);
+  return X.links.find((/** @type {any} */ l) => l.id === last)?.to ?? null;
+};
+/**
+ * A drawing whose traces open from the things that end them (its time's opens), as a presentation's buttons: each such thing marked with the trace it
+ * opens (every group of it), its first group a button the keyboard reaches and a screen reader names; and nothing dimmed, no trace picked at rest.
+ * @param {string} svg @param {any} X @param {any} W
+ */
+const opened = (svg, X, W) => {
+  if (!X.time?.opens) return svg;
+  let out = svg.replace(/ class="ig-part is-off"/g, ' class="ig-part"');
+  for (const f of X.flows) {
+    const end = endOf(X, f.id);
+    if (!end) continue;
+    let first = true;
+    out = out.replace(new RegExp(`<g data-ig-thing="${end}"`, 'g'), (m) => {
+      const more = first ? ` tabindex="0" role="button" aria-label="${esc(fill(W.openTrace, { trace: f.label }))}"` : '';
+      first = false;
+      return `${m} data-ig-opens="${esc(f.id)}"${more}`;
+    });
+  }
+  return out;
+};
+
 /**
  * The data an infographic's page carries for its runtime: its time on the scene layer's clock, where each thing stands and how its type moves, the
  * channels, camera, controls' settings and words.
@@ -90,7 +116,7 @@ function pageData(L, X, time) {
       chapters: time.scene.chapters.filter((/** @type {any} */ c) => c.start >= o.from && c.start < o.to).map((/** @type {any} */ c) => c.id) })),
     captions: X.time.captions ?? false, tour: Boolean(X.time.tour ?? L.layer.time.tour),
     things, types, channels: L.layer.channels, camera: L.layer.camera, time: L.layer.time, parallax: X.ig.backdrop?.parallax ?? 0,
-    dot: { count: Math.round(d(trail.count)), lag: d(trail.lag) }, flow: { arrive: L.layer.flow.arrive, pick: L.layer.flow.pick },
+    dot: { count: Math.round(d(trail.count)), lag: d(trail.lag) }, flow: { arrive: L.layer.flow.arrive, pick: L.layer.flow.pick, press: L.layer.flow.press },
     words: { speed: W.speed, stepOf: W.spatial?.stepOf ?? '{k} / {n}', play: W.spatial?.play, pause: W.spatial?.pause, still: W.stillHint, opening: W.opening },
   };
 }
@@ -184,7 +210,7 @@ ${embed ? '        <input type="hidden" name="embed" value="">\n' : ''}        <
  */
 function figurePage(L, X, time, at) {
   const W = L.words, data = pageData(L, X, time);
-  const svg = drawSvg(X, { prefix: at.prefix });
+  const svg = opened(drawSvg(X, { prefix: at.prefix }), X, W);
   // Its Spatial view: the scene layer's own figure of it, in this figure beside the Flat view, or what the scene layer finds in it.
   const sp = spatialView(L, X, time);
   const spatial = sp.found.length
@@ -211,7 +237,7 @@ function figurePage(L, X, time, at) {
   const tour = L.layer.controls.tour;
   const traces = X.flows.length > 1 && !at.sheet && !X.together ? `    <nav class="ig-traces" aria-label="${esc(W.trace)}">
       <span class="ig-traces-word">${esc(W.trace)}</span>
-${X.flows.map((/** @type {any} */ f) => `      <a class="ig-trace" href="${withParam(at.flat, 'trace', f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
+${X.flows.map((/** @type {any} */ f) => `      <a class="ig-trace" href="${withParam(at.flat, 'trace', f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace && !X.time?.opens ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
 ${tour ? `      ${timeControl(tour, 'ig-tour')}\n` : ''}    </nav>
 ` : '';
   // One at a time | All at once: a standard option of every figure with more than one flow, two links like the theme's, the one shown current.

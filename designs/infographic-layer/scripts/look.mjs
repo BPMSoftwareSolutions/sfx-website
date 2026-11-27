@@ -6,11 +6,17 @@
  * the page threw. A walk, not a check: it shows the page drawing, and the owner's eye judges it. Exit 1 when the page throws.
  *
  *   node designs/infographic-layer/scripts/look.mjs <infographic-or-sheet-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press <control>,...]
+ *                                                    [--hover <thing>,...] [--open <thing>,...] [--hold <thing>,...]
  *                                                    [--every <ms>] [--width <px>] [--height <px>] [--reduced] [--spatial <ms>] [--parity]
  *
  *   seconds    moments of the picked trace's path to look at; each opens the page at ?t=<seconds>, paused there
  *   --live     opens the page as a person does and looks after that many milliseconds of play
  *   --trace    opens on that trace
+ *   --hover    moves the pointer over each thing named in turn (comma-separated), a screenshot after each, and prints what it found there: the
+ *              pointer's cursor, the trace it opens and how many parts lit; --open prints the trace it picked and how many parts dimmed
+ *   --open     hovers and presses each thing named in turn, a screenshot --every milliseconds after each (a presentation's button plays its trace)
+ *   --hold     presses each thing named and holds it: prints its joints as they stand under the pointer, a screenshot; then lets go, prints
+ *              them again and a screenshot --every milliseconds later (a presentation's button sinks, then plays its trace)
  *   --press    presses the page's controls in turn, a screenshot after each, --every milliseconds apart (default 1200): a time or camera control
  *              of the view that shows, by the id its layer's data gives it (next, play, captions, zoom-in, fit ...), a trace by its id (04-4), or a
  *              view (flat, spatial); a name no
@@ -38,6 +44,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
+const hover = option('--hover'), opens = option('--open'), held = option('--hold');
 const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme'), layout = option('--layout');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial');
 const reduced = flag('--reduced'), parity = flag('--parity'), settle = Number(option('--settle') ?? 1300);
@@ -119,6 +126,40 @@ if (parity) {
       })()`);
       await sleep(every);
       await shoot(`${id}${trace ? `-${trace}` : ''}-press${k + 1}-${control}`);
+    }
+    // The pointer over a thing, and a press of it, as a person's mouse gives them (pointer events the page's runtime reads).
+    const point = (/** @type {string} */ thing, /** @type {string[]} */ kinds) => page.evaluate(`(() => {
+      const g = document.querySelector('[data-ig-thing="' + ${JSON.stringify(thing)} + '"]');
+      if (!g) return null;
+      for (const kind of ${JSON.stringify(kinds)}) (kind === 'pointerover' ? g : g).dispatchEvent(new PointerEvent(kind, { bubbles: true, pointerId: 1, isPrimary: true }));
+      return { cursor: getComputedStyle(g).cursor, opens: g.getAttribute('data-ig-opens'), lit: document.querySelectorAll('.is-hot').length, dimmed: document.querySelectorAll('.is-off').length, trace: new URL(location.href).searchParams.get('trace') };
+    })()`);
+    for (const thing of hover ? hover.split(',') : []) {
+      const found = await point(thing, ['pointerover']);
+      console.log(`${thing}: ${found ? `cursor ${found.cursor}, opens ${found.opens ?? 'nothing'}, ${found.lit} parts lit` : 'no such thing drawn'}`);
+      await sleep(400);
+      await shoot(`${id}-hover-${thing}`);
+    }
+    for (const thing of opens ? opens.split(',') : []) {
+      const found = await point(thing, ['pointerover', 'pointerdown', 'pointerup']);
+      console.log(`${thing} pressed: ${found ? `its trace ${found.trace ?? 'none'} picked, ${found.dimmed} parts off it dimmed` : 'no such thing drawn'}`);
+      await sleep(every);
+      await shoot(`${id}-open-${thing}`);
+    }
+    // A press held: the pointer down on the thing and kept there, the thing's joints as they stand under it, then let go.
+    const joints = (/** @type {string} */ thing) => page.evaluate(`(() => [...document.querySelectorAll('[data-ig-thing="' + ${JSON.stringify(thing)} + '"] [data-ig-joint]')]
+      .map((j) => j.getAttribute('data-ig-joint') + ' ' + (j.getAttribute('transform') || 'opacity ' + (j.getAttribute('opacity') ?? 1)))
+      .filter((v, i, all) => all.indexOf(v) === i).join('; '))()`);
+    for (const thing of held ? held.split(',') : []) {
+      const found = await point(thing, ['pointerover', 'pointerdown']);
+      if (!found) { console.log(`${thing}: no such thing drawn`); continue; }
+      await sleep(400);
+      console.log(`${thing} held: ${await joints(thing)}`);
+      await shoot(`${id}-hold-${thing}`);
+      await point(thing, ['pointerup']);
+      await sleep(every);
+      console.log(`${thing} let go: ${await joints(thing)}`);
+      await shoot(`${id}-release-${thing}`);
     }
   }
 }

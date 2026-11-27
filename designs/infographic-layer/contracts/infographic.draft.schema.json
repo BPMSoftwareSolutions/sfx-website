@@ -418,7 +418,7 @@
         "tour": {
           "type": "boolean"
         },
-        "together": {
+        "opens": {"type": "boolean", "description": "Each trace opens from the thing that ends it, as a presentation's buttons do: at rest no trace is picked and every trace stands lit; hovering or focusing that thing lights its trace and turns the pointer to a hand; a click or Enter picks the trace and plays it."}, "together": {
           "type": "boolean",
           "description": "Every trace plays at once from the end of the opening, as a sheet's do: no trace to choose, no chapters, the time as long as the longest (a poster whose flows all run together under a still camera). Default false: one trace at a time."
         }

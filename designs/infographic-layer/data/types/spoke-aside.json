@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "spoke-aside",
+  "kind": "mark",
+  "label": "Slide aside: a run of capabilities",
+  "meaning": "A slide's aside: its run of words (a list of capabilities joined by dashes) in italic body type from the left of its box, one line of its body face to a row.",
+  "layer": "labels",
+  "faces": [
+    {"id": "label", "holds": "words", "required": true},
+    {"id": "body", "holds": "words", "required": true}
+  ],
+  "parts": [
+    {"id": "words", "text": {"face": "body", "at": [0, "h / 2 + 10"], "size": 30, "weight": 400, "italic": true, "color": "$spoke.text", "lineHeight": 36}},
+    {"id": "underline", "joint": "light", "layer": "overlay", "line": {"from": [0, "h - 2"], "to": ["w", "h - 2"]}, "stroke": "$spoke.rule", "width": 3}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "a run of capabilities",
+        "seconds": 0.8,
+        "keys": [
+          {"at": 0, "joints": {"light": 0}},
+          {"at": 0.2, "joints": {"light": 0.9}},
+          {"at": 1, "joints": {"light": 0}}
+        ]
+      }
+    }
+  }
+}

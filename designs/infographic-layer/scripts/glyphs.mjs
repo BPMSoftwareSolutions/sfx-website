@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * The poster's glyphs whose shapes are computed (a scalloped badge, a dashed ring, a fan's blades, a graph's lines trimmed to its nodes, dot grids),
- * written into the poster-icons look (data/looks/poster-icons.json icons.glyphs), each in a 24-unit box, outline only, its ink the shapes' extent.
+ * and the site's own icons read where the site keeps them (src/views/icons.js, as site-<name>), written into the poster-icons look (data/looks/poster-icons.json icons.glyphs), each in a 24-unit box, outline only, its ink the shapes' extent.
  * Change a number here and run it again; the look keeps every other glyph as it is. --sheet draws every glyph of the look on a contact sheet in
  * Chrome, large and at the size a card draws it (throwaway images, written to the folder named).
  *
@@ -91,6 +91,81 @@ G.hub = { ink: [1.8, 22.2], shapes: [{ circle: [12, 12, 2.8] }, { circle: [4, 4,
 G.tensor = { ink: [3.3, 20.7], shapes: [{ path: 'M12 2l8.7 5v10L12 22l-8.7-5V7z' }, { path: 'M3.3 7L12 12l8.7-5M12 12v10' }, { path: 'M16.35 4.5L7.65 9.5M7.65 4.5l8.7 5M20.7 12L12 17M16.35 9.5v10M3.3 12L12 17M7.65 9.5v10' }] };
 G['server-stack'] = { ink: [2, 22], shapes: [2.2, 9.2, 16.2].flatMap((y) => [rect(2, y, 20, 5.6, 1.6), dot(5.8, y + 2.8), dot(9, y + 2.8), dot(12.2, y + 2.8)]) };
 G.target = { ink: [1.6, 21.6], shapes: [{ circle: [11.2, 12.8, 9.6] }, { circle: [11.2, 12.8, 5.4] }, { circle: [11.2, 12.8, 1.2] }, { path: 'M12 12L21.6 2.4M21.6 2.4h-3.6M21.6 2.4v3.6M18.4 5.6l-1.6-1.6' }] };
+
+// A gear's outline: n trapezoid teeth between the root radius ri and the tip radius ro, centred at (cx, cy); the hub hole is a circle of its own.
+const gear = (/** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ ro, /** @type {number} */ ri, /** @type {number} */ n, /** @type {number} */ hole) => {
+  const pt = 360 / n, pts = [];
+  for (let k = 0; k < n; k++) { const a = k * pt - 90; pts.push(P(cx, cy, ri, a - pt * 0.3), P(cx, cy, ro, a - pt * 0.17), P(cx, cy, ro, a + pt * 0.17), P(cx, cy, ri, a + pt * 0.3)); }
+  return [{ path: `M${pts.map(f).join('L')}z` }, ...(hole ? [{ circle: [cx, cy, hole] }] : [])];
+};
+// A closed outline from (u, v) points on an axis: u runs along it, v across it, the axis turned `deg` degrees about (12, 12).
+const axisPath = (/** @type {number[][]} */ uv, /** @type {number} */ deg) => {
+  const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+  return { path: `M${uv.map(([u, v]) => f([12 + u * c - v * s, 12 + u * s + v * c])).join('L')}z` };
+};
+// An open outline from (u, v) points, on the same axis as axisPath.
+const axisLine = (/** @type {number[][]} */ uv, /** @type {number} */ deg) => ({ path: axisPath(uv, deg).path.replace(/z$/, '') });
+G.tools = { ink: [2.2, 21.8], shapes: [
+  // hammer: handle bottom-left, head top-right
+  axisLine([[-10, 0], [3, 0]], -45), axisPath([[3, -3.8], [8.4, -3.8], [8.4, 3.8], [3, 3.8]], -45),
+  // wrench: handle bottom-right, open jaw top-left
+  axisLine([[-10, 0], [5, 0]], 225), axisLine([[5, -4.2], [9.6, -4.2], [10, -1.6], [7, -1.6], [7, 1.6], [10, 1.6], [9.6, 4.2], [5, 4.2]], 225)] };
+G['code-window'] = { ink: [1.5, 22.5], shapes: [rect(3.5, 12.4, 17, 8, 1.4), { path: 'M1.5 22.6h21' }, { path: 'M9.8 14.8l-2.1 2 2.1 2M14.2 14.8l2.1 2-2.1 2M13 14.2l-2 5.2' }, ...gear(12, 6, 4.6, 3.5, 6, 1.2)] };
+{ // three nodes, two lines trimmed to the nodes' edges: one at the left, two at the right
+  const n = [[4.6, 12], [19.4, 4.6], [19.4, 19.4]], r = 2.6, segs = [];
+  for (const b of [1, 2]) {
+    const dx = n[b][0] - n[0][0], dy = n[b][1] - n[0][1], L = Math.hypot(dx, dy), u = [dx / L, dy / L];
+    segs.push(`M${f([n[0][0] + u[0] * r, n[0][1] + u[1] * r])}L${f([n[b][0] - u[0] * r, n[b][1] - u[1] * r])}`);
+  }
+  G['share-nodes'] = { ink: [2, 22], shapes: [...n.map(([x, y]) => ({ circle: [x, y, r] })), { path: segs.join('') }] };
+}
+G['bulb-check'] = { ink: [2.2, 21.8], shapes: [{ path: 'M9 16.8c0-2.4-3-3.4-3-6.9a6 6 0 0 1 12 0c0 3.5-3 4.5-3 6.9z' }, { path: 'M9.6 19.8h4.8M10.6 22.4h2.8' }, { path: 'M9.2 10.6l2 2.1 3.8-4.2' },
+  { path: 'M12 0.8v1.8M5.4 3.2l1.3 1.3M18.6 3.2l-1.3 1.3M2.2 9.8h1.8M20 9.8h1.8' }] };
+G['cog-doc'] = { ink: [1.8, 22], shapes: [{ path: 'M13.6 3h5.2l3.2 3.4V21a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-8.6M18.8 3v3.4H22M11.6 15.6H19M11.6 19H19' }, ...gear(7, 7, 5.4, 4.2, 6, 1.6)] };
+G['laptop-cog'] = { ink: [1.5, 22.5], shapes: [rect(3, 10.5, 18, 9.5, 1.4), { path: 'M1.5 22.5h21' }, ...gear(12, 15.25, 3.7, 2.6, 6, 0),
+  { path: 'M8 10.5V7M12 10.5V4.6M16 10.5V7' }, { circle: [8, 5.6, 1.2] }, { circle: [12, 3.2, 1.2] }, { circle: [16, 5.6, 1.2] }] };
+
+// The site's own icons (src/views/icons.js), read where the site keeps them, so a slide about SideFX draws SideFX's icons: each one site-<name>,
+// its shapes the icon's own circles, rectangles and paths, its ink their horizontal extent. A change to the site's icon is taken by running this again.
+/** The x of every point a path passes through (its ends, and a curve's handles). @param {string} d */
+const pathXs = (d) => {
+  /** @type {number[]} */
+  const xs = [];
+  let x = 0, y = 0, sx = 0;
+  for (const [, c, nums] of d.matchAll(/([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g)) {
+    const n = (nums.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/g) ?? []).map(Number), rel = c === c.toLowerCase(), C = c.toUpperCase();
+    if (C === 'Z') { x = sx; continue; }
+    const size = /** @type {Record<string, number>} */ ({ M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7 })[C];
+    for (let i = 0; i + size <= n.length; i += size) {
+      const g = n.slice(i, i + size);
+      if (C === 'H') x = rel ? x + g[0] : g[0];
+      else if (C === 'V') y = rel ? y + g[0] : g[0];
+      else if (C === 'A') { x = rel ? x + g[5] : g[5]; y = rel ? y + g[6] : g[6]; }
+      else {
+        for (let k = 0; k < size - 2; k += 2) xs.push(rel ? x + g[k] : g[k]);
+        x = rel ? x + g[size - 2] : g[size - 2]; y = rel ? y + g[size - 1] : g[size - 1];
+      }
+      if (C === 'M' && i === 0) sx = x;
+      xs.push(x);
+    }
+  }
+  return xs;
+};
+{
+  const { icon } = await import(pathToFileURL(path.join(ROOT, 'src/views/icons.js')).href);
+  const attrs = (/** @type {string} */ s) => Object.fromEntries([...s.matchAll(/([a-z-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+  for (const name of ['target', 'doc', 'agent', 'receipt', 'gate', 'check']) {
+    const shapes = [], xs = [];
+    for (const [, tag, rest] of String(icon(name)).matchAll(/<(circle|rect|path)\b([^>]*)\/>/g)) {
+      const a = attrs(rest);
+      if (tag === 'circle') { const [cx, cy, r] = [a.cx, a.cy, a.r].map(Number); shapes.push({ circle: [cx, cy, r] }); xs.push(cx - r, cx + r); }
+      else if (tag === 'rect') { const [x, y, w, h] = [a.x, a.y, a.width, a.height].map(Number); shapes.push(rect(x, y, w, h, Number(a.rx ?? 0))); xs.push(x, x + w); }
+      else { shapes.push({ path: a.d }); xs.push(...pathXs(a.d)); }
+    }
+    if (!shapes.length) throw new Error(`the site's icon ${name} has no circle, rectangle or path`);
+    G[`site-${name}`] = { ink: [r2(Math.min(...xs)), r2(Math.max(...xs))], shapes };
+  }
+}
 
 // Each computed glyph replaces its line in the look, so the rest of the file stays as it is written.
 const lines = fs.readFileSync(F, 'utf8').split('\n');
