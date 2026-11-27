@@ -432,7 +432,7 @@ class Scene extends GL {
 	/* The share a thing stands at now: on a trace (its trace), its dim only while another option of that choice someone opened plays (a page
 	 * that opens one tells the scene, sl-show), full while its own plays or none is open; else its dim (scene contract, thing trace). */
 	dimOf(t) {
-		if (!t.trace) return t.dim;
+		if (!t.trace?.choice) return t.dim;
 		const now = this.made && this.made[t.trace.choice];
 		return now === undefined || t.trace.options.includes(now) ? undefined : t.dim;
 	}
@@ -1314,9 +1314,10 @@ try {
 	// beside: where the open card ends over the canvas, so what a run's card frames stands clear of it.
 	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { keep('follow', false); press(); showFollow(); }, onPick: (id) => pickThing(id), onOpen: (opens) => {
 		// A page that holds the scene plays the trace a button opens (it takes sl-open); on its own the scene chooses it and plays it from its start.
-		const e = new CustomEvent('sl-open', { detail: { choice: opens.choice, option: opens.option }, cancelable: true });
+		const e = new CustomEvent('sl-open', { detail: opens, cancelable: true });
 		figure.dispatchEvent(e);
 		if (e.defaultPrevented) return;
+		if (!opens.choice) { seek(0); setPlaying(!calm()); return; }
 		const o = TIME.choices.find((x) => x.id === opens.choice)?.options.find((y) => y.id === opens.option);
 		scene.choose(opens.choice, opens.option); answered.add(opens.choice); given[opens.choice] = opens.option;
 		if (o) seek(scene.path.played(o.from));

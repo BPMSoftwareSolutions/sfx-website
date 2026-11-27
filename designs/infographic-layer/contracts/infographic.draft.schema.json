@@ -176,6 +176,13 @@
             "pattern": "^([a-z][a-z0-9-]{0,31})?$",
             "description": "The prefix its ids take here (default: its id). An empty prefix preserves the placed poster's thing ids and trace links for another edition."
           },
+          "onEachPlacement": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 400,
+            "items": { "$ref": "#/$defs/thing", "required": ["object", "box"] },
+            "description": "Things drawn over each direct placement of the referenced infographic, in that placement’s local coordinates. Each generated id is the thing id followed by the placement alias (or its infographic id). An empty alias keeps the thing id. The outer placement then moves and prefixes everything together."
+          },
           "without": {
             "type": "array",
             "minItems": 1,

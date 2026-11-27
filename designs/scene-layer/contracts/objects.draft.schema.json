@@ -17,6 +17,7 @@
   "$defs": {
     "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
     "unit": { "type": "number", "minimum": 0, "maximum": 1, "description": "A share from 0 to 1." },
+    "boundedJointValue": { "type": "number", "minimum": -1000, "maximum": 1000 },
     "vec3": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -1000, "maximum": 1000 }, "description": "An x, y and z in the object's own units (meters), y up, the front facing +z." },
     "dim3": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "description": "An extent along x, y and z in the object's own units, more than zero." },
     "type": {
@@ -100,12 +101,13 @@
         "type": { "enum": ["revolute", "prismatic", "scale", "light"], "description": "revolute turns about its axis, in degrees; prismatic slides along it, in the object's own units; scale grows what it carries about its pivot across the plane its axis is normal to, its value a size against its home's; light moves nothing and shows the parts it carries (only those) as much as its value says, 0 none to 1 whole (a 2D type's joints: designs/infographic-layer)." },
         "axis": { "enum": ["x", "y", "z", "-x", "-y", "-z"] },
         "at": { "$ref": "#/$defs/vec3", "description": "The pivot, at home." },
-        "min": { "type": "number", "minimum": -1000, "maximum": 1000 },
-        "max": { "type": "number", "minimum": -1000, "maximum": 1000 },
-        "home": { "type": "number", "minimum": -1000, "maximum": 1000 },
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "home": { "type": "number" },
         "parts": { "type": "array", "items": { "$ref": "#/$defs/part" }, "description": "The parts it carries, declared where they stand at home: none, when it carries only the joints below it." }
       },
       "allOf": [
+        { "description": "Revolute joint angles accumulate across full turns. Other joint values keep their scene-unit bounds.", "if": { "properties": { "type": { "not": { "const": "revolute" } } } }, "then": { "properties": { "min": { "$ref": "#/$defs/boundedJointValue" }, "max": { "$ref": "#/$defs/boundedJointValue" }, "home": { "$ref": "#/$defs/boundedJointValue" } } } },
         { "if": { "properties": { "type": { "const": "light" } } }, "then": { "not": { "anyOf": [{ "required": ["axis"] }, { "required": ["at"] }] } }, "else": { "required": ["axis", "at"] } }
       ]
     },
@@ -126,7 +128,7 @@
             "required": ["at", "joints"],
             "properties": {
               "at": { "$ref": "#/$defs/unit" },
-              "joints": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "type": "number", "minimum": -1000, "maximum": 1000 } }
+              "joints": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "type": "number" }, "description": "Each value is in its named joint’s units and is checked against that joint’s declared range." }
             }
           },
           "description": "From at 0 to at 1, in order."

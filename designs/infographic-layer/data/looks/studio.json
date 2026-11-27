@@ -6,6 +6,10 @@
   "about": "The Learning Studio's measured theme, read where it lives (src/policy/learning-diagram-theme.json), so a Reveal flow draws here as it does in the studio today.",
   "tokens": [
     { "from": "src/policy/learning-diagram-theme.json" },
+    { "set": {
+      "credit": {"disc": "#FFFFFF", "ink": "#1C4F9C", "glow": "#7FC4F5"},
+      "drop": {"blur": 7, "y": 4, "color": "#23324F", "opacity": 0.16}
+    } },
     { "set": { "canvas": { "backdropShare": 1 }, "sheet": {
       "margin": 56, "gutter": 44, "pad": 34, "header": 168,
       "panel": { "radius": 22, "fill": "#131a26", "stroke": "#2e3d57", "width": 1.6 },

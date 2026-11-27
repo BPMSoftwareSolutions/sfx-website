@@ -296,8 +296,12 @@ export function reliefScene(L, X, time, base, S) {
   /** A canvas point as the world has it on the page, at a height above the page in canvas units. @param {number[]} p @param {number} z */
   const onPage = (p, z) => [r4((p[0] - X.W / 2) / unit), r4(foot + (X.H - p[1]) / unit), r4(R.gap + z / unit)];
   // A part off the picked trace dims as it does on the Flat drawing (the app's projection's rule).
-  const choice = time.scene.choices[0]?.options.length > 1 ? time.scene.choices[0].id : undefined, only = X.flows.length === 1 ? X.flows[0].id : undefined;
-  const offTrace = (/** @type {any} */ t) => (!t.on ? {} : X.together ? (t.on.length ? {} : { dim: X.look.dim }) : choice ? { dim: X.look.dim, trace: { choice, options: t.on } } : only && !t.on.includes(only) ? { dim: X.look.dim } : {});
+  const choice = base.choices?.[0]?.id;
+  const offTrace = (/** @type {any} */ t) => {
+    if (!t.on) return {};
+    if (!t.on.length) return { dim: X.look.dim };
+    return { trace: { ...(choice ? { choice } : {}), options: t.on }, ...(choice ? { dim: X.look.dim } : {}) };
+  };
   // The faces a print track changes, by thing: a piece showing one names it, so the words printed there show on it.
   const printed = new Set(time.scene.tracks.filter((/** @type {any} */ x) => x.print !== undefined).map((/** @type {any} */ x) => `${x.print}|${x.face}`));
   const facesOf = (/** @type {any} */ p) => (p.text ? [p.text.face] : p.row ? [p.row.words.face, ...(p.row.detail ? [p.row.detail.face] : [])] : []);

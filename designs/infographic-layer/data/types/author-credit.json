@@ -7,12 +7,12 @@
   "layer": "things",
   "faces": [{"id": "label", "holds": "words", "required": true}, {"id": "role", "holds": "words"}, {"id": "picture", "holds": "artwork", "required": true}],
   "parts": [
-    {"id": "disc", "in": "photo", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 5"}, "fill": "$feature.white", "filter": "drop"},
+    {"id": "disc", "in": "photo", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 5"}, "fill": "$credit.disc", "filter": "drop"},
     {"id": "portrait", "in": "photo", "image": {"face": "picture", "fit": "cover"}},
-    {"id": "ring", "in": "photo", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2"}, "fill": "none", "stroke": "$feature.tones.navy.edge", "width": 3.5},
-    {"id": "role", "when": "role", "text": {"face": "role", "at": ["h * 1.22", "h * 0.38"], "size": "h * 0.21", "weight": 600, "color": "$feature.tones.navy.edge"}},
+    {"id": "ring", "in": "photo", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2"}, "fill": "none", "stroke": "$credit.ink", "width": 3.5},
+    {"id": "role", "when": "role", "text": {"face": "role", "at": ["h * 1.22", "h * 0.38"], "size": "h * 0.21", "weight": 600, "color": "$credit.ink"}},
     {"id": "name", "text": {"face": "label", "at": ["h * 1.22", "h * 0.8"], "size": "h * 0.4", "weight": 700, "color": "$header.title.color"}},
-    {"id": "ring-light", "in": "photo", "joint": "light", "layer": "overlay", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 2"}, "fill": "none", "stroke": "$feature.tones.navy.glow", "width": 6}
+    {"id": "ring-light", "in": "photo", "joint": "light", "layer": "overlay", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 + 2"}, "fill": "none", "stroke": "$credit.glow", "width": 6}
   ],
   "rig": {
     "joints": [{"id": "light", "label": "Highlight", "type": "light", "min": 0, "max": 1, "home": 0}],

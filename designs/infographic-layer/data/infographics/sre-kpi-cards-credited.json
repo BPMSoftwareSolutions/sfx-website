@@ -10,15 +10,9 @@
   "look": "sre-poster",
   "canvas": {"size": [2446, 2688]},
   "opening": false,
-  "placed": [{"infographic": "sre-kpi-cards", "at": [0, 0], "as": ""}],
-  "things": [
-    {"id": "credit-availability", "role": "note", "object": "author-credit", "box": [983, 810, 196, 50], "boxes": {"photo": [983, 810, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
-    {"id": "credit-budget", "role": "note", "object": "author-credit", "box": [2206, 810, 196, 50], "boxes": {"photo": [2206, 810, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
-    {"id": "credit-submissions", "role": "note", "object": "author-credit", "box": [983, 1706, 196, 50], "boxes": {"photo": [983, 1706, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
-    {"id": "credit-latency", "role": "note", "object": "author-credit", "box": [2206, 1706, 196, 50], "boxes": {"photo": [2206, 1706, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
-    {"id": "credit-headroom", "role": "note", "object": "author-credit", "box": [983, 2602, 196, 50], "boxes": {"photo": [983, 2602, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
-    {"id": "credit-burn", "role": "note", "object": "author-credit", "box": [2206, 2602, 196, 50], "boxes": {"photo": [2206, 2602, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}}
-  ],
+  "placed": [{"infographic": "sre-kpi-cards", "at": [0, 0], "as": "", "onEachPlacement": [
+    {"id": "credit", "role": "note", "object": "author-credit", "box": [983, 810, 196, 50], "boxes": {"photo": [983, 810, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}}
+  ]}],
   "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
   "time": {"autoplay": false, "loop": false, "captions": true}
 }

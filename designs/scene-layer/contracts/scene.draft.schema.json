@@ -678,20 +678,17 @@
         "opens": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["choice", "option"],
+          "required": ["option"],
           "properties": {
             "choice": { "$ref": "#/$defs/id", "x-ref": "choices" },
             "option": { "$ref": "#/$defs/id" }
           },
-          "description": "The trace this thing opens, as a slide's button does: the pointer over it lights that trace and turns to a hand, a press sinks it (its type's press action, held), and letting go springs it back (its release action) and plays that option of the choice from its start. Absent: a pick shows its card."
+          "description": "The trace this thing opens, as a slide's button does: the pointer over it lights that trace and turns to a hand, a press sinks it (its type's press action, held), and letting go springs it back (its release action) and opens that trace. A choice selects a playback branch. Without one the traces share a timeline. Absent: a pick shows its card."
         },
         "trace": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "choice",
-            "options"
-          ],
+          "required": ["options"],
           "properties": {
             "choice": {
               "$ref": "#/$defs/id",
@@ -708,7 +705,7 @@
               "description": "The options of that choice it lies on."
             }
           },
-          "description": "The traces it lies on, for a scene that plays one trace at a time: it stands at its dim, which it carries, while another option of the choice that someone opened plays (a page that holds the scene tells it which, as the Flat view's own pick does), and at full brightness while one of its own plays or none is open yet. Absent: it stands as its dim says on every option."
+          "description": "The traces that light this thing on hover or focus, including traces played together. A choice also dims it when another option is selected. Without a choice its resting brightness is its own dim."
         },
         "label": {
           "$ref": "#/$defs/words",

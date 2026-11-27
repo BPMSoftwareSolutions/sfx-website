@@ -10,13 +10,9 @@
   "look": "sre-poster",
   "canvas": {"size": [2446, 1792]},
   "opening": false,
-  "placed": [{"infographic": "sre-business-questions", "at": [0, 0], "as": ""}],
-  "things": [
-    {"id": "credit-submit", "role": "note", "object": "author-credit", "box": [983, 810, 196, 50], "boxes": {"photo": [983, 810, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
-    {"id": "credit-on-time", "role": "note", "object": "author-credit", "box": [2206, 810, 196, 50], "boxes": {"photo": [2206, 810, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
-    {"id": "credit-correct", "role": "note", "object": "author-credit", "box": [983, 1706, 196, 50], "boxes": {"photo": [983, 1706, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}},
-    {"id": "credit-recover", "role": "note", "object": "author-credit", "box": [2206, 1706, 196, 50], "boxes": {"photo": [2206, 1706, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}}
-  ],
+  "placed": [{"infographic": "sre-business-questions", "at": [0, 0], "as": "", "onEachPlacement": [
+    {"id": "credit", "role": "note", "object": "author-credit", "box": [983, 810, 196, 50], "boxes": {"photo": [983, 810, 50, 50]}, "label": "Sidney Jones", "faces": {"role": "Created by"}, "artwork": {"picture": {"asset": "author-sidney-jones"}}}
+  ]}],
   "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
   "time": {"autoplay": false, "loop": false, "captions": true}
 }

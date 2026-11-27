@@ -29,8 +29,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, loadLayer, problems, rigProblems, expand, timeOf, standingProblems, contracts, findings, recipeOps } from './layer.mjs';
-import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, galleryOf, stillOf, sheetStillOf } from './pages.mjs';
+import { DESIGN, ROOT, loadLayer, problems, rigProblems, expand, timeOf, standingProblems, contracts, findings, recipeOps, traceButton } from './layer.mjs';
+import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, galleryOf, stillOf, sheetStillOf, standing } from './pages.mjs';
 import { sceneOf } from './spatial.mjs';
 import { sheetOf, sheetProblems } from './sheet.mjs';
 import { withLayouts } from './layouts.mjs';
@@ -125,6 +125,26 @@ for (const id of holding) {
   switched += 1;
 }
 report('flows', flowFindings, `${switched} infographics with more than one flow, each also held the other way (one at a time, or all at once), both views, its page built`);
+// A Flat trace button and the drawing it lights must survive the relief projection when the flows share one timeline.
+const hoverFindings = [];
+let buttons = 0;
+for (const id of holding) {
+  if (!L.infographics[id].time?.opens) continue;
+  const X = standing(L, expand(L, id, { together: true }), 'relief');
+  const relief = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork, S);
+  const drawn = new Map(relief.things.map(t => [t.id, t]));
+  const targets = new Map(X.flows.map(f => [traceButton(X, f), f.id]));
+  for (const [target, trace] of targets) {
+    if (drawn.get(target)?.opens?.option !== trace) hoverFindings.push(`${id}: ${target} does not open ${trace} with all flows playing together`);
+  }
+  const thingIds = new Set(X.things.map(t => t.id));
+  const members = [...X.things.map(t => [t.id, t.on]), ...X.links.map(l => [thingIds.has(l.id) ? l.id + '-link' : l.id, l.on])];
+  for (const [key, on] of members) {
+    if (drawn.has(key) && JSON.stringify(drawn.get(key).trace?.options ?? []) !== JSON.stringify(on ?? [])) hoverFindings.push(`${id}: ${key} lights different traces in Flat and relief`);
+  }
+  buttons += targets.size;
+}
+report('trace hover', hoverFindings, `${buttons} Flat trace buttons and their drawn members in All at once relief`);
 // Every card picture's storyboard: held to its contract, and its picture's run, start, artwork and props as scripts/storyboard.mjs writes them.
 const boards = storyboards(L).filter((b) => named(b.name)), boardFindings = [];
 for (const b of boards) {

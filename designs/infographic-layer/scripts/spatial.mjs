@@ -22,6 +22,7 @@ import { sceneOf as standUp } from '../../../src/lib/infographic/spatial.js';
 import { wordsOn, tokenAt } from '../../../src/lib/infographic/draw.js';
 import * as scenes from '../../scene-layer/scripts/layer.mjs';
 import { figureOf } from '../../scene-layer/scripts/pages.mjs';
+import { traceButton } from './layer.mjs';
 import { standsInRelief, reliefScene } from './relief.mjs';
 
 /**
@@ -35,10 +36,10 @@ export function sceneOf(L, X, time, catalog, artwork, S = undefined) {
   if (relief && !S) throw new Error(`${X.id} stands in relief: its scene is made with the scene layer (S)`);
   const scene = relief ? reliefScene(L, X, time, base, S) : base;
   // A slide whose traces open from the things that end them (its time's opens): each such thing opens its trace in Spatial too, as on the Flat drawing.
-  const choice = time.scene.choices?.[0]?.id;
-  if (X.time?.opens && choice) for (const f of X.flows) {
-    const last = f.steps.flat().at(-1), end = X.links.find((/** @type {any} */ l) => l.id === last)?.to, t = scene.things.find((/** @type {any} */ x) => x.id === end);
-    if (t) t.opens = { choice, option: f.id };
+  const choice = scene.choices?.[0]?.id;
+  if (X.time?.opens && (choice || relief)) for (const f of X.flows) {
+    const end = traceButton(X, f), t = scene.things.find((/** @type {any} */ x) => x.id === end);
+    if (t) t.opens = { ...(choice ? { choice } : {}), option: f.id };
   }
   if (relief) return scene;
   const face = L.layer.spatial.figure, otherwise = L.layer.spatial.otherwise;

@@ -19,7 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { renderDiagram } from '../../../src/lib/learning-diagram.js';
-import { ROOT, BASE, ARTWORK_PATH, expand, timeOf, fill, stepWords, lookOf } from './layer.mjs';
+import { ROOT, BASE, ARTWORK_PATH, expand, timeOf, fill, stepWords, lookOf, traceButton } from './layer.mjs';
 import { drawSvg, dimOf, tokenAt, wordsOn } from './draw.mjs';
 import { spatialView } from './spatial.mjs';
 import { sheetOf } from './sheet.mjs';
@@ -63,11 +63,6 @@ ${switcher}    <p class="ig-badge">${esc(W.design)}</p>
     <p>${esc(about)}</p>
 ${back ? `    <p><a href="${BASE}">${esc(W.back)}</a></p>\n` : ''}  </header>`;
 
-/** The thing a trace ends at: the last of its links' far end. @param {any} X @param {string} id */
-const endOf = (X, id) => {
-  const f = X.flows.find((/** @type {any} */ x) => x.id === id), last = f?.steps.flat().at(-1);
-  return X.links.find((/** @type {any} */ l) => l.id === last)?.to ?? null;
-};
 /**
  * A drawing whose traces open from the things that end them (its time's opens), as a presentation's buttons: each such thing marked with the trace it
  * opens (every group of it), its first group a button the keyboard reaches and a screen reader names; and nothing dimmed, no trace picked at rest.
@@ -77,7 +72,7 @@ const opened = (svg, X, W, traceSelected) => {
   if (!X.time?.opens) return svg;
   let out = traceSelected ? svg : svg.replace(/ class="ig-part is-off"/g, ' class="ig-part"');
   for (const f of X.flows) {
-    const end = endOf(X, f.id);
+    const end = traceButton(X, f);
     if (!end) continue;
     let first = true;
     out = out.replace(new RegExp(`<g data-ig-thing="${end}"`, 'g'), (m) => {
