@@ -63,9 +63,9 @@ for (const id of Object.keys(L.infographics)) {
   const p = problems(L, id);
   if (p.length) { report(id, p, ''); continue; }
   holding.add(id);
-  const X = expand(L, id), time = timeOf(L, X), { flatOnly, ...scene } = sceneOf(L, X, time, S.catalog, S.artwork);
+  const X = expand(L, id), time = timeOf(L, X), { flatOnly, made = [], ...scene } = sceneOf(L, X, time, S.catalog, S.artwork, S);
   S.scenes[scene.id] = scene;
-  const spatial = scenes.problems(S, scene.id).map((/** @type {string} */ f) => `Spatial: ${f}`);
+  const spatial = [...made, ...scenes.problems(S, scene.id)].map((/** @type {string} */ f) => `Spatial: ${f}`);
   report(id, spatial, `${X.things.length} things, ${X.links.length} links, ${X.flows.length} traces over ${time.scene.time.seconds.toFixed(1)} s, ${time.scene.tracks.length} tracks, ${p.checked} references and moments; Spatial: ${scene.things.length} things as a scene, the scene layer's checks hold${flatOnly.length ? `; flat only, as no catalog the scene layer reads lists it: ${flatOnly.join(', ')}` : ''}`);
   pages.push(pageOf(L, id), stillOf(L, id));
 }
@@ -74,7 +74,7 @@ for (const id of Object.keys(L.infographics)) {
 for (const id of only.length ? [] : Object.keys(L.sheets)) {
   const p = sheetProblems(L, id);
   if (p.length) { report(`sheet ${id}`, p, ''); continue; }
-  const { X, time } = sheetOf(L, id), { flatOnly, ...scene } = sceneOf(L, /** @type {any} */ (X), time, S.catalog, S.artwork);
+  const { X, time } = sheetOf(L, id), { flatOnly, made: madeHere = [], ...scene } = sceneOf(L, /** @type {any} */ (X), time, S.catalog, S.artwork, S);
   S.scenes[scene.id] = scene;
   const spatial = scenes.problems(S, scene.id).map((/** @type {string} */ f) => `Spatial: ${f}`);
   const from = new Set(X.sheet.panels.map((q) => q.infographic));
@@ -91,7 +91,7 @@ for (const T of L.layer.themes.list) {
     if (!named(id) || own(L.infographics[id].look) || problems(L, id).length) continue;
     const X = expand(L, id, { theme: T.id }), file = `data/infographics/${id}.json in the ${T.id} theme`;
     themeFindings.push(...standingProblems(L, file, X));
-    const { flatOnly, ...scene } = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork);
+    const { flatOnly, made: madeHere = [], ...scene } = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork, S);
     S.scenes[scene.id] = scene;
     themeFindings.push(...scenes.problems(S, scene.id).map((/** @type {string} */ f) => `${file} Spatial: ${f}`));
     themed += 1;
@@ -100,7 +100,7 @@ for (const T of L.layer.themes.list) {
     if (own(L.sheets[id].look) || sheetProblems(L, id).length) continue;
     const { X, time } = sheetOf(L, id, { theme: T.id }), file = `data/sheets/${id}.json in the ${T.id} theme`;
     themeFindings.push(...standingProblems(L, file, X));
-    const { flatOnly, ...scene } = sceneOf(L, /** @type {any} */ (X), time, S.catalog, S.artwork);
+    const { flatOnly, made: madeHere = [], ...scene } = sceneOf(L, /** @type {any} */ (X), time, S.catalog, S.artwork, S);
     S.scenes[scene.id] = scene;
     themeFindings.push(...scenes.problems(S, scene.id).map((/** @type {string} */ f) => `${file} Spatial: ${f}`));
     themed += 1;
@@ -118,7 +118,7 @@ for (const id of holding) {
   if (X.flows.length < 2) continue;
   const file = `data/infographics/${id}.json ${together ? 'all at once' : 'one at a time'}`;
   flowFindings.push(...standingProblems(L, file, X));
-  const { flatOnly, ...scene } = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork);
+  const { flatOnly, made: madeHere = [], ...scene } = sceneOf(L, X, timeOf(L, X), S.catalog, S.artwork, S);
   S.scenes[scene.id] = scene;
   flowFindings.push(...scenes.problems(S, scene.id).map((/** @type {string} */ f) => `${file} Spatial: ${f}`));
   pages.push(pageOf(L, id, { together }));
@@ -162,7 +162,7 @@ for (const [diagram, list] of L2.flowLayouts) for (const y of list) {
     if (y.kind === 'sheet') built = sheetOf(L2, y.id, { theme: T.id }); else { const X = expand(L2, y.id, { theme: T.id }); built = { X, time: timeOf(L2, X) }; }
     // In its look's own theme its checks above drew it; in the other, it is drawn and held here.
     if (T.id !== own) layoutFindings.push(...standingProblems(L2, `${file} in the ${T.id} theme`, built.X));
-    const { flatOnly, ...scene } = sceneOf(L2, built.X, built.time, S.catalog, S.artwork);
+    const { flatOnly, made: madeHere = [], ...scene } = sceneOf(L2, built.X, built.time, S.catalog, S.artwork, S);
     S.scenes[scene.id] = scene;
     layoutFindings.push(...scenes.problems(S, scene.id).map((/** @type {string} */ f) => `${file} in the ${T.id} theme, Spatial: ${f}`));
   }

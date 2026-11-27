@@ -398,7 +398,7 @@ function standing(u, sameTime) {
 	let at = clock, on = playing;
 	if (shown === 'spatial' && sceneFigure) { const back = {}; sceneFigure.dispatchEvent(new CustomEvent('sl-hide', { detail: back })); if (typeof back.at === 'number') { at = back.at; on = Boolean(back.playing); } }
 	const here = new URL(location.href);
-	for (const k of ['trace', 'view', 'layout', 'embed', 'flows']) { const v = here.searchParams.get(k); if (v !== null && !u.searchParams.has(k)) u.searchParams.set(k, v); }
+	for (const k of ['trace', 'view', 'layout', 'embed', 'flows', 'stand']) { const v = here.searchParams.get(k); if (v !== null && !u.searchParams.has(k)) u.searchParams.set(k, v); }
 	if (trace && choice) u.searchParams.set('trace', trace);
 	if (shown === 'spatial') u.searchParams.set('view', 'spatial');
 	if (sameTime) u.searchParams.set('t', String(Math.round(at * 1000) / 1000));

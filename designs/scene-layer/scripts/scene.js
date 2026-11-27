@@ -138,64 +138,104 @@ async function loadImages(urls) {
 
 /* A scene drawn from a drawing (scene.drawing: a Flat drawing stood in relief) shows the drawing's pieces: each an SVG its source serves, drawn here once
  * at its size and cut to its own outline (the smallest box that holds every pixel it paints), with the faces its words are set in (the page's own
- * @font-face, for every family it names) and the artwork it shows held inside it, as an SVG drawn as an image reaches for nothing outside itself. */
+ * @font-face, for every family it names) and the artwork it shows held inside it, as an SVG drawn as an image reaches for nothing outside itself. A
+ * piece whose face a print track changes is drawn again with the words printed there (as the Flat drawing sets them in place: every element the
+ * drawing marks as that face's words), once for each set of words, ahead for the words the scene prints and otherwise when first asked for. */
 let PIECES = new Map();
-async function loadDrawing(src) {
-	const reply = await fetch(src);
-	if (!reply.ok) throw new Error(src + ': ' + reply.status);
-	const { pieces } = await reply.json();
-	const asData = (blob) => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = fail; r.readAsDataURL(blob); });
-	const held = new Map(), hold = (url) => {
-		if (!held.has(url)) held.set(url, fetch(url).then((x) => { if (!x.ok) throw new Error(url + ': ' + x.status); return x.blob(); }).then(asData));
-		return held.get(url);
-	};
-	const rules = [];
-	for (const sheet of document.styleSheets) { let list = []; try { list = Array.from(sheet.cssRules); } catch (e) { continue; } for (const r of list) if (r instanceof CSSFontFaceRule) rules.push(r); }
-	const unquote = (v) => v.replace(/&#39;|&quot;|['"]/g, '').trim();
-	const facesOf = new Map(), facesFor = (families) => {
-		const key = families.join('|');
-		if (!facesOf.has(key)) facesOf.set(key, Promise.all(rules.filter((r) => families.includes(unquote(r.style.getPropertyValue('font-family')))).map(async (r) => {
+const DRAWN = new Map();
+let FACE_MARK = null;
+const asData = (blob) => new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = fail; r.readAsDataURL(blob); });
+const heldUrls = new Map(), hold = (url) => {
+	if (!heldUrls.has(url)) heldUrls.set(url, fetch(url).then((x) => { if (!x.ok) throw new Error(url + ': ' + x.status); return x.blob(); }).then(asData));
+	return heldUrls.get(url);
+};
+const unquote = (v) => v.replace(/&#39;|&quot;|['"]/g, '').trim();
+const facesHeld = new Map();
+function facesFor(families) {
+	const key = families.join('|');
+	if (!facesHeld.has(key)) {
+		const rules = [];
+		for (const sheet of document.styleSheets) { let list = []; try { list = Array.from(sheet.cssRules); } catch (e) { continue; } for (const r of list) if (r instanceof CSSFontFaceRule) rules.push(r); }
+		facesHeld.set(key, Promise.all(rules.filter((r) => families.includes(unquote(r.style.getPropertyValue('font-family')))).map(async (r) => {
 			const m = /url\(["']?([^"')]+)["']?\)/.exec(r.style.getPropertyValue('src'));
 			if (!m) return '';
 			const data = await hold(new URL(m[1], (r.parentStyleSheet && r.parentStyleSheet.href) || location.href).href);
 			const said = ['font-family', 'font-style', 'font-weight', 'font-stretch', 'unicode-range'].map((k) => { const v = r.style.getPropertyValue(k); return v ? k + ':' + v + ';' : ''; }).join('');
 			return '@font-face{' + said + 'src:url(' + data + ')}';
 		})).then((list) => list.join('')));
-		return facesOf.get(key);
-	};
+	}
+	return facesHeld.get(key);
+}
+/* A piece's SVG with everything it reaches for held inside it. */
+async function prepare(svg) {
+	for (const url of new Set([...svg.matchAll(/href="([^"#][^"]*)"/g)].map((m) => m[1]))) {
+		const data = await hold(new URL(url.replace(/&amp;/g, '&'), location.href).href);
+		svg = svg.split('href="' + url + '"').join('href="' + data + '"');
+	}
+	if (/<text\b/.test(svg)) {
+		const named = /font-family="([^"]*)"/.exec(svg), css = named ? await facesFor(named[1].split(',').map(unquote).filter(Boolean)) : '';
+		if (css) svg = svg.replace(/(<svg\b[^>]*>)/, '$1<style>' + css + '</style>');
+	}
+	return svg;
+}
+/* A piece drawn at its size and cut to its outline: { image, crop } (the crop's share of its box), or null when it paints nothing. */
+async function rasterize(svg, px) {
+	const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), image = new Image();
+	image.src = url;
+	try { await image.decode(); } finally { URL.revokeObjectURL(url); }
+	const [w, h] = px, c = document.createElement('canvas');
+	c.width = w; c.height = h;
+	const g = c.getContext('2d', { willReadFrequently: true });
+	g.drawImage(image, 0, 0, w, h);
+	const a = g.getImageData(0, 0, w, h).data;
+	let x0 = w, y0 = h, x1 = -1, y1 = -1;
+	for (let y = 0; y < h; y++) {
+		const row = y * w * 4;
+		for (let x = 0; x < w; x++) if (a[row + x * 4 + 3] > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+	}
+	if (x1 < 0) return null;
+	x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(w - 1, x1 + 1); y1 = Math.min(h - 1, y1 + 1);
+	const cut = document.createElement('canvas');
+	cut.width = x1 - x0 + 1; cut.height = y1 - y0 + 1;
+	cut.getContext('2d').drawImage(c, x0, y0, cut.width, cut.height, 0, 0, cut.width, cut.height);
+	return { image: cut, crop: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h] };
+}
+/* The key of a piece with some of its faces' words printed. */
+const printedKey = (key, said) => key + '\u0001' + JSON.stringify(said);
+/* A piece drawn again with words printed on its faces ({ face: words }), as the Flat drawing sets them: each element marked as that face's words. */
+async function redraw(key, said) {
+	const raw = DRAWN.get(key);
+	if (!raw || !FACE_MARK) return null;
+	const doc = new DOMParser().parseFromString(raw.svg, 'image/svg+xml');
+	for (const [face, words] of Object.entries(said)) for (const el of doc.querySelectorAll('[' + FACE_MARK + '="' + CSS.escape(face) + '"]')) el.textContent = words;
+	const drawn = await rasterize(new XMLSerializer().serializeToString(doc), raw.px);
+	return drawn && Object.assign(drawn, { box: raw.box });
+}
+async function loadDrawing(src, together) {
+	const reply = await fetch(src);
+	if (!reply.ok) throw new Error(src + ': ' + reply.status);
+	const { pieces, faces } = await reply.json();
+	FACE_MARK = faces || null;
 	const out = new Map(), queue = Object.entries(pieces);
 	// A few at a time, so the images being drawn never hold more than a few pieces' pixels at once.
 	const one = async ([key, p]) => {
-		let svg = p.svg;
-		for (const url of new Set([...svg.matchAll(/href="([^"#][^"]*)"/g)].map((m) => m[1]))) {
-			const data = await hold(new URL(url.replace(/&amp;/g, '&'), location.href).href);
-			svg = svg.split('href="' + url + '"').join('href="' + data + '"');
-		}
-		if (/<text\b/.test(svg)) {
-			const named = /font-family="([^"]*)"/.exec(svg), css = named ? await facesFor(named[1].split(',').map(unquote).filter(Boolean)) : '';
-			if (css) svg = svg.replace(/(<svg\b[^>]*>)/, '$1<style>' + css + '</style>');
-		}
-		const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })), image = new Image();
-		image.src = url;
-		try { await image.decode(); } finally { URL.revokeObjectURL(url); }
-		const [w, h] = p.px, c = document.createElement('canvas');
-		c.width = w; c.height = h;
-		const g = c.getContext('2d', { willReadFrequently: true });
-		g.drawImage(image, 0, 0, w, h);
-		const a = g.getImageData(0, 0, w, h).data;
-		let x0 = w, y0 = h, x1 = -1, y1 = -1;
-		for (let y = 0; y < h; y++) {
-			const row = y * w * 4;
-			for (let x = 0; x < w; x++) if (a[row + x * 4 + 3] > 2) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
-		}
-		if (x1 < 0) return;
-		x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(w - 1, x1 + 1); y1 = Math.min(h - 1, y1 + 1);
-		const cut = document.createElement('canvas');
-		cut.width = x1 - x0 + 1; cut.height = y1 - y0 + 1;
-		cut.getContext('2d').drawImage(c, x0, y0, cut.width, cut.height, 0, 0, cut.width, cut.height);
-		out.set(key, { image: cut, crop: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h] });
+		const svg = await prepare(p.svg);
+		DRAWN.set(key, { svg, px: p.px, box: p.box });
+		const drawn = await rasterize(svg, p.px);
+		if (drawn) out.set(key, Object.assign(drawn, { box: p.box }));
 	};
-	await Promise.all(Array.from({ length: SP.lighting.solid.drawing.together }, async () => { while (queue.length) await one(queue.shift()); }));
+	await Promise.all(Array.from({ length: together }, async () => { while (queue.length) await one(queue.shift()); }));
+	// Every set of words the scene prints on a drawing's face, drawn ahead.
+	const ahead = [];
+	for (const x of SC.tracks) {
+		if (x.words === undefined) continue;
+		const t = SC.things.find((y) => y.id === x.print), type = t && TY[t.object];
+		if (!type) continue;
+		for (const p of [...type.parts, ...type.rig.joints.flatMap((j) => j.parts)]) if (p.words && p.words.includes(x.face)) ahead.push([p.drawing, { [x.face]: x.words }]);
+	}
+	await Promise.all(Array.from({ length: together }, async () => {
+		while (ahead.length) { const [key, said] = ahead.shift(), k = printedKey(key, said); if (!out.has(k)) { const d = await redraw(key, said); if (d) out.set(k, d); } }
+	}));
 	return out;
 }
 
@@ -340,7 +380,7 @@ class Scene extends GL {
 		this.kits = new Map(); this.prints = new Map(); this.font = window.getComputedStyle(document.body).fontFamily;
 		this.artwork = artwork;
 		// The pieces a scene drawn from a drawing shows (scene.drawing), each cut to its outline (loadDrawing), for the engine's drawing parts.
-		this.pieces = PIECES;
+		this.pieces = PIECES; this.redrawing = new Set();
 		this.labels = new Map($$('[data-sl-label]', host).map((e) => [e.getAttribute('data-sl-label'), e]));
 		this.readout = $('[data-sl-readout]', host);
 		this.made = {}; this.path = TIME.path(this.made); this.p = 0; this.state = this.path.at(this.path.authored(0));
@@ -356,6 +396,22 @@ class Scene extends GL {
 		gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y) => this.pickAt(x, y), (x, y) => this.hover(x, y), (x, y) => this.press(x, y));
 	}
 	onResize() { this.measureRoom(); if (this.following) this.aim(true); }
+	/* A compiled part's shape as it stands now: a drawing part whose faces a print track has printed shows its piece drawn with those words (with
+	 * Captions off, words said as a caption stand blank), drawn the first time they are asked for; till then, as it was. */
+	meshNow(q, id) {
+		const p = q.part;
+		if (!p.words) return q.mesh;
+		const said = {};
+		let any = false;
+		for (const f of p.words) { const pr = this.state.printing[id + '|' + f]; if (pr && pr.words !== undefined) { said[f] = pr.said && !captionsOn ? '' : pr.words; any = true; } }
+		if (!any) return q.mesh;
+		const key = printedKey(p.drawing, said);
+		if (!PIECES.has(key)) {
+			if (!this.redrawing.has(key)) { this.redrawing.add(key); redraw(p.drawing, said).then((d) => { if (d) PIECES.set(key, d); this.request(); }).catch((err) => console.error(err)); }
+			return q.mesh;
+		}
+		return this.mesh('drawing', key);
+	}
 	/* The room the panels over the canvas leave the camera: the layer's room at the top, the bottom and the sides, and, on a canvas wide enough, the
 	 * room left of the readout, where it stands. */
 	measureRoom() {
@@ -385,6 +441,9 @@ class Scene extends GL {
 		if (cache.has(id)) return cache.get(id);
 		const t = this.things.get(id), placed = state.place[id];
 		let m = model(placed ? placed.at : t.at, sizeOf(t.scale), [0, (placed ? placed.facing : t.facing || 0) * RAD, 0]);
+		// As far below its place as its rise channel says (a Flat tween's rise: it rises into place).
+		const rise = state.opacity && state.opacity[id + '|rise'];
+		if (rise) m = mul(model([0, -rise, 0], [1, 1, 1]), m);
 		if (t.on) m = mul(this.worldOf(t.on, state, cache), m);
 		cache.set(id, m);
 		return m;
@@ -405,7 +464,7 @@ class Scene extends GL {
 		const key = id + '|' + JSON.stringify(tintRef || null) + '|' + (dim ?? 1) + '|' + lit;
 		if (!this.kits.has(key)) {
 			const type = TY[id], tint = colorOf(tintRef || SP.tints[0], P[SP.tints[0]]), k = dim ?? 1;
-			const compile = (list) => expand(list).map((p) => ({ mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: partColor(p, tint).map((c) => c * k), glow: (p.glow || 0) * k, dim: k, hot: lit }));
+			const compile = (list) => expand(list).map((p) => ({ part: p, mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: partColor(p, tint).map((c) => c * k), glow: (p.glow || 0) * k, dim: k, hot: lit }));
 			this.kits.set(key, { tint, parts: compile(type.parts), joints: new Map(type.rig.joints.map((j) => [j.id, compile(j.parts)])) });
 		}
 		return this.kits.get(key);
@@ -474,15 +533,15 @@ class Scene extends GL {
 			for (const t of SC.things) {
 				if (!!t.ground !== under) continue;
 				// How much of it shows (a fade with no face: the whole thing, as a Flat tween shows it), and each light joint's parts at its value.
-				const show = clamp(st.opacity[t.id + '|'] ?? 1, 0, 1);
+				const show = clamp(st.opacity[t.id + '|show'] ?? 1, 0, 1), drawn = clamp(st.opacity[t.id + '|draw'] ?? 1, 0, 1);
 				if (show <= 0.001) continue;
 				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, this.dimOf(t), this.onHot(t.id) ? LY.flow.hot : 0), values = this.poseOf(t);
-				for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow, show < 1 ? show : undefined, p.dim, p.hot);
+				for (const p of kit.parts) this.draw(this.meshNow(p, t.id), mul(m, p.m), p.color, p.glow, show < 1 ? show : undefined, p.dim, p.hot, p.part.reveal ? { drawn, reveal: p.part.reveal } : undefined);
 				for (const j of type.rig.joints) {
 					const a = show * (j.type === 'light' ? clamp(values && values[j.id] != null ? values[j.id] : j.home, 0, 1) : 1);
 					if (a <= 0.001) continue;
 					const jm = mul(m, this.chainOf(type.rig, values, j.id));
-					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow, a < 1 ? a : undefined, p.dim, p.hot);
+					for (const p of kit.joints.get(j.id)) this.draw(this.meshNow(p, t.id), mul(jm, p.m), p.color, p.glow, a < 1 ? a : undefined, p.dim, p.hot, p.part.reveal ? { drawn, reveal: p.part.reveal } : undefined);
 				}
 				for (const f of type.faces || []) {
 					const key = t.id + '|' + f.id, timed = st.printing[key];
@@ -1223,7 +1282,7 @@ const soundFrame = () => {
 };
 try {
 	const artwork = await loadImages(D.artwork);
-	if (SC.drawing) PIECES = await loadDrawing(SC.drawing.src);
+	if (SC.drawing) PIECES = await loadDrawing(SC.drawing.src, SP.lighting.solid.drawing.together);
 	// beside: where the open card ends over the canvas, so what a run's card frames stands clear of it.
 	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { keep('follow', false); press(); showFollow(); }, onPick: (id) => pickThing(id), onOpen: (opens) => {
 		// A page that holds the scene plays the trace a button opens (it takes sl-open); on its own the scene chooses it and plays it from its start.

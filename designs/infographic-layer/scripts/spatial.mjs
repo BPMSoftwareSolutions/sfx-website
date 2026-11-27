@@ -10,7 +10,8 @@
  * written.
  *
  *   import { sceneOf, spatialView } from './spatial.mjs';
- *   sceneOf(L, X, time, catalog, artwork)   the scene an expanded infographic stands as
+ *   sceneOf(L, X, time, catalog, artwork, S)   the scene an expanded infographic stands as (S, the scene layer, for one that stands in relief: its
+ *                                              types are made into S.catalog, and what the objects contract finds in them comes back as made)
  *   spatialView(L, X, time)                  { figure, data, scripts, found, flatOnly }: the scene layer's figure of it, for the infographic's page,
  *                                            or what the scene layer finds in it
  *
@@ -28,7 +29,12 @@ import { standsInRelief, reliefScene } from './relief.mjs';
  * (data/layer.json spatial figure).
  * @param {any} L @param {any} X @param {any} time @param {Record<string, any>} catalog @param {Record<string, any>} artwork
  */
-export function sceneOf(L, X, time, catalog, artwork) {
+export function sceneOf(L, X, time, catalog, artwork, S = undefined) {
+  // An infographic in relief stands as its own Flat drawing (scripts/relief.mjs).
+  if (standsInRelief(L, X)) {
+    if (!S) throw new Error(`${X.id} stands in relief: its scene is made with the scene layer (S)`);
+    return reliefScene(L, X, time, standUp(L, X, time, catalog, artwork), S);
+  }
   const scene = standUp(L, X, time, catalog, artwork), face = L.layer.spatial.figure, otherwise = L.layer.spatial.otherwise;
   // An infographic that stands upright (its spatial.stand: a slide) stands as a page on the floor (data/layer.json spatial.stands): every thing on
   // the page where the Flat layout has it, facing the viewer, its links running along the page, and the scene opening on the page's face.
@@ -115,7 +121,7 @@ function printWords(L, X, scene, S) {
  */
 export function spatialView(L, X, time) {
   const S = scenes.loadLayer(), R = standsInRelief(L, X);
-  const { flatOnly, ...scene } = R ? reliefScene(L, X, time, standUp(L, X, time, S.catalog, S.artwork), S) : sceneOf(L, X, time, S.catalog, S.artwork);
+  const { flatOnly, made = [], ...scene } = sceneOf(L, X, time, S.catalog, S.artwork, S);
   // The theme's colors laid over the scene layer's palette by name (its ground, floor, grid, rim ...), so both views stand on one ground.
   const T = L.layer.themes.list.find((/** @type {any} */ x) => x.id === (X.look.theme ?? 'dark')), rgb = (/** @type {string} */ hex) => [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1000) / 1000);
   if (T.spatial.palette) S.spatial = { ...S.spatial, palette: { ...S.spatial.palette, ...Object.fromEntries(Object.entries(T.spatial.palette).map(([name, hex]) => [name, rgb(/** @type {string} */ (hex))])) } };
@@ -129,13 +135,9 @@ export function spatialView(L, X, time) {
     S.spatial = { ...S.spatial, edges: { ...S.spatial.edges, states: { ...S.spatial.edges.states, ...states }, focus: { ...S.spatial.edges.focus, ...focus } } };
     if (S.layer.solid) S.layer.solid = { ...S.layer.solid, light: { ...S.layer.solid.light, fade: { rgb: stand.fade } } };
   }
-  /** @type {string[]} */
-  const made = [];
   if (R) {
     // A drawing in relief: its words are its drawing's, its parts fade toward its page, and its key light comes the way its painted shadows fall.
     if (S.layer.solid) { const light = S.layer.solid.light; S.layer.solid = { ...S.layer.solid, light: { ...light, fade: { rgb: R.fade }, key: { ...light.key, direction: R.light.direction, shadow: { ...light.key.shadow, bias: R.light.bias } } } }; }
-    // Each type made from the drawing holds the scene layer's objects contract, as a type in its catalog does.
-    for (const id of scene.objects) if (id.startsWith('relief-')) { S.sourceOf[id] = `the relief of ${X.id}`; made.push(...scenes.holdType(S.catalog[id], `the relief of ${X.id} ${id}`)); }
   } else printWords(L, X, scene, S);
   S.scenes[scene.id] = scene;
   const found = [...made, ...scenes.problems(S, scene.id)];

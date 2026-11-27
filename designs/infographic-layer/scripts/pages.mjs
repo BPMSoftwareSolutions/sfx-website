@@ -142,12 +142,16 @@ function pageData(L, X, time) {
   };
 }
 
+/** An expanded infographic standing as a stand of the layer's says (a review's ?stand), else as its own data says. @param {any} L @param {any} X @param {string | undefined} stand */
+export const standing = (L, X, stand) => (stand && Object.hasOwn(L.layer.spatial.stands ?? {}, stand) ? Object.assign(X, { ig: { ...X.ig, spatial: { ...(X.ig.spatial ?? {}), stand } } }) : X);
+
 /**
- * The page of an infographic that holds every check, in a theme, its flows one at a time or all at once (together; absent, as its time says).
- * @param {import('./layer.mjs').Layer} L @param {string} id @param {{ trace?: string, theme?: string, together?: boolean, embed?: boolean }} [options]
+ * The page of an infographic that holds every check, in a theme, its flows one at a time or all at once (together; absent, as its time says), and,
+ * for a review, standing in Spatial as another stand says (stand: ?stand=relief tries any infographic in relief without changing its data).
+ * @param {import('./layer.mjs').Layer} L @param {string} id @param {{ trace?: string, theme?: string, together?: boolean, embed?: boolean, stand?: string }} [options]
  */
 export function pageOf(L, id, options = {}) {
-  const X = expand(L, id, options), opens = Boolean(L.infographics[id]?.time?.together);
+  const X = standing(L, expand(L, id, options), options.stand), opens = Boolean(L.infographics[id]?.time?.together);
   // The flows as the viewer asked, where that is not how the infographic opens, stay on its address, so the theme and the view keep them; embedded
   // (as a workspace holds it, designs/workspace-layer), the page is the figure alone and its addresses keep that too.
   const asked = options.together === undefined || options.together === opens ? null : options.together ? 'all' : 'one';

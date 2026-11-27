@@ -521,12 +521,12 @@
             "relief": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["relief", "board", "foot", "page", "gap", "view", "fade", "margin", "resolution", "most", "depth", "standoff", "glows", "lift", "light"],
+              "required": ["relief", "board", "foot", "gap", "faces", "view", "fade", "margin", "resolution", "most", "depth", "standoff", "glows", "lift", "light"],
               "properties": {
                 "relief": { "const": true, "description": "The infographic's own Flat drawing stands on the page in relief (scripts/relief.mjs)." },
-                "board": { "type": "string", "minLength": 1, "description": "The object the page stands as: the scene layer's catalog type (a standing board)." },
-                "foot": { "type": "number", "minimum": 0, "maximum": 10, "description": "How high the page's bottom edge stands above the floor, in world units." },
-                "page": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "The page's width and height in canvas units as the board is made; a drawing of another size stands on it sized to its own." },
+                "board": { "type": "object", "additionalProperties": false, "required": ["object", "page", "size"], "properties": { "object": { "type": "string", "minLength": 1, "description": "The scene layer's catalog type the stand is made from (a standing board)." }, "page": { "type": "string", "minLength": 1, "description": "The body of its model that is its page: stretched to the drawing's shape; every other body of it (its feet) keeps its shape, at the page's width." }, "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0 }, "description": "The page's width and height as the board is made, in canvas units." } }, "description": "The stand the drawing stands on, made to its shape from a board of the scene layer's catalog." },
+                "foot": { "type": "number", "minimum": 0, "maximum": 10, "description": "How high the page's bottom edge stands above the floor on the board as it is made, in world units; a drawing of another width stands its foot in proportion." },
+                "faces": { "type": "string", "pattern": "^data-[a-z-]+$", "description": "The attribute the renderer marks a face's words with (data/hooks.json), where a print track sets the words a piece shows." },
                 "gap": { "type": "number", "minimum": 0, "maximum": 1, "description": "How far in front of the page's face the drawing stands, in world units." },
                 "view": { "type": "object", "additionalProperties": false, "required": ["tilt", "azimuth"], "properties": { "tilt": { "type": "number", "minimum": 0, "maximum": 90 }, "azimuth": { "type": "number", "minimum": -180, "maximum": 180 } }, "description": "The view the scene opens in: facing the page." },
                 "fade": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "The colour a part off the playing trace fades toward: the page's, as the Flat drawing fades a part toward its paper." },

@@ -26,6 +26,7 @@
  *   --settle   milliseconds a page opened at a moment is left before the screenshot, so the camera's glide ends (default 1300)
  *   --reduced  asks for less motion, as a person's device can
  *   --theme    opens the page in that theme (dark, light: data/layer.json themes)
+ *   --stand    opens the page with its Spatial view standing as that stand says (relief: its own Flat drawing in relief), whatever its data says
  *   --layout   opens the Reveal flow of the diagram named, in that layout (data/layer.json layouts); --press layout=<id> picks one from its
  *              drop-down. The id studio opens the Learning Studio's Reveal flows with their Layout drop-downs
  *   --spatial-open  opens the page on its Spatial view and, with the browser's own mouse, moves onto each thing named (a button that opens a
@@ -50,7 +51,7 @@ const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); r
 const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
 const hover = option('--hover'), opens = option('--open'), held = option('--hold'), entered = option('--enter');
 const spatialOpen = option('--spatial-open');
-const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme'), layout = option('--layout');
+const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme'), layout = option('--layout'), stand = option('--stand');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial');
 const reduced = flag('--reduced'), parity = flag('--parity'), settle = Number(option('--settle') ?? 1300);
 const [id, out, ...moments] = args;
@@ -110,7 +111,7 @@ if (parity) {
 } else if (spatialOpen) {
   // A Spatial button walked as a person does: the mouse moved onto the thing on the canvas (from its label's place down its face, until the scene says
   // the pointer is over a button), pressed and held, then let go; what the page shows at each.
-  await page.goto(`${server.url}${where}?${['view=spatial', theme ? `theme=${encodeURIComponent(theme)}` : ''].filter(Boolean).join('&')}`);
+  await page.goto(`${server.url}${where}?${['view=spatial', theme ? `theme=${encodeURIComponent(theme)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : ''].filter(Boolean).join('&')}`);
   await page.until('document.querySelector("[data-sl-figure][data-sl-ready]") || document.querySelector("[data-sl-failed]")', 30000).catch(() => null);
   await sleep(1500);
   const state = async () => JSON.parse(await page.until(`JSON.stringify({ hot: !!document.querySelector('[data-sl-host][data-sl-hot]'), cursor: getComputedStyle(document.querySelector('[data-sl-host]')).cursor, trace: document.querySelector('[data-ig-trace][aria-current]')?.textContent ?? null, clock: document.querySelector('[data-sl-clock]')?.textContent ?? null })`, 5000));
@@ -130,13 +131,13 @@ if (parity) {
     await shoot(`${id}-spatial-${thing}-open`);
   }
 } else if (spatial) {
-  const q = ['view=spatial', trace ? `trace=${encodeURIComponent(trace)}` : '', moments.length ? `t=${moments[0]}` : '', theme ? `theme=${encodeURIComponent(theme)}` : ''].filter(Boolean).join('&');
+  const q = ['view=spatial', trace ? `trace=${encodeURIComponent(trace)}` : '', moments.length ? `t=${moments[0]}` : '', theme ? `theme=${encodeURIComponent(theme)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : ''].filter(Boolean).join('&');
   await page.goto(`${server.url}${where}?${q}${layout ? `&layout=${encodeURIComponent(layout)}` : ''}`);
   await page.until('document.querySelector("[data-sl-figure][data-sl-ready]") || document.querySelector("[data-sl-failed]") || document.querySelector("[data-ig-spatial] .ig-found")', 30000).catch(() => null);
   await sleep(Number(spatial));
   await shoot(`${id}${trace ? `-${trace}` : ''}-spatial${moments.length ? `-t${moments[0]}` : ''}`);
 } else {
-  const base = `${server.url}${where}`, q = [trace ? `trace=${encodeURIComponent(trace)}` : '', theme ? `theme=${encodeURIComponent(theme)}` : '', layout ? `layout=${encodeURIComponent(layout)}` : ''].filter(Boolean).join('&');
+  const base = `${server.url}${where}`, q = [trace ? `trace=${encodeURIComponent(trace)}` : '', theme ? `theme=${encodeURIComponent(theme)}` : '', layout ? `layout=${encodeURIComponent(layout)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : ''].filter(Boolean).join('&');
   const shots = live !== undefined ? [null] : moments.length ? moments.map(Number) : [null];
   for (const t of shots) {
     await page.goto(t === null ? `${base}${q ? `?${q}` : ''}` : `${base}?${[q, `t=${t}`].filter(Boolean).join('&')}`);

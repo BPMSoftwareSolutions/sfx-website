@@ -236,11 +236,12 @@ function make(scene, settings) {
 					// nowhere would divide by its length of nothing.
 					const run = Math.max(0, a - x.start);
 					if (x.print !== undefined) {
-						printing[x.print + '|' + x.face] = x.said ? { track: x.i, show: x.show, said: true } : { track: x.i, show: x.show };
-					} else if (x.fade !== undefined) {
+						printing[x.print + '|' + x.face] = Object.assign({ track: x.i, show: x.show }, x.words !== undefined ? { words: x.words } : {}, x.said ? { said: true } : {});
+					} else if (x.fade !== undefined || x.tween !== undefined) {
+						// An artwork's fade, by its face; a thing's channel (show, rise, draw), by its name: each where the latest on the path leaves it.
 						const u = Math.min(1, run / x.seconds);
 						const t = x.easing === 'smooth' ? u * u * (3 - 2 * u) : u;
-						opacity[x.fade + '|' + (x.face ?? '')] = x.from + (x.to - x.from) * t;
+						opacity[x.fade !== undefined ? x.fade + '|' + x.face : x.tween + '|' + x.channel] = x.from + (x.to - x.from) * t;
 					} else if (x.move !== undefined) {
 						const p = routeOf(x), u = Math.min(1, run / x.seconds);
 						place[x.move] = along(p, u * p.total);

@@ -143,6 +143,12 @@ const VS_DRAW = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;u
 	+ 'void main(){vLight=uLightVP*(uModel*vec4(aPosition,1.0));vUV=aUV;gl_Position=uMVP*vec4(aPosition,1.0);}';
 const FS_DRAW = 'precision highp float;varying vec2 vUV;varying vec4 vLight;uniform sampler2D uImage;uniform sampler2D uShadow;uniform vec4 uShadowParams;uniform float uShadowOn;'
 	+ 'uniform float uAlpha;uniform float uCut;uniform float uShade;uniform float uDark;uniform vec3 uFadeTo;uniform float uFade;uniform vec3 uHotColor;uniform float uHot;uniform vec2 uSoft;uniform float uGap;'
+	+ 'uniform float uDrawn;uniform vec2 uRoute[16];uniform float uRouteN;uniform float uReach;uniform vec4 uCrop;uniform vec2 uBox;'
+	// A piece that reveals along a route (a link drawn in): a pixel shows when its nearest point of the route lies within the share drawn, as the Flat
+	// drawing's mask reveals it from where the route leaves.
+	+ 'bool drawnHere(){if(uDrawn<0.0)return true;vec2 q=(uCrop.xy+vUV*(uCrop.zw-uCrop.xy))*uBox;float total=0.0,best=1e9,at=0.0;'
+	+ 'for(int i=0;i<15;i++){if(float(i)+1.0>=uRouteN)break;vec2 a=uRoute[i];vec2 ab=uRoute[i+1]-a;float L=length(ab);float t=L>0.0?clamp(dot(q-a,ab)/(L*L),0.0,1.0):0.0;'
+	+ 'float d=length(q-a-ab*t);if(d<best){best=d;at=total+t*L;}total+=L;}return best<=uReach&&at<=uDrawn*total;}'
 	+ 'float unpack(vec2 c){return dot(c,vec2(1.0,1.0/255.0));}'
 	// Only what stands far enough in front casts on it (light.drawing.casts): a print's own words and lines cast nothing, as on the Flat drawing.
 	+ 'float lit(){if(uShadowOn<0.5)return 1.0;vec3 p=vLight.xyz/vLight.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;float b=uShadowParams.z+uGap;'
@@ -150,7 +156,7 @@ const FS_DRAW = 'precision highp float;varying vec2 vUV;varying vec4 vLight;unif
 	+ 'float near=0.0,n=0.0;for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec2 o=(vec2(float(i),float(j))-1.5)/1.5*uSoft.y;float d=unpack(texture2D(uShadow,p.xy+o).rg);if(d<p.z-b){near+=d;n+=1.0;}}'
 	+ 'if(n<0.5)return 1.0;float pen=clamp((p.z-near/n)*uSoft.x,uShadowParams.x,uSoft.y);float s=0.0;'
 	+ 'for(int i=0;i<6;i++)for(int j=0;j<6;j++){vec2 o=(vec2(float(i),float(j))-2.5)/2.5*pen;s+=p.z-b>unpack(texture2D(uShadow,p.xy+o).rg)?0.0:1.0;}return s/36.0;}'
-	+ 'void main(){vec4 c=texture2D(uImage,vUV);if(c.a<uCut)discard;float a=uCut>0.5?1.0:c.a;vec3 rgb=c.rgb/max(c.a,0.0001)*uShade*mix(1.0-uDark,1.0,lit());'
+	+ 'void main(){vec4 c=texture2D(uImage,vUV);if(c.a<uCut||!drawnHere())discard;float a=uCut>0.5?1.0:c.a;vec3 rgb=c.rgb/max(c.a,0.0001)*uShade*mix(1.0-uDark,1.0,lit());'
 	+ 'rgb=mix(uFadeTo,rgb,uFade)+uHotColor*uHot*0.2;gl_FragColor=vec4(rgb*a*uAlpha,a*uAlpha);}';
 /* A drawing's piece in the shadow map: only where it is more there than not. */
 const VS_DRAW_DEPTH = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uMVP;varying vec2 vUV;void main(){vUV=aUV;gl_Position=uMVP*vec4(aPosition,1.0);}';
@@ -187,7 +193,7 @@ class SolidSpatialEngine extends Base {
 			this.lit = program(VS, FS, [...lightNames, 'uColor', 'uBase', 'uMetal', 'uRough', 'uEmission', 'uAlpha', 'uUnlit']);
 			this.glass = program(VS, FS_GLASS, [...lightNames, 'uColor', 'uBase', 'uRough', 'uEmission', 'uIor', 'uScene', 'uScreen', 'uView', 'uBend', 'uBlur', 'uTint']);
 			this.depth = program(VS_DEPTH, FS_DEPTH, ['uMVP', 'uGlass']);
-			this.relief = program(VS_DRAW, FS_DRAW, [...lightNames, 'uImage', 'uAlpha', 'uCut', 'uShade', 'uDark', 'uSoft', 'uGap'], 'aUV');
+			this.relief = program(VS_DRAW, FS_DRAW, [...lightNames, 'uImage', 'uAlpha', 'uCut', 'uShade', 'uDark', 'uSoft', 'uGap', 'uDrawn', 'uRoute', 'uRouteN', 'uReach', 'uCrop', 'uBox'], 'aUV');
 			this.reliefDepth = program(VS_DRAW_DEPTH, FS_DRAW_DEPTH, ['uMVP', 'uImage'], 'aUV');
 			const buffer = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b; };
 			this.square = { at: buffer(SQUARE_AT), uv: buffer(SQUARE_UV) };
@@ -284,7 +290,7 @@ class SolidSpatialEngine extends Base {
 
 	/* One shape with its matrix, color (r, g, b in 0..1), glow and opacity: lit at once when it is opaque, kept for after the frame's opaque surfaces
 	 * when it is glass or see-through. A solid draws each of its bodies' primitives in its own finish, its colour multiplied by the part's. */
-	draw(kind, m, color, emission, alpha, dim, hot) {
+	draw(kind, m, color, emission, alpha, dim, hot, more) {
 		const b = this.meshes.get(kind);
 		if (!b) return;
 		// A dimmed part (a thing off the trace that plays) fades toward the light's fade colour: its own colour and glow, at its share.
@@ -293,7 +299,11 @@ class SolidSpatialEngine extends Base {
 		if (b.drawing) {
 			// Without the solid light, its piece as a flat image on its face (the shared engine's way with an image, the software painter's too).
 			if (!this.pbr) { const t = this.pieces && this.pieces.get(b.drawing); if (t && this.image) this.image('piece:' + b.drawing, t.image, this.pieceMatrix(m, t.crop, 0.5), alpha == null ? 1 : alpha); return; }
-			this.reliefs.push({ key: b.drawing, m, alpha: alpha == null ? 1 : alpha, fade, hot: hot || 0 });
+			// A piece that reveals along a route shows as much of it as is drawn (none: it is not drawn at all; all: as it is).
+			const reveal = more && more.reveal && more.drawn < 0.9999 ? more : null;
+			if (reveal && reveal.drawn <= 0) return;
+			// A dimmed piece (off the trace that plays) shows less of itself, as the Flat drawing dims a part: what is behind it shows through.
+			this.reliefs.push({ key: b.drawing, m, alpha: (alpha == null ? 1 : alpha) * (dim != null && dim < 1 ? dim : 1), fade: 1, hot: hot || 0, reveal });
 			return;
 		}
 		if (b.solid) {
@@ -373,12 +383,22 @@ class SolidSpatialEngine extends Base {
 		if (!this.pieceTex) this.pieceTex = new Map();
 		let tex = this.pieceTex.get(key);
 		if (!tex) {
-			const gl = this.gl;
+			// Mipmapped, so a piece seen small or at a slant keeps its thin lines and small words whole: drawn first to the power of two nearest its own size
+			// on each side (what WebGL's mipmaps ask), and filtered along the slant where the card can.
+			const gl = this.gl, most = gl.getParameter(gl.MAX_TEXTURE_SIZE), pot = (n) => Math.min(most, Math.pow(2, Math.max(0, Math.round(Math.log2(Math.max(1, n))))));
+			const c = document.createElement('canvas');
+			c.width = pot(piece.image.width); c.height = pot(piece.image.height);
+			const g = c.getContext('2d');
+			g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+			g.drawImage(piece.image, 0, 0, c.width, c.height);
 			tex = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
 			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, piece.image);
+			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
 			gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-			for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+			gl.generateMipmap(gl.TEXTURE_2D);
+			for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+			if (this.aniso === undefined) this.aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic') || null;
+			if (this.aniso) gl.texParameterf(gl.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
 			this.pieceTex.set(key, tex);
 		}
 		return { tex, piece };
@@ -401,8 +421,8 @@ class SolidSpatialEngine extends Base {
 			const deep = Math.hypot(r.m[8], r.m[9], r.m[10]), n = deep > G.slice ? 1 + Math.ceil(deep / G.slice) : 1, way = norm([r.m[8], r.m[9], r.m[10]]);
 			for (let i = 0; i < n; i++) {
 				const mm = this.pieceMatrix(r.m, got.piece.crop, n === 1 ? 0.5 : 0.5 - i / (n - 1));
-				out.push({ tex: got.tex, m: mm, face: i === 0, alpha: r.alpha, fade: r.fade, hot: r.hot, far: Math.abs(dot(sub(this.eye, [mm[12], mm[13], mm[14]]), way)) });
-				if (i === 0 && r.alpha > 0.5) this.reliefFronts.push({ tex: got.tex, m: mm });
+				out.push({ tex: got.tex, m: mm, face: i === 0, alpha: r.alpha, fade: r.fade, hot: r.hot, reveal: r.reveal, piece: got.piece, far: Math.abs(dot(sub(this.eye, [mm[12], mm[13], mm[14]]), way)) });
+				if (i === 0 && r.alpha > 0.5 && !r.reveal) this.reliefFronts.push({ tex: got.tex, m: mm });
 			}
 		}
 		out.sort((a, b) => b.far - a.far);
@@ -416,6 +436,12 @@ class SolidSpatialEngine extends Base {
 			gl.bindTexture(gl.TEXTURE_2D, x.tex);
 			gl.uniformMatrix4fv(u.uModel, false, x.m); gl.uniformMatrix4fv(u.uMVP, false, mul(this.vp, x.m));
 			gl.uniform1f(u.uCut, x.face ? G.edge : G.cut); gl.uniform1f(u.uShade, x.face ? 1 : G.side); gl.uniform1f(u.uAlpha, x.alpha); gl.uniform1f(u.uFade, x.fade); gl.uniform1f(u.uHot, x.hot);
+			if (x.reveal) {
+				const R = x.reveal.reveal, route = new Float32Array(32);
+				R.route.slice(0, 16).forEach((q, i) => { route[i * 2] = q[0]; route[i * 2 + 1] = q[1]; });
+				gl.uniform1f(u.uDrawn, x.reveal.drawn); gl.uniform2fv(u.uRoute, route); gl.uniform1f(u.uRouteN, Math.min(16, R.route.length)); gl.uniform1f(u.uReach, R.reach);
+				gl.uniform4fv(u.uCrop, x.piece.crop); gl.uniform2fv(u.uBox, [x.piece.box[2], x.piece.box[3]]);
+			} else gl.uniform1f(u.uDrawn, -1);
 			gl.drawArrays(gl.TRIANGLES, 0, 6);
 		}
 		gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);

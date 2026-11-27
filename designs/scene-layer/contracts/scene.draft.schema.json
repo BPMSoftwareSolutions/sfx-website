@@ -1020,12 +1020,14 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["print", "face", "start", "show"],
+          "required": ["print", "face", "start"],
+          "oneOf": [{ "required": ["show"] }, { "required": ["words"] }],
           "properties": {
             "print": { "$ref": "#/$defs/id", "x-ref": "things" },
             "face": { "$ref": "#/$defs/id", "x-ref": { "printableFaceOfThing": "print" } },
             "start": { "$ref": "#/$defs/start" },
             "show": { "$ref": "#/$defs/print" },
+            "words": { "type": "string", "maxLength": 400, "description": "The words a drawing shows on that face in place of its own (a Flat drawing's print track), in the drawing's own type where the face's words stand: the face is one a drawing part of the thing's type names in its words. Either this or show." },
             "said": { "const": true, "description": "The words are a caption: while the viewer has Captions off, the face stands blank. Absent: printed words, always shown." }
           },
           "description": "At this moment, print these words on a thing's named face and hold them until that face receives another print track on this path."
@@ -1033,17 +1035,32 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["fade", "start", "seconds", "from", "to", "easing"],
+          "required": ["fade", "face", "start", "seconds", "from", "to", "easing"],
           "properties": {
             "fade": { "$ref": "#/$defs/id", "x-ref": "things" },
-            "face": { "$ref": "#/$defs/id", "x-ref": { "artworkFaceOfThing": "fade" }, "description": "The face whose artwork fades. Absent: the whole thing, every part of it (a thing a Flat tween shows, as it shows it)." },
+            "face": { "$ref": "#/$defs/id", "x-ref": { "artworkFaceOfThing": "fade" } },
             "start": { "$ref": "#/$defs/start" },
             "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 },
             "from": { "$ref": "#/$defs/opacity" },
             "to": { "$ref": "#/$defs/opacity" },
             "easing": { "enum": ["linear", "smooth"] }
           },
-          "description": "A timed change in opacity of a thing's artwork, or of the whole thing. The most recent fade in the chosen path sets the opacity and holds its final value."
+          "description": "A timed change in opacity of a thing's artwork. The most recent fade in the chosen path sets the opacity and holds its final value."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tween", "channel", "start", "seconds", "from", "to", "easing"],
+          "properties": {
+            "tween": { "$ref": "#/$defs/id", "x-ref": "things" },
+            "channel": { "enum": ["show", "rise", "draw"], "description": "show: how much of the whole thing shows, 0 none to 1 whole; rise: how far below its place it stands, in world units, rising into place as it falls to 0; draw: how much of a route its drawing parts reveal along (their reveal) shows, from where the route leaves, 0 none to 1 all." },
+            "start": { "$ref": "#/$defs/start" },
+            "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 3600 },
+            "from": { "type": "number", "minimum": 0, "maximum": 1000 },
+            "to": { "type": "number", "minimum": 0, "maximum": 1000 },
+            "easing": { "enum": ["linear", "smooth"] }
+          },
+          "description": "A timed change of one of a thing's channels, as a Flat drawing's tween moves it (DRAFT, an infographic in relief). The most recent tween of a channel on the chosen path sets it and holds its final value; a channel no tween has set stands at home (whole, in place, all drawn)."
         },
         {
           "type": "object",

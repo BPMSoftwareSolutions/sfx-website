@@ -21,7 +21,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, BASE, ARTWORK_PATH, loadLayer, problems, themeOf, expand } from './layer.mjs';
 import { drawingOf } from './relief.mjs';
-import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, galleryOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
+import { pageOf, standing, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, galleryOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
 import { sheetProblems } from './sheet.mjs';
 import { withLayouts } from './layouts.mjs';
 import { modelBytes } from '../../scene-layer/scripts/solids.mjs';
@@ -93,7 +93,7 @@ async function answer(req, res) {
     const L = loadLayer(), id = p.slice(prefix.length).replace(/\.svg$/, ''), { theme, remember } = themeFor(L, url, req, L.infographics[id]?.look);
     if (!Object.hasOwn(L.infographics, id)) return send(res, 404, TEXT, `no infographic ${id}`);
     const found = problems(L, id);
-    if (kind === 'page') return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, pageOf(L, id, { trace: url.searchParams.get('trace') ?? undefined, theme, together: ({ all: true, one: false })[url.searchParams.get('flows') ?? ''], embed: url.searchParams.has('embed') }), remember);
+    if (kind === 'page') return found.length ? send(res, 422, HTML, refusedOf(L, id, found, undefined, theme), remember) : send(res, 200, HTML, pageOf(L, id, { trace: url.searchParams.get('trace') ?? undefined, stand: url.searchParams.get('stand') ?? undefined, theme, together: ({ all: true, one: false })[url.searchParams.get('flows') ?? ''], embed: url.searchParams.has('embed') }), remember);
     if (found.length) return send(res, 422, TEXT, found.join('\n'));
     if (kind === 'still') return send(res, 200, TYPES['.svg'], stillOf(L, id, { theme }));
     const today = todayOf(L, id);
@@ -105,7 +105,7 @@ async function answer(req, res) {
     if (!Object.hasOwn(L.infographics, id)) return send(res, 404, TEXT, `no infographic ${id}`);
     const found = problems(L, id);
     if (found.length) return send(res, 422, TEXT, found.join('\n'));
-    return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(drawingOf(L, expand(L, id, { theme }))));
+    return send(res, 200, 'application/json; charset=utf-8', JSON.stringify(drawingOf(L, standing(L, expand(L, id, { theme }), url.searchParams.get('stand') ?? undefined))));
   }
   // A sheet's page (both its views) and its drawing at rest as an image, after every check its panels and it are held to.
   if (p.startsWith(`${BASE}sheets/`)) {

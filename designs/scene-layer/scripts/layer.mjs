@@ -388,7 +388,9 @@ export function references(root, doc, given, catalog) {
         if (found && !Object.hasOwn(found.thing.artwork ?? {}, value)) out.push(`${at}: ${found.thing.id} has no artwork bound on ${value}`);
       } else if (ref.printableFaceOfThing) {
         const found = typeOfThing(owner[ref.printableFaceOfThing]);
-        if (found && (!(found.type.faces ?? []).some((/** @type {any} */ f) => f.id === value) || Object.hasOwn(found.thing.artwork ?? {}, value))) {
+        // A face of its type, or one whose words a drawing part of its type shows (a Flat drawing's face, printed by the drawing's own type).
+        const drawn = [...(found?.type.parts ?? []), ...(found?.type.rig.joints ?? []).flatMap((/** @type {any} */ j) => j.parts)].some((/** @type {any} */ p) => p.words?.includes(value));
+        if (found && !drawn && (!(found.type.faces ?? []).some((/** @type {any} */ f) => f.id === value) || Object.hasOwn(found.thing.artwork ?? {}, value))) {
           out.push(`${at}: ${found.thing.id} has no printable face ${value} available for a text track`);
         }
       } else if (ref.idOf) {
@@ -763,6 +765,7 @@ export function problems(L, id) {
   scene.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
     if (x.start > T) out.push(`${file} /tracks/${i}: it starts at ${x.start}, after the scene's ${T} seconds`);
     if (x.fade && x.start + x.seconds > T) out.push(`${file} /tracks/${i}: the artwork fade ends after the scene's ${T} seconds`);
+    if (x.tween && x.start + x.seconds > T) out.push(`${file} /tracks/${i}: the tween of ${x.tween}'s ${x.channel} ends after the scene's ${T} seconds`);
   });
   for (const c of scene.chapters ?? []) if (c.start > T) out.push(`${file} chapter ${c.id}: it starts at ${c.start}, after the scene's ${T} seconds`);
   const spans = (scene.choices ?? []).flatMap((/** @type {any} */ c) => c.options.map((/** @type {any} */ o) => ({ id: `${c.id}/${o.id}`, from: o.from, to: o.to }))).sort((a, b) => a.from - b.from);

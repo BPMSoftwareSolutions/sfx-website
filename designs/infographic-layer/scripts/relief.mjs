@@ -15,16 +15,19 @@
  *   import { standsInRelief, reliefScene, drawingOf } from './relief.mjs';
  *   standsInRelief(L, X)                    the relief settings X stands by, or undefined
  *   reliefScene(L, X, time, base, S)        the scene X stands as in relief: base the scene the app's projection stands (its time, choices and chapters);
- *                                           each thing's type is made here and put in S.catalog
+ *                                           each thing's type is made here and put in S.catalog, and what the objects contract finds in them is its made
  *   drawingOf(L, X)                         { pieces: { [key]: { svg, box, px } } }: every piece's SVG, its box on the canvas and its size in pixels
  *
- *   node designs/infographic-layer/scripts/relief.mjs <infographic> [--theme light|dark]   print each piece: its thing, layer, joint, kind, box and
- *                                                                                          depth, and what the scene layer's checks find
+ *   node designs/infographic-layer/scripts/relief.mjs <infographic> ... [--theme light|dark] [--stand relief] [--brief]
+ *       print each piece (its thing, layer, joint, kind, box and depth; --brief: only how many, how many pixels and how deep) and what the scene
+ *       layer's checks find; --stand stands it as that stand says whatever its data says (as a page's ?stand does)
  */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { drawSvg, drawn, dimOf, wordsOn } from './draw.mjs';
 import { textWidth } from '../../../src/lib/learning-diagram.js';
+import { timeOf } from './layer.mjs';
+import { holdType } from '../../scene-layer/scripts/layer.mjs';
 
 const BASE = '/designs/infographic-layer/';
 const r4 = (/** @type {number} */ v) => Math.round(v * 1e4) / 1e4 + 0;
@@ -116,10 +119,11 @@ function pathSpan(d) {
  * Where a part stands and where it paints on the canvas, as boxes [x0, y0, x1, y1]: its geometry as the renderer places it (scripts/draw.mjs) and its
  * stroke (where it stands, which what is painted over it rests on); and that widened by what its effect spreads (where its image reaches; an effect
  * that paints a cast shadow is left off it in relief, so spreads nothing). A rectangle only stroked stands on its four edges, each as wide as its
- * stroke and its corners' round. @param {any} X @param {any} p @param {any} t a thing or a link @param {any} type
- * @returns {{ stands: number[][], paints: number[][] }}
+ * stroke and its corners' round. Words a print track sets on a face (printed: by thing and face) reach as far as the widest of them, as the Flat
+ * drawing sets them in place of its own. @param {any} X @param {any} p @param {any} t a thing or a link @param {any} type
+ * @param {Map<string, string[]>} [printed] @returns {{ stands: number[][], paints: number[][] }}
  */
-function footOf(X, p, t, type) {
+function footOf(X, p, t, type, printed = new Map()) {
   const T = X.look.tokens, vars = { ...(type.defaults ?? {}), ...(t.vars ?? {}), ...(t.means ? { means: t.means } : {}) };
   const b = t.route ? [0, 0, 0, 0] : p.in ? t.boxes?.[p.in] ?? t.box : t.box, B = { x: b[0], y: b[1], w: b[2], h: b[3] };
   const d = (/** @type {any} */ v) => dimOf(v, { w: B.w, h: B.h, tokens: T, vars });
@@ -149,9 +153,15 @@ function footOf(X, p, t, type) {
   else if (p.text) {
     const W = p.text, words = wordsOn(t, W.face) ?? [], [x, y] = at(W.at), size = d(W.size), weight = d(W.weight), M = X.look.metrics;
     const lines = W.lineHeight !== undefined ? words : [W.separator ? words.join(` ${W.separator} `) : words.join(' ')], lh = W.lineHeight !== undefined ? d(W.lineHeight) : 0;
-    const wide = Math.max(0, ...lines.map((l) => textWidth(M, W.upper ? l.toUpperCase() : l, size, weight) + (W.tracking !== undefined ? d(W.tracking) * l.length : 0) + (W.gap !== undefined ? d(W.gap) * 2 * words.length : 0)));
+    const wide = Math.max(0, ...[...lines, ...(printed.get(`${t.id}|${W.face}`) ?? [])].map((l) => textWidth(M, W.upper ? l.toUpperCase() : l, size, weight) + (W.tracking !== undefined ? d(W.tracking) * l.length : 0) + (W.gap !== undefined ? d(W.gap) * 2 * words.length : 0)));
     const x0 = W.anchor === 'middle' ? x - wide / 2 : W.anchor === 'end' ? x - wide : x, first = y - ((lines.length - 1) * lh) / 2;
     f = [x0, first - size, x0 + wide, first + (lines.length - 1) * lh + size * 0.3];
+  }
+  else if (p.row) {
+    // The box it lays its glyph and words in, as wide either side of its middle as the widest words printed there need.
+    const Wd = p.row.words, more = (printed.get(`${t.id}|${Wd.face}`) ?? []).map((l) => textWidth(X.look.metrics, l, d(Wd.size), d(Wd.weight)) + (p.row.glyph ? d(p.row.glyph.size) + d(p.row.gap ?? 0) : 0));
+    const half = Math.max(B.w / 2, ...more);
+    f = [B.x + B.w / 2 - half, B.y, B.x + B.w / 2 + half, B.y + B.h];
   }
   else if (p.route) f = span(t.route);
   else if (p.head) { const tip = t.route[t.route.length - 1], hl = d(p.head.length); f = [tip[0] - hl, tip[1] - hl, tip[0] + hl, tip[1] + hl]; }
@@ -195,10 +205,11 @@ function runsOf(parts, R) {
  */
 function svgOf(X, piece) {
   const own = piece.of === 'thing' ? X.things.find((/** @type {any} */ t) => t.id === piece.id) : X.links.find((/** @type {any} */ l) => l.id === piece.id);
-  const type = X.types[own.object], id = `${own.object}--relief`;
+  const type = X.types[own.object];
   const parts = piece.parts.map(({ joint, filter, ...p }) => (filter && !X.effects[filter]?.casts ? { ...p, filter } : p));
-  const alone = { ...type, id, parts, rig: { joints: [], actions: {} } };
-  const Y = { ...X, things: piece.of === 'thing' ? [{ ...own, object: id }] : [], links: piece.of === 'link' ? [{ ...own, object: id, drawn: false }] : [], layers: [piece.layer], types: { ...X.types, [id]: alone }, pool: 0 };
+  // Its type with only the piece's parts, under its own id (the renderer reads a link's round from the layer's types by it).
+  const alone = { ...type, parts, rig: { joints: [], actions: {} } };
+  const Y = { ...X, things: piece.of === 'thing' ? [own] : [], links: piece.of === 'link' ? [{ ...own, drawn: false }] : [], layers: [piece.layer], types: { ...X.types, [own.object]: alone }, pool: 0 };
   const svg = drawSvg(Y, { prefix: `rf-${piece.key}` });
   return svg.replace(/^<svg ([^>]*?)viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `<svg $1viewBox="${piece.box.join(' ')}" width="${piece.px[0]}" height="${piece.px[1]}"`);
 }
@@ -212,11 +223,15 @@ export function piecesOf(L, X) {
   const R = standsInRelief(L, X), out = /** @type {Piece[]} */ ([]);
   if (!R) return out;
   const canvas = [0, 0, X.W, X.H];
+  // Every set of words a print track sets on a face, by thing and face: a piece showing that face is drawn wide enough for each.
+  /** @type {Map<string, string[]>} */
+  const printed = new Map();
+  for (const x of timeOf(L, X).scene.tracks) if (x.print !== undefined) printed.set(`${x.print}|${x.face}`, [...(printed.get(`${x.print}|${x.face}`) ?? []), Array.isArray(x.show) ? x.show.join(' ') : String(x.show)]);
   /** @param {'thing' | 'link'} of @param {any} own @param {string} layer @param {any[]} parts */
   const add = (of, own, layer, parts) => {
     const type = X.types[own.object];
     for (const run of runsOf(parts, R)) {
-      const feet = run.parts.map((p) => footOf(X, p, own, type)), foot = feet.flatMap((f) => f.stands), paint = feet.flatMap((f) => f.paints);
+      const feet = run.parts.map((p) => footOf(X, p, own, type, printed)), foot = feet.flatMap((f) => f.stands), paint = feet.flatMap((f) => f.paints);
       // Drawn as one image where one wastes little, else as one for each part of it that stands apart (a ring's edges, a card's corners), each
       // resting on the highest piece painted before it that it covers, its kind's standoff above it; a shape on a piece of its own thing (a detail of
       // its own face: an icon's ring, a gauge's needle) stands as deep as a detail.
@@ -254,7 +269,8 @@ export function piecesOf(L, X) {
 
 /** Every piece's SVG, its box on the canvas and its size in pixels, by key: what the scene's drawing parts show. @param {any} L @param {any} X */
 export function drawingOf(L, X) {
-  return { pieces: Object.fromEntries(piecesOf(L, X).map((p) => [p.key, { svg: p.svg, box: p.box, px: p.px }])) };
+  // The attribute the renderer marks a face's words with (data/hooks.json), so a print can set its words where they stand.
+  return { faces: standsInRelief(L, X)?.faces, pieces: Object.fromEntries(piecesOf(L, X).map((p) => [p.key, { svg: p.svg, box: p.box, px: p.px }])) };
 }
 
 /* ------------------------------------------------------------------ the scene */
@@ -265,37 +281,59 @@ export function drawingOf(L, X) {
  */
 export function reliefScene(L, X, time, base, S) {
   const R = /** @type {any} */ (standsInRelief(L, X)), unit = L.layer.spatial.unit, T = X.look.tokens, pieces = piecesOf(L, X);
-  const centre = R.foot + X.H / 2 / unit;
+  // The stand, made to the drawing's shape: the board's page stretched to the drawing, every other body of it (its feet) kept in proportion at the
+  // page's width, so the page's foot stands where the feet hold it.
+  const B = R.board, kx = X.W / B.size[0], ky = X.H / B.size[1], foot = R.foot * kx, standId = `stand-${X.id}`.slice(0, 63);
+  const board = structuredClone(S.catalog[B.object]);
+  const fit = (/** @type {any} */ p) => (p.bodies?.includes(B.page)
+    ? { ...p, at: [r4(p.at[0] * kx), r4(foot + (p.size[1] * ky) / 2), p.at[2]], size: [r4(p.size[0] * kx), r4(p.size[1] * ky), p.size[2]] }
+    : { ...p, at: p.at.map((/** @type {number} */ v) => r4(v * kx)), size: p.size.map((/** @type {number} */ v) => r4(v * kx)) });
+  S.catalog[standId] = { ...board, parts: board.parts.map(fit), rig: { ...board.rig, joints: board.rig.joints.map((/** @type {any} */ j) => ({ ...j, at: j.at.map((/** @type {number} */ v) => r4(v * kx)), parts: j.parts.map(fit) })) } };
+  S.sourceOf[standId] = `the stand of ${X.id}'s relief (${B.object}, made to its shape)`;
   /** A canvas point as the world has it on the page, at a height above the page in canvas units. @param {number[]} p @param {number} z */
-  const onPage = (p, z) => [r4((p[0] - X.W / 2) / unit), r4(R.foot + (X.H - p[1]) / unit), r4(R.gap + z / unit)];
-  const roles = new Map(X.things.map((/** @type {any} */ t) => [t.id, t.role]));
+  const onPage = (p, z) => [r4((p[0] - X.W / 2) / unit), r4(foot + (X.H - p[1]) / unit), r4(R.gap + z / unit)];
   // A part off the picked trace dims as it does on the Flat drawing (the app's projection's rule).
   const choice = time.scene.choices[0]?.options.length > 1 ? time.scene.choices[0].id : undefined, only = X.flows.length === 1 ? X.flows[0].id : undefined;
   const offTrace = (/** @type {any} */ t) => (!t.on ? {} : X.together ? (t.on.length ? {} : { dim: X.look.dim }) : choice ? { dim: X.look.dim, trace: { choice, options: t.on } } : only && !t.on.includes(only) ? { dim: X.look.dim } : {});
+  // The faces a print track changes, by thing: a piece showing one names it, so the words printed there show on it.
+  const printed = new Set(time.scene.tracks.filter((/** @type {any} */ x) => x.print !== undefined).map((/** @type {any} */ x) => `${x.print}|${x.face}`));
+  const facesOf = (/** @type {any} */ p) => (p.text ? [p.text.face] : p.row ? [p.row.words.face, ...(p.row.detail ? [p.row.detail.face] : [])] : []);
   /** @type {any[]} */
-  const things = [{ id: 'stand-page', object: R.board, at: [0, 0, 0], ...(X.W !== R.page[0] || X.H !== R.page[1] ? { scale: [r4(X.W / R.page[0]), r4(X.H / R.page[1]), 1] } : {}) }];
+  const things = [{ id: 'stand-page', object: standId, at: [0, 0, 0] }];
+  /** Every thing and link the drawing draws, by its id in the scene. @type {Map<string, string>} */
   const made = new Map();
-  for (const t of X.things) {
-    const mine = pieces.filter((p) => p.of === 'thing' && p.id === t.id);
-    if (!mine.length) continue;
-    const type2 = X.types[t.object], vars = { ...(type2.defaults ?? {}), ...(t.vars ?? {}) }, [bx, by, bw, bh] = t.box, cx = bx + bw / 2, cy = by + bh / 2;
+  const ids = new Set(X.things.map((/** @type {any} */ t) => t.id));
+  /**
+   * A thing or a link of the drawing stood as a type of its own pieces, moving on its 2D joints. @param {'thing' | 'link'} of @param {any} own
+   * @param {Piece[]} mine
+   */
+  const stand = (of, own, mine) => {
+    const type2 = X.types[own.object], vars = { ...(type2.defaults ?? {}), ...(own.vars ?? {}) };
+    const hull2 = mine.map((p) => [p.box[0], p.box[1], p.box[0] + p.box[2], p.box[1] + p.box[3]]).reduce(hull);
+    const [bx, by, bw, bh] = own.box ?? [hull2[0], hull2[1], hull2[2] - hull2[0], hull2[3] - hull2[1]], cx = bx + bw / 2, cy = by + bh / 2;
     const d = (/** @type {any} */ v) => dimOf(v, { w: bw, h: bh, tokens: T, vars });
     const joints2 = /** @type {any[]} */ (type2.rig?.joints ?? []), J2 = new Map(joints2.map((j) => [j.id, j]));
     const pivot = (/** @type {any} */ j) => (j.at ? [bx + d(j.at[0]), by + d(j.at[1])] : [cx, cy]);
     /** The joint's own move at a value, as the Flat runtime makes it (scripts/play.js transformOf). @param {any} j @param {number} v */
-    const own = (j, v) => {
+    const ownMove = (j, v) => {
       if (j.type === 'prismatic') { const s = j.axis[0] === '-' ? -1 : 1; return j.axis.slice(-1) === 'x' ? move2(s * v, 0) : move2(0, s * v); }
       if (j.type === 'revolute') { const a = (v * Math.PI) / 180; return about([Math.cos(a), Math.sin(a), -Math.sin(a), Math.cos(a), 0, 0], pivot(j)); }
       if (j.type === 'scale') return about([v, 0, 0, v, 0, 0], pivot(j));
       return I2;
     };
     /** Where a joint and everything above it stand at home. @param {string | undefined} id @returns {Affine} */
-    const home = (id) => { const j = id ? J2.get(id) : null; return j ? times(home(j.parent), own(j, j.home)) : I2; };
+    const home = (id) => { const j = id ? J2.get(id) : null; return j ? times(home(j.parent), ownMove(j, j.home)) : I2; };
     const local = (/** @type {number[]} */ p, /** @type {number} */ z) => [r4((p[0] - cx) / unit), r4((cy - p[1]) / unit), r4(z / unit)];
-    /** A piece as a part of the type, where its joint's home stands it. @param {Piece} p */
+    /** A piece as a part of the type, where its joint's home stands it: the faces whose words it shows that a print track changes, and the route it
+     * reveals along when its link is drawn in. @param {Piece} p */
     const partOf = (p) => {
       const H = home(p.joint || undefined), c = apply(H, [p.box[0] + p.box[2] / 2, p.box[1] + p.box[3] / 2]), s = Math.sqrt(Math.abs(H[0] * H[3] - H[1] * H[2])), turn = Math.atan2(H[1], H[0]);
-      return { mesh: 'drawing', drawing: p.key, at: local(c, p.z + p.depth / 2), size: [r4((p.box[2] * s) / unit), r4((p.box[3] * s) / unit), r4(Math.max(p.depth, 0.01) / unit)], ...(Math.abs(turn) > 1e-6 ? { rotate: [0, 0, r4(-turn)] } : {}) };
+      const words = [...new Set(p.parts.flatMap(facesOf))].filter((f) => printed.has(`${own.id}|${f}`));
+      return {
+        mesh: 'drawing', drawing: p.key, at: local(c, p.z + p.depth / 2), size: [r4((p.box[2] * s) / unit), r4((p.box[3] * s) / unit), r4(Math.max(p.depth, 0.01) / unit)], ...(Math.abs(turn) > 1e-6 ? { rotate: [0, 0, r4(-turn)] } : {}),
+        ...(words.length ? { words } : {}),
+        ...(of === 'link' && own.drawn && own.route.length <= 16 ? { reveal: { route: own.route.map((/** @type {number[]} */ q) => [r4(q[0] - p.box[0]), r4(q[1] - p.box[1])]), reach: r4(X.drawWidth / 2) } } : {}),
+      };
     };
     // Its joints, each the 2D joint it was (a slide along the page, a turn about its normal, a growth, a light), carrying its pieces: those that carry
     // a piece or a joint that does.
@@ -309,11 +347,11 @@ export function reliefScene(L, X, time, base, S) {
       ...(j.type === 'prismatic' ? { axis: axis[j.axis], at: [0, 0, 0] } : j.type === 'light' ? {} : { axis: j.type === 'revolute' ? '-z' : 'z', at: local(apply(home(j.parent), pivot(j)), 0) }),
       min: k(j, j.min), max: k(j, j.max), home: k(j, j.home), parts: mine.filter((p) => p.joint === j.id).map(partOf),
     }));
-    const ids = new Set(joints.map((j) => j.id));
+    const jointIds = new Set(joints.map((j) => j.id));
     /** @type {Record<string, any>} */
     const actions = {};
     for (const [name, a] of Object.entries(type2.rig?.actions ?? {})) {
-      const keys = /** @type {any[]} */ (a.keys).map((x) => ({ at: x.at, joints: Object.fromEntries(Object.entries(x.joints).filter(([id]) => ids.has(id)).map(([id, v]) => [id, k(J2.get(id), /** @type {number} */ (v))])) })).filter((x) => Object.keys(x.joints).length);
+      const keys = /** @type {any[]} */ (a.keys).map((x) => ({ at: x.at, joints: Object.fromEntries(Object.entries(x.joints).filter(([id]) => jointIds.has(id)).map(([id, v]) => [id, k(J2.get(id), /** @type {number} */ (v))])) })).filter((x) => Object.keys(x.joints).length);
       if (keys.length >= 2) actions[name] = { label: clip(a.label ?? name, 40), seconds: a.seconds, ease: 'smooth', keys };
     }
     const fixed = mine.filter((p) => !p.joint).map(partOf);
@@ -322,33 +360,44 @@ export function reliefScene(L, X, time, base, S) {
       joints.push({ id: 'lift', label: 'Lifts toward the viewer', type: 'prismatic', axis: 'z', at: [0, 0, 0], min: 0, max: r4(R.lift.depth / unit), home: 0, parts: fixed.splice(0) });
       actions[S.layer.pick.action] = { label: 'It lifts and settles', seconds: R.lift.seconds, ease: 'smooth', keys: [{ at: 0, joints: { lift: 0 } }, { at: 0.4, joints: { lift: r4(R.lift.depth / unit) } }, { at: 1, joints: { lift: 0 } }] };
     }
-    const words = t.label ?? t.lines?.join(' ') ?? t.id, id = `relief-${X.id}-${t.id}`.slice(0, 63);
+    // A link stands under its own id unless a thing of the drawing has it.
+    const sid = of === 'link' && ids.has(own.id) ? `${own.id}-link` : own.id, words = own.label ?? own.lines?.join(' ') ?? sid, id = `relief-${X.id}-${sid}`.slice(0, 63);
     S.catalog[id] = {
-      label: clip(words, 40), meaning: clip(`${t.id} of ${X.id}, its Flat drawing (${t.object}) stood in relief: ${mine.length} pieces, each where the Flat drawing paints it.`, 200),
+      label: clip(words, 40), meaning: clip(`${own.id} of ${X.id}, its Flat drawing (${own.object}) stood in relief: ${mine.length} pieces, each where the Flat drawing paints it.`, 200),
       labelHeight: r4(bh / 2 / unit + 0.1), parts: fixed, rig: { joints, actions },
     };
-    made.set(t.id, id);
-    things.push({ id: t.id, object: id, at: onPage([cx, cy], 0), ...(words ? { label: words } : {}), ...offTrace(t) });
-  }
-  // A link's dots ride its own route, in front of every piece the route passes over; its drawing is a piece of the things' (the arrow never shows).
+    S.sourceOf[id] = `the relief of ${X.id}`;
+    made.set(own.id, sid);
+    things.push({ id: sid, object: id, at: onPage([cx, cy], 0), ...(words ? { label: words } : {}), ...offTrace(own) });
+  };
+  for (const t of X.things) { const mine = pieces.filter((p) => p.of === 'thing' && p.id === t.id); if (mine.length) stand('thing', t, mine); }
+  for (const l of X.links) { const mine = pieces.filter((p) => p.of === 'link' && p.id === l.id); if (mine.length) stand('link', l, mine); }
+  // A link's dots ride its own route, in front of every piece the route passes over; the link's drawing stands as a thing of its own (the scene's
+  // arrow never shows).
   const links = X.links.filter((/** @type {any} */ l) => made.has(l.from) && made.has(l.to)).map((/** @type {any} */ l) => {
-    const foot = [Math.min(...l.route.map((/** @type {number[]} */ q) => q[0])), Math.min(...l.route.map((/** @type {number[]} */ q) => q[1])), Math.max(...l.route.map((/** @type {number[]} */ q) => q[0])), Math.max(...l.route.map((/** @type {number[]} */ q) => q[1]))];
-    const over = Math.max(0, ...pieces.filter((p) => overlaps(p.foot, [foot[0] - 2, foot[1] - 2, foot[2] + 2, foot[3] + 2])).map((p) => p.z + p.depth));
-    return { id: l.id, from: l.from, to: l.to, show: 'never', route: 'page', points: l.route.map((/** @type {number[]} */ q) => onPage(q, over)) };
+    const span2 = [Math.min(...l.route.map((/** @type {number[]} */ q) => q[0])), Math.min(...l.route.map((/** @type {number[]} */ q) => q[1])), Math.max(...l.route.map((/** @type {number[]} */ q) => q[0])), Math.max(...l.route.map((/** @type {number[]} */ q) => q[1]))];
+    const over = Math.max(0, ...pieces.filter((p) => overlaps(p.foot, [[span2[0] - 2, span2[1] - 2, span2[2] + 2, span2[3] + 2]])).map((p) => p.z + p.depth));
+    return { id: l.id, from: made.get(l.from), to: made.get(l.to), show: 'never', route: 'page', points: l.route.map((/** @type {number[]} */ q) => onPage(q, over)) };
   });
   const linkIds = new Set(links.map((/** @type {any} */ l) => l.id)), traceAt = (/** @type {number} */ s) => time.options.find((/** @type {any} */ o) => s >= o.from && s < o.to)?.label ?? X.title;
-  const hasAction = (/** @type {string} */ id, /** @type {string} */ action) => Boolean(S.catalog[made.get(id)]?.rig.actions[action]);
+  const hasAction = (/** @type {string} */ id, /** @type {string} */ action) => Boolean(S.catalog[`relief-${X.id}-${made.get(id)}`.slice(0, 63)]?.rig.actions[action]);
+  const printsOn = (/** @type {string} */ id, /** @type {string} */ face) => { const type = S.catalog[`relief-${X.id}-${made.get(id)}`.slice(0, 63)]; return Boolean(type && [...type.parts, ...type.rig.joints.flatMap((/** @type {any} */ j) => j.parts)].some((/** @type {any} */ p) => p.words?.includes(face))); };
   /** @type {any[]} */
   const tracks = [];
   for (const x of time.scene.tracks) {
     const start = r4(Math.max(0, x.start));
-    // How much of a thing shows (its show channel) fades the whole thing, as the Flat view's tween does.
-    if (x.fade !== undefined) { if (x.face === 'show' && made.has(x.fade)) tracks.push({ fade: x.fade, start, seconds: x.seconds, from: x.from, to: x.to, easing: x.easing }); continue; }
-    if (x.print !== undefined || x.move !== undefined || x.go !== undefined) continue;
+    // A thing's or a link's channels (how much shows, how far below its place it stands, how much of it is drawn) move as the Flat tween moves them.
+    if (x.fade !== undefined) {
+      if (made.has(x.fade) && ['show', 'rise', 'draw'].includes(x.face)) { const w = (/** @type {number} */ v) => (x.face === 'rise' ? r4(v / unit) : v); tracks.push({ tween: made.get(x.fade), channel: x.face, start, seconds: x.seconds, from: w(x.from), to: w(x.to), easing: x.easing }); }
+      continue;
+    }
+    // Words a print track sets on a face show on the piece that shows that face, set where its words stand.
+    if (x.print !== undefined) { if (made.has(x.print) && printsOn(x.print, x.face)) tracks.push({ print: made.get(x.print), face: x.face, start, words: Array.isArray(x.show) ? x.show.join(' ') : String(x.show), ...(x.said ? { said: true } : {}) }); continue; }
+    if (x.move !== undefined || x.go !== undefined) continue;
     if (x.flow) { const flow = x.flow.filter((/** @type {string} */ id) => linkIds.has(id)); if (flow.length) tracks.push({ flow, start, seconds: x.seconds }); }
     else if (x.say !== undefined) tracks.push({ say: x.say, by: traceAt(x.start), start, seconds: x.seconds });
-    else if (x.act !== undefined) { if (made.has(x.act) && hasAction(x.act, x.action)) tracks.push({ act: x.act, action: x.action, start, repeat: x.repeat }); }
-    else if (x.shot !== undefined) { const frame = x.shot.filter((/** @type {string} */ id) => made.has(id)); if (frame.length) tracks.push({ shot: frame, view: 'upright', start, ...(x.seconds ? { seconds: x.seconds } : {}), ...(x.zoom ? { zoom: x.zoom } : {}), ...(x.glide !== undefined ? { glide: x.glide } : {}), ...(x.fixed ? { fixed: true } : {}) }); }
+    else if (x.act !== undefined) { if (made.has(x.act) && hasAction(x.act, x.action)) tracks.push({ act: made.get(x.act), action: x.action, start, repeat: x.repeat }); }
+    else if (x.shot !== undefined) { const frame = x.shot.filter((/** @type {string} */ id) => made.has(id)).map((/** @type {string} */ id) => made.get(id)); if (frame.length) tracks.push({ shot: frame, view: 'upright', start, ...(x.seconds ? { seconds: x.seconds } : {}), ...(x.zoom ? { zoom: x.zoom } : {}), ...(x.glide !== undefined ? { glide: x.glide } : {}), ...(x.fixed ? { fixed: true } : {}) }); }
   }
   const theme = X.look.theme ?? 'dark';
   return {
@@ -357,33 +406,40 @@ export function reliefScene(L, X, time, base, S) {
     objects: [...new Set(things.map((t) => t.object))],
     things,
     ...(links.length ? { links } : {}),
-    drawing: { src: `${BASE}reliefs/${encodeURIComponent(X.id)}.json?theme=${encodeURIComponent(theme)}` },
+    drawing: { src: `${BASE}reliefs/${encodeURIComponent(X.id)}.json?theme=${encodeURIComponent(theme)}&stand=${encodeURIComponent(X.ig.spatial.stand)}` },
     views: [{ id: 'upright', ...R.view }],
     time: base.time,
     tracks,
     ...(base.chapters ? { chapters: base.chapters } : {}),
     ...(base.choices ? { choices: base.choices } : {}),
     // It opens framing the drawing, as the Flat view does.
-    camera: { view: 'upright', frame: made.has('canvas') ? ['canvas'] : ['stand-page'] },
+    camera: { view: 'upright', frame: made.has('canvas') ? [/** @type {string} */ (made.get('canvas'))] : ['stand-page'] },
     labels: 'focus',
     ...(X.together ? { direction: { rules: [] } } : {}),
     flatOnly: [],
+    // What the scene layer's objects contract finds in each type made here, as it finds it in a type of its catalog.
+    made: things.filter((t) => t.object !== standId).flatMap((t) => holdType(S.catalog[t.object], `the relief of ${X.id} ${t.object}`)),
   };
 }
 
 // Run as a script: spatial.mjs imports this module, so it is imported once this one has loaded (not awaited at its top, which would wait on itself).
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
-  Promise.all([import('./layer.mjs'), import('./spatial.mjs')]).then(([{ loadLayer, expand, timeOf }, { spatialView }]) => {
-    const args = process.argv.slice(2), at = args.indexOf('--theme'), theme = at >= 0 ? args.splice(at, 2)[1] : undefined, [id] = args;
-    if (!id) { console.error('usage: relief.mjs <infographic> [--theme light|dark]'); process.exit(2); }
-    const L = loadLayer(), X = expand(L, id, { theme });
-    if (!standsInRelief(L, X)) { console.error(`${id} does not stand in relief (its spatial.stand)`); process.exit(2); }
-    const pieces = piecesOf(L, X);
-    let px = 0;
-    for (const p of pieces) { px += p.px[0] * p.px[1]; console.log(`${p.key.padEnd(5)} ${p.id.padEnd(22)} ${p.layer.padEnd(9)} ${(p.joint || '-').padEnd(10)} ${p.kind.padEnd(6)} box ${p.box.join(',').padEnd(20)} z ${String(p.z).padEnd(6)} deep ${p.depth}`); }
-    console.log(`${pieces.length} pieces, ${(px / 1e6).toFixed(1)} M pixels at most before each is cut to its outline`);
-    const sp = spatialView(L, X, timeOf(L, X));
-    console.log(sp.found.length ? `${sp.found.length} found:\n  ${sp.found.join('\n  ')}` : 'the scene holds every check of the scene layer');
-    process.exit(sp.found.length ? 1 : 0);
+  Promise.all([import('./layer.mjs'), import('./spatial.mjs'), import('./pages.mjs')]).then(([{ loadLayer, expand }, { spatialView }, { standing }]) => {
+    const args = process.argv.slice(2), option = (/** @type {string} */ f) => { const i = args.indexOf(f); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
+    const theme = option('--theme'), stand = option('--stand'), brief = args.includes('--brief'), ids = args.filter((a) => a !== '--brief');
+    if (!ids.length) { console.error('usage: relief.mjs <infographic> ... [--theme light|dark] [--stand relief] [--brief]'); process.exit(2); }
+    const L = loadLayer();
+    let bad = 0;
+    for (const id of ids) {
+      const X = standing(L, expand(L, id, { theme }), stand);
+      if (!standsInRelief(L, X)) { console.error(`${id} does not stand in relief (its spatial.stand; --stand relief stands it so)`); bad++; continue; }
+      const pieces = piecesOf(L, X);
+      if (!brief) for (const p of pieces) console.log(`${p.key.padEnd(5)} ${p.id.padEnd(22)} ${p.layer.padEnd(9)} ${(p.joint || '-').padEnd(10)} ${p.kind.padEnd(6)} box ${p.box.join(',').padEnd(20)} z ${String(p.z).padEnd(6)} deep ${p.depth}`);
+      const px = pieces.reduce((a, p) => a + p.px[0] * p.px[1], 0), deep = Math.max(0, ...pieces.map((p) => p.z + p.depth));
+      const sp = spatialView(L, X, timeOf(L, X));
+      console.log(`${id}: ${pieces.length} pieces, ${(px / 1e6).toFixed(1)} M pixels at most before each is cut to its outline, ${deep.toFixed(1)} canvas units deep; ${sp.found.length ? `${sp.found.length} found:\n  ${sp.found.join('\n  ')}` : 'the scene holds every check of the scene layer'}`);
+      if (sp.found.length) bad++;
+    }
+    process.exit(bad ? 1 : 0);
   });
 }
