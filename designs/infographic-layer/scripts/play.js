@@ -574,6 +574,12 @@ if (window.ResizeObserver) new ResizeObserver(reframe).observe(frameEl);
 /* The start: the picked trace's parts lit, the rest dimmed; the toggles as they stand; playing unless the person asks for less motion. */
 figure.style.setProperty('--ig-dim', String(D.dim));
 if (D.hot) figure.style.setProperty('--ig-hot', String(D.hot));
+/* A hovered button's glow and its trace's, and how long a lit body's dots take to march one beat (the layer's flow.hover): set here, since the page
+ * carries no inline style (its CSP is style-src 'self'). */
+const halo = (h) => `drop-shadow(0 0 ${h.blur}px color-mix(in srgb,var(--ig-hot,${D.hover.color}) ${h.opacity * 100}%,transparent))`;
+figure.style.setProperty('--ig-thing-halo', halo(D.hover.thing));
+figure.style.setProperty('--ig-link-halo', halo(D.hover.link));
+figure.style.setProperty('--ig-march-time', `${D.hover.marchSeconds}s`);
 figure.classList.toggle('is-still', still);
 stillEl.checked = still;
 pressed(tools.captions, captions);

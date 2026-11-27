@@ -231,9 +231,6 @@ ${embed ? '        <input type="hidden" name="embed" value="">\n' : ''}        <
  */
 function figurePage(L, X, time, at) {
   const W = L.words, data = pageData(L, X, time);
-  const { thing, link, marchSeconds, color } = data.hover;
-  const halo = (/** @type {{ blur: number, opacity: number }} */ h) => `drop-shadow(0 0 ${h.blur}px color-mix(in srgb,var(--ig-hot,${color}) ${h.opacity * 100}%,transparent))`;
-  const hoverStyle = `--ig-thing-halo:${halo(thing)};--ig-link-halo:${halo(link)};--ig-march-time:${marchSeconds}s`;
   const traceSelected = !X.time?.opens || Boolean(at.trace && at.trace === X.trace);
   const svg = pressable(opened(drawSvg(X, { prefix: at.prefix }), X, W, traceSelected), X, L);
   // Its Spatial view: the scene layer's own figure of it, in this figure beside the Flat view, or what the scene layer finds in it.
@@ -276,7 +273,7 @@ ${/** @type {[string, boolean][]} */ ([['one', false], ['all', true]]).map(([k, 
 ${str(iconSprite())}
 <main class="ig-main${at.sheet ? ' is-sheet' : ''}${at.embed ? ' is-embed' : ''}">
 ${at.embed ? '' : header(W, X.title, X.ig.about)}
-  <figure class="ig-figure${at.sheet ? ' is-sheet' : ''}${X.together && !at.sheet ? ' is-together' : ''}" data-ig-figure style="${esc(hoverStyle)}">
+  <figure class="ig-figure${at.sheet ? ' is-sheet' : ''}${X.together && !at.sheet ? ' is-together' : ''}" data-ig-figure>
     <figcaption class="ig-cap">
 ${X.tag ? `      <span class="ig-tag">${esc(W.tag)}</span>\n` : ''}      <span class="ig-title">${esc(X.title)}</span>
 ${X.flows.length ? `      <span class="ig-meta">${esc(at.sheet ? fill(W.panels, { n: X.flows.length }) : W.animated)}</span>\n` : ''}${at.layouts ? layoutPicker(L, at.layouts, Boolean(at.embed)) : ''}      <nav class="ig-views" aria-label="${esc(W.views)}">

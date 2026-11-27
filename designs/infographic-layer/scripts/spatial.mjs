@@ -18,7 +18,7 @@
  * An infographic that stands in relief (its spatial.stand: relief) stands as its own Flat drawing on the page instead (scripts/relief.mjs): every part
  * the renderer draws, where it paints it, so its Spatial view cannot disagree with its Flat one.
  */
-import { sceneOf as standUp } from '../../../src/lib/infographic/spatial.js';
+import { sceneOf as standUp, objectsOf } from '../../../src/lib/infographic/spatial.js';
 import { wordsOn, tokenAt } from '../../../src/lib/infographic/draw.js';
 import * as scenes from '../../scene-layer/scripts/layer.mjs';
 import { figureOf } from '../../scene-layer/scripts/pages.mjs';
@@ -57,7 +57,7 @@ export function sceneOf(L, X, time, catalog, artwork, S = undefined) {
     scene.arrows = { ...(scene.arrows ?? {}), route: 'page' };
     // Its words are on its parts, as on the Flat drawing: no label floats over the page; each shows only while the keyboard is on its part.
     scene.labels = 'focus';
-    scene.objects = [...new Set(scene.things.map((/** @type {any} */ t) => t.object))];
+    scene.objects = objectsOf(scene);
   }
   // A state a 2D type plays (a finding's glow, a cell's regression, a chamber's verdict) that the object its part stands as has no action for plays
   // that object's own (data/layer.json spatial otherwise), so every change of state still shows in Spatial.
@@ -77,7 +77,8 @@ export function sceneOf(L, X, time, catalog, artwork, S = undefined) {
     const asset = card?.artwork?.[face]?.asset;
     if (!card?.spatial && asset && wearer.has(asset)) t.object = wearer.get(asset);
   }
-  return { ...scene, objects: [...new Set(scene.things.map((/** @type {any} */ t) => t.object))] };
+  // Its objects named again for the things as they now stand, its world's members' kept (the shared generator's objectsOf).
+  return { ...scene, objects: objectsOf(scene) };
 }
 
 /**

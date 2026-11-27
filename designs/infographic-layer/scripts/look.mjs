@@ -8,12 +8,14 @@
  *   node designs/infographic-layer/scripts/look.mjs <infographic-or-sheet-id> <out-dir> [seconds ... | --live <ms>] [--trace <id>] [--press <control>,...]
  *                                                    [--hover <thing>,...] [--open <thing>,...] [--hold <thing>,...] [--enter <thing>,...]
  *                                                    [--every <ms>] [--width <px>] [--height <px>] [--reduced] [--spatial <ms>] [--parity]
+ *                                                    [--theme <id>] [--stand <id>] [--flows one|all]
  *
  *   seconds    moments of the picked trace's path to look at; each opens the page at ?t=<seconds>, paused there
  *   --live     opens the page as a person does and looks after that many milliseconds of play
  *   --trace    opens on that trace
  *   --hover    moves the pointer over each thing named in turn (comma-separated), a screenshot after each, and prints what it found there: the
- *              pointer's cursor, the trace it opens and how many parts lit; --open prints the trace it picked and how many parts dimmed
+ *              pointer's cursor, the trace it opens, how many parts lit, the glow a lit part wears and how long a lit body's dots take to march
+ *              a beat; --open prints the trace it picked and how many parts dimmed
  *   --open     hovers and presses each thing named in turn, a screenshot --every milliseconds after each (a presentation's button plays its trace)
  *   --hold     presses each thing named and holds it: prints its joints as they stand under the pointer, a screenshot; then lets go, prints
  *              them again and a screenshot --every milliseconds later (a presentation's button sinks, then plays its trace)
@@ -27,6 +29,7 @@
  *   --reduced  asks for less motion, as a person's device can
  *   --theme    opens the page in that theme (dark, light: data/layer.json themes)
  *   --stand    opens the page with its Spatial view standing as that stand says (relief: its own Flat drawing in relief), whatever its data says
+ *   --flows    opens the page playing its flows that way (one: One at a time, all: All at once), as its switch does
  *   --layout   opens the Reveal flow of the diagram named, in that layout (data/layer.json layouts); --press layout=<id> picks one from its
  *              drop-down. The id studio opens the Learning Studio's Reveal flows with their Layout drop-downs
  *   --spatial-open  opens the page on its Spatial view and, with the browser's own mouse, moves onto each thing named (a button that opens a
@@ -51,7 +54,7 @@ const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); r
 const flag = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return false; args.splice(i, 1); return true; };
 const hover = option('--hover'), opens = option('--open'), held = option('--hold'), entered = option('--enter');
 const spatialOpen = option('--spatial-open');
-const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme'), layout = option('--layout'), stand = option('--stand');
+const live = option('--live'), trace = option('--trace'), press = option('--press'), every = Number(option('--every') ?? 1200), theme = option('--theme'), layout = option('--layout'), stand = option('--stand'), flows = option('--flows');
 const width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), spatial = option('--spatial');
 const reduced = flag('--reduced'), parity = flag('--parity'), settle = Number(option('--settle') ?? 1300);
 const [id, out, ...moments] = args;
@@ -111,7 +114,7 @@ if (parity) {
 } else if (spatialOpen) {
   // A Spatial button walked as a person does: the mouse moved onto the thing on the canvas (from its label's place down its face, until the scene says
   // the pointer is over a button), pressed and held, then let go; what the page shows at each.
-  await page.goto(`${server.url}${where}?${['view=spatial', theme ? `theme=${encodeURIComponent(theme)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : ''].filter(Boolean).join('&')}`);
+  await page.goto(`${server.url}${where}?${['view=spatial', theme ? `theme=${encodeURIComponent(theme)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : '', flows ? `flows=${encodeURIComponent(flows)}` : ''].filter(Boolean).join('&')}`);
   await page.until('document.querySelector("[data-sl-figure][data-sl-ready]") || document.querySelector("[data-sl-failed]")', 30000).catch(() => null);
   await sleep(1500);
   const state = async () => JSON.parse(await page.until(`JSON.stringify({ hot: !!document.querySelector('[data-sl-host][data-sl-hot]'), cursor: getComputedStyle(document.querySelector('[data-sl-host]')).cursor, trace: document.querySelector('[data-ig-trace][aria-current]')?.textContent ?? null, clock: document.querySelector('[data-sl-clock]')?.textContent ?? null })`, 5000));
@@ -131,13 +134,13 @@ if (parity) {
     await shoot(`${id}-spatial-${thing}-open`);
   }
 } else if (spatial) {
-  const q = ['view=spatial', trace ? `trace=${encodeURIComponent(trace)}` : '', moments.length ? `t=${moments[0]}` : '', theme ? `theme=${encodeURIComponent(theme)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : ''].filter(Boolean).join('&');
+  const q = ['view=spatial', trace ? `trace=${encodeURIComponent(trace)}` : '', moments.length ? `t=${moments[0]}` : '', theme ? `theme=${encodeURIComponent(theme)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : '', flows ? `flows=${encodeURIComponent(flows)}` : ''].filter(Boolean).join('&');
   await page.goto(`${server.url}${where}?${q}${layout ? `&layout=${encodeURIComponent(layout)}` : ''}`);
   await page.until('document.querySelector("[data-sl-figure][data-sl-ready]") || document.querySelector("[data-sl-failed]") || document.querySelector("[data-ig-spatial] .ig-found")', 30000).catch(() => null);
   await sleep(Number(spatial));
   await shoot(`${id}${trace ? `-${trace}` : ''}-spatial${moments.length ? `-t${moments[0]}` : ''}`);
 } else {
-  const base = `${server.url}${where}`, q = [trace ? `trace=${encodeURIComponent(trace)}` : '', theme ? `theme=${encodeURIComponent(theme)}` : '', layout ? `layout=${encodeURIComponent(layout)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : ''].filter(Boolean).join('&');
+  const base = `${server.url}${where}`, q = [trace ? `trace=${encodeURIComponent(trace)}` : '', theme ? `theme=${encodeURIComponent(theme)}` : '', layout ? `layout=${encodeURIComponent(layout)}` : '', stand ? `stand=${encodeURIComponent(stand)}` : '', flows ? `flows=${encodeURIComponent(flows)}` : ''].filter(Boolean).join('&');
   const shots = live !== undefined ? [null] : moments.length ? moments.map(Number) : [null];
   for (const t of shots) {
     await page.goto(t === null ? `${base}${q ? `?${q}` : ''}` : `${base}?${[q, `t=${t}`].filter(Boolean).join('&')}`);
@@ -169,12 +172,14 @@ if (parity) {
       for (const kind of kinds) await page.mouse(kind, at.x, at.y);
       return page.evaluate(`(() => {
         const el = document.elementFromPoint(${at.x}, ${at.y}), g = el && el.closest('[data-ig-thing]');
-        return { over: g ? g.getAttribute('data-ig-thing') : 'nothing', cursor: el ? getComputedStyle(el).cursor : 'none', opens: g && g.getAttribute('data-ig-opens'), lit: document.querySelectorAll('.is-hot').length, dimmed: document.querySelectorAll('.is-off').length, trace: new URL(location.href).searchParams.get('trace') };
+        const hot = document.querySelector('[data-ig-thing].is-hot'), body = document.querySelector('[data-ig-link].is-hot [data-ig-body] path');
+        return { over: g ? g.getAttribute('data-ig-thing') : 'nothing', cursor: el ? getComputedStyle(el).cursor : 'none', opens: g && g.getAttribute('data-ig-opens'), lit: document.querySelectorAll('.is-hot').length, dimmed: document.querySelectorAll('.is-off').length, trace: new URL(location.href).searchParams.get('trace'),
+          glow: hot ? getComputedStyle(hot).filter : 'none', march: body ? getComputedStyle(body).animationDuration : 'none' };
       })()`);
     };
     for (const thing of hover ? hover.split(',') : []) {
       const found = await point(thing, ['mouseMoved']);
-      console.log(`${thing}: ${found ? `the mouse over ${found.over}, cursor ${found.cursor}, opens ${found.opens ?? 'nothing'}, ${found.lit} parts lit` : 'no such thing drawn'}`);
+      console.log(`${thing}: ${found ? `the mouse over ${found.over}, cursor ${found.cursor}, opens ${found.opens ?? 'nothing'}, ${found.lit} parts lit, glowing ${found.glow}, dots marching a beat in ${found.march}` : 'no such thing drawn'}`);
       await sleep(400);
       await shoot(`${id}-hover-${thing}`);
     }

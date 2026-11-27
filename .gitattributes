@@ -3,3 +3,5 @@
 * text=auto eol=lf
 *.png binary
 *.ico binary
+# The infographic layer's originals are retained bytes, each named by the SHA-256 of its bytes as fetched: stored as they are, never normalized.
+designs/infographic-layer/data/originals/** -text

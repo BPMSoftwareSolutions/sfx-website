@@ -16,11 +16,23 @@
  * what stands on them, are not stood, so no one object stands for many. Its time is then the run's (the page sets its length from the model resolved
  * at the situation), so the traces, their captions, chapters, shots and choices stay the Flat view's.
  *
- *   import { sceneOf } from './spatial.js';
+ *   import { sceneOf, objectsOf } from './spatial.js';
  *   sceneOf(L, X, time, catalog, artwork, words)   the scene an expanded infographic stands as (L.read and L.exists read the scene maps); words are
  *                                                  the run's (a workspace's simulation words), over the world's own
+ *   objectsOf(scene)                               the object types a scene stands, its world's members' among them
  */
 import { tokenAt } from './draw.js';
+
+/**
+ * The object types a scene stands, once each: its things', then its world's members' (each population's and what it holds, each pile's, its status
+ * reads' and its attempts'). A scene whose things are stood again after sceneOf (the infographic layer's design re-stands some) names its objects by
+ * this, so its world's members keep theirs. @param {any} scene
+ */
+export function objectsOf(scene) {
+  return [...new Set([...scene.things.map((/** @type {any} */ t) => t.object),
+    ...(scene.populations ?? []).flatMap((/** @type {any} */ x) => [x.object, ...(x.holds ? [x.holds.object] : [])]), ...(scene.piles ?? []).map((/** @type {any} */ x) => x.object),
+    ...(scene.polls ? [scene.polls.pile.object] : []), ...(scene.attempts ? [scene.attempts.lane.object] : [])])];
+}
 
 
 /**
@@ -51,9 +63,10 @@ export function sceneOf(L, X, time, catalog, artwork, words = {}) {
   const roles = new Map(X.things.map((/** @type {any} */ t) => [t.id, t.role]));
   // A part off the picked trace dims, as on the Flat drawing: playing every trace at once (a sheet), a part on none stands dimmed; one trace at a time,
   // a part names the traces it lies on and dims while another plays.
-  // With one trace there is no choice to make: a part off it stands dimmed.
+  // With one trace there is no choice to make: a part off it stands dimmed. A world plays its run, not a trace: its scene declares no choice (the
+  // traces stay the Flat view's), so none of its parts names one or dims for one.
   const choice = time.scene.choices[0]?.options.length > 1 ? time.scene.choices[0].id : undefined, only = X.flows.length === 1 ? X.flows[0].id : undefined;
-  const offTrace = (/** @type {any} */ t) => (!t.on ? {} : X.together ? (t.on.length ? {} : { dim: X.look.dim })
+  const offTrace = (/** @type {any} */ t) => (!t.on || world ? {} : X.together ? (t.on.length ? {} : { dim: X.look.dim })
     : choice ? { dim: X.look.dim, trace: { choice, options: t.on } } : only && !t.on.includes(only) ? { dim: X.look.dim } : {});
   // What a card says of its thing besides its kind and links: the group it stands in, its note and the traces it lies on, in the Learning Studio's words.
   const S = L.words.spatial, things2 = new Map(X.things.map((/** @type {any} */ t) => [t.id, t]));
@@ -139,7 +152,7 @@ export function sceneOf(L, X, time, catalog, artwork, words = {}) {
   const piles = (world?.piles ?? []).map((/** @type {any} */ x) => ({ ...x, label: fillWords(x.label), object: fillWords(x.object) }));
   // Every status read and every attempt is its own occurrence: a pip at the thing that answers it, a chip in its partner's lane.
   const polls = world?.polls ? { ...world.polls, label: fillWords(world.polls.label) } : null, attempts = world?.attempts ? { ...world.attempts, label: fillWords(world.attempts.label) } : null;
-  const objects = [...new Set([...things.map((t) => t.object), ...populations.flatMap((/** @type {any} */ x) => [x.object, ...(x.holds ? [x.holds.object] : [])]), ...piles.map((/** @type {any} */ x) => x.object), ...(polls ? [polls.pile.object] : []), ...(attempts ? [attempts.lane.object] : [])])];
+  const objects = objectsOf({ things, populations, piles, polls, attempts });
   const spans = time.scene.choices.map((/** @type {any} */ c) => ({ ...c, options: c.options.map((/** @type {any} */ o) => ({ ...o, from: Number((o.from - shift).toFixed(4)), to: Number((o.to - shift).toFixed(4)) })) }));
   return {
     $schema: '../../contracts/scene.draft.schema.json',

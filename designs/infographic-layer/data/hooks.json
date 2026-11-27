@@ -323,6 +323,18 @@
     {
       "name": "--ig-band",
       "purpose": "How far below the frame's top the drawing is laid out, clear of the camera toolbar (0 where the toolbar stands beside the drawing)."
+    },
+    {
+      "name": "--ig-thing-halo",
+      "purpose": "The glow a hovered or focused button and every part on its trace wear: the layer's flow.hover thing blur, in its share of the hot color."
+    },
+    {
+      "name": "--ig-link-halo",
+      "purpose": "The glow a lit link's body wears on a hovered button's trace: the layer's flow.hover link blur, in its share of the hot color."
+    },
+    {
+      "name": "--ig-march-time",
+      "purpose": "How long a lit dotted body's dots take to march one beat: the layer's flow.hover march seconds."
     }
   ]
 }
