@@ -197,7 +197,7 @@ async function rasterize(svg, px) {
 	x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(w - 1, x1 + 1); y1 = Math.min(h - 1, y1 + 1);
 	const cut = document.createElement('canvas');
 	cut.width = x1 - x0 + 1; cut.height = y1 - y0 + 1;
-	cut.getContext('2d').drawImage(c, x0, y0, cut.width, cut.height, 0, 0, cut.width, cut.height);
+	cut.getContext('2d', { willReadFrequently: true }).drawImage(c, x0, y0, cut.width, cut.height, 0, 0, cut.width, cut.height);
 	return { image: cut, crop: [x0 / w, y0 / h, (x1 + 1) / w, (y1 + 1) / h] };
 }
 /* The key of a piece with some of its faces' words printed. */
@@ -222,7 +222,7 @@ async function loadDrawing(src, together) {
 		const svg = await prepare(p.svg);
 		DRAWN.set(key, { svg, px: p.px, box: p.box });
 		const drawn = await rasterize(svg, p.px);
-		if (drawn) out.set(key, Object.assign(drawn, { box: p.box }));
+		if (drawn) out.set(key, Object.assign(drawn, { box: p.box, svg }));
 	};
 	await Promise.all(Array.from({ length: together }, async () => { while (queue.length) await one(queue.shift()); }));
 	// Every set of words the scene prints on a drawing's face, drawn ahead.
@@ -331,8 +331,8 @@ const gestures = (engine, host, touched, tapped, hovered, pressed) => {
 		const c = engine.cam;
 		if (ptrs.size === 1) g = { kind: e.button > 0 || e.shiftKey ? 'pan' : 'turn', x: e.clientX, y: e.clientY, az: c.az, tilt: c.tilt, px: c.px, py: c.py, moved: false };
 		// A press on a button (a thing that opens a trace) sinks it while it is held; a second finger or any other button lets it go.
-		if (pressed) { const b = canvas.getBoundingClientRect(); if (ptrs.size === 1 && g.kind === 'turn') pressed(e.clientX - b.left, e.clientY - b.top); else pressed(null); }
-		else if (ptrs.size === 2) { const [mx, my, dist] = two(); g = { kind: 'pinch', dist, mx, my, d: c.dist, px: c.px, py: c.py, moved: true, told: false }; }
+		if (pressed) { const b = canvas.getBoundingClientRect(); if (ptrs.size === 1 && g.kind === 'turn') g.target = pressed(e.clientX - b.left, e.clientY - b.top); else pressed(null); }
+		if (ptrs.size === 2) { const [mx, my, dist] = two(); g = { kind: 'pinch', dist, mx, my, d: c.dist, px: c.px, py: c.py, moved: true, told: false }; }
 	});
 	host.addEventListener('pointermove', (e) => {
 		// The pointer over the scene, no button down: what it is over (a button lights its trace, the pointer a hand).
@@ -352,10 +352,10 @@ const gestures = (engine, host, touched, tapped, hovered, pressed) => {
 	});
 	const up = (e) => {
 		if (!ptrs.delete(e.pointerId)) return;
-		const tap = g && g.kind === 'turn' && !g.moved && !ptrs.size;
+		const tap = g && g.kind === 'turn' && !g.moved && !ptrs.size, target = g?.target;
 		g = null;
 		if (pressed) pressed(null);
-		if (tap) { const b = canvas.getBoundingClientRect(); tapped(e.clientX - b.left, e.clientY - b.top); }
+		if (tap) { const b = canvas.getBoundingClientRect(); tapped(e.clientX - b.left, e.clientY - b.top, target); }
 	};
 	host.addEventListener('pointerup', up); host.addEventListener('pointercancel', (e) => { ptrs.delete(e.pointerId); g = null; if (pressed) pressed(null); });
 	host.addEventListener('pointerleave', () => { if (hovered && !ptrs.size) hovered(null); });
@@ -384,6 +384,7 @@ class Scene extends GL {
 		this.labels = new Map($$('[data-sl-label]', host).map((e) => [e.getAttribute('data-sl-label'), e]));
 		this.readout = $('[data-sl-readout]', host);
 		this.made = {}; this.path = TIME.path(this.made); this.p = 0; this.state = this.path.at(this.path.authored(0));
+		this.activated = new Map();
 		this.hot = null; this.pressing = null; this.picked = null; this.selected = null; this.followId = null; this.chosen = null; this.opens = SC.camera.view; this.following = true; this.settled = false;
 		if (RUNNING) this.layRun();
 		const opening = this.pointsOf(SC.camera.frame, this.state);
@@ -393,7 +394,7 @@ class Scene extends GL {
 		this.ready = true; this.live = true;
 		this.resize();
 		this.setCamera(this.fitView(this.opens));
-		gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y) => this.pickAt(x, y), (x, y) => this.hover(x, y), (x, y) => this.press(x, y));
+		gestures(this, host, () => { this.stop(); this.following = false; this.followId = null; hooks.onManual(); }, (x, y, target) => this.pickAt(x, y, target), (x, y) => this.hover(x, y), (x, y) => this.press(x, y));
 	}
 	onResize() { this.measureRoom(); if (this.following) this.aim(true); }
 	/* A compiled part's shape as it stands now: a drawing part whose faces a print track has printed shows its piece drawn with those words (with
@@ -472,11 +473,13 @@ class Scene extends GL {
 	/* The action a thing plays now: the one its pick plays while it runs, else the one its tracks have it play. */
 	actionOf(t) {
 		const type = TY[t.object];
-		if (this.pressing && this.pressing.id === t.id && type.rig.actions.press) return { action: 'press', elapsed: (performance.now() - this.pressing.t0) / 1000, loop: false };
-		if (this.picked && this.picked.id === t.id) {
-			const a = type.rig.actions[this.picked.action], run = (performance.now() - this.picked.t0) / 1000;
-			if (a && run < a.seconds) return { action: this.picked.action, elapsed: run, loop: false };
-			this.picked = null;
+		if (this.pressing && this.pressing.id === t.id) return { action: this.pressing.action, elapsed: (performance.now() - this.pressing.t0) / 1000, loop: false };
+		const picked = this.activated.get(t.id) || (this.picked?.id === t.id && this.picked);
+		if (picked) {
+			const a = type.rig.actions[picked.action], run = (performance.now() - picked.t0) / 1000;
+			if (a && run < a.seconds) return { action: picked.action, elapsed: run, loop: false };
+			if (picked === this.picked) this.picked = null;
+			else this.activated.delete(t.id);
 		}
 		const p = this.state.pose[t.id];
 		return p && type.rig.actions[p.action] ? p : null;
@@ -609,9 +612,10 @@ class Scene extends GL {
 		const rank = (id) => (id === this.selected ? 0 : id === this.followId ? 1 : frame.includes(id) ? 2 + frame.indexOf(id) : 2 + frame.length), placed = [];
 		for (const id of [...this.labels.keys()].sort((a, b) => rank(a) - rank(b))) {
 			const el = this.labels.get(id), t = this.things.get(id);
-			const p = shown && !shown.has(id) ? null : this.project(xform(this.worldOf(id, this.state, cache), [0, TY[t.object].labelHeight, 0]));
+			const focusButton = SC.labels === 'focus' && (t.onPress || t.opens);
+			const p = shown && !shown.has(id) && !focusButton ? null : this.project(xform(this.worldOf(id, this.state, cache), [0, TY[t.object].labelHeight, 0]));
 			let off = !p || p.x < 0 || p.y < 0 || p.x > this.width || p.y > this.height;
-			if (!off) { const [w, h] = this.labelSizes.get(id), r = [p.x - w / 2, p.y - h, p.x + w / 2, p.y]; if (placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) off = true; else placed.push(r); }
+			if (!off && !focusButton) { const [w, h] = this.labelSizes.get(id), r = [p.x - w / 2, p.y - h, p.x + w / 2, p.y]; if (placed.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) off = true; else placed.push(r); }
 			if (el.hidden !== off) el.hidden = off;
 			if (off) continue;
 			el.style.setProperty('--sl-x', p.x.toFixed(1)); el.style.setProperty('--sl-y', p.y.toFixed(1)); el.style.setProperty('--sl-z', String(Math.max(1, Math.round(10000 - p.depth * 10))));
@@ -735,32 +739,56 @@ class Scene extends GL {
 		this.setCamera(k >= 1 ? c : { tilt: mix(F.tilt, c.tilt), az: mix(F.az, c.az), dist: mix(F.dist, c.dist), px: mix(F.px, c.px), py: mix(F.py, c.py), target: F.target.map((v, i) => mix(v, c.target[i])) });
 		return k >= 1;
 	}
-	/* A tap: the thing nearest it, by the middle of its box, picked; the ground is never picked. */
-	pickAt(x, y) { const id = this.pick(this.candidates(), x, y), t = id ? this.things.get(id) : null; if (t && t.opens) { this.open(t); return; } this.hooks.onPick(id); }
-	/* The thing at a point that opens a trace (a slide's button), or none. */
-	openerAt(x, y) { const id = x == null ? null : this.pick(this.candidates(), x, y), t = id ? this.things.get(id) : null; return t && t.opens ? t : null; }
-	/* The pointer over a button lights its trace (every part and link on it) and turns to a hand (data-sl-hot), as the Flat view's buttons do. */
-	hover(x, y) { const t = this.openerAt(x, y); this.heat(t ? t.opens.option : null); }
-	heat(option) { if (option === this.hot) return; this.hot = option; this.host.toggleAttribute('data-sl-hot', Boolean(option)); this.request(); }
-	/* A press on a button sinks it (its press action, held at its end) until it is let go; a press elsewhere, or none, lets go. */
-	press(x, y) {
-		const t = this.openerAt(x, y), id = t && TY[t.object].rig.actions.press ? t.id : null;
-		if ((this.pressing ? this.pressing.id : null) === id) return;
-		this.pressing = id ? { id, t0: performance.now() } : null;
-		this.animateFor(id ? TY[t.object].rig.actions.press.seconds : 0.1);
+	thingAt(x, y) { return x == null ? null : this.things.get(this.pick(this.candidates(), x, y)); }
+	pickAt(x, y, target) {
+		const id = target ?? this.pick(this.candidates(), x, y), t = this.things.get(id);
+		if (t?.opens || t?.onClick || t?.onPress) this.activate(t);
+		else this.hooks.onPick(id);
 	}
-	/* A button let go: it springs back (its release action, else the pick's) and its trace opens: the page that holds the scene plays it (sl-open), or
-	 * the scene, on its own, chooses it and plays it from its start. */
-	open(t) {
-		const acts = TY[t.object].rig.actions, action = acts.release ? 'release' : LY.pick.action;
-		this.picked = { id: t.id, action, t0: performance.now() };
-		this.animateFor(acts[action] ? acts[action].seconds : 0.5);
-		this.hooks.onOpen(t.opens);
+	hover(x, y) {
+		const t = this.thingAt(x, y);
+		this.heat(t?.opens?.option, Boolean(t?.opens || t?.onPress));
+	}
+	heat(option, hand = Boolean(option), focus = null) {
+		this.host.toggleAttribute('data-sl-hot', hand);
+		if (option === this.hot && focus === this.focusHot) return;
+		this.hot = option;
+		this.focusHot = focus;
+		this.request();
+	}
+	press(x, y) {
+		const t = this.thingAt(x, y);
+		this.hold(t);
+		return t?.onClick || t?.onPress || t?.opens ? t.id : null;
+	}
+	hold(t) {
+		const acts = t && TY[t.object].rig.actions;
+		const action = t?.onPress || (t?.opens && acts.press ? 'press' : null);
+		const id = action ? t.id : null;
+		if ((this.pressing?.id ?? null) === id) return;
+		this.pressing = id ? { id, action, t0: performance.now() } : null;
+		if (action) this.animateFor(acts[action].seconds);
+		else this.request();
+	}
+	activate(t) {
+		const acts = TY[t.object].rig.actions;
+		const action = t.onClick || (acts.release ? 'release' : LY.pick.action);
+		this.activated.set(t.id, { action, t0: performance.now() });
+		this.animateFor(acts[action].seconds);
+		if (t.opens) this.hooks.onOpen(t.opens);
 	}
 	/* Frames for a while, so a press or a release moves while the scene stands paused. */
-	animateFor(seconds) { const until = performance.now() + seconds * 1000 + 50, tick = () => { this.request(); if (performance.now() < until) window.requestAnimationFrame(tick); }; tick(); }
+	animateFor(seconds) {
+		this.animateUntil = Math.max(this.animateUntil || 0, performance.now() + seconds * 1000);
+		if (this.actionFrame) return;
+		const tick = () => {
+			this.request();
+			this.actionFrame = performance.now() < this.animateUntil ? window.requestAnimationFrame(tick) : 0;
+		};
+		tick();
+	}
 	/* Whether a thing lies on the trace the pointer lights. */
-	onHot(id) { const t = this.things.get(id); return Boolean(this.hot && t && t.trace && t.trace.options.includes(this.hot)); }
+	onHot(id) { const t = this.things.get(id); return this.focusHot === id || Boolean(this.hot && t?.trace?.options.includes(this.hot)); }
 	/* Everything that can be picked, one at a time: every thing (never the ground) at the middle of its box, then every occurrence of the run, however
 	 * many there are, never gathered into one list (234,872 waiting receipts are as many candidates). */
 	* candidates() {
@@ -1480,8 +1508,26 @@ const pickThing = (id) => {
 };
 for (const [id, el] of scene.labels) {
 	const t = scene.things.get(id);
-	el.addEventListener('click', () => { if (t && t.opens) scene.open(t); else pickThing(el.getAttribute('aria-pressed') === 'true' ? null : id); });
-	if (t && t.opens) { el.addEventListener('focus', () => scene.heat(t.opens.option)); el.addEventListener('blur', () => scene.heat(null)); }
+	el.addEventListener('click', () => {
+		if (t?.opens || t?.onClick || t?.onPress) scene.activate(t);
+		else pickThing(el.getAttribute('aria-pressed') === 'true' ? null : id);
+	});
+	if (!t?.opens && !t?.onPress) continue;
+	let heldKey = null;
+	el.addEventListener('focus', () => scene.heat(t.opens?.option, true, t.opens ? null : id));
+	el.addEventListener('blur', () => {
+		scene.heat(null);
+		if (heldKey) { heldKey = null; scene.hold(null); }
+	});
+	el.addEventListener('keydown', (e) => {
+		if (e.key !== 'Enter' && e.key !== ' ') return;
+		e.preventDefault(); e.stopPropagation();
+		if (!e.repeat && !heldKey) { heldKey = e.key; scene.hold(t); }
+	});
+	el.addEventListener('keyup', (e) => {
+		if (e.key !== heldKey) return;
+		e.preventDefault(); e.stopPropagation(); heldKey = null; scene.hold(null); scene.activate(t);
+	});
 }
 for (const b of $$('[data-sl-card-close]')) b.addEventListener('click', () => pickThing(null));
 for (const b of $$('[data-sl-follow]')) b.addEventListener('click', () => {

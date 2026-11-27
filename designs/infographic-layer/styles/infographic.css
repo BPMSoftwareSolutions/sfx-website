@@ -89,13 +89,13 @@
 /* A presentation's buttons: each opens its trace. Hovered or focused, its trace lights and its dots march toward it, one period of their own dash
    (--ig-march, which the runtime reads from each dotted body) a beat. */
 .ig [data-ig-opens],.ig [data-ig-presses]{cursor:pointer;outline:none}
-.ig [data-ig-presses]:focus-visible{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ig-hot,#4466D6) 50%,transparent))}
+.ig [data-ig-presses]:focus-visible{filter:var(--ig-thing-halo)}
 /* What lies on the canvas is the ground: its artwork takes no pointer, so a click there reaches what stands on it, not the artwork's bounds. */
 .ig [data-ig-layer="canvas"] [data-ig-art]{pointer-events:none}
 .ig-part.is-hot{opacity:1}
-.ig [data-ig-link].is-hot [data-ig-body]{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ig-hot,#4466D6) 70%,transparent))}
-.ig [data-ig-link].is-hot [data-ig-body] path{animation:ig-march .5s linear infinite}
-.ig [data-ig-thing].is-hot{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ig-hot,#4466D6) 50%,transparent))}
+.ig [data-ig-link].is-hot [data-ig-body]{filter:var(--ig-link-halo)}
+.ig [data-ig-link].is-hot [data-ig-body] path{animation:ig-march var(--ig-march-time) linear infinite}
+.ig [data-ig-thing].is-hot{filter:var(--ig-thing-halo)}
 @keyframes ig-march{to{stroke-dashoffset:var(--ig-march,0)}}
 /* Every flow playing at once: no trace is picked, so a part on any of them stands lit (as its Spatial view stands it). */
 .ig-figure.is-together .ig-part.is-off{opacity:1}

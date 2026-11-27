@@ -193,6 +193,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "hover",
         "arrive",
         "pick",
         "choice",
@@ -220,9 +221,18 @@
           "$ref": "#/$defs/name",
           "description": "The choice an infographic's flows become, each an option the viewer picks as a trace."
         },
+        "hover": {
+          "type": "object", "additionalProperties": false, "required": ["color", "thing", "link", "marchSeconds"],
+          "properties": {
+            "color": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" },
+            "thing": { "$ref": "#/$defs/halo" }, "link": { "$ref": "#/$defs/halo" },
+            "marchSeconds": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "description": "Button and connector halos in canvas units, the fallback color, and the time for a dashed trace to travel one dash period in either view."
+        },
         "hot": {
           "$ref": "#/$defs/tokenPath",
-          "description": "The look token of the color a hovered button and the trace it opens glow in (the page's --ig-hot). A look without it glows in the stylesheet's own."
+          "description": "The look token of the color a hovered button and the trace it opens glow in (the page's --ig-hot). A look without it uses the layer’s hover color."
         },
         "timing": {
           "type": "object",
@@ -1082,6 +1092,10 @@
     }
   },
   "$defs": {
+    "halo": {
+      "type": "object", "additionalProperties": false, "required": ["blur", "opacity"],
+      "properties": { "blur": { "type": "number", "minimum": 0 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 } }
+    },
     "reliefKinds": { "type": "object", "additionalProperties": false, "required": ["shape", "detail", "image", "ink", "glow"], "properties": { "shape": { "type": "number", "minimum": 0, "maximum": 100 }, "detail": { "type": "number", "minimum": 0, "maximum": 100, "description": "A shape standing on its own thing (a detail of its face)." }, "image": { "type": "number", "minimum": 0, "maximum": 100 }, "ink": { "type": "number", "minimum": 0, "maximum": 100 }, "glow": { "type": "number", "minimum": 0, "maximum": 100 } }, "description": "A number in canvas units for each kind of piece of a drawing in relief." },
     "name": {
       "type": "string",

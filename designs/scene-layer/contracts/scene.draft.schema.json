@@ -667,6 +667,14 @@
           "maximum": 1,
           "description": "How bright it stands: its colors and glow drawn at this share, as a figure dims a part its trace does not reach. Absent: 1."
         },
+        "onPress": {
+          "$ref": "#/$defs/id", "x-ref": { "actionOfObject": "object" },
+          "description": "Rig action held while this control is pressed by pointer or keyboard."
+        },
+        "onClick": {
+          "$ref": "#/$defs/id", "x-ref": { "actionOfObject": "object" },
+          "description": "Rig action played in place on activation. If the thing opens a trace, activation also plays that trace."
+        },
         "opens": {
           "type": "object",
           "additionalProperties": false,

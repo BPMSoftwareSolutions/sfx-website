@@ -6,8 +6,8 @@
  * joint of its type's rig carries (or none: its fixed parts), each drawn alone by the renderer (drawSvg) and cut out by the scene layer's runtime to its
  * own outline. A piece stands as deep as its kind makes it (data/layer.json spatial.stands.relief: a shape a slab, artwork a sheet, words and lines
  * ink, a glow a film) and rests on the pieces painted before it that it covers, so what the Flat drawing paints over stands in front of what it
- * covers, and the key light casts the shadows the Flat drawing paints: an effect that paints the shadow its part casts (data/effects.json casts) is
- * left off the part, and a part its type marks as a shadow (casts) is left out. Each piece moves as its 2D joint moves it, on the same keys and the
+ * covers. The key light casts the shadows marked by the drawing unless the look keeps those shadows painted on paper. Each piece moves as its
+ * 2D joint moves it, on the same keys and the
  * same easing: a slide along the page, a turn about the page's normal at its pivot, a growth about its pivot, a light (how much it shows); a thing a
  * tween shows fades as it does; a link's dots ride its own route. The scene is built when it is asked for and never written; its pieces are drawn when
  * asked for, from the same data (scripts/serve.mjs reliefs/).
@@ -118,7 +118,7 @@ function pathSpan(d) {
 /**
  * Where a part stands and where it paints on the canvas, as boxes [x0, y0, x1, y1]: its geometry as the renderer places it (scripts/draw.mjs) and its
  * stroke (where it stands, which what is painted over it rests on); and that widened by what its effect spreads (where its image reaches; an effect
- * that paints a cast shadow is left off it in relief, so spreads nothing). A rectangle only stroked stands on its four edges, each as wide as its
+ * drawn by the key light has already been removed). A rectangle only stroked stands on its four edges, each as wide as its
  * stroke and its corners' round. Words a print track sets on a face (printed: by thing and face) reach as far as the widest of them, as the Flat
  * drawing sets them in place of its own. @param {any} X @param {any} p @param {any} t a thing or a link @param {any} type
  * @param {Map<string, string[]>} [printed] @returns {{ stands: number[][], paints: number[][] }}
@@ -129,7 +129,7 @@ function footOf(X, p, t, type, printed = new Map()) {
   const d = (/** @type {any} */ v) => dimOf(v, { w: B.w, h: B.h, tokens: T, vars });
   const at = (/** @type {any} */ v) => (typeof v === 'string' ? /** @type {number[]} */ (t.points?.[v.slice(1)]) : [B.x + d(v[0]), B.y + d(v[1])]);
   const span = (/** @type {number[][]} */ pts) => [Math.min(...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))];
-  const stroke = p.width !== undefined ? d(p.width) / 2 : p.stroke && p.stroke !== 'none' ? 1 : 0, spread = spreadOf(X, p.filter && !X.effects[p.filter]?.casts ? p.filter : undefined, vars);
+  const stroke = p.width !== undefined ? d(p.width) / 2 : p.stroke && p.stroke !== 'none' ? 1 : 0, spread = spreadOf(X, p.filter, vars);
   const both = (/** @type {number[][]} */ boxes) => ({ stands: boxes.map((b) => [b[0] - stroke, b[1] - stroke, b[2] + stroke, b[3] + stroke]), paints: boxes.map((b) => [b[0] - stroke - spread, b[1] - stroke - spread, b[2] + stroke + spread, b[3] + stroke + spread]) });
   /** @type {number[]} */
   let f;
@@ -201,12 +201,12 @@ function runsOf(parts, R) {
 
 /**
  * The SVG of one piece alone, as the renderer draws it: its thing (or link) with only the piece's parts, off its joint (the Spatial view moves it), its
- * effects that paint a cast shadow left off, framed to its box at its size in pixels. @param {any} X @param {any} piece
+ * visible effects included, framed to its box at its size in pixels. @param {any} X @param {any} piece
  */
 function svgOf(X, piece) {
   const own = piece.of === 'thing' ? X.things.find((/** @type {any} */ t) => t.id === piece.id) : X.links.find((/** @type {any} */ l) => l.id === piece.id);
   const type = X.types[own.object];
-  const parts = piece.parts.map(({ joint, filter, ...p }) => (filter && !X.effects[filter]?.casts ? { ...p, filter } : p));
+  const parts = piece.parts.map(({ joint, ...p }) => p);
   // Its type with only the piece's parts, under its own id (the renderer reads a link's round from the layer's types by it).
   const alone = { ...type, parts, rig: { joints: [], actions: {} } };
   const Y = { ...X, things: piece.of === 'thing' ? [own] : [], links: piece.of === 'link' ? [{ ...own, drawn: false }] : [], layers: [piece.layer], types: { ...X.types, [own.object]: alone }, pool: 0 };
@@ -222,6 +222,7 @@ function svgOf(X, piece) {
 export function piecesOf(L, X) {
   const R = standsInRelief(L, X), out = /** @type {Piece[]} */ ([]);
   if (!R) return out;
+  const paintedShadows = L.looks[X.look.id]?.spatial?.drawingShadow === 0;
   const canvas = [0, 0, X.W, X.H];
   // Every set of words a print track sets on a face, by thing and face: a piece showing that face is drawn wide enough for each.
   /** @type {Map<string, string[]>} */
@@ -230,7 +231,9 @@ export function piecesOf(L, X) {
   /** @param {'thing' | 'link'} of @param {any} own @param {string} layer @param {any[]} parts */
   const add = (of, own, layer, parts) => {
     const type = X.types[own.object];
-    for (const run of runsOf(parts, R)) {
+    // Where the key light casts the drawing’s shadows, remove their painted copies before measuring and drawing.
+    const visible = paintedShadows ? parts : parts.filter(p => !p.casts).map(p => X.effects[p.filter]?.casts ? { ...p, filter: undefined } : p);
+    for (const run of runsOf(visible, R)) {
       const feet = run.parts.map((p) => footOf(X, p, own, type, printed)), foot = feet.flatMap((f) => f.stands), paint = feet.flatMap((f) => f.paints);
       // Drawn as one image where one wastes little, else as one for each part of it that stands apart (a ring's edges, a card's corners), each
       // resting on the highest piece painted before it that it covers, its kind's standoff above it; a shape on a piece of its own thing (a detail of
@@ -257,11 +260,11 @@ export function piecesOf(L, X) {
   for (const layer of X.layers) {
     for (const t of X.things) {
       const type = X.types[t.object];
-      add('thing', t, layer, type.parts.filter((/** @type {any} */ p) => (p.layer ?? type.layer) === layer && drawn(p, t, X.look) && !p.casts && !paintsNothing(p)));
+      add('thing', t, layer, type.parts.filter((/** @type {any} */ p) => (p.layer ?? type.layer) === layer && drawn(p, t, X.look) && !paintsNothing(p)));
     }
     for (const l of X.links) {
       const type = X.types[l.object];
-      add('link', l, layer, type.parts.filter((/** @type {any} */ p) => (p.layer ?? type.layer) === layer && !p.casts && !paintsNothing(p)));
+      add('link', l, layer, type.parts.filter((/** @type {any} */ p) => (p.layer ?? type.layer) === layer && !paintsNothing(p)));
     }
   }
   return out;
@@ -368,7 +371,13 @@ export function reliefScene(L, X, time, base, S) {
     };
     S.sourceOf[id] = `the relief of ${X.id}`;
     made.set(own.id, sid);
-    things.push({ id: sid, object: id, at: onPage([cx, cy], 0), ...(words ? { label: words } : {}), ...offTrace(own) });
+    // A pick plays the same action as Flat. Only a drawn thing owns input, never a link's paint.
+    const flow = L.layer.flow, input = of === 'thing' && !own.artwork?.backdrop ? type2.rig?.actions : null;
+    const click = input?.[flow.click] ? flow.click : flow.pick;
+    things.push({ id: sid, object: id, at: onPage([cx, cy], 0), ...(words ? { label: words } : {}), ...offTrace(own),
+      ...(input?.[flow.press] && actions[flow.press] ? { onPress: flow.press } : {}),
+      ...(input?.[click] && actions[click] ? { onClick: click } : {}),
+    });
   };
   for (const t of X.things) { const mine = pieces.filter((p) => p.of === 'thing' && p.id === t.id); if (mine.length) stand('thing', t, mine); }
   for (const l of X.links) { const mine = pieces.filter((p) => p.of === 'link' && p.id === l.id); if (mine.length) stand('link', l, mine); }

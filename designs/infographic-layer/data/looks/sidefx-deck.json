@@ -5,6 +5,7 @@
   "theme": "light",
   "about": "The hub-and-spoke slide in SideFX's own type and mark: set in Inter, the site's typeface (public/fonts), its mark in the site's indigo and gold (src/views/primitives.js brandMark, the site's tokens accent and gold).",
   "over": "spoke-deck",
+  "spatial": { "drawingShadow": 0, "palette": { "edge": "$spoke.trace", "focus": "$feature.tones.royal.glow" } },
   "font": "deck.font",
   "metrics": "designs/infographic-layer/data/metrics/inter.json",
   "tokens": [
