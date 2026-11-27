@@ -30,12 +30,18 @@ import { standsInRelief, reliefScene } from './relief.mjs';
  * @param {any} L @param {any} X @param {any} time @param {Record<string, any>} catalog @param {Record<string, any>} artwork
  */
 export function sceneOf(L, X, time, catalog, artwork, S = undefined) {
-  // An infographic in relief stands as its own Flat drawing (scripts/relief.mjs).
-  if (standsInRelief(L, X)) {
-    if (!S) throw new Error(`${X.id} stands in relief: its scene is made with the scene layer (S)`);
-    return reliefScene(L, X, time, standUp(L, X, time, catalog, artwork), S);
+  const base = standUp(L, X, time, catalog, artwork);
+  const relief = standsInRelief(L, X);
+  if (relief && !S) throw new Error(`${X.id} stands in relief: its scene is made with the scene layer (S)`);
+  const scene = relief ? reliefScene(L, X, time, base, S) : base;
+  // A slide whose traces open from the things that end them (its time's opens): each such thing opens its trace in Spatial too, as on the Flat drawing.
+  const choice = time.scene.choices?.[0]?.id;
+  if (X.time?.opens && choice) for (const f of X.flows) {
+    const last = f.steps.flat().at(-1), end = X.links.find((/** @type {any} */ l) => l.id === last)?.to, t = scene.things.find((/** @type {any} */ x) => x.id === end);
+    if (t) t.opens = { choice, option: f.id };
   }
-  const scene = standUp(L, X, time, catalog, artwork), face = L.layer.spatial.figure, otherwise = L.layer.spatial.otherwise;
+  if (relief) return scene;
+  const face = L.layer.spatial.figure, otherwise = L.layer.spatial.otherwise;
   // An infographic that stands upright (its spatial.stand: a slide) stands as a page on the floor (data/layer.json spatial.stands): every thing on
   // the page where the Flat layout has it, facing the viewer, its links running along the page, and the scene opening on the page's face.
   const stand = X.ig.spatial?.stand ? L.layer.spatial.stands?.[X.ig.spatial.stand] : undefined;
@@ -51,12 +57,6 @@ export function sceneOf(L, X, time, catalog, artwork, S = undefined) {
     // Its words are on its parts, as on the Flat drawing: no label floats over the page; each shows only while the keyboard is on its part.
     scene.labels = 'focus';
     scene.objects = [...new Set(scene.things.map((/** @type {any} */ t) => t.object))];
-  }
-  // A slide whose traces open from the things that end them (its time's opens): each such thing opens its trace in Spatial too, as on the Flat drawing.
-  const choice = time.scene.choices?.[0]?.id;
-  if (X.time?.opens && choice) for (const f of X.flows) {
-    const last = f.steps.flat().at(-1), end = X.links.find((/** @type {any} */ l) => l.id === last)?.to, t = scene.things.find((/** @type {any} */ x) => x.id === end);
-    if (t) t.opens = { choice, option: f.id };
   }
   // A state a 2D type plays (a finding's glow, a cell's regression, a chamber's verdict) that the object its part stands as has no action for plays
   // that object's own (data/layer.json spatial otherwise), so every change of state still shows in Spatial.
@@ -126,7 +126,8 @@ export function spatialView(L, X, time) {
   const T = L.layer.themes.list.find((/** @type {any} */ x) => x.id === (X.look.theme ?? 'dark')), rgb = (/** @type {string} */ hex) => [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1000) / 1000);
   if (T.spatial.palette) S.spatial = { ...S.spatial, palette: { ...S.spatial.palette, ...Object.fromEntries(Object.entries(T.spatial.palette).map(([name, hex]) => [name, rgb(/** @type {string} */ (hex))])) } };
   // The look's own Spatial colours (a slide's connectors and dots in its ink), from its tokens, over the theme's.
-  const own = L.looks[X.look.id]?.spatial?.palette;
+  const finish = L.looks[X.look.id]?.spatial;
+  const own = finish?.palette;
   if (own) S.spatial = { ...S.spatial, palette: { ...S.spatial.palette, ...Object.fromEntries(Object.entries(own).map(([name, token]) => [name, rgb(String(tokenAt(X.look.tokens, String(token).slice(1))).slice(0, 7))])) } };
   // A standing slide draws its connectors as its Flat drawing does (solid, no arrowheads), and a part off the playing trace fades toward its page.
   const stand = X.ig.spatial?.stand && !R ? L.layer.spatial.stands?.[X.ig.spatial.stand] : undefined;
@@ -137,9 +138,18 @@ export function spatialView(L, X, time) {
   }
   if (R) {
     // A drawing in relief: its words are its drawing's, its parts fade toward its page, and its key light comes the way its painted shadows fall.
-    if (S.layer.solid) { const light = S.layer.solid.light; S.layer.solid = { ...S.layer.solid, light: { ...light, fade: { rgb: R.fade }, key: { ...light.key, direction: R.light.direction, shadow: { ...light.key.shadow, bias: R.light.bias } } } }; }
+    if (S.layer.solid) {
+      const light = S.layer.solid.light;
+      S.layer.solid = { ...S.layer.solid, light: { ...light, fade: { rgb: R.fade },
+        drawing: { ...light.drawing, shadow: finish?.drawingShadow ?? light.drawing.shadow },
+        key: { ...light.key, direction: R.light.direction, shadow: { ...light.key.shadow, bias: R.light.bias } },
+      } };
+    }
   } else printWords(L, X, scene, S);
   S.scenes[scene.id] = scene;
   const found = [...made, ...scenes.problems(S, scene.id)];
-  return found.length ? { figure: '', data: '', scripts: [], found: [...found], flatOnly } : { ...figureOf(S, scene.id), found: [], flatOnly };
+  if (found.length) return { figure: '', data: '', scripts: [], found, flatOnly };
+  const view = figureOf(S, scene.id);
+  if (R) view.scripts.splice(view.scripts.indexOf('/designs/scene-layer/scripts/scene.js'), 0, '/designs/infographic-layer/scripts/relief-pick.js');
+  return { ...view, found: [], flatOnly };
 }

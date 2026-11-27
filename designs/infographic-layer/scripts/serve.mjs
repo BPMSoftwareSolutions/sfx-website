@@ -32,7 +32,7 @@ const SCENE = path.join(ROOT, 'designs/scene-layer');
 /** The files served as they are: the app's public folder; the layer's runtime and stylesheet; the scene layer's clock, runtime and stylesheet. */
 const STATIC = [
   { prefix: '/public/', dir: path.join(ROOT, 'public'), only: null },
-  { prefix: `${BASE}scripts/`, dir: path.join(DESIGN, 'scripts'), only: ['play.js'] },
+  { prefix: `${BASE}scripts/`, dir: path.join(DESIGN, 'scripts'), only: ['play.js', 'relief-pick.js'] },
   { prefix: `${BASE}styles/`, dir: path.join(DESIGN, 'styles'), only: ['infographic.css'] },
   { prefix: `${BASE}fonts/`, dir: path.join(DESIGN, 'fonts'), only: null },
   { prefix: '/designs/scene-layer/scripts/', dir: path.join(SCENE, 'scripts'), only: ['timeline.js', 'scene.js', 'solid-engine.js'] },

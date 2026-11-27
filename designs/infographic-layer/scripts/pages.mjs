@@ -71,11 +71,11 @@ const endOf = (X, id) => {
 /**
  * A drawing whose traces open from the things that end them (its time's opens), as a presentation's buttons: each such thing marked with the trace it
  * opens (every group of it), its first group a button the keyboard reaches and a screen reader names; and nothing dimmed, no trace picked at rest.
- * @param {string} svg @param {any} X @param {any} W
+ * @param {string} svg @param {any} X @param {any} W @param {boolean} traceSelected
  */
-const opened = (svg, X, W) => {
+const opened = (svg, X, W, traceSelected) => {
   if (!X.time?.opens) return svg;
-  let out = svg.replace(/ class="ig-part is-off"/g, ' class="ig-part"');
+  let out = traceSelected ? svg : svg.replace(/ class="ig-part is-off"/g, ' class="ig-part"');
   for (const f of X.flows) {
     const end = endOf(X, f.id);
     if (!end) continue;
@@ -157,7 +157,7 @@ export function pageOf(L, id, options = {}) {
   const asked = options.together === undefined || options.together === opens ? null : options.together ? 'all' : 'one';
   const base = options.embed ? withParam(pageUrl(id), 'embed', '') : pageUrl(id);
   const flat = asked ? withParam(base, 'flows', asked) : base;
-  return figurePage(L, X, timeOf(L, X), { prefix: `ig-${id}`, flat, spatial: withParam(flat, 'view', 'spatial'), sheet: false, embed: Boolean(options.embed), flows: { base, opens } });
+  return figurePage(L, X, timeOf(L, X), { prefix: `ig-${id}`, flat, spatial: withParam(flat, 'view', 'spatial'), sheet: false, trace: options.trace, embed: Boolean(options.embed), flows: { base, opens } });
 }
 
 /** The page of a sheet that holds every check, in a theme: its panels, every trace at once, in both views; embedded, the figure alone. @param {import('./layer.mjs').Layer} L @param {string} id @param {{ theme?: string, embed?: boolean }} [options] */
@@ -176,7 +176,7 @@ export function flowPageOf(L, diagram, layout, options = {}) {
   const list = /** @type {any[]} */ (L.flowLayouts.get(diagram));
   const y = list.find((x) => x.layout === layout) ?? list.find((x) => x.layout === L.layer.layouts.default) ?? list[0];
   const here = withParam(flowUrl(diagram), 'layout', y.layout), flat = options.embed ? withParam(here, 'embed', '') : here;
-  const at = { prefix: `flow-${diagram}`, flat, spatial: withParam(flat, 'view', 'spatial'), sheet: y.kind === 'sheet', embed: Boolean(options.embed), layouts: { diagram, current: y.layout, list } };
+  const at = { prefix: `flow-${diagram}`, flat, spatial: withParam(flat, 'view', 'spatial'), sheet: y.kind === 'sheet', trace: options.trace, embed: Boolean(options.embed), layouts: { diagram, current: y.layout, list } };
   if (y.kind === 'sheet') { const { X, time } = sheetOf(L, y.id, { theme: options.theme }); return figurePage(L, /** @type {any} */ (X), time, at); }
   const X = expand(L, y.id, { trace: options.trace, theme: options.theme });
   return figurePage(L, X, timeOf(L, X), at);
@@ -231,11 +231,12 @@ ${embed ? '        <input type="hidden" name="embed" value="">\n' : ''}        <
  * version. A sheet's panels play every trace at once, so it has no trace to pick and no chapter to step to. A Reveal flow's page carries the Layout
  * drop-down; embedded, the page is its figure alone.
  * @param {import('./layer.mjs').Layer} L @param {any} X @param {ReturnType<typeof timeOf>} time
- * @param {{ prefix: string, flat: string, spatial: string, sheet: boolean, embed?: boolean, layouts?: { diagram: string, current: string, list: any[] }, flows?: { base: string, opens: boolean } }} at
+ * @param {{ prefix: string, flat: string, spatial: string, sheet: boolean, trace?: string, embed?: boolean, layouts?: { diagram: string, current: string, list: any[] }, flows?: { base: string, opens: boolean } }} at
  */
 function figurePage(L, X, time, at) {
   const W = L.words, data = pageData(L, X, time);
-  const svg = pressable(opened(drawSvg(X, { prefix: at.prefix }), X, W), X, L);
+  const traceSelected = !X.time?.opens || Boolean(at.trace && at.trace === X.trace);
+  const svg = pressable(opened(drawSvg(X, { prefix: at.prefix }), X, W, traceSelected), X, L);
   // Its Spatial view: the scene layer's own figure of it, in this figure beside the Flat view, or what the scene layer finds in it.
   const sp = spatialView(L, X, time);
   const spatial = sp.found.length
@@ -262,7 +263,7 @@ function figurePage(L, X, time, at) {
   const tour = L.layer.controls.tour;
   const traces = X.flows.length > 1 && !at.sheet && !X.together ? `    <nav class="ig-traces" aria-label="${esc(W.trace)}">
       <span class="ig-traces-word">${esc(W.trace)}</span>
-${X.flows.map((/** @type {any} */ f) => `      <a class="ig-trace" href="${withParam(at.flat, 'trace', f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace && !X.time?.opens ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
+${X.flows.map((/** @type {any} */ f) => `      <a class="ig-trace" href="${withParam(at.flat, 'trace', f.id)}" data-ig-trace="${esc(f.id)}"${f.id === X.trace && traceSelected ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`).join('\n')}
 ${tour ? `      ${timeControl(tour, 'ig-tour')}\n` : ''}    </nav>
 ` : '';
   // One at a time | All at once: a standard option of every figure with more than one flow, two links like the theme's, the one shown current.

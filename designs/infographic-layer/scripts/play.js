@@ -64,7 +64,8 @@ const changes = (el, key, value) => { let m = memo.get(el); if (!m) memo.set(el,
 /* ------------------------------------------------------------------ the trace and its path on the clock */
 let trace = D.trace, P = TIME.path(choice ? { [choice]: trace } : {});
 // A slide whose traces open from its buttons (data-ig-opens) has none open at rest: Spatial is told a trace once one is opened, as Flat dims none till then.
-let opened = !svg.querySelector('[data-ig-opens]');
+const query = new URLSearchParams(location.search);
+let opened = !svg.querySelector('[data-ig-opens]') || (query.has('trace') && query.get('trace') === trace);
 const flowOf = (id) => D.flows.find((f) => f.id === id);
 // The part that plays again: the picked trace, or, with none picked (a sheet, every trace at once), everything after the opening.
 const traceStart = () => (flowOf(trace) ? P.played(flowOf(trace).from) : P.played(D.opened || 0));
@@ -81,7 +82,6 @@ const picked = new Map();
 // The thing a pointer presses now, and when the press began: it plays its press, held at the last key, until the pointer lifts or drags.
 let pressing = null;
 /* A page opened at a moment (?t=<seconds>, as look.mjs opens it) stands there, paused unless it says ?play. */
-const query = new URLSearchParams(location.search);
 if (query.has('t')) { clock = clamp(Number(query.get('t')) || 0, 0, P.seconds); playing = query.has('play'); still = false; }
 /* Autoplay traces: with more than one trace to pick between, each plays in turn, the next from its start as one ends, round again after the last, in
  * either view; a trace picked plays and the turn goes on from it. The page's time says whether it starts on (?tour=off, as the theme switch carries

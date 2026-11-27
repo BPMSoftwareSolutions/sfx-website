@@ -11,6 +11,7 @@
       "additionalProperties": false,
       "required": ["palette"],
       "properties": {
+        "drawingShadow": { "type": "number", "minimum": 0, "maximum": 1, "description": "Strength of additional cast shadows on relief artwork. A look that paints its own contact and cast shadows can set this to zero." },
         "palette": {
           "type": "object",
           "minProperties": 1,
