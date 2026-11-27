@@ -1,0 +1,105 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-title",
+  "kind": "mark",
+  "label": "Poster title: a headline and its subject",
+  "meaning": "A poster's title at its foot: the headline large in the poster's blue and its subject under it in red, set from the right; a rule under them lights as the poster plays.",
+  "layer": "labels",
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "sub",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "words",
+      "text": {
+        "face": "label",
+        "at": [
+          "w",
+          50
+        ],
+        "size": 42,
+        "weight": 700,
+        "color": "$arch.title",
+        "anchor": "end"
+      }
+    },
+    {
+      "id": "sub",
+      "text": {
+        "face": "sub",
+        "at": [
+          "w",
+          88
+        ],
+        "size": 26,
+        "weight": 600,
+        "color": "$arch.accent",
+        "anchor": "end"
+      }
+    },
+    {
+      "id": "rule",
+      "joint": "light",
+      "line": {
+        "from": [
+          "w - 260",
+          "h - 4"
+        ],
+        "to": [
+          "w",
+          "h - 4"
+        ]
+      },
+      "stroke": "$arch.accent",
+      "width": 3,
+      "cap": "round"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The rule lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "the poster's title",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

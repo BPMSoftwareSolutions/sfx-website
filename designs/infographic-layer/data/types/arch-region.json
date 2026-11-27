@@ -1,0 +1,86 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-region",
+  "kind": "mark",
+  "label": "Poster region: a grey ground with its title",
+  "meaning": "One side of an architecture poster: a grey ground and its title in large blue type, placed along the ground's width by the side it stands for; a light passes over it as a trace plays in it.",
+  "layer": "canvas",
+  "vars": {
+    "side": "arch.regions"
+  },
+  "defaults": {
+    "side": "left"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "ground",
+      "rect": {},
+      "fill": "$arch.ground"
+    },
+    {
+      "id": "sheen",
+      "joint": "light",
+      "rect": {},
+      "fill": "@arch-sheen"
+    },
+    {
+      "id": "title",
+      "text": {
+        "face": "label",
+        "at": [
+          "w * $arch.regions.{side}.title",
+          92
+        ],
+        "size": 64,
+        "weight": 700,
+        "color": "$arch.title",
+        "anchor": "middle"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "A light passes over the ground",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a region a trace plays in",
+        "seconds": 1.2,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.35,
+            "joints": {
+              "light": 0.5
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

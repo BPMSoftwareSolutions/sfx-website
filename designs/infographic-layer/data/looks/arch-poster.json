@@ -1,0 +1,257 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "arch-poster",
+  "label": "An architecture poster: blue panels on grey regions",
+  "theme": "light",
+  "about": "The reference poster's light, measured from it: two grey regions split by a white gap, panels whose blue runs from #48A8E8 at the top to #156193 at the foot, darker inner panels, pale boxes with dotted rims, a #0070C0 bus and a red one, white words on blue and blue words on grey. In SideFX's type, on white paper.",
+  "over": "sidefx-deck",
+  "font": "deck.font",
+  "metrics": "designs/infographic-layer/data/metrics/inter.json",
+  "dim": 0.32,
+  "tokens": [
+    {
+      "set": {
+        "spoke": {
+          "paper": [
+            "#FFFFFF",
+            "#FFFFFF"
+          ],
+          "shade": "#0B2236",
+          "fx": {
+            "castBlur": 5,
+            "castX": 3,
+            "castY": 5,
+            "castOpacity": 0.34,
+            "liftBlur": 8
+          }
+        },
+        "motion": {
+          "hot": "#5FB4EE"
+        },
+        "arch": {
+          "ground": "#D8D8D8",
+          "title": "#1D6EC2",
+          "accent": "#E3262E",
+          "panel": {
+            "hi": "#48A8E8",
+            "mid": "#2471A5",
+            "lo": "#156193"
+          },
+          "inner": {
+            "hi": "#15669B",
+            "lo": "#0B3C5B",
+            "edge": "#2C7DB4"
+          },
+          "box": {
+            "fill": "#F2F2F2",
+            "edge": "#C9CED4"
+          },
+          "frame": {
+            "fill": "#F6F9FB",
+            "edge": "#6E9FCB"
+          },
+          "bus": {
+            "blue": "#0070C0",
+            "red": "#E3262E"
+          },
+          "line": "#2E75B6",
+          "white": "#FFFFFF",
+          "soft": "#D9ECFA",
+          "text": "#2C2C2C",
+          "muted": "#5B6773",
+          "blue": "#1F5FA8",
+          "row": {
+            "head": "#0070C0",
+            "rule": "#9AA4AE",
+            "fill": "#FFFFFF",
+            "zebra": "#F4F7FA"
+          },
+          "credit": {
+            "hi": "#5E5E5E",
+            "lo": "#3E3E3E"
+          },
+          "glow": "#BFE2FB",
+          "inks": {
+            "light": {
+              "text": "#FFFFFF",
+              "icon": "#FFFFFF",
+              "halo": "#BFE2FB"
+            },
+            "dark": {
+              "text": "#1F5FA8",
+              "icon": "#1F5FA8",
+              "halo": "#9CCBF0"
+            },
+            "red": {
+              "text": "#C3192A",
+              "icon": "#C3192A",
+              "halo": "#F6B7BB"
+            }
+          },
+          "regions": {
+            "left": {
+              "title": 0.67
+            },
+            "right": {
+              "title": 0.5
+            }
+          },
+          "boxes": {
+            "plain": {
+              "fill": "#F2F2F2",
+              "rim": 0
+            },
+            "dotted": {
+              "fill": "#F6F9FB",
+              "rim": 1
+            },
+            "retail": {
+              "fill": "#F7F7F8",
+              "rim": 1
+            }
+          },
+          "rows": {
+            "head": {
+              "fill": "#0070C0",
+              "text": "#FFFFFF",
+              "weight": 700
+            },
+            "body": {
+              "fill": "#FFFFFF",
+              "text": "#2C2C2C",
+              "weight": 400
+            },
+            "zebra": {
+              "fill": "#F4F7FA",
+              "text": "#2C2C2C",
+              "weight": 400
+            }
+          }
+        }
+      }
+    }
+  ],
+  "paints": {
+    "arch-panel": {
+      "linear": {
+        "from": [
+          0.5,
+          0
+        ],
+        "to": [
+          0.5,
+          1
+        ]
+      },
+      "stops": [
+        [
+          0,
+          "$arch.panel.hi"
+        ],
+        [
+          0.18,
+          "$arch.panel.mid"
+        ],
+        [
+          1,
+          "$arch.panel.lo"
+        ]
+      ]
+    },
+    "arch-inner": {
+      "linear": {
+        "from": [
+          0.5,
+          0
+        ],
+        "to": [
+          0.5,
+          1
+        ]
+      },
+      "stops": [
+        [
+          0,
+          "$arch.inner.hi"
+        ],
+        [
+          1,
+          "$arch.inner.lo"
+        ]
+      ]
+    },
+    "arch-bar": {
+      "linear": {
+        "from": [
+          0.5,
+          0
+        ],
+        "to": [
+          0.5,
+          1
+        ]
+      },
+      "stops": [
+        [
+          0,
+          "$arch.panel.hi"
+        ],
+        [
+          1,
+          "$arch.panel.mid"
+        ]
+      ]
+    },
+    "arch-credit": {
+      "linear": {
+        "from": [
+          0.5,
+          0
+        ],
+        "to": [
+          0.5,
+          1
+        ]
+      },
+      "stops": [
+        [
+          0,
+          "$arch.credit.hi"
+        ],
+        [
+          1,
+          "$arch.credit.lo"
+        ]
+      ]
+    },
+    "arch-sheen": {
+      "linear": {
+        "from": [
+          0.5,
+          0
+        ],
+        "to": [
+          0.5,
+          1
+        ]
+      },
+      "stops": [
+        [
+          0,
+          "$arch.white",
+          0.22
+        ],
+        [
+          0.6,
+          "$arch.white",
+          0.06
+        ],
+        [
+          1,
+          "$arch.white",
+          0
+        ]
+      ]
+    }
+  }
+}

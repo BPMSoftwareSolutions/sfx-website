@@ -1,0 +1,121 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-box",
+  "kind": "mark",
+  "label": "Poster box: a pale ground, plain or dotted",
+  "meaning": "A pale box that holds a group of a poster's things: plain, or rimmed with a dotted blue line, its title at the top in the poster's blue or red; it lights as a trace reaches it.",
+  "layer": "header",
+  "vars": {
+    "style": "arch.boxes",
+    "ink": "arch.inks"
+  },
+  "defaults": {
+    "style": "plain",
+    "ink": "dark"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "title",
+      "holds": "words"
+    }
+  ],
+  "parts": [
+    {
+      "id": "body",
+      "rect": {
+        "r": 2
+      },
+      "fill": "$arch.boxes.{style}.fill"
+    },
+    {
+      "id": "rim",
+      "rect": {
+        "r": 2
+      },
+      "fill": "none",
+      "stroke": "$arch.frame.edge",
+      "width": 2,
+      "dash": [
+        5,
+        5
+      ],
+      "strokeOpacity": "$arch.boxes.{style}.rim"
+    },
+    {
+      "id": "title",
+      "when": "title",
+      "text": {
+        "face": "title",
+        "at": [
+          "w / 2",
+          32
+        ],
+        "size": 22,
+        "weight": 700,
+        "color": "$arch.inks.{ink}.text",
+        "anchor": "middle"
+      }
+    },
+    {
+      "id": "glow",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {
+        "grow": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "r": 4
+      },
+      "fill": "none",
+      "stroke": "$arch.glow",
+      "width": 6,
+      "filter": "soft-glow"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The box lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a box a trace reaches",
+        "seconds": 1,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

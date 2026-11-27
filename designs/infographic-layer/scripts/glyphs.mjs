@@ -8,6 +8,12 @@
  *
  *   node designs/infographic-layer/scripts/glyphs.mjs                      write the computed glyphs into the look
  *   node designs/infographic-layer/scripts/glyphs.mjs --sheet <dir> [stroke]  the contact sheet, at that stroke width (default 2.2)
+ *   node designs/infographic-layer/scripts/glyphs.mjs --sheet <dir> [stroke] --from <drafts.json> [--with a,b,...]
+ *        a contact sheet of glyphs not yet in the look ({ "<name>": { "shapes": [...] } }, the look's own shapes), with the look's glyphs named
+ *        after --with beside them for comparison: a glyph is drawn and looked at before it joins the look
+ *   node designs/infographic-layer/scripts/glyphs.mjs --add <drawn.json>
+ *        adds drawn glyphs to the look (the same file's form), each one's ink measured from its shapes, after it has been looked at on a sheet; a
+ *        name the look already has is refused, so a drawn glyph never replaces another
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,12 +24,17 @@ const F = path.join(DESIGN, 'data/looks/poster-icons.json');
 const args = process.argv.slice(2);
 
 if (args[0] === '--sheet') {
+  const opt = (/** @type {string} */ f) => { const i = args.indexOf(f); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
+  const from = opt('--from'), withNames = (opt('--with') ?? '').split(',').filter(Boolean);
   const out = args[1], sw = Number(args[2] ?? 2.2);
-  if (!out) { console.error('usage: glyphs.mjs --sheet <dir> [stroke]'); process.exit(2); }
+  if (!out) { console.error('usage: glyphs.mjs --sheet <dir> [stroke] [--from <drafts.json> [--with a,b,...]]'); process.exit(2); }
   const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-learning-studio-spatial-v05/scripts/chrome-pipe.mjs')).href);
   /** @type {Record<string, { shapes: any[] }>} */
-  const D = JSON.parse(fs.readFileSync(F, 'utf8')).tokens[0].set.icons.glyphs;
-  const shape = (/** @type {any} */ s) => s.path ? `<path d="${s.path}"/>` : s.circle ? `<circle cx="${s.circle[0]}" cy="${s.circle[1]}" r="${s.circle[2]}"/>` : s.ellipse ? `<ellipse cx="${s.ellipse[0]}" cy="${s.ellipse[1]}" rx="${s.ellipse[2]}" ry="${s.ellipse[3]}"/>` : `<rect x="${s.rect[0]}" y="${s.rect[1]}" width="${s.rect[2]}" height="${s.rect[3]}" rx="${s.rect[4] ?? 0}"/>`;
+  const look = JSON.parse(fs.readFileSync(F, 'utf8')).tokens[0].set.icons.glyphs;
+  /** @type {Record<string, { shapes: any[] }>} */
+  const D = from ? { ...Object.fromEntries(withNames.map((n) => [n, look[n]]).filter(([, g]) => g)), ...JSON.parse(fs.readFileSync(from, 'utf8')) } : look;
+  const fillOf = (/** @type {any} */ s) => (s.paint === 'fill' ? ' fill="#1a3a8f"' : '');
+  const shape = (/** @type {any} */ s) => s.path ? `<path d="${s.path}"${fillOf(s)}/>` : s.circle ? `<circle cx="${s.circle[0]}" cy="${s.circle[1]}" r="${s.circle[2]}"${fillOf(s)}/>` : s.ellipse ? `<ellipse cx="${s.ellipse[0]}" cy="${s.ellipse[1]}" rx="${s.ellipse[2]}" ry="${s.ellipse[3]}"${fillOf(s)}/>` : `<rect x="${s.rect[0]}" y="${s.rect[1]}" width="${s.rect[2]}" height="${s.rect[3]}" rx="${s.rect[4] ?? 0}"${fillOf(s)}/>`;
   const svg = (/** @type {string} */ n, /** @type {number} */ px) => `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="#1a3a8f" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" style="background:#f4f7fc">${D[n].shapes.map(shape).join('')}</svg>`;
   const html = `<body style="margin:8px;font:12px sans-serif;background:#fff"><style>.c{display:inline-block;margin:4px;width:270px}</style>${Object.keys(D).map((n) => `<div class="c">${svg(n, 260)}${svg(n, 34)}<div>${n}</div></div>`).join('')}</body>`;
   fs.mkdirSync(out, { recursive: true });
@@ -152,14 +163,15 @@ const pathXs = (d) => {
   }
   return xs;
 };
-/** An icon's markup as a glyph: its circles, rectangles and paths, a shape the icon fills (fill="currentColor") filled, its ink their horizontal extent. @param {string} markup @param {string} name */
+/** An icon's markup as a glyph: its circles, ellipses, rectangles and paths, a shape the icon fills (fill="currentColor") filled, its ink their horizontal extent. @param {string} markup @param {string} name */
 const glyphOf = (markup, name) => {
   const attrs = (/** @type {string} */ s) => Object.fromEntries([...s.matchAll(/([a-z-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
   /** @type {any[]} */
   const shapes = [], xs = [];
-  for (const [, tag, rest] of markup.matchAll(/<(circle|rect|path)\b([^>]*)\/>/g)) {
+  for (const [, tag, rest] of markup.matchAll(/<(circle|ellipse|rect|path)\b([^>]*)\/>/g)) {
     const a = attrs(rest), filled = a.fill === 'currentColor' ? { paint: 'fill' } : {};
-    if (tag === 'circle') { const [cx, cy, r] = [a.cx, a.cy, a.r].map(Number); shapes.push({ circle: [cx, cy, r], ...filled }); xs.push(cx - r, cx + r); }
+    if (tag === 'ellipse') { const [cx, cy, rx, ry] = [a.cx, a.cy, a.rx, a.ry].map(Number); shapes.push({ ellipse: [cx, cy, rx, ry], ...filled }); xs.push(cx - rx, cx + rx); }
+    else if (tag === 'circle') { const [cx, cy, r] = [a.cx, a.cy, a.r].map(Number); shapes.push({ circle: [cx, cy, r], ...filled }); xs.push(cx - r, cx + r); }
     else if (tag === 'rect') { const [x, y, w, h] = [a.x, a.y, a.width, a.height].map(Number); shapes.push({ ...rect(x, y, w, h, Number(a.rx ?? 0)), ...filled }); xs.push(x, x + w); }
     else { shapes.push({ path: a.d, ...filled }); xs.push(...pathXs(a.d)); }
   }
@@ -175,18 +187,48 @@ const glyphOf = (markup, name) => {
 {
   const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
   const sprite = String(iconSprite());
-  for (const name of ['check-circle', 'hourglass', 'funnel', 'stopwatch', 'gauge', 'trend']) {
+  for (const name of ['check-circle', 'hourglass', 'funnel', 'stopwatch', 'gauge', 'trend', 'admission', 'clock', 'reconcile', 'replay', 'database', 'archive', 'eye', 'receipt',
+    'ledger', 'handover', 'company', 'signal', 'alert', 'bolt', 'cloud', 'globe', 'shield', 'lock', 'layers', 'cube', 'release', 'brand', 'search', 'siren', 'measure',
+    'workload', 'refresh', 'protocol', 'timeline', 'stages', 'checklist', 'verified', 'history', 'digest', 'link', 'loop', 'parallel', 'network', 'cluster', 'key', 'user',
+    'calendar', 'person-required', 'restoration', 'recovery', 'inspect']) {
     const m = sprite.match(new RegExp(`<symbol id="i-${name}"[^>]*>([\\s\\S]*?)</symbol>`));
     if (!m) throw new Error(`the app's sprite has no icon ${name}`);
     G[`app-${name}`] = glyphOf(m[1], `app ${name}`);
   }
 }
 
-// Each computed glyph replaces its line in the look, so the rest of the file stays as it is written.
+// Two cogs meshing: the machinery of a deployment.
+G['deploy-tools'] = { ink: [0, 0], shapes: [...gear(9.2, 9.6, 6.8, 5, 8, 2.3), ...gear(17.4, 17.2, 4.4, 3.2, 6, 1.3)] };
+
+/** A glyph's ink, its shapes' horizontal extent. @param {any[]} shapes */
+const inkOf = (shapes) => {
+  const xs = shapes.flatMap((s) => s.path ? pathXs(s.path) : s.circle ? [s.circle[0] - s.circle[2], s.circle[0] + s.circle[2]] : s.ellipse ? [s.ellipse[0] - s.ellipse[2], s.ellipse[0] + s.ellipse[2]] : [s.rect[0], s.rect[0] + s.rect[2]]);
+  return [r2(Math.min(...xs)), r2(Math.max(...xs))];
+};
+G['deploy-tools'].ink = inkOf(G['deploy-tools'].shapes);
+
+const before = JSON.parse(fs.readFileSync(F, 'utf8')).tokens[0].set.icons.glyphs;
+if (args[0] === '--add') {
+  /** @type {Record<string, { shapes: any[] }>} */
+  const drawn = JSON.parse(fs.readFileSync(args[1], 'utf8'));
+  for (const [name, g] of Object.entries(drawn)) {
+    if (before[name] || G[name]) throw new Error(`${name}: the look already has a glyph by that name`);
+    G[name] = { ink: inkOf(g.shapes), shapes: g.shapes };
+  }
+}
+
+// Each computed glyph replaces its line in the look, so the rest of the file stays as it is written; a glyph the look has no line for yet is added
+// after its last glyph.
 const lines = fs.readFileSync(F, 'utf8').split('\n');
 for (const [name, g] of Object.entries(G)) {
-  const i = lines.findIndex((l) => l.startsWith(`            "${name}":`));
-  if (i < 0) throw new Error(`${name}: no such glyph line in ${path.relative(ROOT, F)}`);
+  let i = lines.findIndex((l) => l.startsWith(`            "${name}":`));
+  if (i < 0) {
+    const last = lines.reduce((k, l, j) => (/^ {12}"[^"]+": \{/.test(l) ? j : k), -1);
+    if (last < 0) throw new Error(`no glyph lines in ${path.relative(ROOT, F)}`);
+    if (!lines[last].trimEnd().endsWith(',')) lines[last] = `${lines[last].trimEnd()},`;
+    lines.splice(last + 1, 0, `            "${name}": {}`);
+    i = last + 1;
+  }
   lines[i] = `            "${name}": ${JSON.stringify(g)}${lines[i].trimEnd().endsWith(',') ? ',' : ''}`;
 }
 fs.writeFileSync(F, lines.join('\n'));

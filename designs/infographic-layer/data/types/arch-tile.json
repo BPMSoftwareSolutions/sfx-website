@@ -1,0 +1,158 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-tile",
+  "kind": "mark",
+  "label": "Poster tile: title, glyph and caption",
+  "meaning": "A blue tile: its title at the top, its glyph large in the middle and its caption under it, in white; the glyph swells as a trace reaches it.",
+  "layer": "outlines",
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "glyph",
+      "holds": "glyph",
+      "required": true
+    },
+    {
+      "id": "caption",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "body",
+      "rect": {
+        "r": 2
+      },
+      "fill": "@arch-panel",
+      "filter": "cast"
+    },
+    {
+      "id": "sheen",
+      "joint": "light",
+      "rect": {
+        "r": 2
+      },
+      "fill": "@arch-sheen"
+    },
+    {
+      "id": "title",
+      "text": {
+        "face": "label",
+        "at": [
+          "w / 2",
+          40
+        ],
+        "size": 19,
+        "weight": 700,
+        "color": "$arch.white",
+        "lineHeight": 23,
+        "anchor": "middle"
+      }
+    },
+    {
+      "id": "glyph",
+      "joint": "pulse",
+      "glyph": {
+        "face": "glyph",
+        "at": [
+          "w / 2 - 30",
+          "h / 2 - 34"
+        ],
+        "size": 60,
+        "color": "$arch.white",
+        "stroke": 1.3
+      }
+    },
+    {
+      "id": "caption",
+      "text": {
+        "face": "caption",
+        "at": [
+          "w / 2",
+          "h - 34"
+        ],
+        "size": 14,
+        "weight": 400,
+        "color": "$arch.soft",
+        "lineHeight": 18,
+        "anchor": "middle"
+      }
+    },
+    {
+      "id": "glow",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {
+        "grow": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "r": 4
+      },
+      "fill": "none",
+      "stroke": "$arch.glow",
+      "width": 6,
+      "filter": "soft-glow"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The tile lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      },
+      {
+        "id": "pulse",
+        "label": "It swells",
+        "type": "scale",
+        "at": [
+          "w / 2",
+          "h / 2 - 4"
+        ],
+        "min": 0.8,
+        "max": 1.3,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a tile a trace reaches",
+        "seconds": 1,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0,
+              "pulse": 1
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1,
+              "pulse": 1.12
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3,
+              "pulse": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

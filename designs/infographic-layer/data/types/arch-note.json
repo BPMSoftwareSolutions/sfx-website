@@ -1,0 +1,80 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-note",
+  "kind": "mark",
+  "label": "Poster note: small italic words in blue",
+  "meaning": "A short note in small blue italics beside a line or a component, saying what it carries; it glows faintly as the trace passes.",
+  "layer": "labels",
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "glow",
+      "joint": "light",
+      "rect": {
+        "r": 4
+      },
+      "fill": "$arch.glow",
+      "opacity": 0.35
+    },
+    {
+      "id": "words",
+      "text": {
+        "face": "label",
+        "at": [
+          "w / 2",
+          "h / 2 + 4"
+        ],
+        "size": 13,
+        "weight": 400,
+        "italic": true,
+        "color": "$arch.blue",
+        "lineHeight": 16,
+        "anchor": "middle"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The note glows",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a note its trace passes",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

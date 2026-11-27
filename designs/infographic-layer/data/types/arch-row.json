@@ -1,0 +1,197 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-row",
+  "kind": "mark",
+  "label": "Poster table row: three columns",
+  "meaning": "One row of a poster's table, a header in the poster's blue or a body row in white: its rule, what it is measured from and its kind, in three columns ruled in grey; the row lights as its rule is read.",
+  "layer": "things",
+  "vars": {
+    "tone": "arch.rows"
+  },
+  "defaults": {
+    "tone": "body"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "from",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "kind",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "fill",
+      "rect": {},
+      "fill": "$arch.rows.{tone}.fill"
+    },
+    {
+      "id": "lit",
+      "joint": "light",
+      "rect": {},
+      "fill": "$arch.glow",
+      "opacity": 0.6
+    },
+    {
+      "id": "rule",
+      "line": {
+        "from": [
+          0,
+          "h"
+        ],
+        "to": [
+          "w",
+          "h"
+        ]
+      },
+      "stroke": "$arch.row.rule",
+      "width": 1
+    },
+    {
+      "id": "left",
+      "line": {
+        "from": [
+          0,
+          0
+        ],
+        "to": [
+          0,
+          "h"
+        ]
+      },
+      "stroke": "$arch.row.rule",
+      "width": 1
+    },
+    {
+      "id": "right",
+      "line": {
+        "from": [
+          "w",
+          0
+        ],
+        "to": [
+          "w",
+          "h"
+        ]
+      },
+      "stroke": "$arch.row.rule",
+      "width": 1
+    },
+    {
+      "id": "sep-1",
+      "line": {
+        "from": [
+          "w * 0.42",
+          0
+        ],
+        "to": [
+          "w * 0.42",
+          "h"
+        ]
+      },
+      "stroke": "$arch.row.rule",
+      "width": 1
+    },
+    {
+      "id": "sep-2",
+      "line": {
+        "from": [
+          "w * 0.84",
+          0
+        ],
+        "to": [
+          "w * 0.84",
+          "h"
+        ]
+      },
+      "stroke": "$arch.row.rule",
+      "width": 1
+    },
+    {
+      "id": "rule-words",
+      "text": {
+        "face": "label",
+        "at": [
+          7,
+          "h / 2 + 5"
+        ],
+        "size": 13,
+        "weight": "$arch.rows.{tone}.weight",
+        "color": "$arch.rows.{tone}.text"
+      }
+    },
+    {
+      "id": "from-words",
+      "text": {
+        "face": "from",
+        "at": [
+          "w * 0.42 + 7",
+          "h / 2 + 5"
+        ],
+        "size": 13,
+        "weight": "$arch.rows.{tone}.weight",
+        "color": "$arch.rows.{tone}.text"
+      }
+    },
+    {
+      "id": "kind-words",
+      "text": {
+        "face": "kind",
+        "at": [
+          "w * 0.84 + 7",
+          "h / 2 + 5"
+        ],
+        "size": 13,
+        "weight": "$arch.rows.{tone}.weight",
+        "color": "$arch.rows.{tone}.text"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The row lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a rule as it is read",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

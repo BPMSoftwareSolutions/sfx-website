@@ -1,0 +1,123 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-badge",
+  "kind": "mark",
+  "label": "Poster badge: a small glyph and word",
+  "meaning": "A small mark beside a component saying what watches or holds it: its glyph and one or two words; the glyph swells as a trace passes.",
+  "layer": "things",
+  "vars": {
+    "ink": "arch.inks"
+  },
+  "defaults": {
+    "ink": "dark"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "glyph",
+      "holds": "glyph",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "halo",
+      "joint": "light",
+      "circle": {
+        "at": [
+          12,
+          "h / 2"
+        ],
+        "r": 14
+      },
+      "fill": "$arch.inks.{ink}.halo",
+      "opacity": 0.6,
+      "filter": "soft-glow"
+    },
+    {
+      "id": "glyph",
+      "joint": "pulse",
+      "glyph": {
+        "face": "glyph",
+        "at": [
+          0,
+          "h / 2 - 12"
+        ],
+        "size": 24,
+        "color": "$arch.inks.{ink}.icon",
+        "stroke": 1.7
+      }
+    },
+    {
+      "id": "words",
+      "text": {
+        "face": "label",
+        "at": [
+          30,
+          "h / 2 + 4"
+        ],
+        "size": 12,
+        "weight": 500,
+        "color": "$arch.inks.{ink}.text",
+        "lineHeight": 14
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Its halo glows",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      },
+      {
+        "id": "pulse",
+        "label": "It swells",
+        "type": "scale",
+        "at": [
+          12,
+          "h / 2"
+        ],
+        "min": 0.8,
+        "max": 1.4,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a badge a trace passes",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0,
+              "pulse": 1
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1,
+              "pulse": 1.12
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3,
+              "pulse": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

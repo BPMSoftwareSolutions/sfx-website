@@ -1,0 +1,82 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-credit",
+  "kind": "mark",
+  "label": "Poster credit: a dark strip of small words",
+  "meaning": "The strip at a poster's foot that says what it is and where it comes from, in small white words on dark grey; it lights as the poster plays.",
+  "layer": "labels",
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "body",
+      "rect": {},
+      "fill": "@arch-credit",
+      "filter": "cast"
+    },
+    {
+      "id": "sheen",
+      "joint": "light",
+      "rect": {},
+      "fill": "@arch-sheen"
+    },
+    {
+      "id": "words",
+      "text": {
+        "face": "label",
+        "at": [
+          "w / 2",
+          "h / 2 + 5"
+        ],
+        "size": 14,
+        "weight": 400,
+        "color": "$arch.white",
+        "lineHeight": 19,
+        "anchor": "middle"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The strip lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "the poster's credit",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

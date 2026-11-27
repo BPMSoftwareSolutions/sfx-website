@@ -1,0 +1,84 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-bus",
+  "kind": "mark",
+  "label": "Poster bus: a vertical bar the components join",
+  "meaning": "The bar a region's components join, in the poster's blue or red; it glows as their signals or batches travel along it.",
+  "layer": "header",
+  "vars": {
+    "tone": "arch.bus"
+  },
+  "defaults": {
+    "tone": "blue"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "bar",
+      "rect": {},
+      "fill": "$arch.bus.{tone}"
+    },
+    {
+      "id": "glow",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {
+        "grow": [
+          5,
+          5,
+          5,
+          5
+        ],
+        "r": 4
+      },
+      "fill": "none",
+      "stroke": "$arch.bus.{tone}",
+      "width": 6,
+      "filter": "soft-glow"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The bar glows",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a bar its components feed",
+        "seconds": 1.2,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

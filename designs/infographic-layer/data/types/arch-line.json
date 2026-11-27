@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-line",
+  "kind": "link",
+  "label": "Poster line: a thin blue connector with a head",
+  "meaning": "What crosses between a poster's components and panels: a thin line in the poster's blue, square-cornered, its head at the end it reaches.",
+  "layer": "links",
+  "parts": [
+    {
+      "id": "line",
+      "route": {
+        "r": 4,
+        "back": 9.5
+      },
+      "fill": "none",
+      "stroke": "$arch.line",
+      "width": 2.4,
+      "cap": "round",
+      "join": "round"
+    },
+    {
+      "id": "head",
+      "head": {
+        "length": 12,
+        "width": 11,
+        "notch": 2
+      },
+      "fill": "$arch.line",
+      "stroke": "$arch.line",
+      "width": 1,
+      "join": "round"
+    }
+  ]
+}

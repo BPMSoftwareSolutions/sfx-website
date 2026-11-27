@@ -1,0 +1,38 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-dash",
+  "kind": "link",
+  "label": "Poster dashed line: red, with a head",
+  "meaning": "A view taken from one side of a poster to a tool on the other: a dashed red line with its head at the tool.",
+  "layer": "links",
+  "parts": [
+    {
+      "id": "line",
+      "route": {
+        "r": 4,
+        "back": 9.5
+      },
+      "fill": "none",
+      "stroke": "$arch.accent",
+      "width": 2.4,
+      "dash": [
+        9,
+        7
+      ],
+      "cap": "round",
+      "join": "round"
+    },
+    {
+      "id": "head",
+      "head": {
+        "length": 12,
+        "width": 11,
+        "notch": 2
+      },
+      "fill": "$arch.accent",
+      "stroke": "$arch.accent",
+      "width": 1,
+      "join": "round"
+    }
+  ]
+}

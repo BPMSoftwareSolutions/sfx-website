@@ -1,0 +1,129 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-pill",
+  "kind": "mark",
+  "label": "Poster pill: a glyph and a name on a line",
+  "meaning": "Where a line crosses from one side of the poster to the other: a white pill rimmed in the line's blue, its glyph and name in blue; the glyph swells as the trace passes.",
+  "layer": "pills",
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    },
+    {
+      "id": "glyph",
+      "holds": "glyph",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "body",
+      "rect": {
+        "r": "h / 2"
+      },
+      "fill": "$arch.white",
+      "stroke": "$arch.line",
+      "width": 1.6
+    },
+    {
+      "id": "glyph",
+      "joint": "pulse",
+      "glyph": {
+        "face": "glyph",
+        "at": [
+          10,
+          "h / 2 - 11"
+        ],
+        "size": 22,
+        "color": "$arch.line",
+        "stroke": 1.6
+      }
+    },
+    {
+      "id": "words",
+      "text": {
+        "face": "label",
+        "at": [
+          40,
+          "h / 2 + 5"
+        ],
+        "size": 15,
+        "weight": 600,
+        "color": "$arch.blue"
+      }
+    },
+    {
+      "id": "glow",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {
+        "grow": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "r": 18
+      },
+      "fill": "none",
+      "stroke": "$arch.glow",
+      "width": 6,
+      "filter": "soft-glow"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The pill glows",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      },
+      {
+        "id": "pulse",
+        "label": "It swells",
+        "type": "scale",
+        "at": [
+          21,
+          "h / 2"
+        ],
+        "min": 0.8,
+        "max": 1.35,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a crossing its trace passes",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0,
+              "pulse": 1
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1,
+              "pulse": 1.12
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3,
+              "pulse": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

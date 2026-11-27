@@ -1,0 +1,97 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "arch-callout",
+  "kind": "mark",
+  "label": "Poster callout: a small white label on a line",
+  "meaning": "A small white label with a grey rim that says what a line carries; it glows as the line's trace passes.",
+  "layer": "pills",
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "body",
+      "rect": {
+        "r": 3
+      },
+      "fill": "$arch.white",
+      "stroke": "$arch.box.edge",
+      "width": 1.2
+    },
+    {
+      "id": "words",
+      "text": {
+        "face": "label",
+        "at": [
+          "w / 2",
+          "h / 2 + 5"
+        ],
+        "size": 14,
+        "weight": 500,
+        "color": "$arch.text",
+        "lineHeight": 17,
+        "anchor": "middle"
+      }
+    },
+    {
+      "id": "glow",
+      "joint": "light",
+      "layer": "overlay",
+      "rect": {
+        "grow": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "r": 5
+      },
+      "fill": "none",
+      "stroke": "$arch.glow",
+      "width": 6,
+      "filter": "soft-glow"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The label glows",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "a label its line's trace passes",
+        "seconds": 0.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

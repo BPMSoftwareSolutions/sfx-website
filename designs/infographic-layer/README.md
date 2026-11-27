@@ -822,3 +822,37 @@ The owner, 2026-11-26, with another company's reference (four columns of one blu
 - **Buttons, as on the other slides.** Hovering a stage shows a hand and lights its way in. Pressing its disc seats it at 0.965 and tightens its shadow. Letting go plays its trace: the column brightens, the disc glows, a highlight runs round the rim, and the stages still ahead dim.
 - **A look names its hover glow.** The layer's `flow.hot` names the look token a hovered button and the trace it opens glow in (`motion.hot`, the page's `--ig-hot`). `glass-deck` glows in sky blue. A look without that token keeps the stylesheet's indigo, so every other page draws as it did.
 - **Seen working** with the browser's own mouse: every stage shows a hand and lights its way in (Triage 9 parts, Accept 17). Held, Accept's disc stands at 0.97 with its shadow at 0.35. Let go, its trace plays. Capture opened leaves the 12 parts ahead of it dimmed.
+
+## An architecture poster: the SRE dashboard and the platform it watches
+
+The owner, 2026-11-26, with another company's architecture poster (a security monitoring service on the left, a customer's environment on the right, data connectors, a log workspace, alerts, a managed-service panel and a table of alert rules): “using our content and the reference image/texture attached, let's create an infographic that leverages the icons we have. If any of the icons in the reference image are not in our catalog, please add them and ensure they are high fidelity.”
+
+[Open the poster](http://127.0.0.1:4181/designs/infographic-layer/infographics/sre-settlement-architecture) (the design server, design data). `sre-settlement-architecture` puts the SRE dashboard where the reference has its monitoring service and the retail settlement platform where it has the customer's environment. Every word is our own.
+
+| The reference's | Ours, and where it is read |
+|---|---|
+| Four analysis tiles | The dashboard's four business questions (the `sre-*-card` infographics) |
+| Built-in data connectors | Signals the platform gives: the SRE dashboard's tiles |
+| Non-Microsoft connectors | The stack the default situation chose (`designs/workspace-layer` `retail-settlement-stack` decisions) |
+| Custom connectors' logos | The case's candidate providers, by their own marks (`data/ecosystem.json`) |
+| Log workspace, its logs and its tiles | Evidence and signals: one batch's path (the case study), its sampling and retention (the telemetry decision, the retention input, the data-protection invariant), the dashboard's five blocks |
+| Alerts, UEBA, threat hunting | KPIs against the objective and capacity, the case's three roles, its six scenarios |
+| The managed-service panel | SideFX: its Insights, its Method and its four promises (the site) |
+| Alert rules | The dashboard's ten rules, each card's formula and kind |
+| Core infrastructure and the clinical system | The platform as chosen (gateway, Cloud Run, partner calls, OpenTelemetry collector, Cloud SQL, Cloud Storage, delivery) and the retail settlement world (120 stores at closing, batch, claim, partner, reconciliation, status view, confirmations, ledger) |
+| Private links, SOC, monitoring tools | Signals, evidence and the batch path crossing over; the operations desk; the SRE dashboard |
+
+- **The light is the reference's, measured from it** (the `arch-poster` look): grey regions split by white, panels from #48A8E8 to #156193, darker inner panels, pale boxes with dotted rims, a #0070C0 bus and a red one, and a table headed in #0070C0. The types are one kit for any architecture poster (`arch-*`: region, panel, inner panel, cell, tile, icon, mark, box, callout, pill, note, bar, row, bus, badge, brand, title, credit, and the line and dashed line). Each has a rig.
+- **Eight traces, each opening from where it ends.** The platform's signals, the evidence kept, each batch's path, the dashboard's view, the desk's investigation, the team's questions, SideFX's contracts and the evidence coming back. Six components feed the platform's bus at once, and eight feed the retail one, so each of those steps forks and rejoins.
+- **Icons the reference had and the catalog did not, now in it.** There are 49 of them, drawn as our own line icons in the app's style, each looked at large and at 34 px before it joined the look:
+  - Network and perimeter: firewall, load balancer, VPN, VPN gateway, WAF, DNS, private link, web server, domain controller, intranet, event hub, log collector, interface engine, virtual app, printer.
+  - Security and identity: threat intelligence, watchlist, anomaly, directory, shield lock, identity shield, cloud cog, endpoint shield, EDR, DLP, MFA, PAM, vulnerability scan, threat hunt, forensics, third-party risk.
+  - Operations: log workspace, agents console, usage donut, dashboard bars, heartbeat, cloud search, UEBA, SOAR, deploy tools, SOC, monitor dashboard, report chart, health, lighthouse, auditor, investigate, incident, automation flow.
+
+  The vendors' own logos (Microsoft's, Epic's, the connector companies') are not ours and were not copied. 46 more of the app's own icons are read into the look as `app-*`, 52 in all.
+- **The glyph tool** (`scripts/glyphs.mjs`) now takes drafts:
+  - `--sheet <dir> [stroke] --from <drafts.json> [--with a,b]` draws glyphs not yet in the look beside ones that are.
+  - `--add <drawn.json>` adds looked-at glyphs to the look, each one's ink measured, and refuses a name it already has.
+  - A computed glyph with no line yet is added after the last glyph.
+  - The app's icons are read with their ellipses: the database icon had lost its top.
+- **Seen working** with the browser's own mouse: the SRE dashboard and the Retention panel each show a hand and light their way in. Pressing the dashboard plays its view, two dots in step, the 64 parts off it dimmed.
