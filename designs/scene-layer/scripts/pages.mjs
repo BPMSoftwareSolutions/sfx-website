@@ -17,6 +17,7 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, artworkUsed, effectsOf, linesOf, waysOf, modelOf, MODEL_SCRIPT } from './layer.mjs';
+import { usesSolids } from './solids.mjs';
 import { galleryId, kindsOf } from './gallery.mjs';
 
 const { icon, iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
@@ -140,7 +141,10 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   const clipsOfEffects = Object.fromEntries(Object.entries(effectsOf(L, scene)).map(([id, clip]) =>
     [id, { file: `${SOUND_PATH}${clip.sha256}.wav`, seconds: clip.seconds }]));
   const sound = { ...L.layer.effects, clips: clipsOfEffects };
-  const spatial = { ...L.spatial, lighting: { ...L.spatial.lighting, ...scene.lighting } };
+  // A scene whose types hold a solid is lit by the engine's next members (data/layer.json solid): physically based, with shadows and glass; every
+  // other scene keeps the shared engine's light as it is (two pages first).
+  const solids = Boolean(L.layer.solid) && usesSolids(types);
+  const spatial = { ...L.spatial, lighting: { ...L.spatial.lighting, ...scene.lighting, ...(solids ? { solid: L.layer.solid.light } : {}) } };
   const data = { scene, types, spatial, voice, artwork, sound, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
@@ -178,7 +182,7 @@ ${model ? `    <div class="sl-find" data-sl-find role="search"><label class="sl-
   return {
     figure,
     data: `<script type="application/json" data-sl-data>${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>${model ? `\n<script type="application/json" data-sl-model>${JSON.stringify(model).replaceAll('<', '\\u003c')}</script>` : ''}`,
-    scripts: ['/public/js/spatial-engine.js', `${BASE}scripts/timeline.js`, ...(model ? [MODEL_SCRIPT] : []), `${BASE}scripts/scene.js`],
+    scripts: ['/public/js/spatial-engine.js', ...(solids ? [`${BASE}${L.layer.solid.engine}`] : []), `${BASE}scripts/timeline.js`, ...(model ? [MODEL_SCRIPT] : []), `${BASE}scripts/scene.js`],
   };
 }
 

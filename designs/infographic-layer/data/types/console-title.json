@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "console-title",
+  "kind": "mark",
+  "label": "Console page title: back arrow, breadcrumb and name",
+  "meaning": "A console page's header, set left on the dark ground: a back arrow, a small breadcrumb of where it is and the page's name.",
+  "layer": "labels",
+  "faces": [
+    { "id": "label", "holds": "words", "required": true },
+    { "id": "kicker", "holds": "words" }
+  ],
+  "parts": [
+    { "id": "back", "path": { "d": "M15.2 4.6L7.4 12L15.2 19.4M7.4 12H20.2", "units": 24, "box": [0, 10, 24, 24] }, "stroke": "$console.text", "width": 2.1, "cap": "round", "join": "round" },
+    { "id": "kicker", "when": "kicker", "text": { "face": "kicker", "at": [42, 18], "size": 12.5, "weight": 500, "color": "$console.muted", "upper": true } },
+    { "id": "title", "joint": "light", "text": { "face": "label", "at": [42, 46], "size": 27, "weight": 700, "color": "$console.title" } }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "The title lights", "type": "light", "min": 0, "max": 1, "home": 1 }
+    ],
+    "actions": {
+      "run": {
+        "label": "the page's title",
+        "seconds": 0.6,
+        "keys": [
+          { "at": 0, "joints": { "light": 0.3 } },
+          { "at": 1, "joints": { "light": 1 } }
+        ]
+      }
+    }
+  }
+}

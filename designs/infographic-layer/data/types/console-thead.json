@@ -1,0 +1,43 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "console-thead",
+  "kind": "mark",
+  "label": "Console table head: the column labels",
+  "meaning": "A quota table's header row: seven column labels set in muted capitals over a panel, above a rule.",
+  "layer": "things",
+  "faces": [
+    { "id": "name", "holds": "words", "required": true },
+    { "id": "type", "holds": "words", "required": true },
+    { "id": "dim", "holds": "words", "required": true },
+    { "id": "value", "holds": "words", "required": true },
+    { "id": "pct", "holds": "words", "required": true },
+    { "id": "used", "holds": "words", "required": true },
+    { "id": "adj", "holds": "words", "required": true }
+  ],
+  "parts": [
+    { "id": "body", "joint": "light", "rect": {}, "fill": "$console.panel" },
+    { "id": "rule", "line": { "from": [0, "h"], "to": ["w", "h"] }, "stroke": "$console.edge", "width": 1.4 },
+    { "id": "name", "text": { "face": "name", "at": [52, "h / 2 + 4"], "size": 12.5, "weight": 600, "color": "$console.muted", "upper": true } },
+    { "id": "type", "text": { "face": "type", "at": [300, "h / 2 + 4"], "size": 12.5, "weight": 600, "color": "$console.muted", "upper": true } },
+    { "id": "dim", "text": { "face": "dim", "at": [480, "h / 2 + 4"], "size": 12.5, "weight": 600, "color": "$console.muted", "upper": true } },
+    { "id": "value", "text": { "face": "value", "at": [780, "h / 2 + 4"], "size": 12.5, "weight": 600, "color": "$console.muted", "upper": true } },
+    { "id": "pct", "text": { "face": "pct", "at": [980, "h / 2 + 4"], "size": 12.5, "weight": 600, "color": "$console.muted", "upper": true } },
+    { "id": "used", "text": { "face": "used", "at": [1220, "h / 2 + 4"], "size": 12.5, "weight": 600, "color": "$console.muted", "upper": true } },
+    { "id": "adj", "text": { "face": "adj", "at": [1400, "h / 2 + 4"], "size": 12.5, "weight": 600, "color": "$console.muted", "upper": true } }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "The head lights", "type": "light", "min": 0.4, "max": 1, "home": 1 }
+    ],
+    "actions": {
+      "run": {
+        "label": "the table's head",
+        "seconds": 0.6,
+        "keys": [
+          { "at": 0, "joints": { "light": 0.5 } },
+          { "at": 1, "joints": { "light": 1 } }
+        ]
+      }
+    }
+  }
+}

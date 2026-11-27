@@ -15,15 +15,15 @@
     {"id": "paper", "role": "header", "object": "spoke-paper", "box": [0, 0, 2000, 1120], "label": "The slide's page"},
     {"id": "heading", "role": "header", "object": "glass-heading", "box": [200, 60, 1600, 190], "label": "Every request, captured and routed to its next action", "faces": {"kicker": "Intake", "sub": "Four steps between “someone asked” and “someone owns it”."}},
 
-    {"id": "capture", "vars": {"tone": "deep"}, "role": "node", "object": "glass-stage", "box": [40, 434, 480, 560], "label": "Capture", "glyph": "site-inbox",
+    {"id": "capture", "vars": {"tone": "deep"}, "role": "node", "object": "glass-stage", "spatial": {"object": "solid-glass-capture"}, "box": [40, 434, 480, 560], "label": "Capture", "glyph": "site-inbox",
      "faces": {"copy": ["Requests arrive from chat,", "email, support, forms and", "agent findings, with the", "original thread attached."]}},
-    {"id": "triage", "vars": {"tone": "ocean"}, "role": "node", "object": "glass-stage", "box": [520, 434, 480, 560], "label": "Triage", "glyph": "site-layers",
+    {"id": "triage", "vars": {"tone": "ocean"}, "role": "node", "object": "glass-stage", "spatial": {"object": "solid-glass-triage"}, "box": [520, 434, 480, 560], "label": "Triage", "glyph": "site-layers",
      "faces": {"copy": ["An agent de-duplicates,", "groups by next action and", "drafts a summary with sources", "for a person to confirm."]}},
-    {"id": "route", "vars": {"tone": "steel"}, "role": "node", "object": "glass-stage", "box": [1000, 434, 480, 560], "label": "Route", "glyph": "site-route",
+    {"id": "route", "vars": {"tone": "steel"}, "role": "node", "object": "glass-stage", "spatial": {"object": "solid-glass-route"}, "box": [1000, 434, 480, 560], "label": "Route", "glyph": "site-route",
      "faces": {"copy": ["Watcher profiles match", "the request to the owners", "and agents whose scope", "it falls in."]}},
-    {"id": "accept", "vars": {"tone": "sky"}, "role": "node", "object": "glass-stage", "box": [1480, 434, 480, 560], "label": "Accept", "glyph": "site-check",
+    {"id": "accept", "vars": {"tone": "sky"}, "role": "node", "object": "glass-stage", "spatial": {"object": "solid-glass-accept"}, "box": [1480, 434, 480, 560], "label": "Accept", "glyph": "site-check",
      "faces": {"copy": ["Once its intake contract", "is satisfied, the request", "becomes planned work —", "ready for Plan."]}},
-    {"id": "in", "role": "node", "object": "glass-port", "box": [32, 459, 16, 16], "label": "Where requests come in: chat, email, support, forms and agent findings"}
+    {"id": "in", "role": "node", "object": "glass-port", "spatial": {"object": "solid-glass-port"}, "box": [32, 459, 16, 16], "label": "Where requests come in: chat, email, support, forms and agent findings"}
   ],
   "links": [
     {"id": "arrive", "object": "glass-light", "from": "in", "to": "capture", "route": [[40, 467], [280, 467]]},

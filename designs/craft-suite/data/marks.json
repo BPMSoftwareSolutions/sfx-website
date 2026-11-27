@@ -109,6 +109,11 @@
       "source": "https://raw.githubusercontent.com/storytold/craft-anything/v0.6.1/assets/app-icon/hicolor/128x128/apps/ai.storyteller.craft-anything.png",
       "license": "assets/app-icon/LICENSE.txt",
       "withheld": "It is NOT covered by Craft Anything's MIT OR Apache-2.0 license."
+    },
+    "solidcraft": {
+      "source": "https://raw.githubusercontent.com/tangency-labs/solidcraft/v0.50.0/assets/icons/app/linux/exports/hicolor/128x128/apps/io.tangencylabs.solidcraft.png",
+      "license": "LICENSE-BRAND",
+      "withheld": "SolidCraft's name, logo and app icon are licensed separately (LICENSE-BRAND): using them in another program or product needs the maintainers' written permission first."
     }
   }
 }

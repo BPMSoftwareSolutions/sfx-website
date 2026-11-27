@@ -1,0 +1,475 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "solidcraft",
+ "title": "SRE hub plate and connector node, in solids",
+ "about": "The centre plate of the SRE KPI slide (a white disc with a shallow dish and rolled lip) and one connector node (white puck, navy ring, raised cross), as separate bodies for the Spatial view.",
+ "shows": "Revolve turns drawn profiles into a dished plate and a ringed puck; the app's own cross-mark glyph is drawn into a sketch and swept as rounded raised strokes; every body carries its own finish into glTF.",
+ "feeds": [
+  "scene"
+ ],
+ "steps": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "hub-profile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      188,
+      0
+     ],
+     [
+      188,
+      8.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     188,
+     8.5
+    ],
+    "through": [
+     186.975,
+     10.975
+    ],
+    "end": [
+     184.5,
+     12
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     184.5,
+     12
+    ],
+    "through": [
+     182,
+     11.4
+    ],
+    "end": [
+     179.5,
+     10.3
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     179.5,
+     10.3
+    ],
+    "through": [
+     90,
+     9.3268
+    ],
+    "end": [
+     0,
+     9
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      9
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "hub-profile",
+    "axis": "Z",
+    "body_name": "Hub",
+    "name": "hub"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "node-profile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      0
+     ],
+     [
+      13.5,
+      0
+     ],
+     [
+      13.5,
+      2.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     13.5,
+     2.5
+    ],
+    "through": [
+     13.06,
+     3.56
+    ],
+    "end": [
+     12,
+     4
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      12,
+      4
+     ],
+     [
+      0,
+      4
+     ],
+     [
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "node-profile",
+    "axis": "Z",
+    "body_name": "Node",
+    "name": "node",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "ring-profile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      12,
+      0
+     ],
+     [
+      15,
+      0
+     ],
+     [
+      15,
+      3.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     15,
+     3.6
+    ],
+    "through": [
+     14.736,
+     4.236
+    ],
+    "end": [
+     14.1,
+     4.5
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      14.1,
+      4.5
+     ],
+     [
+      12.4,
+      4.5
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     12.4,
+     4.5
+    ],
+    "through": [
+     12.117,
+     4.383
+    ],
+    "end": [
+     12,
+     4.1
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      12,
+      4.1
+     ],
+     [
+      12,
+      0
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "ring-profile",
+    "axis": "Z",
+    "body_name": "Node-ring",
+    "name": "ring",
+    "operation": "new"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 4,
+    "name": "cross-path"
+   }
+  },
+  {
+   "command": "sketch.insert_svg",
+   "params": {
+    "path": "{work}/icons/cross-mark.svg",
+    "width": 9.6,
+    "at": [
+     0,
+     0
+    ],
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "cross-path",
+    "path": [
+     "l1"
+    ],
+    "diameter": 1.7333,
+    "operation": "new",
+    "body_name": "Cross",
+    "name": "cross-a"
+   }
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "cross-path",
+    "path": [
+     "l2"
+    ],
+    "diameter": 1.7333,
+    "operation": "join",
+    "targets": [
+     "Cross"
+    ],
+    "name": "cross-b"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "diameter": 1.7333,
+    "center": [
+     -4.8,
+     -4.8,
+     4
+    ],
+    "operation": "join",
+    "targets": [
+     "Cross"
+    ],
+    "name": "cross-cap"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "diameter": 1.7333,
+    "center": [
+     4.8,
+     4.8,
+     4
+    ],
+    "operation": "join",
+    "targets": [
+     "Cross"
+    ],
+    "name": "cross-cap"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "diameter": 1.7333,
+    "center": [
+     -4.8,
+     4.8,
+     4
+    ],
+    "operation": "join",
+    "targets": [
+     "Cross"
+    ],
+    "name": "cross-cap"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "diameter": 1.7333,
+    "center": [
+     4.8,
+     -4.8,
+     4
+    ],
+    "operation": "join",
+    "targets": [
+     "Cross"
+    ],
+    "name": "cross-cap"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Hub"
+    ],
+    "color": "#FFFFFF",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.35,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Node"
+    ],
+    "color": "#FFFFFF",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.4,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Node-ring"
+    ],
+    "color": "#1B2A5C",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.35,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Cross"
+    ],
+    "color": "#1B2A5C",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.4,
+     "dielectric_ior": 1.5
+    }
+   }
+  }
+ ],
+ "outputs": {
+  "model": "model.glb"
+ },
+ "files": {
+  "icons/cross-mark.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <path d=\"M4.8 4.8l14.4 14.4M19.2 4.8L4.8 19.2\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>\n"
+ }
+}

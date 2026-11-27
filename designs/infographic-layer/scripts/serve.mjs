@@ -23,9 +23,10 @@ import { DESIGN, ROOT, BASE, ARTWORK_PATH, loadLayer, problems, themeOf } from '
 import { pageOf, sheetPageOf, flowPageOf, studioOf, refusedOf, reviewOf, galleryOf, stillOf, sheetStillOf, todayOf } from './pages.mjs';
 import { sheetProblems } from './sheet.mjs';
 import { withLayouts } from './layouts.mjs';
+import { modelBytes } from '../../scene-layer/scripts/solids.mjs';
 
 /** @type {Record<string, string>} */
-const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.wav': 'audio/wav' };
+const TYPES = { '.glb': 'model/gltf-binary', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.wav': 'audio/wav' };
 const SCENE = path.join(ROOT, 'designs/scene-layer');
 /** The files served as they are: the app's public folder; the layer's runtime and stylesheet; the scene layer's clock, runtime and stylesheet. */
 const STATIC = [
@@ -33,7 +34,7 @@ const STATIC = [
   { prefix: `${BASE}scripts/`, dir: path.join(DESIGN, 'scripts'), only: ['play.js'] },
   { prefix: `${BASE}styles/`, dir: path.join(DESIGN, 'styles'), only: ['infographic.css'] },
   { prefix: `${BASE}fonts/`, dir: path.join(DESIGN, 'fonts'), only: null },
-  { prefix: '/designs/scene-layer/scripts/', dir: path.join(SCENE, 'scripts'), only: ['timeline.js', 'scene.js'] },
+  { prefix: '/designs/scene-layer/scripts/', dir: path.join(SCENE, 'scripts'), only: ['timeline.js', 'scene.js', 'solid-engine.js'] },
   { prefix: '/designs/scene-layer/styles/', dir: path.join(SCENE, 'styles'), only: ['scene.css'] },
 ];
 const HTML = 'text/html; charset=utf-8', TEXT = 'text/plain; charset=utf-8';
@@ -135,6 +136,13 @@ async function answer(req, res) {
     const clips = JSON.parse(fs.readFileSync(path.join(SCENE, 'data/sound.json'), 'utf8')).clips;
     if (!Object.values(clips).some((/** @type {any} */ c) => c.sha256 === digest)) return send(res, 404, TEXT, 'not found');
     return sendRetained(req, res, TYPES[ext], retained(path.join(SCENE, 'data/sound', `${digest}.wav`), digest));
+  }
+  // A solid's model, by digest, as the Craft suite retains it (the scene layer's data/layer.json solid.models): only a model its catalog lists, only
+  // bytes that are binary glTF and what their digest says.
+  const solid = JSON.parse(fs.readFileSync(path.join(SCENE, 'data/layer.json'), 'utf8')).solid;
+  if (solid && p.startsWith(solid.models.path)) {
+    const [, digest] = /^([a-f0-9]{64})\.glb$/.exec(p.slice(solid.models.path.length)) ?? [];
+    return digest ? sendRetained(req, res, TYPES['.glb'], modelBytes(solid, digest)) : send(res, 404, TEXT, 'not found');
   }
   for (const s of STATIC) {
     if (!p.startsWith(s.prefix)) continue;

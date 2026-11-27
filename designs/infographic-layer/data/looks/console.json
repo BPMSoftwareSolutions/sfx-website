@@ -1,0 +1,49 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "console",
+  "label": "A dark cloud-console service screen",
+  "theme": "dark",
+  "about": "The reference page's surface, measured from it: a flat dark slate ground, panels and table rows a step lighter, hairline borders, pill buttons and chips, indigo active states and green usage bars, with no gradient, glass or grain. In SideFX's type, on the dark canvas.",
+  "over": "sidefx-deck",
+  "font": "deck.font",
+  "metrics": "designs/infographic-layer/data/metrics/inter.json",
+  "dim": 1,
+  "tokens": [
+    {
+      "set": {
+        "canvas": {
+          "background": ["#0F172A", "#131C2E", "#1B2537"],
+          "grid": { "opacity": 0 }
+        },
+        "motion": { "hot": "#818CF8" },
+        "console": {
+          "panel": "#1B2537",
+          "edge": "#2A3850",
+          "edgeSoft": "#223047",
+          "text": "#E5EAF2",
+          "title": "#F5F7FB",
+          "muted": "#98A6BD",
+          "faint": "#667489",
+          "accent": "#6366F1",
+          "accentDeep": "#4F46E5",
+          "link": "#8FA9E8",
+          "good": "#34D399",
+          "track": "#27364E",
+          "amber": "#FBBF24",
+          "chip": { "fill": "#1E2A44", "text": "#93C5FD", "edge": "#2B3B5E" },
+          "check": { "edge": "#3A4A61" },
+          "button": {
+            "fill": { "fill": "#6366F1", "text": "#FFFFFF", "glyph": "#FFFFFF", "edge": "#6366F1" },
+            "outline": { "fill": "#1B2537", "text": "#8FA9E8", "glyph": "#8FA9E8", "edge": "#33415A" }
+          },
+          "tab": {
+            "active": { "text": "#E5EAF2", "rule": "#6366F1" },
+            "idle": { "text": "#98A6BD", "rule": "#131C2E" }
+          },
+          "field": { "good": "#34D399", "normal": "#E5EAF2" },
+          "rows": { "plain": "#131C2E", "zebra": "#182235" }
+        }
+      }
+    }
+  ]
+}

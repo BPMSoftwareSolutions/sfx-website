@@ -1,0 +1,35 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "console-filter",
+  "kind": "mark",
+  "label": "Console filter bar: funnel, label, placeholder and list",
+  "meaning": "A console's filter bar: a funnel icon and the word Filter, a rule, the placeholder and a list-view icon at the right, on a rounded panel.",
+  "layer": "things",
+  "faces": [
+    { "id": "label", "holds": "words", "required": true },
+    { "id": "placeholder", "holds": "words", "required": true }
+  ],
+  "parts": [
+    { "id": "body", "rect": { "r": 10 }, "fill": "$console.panel", "stroke": "$console.edge", "width": 1.4 },
+    { "id": "funnel", "glyph": { "name": "app-funnel", "at": [16, "h / 2 - 9"], "size": 18, "color": "$console.muted" } },
+    { "id": "label", "joint": "light", "text": { "face": "label", "at": [44, "h / 2 + 5"], "size": 14, "weight": 500, "color": "$console.muted" } },
+    { "id": "rule", "line": { "from": [94, 11], "to": [94, "h - 11"] }, "stroke": "$console.edge", "width": 1.4 },
+    { "id": "placeholder", "text": { "face": "placeholder", "at": [112, "h / 2 + 5"], "size": 13.5, "weight": 400, "color": "$console.faint" } },
+    { "id": "list", "glyph": { "name": "app-layers", "at": ["w - 40", "h / 2 - 9"], "size": 18, "color": "$console.muted" } }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "The bar lights", "type": "light", "min": 0.4, "max": 1, "home": 1 }
+    ],
+    "actions": {
+      "run": {
+        "label": "the filter bar",
+        "seconds": 0.6,
+        "keys": [
+          { "at": 0, "joints": { "light": 0.5 } },
+          { "at": 1, "joints": { "light": 1 } }
+        ]
+      }
+    }
+  }
+}

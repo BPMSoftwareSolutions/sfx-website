@@ -19,17 +19,18 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, artworkBytes, loadArtwork, loadLayer, loadSound, problems, soundBytes } from './layer.mjs';
 import { ARTWORK_PATH, BASE, FIGURES_PATH, SOUND_PATH, collectionOf, figuresOf, pageOf, refusedOf, reviewOf } from './pages.mjs';
+import { modelBytes } from './solids.mjs';
 import { galleryId, galleryOf, kindsOf } from './gallery.mjs';
 
 /** @type {Record<string, string>} */
-const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav' };
+const TYPES = { '.glb': 'model/gltf-binary', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav' };
 /** The files served as they are: the app's public folder, the layer's runtime and its time, its stylesheet, and the spoken clips (only the clips, never
  * their list), from the folder the layer's data names. */
 const STATIC = () => {
   const voice = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/layer.json'), 'utf8')).voice?.dir ?? 'voice';
   return [
     { prefix: '/public/', dir: path.join(ROOT, 'public'), only: null, ext: null },
-    { prefix: `${BASE}scripts/`, dir: path.join(DESIGN, 'scripts'), only: ['scene.js', 'timeline.js'], ext: null },
+    { prefix: `${BASE}scripts/`, dir: path.join(DESIGN, 'scripts'), only: ['scene.js', 'timeline.js', 'solid-engine.js'], ext: null },
     { prefix: `${BASE}styles/`, dir: path.join(DESIGN, 'styles'), only: null, ext: null },
     { prefix: `${BASE}${voice}/`, dir: path.join(DESIGN, voice), only: null, ext: '.wav' },
   ];
@@ -81,6 +82,13 @@ function answer(req, res) {
     const clip = digest && Object.values(loadSound().clips).find((a) => a.sha256 === digest);
     if (!clip) return send(res, 404, 'text/plain; charset=utf-8', 'not found');
     return sendRetained(req, res, TYPES['.wav'], soundBytes(clip));
+  }
+  // A solid's model, by digest, as the Craft suite retains it (data/layer.json solid.models): only a model its catalog lists, only bytes that are
+  // binary glTF and what their digest says.
+  const solid = loadLayer().layer.solid;
+  if (solid && p.startsWith(solid.models.path)) {
+    const [, digest] = /^([a-f0-9]{64})\.glb$/.exec(p.slice(solid.models.path.length)) ?? [];
+    return digest ? sendRetained(req, res, TYPES['.glb'], modelBytes(solid, digest)) : send(res, 404, 'text/plain; charset=utf-8', 'not found');
   }
   if (p === FIGURES_PATH) return send(res, 200, HTML, figuresOf(loadLayer()));
   if (p.startsWith(`${BASE}scenes/`)) {

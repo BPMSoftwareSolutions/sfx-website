@@ -2,6 +2,24 @@
   "$schema": "../contracts/layer.draft.schema.json",
   "artwork": ["designs/scene-layer/data/artwork.json", "designs/infographic-layer/data/artwork.json", "designs/infographic-layer/data/emblems.json"],
   "kits": "designs/scene-layer/data/kits",
+  "solid": {
+    "engine": "scripts/solid-engine.js",
+    "models": { "catalog": "designs/craft-suite/data/made.json", "dir": "designs/craft-suite/data/made", "path": "/designs/craft-suite/made/" },
+    "light": {
+      "exposure": 1.05,
+      "key": { "direction": [-0.8, 0.85, -0.75], "color": "#fff6ea", "intensity": 3.2, "specular": 0.4, "shadow": { "size": 2048, "softness": 3.5, "bias": 0.0006, "strength": 0.82 } },
+      "fill": { "direction": [0.75, 0.5, 0.7], "color": "#e6eeff", "intensity": 0.75 },
+      "sky": { "top": "bg", "horizon": "metal", "ground": "floor", "intensity": 0.7 },
+      "softboxes": [
+        { "direction": [-0.35, 0.75, -0.9], "spread": 0.07, "color": "#ffffff", "intensity": 1.1 },
+        { "direction": [0.85, 0.6, -0.2], "spread": 0.08, "color": "#eef4ff", "intensity": 0.6 }
+      ],
+      "parts": { "roughness": 0.55, "metallic": 0 },
+      "glass": { "blur": 4, "bend": 0.05, "tint": 0.92, "shadow": 0.55 },
+      "rim": 0.08,
+      "fade": "floor"
+    }
+  },
   "gallery": { "floor": "studio-floor", "row": 10, "spacing": [2.1, 2.4], "wave": 0.3, "rest": 2.5, "view": "tilted" },
   "catalog": [
     { "path": "src/content/retail-closing-objects.json", "held": "types" },

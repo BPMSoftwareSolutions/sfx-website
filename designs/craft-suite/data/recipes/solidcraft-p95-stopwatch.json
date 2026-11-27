@@ -1,0 +1,1971 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "solidcraft",
+ "title": "P95 stopwatch and replies histogram, in solids",
+ "about": "A desk stopwatch standing in its cradle, dial to the viewer, with a gold timeout ring, a magenta sweep in three thirds, a needle, a crown, a domed crystal and a paper envelope; beside it on a plinth, twelve reply bars sorted by time (three fast groups and a red tail) and a marker for the 95th.",
+ "shows": "Revolved and extruded solids on a frame plane facing the viewer, a sketch pattern for ticks, a groove-seated ring, bars sunk into a plinth, and a crystal bound to glass optics.",
+ "feeds": [
+  "scene"
+ ],
+ "steps": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 75,
+    "name": "case-profile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      12
+     ],
+     [
+      55,
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     55,
+     12
+    ],
+    "through": [
+     58.536,
+     10.536
+    ],
+    "end": [
+     60,
+     7
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      60,
+      7
+     ],
+     [
+      60,
+      -12
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     60,
+     -12
+    ],
+    "through": [
+     59.414,
+     -13.414
+    ],
+    "end": [
+     58,
+     -14
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      58,
+      -14
+     ],
+     [
+      56.6,
+      -14
+     ],
+     [
+      56.6,
+      -10.5
+     ],
+     [
+      53.4,
+      -10.5
+     ],
+     [
+      53.4,
+      -14
+     ],
+     [
+      52.8,
+      -14
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     52.8,
+     -14
+    ],
+    "through": [
+     52.234,
+     -13.766
+    ],
+    "end": [
+     52,
+     -13.2
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      52,
+      -13.2
+     ],
+     [
+      52,
+      -6
+     ],
+     [
+      0,
+      -6
+     ],
+     [
+      0,
+      12
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "case-profile",
+    "axis": "y",
+    "body_name": "Case",
+    "name": "case"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 51.9,
+    "height": 6,
+    "base": [
+     0,
+     -12,
+     75
+    ],
+    "axis": "Y",
+    "body_name": "Dial"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 48.4,
+    "height": 4.2,
+    "base": [
+     0,
+     -12.5,
+     75
+    ],
+    "axis": "Y",
+    "body_name": "groove-out"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 39.6,
+    "height": 4.2,
+    "base": [
+     0,
+     -12.5,
+     75
+    ],
+    "axis": "Y",
+    "body_name": "groove-in"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "groove-out",
+    "tools": [
+     "groove-in"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Dial",
+    "tools": [
+     "groove-out"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 51.7,
+    "height": 0.6,
+    "base": [
+     0,
+     -12.6,
+     75
+    ],
+    "axis": "Y",
+    "body_name": "Ticks"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 51.3,
+    "height": 0.6,
+    "base": [
+     0,
+     -12.6,
+     75
+    ],
+    "axis": "Y",
+    "body_name": "track-in"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Ticks",
+    "tools": [
+     "track-in"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      -12,
+      75
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "ticks-minute"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -0.25,
+      50
+     ],
+     [
+      0.25,
+      50
+     ],
+     [
+      0.25,
+      51.6
+     ],
+     [
+      -0.25,
+      51.6
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.pattern.circular",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4"
+    ],
+    "center": [
+     0,
+     0
+    ],
+    "count": 60
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "ticks-minute",
+    "distance": 0.6,
+    "operation": "join",
+    "targets": [
+     "Ticks"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      -12,
+      75
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "ticks-hour"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -0.6,
+      48.6
+     ],
+     [
+      0.6,
+      48.6
+     ],
+     [
+      0.6,
+      51.6
+     ],
+     [
+      -0.6,
+      51.6
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.pattern.circular",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4"
+    ],
+    "center": [
+     0,
+     0
+    ],
+    "count": 12
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "ticks-hour",
+    "distance": 0.6,
+    "operation": "join",
+    "targets": [
+     "Ticks"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      -8.5,
+      75
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "sweep-1"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     0,
+     48
+    ],
+    "through": [
+     41.569,
+     24
+    ],
+    "end": [
+     41.569,
+     -24
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      41.569,
+      -24
+     ],
+     [
+      34.641,
+      -20
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     34.641,
+     -20
+    ],
+    "through": [
+     34.641,
+     20
+    ],
+    "end": [
+     0,
+     40
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      40
+     ],
+     [
+      0,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "sweep-1",
+    "distance": 2,
+    "body_name": "Sweep-1"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      -8.5,
+      75
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "sweep-2"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     41.569,
+     -24
+    ],
+    "through": [
+     0,
+     -48
+    ],
+    "end": [
+     -41.569,
+     -24
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -41.569,
+      -24
+     ],
+     [
+      -34.641,
+      -20
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     -34.641,
+     -20
+    ],
+    "through": [
+     0,
+     -40
+    ],
+    "end": [
+     34.641,
+     -20
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      34.641,
+      -20
+     ],
+     [
+      41.569,
+      -24
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "sweep-2",
+    "distance": 2,
+    "body_name": "Sweep-2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      -8.5,
+      75
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "sweep-3"
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     -41.569,
+     -24
+    ],
+    "through": [
+     -41.569,
+     24
+    ],
+    "end": [
+     0,
+     48
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      48
+     ],
+     [
+      0,
+      40
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     0,
+     40
+    ],
+    "through": [
+     -34.641,
+     20
+    ],
+    "end": [
+     -34.641,
+     -20
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -34.641,
+      -20
+     ],
+     [
+      -41.569,
+      -24
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "sweep-3",
+    "distance": 2,
+    "body_name": "Sweep-3"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      -12.4,
+      75
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "hand"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      46
+     ],
+     [
+      1.5,
+      8
+     ],
+     [
+      2.2,
+      -2
+     ],
+     [
+      2.2,
+      -8
+     ],
+     [
+      1.4,
+      -13
+     ],
+     [
+      -1.4,
+      -13
+     ],
+     [
+      -2.2,
+      -8
+     ],
+     [
+      -2.2,
+      -2
+     ],
+     [
+      -1.5,
+      8
+     ],
+     [
+      0,
+      46
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "hand",
+    "distance": 0.7,
+    "body_name": "Hand"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 5.5,
+    "height": 1.4,
+    "base": [
+     0,
+     -13.8,
+     75
+    ],
+    "axis": "Y",
+    "body_name": "Hub"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      5.5,
+      -13.8,
+      75
+     ]
+    ],
+    "radius": 1,
+    "body": "Hub"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      -10.5,
+      75
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "timeout"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     0
+    ],
+    "radius": 56.25
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     0
+    ],
+    "radius": 53.75
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "timeout",
+    "distance": 2,
+    "body_name": "Timeout"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 6.4,
+    "height": 10,
+    "base": [
+     0,
+     -1,
+     134.5
+    ],
+    "axis": "Z",
+    "body_name": "Crown"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      6.4,
+      -1,
+      144.5
+     ]
+    ],
+    "radius": 0.8,
+    "body": "Crown"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 134.5,
+    "name": "knurl"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      6.2,
+      -1.4
+     ],
+     [
+      7,
+      -1.4
+     ],
+     [
+      7,
+      -0.6
+     ],
+     [
+      6.2,
+      -0.6
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.pattern.circular",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4"
+    ],
+    "center": [
+     0,
+     -1
+    ],
+    "count": 24
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "knurl",
+    "distance": 9.2,
+    "operation": "join",
+    "targets": [
+     "Crown"
+    ]
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 2.2,
+    "height": 13,
+    "base": [
+     0,
+     -1,
+     133
+    ],
+    "axis": "Z",
+    "operation": "join",
+    "targets": [
+     "Case"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      0,
+      0.8,
+      75
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "bow"
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     76.5
+    ],
+    "radius": 6.5
+   }
+  },
+  {
+   "command": "sketch.circle.center",
+   "params": {
+    "center": [
+     0,
+     76.5
+    ],
+    "radius": 4.2
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "bow",
+    "distance": 3.6,
+    "operation": "join",
+    "targets": [
+     "Case"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      6.5,
+      -2.8,
+      151.5
+     ],
+     [
+      4.2,
+      -2.8,
+      151.5
+     ],
+     [
+      6.5,
+      0.8,
+      151.5
+     ],
+     [
+      4.2,
+      0.8,
+      151.5
+     ]
+    ],
+    "radius": 0.5,
+    "body": "Case"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 75,
+    "name": "glass-profile"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -13.9
+     ],
+     [
+      51.8,
+      -13.9
+     ],
+     [
+      51.8,
+      -14.6
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     51.8,
+     -14.6
+    ],
+    "through": [
+     25.9,
+     -17.53
+    ],
+    "end": [
+     0,
+     -18.5
+    ]
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      -18.5
+     ],
+     [
+      0,
+      -13.9
+     ]
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.revolve",
+   "params": {
+    "sketch": "glass-profile",
+    "axis": "y",
+    "body_name": "Glass",
+    "name": "glass"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 128,
+    "width": 44,
+    "height": 8,
+    "center": [
+     0,
+     0,
+     4
+    ],
+    "body_name": "Stand"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      64,
+      -22,
+      4
+     ],
+     [
+      -64,
+      -22,
+      4
+     ],
+     [
+      64,
+      22,
+      4
+     ],
+     [
+      -64,
+      22,
+      4
+     ]
+    ],
+    "radius": 6,
+    "body": "Stand"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 96,
+    "width": 24,
+    "height": 24,
+    "center": [
+     0,
+     -1,
+     20
+    ],
+    "operation": "join",
+    "targets": [
+     "Stand"
+    ]
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      48,
+      -13,
+      20
+     ],
+     [
+      -48,
+      -13,
+      20
+     ],
+     [
+      48,
+      11,
+      20
+     ],
+     [
+      -48,
+      11,
+      20
+     ]
+    ],
+    "radius": 4,
+    "body": "Stand"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 60.6,
+    "height": 40,
+    "base": [
+     0,
+     -21,
+     75
+    ],
+    "axis": "Y",
+    "body_name": "cradle-cut"
+   }
+  },
+  {
+   "command": "solid.combine",
+   "params": {
+    "target": "Stand",
+    "tools": [
+     "cradle-cut"
+    ],
+    "operation": "cut"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 46,
+    "width": 3,
+    "height": 32,
+    "center": [
+     85,
+     0,
+     110
+    ],
+    "body_name": "Envelope"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      85,
+      -1.5,
+      110
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "flap"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -23,
+      16
+     ],
+     [
+      23,
+      16
+     ],
+     [
+      0,
+      -3
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "flap",
+    "distance": 0.5,
+    "operation": "join",
+    "targets": [
+     "Envelope"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     95,
+     -20,
+     0
+    ],
+    "length": 120,
+    "width": 40,
+    "height": 6,
+    "body_name": "Plinth"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     102,
+     -6,
+     -49
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 14,
+    "body_name": "Fast-1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     111,
+     -6,
+     -49
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 28,
+    "operation": "join",
+    "targets": [
+     "Fast-1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     120,
+     -6,
+     -49
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 44,
+    "operation": "join",
+    "targets": [
+     "Fast-1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     129,
+     -6,
+     -49
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 56,
+    "operation": "join",
+    "targets": [
+     "Fast-1"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     138,
+     -6,
+     -53
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 60,
+    "body_name": "Fast-2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     147,
+     -6,
+     -53
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 50,
+    "operation": "join",
+    "targets": [
+     "Fast-2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     156,
+     -6,
+     -53
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 40,
+    "operation": "join",
+    "targets": [
+     "Fast-2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     165,
+     -6,
+     -53
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 30,
+    "operation": "join",
+    "targets": [
+     "Fast-2"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     174,
+     -6,
+     -14
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 21,
+    "body_name": "Fast-3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     183,
+     -6,
+     -14
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 14,
+    "operation": "join",
+    "targets": [
+     "Fast-3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     192,
+     -6,
+     -14
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 9,
+    "operation": "join",
+    "targets": [
+     "Fast-3"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     201,
+     -6,
+     -1
+    ],
+    "length": 7,
+    "width": 12,
+    "height": 8,
+    "body_name": "Slow"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     199.2,
+     8.2,
+     46
+    ],
+    "length": 1.6,
+    "width": 1.6,
+    "height": 8,
+    "body_name": "Marker"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     199.2,
+     8.2,
+     56
+    ],
+    "length": 1.6,
+    "width": 1.6,
+    "height": 8,
+    "operation": "join",
+    "targets": [
+     "Marker"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     199.2,
+     8.2,
+     66
+    ],
+    "length": 1.6,
+    "width": 1.6,
+    "height": 8,
+    "operation": "join",
+    "targets": [
+     "Marker"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     199.2,
+     8.2,
+     76
+    ],
+    "length": 1.6,
+    "width": 1.6,
+    "height": 8,
+    "operation": "join",
+    "targets": [
+     "Marker"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     199.2,
+     8.2,
+     86
+    ],
+    "length": 1.6,
+    "width": 1.6,
+    "height": 8,
+    "operation": "join",
+    "targets": [
+     "Marker"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     199.2,
+     8.2,
+     96
+    ],
+    "length": 1.6,
+    "width": 1.6,
+    "height": 8,
+    "operation": "join",
+    "targets": [
+     "Marker"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     199.2,
+     8.2,
+     106
+    ],
+    "length": 1.6,
+    "width": 1.6,
+    "height": 10,
+    "operation": "join",
+    "targets": [
+     "Marker"
+    ]
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": {
+     "origin": [
+      200.4,
+      9.5,
+      112
+     ],
+     "x_dir": [
+      1,
+      0,
+      0
+     ],
+     "y_dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    "name": "pennant"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      0,
+      4
+     ],
+     [
+      11,
+      0
+     ],
+     [
+      0,
+      -4
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "sketch": "pennant",
+    "distance": 1,
+    "operation": "join",
+    "targets": [
+     "Marker"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Case"
+    ],
+    "color": "#C9CED6",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.22,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Stand"
+    ],
+    "color": "#2A2D35",
+    "pbr": {
+     "metallic": 0.6,
+     "roughness": 0.4,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Dial"
+    ],
+    "color": "#111318",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.55,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Ticks"
+    ],
+    "color": "#D9DDE3",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.5,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Sweep-1",
+     "Sweep-2",
+     "Sweep-3"
+    ],
+    "color": "#E0369B",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.35,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Hand"
+    ],
+    "color": "#F04BA8",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.3,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Hub"
+    ],
+    "color": "#C9CED6",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.2,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Crown"
+    ],
+    "color": "#D8DCE2",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.25,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Timeout"
+    ],
+    "color": "#E3B341",
+    "pbr": {
+     "metallic": 1,
+     "roughness": 0.25,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Envelope"
+    ],
+    "color": "#F4F4F2",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.7,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Plinth"
+    ],
+    "color": "#2A2D35",
+    "pbr": {
+     "metallic": 0.6,
+     "roughness": 0.4,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Fast-1",
+     "Fast-2",
+     "Fast-3"
+    ],
+    "color": "#6A8DFF",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.4,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Slow"
+    ],
+    "color": "#E5484D",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.4,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Marker"
+    ],
+    "color": "#FFFFFF",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.5,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Glass"
+    ],
+    "color": "#CBDAE7",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.08,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "render.optics.bind",
+   "params": {
+    "name": "glass",
+    "set": {
+     "job": {
+      "method": "cpu_raytrace",
+      "options": {
+       "path": {
+        "max_depth": 6
+       },
+       "progressive": {
+        "samples_per_pixel": 16,
+        "seed": 1
+       },
+       "primary_samples": 1
+      }
+     }
+    },
+    "body_index": 10,
+    "body_name": "Glass",
+    "expected_revision": 185,
+    "optics": {
+     "ior": 1.5,
+     "absorption_per_mm": [
+      0.002,
+      0.0012,
+      0.0008
+     ],
+     "boundary": "closed_mesh",
+     "model": {
+      "roughness": 0.05
+     }
+    }
+   }
+  }
+ ],
+ "outputs": {
+  "model": "model.glb"
+ }
+}

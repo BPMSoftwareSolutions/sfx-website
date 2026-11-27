@@ -1,0 +1,629 @@
+{
+  "$schema": "../../contracts/picture.draft.schema.json",
+  "id": "p95-stopwatch",
+  "card": "sre-latency-card",
+  "picture": "portrait",
+  "title": "P95 · a stopwatch times a partner's reply",
+  "about": "The P95 card's main image as SolidCraft solids: the call goes out as the crown clicks, the hand runs as the sweep fills a third at a time, the reply comes back and the hand stops at 725 ms, the replies rise sorted by time with a marker on the 95th, and the timeout ring lights on the bezel.",
+  "object": {
+    "id": "solid-p95-stopwatch",
+    "type": {
+      "label": "Stopwatch",
+      "meaning": "A desk stopwatch timing a partner's reply, beside the replies sorted by time: 95 in 100 at or below 725 ms (SolidCraft, solidcraft-p95-stopwatch).",
+      "labelHeight": 2.6,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-p95-stopwatch",
+          "bodies": [
+            "Stand",
+            "Case",
+            "Dial",
+            "Ticks",
+            "Hub",
+            "Glass",
+            "Plinth"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.015,
+            0.015,
+            0.015
+          ]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "crown",
+            "label": "The crown clicks",
+            "type": "prismatic",
+            "axis": "-y",
+            "at": [
+              0.0,
+              2.1675,
+              0.015
+            ],
+            "min": 0,
+            "max": 0.06,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Crown"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ]
+              }
+            ]
+          },
+          {
+            "id": "hand",
+            "label": "The hand runs",
+            "type": "revolute",
+            "axis": "-z",
+            "at": [
+              0.0,
+              1.125,
+              0.1913
+            ],
+            "min": 0,
+            "max": 360,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Hand"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ],
+                "glow": 0.25
+              }
+            ]
+          },
+          {
+            "id": "sweep-1",
+            "label": "The first third fills",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              0.0,
+              1.125,
+              0.1575
+            ],
+            "min": 0,
+            "max": 0.03,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Sweep-1"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ],
+                "glow": 0.55
+              }
+            ]
+          },
+          {
+            "id": "sweep-2",
+            "label": "The second third fills",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              0.0,
+              1.125,
+              0.1575
+            ],
+            "min": 0,
+            "max": 0.03,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Sweep-2"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ],
+                "glow": 0.55
+              }
+            ]
+          },
+          {
+            "id": "sweep-3",
+            "label": "The last third fills",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              0.0,
+              1.125,
+              0.1575
+            ],
+            "min": 0,
+            "max": 0.03,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Sweep-3"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ],
+                "glow": 0.55
+              }
+            ]
+          },
+          {
+            "id": "timeout",
+            "label": "The timeout ring lights",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              0.0,
+              1.125,
+              0.1875
+            ],
+            "min": 0,
+            "max": 0.03,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Timeout"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ],
+                "glow": 0.5
+              }
+            ]
+          },
+          {
+            "id": "envelope",
+            "label": "The call flies out and back",
+            "type": "prismatic",
+            "axis": "x",
+            "at": [
+              1.275,
+              1.65,
+              0.0
+            ],
+            "min": 0,
+            "max": 1.2,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Envelope"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fast-1",
+            "label": "The fastest replies rise",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              1.785,
+              0.045,
+              0.0
+            ],
+            "min": 0,
+            "max": 0.825,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Fast-1"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ],
+                "glow": 0.2
+              }
+            ]
+          },
+          {
+            "id": "fast-2",
+            "label": "The next replies rise",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              2.325,
+              0.045,
+              0.0
+            ],
+            "min": 0,
+            "max": 0.885,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Fast-2"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ],
+                "glow": 0.2
+              }
+            ]
+          },
+          {
+            "id": "fast-3",
+            "label": "The slower replies rise",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              2.7975,
+              0.045,
+              0.0
+            ],
+            "min": 0,
+            "max": 0.3,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Fast-3"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ],
+                "glow": 0.2
+              }
+            ]
+          },
+          {
+            "id": "slow",
+            "label": "The slow tail rises",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              3.0675,
+              0.045,
+              0.0
+            ],
+            "min": 0,
+            "max": 0.105,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Slow"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ],
+                "glow": 0.3
+              }
+            ]
+          },
+          {
+            "id": "marker",
+            "label": "The marker drops on the 95th",
+            "type": "prismatic",
+            "axis": "-y",
+            "at": [
+              3.0,
+              0.69,
+              -0.135
+            ],
+            "min": 0,
+            "max": 0.6,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-p95-stopwatch",
+                "bodies": [
+                  "Marker"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.015,
+                  0.015,
+                  0.015
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "beats": [
+    {
+      "step": "call",
+      "keys": {
+        "crown": [
+          [
+            0.075,
+            0.06
+          ],
+          [
+            0.175,
+            0
+          ]
+        ],
+        "envelope": [
+          [
+            0.175,
+            0
+          ],
+          [
+            0.6,
+            1.2
+          ]
+        ]
+      }
+    },
+    {
+      "step": "timer",
+      "keys": {
+        "hand": [
+          [
+            0.075,
+            0
+          ]
+        ],
+        "sweep-1": [
+          [
+            0.075,
+            0
+          ],
+          [
+            0.67,
+            0.03
+          ]
+        ],
+        "sweep-2": [
+          [
+            0.67,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "step": "reply",
+      "keys": {
+        "crown": [
+          [
+            0.6,
+            0
+          ],
+          [
+            0.675,
+            0.06
+          ],
+          [
+            0.775,
+            0
+          ]
+        ],
+        "envelope": [
+          [
+            0.1,
+            1.2
+          ],
+          [
+            0.5,
+            0
+          ]
+        ],
+        "hand": [
+          [
+            0.6,
+            261
+          ]
+        ],
+        "sweep-2": [
+          [
+            0.005,
+            0.03
+          ]
+        ],
+        "sweep-3": [
+          [
+            0.005,
+            0
+          ],
+          [
+            0.6,
+            0.03
+          ]
+        ]
+      }
+    },
+    {
+      "step": "sorted",
+      "keys": {
+        "fast-1": [
+          [
+            0,
+            0
+          ],
+          [
+            0.12,
+            0.825
+          ]
+        ],
+        "fast-2": [
+          [
+            0.12,
+            0
+          ],
+          [
+            0.24,
+            0.885
+          ]
+        ],
+        "fast-3": [
+          [
+            0.24,
+            0
+          ],
+          [
+            0.36,
+            0.3
+          ]
+        ],
+        "slow": [
+          [
+            0.36,
+            0
+          ],
+          [
+            0.45,
+            0.105
+          ]
+        ],
+        "marker": [
+          [
+            0.45,
+            0
+          ],
+          [
+            0.62,
+            0.6
+          ]
+        ]
+      }
+    },
+    {
+      "step": "timeout",
+      "keys": {
+        "timeout": [
+          [
+            0,
+            0
+          ],
+          [
+            0.3,
+            0.03
+          ]
+        ]
+      }
+    }
+  ],
+  "camera": {
+    "view": "tilted"
+  },
+  "rest": 2
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "../../contracts/infographic.draft.schema.json",
+  "id": "sre-quota-console",
+  "title": "Quotas & limits",
+  "about": "The retail settlement platform as a cloud-console service screen, in the reference page's dark surface: a header with a pause button, the service's summary, a tab strip, three signal cards, a filter bar, and a quota table of the SRE dashboard's signals and limits, each with its value, usage bar, current use and whether it can be adjusted.",
+  "source": {
+    "description": "Its words and numbers are SideFX's own SRE dashboard: the retail settlement platform's signals, quotas and limits (request availability, error budget, submissions now, partner reply p95, headroom at peak, burn rate, and the platform's batch, retention, evidence and recovery limits) as the workspace layer and the SRE dashboard's cards name them. Its layout and light — the dark cloud-console surface, its header, tab strip, stat cards, filter bar and quota table — follow the owner's reference page (a saved Google Cloud console APIs & Services screen), measured from it.",
+    "from": "designs/workspace-layer/README.md"
+  },
+  "look": "console",
+  "canvas": { "size": [1600, 900] },
+  "opening": false,
+  "time": { "autoplay": false, "loop": false, "captions": false, "tour": false },
+  "things": [
+    { "id": "title", "role": "header", "object": "console-title", "box": [16, 0, 900, 56], "faces": { "kicker": "APIs & services · sidefx", "label": "Service Details" } },
+    { "id": "pause", "role": "header", "object": "console-button", "box": [1400, 12, 176, 40], "vars": { "tone": "fill" }, "glyph": "app-lock", "label": "Pause service" },
+
+    { "id": "service-name", "object": "console-field", "box": [24, 58, 250, 50], "faces": { "label": "Service name", "value": "settlement.sidefx.app" } },
+    { "id": "service-type", "object": "console-field", "box": [290, 58, 170, 50], "faces": { "label": "Type", "value": "Estate capability" } },
+    { "id": "service-status", "object": "console-field", "box": [476, 58, 150, 50], "vars": { "tone": "good" }, "faces": { "label": "Status", "value": "Enabled" } },
+    { "id": "docs", "object": "console-button", "box": [642, 65, 150, 36], "glyph": "site-doc", "label": "View docs" },
+    { "id": "explore", "object": "console-button", "box": [808, 65, 200, 36], "glyph": "app-globe", "label": "Open in Spatial" },
+    { "id": "support", "object": "console-button", "box": [1024, 65, 230, 36], "glyph": "app-user", "label": "Maintenance & support" },
+
+    { "id": "tab-signals", "object": "console-tab", "box": [24, 122, 120, 36], "label": "Signals" },
+    { "id": "tab-quotas", "object": "console-tab", "box": [144, 122, 200, 36], "vars": { "tone": "active" }, "label": "Quotas & limits" },
+    { "id": "tab-providers", "object": "console-tab", "box": [344, 122, 130, 36], "label": "Providers" },
+    { "id": "tab-evidence", "object": "console-tab", "box": [474, 122, 130, 36], "label": "Evidence" },
+
+    { "id": "stat-burn", "object": "console-stat", "box": [24, 166, 380, 104], "faces": { "label": "Burn rate", "value": "1.02×", "note": "over the allowed budget" } },
+    { "id": "stat-peak", "object": "console-stat", "box": [420, 166, 380, 104], "faces": { "label": "Headroom at peak", "value": "94%", "note": "7-day peak vs capacity" } },
+    { "id": "stat-all", "object": "console-stat", "box": [816, 166, 380, 104], "faces": { "label": "All quotas & limits", "value": "12", "note": "across the settlement platform" } },
+    { "id": "alerts", "object": "console-button", "box": [1212, 198, 300, 40], "glyph": "app-alert", "label": "Manage alert policies" },
+
+    { "id": "filter", "object": "console-filter", "box": [24, 278, 1552, 40], "faces": { "label": "Filter", "placeholder": "Enter property name or value" } },
+
+    { "id": "thead", "object": "console-thead", "box": [24, 326, 1552, 38], "faces": { "name": "Name", "type": "Type", "dim": "Dimensions", "value": "Value", "pct": "Current usage %", "used": "Current usage", "adj": "Adjustable" } },
+
+    { "id": "row-1", "object": "console-row", "box": [24, 364, 1552, 42], "faces": { "name": "Submissions now", "type": "Rate", "dim": "us-east1", "value": "10,000 / min", "pct": "40%", "used": "4,000 / min" }, "boxes": { "chip": [480, 10, 80, 22], "fill": [980, 16, 52, 10] } },
+    { "id": "row-2", "object": "console-row", "box": [24, 406, 1552, 42], "vars": { "tone": "zebra" }, "faces": { "name": "Store count", "type": "Quota", "dim": "us-east1", "value": "120 stores", "pct": "42%", "used": "50", "adj": "Yes" }, "boxes": { "chip": [480, 10, 80, 22], "fill": [980, 16, 55, 10] } },
+    { "id": "row-3", "object": "console-row", "box": [24, 448, 1552, 42], "faces": { "name": "Partner reply p95", "type": "Limit", "dim": "acquirer", "value": "4 h", "pct": "50%", "used": "2 h" }, "boxes": { "chip": [480, 10, 80, 22], "fill": [980, 16, 65, 10] } },
+    { "id": "row-4", "object": "console-row", "box": [24, 490, 1552, 42], "vars": { "tone": "zebra" }, "faces": { "name": "Headroom at peak", "type": "Quota", "dim": "us-east1", "value": "120 stores", "pct": "94%", "used": "113 stores", "adj": "Yes" }, "boxes": { "chip": [480, 10, 80, 22], "fill": [980, 16, 122, 10] } },
+    { "id": "row-5", "object": "console-row", "box": [24, 532, 1552, 42], "faces": { "name": "Burn rate", "type": "Rate", "dim": "28 days", "value": "1.0×", "pct": "102%", "used": "1.02×" }, "boxes": { "chip": [480, 10, 80, 22], "fill": [980, 16, 130, 10] } },
+    { "id": "row-6", "object": "console-row", "box": [24, 574, 1552, 42], "vars": { "tone": "zebra" }, "faces": { "name": "Settlement batches", "type": "Quota", "dim": "us-east1", "value": "20,000 / day", "pct": "0.5%", "used": "100 / day" }, "boxes": { "chip": [480, 10, 80, 22], "fill": [980, 16, 4, 10] } },
+    { "id": "row-7", "object": "console-row", "box": [24, 616, 1552, 42], "faces": { "name": "Batch retention", "type": "Limit", "value": "28 days", "pct": "0.17%", "used": "1 day" }, "boxes": { "fill": [980, 16, 3, 10] } },
+    { "id": "row-8", "object": "console-row", "box": [24, 658, 1552, 42], "vars": { "tone": "zebra" }, "faces": { "name": "Evidence retained", "type": "Limit", "value": "1 TB", "pct": "0.25%", "used": "2.5 GB" }, "boxes": { "fill": [980, 16, 3, 10] } },
+    { "id": "row-9", "object": "console-row", "box": [24, 700, 1552, 42], "faces": { "name": "Recovery window", "type": "Limit", "value": "4 h", "pct": "0.04%", "used": "6 s" }, "boxes": { "fill": [980, 16, 3, 10] } },
+    { "id": "row-10", "object": "console-row", "box": [24, 742, 1552, 42], "vars": { "tone": "zebra" }, "faces": { "name": "Transactions per store", "type": "Rate", "dim": "us-east1", "value": "8,000 / s", "pct": "0.6%", "used": "48 / s" }, "boxes": { "chip": [480, 10, 80, 22], "fill": [980, 16, 4, 10] } },
+    { "id": "row-11", "object": "console-row", "box": [24, 784, 1552, 42], "faces": { "name": "Error budget left", "type": "Quota", "dim": "28 days", "value": "100%", "pct": "8.4%", "used": "8.4%" }, "boxes": { "chip": [480, 10, 80, 22], "fill": [980, 16, 11, 10] } },
+    { "id": "row-12", "object": "console-row", "box": [24, 826, 1552, 42], "vars": { "tone": "zebra" }, "faces": { "name": "Request availability", "type": "Quota", "dim": "us-east1", "value": "99.90%", "pct": "99.9%", "used": "99.90%" }, "boxes": { "chip": [480, 10, 80, 22], "fill": [980, 16, 130, 10] } }
+  ]
+}

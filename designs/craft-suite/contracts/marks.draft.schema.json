@@ -16,7 +16,7 @@
         "additionalProperties": false,
         "required": ["source", "license"],
         "properties": {
-          "source": { "type": "string", "pattern": "^https://raw\\.githubusercontent\\.com/storytold/[a-z-]+/v[0-9.]+/assets/app-icon/hicolor/[0-9]+x[0-9]+/apps/ai\\.storyteller\\.[a-z-]+\\.png$" },
+          "source": { "type": "string", "pattern": "^https://raw\\.githubusercontent\\.com/(storytold/[a-z-]+/v[0-9.]+/assets/app-icon/hicolor/[0-9]+x[0-9]+/apps/ai\\.storyteller\\.[a-z-]+|tangency-labs/[a-z-]+/v[0-9.]+/assets/icons/app/linux/exports/hicolor/[0-9]+x[0-9]+/apps/io\\.tangencylabs\\.[a-z-]+)\\.png$" },
           "license": { "type": "string", "minLength": 1, "description": "What licenses the icon: its own folder's licence, or the repository's when the folder has none." },
           "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "Present when the icon is kept." },
           "withheld": { "type": "string", "minLength": 1, "maxLength": 300, "description": "Present when the icon is not kept: why, in its licence's own terms." },

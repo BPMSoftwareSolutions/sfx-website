@@ -1,0 +1,35 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "console-button",
+  "kind": "mark",
+  "label": "Console button: a pill, filled or outlined",
+  "meaning": "A console's pill button: a filled indigo pill with white words, or an outlined pill with link-blue words, each with an icon; it lights as it is picked.",
+  "layer": "things",
+  "vars": { "tone": "console.button" },
+  "defaults": { "tone": "outline" },
+  "faces": [
+    { "id": "label", "holds": "words", "required": true },
+    { "id": "glyph", "holds": "glyph" }
+  ],
+  "parts": [
+    { "id": "body", "joint": "light", "rect": { "r": "h / 2" }, "fill": "$console.button.{tone}.fill", "stroke": "$console.button.{tone}.edge", "width": 1.4 },
+    { "id": "glyph", "when": "glyph", "glyph": { "face": "glyph", "at": [16, "h / 2 - 10"], "size": 20, "color": "$console.button.{tone}.glyph" } },
+    { "id": "words", "text": { "face": "label", "at": [44, "h / 2 + 5"], "size": 14, "weight": 500, "color": "$console.button.{tone}.text" } }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "The button lights", "type": "light", "min": 0.4, "max": 1, "home": 1 }
+    ],
+    "actions": {
+      "run": {
+        "label": "a button picked",
+        "seconds": 0.7,
+        "keys": [
+          { "at": 0, "joints": { "light": 0.6 } },
+          { "at": 0.4, "joints": { "light": 1 } },
+          { "at": 1, "joints": { "light": 0.85 } }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "console-row",
+  "kind": "mark",
+  "label": "Console table row: a quota with its usage bar",
+  "meaning": "One row of a quota table: a checkbox, the quota's name, its type, a dimension chip, its value, a green usage bar with its percentage and current use, whether it is adjustable, and a chart and menu at the right; the row lights as it is read.",
+  "layer": "things",
+  "vars": { "tone": "console.rows" },
+  "defaults": { "tone": "plain" },
+  "faces": [
+    { "id": "name", "holds": "words", "required": true },
+    { "id": "type", "holds": "words", "required": true },
+    { "id": "dim", "holds": "words" },
+    { "id": "value", "holds": "words", "required": true },
+    { "id": "pct", "holds": "words", "required": true },
+    { "id": "used", "holds": "words", "required": true },
+    { "id": "adj", "holds": "words" }
+  ],
+  "parts": [
+    { "id": "body", "rect": {}, "fill": "$console.rows.{tone}" },
+    { "id": "rule", "line": { "from": [0, "h"], "to": ["w", "h"] }, "stroke": "$console.edgeSoft", "width": 1 },
+    { "id": "check", "path": { "d": "M2.6 2.6h10.8v10.8H2.6z", "units": 16, "box": [16, "h / 2 - 8", 16, 16] }, "fill": "none", "stroke": "$console.check.edge", "width": 1.6 },
+    { "id": "name", "joint": "light", "text": { "face": "name", "at": [52, "h / 2 + 5"], "size": 14.5, "weight": 500, "color": "$console.text" } },
+    { "id": "type", "text": { "face": "type", "at": [300, "h / 2 + 5"], "size": 13, "weight": 400, "color": "$console.muted" } },
+    { "id": "chip", "when": "dim", "in": "chip", "rect": { "r": "h / 2" }, "fill": "$console.chip.fill", "stroke": "$console.chip.edge", "width": 1 },
+    { "id": "chip-text", "when": "dim", "in": "chip", "text": { "face": "dim", "at": ["w / 2", "h / 2 + 4.5"], "size": 12.5, "weight": 500, "color": "$console.chip.text", "anchor": "middle" } },
+    { "id": "value", "text": { "face": "value", "at": [780, "h / 2 + 5"], "size": 14, "weight": 400, "color": "$console.text" } },
+    { "id": "track", "line": { "from": [980, "h / 2"], "to": [1110, "h / 2"] }, "stroke": "$console.track", "width": 10, "cap": "round" },
+    { "id": "fill", "in": "fill", "rect": { "r": 5 }, "fill": "$console.good" },
+    { "id": "pct", "text": { "face": "pct", "at": [1128, "h / 2 + 5"], "size": 13.5, "weight": 400, "color": "$console.muted" } },
+    { "id": "used", "text": { "face": "used", "at": [1220, "h / 2 + 5"], "size": 14, "weight": 400, "color": "$console.text" } },
+    { "id": "adj", "when": "adj", "text": { "face": "adj", "at": [1400, "h / 2 + 5"], "size": 13.5, "weight": 400, "color": "$console.text" } },
+    { "id": "chart", "glyph": { "name": "app-trend", "at": [1468, "h / 2 - 9"], "size": 18, "color": "$console.muted" } },
+    { "id": "kebab-1", "circle": { "at": [1516, "h / 2 - 8"], "r": 1.7 }, "fill": "$console.muted" },
+    { "id": "kebab-2", "circle": { "at": [1516, "h / 2"], "r": 1.7 }, "fill": "$console.muted" },
+    { "id": "kebab-3", "circle": { "at": [1516, "h / 2 + 8"], "r": 1.7 }, "fill": "$console.muted" }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "The row lights", "type": "light", "min": 0.3, "max": 1, "home": 1 }
+    ],
+    "actions": {
+      "run": {
+        "label": "a row read",
+        "seconds": 0.8,
+        "keys": [
+          { "at": 0, "joints": { "light": 0.4 } },
+          { "at": 0.35, "joints": { "light": 1 } },
+          { "at": 1, "joints": { "light": 0.9 } }
+        ]
+      }
+    }
+  }
+}

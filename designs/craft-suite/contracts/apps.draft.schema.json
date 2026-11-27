@@ -126,6 +126,7 @@
               "material",
               "texture",
               "drafting",
+              "solid",
               "layout",
               "slides",
               "components",

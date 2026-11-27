@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "console-tab",
+  "kind": "mark",
+  "label": "Console tab: a label with an active underline",
+  "meaning": "One tab of a console's strip: its name in the active ink with an indigo underline, or in muted ink with no rule.",
+  "layer": "labels",
+  "vars": { "tone": "console.tab" },
+  "defaults": { "tone": "idle" },
+  "faces": [
+    { "id": "label", "holds": "words", "required": true }
+  ],
+  "parts": [
+    { "id": "words", "text": { "face": "label", "at": ["w / 2", "h / 2 + 4"], "size": 14, "weight": 600, "color": "$console.tab.{tone}.text", "anchor": "middle" } },
+    { "id": "rule", "joint": "light", "line": { "from": [8, "h - 3"], "to": ["w - 8", "h - 3"] }, "stroke": "$console.tab.{tone}.rule", "width": 3, "cap": "round" }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "The active rule lights", "type": "light", "min": 0, "max": 1, "home": 1 }
+    ],
+    "actions": {
+      "run": {
+        "label": "a tab picked",
+        "seconds": 0.5,
+        "keys": [
+          { "at": 0, "joints": { "light": 0.4 } },
+          { "at": 1, "joints": { "light": 1 } }
+        ]
+      }
+    }
+  }
+}

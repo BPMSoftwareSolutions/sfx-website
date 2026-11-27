@@ -1,7 +1,7 @@
 {
   "$schema": "../contracts/apps.draft.schema.json",
   "learned": "2026-11-26",
-  "keep": ["png", "jpg", "svg", "wav", "pdf", "srt", "vtt"],
+  "keep": ["png", "jpg", "svg", "wav", "pdf", "srt", "vtt", "glb"],
   "timeout": 900,
   "apps": {
     "photocraft": {
@@ -264,6 +264,71 @@
       "driver": {
         "steps": { "form": "argv", "ext": ".json", "each": ["--cmd", "{id} {params}"] },
         "runs": [["run", "--metric", "--config-dir", "{work}/cfg", "{steps}"]]
+      }
+    },
+    "solidcraft": {
+      "role": "solid",
+      "best": "Parametric solids for the Spatial view: sketches dimensioned by parameters, extruded, revolved, filleted and shelled, an SVG drawn into a sketch and debossed; every body exported to binary glTF with its own finish (colour, metal, roughness, glass as transmission), and a path tracer for studio stills of the same solids.",
+      "headless": "run steps.json takes a JSON array of {command, params}, the commands the app and its MCP run, and writes each --out file (glb, step, stl, 3mf, obj) and --save design.sc; snapshot draws a design (CPU rasterizer with SOLIDCRAFT_GPU=cpu); render path-traces it; commands lists the catalogue and commands --id <command> its input and output schemas.",
+      "commands": 930,
+      "deterministic": {
+        "holds": "with-settings",
+        "how": "A GLB's binary chunk is the same run to run. Its root node takes the output file's name, so the driver always writes model.glb and the bytes repeat."
+      },
+      "mcp": {
+        "argv": "solidcraft-cli mcp --headless --allow-path <dir> --require-allow-path",
+        "confined": true,
+        "verified": false
+      },
+      "uses": [
+        {
+          "use": "The SRE plates slide's KPI plates, centre plate and connector nodes as real solids in its Spatial view: a dished face, a rolled lip, a navy or sky rim and the app's own icon engraved.",
+          "feeds": "scene",
+          "value": "high"
+        },
+        {
+          "use": "Intake's glass discs over the four band columns, the glass carried into glTF as transmission, so the band shows through it.",
+          "feeds": "scene",
+          "value": "high"
+        },
+        {
+          "use": "Studio stills path-traced from the same solids, for posters and cards.",
+          "feeds": "infographic",
+          "value": "medium"
+        }
+      ],
+      "handoffs": [
+        {
+          "to": "scene-layer",
+          "how": "Binary glTF in metres, Y up, each body its own named node with its finish; a Spatial part draws the bodies it names.",
+          "proven": false
+        }
+      ],
+      "gotchas": [
+        "On this Mac (AMD Radeon Pro 5500M, Metal) a GPU snapshot comes out blank; SOLIDCRAFT_GPU=cpu draws it on the CPU rasterizer.",
+        "render takes --samples only with --progressive.",
+        "A fillet larger than the faces beside its edge allow is refused, naming the largest that fits (a shallow dish's rim takes about 1 mm).",
+        "glTF is written in millimetres under a root node scaled 0.001 and turned from Z up to Y up; a reader applies the node transforms.",
+        "Its brand (name, logo, icon) is licensed separately from its code, so its icon is withheld here."
+      ],
+      "driver": {
+        "steps": {
+          "form": "json",
+          "ext": ".json",
+          "key": "command",
+          "params": "params"
+        },
+        "runs": [
+          [
+            "run",
+            "{steps}",
+            "--save",
+            "{work}/design.sc",
+            "--out",
+            "{work}/model.glb",
+            "--quiet"
+          ]
+        ]
       }
     },
     "designcraft": {

@@ -91,6 +91,77 @@
       },
       "description": "How a catalog's figures stand as a gallery: one scene for each kind of figure (the kit each is built on first), built when it is asked for and never written. Absent: no gallery."
     },
+    "solid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "models", "light"],
+      "description": "Solids (DRAFT, the solid layer): a part whose mesh is solid draws bodies of a model a Craft app made. A scene whose types hold one is drawn by the engine's next members (engine), which this design loads after the shared engine and which, once approved, move into public/js/spatial-engine.js itself; every other scene keeps the shared engine as it is (two pages first).",
+      "properties": {
+        "engine": { "type": "string", "pattern": "^scripts/[a-z-]+\\.js$", "description": "The engine's next members, a script of this layer's." },
+        "models": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["catalog", "dir", "path"],
+          "properties": {
+            "catalog": { "type": "string", "pattern": "^designs/[a-z0-9/-]+\\.json$", "description": "The catalog that retains each recipe's outputs by digest (the craft suite's data/made.json), from the repository's root." },
+            "dir": { "type": "string", "pattern": "^designs/[a-z0-9/-]+$", "description": "The folder its kept outputs sit in, each as <sha256>.<ext>." },
+            "path": { "type": "string", "pattern": "^/designs/[a-z0-9/-]+/$", "description": "Where a page asks for a model, by digest (<path><sha256>.glb)." }
+          }
+        },
+        "light": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["exposure", "key", "fill", "sky", "softboxes", "parts", "glass", "rim", "fade"],
+          "description": "How the solid engine lights a scene, physically based: one key light that casts soft shadows, a fill, a sky and ground the theme's palette colours, softboxes that the glossy surfaces reflect, and how glass bends and frosts what is behind it.",
+          "properties": {
+            "exposure": { "type": "number", "minimum": 0.1, "maximum": 8, "description": "The light's overall brightness before it is mapped to the screen." },
+            "key": {
+              "type": "object", "additionalProperties": false, "required": ["direction", "color", "intensity", "specular", "shadow"],
+              "properties": {
+                "direction": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -10, "maximum": 10 } }, "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "intensity": { "type": "number", "minimum": 0, "maximum": 20 },
+                "specular": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much of the key light a glossy surface reflects as a highlight: 1 as physics has it; less keeps a glossy colour from washing out under it." },
+                "shadow": {
+                  "type": "object", "additionalProperties": false, "required": ["size", "softness", "bias", "strength"],
+                  "properties": {
+                    "size": { "enum": [512, 1024, 2048, 4096], "description": "The shadow map's pixels on a side." },
+                    "softness": { "type": "number", "minimum": 0, "maximum": 16, "description": "How far a shadow's edge spreads, in shadow-map pixels." },
+                    "bias": { "type": "number", "minimum": 0, "maximum": 0.05, "description": "How far a surface sits past its own shadow, so it does not shade itself." },
+                    "strength": { "type": "number", "minimum": 0, "maximum": 1 }
+                  }
+                }
+              },
+              "description": "The light from the upper left of a slide (the direction toward it, in the world), so shadows fall to the lower right as on the Flat drawing."
+            },
+            "fill": { "type": "object", "additionalProperties": false, "required": ["direction", "color", "intensity"], "properties": { "direction": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -10, "maximum": 10 } }, "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "intensity": { "type": "number", "minimum": 0, "maximum": 20 } } },
+            "sky": {
+              "type": "object", "additionalProperties": false, "required": ["top", "horizon", "ground", "intensity"],
+              "properties": {
+                "top": { "$ref": "objects#/$defs/partColor" }, "horizon": { "$ref": "objects#/$defs/partColor" }, "ground": { "$ref": "objects#/$defs/partColor" },
+                "intensity": { "type": "number", "minimum": 0, "maximum": 8 }
+              },
+              "description": "The light all round, as the theme's palette colours it: above, at the horizon and from the ground."
+            },
+            "softboxes": {
+              "type": "array", "maxItems": 4,
+              "items": { "type": "object", "additionalProperties": false, "required": ["direction", "spread", "color", "intensity"], "properties": { "direction": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -10, "maximum": 10 } }, "spread": { "type": "number", "minimum": 0.001, "maximum": 1 }, "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "intensity": { "type": "number", "minimum": 0, "maximum": 20 } } },
+              "description": "Broad lights a glossy surface reflects as soft bright panels (the shine on a plate's rim, the highlight on glass): where each is, how wide (a share of the sky), its colour and strength."
+            },
+            "parts": { "type": "object", "additionalProperties": false, "required": ["roughness", "metallic"], "properties": { "roughness": { "type": "number", "minimum": 0, "maximum": 1 }, "metallic": { "type": "number", "minimum": 0, "maximum": 1 } }, "description": "The finish of a part that is not a solid (the grammar's unit shapes)." },
+            "glass": {
+              "type": "object", "additionalProperties": false, "required": ["blur", "bend", "tint", "shadow"],
+              "properties": {
+                "blur": { "type": "number", "minimum": 0, "maximum": 24, "description": "How far frosted glass spreads what is behind it, in screen pixels at full roughness." },
+                "bend": { "type": "number", "minimum": 0, "maximum": 0.3, "description": "How far glass bends what is behind it, as a share of the view." },
+                "tint": { "type": "number", "minimum": 0, "maximum": 1 },
+                "shadow": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much of the key light glass lets through to its shadow: 0 casts a shadow as an opaque body does, 1 none." }
+              }
+            },
+            "rim": { "type": "number", "minimum": 0, "maximum": 1 },
+            "fade": { "$ref": "objects#/$defs/partColor", "description": "The palette colour a dimmed thing (one off the trace that plays) fades toward, at its dim, as the Flat drawing fades a part toward its paper." }
+          }
+        }
+      }
+    },
     "artwork": {
       "type": "array",
       "minItems": 1,

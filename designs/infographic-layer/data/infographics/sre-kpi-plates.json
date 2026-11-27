@@ -13,21 +13,21 @@
   "time": {"autoplay": false, "loop": false, "captions": false, "tour": false, "opens": true},
   "things": [
     {"id": "paper", "role": "header", "object": "spoke-paper", "box": [0, 0, 2000, 1120], "label": "The slide's page"},
-    {"id": "hub", "role": "node", "object": "plate-hub", "box": [800, 360, 400, 400], "label": "What does the SRE dashboard measure?", "lines": ["What Does the", "SRE Dashboard", "Measure?"]},
+    {"id": "hub", "role": "node", "object": "plate-hub", "box": [800, 360, 400, 400], "label": "What does the SRE dashboard measure?", "lines": ["What Does the", "SRE Dashboard", "Measure?"], "spatial": {"object": "solid-hub"}},
 
-    {"id": "node-left", "role": "node", "object": "plate-node", "box": [665, 545, 30, 30], "label": "Where the centre's line meets the left bracket", "glyph": "cross-mark"},
-    {"id": "node-req", "role": "node", "object": "plate-node", "box": [717.6, 379.4, 22, 22], "label": "Where Request availability leaves the bracket"},
-    {"id": "node-now", "role": "node", "object": "plate-node", "box": [717.6, 718.6, 22, 22], "label": "Where Submissions now leaves the bracket"},
-    {"id": "node-right", "role": "node", "object": "plate-node", "box": [1305, 545, 30, 30], "label": "Where the centre's line meets the right bracket", "glyph": "cross-mark"},
-    {"id": "node-p95", "role": "node", "object": "plate-node", "box": [1260.4, 379.4, 22, 22], "label": "Where Partner reply p95 leaves the bracket"},
-    {"id": "node-burn", "role": "node", "object": "plate-node", "box": [1260.4, 718.6, 22, 22], "label": "Where Burn rate leaves the bracket"},
+    {"id": "node-left", "role": "node", "object": "plate-node", "box": [665, 545, 30, 30], "label": "Where the centre's line meets the left bracket", "glyph": "cross-mark", "spatial": {"object": "solid-node-cross"}},
+    {"id": "node-req", "role": "node", "object": "plate-node", "box": [717.6, 379.4, 22, 22], "label": "Where Request availability leaves the bracket", "spatial": {"object": "solid-node"}},
+    {"id": "node-now", "role": "node", "object": "plate-node", "box": [717.6, 718.6, 22, 22], "label": "Where Submissions now leaves the bracket", "spatial": {"object": "solid-node"}},
+    {"id": "node-right", "role": "node", "object": "plate-node", "box": [1305, 545, 30, 30], "label": "Where the centre's line meets the right bracket", "glyph": "cross-mark", "spatial": {"object": "solid-node-cross"}},
+    {"id": "node-p95", "role": "node", "object": "plate-node", "box": [1260.4, 379.4, 22, 22], "label": "Where Partner reply p95 leaves the bracket", "spatial": {"object": "solid-node"}},
+    {"id": "node-burn", "role": "node", "object": "plate-node", "box": [1260.4, 718.6, 22, 22], "label": "Where Burn rate leaves the bracket", "spatial": {"object": "solid-node"}},
 
-    {"id": "btn-req", "vars": {"tone": "sky"}, "role": "node", "object": "plate-button", "box": [422.1, 153.8, 240, 240], "label": "REQ · Request availability", "lines": ["Request", "availability"], "glyph": "app-check-circle"},
-    {"id": "btn-err", "role": "node", "object": "plate-button", "box": [340, 440, 240, 240], "label": "ERR · Error budget left", "lines": ["Error budget", "left"], "glyph": "app-hourglass"},
-    {"id": "btn-now", "vars": {"tone": "sky"}, "role": "node", "object": "plate-button", "box": [422.1, 726.2, 240, 240], "label": "NOW · Submissions now", "lines": ["Submissions", "now"], "glyph": "app-funnel"},
-    {"id": "btn-p95", "role": "node", "object": "plate-button", "box": [1337.9, 153.8, 240, 240], "label": "P95 · Partner reply p95", "lines": ["Partner reply", "p95"], "glyph": "app-stopwatch"},
-    {"id": "btn-peak", "vars": {"tone": "sky"}, "role": "node", "object": "plate-button", "box": [1420, 440, 240, 240], "label": "PEAK · Headroom at peak", "lines": ["Headroom", "at peak"], "glyph": "app-gauge"},
-    {"id": "btn-burn", "role": "node", "object": "plate-button", "box": [1337.9, 726.2, 240, 240], "label": "BURN · Burn rate", "lines": ["Burn rate"], "glyph": "app-trend"}
+    {"id": "btn-req", "vars": {"tone": "sky"}, "role": "node", "object": "plate-button", "spatial": {"object": "solid-plate-req"}, "box": [422.1, 153.8, 240, 240], "label": "REQ · Request availability", "lines": ["Request", "availability"], "glyph": "app-check-circle"},
+    {"id": "btn-err", "role": "node", "object": "plate-button", "spatial": {"object": "solid-plate-err"}, "box": [340, 440, 240, 240], "label": "ERR · Error budget left", "lines": ["Error budget", "left"], "glyph": "app-hourglass"},
+    {"id": "btn-now", "vars": {"tone": "sky"}, "role": "node", "object": "plate-button", "spatial": {"object": "solid-plate-now"}, "box": [422.1, 726.2, 240, 240], "label": "NOW · Submissions now", "lines": ["Submissions", "now"], "glyph": "app-funnel"},
+    {"id": "btn-p95", "role": "node", "object": "plate-button", "spatial": {"object": "solid-plate-p95"}, "box": [1337.9, 153.8, 240, 240], "label": "P95 · Partner reply p95", "lines": ["Partner reply", "p95"], "glyph": "app-stopwatch"},
+    {"id": "btn-peak", "vars": {"tone": "sky"}, "role": "node", "object": "plate-button", "spatial": {"object": "solid-plate-peak"}, "box": [1420, 440, 240, 240], "label": "PEAK · Headroom at peak", "lines": ["Headroom", "at peak"], "glyph": "app-gauge"},
+    {"id": "btn-burn", "role": "node", "object": "plate-button", "spatial": {"object": "solid-plate-burn"}, "box": [1337.9, 726.2, 240, 240], "label": "BURN · Burn rate", "lines": ["Burn rate"], "glyph": "app-trend"}
   ],
   "links": [
     {"id": "stem-left", "object": "plate-line", "from": "hub", "to": "node-left", "route": [[800, 560], [680, 560]]},

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "console-stat",
+  "kind": "mark",
+  "label": "Console stat card: a label, a large value and a note",
+  "meaning": "One card of a console's stat band: a muted label, a large value and a fainter note, on a panel with a hairline border; it lights as it is read.",
+  "layer": "things",
+  "faces": [
+    { "id": "label", "holds": "words", "required": true },
+    { "id": "value", "holds": "words", "required": true },
+    { "id": "note", "holds": "words", "required": true }
+  ],
+  "parts": [
+    { "id": "body", "rect": { "r": 12 }, "fill": "$console.panel", "stroke": "$console.edge", "width": 1.4 },
+    { "id": "label", "text": { "face": "label", "at": [20, 20], "size": 13, "weight": 500, "color": "$console.muted", "upper": true } },
+    { "id": "value", "joint": "light", "text": { "face": "value", "at": [20, 50], "size": 32, "weight": 700, "color": "$console.title" } },
+    { "id": "note", "text": { "face": "note", "at": [20, 86], "size": 12.5, "weight": 400, "color": "$console.faint" } }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "The card lights", "type": "light", "min": 0.4, "max": 1, "home": 1 }
+    ],
+    "actions": {
+      "run": {
+        "label": "a stat card read",
+        "seconds": 0.8,
+        "keys": [
+          { "at": 0, "joints": { "light": 0.5 } },
+          { "at": 0.4, "joints": { "light": 1 } },
+          { "at": 1, "joints": { "light": 0.85 } }
+        ]
+      }
+    }
+  }
+}

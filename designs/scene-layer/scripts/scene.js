@@ -42,9 +42,11 @@ const sizeOf = (s) => (Array.isArray(s) ? s : [s || 1, s || 1, s || 1]);
 
 /* ---------------------------------------------------------------- colors, parts and a type's box */
 const colorOf = (ref, tint) => (typeof ref === 'string' ? (ref === 'tint' ? tint : P[ref]) : blend(colorOf(ref.mix[0], tint), colorOf(ref.mix[1], tint), ref.mix[2]));
+/* A part's color: a solid with none keeps its model's own colors (white multiplies them by nothing). */
+const partColor = (p, tint) => (p.color === undefined && p.mesh === 'solid' ? [1, 1, 1] : colorOf(p.color, tint));
 /* How far a part reaches from its middle along x, y and z; a turned part, as far as its farthest reach every way. */
 const halfOf = (p) => {
-	const h = p.mesh === 'box' || p.mesh === 'wedge' ? scale(p.size, 0.5) : p.mesh === 'sphere' ? p.size.slice() : [p.size[0], p.size[1] / 2, p.size[2]];
+	const h = p.mesh === 'box' || p.mesh === 'wedge' || p.mesh === 'solid' ? scale(p.size, 0.5) : p.mesh === 'sphere' ? p.size.slice() : [p.size[0], p.size[1] / 2, p.size[2]];
 	if (p.rotate && p.rotate.some(Boolean)) { const m = Math.max(h[0], h[1], h[2]); return [m, m, m]; }
 	return h;
 };
@@ -274,6 +276,13 @@ class Scene extends GL {
 	/* A choice made: the path changes from where the scene is. */
 	choose(choice, option) { this.made = Object.assign({}, this.made, { [choice]: option }); this.path = TIME.path(this.made); this.at(this.p); }
 	reset() { this.made = {}; this.path = TIME.path(this.made); this.at(0); }
+	/* The share a thing stands at now: on a trace (its trace), full while one of its own options of that choice plays and its dim while another
+	 * does; else its dim (scene contract, thing trace). */
+	dimOf(t) {
+		if (!t.trace) return t.dim;
+		const c = (SC.choices || []).find((x) => x.id === t.trace.choice), now = (this.made && this.made[t.trace.choice]) || (c && c.chosen);
+		return t.trace.options.includes(now) ? undefined : t.dim;
+	}
 
 	/* A thing's matrix, from its holder's when it is on one: where it stands (or where its track has it), its turn and its size. */
 	worldOf(id, state, cache) {
@@ -300,7 +309,7 @@ class Scene extends GL {
 		const key = id + '|' + JSON.stringify(tintRef || null) + '|' + (dim ?? 1);
 		if (!this.kits.has(key)) {
 			const type = TY[id], tint = colorOf(tintRef || SP.tints[0], P[SP.tints[0]]), k = dim ?? 1;
-			const compile = (list) => expand(list).map((p) => ({ mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: colorOf(p.color, tint).map((c) => c * k), glow: (p.glow || 0) * k }));
+			const compile = (list) => expand(list).map((p) => ({ mesh: this.mesh(p.mesh, meshParameter(p)), m: model(p.at, p.size, p.rotate), color: partColor(p, tint).map((c) => c * k), glow: (p.glow || 0) * k, dim: k }));
 			this.kits.set(key, { tint, parts: compile(type.parts), joints: new Map(type.rig.joints.map((j) => [j.id, compile(j.parts)])) });
 		}
 		return this.kits.get(key);
@@ -361,11 +370,11 @@ class Scene extends GL {
 			this.behind = under;
 			for (const t of SC.things) {
 				if (!!t.ground !== under) continue;
-				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, t.dim), values = this.poseOf(t);
-				for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow);
+				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, this.dimOf(t)), values = this.poseOf(t);
+				for (const p of kit.parts) this.draw(p.mesh, mul(m, p.m), p.color, p.glow, undefined, p.dim);
 				for (const j of type.rig.joints) {
 					const jm = mul(m, this.chainOf(type.rig, values, j.id));
-					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow);
+					for (const p of kit.joints.get(j.id)) this.draw(p.mesh, mul(jm, p.m), p.color, p.glow, undefined, p.dim);
 				}
 				for (const f of type.faces || []) {
 					const key = t.id + '|' + f.id, timed = st.printing[key];
@@ -669,7 +678,7 @@ layRun() {
  * tone), and the marker every member wears in its tone. */
 runParts(objectId, size, facing, marker) {
 	const type = TY[objectId], s = size || 1, Pm = model([0, 0, 0], [s, s, s], [0, (facing || 0) * RAD, 0]);
-	const one = (q, jm) => ({ mesh: this.mesh(q.mesh, meshParameter(q)), m: mul(Pm, jm ? mul(jm, model(q.at, q.size, q.rotate)) : model(q.at, q.size, q.rotate)), color: q.color === 'tint' ? null : colorOf(q.color, P[SP.tints[0]]), glow: q.glow || 0 });
+	const one = (q, jm) => ({ mesh: this.mesh(q.mesh, meshParameter(q)), m: mul(Pm, jm ? mul(jm, model(q.at, q.size, q.rotate)) : model(q.at, q.size, q.rotate)), color: q.color === 'tint' ? null : partColor(q, P[SP.tints[0]]), glow: q.glow || 0 });
 	const parts = expand(type.parts).map((q) => one(q));
 	for (const j of type.rig.joints) { const jm = this.chainOf(type.rig, null, j.id); for (const q of expand(j.parts)) parts.push(one(q, jm)); }
 	if (marker) parts.push({ mesh: this.mesh(marker.mesh, 0), m: mul(Pm, model(marker.at, marker.size)), color: null, glow: marker.glow || 0 });

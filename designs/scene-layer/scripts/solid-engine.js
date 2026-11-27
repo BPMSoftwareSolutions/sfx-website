@@ -1,0 +1,395 @@
+/* The shared 3D layer's next members (designs/scene-layer, DRAFT, the solid layer). Loaded after public/js/spatial-engine.js on a page whose scene holds
+ * a solid (scripts/pages.mjs), it stands in for SFXSpatialEngine with the same API and adds what the slides' artwork asks of the Spatial view:
+ *   solids    a part whose mesh is solid draws bodies of a SolidCraft model (binary glTF, kept by digest), each body in its own finish (its colour, metal,
+ *             roughness, and glass where the model says so), fitted into the box the page stands the part in (scripts/solids.mjs)
+ *   light     physically based: a key light and a fill, a sky and a ground in the theme's palette colours, softboxes a glossy surface reflects as soft
+ *             bright panels, a rim, and tone mapping; every number is data (settings.lighting.solid: the scene layer's data/layer.json solid.light)
+ *   shadows   the key light's soft shadows, from a shadow map of what the frame before drew (a scene that stands still draws once more to settle them)
+ *   glass     a body whose finish is glass bends and frosts what is behind it, tints it, and reflects the sky and the key light
+ * The grammar's unit shapes are lit the same way (light.parts gives their finish), so the whole view holds one fidelity. Without WebGL it draws as the
+ * shared engine does, its solids as flat-shaded triangles. Once the owner approves the design, these members move into public/js/spatial-engine.js
+ * itself and this file goes. It reads no page and no selector. */
+(function (root) {
+'use strict';
+const Base = root.SFXSpatialEngine;
+if (!Base || Base.solids) return;
+const { clamp, add, sub, scale, norm, mul, ident, xform, lookAt, blend } = Base.math;
+const meshParameter = Base.parts.meshParameter;
+
+/* ---------------------------------------------------------------- models */
+/* A glTF node's own matrix: its matrix, else its translation, rotation (a quaternion) and scale. */
+const localOf = (n) => {
+	if (n.matrix) return n.matrix.slice();
+	const [x, y, z, w] = n.rotation || [0, 0, 0, 1], [sx, sy, sz] = n.scale || [1, 1, 1], [tx, ty, tz] = n.translation || [0, 0, 0];
+	return [(1 - 2 * (y * y + z * z)) * sx, 2 * (x * y + z * w) * sx, 2 * (x * z - y * w) * sx, 0,
+		2 * (x * y - z * w) * sy, (1 - 2 * (x * x + z * z)) * sy, 2 * (y * z + x * w) * sy, 0,
+		2 * (x * z + y * w) * sz, 2 * (y * z - x * w) * sz, (1 - 2 * (x * x + y * y)) * sz, 0, tx, ty, tz, 1];
+};
+/* The matrix that turns a normal as a matrix turns a surface: the inverse transpose of its upper 3x3, column-major. */
+const normal3 = (m) => {
+	const a = m[0], b = m[1], c = m[2], d = m[4], e = m[5], f = m[6], g = m[8], h = m[9], i = m[10];
+	const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C || 1e-12;
+	return [A / det, B / det, C / det, -(b * i - c * h) / det, (a * i - c * g) / det, -(a * h - b * g) / det, (b * f - c * e) / det, -(a * f - c * d) / det, (a * e - b * d) / det];
+};
+const turn3 = (n, v) => [n[0] * v[0] + n[3] * v[1] + n[6] * v[2], n[1] * v[0] + n[4] * v[1] + n[7] * v[2], n[2] * v[0] + n[5] * v[1] + n[8] * v[2]];
+/* A glTF material as the engine lights it: its colour (linear), opacity, metal, roughness, and glass (transmission, its index, its thickness). */
+const finishOf = (m) => {
+	const pbr = (m && m.pbrMetallicRoughness) || {}, x = (m && m.extensions) || {}, c = pbr.baseColorFactor || [1, 1, 1, 1];
+	return {
+		base: c.slice(0, 3), alpha: m && m.alphaMode === 'BLEND' ? c[3] : 1, metallic: pbr.metallicFactor == null ? 1 : pbr.metallicFactor, roughness: pbr.roughnessFactor == null ? 1 : pbr.roughnessFactor,
+		transmission: (x.KHR_materials_transmission && x.KHR_materials_transmission.transmissionFactor) || 0, ior: (x.KHR_materials_ior && x.KHR_materials_ior.ior) || 1.5,
+		// Glass is tinted by what its volume absorbs (its attenuation colour), else by its colour.
+		tint: (x.KHR_materials_volume && x.KHR_materials_volume.attenuationColor) || null,
+		emissive: (m && m.emissiveFactor) || [0, 0, 0],
+	};
+};
+/* A binary glTF's primitives, each with the body (its node's name) it belongs to, its positions in the model's millimetres (the glTF's metres times
+ * 1000, its node transforms applied, y up), its normals, its indices and its finish. */
+const parseGlb = (buf) => {
+	const dv = new DataView(buf);
+	if (dv.getUint32(0, true) !== 0x46546c67) throw new Error('not binary glTF');
+	const jlen = dv.getUint32(12, true), doc = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jlen))), bin = 20 + jlen + 8;
+	const read = (k) => {
+		const a = doc.accessors[k], v = doc.bufferViews[a.bufferView], n = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[a.type];
+		const T = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array }[a.componentType], size = T.BYTES_PER_ELEMENT;
+		const start = bin + (v.byteOffset || 0) + (a.byteOffset || 0), stride = v.byteStride || n * size, out = new T(a.count * n);
+		if (stride === n * size) out.set(new T(buf.slice(start, start + a.count * n * size)));
+		else for (let i = 0; i < a.count; i++) out.set(new T(buf.slice(start + i * stride, start + i * stride + n * size)), i * n);
+		return out;
+	};
+	const finishes = (doc.materials || []).map(finishOf), plain = finishOf(null), prims = [];
+	const visit = (k, parent) => {
+		const node = doc.nodes[k], m = mul(parent, localOf(node)), nm = normal3(m);
+		if (node.mesh !== undefined) for (const p of doc.meshes[node.mesh].primitives) {
+			if ((p.mode == null ? 4 : p.mode) !== 4) continue;
+			const pos = read(p.attributes.POSITION), nor = p.attributes.NORMAL !== undefined ? read(p.attributes.NORMAL) : null;
+			const positions = new Float32Array(pos.length), normals = new Float32Array(pos.length);
+			for (let i = 0; i < pos.length; i += 3) {
+				const q = xform(m, [pos[i], pos[i + 1], pos[i + 2]]);
+				positions[i] = q[0] * 1000; positions[i + 1] = q[1] * 1000; positions[i + 2] = q[2] * 1000;
+				if (nor) { const r = norm(turn3(nm, [nor[i], nor[i + 1], nor[i + 2]])); normals[i] = r[0]; normals[i + 1] = r[1]; normals[i + 2] = r[2]; }
+			}
+			const indices = p.indices !== undefined ? Uint32Array.from(read(p.indices)) : null;
+			prims.push({ body: node.name || 'node-' + k, positions, normals, indices, finish: p.material !== undefined ? finishes[p.material] : plain });
+		}
+		for (const c of node.children || []) visit(c, m);
+	};
+	const roots = (doc.scenes && doc.scenes[doc.scene || 0] && doc.scenes[doc.scene || 0].nodes) || doc.nodes.map((_, k) => k);
+	for (const k of roots) visit(k, ident());
+	return prims;
+};
+/* Each model once for the page, however many engines and parts draw it. */
+const models = new Map();
+const loadModel = (src) => {
+	if (!models.has(src)) models.set(src, root.fetch(src).then((r) => { if (!r.ok) throw new Error(src + ': ' + r.status); return r.arrayBuffer(); }).then(parseGlb));
+	return models.get(src);
+};
+
+/* ---------------------------------------------------------------- shaders */
+const VS = 'attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;uniform mat3 uNormalMat;uniform mat4 uLightVP;'
+	+ 'varying vec3 vNormal;varying vec3 vWorld;varying vec4 vLight;'
+	+ 'void main(){vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;vNormal=uNormalMat*aNormal;vLight=uLightVP*w;gl_Position=uMVP*vec4(aPosition,1.0);}';
+/* What every lit surface shares: the light (key, fill, sky, softboxes, rim), the shadow, tone mapping. */
+const LIGHT = 'precision highp float;'
+	+ 'varying vec3 vNormal;varying vec3 vWorld;varying vec4 vLight;'
+	+ 'uniform vec3 uEye;uniform vec3 uKeyDir;uniform vec3 uKeyColor;uniform float uKeySpec;uniform vec3 uFillDir;uniform vec3 uFillColor;'
+	+ 'uniform vec3 uSkyTop;uniform vec3 uSkyHorizon;uniform vec3 uSkyGround;uniform vec4 uBox[4];uniform vec3 uBoxColor[4];'
+	+ 'uniform vec3 uRimColor;uniform float uRim;uniform float uExposure;uniform vec3 uFadeTo;uniform float uFade;'
+	+ 'uniform sampler2D uShadow;uniform vec4 uShadowParams;uniform float uShadowOn;uniform float uGlassLight;'
+	+ 'vec3 lin(vec3 c){return pow(max(c,vec3(0.0)),vec3(2.2));}'
+	+ 'vec3 screen(vec3 c){c*=uExposure;c=(c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14);return pow(clamp(c,0.0,1.0),vec3(1.0/2.2));}'
+	+ 'vec3 sky(vec3 d,float rough){float y=d.y;vec3 c=y>0.0?mix(uSkyHorizon,uSkyTop,pow(clamp(y,0.0,1.0),0.55)):mix(uSkyHorizon,uSkyGround,pow(clamp(-y,0.0,1.0),0.45));'
+	+ 'for(int i=0;i<4;i++){float w=uBox[i].w+rough*rough*0.85;c+=uBoxColor[i]*(uBox[i].w/w)*smoothstep(1.0-w,1.0-w*0.3,dot(d,uBox[i].xyz));}return c;}'
+	+ 'float unpack(vec2 c){return dot(c,vec2(1.0,1.0/255.0));}'
+	+ 'float lit(float ndl){if(uShadowOn<0.5)return 1.0;vec3 p=vLight.xyz/vLight.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;'
+	+ 'float bias=uShadowParams.z*(1.0+3.0*(1.0-ndl));float s=0.0;vec2 r=vec2(uShadowParams.x*uShadowParams.y);'
+	+ 'for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec2 o=(vec2(float(i),float(j))-1.5)/1.5*r;vec4 t=texture2D(uShadow,p.xy+o);s+=p.z-bias>unpack(t.rg)?0.0:(p.z-bias>unpack(t.ba)?uGlassLight:1.0);}'
+	+ 'return mix(1.0-uShadowParams.w,1.0,s/16.0);}'
+	+ 'vec3 shade(vec3 albedo,float metal,float rough,float glow,out float NdV){vec3 N=normalize(vNormal);vec3 V=normalize(uEye-vWorld);if(dot(N,V)<0.0)N=-N;'
+	+ 'rough=clamp(rough,0.045,1.0);float a=rough*rough;vec3 F0=mix(vec3(0.04),albedo,metal);NdV=max(dot(N,V),0.001);'
+	+ 'vec3 L=normalize(uKeyDir);vec3 H=normalize(L+V);float NdL=max(dot(N,L),0.0);float NdH=max(dot(N,H),0.0);float VdH=max(dot(V,H),0.0);'
+	+ 'float D=a*a/(3.14159*pow(NdH*NdH*(a*a-1.0)+1.0,2.0));float k=(rough+1.0)*(rough+1.0)/8.0;float G=NdL/(NdL*(1.0-k)+k)*NdV/(NdV*(1.0-k)+k);'
+	+ 'vec3 F=F0+(1.0-F0)*pow(1.0-VdH,5.0);vec3 kd=(1.0-F)*(1.0-metal);float sh=lit(NdL);'
+	+ 'vec3 c=(kd*albedo/3.14159+D*G*F/(4.0*NdL*NdV+0.0001)*uKeySpec)*uKeyColor*NdL*sh;'
+	+ 'c+=kd*albedo/3.14159*uFillColor*max(dot(N,normalize(uFillDir)),0.0);'
+	+ 'vec3 irr=mix(uSkyGround,uSkyTop,N.y*0.5+0.5);vec3 R=reflect(-V,N);vec3 Fr=F0+(max(vec3(1.0-rough),F0)-F0)*pow(1.0-NdV,5.0);'
+	+ 'c+=kd*albedo*irr*(0.55+0.45*sh)+Fr*sky(R,rough)*(0.65+0.35*sh);'
+	+ 'c+=uRimColor*uRim*pow(1.0-NdV,3.0)+albedo*glow*1.6;return c;}';
+const FS = LIGHT + 'uniform vec3 uColor;uniform vec3 uBase;uniform float uMetal;uniform float uRough;uniform float uEmission;uniform float uAlpha;uniform float uUnlit;'
+	+ 'void main(){if(uUnlit>0.5){gl_FragColor=vec4(uColor,uAlpha);return;}float ndv;vec3 c=shade(lin(uColor)*uBase,uMetal,uRough,uEmission,ndv);gl_FragColor=vec4(mix(uFadeTo,screen(c),uFade),uAlpha);}';
+/* Glass: what is behind it (the frame drawn so far), bent along its surface, frosted by its roughness, tinted by its colour; then the sky and the key
+ * light it reflects, as much as its angle reflects (Fresnel). */
+const FS_GLASS = LIGHT + 'uniform vec3 uColor;uniform vec3 uBase;uniform float uRough;uniform float uEmission;uniform float uIor;'
+	+ 'uniform sampler2D uScene;uniform vec2 uScreen;uniform mat4 uView;uniform float uBend;uniform float uBlur;uniform float uTint;'
+	+ 'void main(){vec3 N=normalize(vNormal);vec3 V=normalize(uEye-vWorld);if(dot(N,V)<0.0)N=-N;vec3 nv=normalize((uView*vec4(N,0.0)).xyz);'
+	+ 'vec2 uv=gl_FragCoord.xy/uScreen-nv.xy*uBend*(1.0-1.0/uIor);float r=uBlur*clamp(uRough,0.0,1.0);vec3 behind=texture2D(uScene,uv).rgb*0.2;'
+	+ 'for(int i=0;i<8;i++){float t=float(i)*0.785398;behind+=texture2D(uScene,uv+vec2(cos(t),sin(t))*r/uScreen).rgb*0.1;}'
+	+ 'vec3 tint=mix(vec3(1.0),screen(lin(uColor)*uBase*1.6),uTint);float ndv;vec3 refl=screen(shade(vec3(0.0),0.0,uRough,0.0,ndv));'
+	+ 'float f0=pow((uIor-1.0)/(uIor+1.0),2.0);float F=f0+(1.0-f0)*pow(1.0-ndv,5.0);'
+	+ 'vec3 g=mix(behind*tint,refl,clamp(F*1.6,0.0,1.0))+refl*0.08+lin(uColor)*uEmission;gl_FragColor=vec4(mix(uFadeTo,g,uFade),1.0);}';
+/* The shadow map: each surface's depth from the key light, packed in a colour. */
+const VS_DEPTH = 'attribute vec3 aPosition;uniform mat4 uMVP;void main(){gl_Position=uMVP*vec4(aPosition,1.0);}';
+const FS_DEPTH = 'precision highp float;uniform float uGlass;void main(){vec2 e=fract(gl_FragCoord.z*vec2(1.0,255.0));e.x-=e.y/255.0;gl_FragColor=uGlass>0.5?vec4(0.0,0.0,e):vec4(e,0.0,0.0);}';
+
+const ONE = [1, 1, 1];
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+const ortho = (l, r, b, t, n, f) => [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1];
+
+class SolidSpatialEngine extends Base {
+	constructor(canvas, host, settings, hooks) {
+		super(canvas, host, settings, hooks);
+		this.solidLight = settings.lighting && settings.lighting.solid;
+		this.drawn = []; this.drawnGlass = []; this.later = []; this.casters = null; this.glassCasters = []; this.shadowSig = ''; this.solidBuffers = new WeakMap();
+		this.pbr = !this.soft && Boolean(this.solidLight) && this.setup();
+	}
+	/* The programs and the shadow map; false when this WebGL cannot hold them (the shared engine's light then stands). */
+	setup() {
+		const gl = this.gl, S = this.solidLight;
+		try {
+			this.uintIndex = gl.getExtension('OES_element_index_uint');
+			const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+			const program = (vs, fs, names) => {
+				const p = gl.createProgram();
+				gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+				gl.bindAttribLocation(p, 0, 'aPosition'); gl.bindAttribLocation(p, 1, 'aNormal'); gl.linkProgram(p);
+				if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+				const u = { prog: p, aPosition: 0, aNormal: 1 };
+				for (const n of names) u[n] = gl.getUniformLocation(p, n);
+				return u;
+			};
+			const lightNames = ['uGlassLight', 'uEye', 'uKeyDir', 'uKeyColor', 'uKeySpec', 'uFillDir', 'uFillColor', 'uSkyTop', 'uSkyHorizon', 'uSkyGround', 'uBox', 'uBoxColor', 'uRimColor', 'uRim', 'uExposure', 'uFadeTo', 'uFade', 'uShadow', 'uShadowParams', 'uShadowOn', 'uMVP', 'uModel', 'uNormalMat', 'uLightVP'];
+			this.lit = program(VS, FS, [...lightNames, 'uColor', 'uBase', 'uMetal', 'uRough', 'uEmission', 'uAlpha', 'uUnlit']);
+			this.glass = program(VS, FS_GLASS, [...lightNames, 'uColor', 'uBase', 'uRough', 'uEmission', 'uIor', 'uScene', 'uScreen', 'uView', 'uBend', 'uBlur', 'uTint']);
+			this.depth = program(VS_DEPTH, FS_DEPTH, ['uMVP', 'uGlass']);
+			const size = S.key.shadow.size, tex = (w, h, format) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, format, w, h, 0, format, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+			this.shadowTex = tex(size, size, gl.RGBA);
+			this.shadowFbo = gl.createFramebuffer(); const rb = gl.createRenderbuffer();
+			gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, size, size);
+			gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.shadowTex, 0);
+			gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+			const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+			gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+			if (!complete) throw new Error('no shadow map');
+			this.sceneTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.sceneTex);
+			for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+			gl.bindTexture(gl.TEXTURE_2D, null);
+			// The runtime's own draws give the program back as this.prog and its two attributes as this.loc (scripts/scene.js image, runDrawData).
+			this.prog = this.lit.prog; this.loc = this.lit;
+			gl.useProgram(this.prog);
+			return true;
+		} catch (e) {
+			console.error('solid engine: the shared light stands', e);
+			return false;
+		}
+	}
+	/* A palette colour by name (or a mix of two), as a part names one. */
+	tone(ref) {
+		if (typeof ref === 'string') return this.palette[ref] || ONE;
+		if (ref && ref.mix) return blend(this.tone(ref.mix[0]), this.tone(ref.mix[1]), ref.mix[2]);
+		return ONE;
+	}
+	/* The light every lit surface of a frame shares, set on a program. */
+	frameLight(u) {
+		const gl = this.gl, S = this.solidLight, lin = (c) => c.map((v) => Math.pow(v, 2.2)), I = (c, k) => lin(c).map((v) => v * k);
+		gl.uniform3fv(u.uEye, this.eye);
+		gl.uniform3fv(u.uKeyDir, norm(S.key.direction)); gl.uniform3fv(u.uKeyColor, I(hex(S.key.color), S.key.intensity)); gl.uniform1f(u.uKeySpec, S.key.specular);
+		gl.uniform3fv(u.uFillDir, norm(S.fill.direction)); gl.uniform3fv(u.uFillColor, I(hex(S.fill.color), S.fill.intensity));
+		gl.uniform3fv(u.uSkyTop, I(this.tone(S.sky.top), S.sky.intensity)); gl.uniform3fv(u.uSkyHorizon, I(this.tone(S.sky.horizon), S.sky.intensity)); gl.uniform3fv(u.uSkyGround, I(this.tone(S.sky.ground), S.sky.intensity));
+		const boxes = new Float32Array(16), colors = new Float32Array(12);
+		S.softboxes.slice(0, 4).forEach((b, i) => { const d = norm(b.direction); boxes.set([d[0], d[1], d[2], b.spread], i * 4); colors.set(I(hex(b.color), b.intensity), i * 3); });
+		for (let i = S.softboxes.length; i < 4; i++) boxes.set([0, -1, 0, 0.0001], i * 4);
+		gl.uniform4fv(u.uBox, boxes); gl.uniform3fv(u.uBoxColor, colors);
+		gl.uniform3fv(u.uRimColor, this.palette[this.lighting.rim.color] || ONE); gl.uniform1f(u.uRim, S.rim); gl.uniform1f(u.uExposure, S.exposure);
+		gl.uniform3fv(u.uFadeTo, this.tone(S.fade));
+		gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.shadowTex); gl.activeTexture(gl.TEXTURE0);
+		gl.uniform1i(u.uShadow, 1);
+		gl.uniform4fv(u.uShadowParams, [1 / S.key.shadow.size, S.key.shadow.softness, S.key.shadow.bias, S.key.shadow.strength]);
+		gl.uniform1f(u.uShadowOn, this.shadowReady ? 1 : 0); gl.uniform1f(u.uGlassLight, S.glass.shadow);
+		gl.uniformMatrix4fv(u.uLightVP, false, this.lightVP || ident());
+	}
+
+	/* The key of a shape; a solid's is its model, the bodies it draws and the box it is fitted from (meshParameter, below), and its model is loaded
+	 * once for the page when first asked for. */
+	mesh(kind, param) {
+		if (kind !== 'solid') return super.mesh(kind, param);
+		const key = 'solid:' + param;
+		if (this.meshes.has(key)) return key;
+		const [src, bodies, lo, hi] = String(param).split('|'), want = bodies ? new Set(bodies.split(',')) : null;
+		const a = lo.split(',').map(Number), b = hi.split(',').map(Number), e = [0, 1, 2].map((i) => Math.max(1e-6, b[i] - a[i])), c = [0, 1, 2].map((i) => (a[i] + b[i]) / 2);
+		// The box the bodies fill, fitted into the unit box the part's matrix sizes and places.
+		const entry = { solid: true, ready: false, prims: [], fit: [1 / e[0], 0, 0, 0, 0, 1 / e[1], 0, 0, 0, 0, 1 / e[2], 0, -c[0] / e[0], -c[1] / e[1], -c[2] / e[2], 1] };
+		this.meshes.set(key, entry);
+		loadModel(src).then((prims) => {
+			entry.prims = prims.filter((p) => !want || want.has(p.body)).map((p) => this.solidBuffer(p));
+			entry.ready = true; this.request();
+		}).catch((err) => { entry.failed = String(err); console.error('solid engine:', err); });
+		return key;
+	}
+	/* A primitive's buffers on this canvas, made once: positions, normals and indices on WebGL, triangles for the software painter. */
+	solidBuffer(p) {
+		if (this.solidBuffers.has(p)) return this.solidBuffers.get(p);
+		let out;
+		if (this.soft) {
+			const idx = p.indices || Uint32Array.from({ length: p.positions.length / 3 }, (_, i) => i), positions = new Array(idx.length * 3), normals = new Array(idx.length * 3);
+			for (let i = 0; i < idx.length; i++) for (let j = 0; j < 3; j++) { positions[i * 3 + j] = p.positions[idx[i] * 3 + j]; normals[i * 3 + j] = p.normals[idx[i] * 3 + j]; }
+			out = { positions, normals, count: idx.length, finish: p.finish };
+		} else {
+			const gl = this.gl, position = gl.createBuffer(), normal = gl.createBuffer();
+			gl.bindBuffer(gl.ARRAY_BUFFER, position); gl.bufferData(gl.ARRAY_BUFFER, p.positions, gl.STATIC_DRAW);
+			gl.bindBuffer(gl.ARRAY_BUFFER, normal); gl.bufferData(gl.ARRAY_BUFFER, p.normals, gl.STATIC_DRAW);
+			out = { position, normal, count: p.positions.length / 3, finish: p.finish };
+			if (p.indices) {
+				const wide = p.positions.length / 3 > 65535, index = gl.createBuffer();
+				if (wide && !this.uintIndex) throw new Error('a model this WebGL cannot index');
+				gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, wide ? p.indices : Uint16Array.from(p.indices), gl.STATIC_DRAW);
+				Object.assign(out, { index, indexCount: p.indices.length, indexType: wide ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT });
+			}
+		}
+		this.solidBuffers.set(p, out);
+		return out;
+	}
+
+	/* One shape with its matrix, color (r, g, b in 0..1), glow and opacity: lit at once when it is opaque, kept for after the frame's opaque surfaces
+	 * when it is glass or see-through. A solid draws each of its bodies' primitives in its own finish, its colour multiplied by the part's. */
+	draw(kind, m, color, emission, alpha, dim) {
+		const b = this.meshes.get(kind);
+		if (!b) return;
+		// A dimmed part (a thing off the trace that plays) fades toward the light's fade colour: its own colour and glow, at its share.
+		const fade = this.pbr && dim != null && dim < 1 ? Math.max(dim, 0.001) : 1;
+		if (fade < 1) { color = color.map((v) => v / fade); emission = (emission || 0) / fade; }
+		if (b.solid) {
+			if (!b.ready) return;
+			const fm = mul(m, b.fit);
+			if (this.soft) { for (const p of b.prims) this.softMesh(p, fm, color.map((v, i) => v * Math.pow(p.finish.base[i], 1 / 2.2)), emission || 0, (alpha == null ? 1 : alpha) * p.finish.alpha); return; }
+			if (!this.pbr) { for (const p of b.prims) this.plain(p, fm, color.map((v, i) => v * Math.pow(p.finish.base[i], 1 / 2.2)), emission, alpha); return; }
+			for (const p of b.prims) this.part(p, fm, color, emission, alpha, p.finish, fade);
+			return;
+		}
+		if (!this.pbr) { super.draw(kind, m, color, emission, alpha); return; }
+		this.part(b, m, color, emission, alpha, null, fade);
+	}
+	/* A solid's primitive in the shared engine's own light, where this WebGL cannot hold the solid light. */
+	plain(buf, m, color, emission, alpha) {
+		const gl = this.gl, loc = this.loc;
+		gl.uniformMatrix4fv(loc.uModel, false, m); gl.uniformMatrix4fv(loc.uMVP, false, mul(this.vp, m));
+		gl.uniform3fv(loc.uColor, color); gl.uniform1f(loc.uEmission, emission || 0); gl.uniform1f(loc.uAlpha, alpha == null ? 1 : alpha);
+		this.triangles(buf, true);
+	}
+	part(buf, m, color, emission, alpha, finish, fade = 1) {
+		const a = (alpha == null ? 1 : alpha) * (finish ? finish.alpha : 1), glass = finish && finish.transmission > 0.01;
+		if (glass || a < 0.995) {
+			const c = xform(m, [0, 0, 0]), d = sub(c, this.eye);
+			this.later.push({ buf, m, color, emission, alpha: a, finish, glass, fade, far: d[0] * d[0] + d[1] * d[1] + d[2] * d[2] });
+			if (glass) this.drawnGlass.push({ buf, m });
+			return;
+		}
+		this.drawn.push({ buf, m });
+		this.surface(this.lit, buf, m, color, emission, 1, finish, fade);
+	}
+	/* One surface drawn with a program: its matrices, its colour and finish, then its triangles. */
+	surface(u, buf, m, color, emission, alpha, finish, fade = 1) {
+		const gl = this.gl, P = this.solidLight.parts;
+		gl.uniform1f(u.uFade, fade);
+		gl.uniformMatrix4fv(u.uModel, false, m); gl.uniformMatrix4fv(u.uMVP, false, mul(this.vp, m)); gl.uniformMatrix3fv(u.uNormalMat, false, normal3(m));
+		gl.uniform3fv(u.uColor, color); gl.uniform3fv(u.uBase, finish ? (u === this.glass && finish.tint) || finish.base : ONE);
+		gl.uniform1f(u.uRough, finish ? finish.roughness : P.roughness); gl.uniform1f(u.uEmission, emission || 0);
+		if (u.uMetal) gl.uniform1f(u.uMetal, finish ? finish.metallic : P.metallic);
+		if (u.uAlpha) gl.uniform1f(u.uAlpha, alpha);
+		if (u.uIor) gl.uniform1f(u.uIor, finish ? finish.ior : 1.5);
+		this.triangles(buf, true);
+	}
+	triangles(buf, normals) {
+		const gl = this.gl;
+		gl.bindBuffer(gl.ARRAY_BUFFER, buf.position); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+		if (normals) { gl.enableVertexAttribArray(1); gl.bindBuffer(gl.ARRAY_BUFFER, buf.normal); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0); }
+		if (buf.index) { gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf.index); gl.drawElements(gl.TRIANGLES, buf.indexCount, buf.indexType, 0); }
+		else gl.drawArrays(gl.TRIANGLES, 0, buf.count);
+	}
+	/* Straight lines (the floor's grid), unlit, as the shared engine draws them. */
+	lines(points, color, alpha) {
+		if (!this.pbr) { super.lines(points, color, alpha); return; }
+		const gl = this.gl, u = this.lit, dyn = this.dyn;
+		gl.bindBuffer(gl.ARRAY_BUFFER, dyn.position); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+		gl.disableVertexAttribArray(1); gl.vertexAttrib3f(1, 0, 1, 0);
+		gl.uniform1f(u.uUnlit, 1); gl.uniform1f(u.uFade, 1); gl.uniformMatrix4fv(u.uModel, false, ident()); gl.uniformMatrix4fv(u.uMVP, false, this.vp); gl.uniformMatrix3fv(u.uNormalMat, false, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
+		gl.uniform3fv(u.uColor, color); gl.uniform1f(u.uAlpha, alpha);
+		gl.drawArrays(gl.LINES, 0, points.length / 3);
+		gl.uniform1f(u.uUnlit, 0); gl.enableVertexAttribArray(1);
+	}
+
+	/* The key light's view of what the frame before drew, fitted round what the camera frames, into the shadow map. */
+	shadowPass() {
+		const gl = this.gl, list = this.casters, pts = this.framing && this.framing.points;
+		this.shadowReady = false;
+		if (!list || !list.length || !pts || !pts.length) return;
+		const lo = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])));
+		const mid = lo.map((v, i) => (v + hi[i]) / 2), r = Math.max(1, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) * 0.62);
+		const dir = norm(this.solidLight.key.direction), eye = add(mid, scale(dir, r * 3));
+		this.lightVP = mul(ortho(-r, r, -r, r, r, r * 5), lookAt(eye, mid));
+		const size = this.solidLight.key.shadow.size;
+		gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowFbo); gl.viewport(0, 0, size, size);
+		gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
+		gl.useProgram(this.depth.prog); gl.disableVertexAttribArray(1);
+		// Opaque surfaces' depths in red and green; then, over a fresh depth buffer, glass's in blue and alpha, so glass casts a lighter shadow.
+		gl.colorMask(true, true, false, false); gl.uniform1f(this.depth.uGlass, 0);
+		for (const c of list) { gl.uniformMatrix4fv(this.depth.uMVP, false, mul(this.lightVP, c.m)); this.triangles(c.buf, false); }
+		gl.colorMask(false, false, true, true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniform1f(this.depth.uGlass, 1);
+		for (const c of this.glassCasters) { gl.uniformMatrix4fv(this.depth.uMVP, false, mul(this.lightVP, c.m)); this.triangles(c.buf, false); }
+		gl.colorMask(true, true, true, true); gl.enableVertexAttribArray(1); gl.enable(gl.BLEND);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+		this.shadowReady = true;
+	}
+	/* What was kept for after the opaque surfaces, far to near: glass over a copy of the frame so far, then what is see-through. */
+	drawLater() {
+		const gl = this.gl, list = this.later.sort((a, b) => b.far - a.far);
+		if (!list.length) return;
+		if (list.some((x) => x.glass)) {
+			gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.sceneTex);
+			gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, this.canvas.width, this.canvas.height, 0);
+			gl.activeTexture(gl.TEXTURE0);
+		}
+		gl.depthMask(false);
+		for (const x of list) {
+			if (x.glass) {
+				const u = this.glass, G = this.solidLight.glass;
+				gl.useProgram(u.prog); this.frameLight(u);
+				gl.uniform1i(u.uScene, 2); gl.uniform2fv(u.uScreen, [this.canvas.width, this.canvas.height]); gl.uniformMatrix4fv(u.uView, false, lookAt(this.eye, this.target));
+				gl.uniform1f(u.uBend, G.bend); gl.uniform1f(u.uBlur, G.blur * this.dpr); gl.uniform1f(u.uTint, G.tint);
+				gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.disable(gl.BLEND);
+				this.surface(u, x.buf, x.m, x.color, x.emission, 1, x.finish, x.fade);
+				gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND);
+				gl.useProgram(this.lit.prog);
+			} else this.surface(this.lit, x.buf, x.m, x.color, x.emission, x.alpha, x.finish, x.fade);
+		}
+		gl.depthMask(true);
+	}
+	render() {
+		if (!this.pbr) { super.render(); return; }
+		const host = this.host, gl = this.gl;
+		if (this.lost || !this.ready || !host.isConnected || !host.offsetWidth || !host.offsetHeight) return;
+		const cam = this.cam, v = this.view(cam.tilt, cam.az, cam.dist, this.target);
+		this.eye = v.eye;
+		const t = ident(); t[12] = 2 * cam.px / this.width; t[13] = -2 * cam.py / this.height;
+		this.vp = mul(t, v.vp);
+		this.shadowPass();
+		const P = this.palette;
+		gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+		gl.clearColor(P.bg[0], P.bg[1], P.bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+		gl.useProgram(this.lit.prog); gl.uniform1f(this.lit.uUnlit, 0); this.frameLight(this.lit);
+		gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+		this.drawn = []; this.drawnGlass = []; this.later = [];
+		this.paint();
+		this.drawLater();
+		// A scene that stands still draws once more, so its shadows hold what it drew.
+		const sig = this.drawn.length + ':' + this.drawnGlass.length + ':' + [...this.drawn, ...this.drawnGlass].reduce((s, d) => s + d.m[12] * 3.1 + d.m[13] * 7.3 + d.m[14] * 1.7 + d.m[0] + d.m[5] * 2 + d.m[10] * 3, 0).toFixed(4);
+		if (sig !== this.shadowSig) { this.casters = this.drawn; this.glassCasters = this.drawnGlass; this.shadowSig = sig; if (this.drawn.length) this.request(); }
+		this.afterPaint();
+	}
+}
+/* A solid's mesh parameter: its model, the bodies it draws and the millimetres of the box they fill (scripts/solids.mjs stands it). */
+const parameterOf = (p) => (p.mesh === 'solid' ? [p.src, (p.bodies || []).join(','), p.model.lo.join(','), p.model.hi.join(',')].join('|') : meshParameter(p));
+for (const k of Object.getOwnPropertyNames(Base)) if (!['length', 'name', 'prototype'].includes(k)) SolidSpatialEngine[k] = Base[k];
+SolidSpatialEngine.parts = { ...Base.parts, meshParameter: parameterOf };
+SolidSpatialEngine.solids = true;
+root.SFXSpatialEngine = SolidSpatialEngine;
+})(typeof window === 'undefined' ? globalThis : window);

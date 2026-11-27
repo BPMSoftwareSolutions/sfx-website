@@ -657,6 +657,72 @@
         }
       }
     },
+    "solidcraft-burn-candle": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "9b922bc1f8e38ebe7e976864c234255a3d4b6ee2d5d9dd8c899f8729790c675c",
+          "bytes": 948196,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-intake-glass": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "124228ebede677f2dd9b581dc77f55777b8bc7618c3ca92d42eefa6d004c89e2",
+          "bytes": 1267944,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-p95-stopwatch": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "88fd176f614293d08ee56b7f2d5b8359cb15241e465848a6125c9fd2ecf60890",
+          "bytes": 1157340,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-req-gateway": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "7916b8a6ea3b2c6f9b8af1e9b4579be5521430d538be9826fcce9cb3c904dc2f",
+          "bytes": 1842240,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-sre-hub": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "e8af59212f3b9ca0a6afdadc99d035a23f98fda7b273525ba1ebabb4b9a32ab0",
+          "bytes": 741164,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-sre-plates": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "6d535d4a70b1217a366fabc71ed4dad70fc58a21ed265a86f49b2806947a12a1",
+          "bytes": 1670556,
+          "kept": true
+        }
+      }
+    },
     "soundcraft-bed": {
       "producer": "soundcraft-cli 0.20.1 (macos x86_64)",
       "outputs": {

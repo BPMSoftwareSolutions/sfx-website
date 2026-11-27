@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { standSolids } from './solids.mjs';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '..', '..');
@@ -158,7 +159,7 @@ export function linesOf(L, scene) {
 export const boxOf = (type) => {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
   for (const p of [...type.parts, ...type.rig.joints.flatMap((/** @type {any} */ j) => j.parts)]) {
-    const h = p.mesh === 'box' || p.mesh === 'wedge' ? p.size.map((/** @type {number} */ v) => v / 2) : p.mesh === 'sphere' ? p.size : [p.size[0], p.size[1] / 2, p.size[2]];
+    const h = p.mesh === 'box' || p.mesh === 'wedge' || p.mesh === 'solid' ? p.size.map((/** @type {number} */ v) => v / 2) : p.mesh === 'sphere' ? p.size : [p.size[0], p.size[1] / 2, p.size[2]];
     for (let k = 0; k < (p.repeat ? p.repeat.count : 1); k++) for (let i = 0; i < 3; i++) {
       const c = p.at[i] + (p.repeat ? p.repeat.step[i] * k : 0);
       lo[i] = Math.min(lo[i], c - h[i]); hi[i] = Math.max(hi[i], c + h[i]);
@@ -594,7 +595,7 @@ export function figureProblems(L) {
   // the same shape. They need to have distinction.").
   /** @type {Map<string, string>} */
   const shapes = new Map();
-  const shapeOf = (/** @type {any} */ t) => JSON.stringify([t.parts, ...t.rig.joints.map((/** @type {any} */ j) => j.parts)].flat().map((/** @type {any} */ p) => [p.mesh, p.at, p.size, p.rotate, p.taper, p.apex, p.repeat]));
+  const shapeOf = (/** @type {any} */ t) => JSON.stringify([t.parts, ...t.rig.joints.map((/** @type {any} */ j) => j.parts)].flat().map((/** @type {any} */ p) => [p.mesh, p.at, p.size, p.rotate, p.taper, p.apex, p.repeat, p.solid, p.bodies]));
   for (const id of Object.keys(L.figures)) {
     const type = L.catalog[id], where = L.sourceOf[id], shape = shapeOf(type);
     if (shapes.has(shape)) out.push(`${where}: ${id} stands in the same shape as ${shapes.get(shape)}; tell them apart by what each is`);
@@ -651,6 +652,8 @@ export function loadLayer() {
       }
     }
   }
+  // Every solid part stood as the box its bodies fill, from its model as the Craft suite retains it (scripts/solids.mjs).
+  found.push(...standSolids(catalog, layer.solid));
   const dir = path.join(DESIGN, 'data/scenes');
   const scenes = Object.fromEntries(fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => [path.basename(n, '.json'), json(path.join(dir, n))]));
   const collectionData = json(path.join(DESIGN, 'data/collections.json'));

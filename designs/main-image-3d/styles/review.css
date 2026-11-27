@@ -1,0 +1,16 @@
+/* The review page of designs/main-image-3d: the app's own tokens (public/css/site.css), laid out as the other designs' review pages are. */
+.mi-page { background: var(--bg); color: var(--text); }
+.mi-main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 64px; }
+.mi-head h1 { margin: 6px 0 10px; }
+.mi-head p { max-width: 70ch; color: var(--text-2, var(--text)); line-height: 1.55; }
+.mi-badge { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent, #8b9cff); margin: 0; }
+.mi-card { margin-top: 28px; padding: 20px 22px; border: 1px solid var(--line, rgba(255, 255, 255, 0.12)); border-radius: 14px; background: var(--bg-2, rgba(255, 255, 255, 0.03)); }
+.mi-card h2 { margin: 0 0 6px; }
+.mi-card h3 { margin: 18px 0 8px; font-size: 14px; letter-spacing: 0.02em; }
+.mi-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 4px; }
+.mi-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 32px; }
+.mi-cols table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.mi-cols th, .mi-cols td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.1)); }
+.mi-cols ul { margin: 0; padding-left: 18px; line-height: 1.7; font-size: 14px; }
+.mi-quiet { color: var(--text-3, var(--muted, #9aa3b2)); font-size: 13px; }
+.mi-found { color: var(--warn, #f0b429); }

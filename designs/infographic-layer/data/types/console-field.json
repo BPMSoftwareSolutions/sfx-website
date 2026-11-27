@@ -1,0 +1,33 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "console-field",
+  "kind": "mark",
+  "label": "Console field: a small label over its value",
+  "meaning": "One labelled column of a console's summary row: a muted caption over its value, which can be the normal ink or the good green.",
+  "layer": "labels",
+  "vars": { "tone": "console.field" },
+  "defaults": { "tone": "normal" },
+  "faces": [
+    { "id": "label", "holds": "words", "required": true },
+    { "id": "value", "holds": "words", "required": true }
+  ],
+  "parts": [
+    { "id": "label", "text": { "face": "label", "at": [0, 14], "size": 12.5, "weight": 500, "color": "$console.muted", "upper": true } },
+    { "id": "value", "joint": "light", "text": { "face": "value", "at": [0, 28], "size": 16, "weight": 500, "color": "$console.field.{tone}" } }
+  ],
+  "rig": {
+    "joints": [
+      { "id": "light", "label": "The value lights", "type": "light", "min": 0.4, "max": 1, "home": 1 }
+    ],
+    "actions": {
+      "run": {
+        "label": "a field's value",
+        "seconds": 0.6,
+        "keys": [
+          { "at": 0, "joints": { "light": 0.5 } },
+          { "at": 1, "joints": { "light": 1 } }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1055 @@
+{
+ "$schema": "../../contracts/recipe.draft.schema.json",
+ "app": "solidcraft",
+ "title": "Intake glass: blue columns, glass discs, etched icons",
+ "about": "The solids of the Intake glass slide's Spatial view: four columns of one blue band (darkest to lightest, each a little lower than the one before), a clear frosted glass puck with a faint steel-blue tint, the four site icons etched as raised white lines, and the port bead in its ring.",
+ "shows": "Glass that reaches the glTF as transmission and volume (render.optics.bind on a CPU path-trace setup), icons from the app's own glyphs followed with solid.pipe and round joins, filleted slabs, one body per object, all in the slide's millimetres.",
+ "feeds": [
+  "scene"
+ ],
+ "steps": [
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 480,
+    "width": 536,
+    "height": 32,
+    "center": [
+     0,
+     -12,
+     16
+    ],
+    "body_name": "Column-capture"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -240,
+      256,
+      16
+     ]
+    ],
+    "radius": 22,
+    "body": "Column-capture"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      256,
+      32
+     ],
+     [
+      240,
+      -12,
+      32
+     ],
+     [
+      0,
+      -280,
+      32
+     ],
+     [
+      -240,
+      -12,
+      32
+     ]
+    ],
+    "radius": 3,
+    "body": "Column-capture"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Column-capture"
+    ],
+    "color": "#0951A8",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.45,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 480,
+    "width": 536,
+    "height": 30,
+    "center": [
+     0,
+     -12,
+     15
+    ],
+    "body_name": "Column-triage"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      256,
+      30
+     ],
+     [
+      240,
+      -12,
+      30
+     ],
+     [
+      0,
+      -280,
+      30
+     ],
+     [
+      -240,
+      -12,
+      30
+     ]
+    ],
+    "radius": 3,
+    "body": "Column-triage"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Column-triage"
+    ],
+    "color": "#174E84",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.45,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 480,
+    "width": 536,
+    "height": 28,
+    "center": [
+     0,
+     -12,
+     14
+    ],
+    "body_name": "Column-route"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      256,
+      28
+     ],
+     [
+      240,
+      -12,
+      28
+     ],
+     [
+      0,
+      -280,
+      28
+     ],
+     [
+      -240,
+      -12,
+      28
+     ]
+    ],
+    "radius": 3,
+    "body": "Column-route"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Column-route"
+    ],
+    "color": "#436C8E",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.45,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 480,
+    "width": 536,
+    "height": 26,
+    "center": [
+     0,
+     -12,
+     13
+    ],
+    "body_name": "Column-accept"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      240,
+      256,
+      13
+     ]
+    ],
+    "radius": 22,
+    "body": "Column-accept"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      256,
+      26
+     ],
+     [
+      240,
+      -12,
+      26
+     ],
+     [
+      0,
+      -280,
+      26
+     ],
+     [
+      -240,
+      -12,
+      26
+     ]
+    ],
+    "radius": 3,
+    "body": "Column-accept"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Column-accept"
+    ],
+    "color": "#659CC1",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.45,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 165,
+    "height": 34,
+    "base": [
+     0,
+     247,
+     0
+    ],
+    "body_name": "Glass"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      165,
+      247,
+      0
+     ],
+     [
+      165,
+      247,
+      34
+     ]
+    ],
+    "radius": 9,
+    "body": "Glass"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Glass"
+    ],
+    "color": "#CBDAE7",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.2,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "render.optics.bind",
+   "params": {
+    "name": "glass",
+    "set": {
+     "job": {
+      "method": "cpu_raytrace",
+      "options": {
+       "path": {
+        "max_depth": 6
+       },
+       "progressive": {
+        "samples_per_pixel": 16,
+        "seed": 1
+       },
+       "primary_samples": 1
+      }
+     }
+    },
+    "body_index": 4,
+    "body_name": "Glass",
+    "expected_revision": 30,
+    "optics": {
+     "ior": 1.5,
+     "absorption_per_mm": [
+      0.0048,
+      0.0025,
+      0.0009
+     ],
+     "boundary": "closed_mesh",
+     "model": {
+      "roughness": 0.2
+     }
+    }
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 32.6,
+    "name": "etch-inbox"
+   }
+  },
+  {
+   "command": "sketch.insert_svg",
+   "params": {
+    "path": "{work}/icons/site-inbox.svg",
+    "width": 112,
+    "size_from": "viewbox",
+    "at": [
+     0,
+     247
+    ],
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "etch-inbox",
+    "path": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5"
+    ],
+    "diameter": 3.9,
+    "body_name": "Etch-inbox"
+   }
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "etch-inbox",
+    "path": [
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11"
+    ],
+    "diameter": 3.9,
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -42,
+     242.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -18.6667,
+     242.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -11.6667,
+     228.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     11.6667,
+     228.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     18.6667,
+     242.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     42,
+     242.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -32.6667,
+     279.6667,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     32.6667,
+     279.6667,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     42,
+     214.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -42,
+     214.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-inbox"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Etch-inbox"
+    ],
+    "color": "#FFFFFF",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.6,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 32.6,
+    "name": "etch-layers"
+   }
+  },
+  {
+   "command": "sketch.insert_svg",
+   "params": {
+    "path": "{work}/icons/site-layers.svg",
+    "width": 112,
+    "size_from": "viewbox",
+    "at": [
+     0,
+     247
+    ],
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "etch-layers",
+    "path": [
+     "l1",
+     "l2",
+     "l3",
+     "l4"
+    ],
+    "diameter": 3.9,
+    "body_name": "Etch-layers"
+   }
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "etch-layers",
+    "path": [
+     "l5",
+     "l6"
+    ],
+    "diameter": 3.9,
+    "operation": "join",
+    "targets": [
+     "Etch-layers"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     0,
+     289,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-layers"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     42,
+     265.6667,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-layers"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     0,
+     242.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-layers"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -42,
+     265.6667,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-layers"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -42,
+     242.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-layers"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     0,
+     219,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-layers"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     42,
+     242.3333,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-layers"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Etch-layers"
+    ],
+    "color": "#FFFFFF",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.6,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 32.6,
+    "name": "etch-route"
+   }
+  },
+  {
+   "command": "sketch.insert_svg",
+   "params": {
+    "path": "{work}/icons/site-route.svg",
+    "width": 112,
+    "size_from": "viewbox",
+    "at": [
+     0,
+     247
+    ],
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "etch-route",
+    "path": [
+     "c1"
+    ],
+    "diameter": 3.9,
+    "body_name": "Etch-route"
+   }
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "etch-route",
+    "path": [
+     "c2"
+    ],
+    "diameter": 3.9,
+    "operation": "join",
+    "targets": [
+     "Etch-route"
+    ]
+   }
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "etch-route",
+    "path": [
+     "l1",
+     "a1",
+     "l2",
+     "a2",
+     "l3"
+    ],
+    "diameter": 3.9,
+    "operation": "join",
+    "targets": [
+     "Etch-route"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -16.3333,
+     275,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-route"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     16.3333,
+     219,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-route"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Etch-route"
+    ],
+    "color": "#FFFFFF",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.6,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 32.6,
+    "name": "etch-check"
+   }
+  },
+  {
+   "command": "sketch.insert_svg",
+   "params": {
+    "path": "{work}/icons/site-check.svg",
+    "width": 112,
+    "size_from": "viewbox",
+    "at": [
+     0,
+     247
+    ],
+    "align": "center"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.pipe",
+   "params": {
+    "path_sketch": "etch-check",
+    "path": [
+     "l1",
+     "l2"
+    ],
+    "diameter": 3.9,
+    "body_name": "Etch-check"
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -32.6667,
+     244.6667,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-check"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     -11.6667,
+     223.6667,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-check"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 2,
+    "center": [
+     32.6667,
+     268,
+     32.6
+    ],
+    "operation": "join",
+    "targets": [
+     "Etch-check"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Etch-check"
+    ],
+    "color": "#FFFFFF",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.6,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 11.75,
+    "height": 0.6,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "body_name": "Port"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "radius": 10.25,
+    "height": 0.6,
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "operation": "cut",
+    "targets": [
+     "Port"
+    ]
+   }
+  },
+  {
+   "command": "solid.sphere",
+   "params": {
+    "radius": 5,
+    "center": [
+     0,
+     0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Port"
+    ]
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "length": 40,
+    "width": 40,
+    "height": 10,
+    "center": [
+     0,
+     0,
+     -5
+    ],
+    "operation": "cut",
+    "targets": [
+     "Port"
+    ]
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Port"
+    ],
+    "color": "#FFFFFF",
+    "pbr": {
+     "metallic": 0,
+     "roughness": 0.4,
+     "dielectric_ior": 1.5
+    }
+   }
+  },
+  {
+   "command": "file.export",
+   "params": {
+    "path": "{work}/model.glb",
+    "format": "glb",
+    "chord": 0.06
+   }
+  }
+ ],
+ "runs": [
+  [
+   "run",
+   "{steps}",
+   "--save",
+   "{work}/design.sc",
+   "--quiet"
+  ]
+ ],
+ "outputs": {
+  "model": "model.glb"
+ },
+ "files": {
+  "icons/site-inbox.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <path d=\"M3 13h5l1.5 3h5L16 13h5\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <path d=\"M5 5h14l2 8v6H3v-6z\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>\n",
+  "icons/site-layers.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <path d=\"m12 3 9 5-9 5-9-5z\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <path d=\"m3 13 9 5 9-5\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>\n",
+  "icons/site-route.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <circle cx=\"6\" cy=\"6\" r=\"2.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <circle cx=\"18\" cy=\"18\" r=\"2.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <path d=\"M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>\n",
+  "icons/site-check.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\">\n  <path d=\"m5 12.5 4.5 4.5L19 7.5\" fill=\"none\" stroke=\"#000\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n</svg>\n"
+ }
+}

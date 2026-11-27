@@ -1,0 +1,755 @@
+{
+  "$schema": "../../contracts/picture.draft.schema.json",
+  "id": "req-gateway",
+  "card": "sre-availability-card",
+  "picture": "portrait",
+  "title": "REQ · a gateway serves every request",
+  "about": "The REQ card's main image as SolidCraft solids: the one submission crosses the arch alone, a wave of status reads follows it, the field brightens and the lamp pulses as the gateway serves, the tally counts every request row by row, and the reads' column rises over the submissions' sliver.",
+  "object": {
+    "id": "solid-req-gateway",
+    "type": {
+      "label": "Gateway",
+      "meaning": "A gateway arch that serves a submission and a wave of status reads, a tally that counts every request and a share bar of reads over submissions (SolidCraft, solidcraft-req-gateway).",
+      "labelHeight": 3.1,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-req-gateway",
+          "bodies": [
+            "Arch",
+            "Display",
+            "Lamp-base",
+            "Screen-left",
+            "Screen-right"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.01,
+            0.01,
+            0.01
+          ]
+        },
+        {
+          "mesh": "solid",
+          "solid": "solidcraft-req-gateway",
+          "bodies": [
+            "Edge",
+            "Display-bar",
+            "Bezel-left",
+            "Bezel-right"
+          ],
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0.01,
+            0.01,
+            0.01
+          ],
+          "glow": 0.6
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "go",
+            "label": "The submission crosses the arch",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "min": 0,
+            "max": 2.1,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Cube"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.15
+              }
+            ]
+          },
+          {
+            "id": "wave",
+            "label": "The reads follow it through",
+            "type": "prismatic",
+            "axis": "-z",
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "min": 0,
+            "max": 2.3,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Reads"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.2
+              }
+            ]
+          },
+          {
+            "id": "field",
+            "label": "The field brightens",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "min": 0,
+            "max": 0.99,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Field"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.5
+              }
+            ]
+          },
+          {
+            "id": "lamp",
+            "label": "The lamp pulses",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [
+              0,
+              2.6,
+              0
+            ],
+            "min": 0,
+            "max": 0.08,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Lamp"
+                ],
+                "at": [
+                  0,
+                  0,
+                  0
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.55
+              }
+            ]
+          },
+          {
+            "id": "row-1",
+            "label": "The first row is counted",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              2.5,
+              1.4,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Row-1"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          },
+          {
+            "id": "row-2",
+            "label": "The gold row is counted",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              2.5,
+              1.4,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Row-2"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          },
+          {
+            "id": "row-3",
+            "label": "The third row is counted",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              2.5,
+              1.4,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Row-3"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          },
+          {
+            "id": "row-4",
+            "label": "The fourth row is counted",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              2.5,
+              1.4,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Row-4"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          },
+          {
+            "id": "row-5",
+            "label": "The last row is counted",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              2.5,
+              1.4,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Row-5"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          },
+          {
+            "id": "sliver",
+            "label": "The submissions' sliver",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              -2.5,
+              0.8,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Sliver"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          },
+          {
+            "id": "slice-1",
+            "label": "Reads slice 1",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              -2.5,
+              1.27,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Slice-1"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          },
+          {
+            "id": "slice-2",
+            "label": "Reads slice 2",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              -2.5,
+              1.54,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Slice-2"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          },
+          {
+            "id": "slice-3",
+            "label": "Reads slice 3",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              -2.5,
+              1.81,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Slice-3"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          },
+          {
+            "id": "slice-4",
+            "label": "Reads slice 4",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [
+              -2.5,
+              2.08,
+              0
+            ],
+            "min": 0,
+            "max": 0.12,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "solidcraft-req-gateway",
+                "bodies": [
+                  "Slice-4"
+                ],
+                "at": [
+                  0,
+                  0,
+                  -0.07
+                ],
+                "size": [
+                  0.01,
+                  0.01,
+                  0.01
+                ],
+                "glow": 0.45
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "beats": [
+    {
+      "step": "submit",
+      "keys": {
+        "go": [
+          [
+            0,
+            0
+          ],
+          [
+            0.85,
+            2.1
+          ]
+        ]
+      }
+    },
+    {
+      "step": "reads",
+      "keys": {
+        "wave": [
+          [
+            0,
+            0
+          ],
+          [
+            0.95,
+            2.3
+          ]
+        ]
+      }
+    },
+    {
+      "step": "serve",
+      "keys": {
+        "field": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.99
+          ],
+          [
+            0.8,
+            0.99
+          ]
+        ],
+        "lamp": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.08
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.75,
+            0.08
+          ]
+        ]
+      }
+    },
+    {
+      "step": "count",
+      "keys": {
+        "field": [
+          [
+            0.15,
+            0
+          ]
+        ],
+        "lamp": [
+          [
+            0.1,
+            0
+          ]
+        ],
+        "row-1": [
+          [
+            0.04,
+            0
+          ],
+          [
+            0.17,
+            0.12
+          ]
+        ],
+        "row-2": [
+          [
+            0.17,
+            0
+          ],
+          [
+            0.3,
+            0.12
+          ]
+        ],
+        "row-3": [
+          [
+            0.3,
+            0
+          ],
+          [
+            0.43,
+            0.12
+          ]
+        ],
+        "row-4": [
+          [
+            0.43,
+            0
+          ],
+          [
+            0.56,
+            0.12
+          ]
+        ],
+        "row-5": [
+          [
+            0.56,
+            0
+          ],
+          [
+            0.69,
+            0.12
+          ]
+        ]
+      }
+    },
+    {
+      "step": "outweigh",
+      "keys": {
+        "sliver": [
+          [
+            0.1,
+            0
+          ],
+          [
+            0.2,
+            0.12
+          ]
+        ],
+        "slice-1": [
+          [
+            0.2,
+            0
+          ],
+          [
+            0.3,
+            0.12
+          ]
+        ],
+        "slice-2": [
+          [
+            0.3,
+            0
+          ],
+          [
+            0.4,
+            0.12
+          ]
+        ],
+        "slice-3": [
+          [
+            0.4,
+            0
+          ],
+          [
+            0.5,
+            0.12
+          ]
+        ],
+        "slice-4": [
+          [
+            0.5,
+            0
+          ],
+          [
+            0.6,
+            0.12
+          ]
+        ],
+        "go": [
+          [
+            0.5,
+            2.1
+          ],
+          [
+            0.9,
+            0
+          ]
+        ],
+        "wave": [
+          [
+            0.5,
+            2.3
+          ],
+          [
+            0.95,
+            0
+          ]
+        ]
+      }
+    }
+  ],
+  "camera": {
+    "view": "tilted"
+  },
+  "rest": 2
+}

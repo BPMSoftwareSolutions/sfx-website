@@ -856,3 +856,27 @@ The owner, 2026-11-26, with another company's architecture poster (a security mo
   - A computed glyph with no line yet is added after the last glyph.
   - The app's icons are read with their ellipses: the database icon had lost its top.
 - **Seen working** with the browser's own mouse: the SRE dashboard and the Retention panel each show a hand and light their way in. Pressing the dashboard plays its view, two dots in step, the 64 parts off it dimmed.
+
+## A service screen: the SRE dashboard's quotas and limits, in a cloud console
+
+The owner, 2026-11-26, with another company's reference (a saved Google Cloud console *APIs & Services* page, its dark surface: a header with a disable button, a service summary, a Metrics | Quotas & System Limits | Credentials | Cost tab strip, three stat cards, a filter bar and a quota table with usage bars): "In the design surface, let's create a UI design with this texture."
+
+[Open the screen](http://127.0.0.1:4181/designs/infographic-layer/infographics/sre-quota-console) (the design server, design data). `sre-quota-console` puts the retail settlement platform where the reference has its API and the SRE dashboard where it has the quotas. Every word is our own.
+
+| The reference's | Ours |
+|---|---|
+| The API and its project | The retail settlement platform, `settlement.sidefx.app`, as `sidefx` |
+| Service name, Type, Status | `settlement.sidefx.app`, *Estate capability*, *Enabled* |
+| Disable API | *Pause service* |
+| Documentation, Explore, Support | *View docs*, *Open in Spatial*, *Maintenance & support* |
+| Metrics, Quotas & System Limits, Credentials, Cost | Signals, **Quotas & limits**, Providers, Evidence |
+| The three stat cards | Burn rate (1.02×), Headroom at peak (94%), All quotas & limits (12) |
+| Manage alert policies | *Manage alert policies* |
+| The quota table's rows | The SRE dashboard's signals and limits: submissions now, store count, partner reply p95, headroom at peak, burn rate, and the platform's batch, retention, evidence and recovery limits — each with its type, dimension chip, value, green usage bar, percentage and current use |
+
+- **The surface is the reference's, measured from it** (the `console` look, dark): a flat slate ground, panels and rows a step lighter, hairline borders, pill buttons and chips, an indigo active tab and button, green usage bars — no gradient, glass or grain. It is set in Inter, and its icons are the app's own (`app-lock`, `site-doc`, `app-globe`, `app-user`, `app-alert`, `app-funnel`, `app-layers`, `app-trend`), read by reference.
+- **The kit, for any console screen, all data.** Eight types (`console-*`): `console-title` (back arrow, breadcrumb and name), `console-button` (a pill, filled or outlined), `console-tab` (a label with an active underline), `console-field` (a label over its value), `console-stat` (a card), `console-filter` (a funnel, label, placeholder and list), `console-thead` and `console-row` (the table's head and its rows). A row's usage bar is data: its track is a line and its green fill a named box the row declares (`boxes.fill`), and its dimension chip a named box too (`boxes.chip`), so the length of every bar and the width of every chip come from the data, never from code. No row is drawn twice: the type holds the columns, the data holds each row.
+- **A row's adjustable column** shows *Yes* only where a thing says it (a row with the `adj` face); the chart and the menu stand on every row. The checkbox is part of the row's own shape.
+- **Held, and seen.** `check.mjs` holds it like any infographic: its contract, every token, every word inside its box, its Spatial view (the scene layer's checks), and the page in both themes. It has no traces yet, so it opens at rest, whole: the surface and the table as the reference stands them.
+
+**What it leaves for the owner's direction.** A row's percentages are the reference situation's, and the values are illustrative, not bound to the workspace's signals (a `figure` block would lay `@derived/*` over the rows, as the numbers poster does). There is no filter behavior, no tab switching and no row selection yet — the reference's chrome is drawn, not wired. A hover glow and a trace that reads the table top to bottom are the next step.

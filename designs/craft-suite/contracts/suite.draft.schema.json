@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "The Craft App Suite this design uses (designs/craft-suite, draft)",
-  "description": "Every storytold Craft app this design works with, pinned to one release: where its command-line tool is downloaded from, the SHA-256 of that download, its licence, the environment variable a script finds its CLI through, and what the suite says it is for. scripts/install.mjs installs each from here, outside the repository, checking the download against the release's own SHA256SUMS.txt and the digest pinned here, and the CLI's signature. Templates fill {app}, {repo}, {version} and {file}. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
+  "description": "Every Craft app this design works with (storytold's, and SolidCraft from tangency-labs), pinned to one release: where its command-line tool is downloaded from, the SHA-256 of that download, its licence, the environment variable a script finds its CLI through, and what the suite says it is for. scripts/install.mjs installs each from here, outside the repository, checking the download against the release's own SHA256SUMS.txt and the digest pinned here, and the CLI's signature. Templates fill {app}, {repo}, {version} and {file}. DRAFT: registered nowhere until the owner approves the design (docs/testing.md rule 8).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -94,7 +94,7 @@
           },
           "repo": {
             "type": "string",
-            "pattern": "^storytold/[a-z][a-z-]+$"
+            "pattern": "^(storytold|tangency-labs)/[a-z][a-z-]+$"
           },
           "version": {
             "type": "string",
