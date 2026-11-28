@@ -553,10 +553,14 @@ class Scene extends GL {
 					// The thing's own binding, else what its type always wears there (a figure's emblem), unless the face is printed.
 					const print = timed?.show ?? t.faces?.[f.id], art = t.artwork?.[f.id] ?? (!print && f.artwork ? { asset: f.artwork } : undefined);
 					if (!print && !art) continue;
+					// A face a light joint carries shows as much as the joint's value, as the joint's parts do (a screen's layer lighting).
+					const light = f.joint ? type.rig.joints.find((j) => j.id === f.joint && j.type === 'light') : null;
+					const lit = light ? clamp(values && values[light.id] != null ? values[light.id] : light.home, 0, 1) : 1;
+					if (lit <= 0.001) continue;
 					const anchor = f.joint ? mul(m, this.chainOf(type.rig, values, f.joint)) : m;
 					const plane = mul(anchor, model(f.at, [f.size[0], f.size[1], 1], f.rotate));
 					if (art) {
-						const url = D.artwork[art.asset], opacity = st.opacity[key] ?? art.opacity ?? 1;
+						const url = D.artwork[art.asset], opacity = (st.opacity[key] ?? art.opacity ?? 1) * lit;
 						const tiles = art.repeat && [Math.hypot(plane[0], plane[1], plane[2]) / art.repeat[0], Math.hypot(plane[4], plane[5], plane[6]) / art.repeat[1]];
 						this.image(url, this.artwork.get(url), plane, opacity, tiles);
 					} else {
@@ -564,7 +568,7 @@ class Scene extends GL {
 					if (timed?.said && !captionsOn) continue;
 					const printKey = timed ? 'track:' + timed.track : key;
 						if (!this.prints.has(printKey)) this.prints.set(printKey, printed(print, f, kit.tint, this.font));
-						this.image(printKey, this.prints.get(printKey), plane);
+						this.image(printKey, this.prints.get(printKey), plane, lit);
 					}
 				}
 			}

@@ -1,0 +1,141 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "fg-draft-workshop",
+ "title": "Workshop objects, in 3D",
+ "about": "Draft: the field guide workshop objects in 3D: an electric motor, a thermal camera on its dock and a diagnostic tablet pressed by a finger.",
+ "source": {
+  "description": "Draft objects from the AI Techniques field guide posters (workshop group)."
+ },
+ "objects": [
+  "studio-floor",
+  "fg-electric-motor",
+  "fg-thermal-camera",
+  "fg-diagnostic-tablet"
+ ],
+ "lighting": {
+  "direction": [
+   -2,
+   1.6,
+   1.6
+  ],
+  "ambient": 0.36,
+  "diffuse": 0.72,
+  "exposure": 1.22,
+  "shadow": {
+   "size": 1024,
+   "softness": 0,
+   "bias": 0.0008,
+   "strength": 0.7
+  },
+  "fill": {
+   "direction": [
+    0.4,
+    0.45,
+    1
+   ],
+   "color": "#e2e9f1",
+   "intensity": 1.15
+  }
+ },
+ "background": "#030409",
+ "views": [
+  {
+   "id": "close",
+   "tilt": 66,
+   "azimuth": -18
+  },
+  {
+   "id": "front",
+   "tilt": 80,
+   "azimuth": 0
+  },
+  {
+   "id": "right",
+   "tilt": 70,
+   "azimuth": 70
+  },
+  {
+   "id": "left",
+   "tilt": 70,
+   "azimuth": -70
+  },
+  {
+   "id": "back",
+   "tilt": 65,
+   "azimuth": 160
+  }
+ ],
+ "things": [
+  {
+   "id": "floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true
+  },
+  {
+   "id": "motor",
+   "object": "fg-electric-motor",
+   "at": [
+    -2.8,
+    0,
+    0
+   ],
+   "label": "Electric motor"
+  },
+  {
+   "id": "camera",
+   "object": "fg-thermal-camera",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "label": "Thermal camera"
+  },
+  {
+   "id": "tablet",
+   "object": "fg-diagnostic-tablet",
+   "at": [
+    2.4,
+    0,
+    0
+   ],
+   "label": "Diagnostic tablet"
+  }
+ ],
+ "time": {
+  "seconds": 8,
+  "loop": true,
+  "autoplay": true
+ },
+ "tracks": [
+  {
+   "act": "motor",
+   "action": "run",
+   "start": 0.5,
+   "repeat": "loop"
+  },
+  {
+   "act": "camera",
+   "action": "run",
+   "start": 0.5,
+   "repeat": "loop"
+  },
+  {
+   "act": "tablet",
+   "action": "run",
+   "start": 0.5,
+   "repeat": "loop"
+  }
+ ],
+ "camera": {
+  "view": "close",
+  "frame": [
+   "camera"
+  ]
+ }
+}

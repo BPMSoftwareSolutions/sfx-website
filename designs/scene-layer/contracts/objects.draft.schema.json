@@ -99,7 +99,7 @@
         "id": { "$ref": "#/$defs/name" },
         "label": { "type": "string", "minLength": 1, "maxLength": 40 },
         "parent": { "$ref": "#/$defs/name", "description": "The joint it rides on. Absent: the foot." },
-        "type": { "enum": ["revolute", "prismatic", "scale", "light"], "description": "revolute turns about its axis, in degrees; prismatic slides along it, in the object's own units; scale grows what it carries about its pivot across the plane its axis is normal to, its value a size against its home's; light moves nothing and shows the parts it carries (only those) as much as its value says, 0 none to 1 whole (a 2D type's joints: designs/infographic-layer)." },
+        "type": { "enum": ["revolute", "prismatic", "scale", "light"], "description": "revolute turns about its axis, in degrees; prismatic slides along it, in the object's own units; scale grows what it carries about its pivot across the plane its axis is normal to, its value a size against its home's; light moves nothing and shows the parts and faces it carries (only those) as much as its value says, 0 none to 1 whole (a 2D type's joints: designs/infographic-layer)." },
         "axis": { "enum": ["x", "y", "z", "-x", "-y", "-z"] },
         "at": { "$ref": "#/$defs/vec3", "description": "The pivot, at home." },
         "min": { "type": "number" },
@@ -156,7 +156,7 @@
         "at": { "$ref": "#/$defs/vec3", "description": "The face's middle, from the middle of the foot: a little in front of the surface it is printed on." },
         "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000 }, "description": "Its width and height." },
         "rotate": { "$ref": "#/$defs/vec3", "description": "Turns about x, y and z in radians, applied in that order, from a face facing +z. Absent: facing +z." },
-        "joint": { "$ref": "#/$defs/name", "description": "The rig joint carrying the face. Position and rotation describe its pose when the joint is home. Omit to attach to the foot." },
+        "joint": { "$ref": "#/$defs/name", "description": "The rig joint carrying the face. Position and rotation describe its pose when the joint is home; a light joint shows the face as much as its value, as it shows its parts (a screen's layer lighting). Omit to attach to the foot." },
         "density": { "type": "integer", "minimum": 8, "maximum": 4096, "description": "How many image pixels a unit of this face's width prints at, for a screen meant to be read up close (source code, a diff, a query on a monitor); the layer's maxPixels still bounds the image. Absent: the layer's (data/layer.json print.pixelsPerUnit)." },
         "artwork": { "$ref": "#/$defs/name", "description": "Artwork the type always wears on this face (a provider's emblem on its figure's chest), an identity from the shared artwork catalogs; a thing's own binding of the face, or a print on it, stands in its place. Absent: the face is bare until a scene binds or prints it." }
       },

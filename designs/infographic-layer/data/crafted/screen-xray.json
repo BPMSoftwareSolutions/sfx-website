@@ -1,0 +1,688 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "screen-xray",
+ "description": "Front-on glass of an x-ray screen: the suitcase outline, shirts and shoe in blue light and a cyan scan line drawn at the top; no frame. Layers panel, contents and scanline.",
+ "after": [
+  "xray-suitcase"
+ ],
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "screen-xray",
+    "width": 320,
+    "height": 200,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "panel",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 0,
+    "y": 0,
+    "width": 320,
+    "height": 200,
+    "radius": 0
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 0,
+    "y": 0,
+    "width": 320,
+    "height": 70,
+    "radius": 0
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 5
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 10
+    }
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 30,
+    "y": 40,
+    "width": 260,
+    "height": 146,
+    "radius": 16
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0F3A66"
+      },
+      {
+       "offset": 1,
+       "color": "#071A38"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#22C7F0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 40,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M126.00 40.00 L126.00 24.00 Q126.00 20.00 130.00 20.00 L190.00 20.00 Q194.00 20.00 194.00 24.00 L194.00 40.00"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#22C7F0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 40,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 30,
+    "y": 40,
+    "width": 260,
+    "height": 146,
+    "radius": 16
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 42,
+    "y": 52,
+    "width": 236,
+    "height": 122,
+    "radius": 9
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#22C7F0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 40
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M62.00 178.00 L62.00 190.00 M258.00 178.00 L258.00 190.00"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#22C7F0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "contents",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M74.00 71.00 L98.00 61.00 Q113.60 71.00 129.20 61.00 L153.20 71.00 L165.20 108.50 L150.80 113.50 L146.00 106.00 L146.00 166.00 L81.20 166.00 L81.20 106.00 L76.40 113.50 L62.00 108.50 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#1B6FB5"
+      },
+      {
+       "offset": 1,
+       "color": "#0B3F77"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M98.00 61.00 Q113.60 83.50 129.20 61.00"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M113.60 81.00 L113.60 166.00 M105.20 108.50 L122.00 108.50 M105.20 123.50 L122.00 123.50 M105.20 138.50 L122.00 138.50"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M179.60 63.50 L194.00 56.00 Q206.00 63.50 218.00 56.00 L232.40 63.50 L242.00 88.50 L232.40 93.50 L230.00 88.50 L230.00 123.50 L182.00 123.50 L182.00 88.50 L179.60 93.50 L170.00 88.50 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#1B6FB5"
+      },
+      {
+       "offset": 1,
+       "color": "#0B3F77"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M194.00 56.00 Q206.00 73.50 218.00 56.00"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M177.20 158.50 Q179.60 138.50 194.00 136.00 L208.40 146.00 Q222.80 151.00 242.00 156.00 Q261.20 161.00 261.20 171.00 Q261.20 176.00 254.00 176.00 L184.40 176.00 Q177.20 176.00 177.20 171.00 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#1B6FB5"
+      },
+      {
+       "offset": 1,
+       "color": "#0B3F77"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M182.00 168.50 L258.80 168.50 M201.20 148.50 L206.00 156.00 M210.80 152.25 L215.60 159.75 M220.40 156.00 L225.20 163.50"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 69.2,
+    "y": 58.5,
+    "width": 108,
+    "height": 87.5
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#22C7F0"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 10
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 14
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "scanline",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 8,
+    "y": 12,
+    "width": 304,
+    "height": 4,
+    "radius": 2
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 100,
+     "blur": 10
+    }
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 8,
+    "y": 8,
+    "width": 304,
+    "height": 12,
+    "radius": 6
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#22C7F0"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 30
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 6
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "screen-xray-panel": {
+   "layer": "panel",
+   "description": "Dark glass with the suitcase's faint outline."
+  },
+  "screen-xray-contents": {
+   "layer": "contents",
+   "description": "Bright x-ray outlines of two shirts and a shoe."
+  },
+  "screen-xray-scanline": {
+   "layer": "scanline",
+   "description": "Cyan scan line with soft glow, at the top where the sweep starts."
+  }
+ }
+}

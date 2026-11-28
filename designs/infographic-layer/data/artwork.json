@@ -3620,6 +3620,356 @@
         680,
         400
       ]
+    },
+    "screen-route-screen": {
+      "sha256": "dadb98ec53ddc2b0af58767f9f95dd2d806f5ff921c53a28326161cf84c0436a",
+      "description": "The flat dark glass with the maze of track drawn dim across the glass and the plane in its box at the end, unlit.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-route",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-route-route-1": {
+      "sha256": "13cf73e16cb9a3877304e7d94e7b2855e758de790d27173ca52ffe6304293de3",
+      "description": "The first stretch of the found route in cyan light, ending in a bright node.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-route",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-route-route-2": {
+      "sha256": "55deb26a054125929e7663946927d9e0d3a862107b498b098a1291149325ca80",
+      "description": "The second stretch of the route, lit, ending in a bright node.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-route",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-route-route-3": {
+      "sha256": "b1c6377d6eb47b900d8e221ce2a1d28daae63f46459064af91a9f58ee72bbe21",
+      "description": "The last stretch of the route up to the plane box, lit, ending in a bright node.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-route",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-route-plane": {
+      "sha256": "ba9e548dbd1cd4fcc85d3d559e37f81f2d19c734c201c6f4a901e55d081d65e7",
+      "description": "The plane box lit: a cyan border and glow with the white plane icon.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-route",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-rules-screen": {
+      "sha256": "fa219a7cdd2ea3dba12a9adec83af8541f7e7078000080fe5c6af5ea6bede976",
+      "description": "The flat dark glass with three rows, each a bag icon, an arrow and a belt shape, ending in an empty result box.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-rules",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-rules-result-1": {
+      "sha256": "fa2960457832d3aa1386c29df34a5459ff075260787bd9916474cf271aaf7a8b",
+      "description": "The first result box lit green with a check.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-rules",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-rules-result-2": {
+      "sha256": "f1b06dbc0602785abc4743cd33d9687990b44b4ae07413bebd47c37a9578780b",
+      "description": "The second result box lit green with a check.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-rules",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-rules-result-3": {
+      "sha256": "eb309b63de50c1cd8285d6e59f0c8efa99c23a9e4d252d146a6bab6eda31a91f",
+      "description": "The third result box lit pink with a cross.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-rules",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-probability-screen": {
+      "sha256": "ff050732a6a84453d5ba9085bf951bdb93ec7b2c00f6504071d13178bed5f89a",
+      "description": "The flat dark glass with the dim route and the empty axes of the small chart.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-probability",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-probability-heat": {
+      "sha256": "19c7ac40164c6ee39de4aa3fe510a0ec175aa9f127e1c17842589d677565ab2c",
+      "description": "The soft magenta heat spots over the route where the object may be.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-probability",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-probability-spot": {
+      "sha256": "9cb10c525a13fffd1aaf9beabcf86f706c730504f6abb281946865c79495f0c9",
+      "description": "The bright most-likely spot on the route, at its updated place.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-probability",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-probability-bars": {
+      "sha256": "25cb8f8355e1d254042d286f3436d7192635571f99636ba5fdc73a3d1c79723e",
+      "description": "The magenta bar chart, four bars rising.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-probability",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-xray-panel": {
+      "sha256": "337f5ff5051269e88813bf61c26f818c9beba28c3d91cae95c81b3fb3d6b7ecc",
+      "description": "Dark glass with the suitcase's faint outline.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-xray",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-xray-contents": {
+      "sha256": "95287b09aa6f2ec79195fd617f43f18695d2a94d737a3ca92773b21c9d419237",
+      "description": "Bright x-ray outlines of two shirts and a shoe.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-xray",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-xray-scanline": {
+      "sha256": "2b8bd5ff8e86614b108fe32cc63777df62f61d58a7d1b4ff9d21b6dddbb5856b",
+      "description": "Cyan scan line with soft glow, at the top where the sweep starts.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-xray",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-detection-panel": {
+      "sha256": "443827df8f756152394b3d5d78b36d2c6170765d21ebcfe49472cfe9af63ef69",
+      "description": "Dark glass with the yellow suitcase and its tag.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-detection",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-detection-brackets": {
+      "sha256": "9f544f2890d07bc4aaa2ef546099513e1e6cab2eb337af11d87e56caba1277bb",
+      "description": "Four pink corner brackets round the suitcase.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-detection",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-detection-lock": {
+      "sha256": "f3274ef72947928b2a379bb4be8c6229feadb9626c9f005cfc95edde38f20fc8",
+      "description": "Pink glow round the brackets when the detection locks.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-detection",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-tracking-screen": {
+      "sha256": "3a432c9c8e41e5d5985790f9845ba228f109f636891db053c5ec6bb0da8bb3b0",
+      "description": "Glass, timeline, dim nodes and the empty speech bubble.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tracking",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-tracking-node-1": {
+      "sha256": "31d7b97722625fce2997ab0fbab25646d2acbaaeb632f72f7bcfdf633dd69462",
+      "description": "First timeline node lit, with its record line.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tracking",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-tracking-node-2": {
+      "sha256": "2b940943cf0851fd4fa2a43b233c725e8cf1412292b7708e326b83d596c18f88",
+      "description": "Second timeline node lit, with its record line.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tracking",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-tracking-node-3": {
+      "sha256": "7d59ad618e036c95fcc8460f672304108faeb82a4707927a14170e31bb9eebdb",
+      "description": "Third timeline node lit, with its record line.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tracking",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-tracking-reply-1": {
+      "sha256": "b2f6559e05b28a744e73553e3dbae20f186bb470da8bef17afb42a30ad127a59",
+      "description": "Reply line 1.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tracking",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-tracking-reply-2": {
+      "sha256": "c2fe16a6f17d3e74ce9b64aff5655690c110bfd454d93e439b14ffc453ee4551",
+      "description": "Reply line 2.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tracking",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-tracking-reply-3": {
+      "sha256": "c149c6c54e96920dabd0e22bbedd825c0e5fd61a10d3ec798731f28aa7fa54d8",
+      "description": "Reply line 3.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tracking",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-tracking-reply-4": {
+      "sha256": "54784a4e468c16d679b10736b346de659371b05967b384faea5d0b5307a56a24",
+      "description": "Reply line 4, shorter.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tracking",
+      "size": [
+        640,
+        400
+      ]
+    },
+    "screen-thermal-screen": {
+      "sha256": "758c4f8197da5a1510e6186f18426695952d9c9675937f9038c390382aefbbc9",
+      "description": "The dark display glass with the motor as a dim heat silhouette.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-thermal",
+      "size": [
+        480,
+        360
+      ]
+    },
+    "screen-thermal-heat": {
+      "sha256": "bd97387e8306344fe2d1141552b875b934d68f1b7f305928e3f98501eb5bd12a",
+      "description": "The motor in full thermal colour, purple at the cool edges to orange at the hot windings and end cap.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-thermal",
+      "size": [
+        480,
+        360
+      ]
+    },
+    "screen-thermal-reticle": {
+      "sha256": "2776a9ec6efffaec65d1eb9532a50651449994797845725636c5ca9a7fa78971",
+      "description": "A crosshair and a locked spot over the hottest point of the screen.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-thermal",
+      "size": [
+        480,
+        360
+      ]
+    },
+    "screen-tablet-screen": {
+      "sha256": "ef5247af9e6424236bc395604db7605467e9e403d6902508077a9578243ac27d",
+      "description": "The dark glass and the four status tiles with their icons dim.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tablet",
+      "size": [
+        480,
+        600
+      ]
+    },
+    "screen-tablet-tile-check": {
+      "sha256": "b1962f79134a4fb590ea6e5b16f7cebb86ce8072e35cdf0e68e9f1c5f3ffbb73",
+      "description": "The check tile lit: its icon bright with a glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tablet",
+      "size": [
+        480,
+        600
+      ]
+    },
+    "screen-tablet-tile-warning": {
+      "sha256": "fc9d89745b1c9aa369ecc903e9b930b16c18c15a57d0e6d047ff762fbe847549",
+      "description": "The warning tile lit: its icon bright with a glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tablet",
+      "size": [
+        480,
+        600
+      ]
+    },
+    "screen-tablet-tile-gear": {
+      "sha256": "8abaec94f29f91a37c461e529e6ea2a0f75846f42afcd2fa23510bcbc64771c4",
+      "description": "The gear tile lit: its icon bright with a glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tablet",
+      "size": [
+        480,
+        600
+      ]
+    },
+    "screen-tablet-tile-thermo": {
+      "sha256": "f7cdca676f309a9887ed28a4d9cd2f94fa703782340c71d3e1ed42b4767664fe",
+      "description": "The thermo tile lit: its icon bright with a glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "screen-tablet",
+      "size": [
+        480,
+        600
+      ]
     }
   }
 }

@@ -1,0 +1,115 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "fg-draft-airport",
+ "title": "Airport objects, in 3D (draft)",
+ "about": "A baggage scanner scanning a suitcase and a security camera panning: the airport group of the field guide objects, a draft.",
+ "source": {
+  "description": "Made from the airport posters' props prop-baggage-scanner and prop-security-camera."
+ },
+ "objects": [
+  "studio-floor",
+  "fg-baggage-scanner",
+  "fg-security-camera"
+ ],
+ "lighting": {
+  "direction": [
+   -2,
+   1.6,
+   1.6
+  ],
+  "ambient": 0.36,
+  "diffuse": 0.72,
+  "exposure": 1.22,
+  "shadow": {
+   "size": 1024,
+   "softness": 0,
+   "bias": 0.0008,
+   "strength": 0.7
+  },
+  "fill": {
+   "direction": [
+    0.4,
+    0.45,
+    1
+   ],
+   "color": "#e2e9f1",
+   "intensity": 1.15
+  }
+ },
+ "background": "#030409",
+ "views": [
+  {
+   "id": "close",
+   "tilt": 66,
+   "azimuth": -18
+  },
+  {
+   "id": "side",
+   "tilt": 40,
+   "azimuth": 70
+  },
+  {
+   "id": "back",
+   "tilt": 50,
+   "azimuth": 150
+  }
+ ],
+ "things": [
+  {
+   "id": "floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true
+  },
+  {
+   "id": "scanner",
+   "object": "fg-baggage-scanner",
+   "at": [
+    -2,
+    0,
+    0
+   ],
+   "label": "Baggage scanner"
+  },
+  {
+   "id": "camera",
+   "object": "fg-security-camera",
+   "at": [
+    1.8,
+    0,
+    0
+   ],
+   "label": "Security camera"
+  }
+ ],
+ "time": {
+  "seconds": 6,
+  "loop": true,
+  "autoplay": true
+ },
+ "tracks": [
+  {
+   "act": "scanner",
+   "action": "run",
+   "start": 0.5,
+   "repeat": "loop"
+  },
+  {
+   "act": "camera",
+   "action": "run",
+   "start": 0.5,
+   "repeat": "loop"
+  }
+ ],
+ "camera": {
+  "view": "close",
+  "frame": [
+   "scanner",
+   "camera"
+  ]
+ }
+}

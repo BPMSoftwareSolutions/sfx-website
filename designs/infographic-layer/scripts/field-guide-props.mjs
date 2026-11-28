@@ -368,7 +368,60 @@ for(const [t,w] of [[56,0.6],[70,0.5],[96,0.55]]) r.path(`M${P(t,-w)} Q${P(t+3,0
 return r.obj();
 }
 
-function recipes(){ return [motorRecipe(), thermalRecipe(), tabletRecipe()]; }
+// Flat displays for the 3D thermal imager and tablet: only what the screen shows, edge to edge.
+function screenThermalRecipe(){
+const r=new R('screen-thermal','What the thermal imager shows, flat and square: a dark display with a dim motor silhouette, its hot purple-to-orange heat image, and the locked reticle; layers screen, heat, reticle.',['thermal-camera'],240,180);
+const k=4/3, X=x=>((x-38)*k).toFixed(1), Y=y=>((y-34)*k+11).toFixed(1), S=v=>v*k;
+const motor=(dim)=>{
+  const o=(op,blur)=>dim?{op:Math.round(op*0.35),blur}:{op,blur};
+  const c=(a,b)=>dim?'#3A1C7A':null;
+  r.rect(+X(66),+Y(60),S(70),S(58),S(16),dim?'#2A1466':lin(0,[0,'#3B0F9A'],[1,'#8A2BE0']),null,o(85,3));
+  r.rect(+X(94),+Y(44),S(38),S(20),S(4),dim?'#2A1466':lin(90,[0,'#7A2AD8'],[1,'#5A1CC0']),null,o(90,2));
+  r.rect(+X(84),+Y(66),S(88),S(56),S(12),dim?'#341A7E':lin(0,[0,'#B02EC0'],[0.5,'#FF6A2E'],[1,'#FFA83A']),null,dim?{op:30,blur:2}:{blur:2});
+  for(let i=0;i<7;i++) r.path(`M${X(92)} ${Y(72+i*7)} L${X(164)} ${Y(72+i*7)}`,null,[dim?'#5A32A8':'#FFE08A',2*k],dim?{op:30}:{op:70});
+  r.ell(+X(172),+Y(94),S(24),S(34),dim?'#3A1C7A':rad([0,'#FFF2B0'],[0.3,'#FFB347'],[0.7,'#FF5A3A'],[1,'#B02EC0']),null,dim?{op:30,blur:2}:{blur:2});
+  if(!dim) r.ell(+X(172),+Y(94),S(18),S(28),null,['#FFD27A',2*k],{op:70});
+  r.rect(+X(190),+Y(88),S(16),S(13),S(2),dim?'#341A7E':lin(90,[0,'#FFB347'],[1,'#FF6A2E']),null,dim?{op:30,blur:1.5}:{blur:1.5});
+  r.path(`M${X(78)} ${Y(124)} L${X(96)} ${Y(124)} L${X(100)} ${Y(134)} L${X(72)} ${Y(134)} Z`,dim?'#2A1466':'#6A24D0',null,{op:dim?30:80,blur:2});
+  r.path(`M${X(164)} ${Y(128)} L${X(186)} ${Y(128)} L${X(190)} ${Y(138)} L${X(160)} ${Y(138)} Z`,dim?'#2A1466':'#6A24D0',null,{op:dim?30:80,blur:2});
+};
+r.layer('screen','The dark display glass with the motor as a dim heat silhouette.');
+r.rect(0,0,240,180,0,lin(90,[0,'#1E0B4A'],[0.6,'#120733'],[1,'#0A0420']),null);
+motor(true);
+r.layer('heat','The motor in full thermal colour, purple at the cool edges to orange at the hot windings and end cap.');
+motor(false);
+r.ell(+X(122),+Y(92),S(92),S(52),rad([0,'#FF8A1E',0],[0.7,'#FF8A1E',0],[1,'#7A2AD8']),null,{op:25,blur:8});
+r.layer('reticle','A crosshair and a locked spot over the hottest point of the screen.');
+const cx=+X(172), cy=+Y(94);
+r.ell(cx,cy,S(17),S(17),null,['#8FE6FA',1.8*k],{glow:['#22C7F0',70,5]});
+for(const [a,b,c2,d] of [[cx,cy-S(26),cx,cy-S(11)],[cx,cy+S(11),cx,cy+S(26)],[cx-S(26),cy,cx-S(11),cy],[cx+S(11),cy,cx+S(26),cy]]) r.path(`M${a} ${b} L${c2} ${d}`,null,['#C9F6FF',2*k],{glow:['#22C7F0',70,4]});
+r.ell(cx,cy,S(3.5),S(3.5),'#FFFFFF',null,{glow:['#FFD27A',90,6]});
+return r.obj();
+}
+
+function screenTabletRecipe(){
+const r=new R('screen-tablet','What the rugged tablet shows, flat and square: dark glass with four status tiles (check, warning, gear and bolt, thermometer) dim, and each tile lit; layers screen and four tiles.',['diagnostic-tablet'],240,300);
+const T={check:[60,76],warning:[180,76],gear:[60,224],thermo:[180,224]};
+const col={check:['#1FD17A','#7DF5B4'],warning:['#E8A92A','#F8DC8E'],gear:['#FF3B4E','#FF8A96'],thermo:['#FF3B4E','#FF8A96']};
+const tc={check:'#1FD17A',warning:'#E8A92A',gear:'#B16BFF',thermo:'#E04595'};
+const q=1.15, f=v=>+(v*q).toFixed(1);
+function icon(k,lit){
+  const [cx,cy]=T[k],[c,l]=col[k]; const o=lit?{glow:[c,85,7]}:{op:28};
+  if(k==='check'){ r.ell(cx,cy,f(28),f(28),null,[c,3.5*q],o); r.path(`M${cx-f(13)} ${cy+f(1)} L${cx-f(3)} ${cy+f(11)} L${cx+f(15)} ${cy-f(11)}`,null,[lit?l:c,5*q],o); }
+  if(k==='warning'){ r.path(`M${cx} ${cy-f(30)} L${cx+f(31)} ${cy+f(22)} L${cx-f(31)} ${cy+f(22)} Z`,null,[c,4*q],o); r.path(`M${cx} ${cy-f(10)} L${cx} ${cy+f(6)}`,null,[lit?l:c,4.5*q],o); r.ell(cx,cy+f(14),f(2.8),f(2.8),lit?l:c,null,o); }
+  if(k==='gear'){ let d=''; const n=8; for(let i=0;i<n;i++){ const a=i*2*Math.PI/n; const pt=(rr,da)=>`${(cx+Math.cos(a+da)*f(rr)).toFixed(1)} ${(cy+Math.sin(a+da)*f(rr)).toFixed(1)}`; d+=(i?'L':'M')+pt(21,-0.2)+' L'+pt(30,-0.13)+' L'+pt(30,0.13)+' L'+pt(21,0.2)+' L'+pt(21,Math.PI/n)+' ';} d+='Z';
+    r.path(d,lin(90,[0,lit?l:c],[1,c]),null,o); r.ell(cx,cy,f(14),f(14),'#14091E',null,lit?{}:{op:90}); r.path(`M${cx+f(3)} ${cy-f(12)} L${cx-f(7)} ${cy+f(2)} L${cx-f(1)} ${cy+f(2)} L${cx-f(4)} ${cy+f(12)} L${cx+f(8)} ${cy-f(3)} L${cx+f(1)} ${cy-f(3)} Z`,lit?l:c,null,o); }
+  if(k==='thermo'){ r.rect(cx-f(7),cy-f(34),f(14),f(50),f(7),null,[c,3.5*q],o); r.ell(cx,cy+f(16),f(11),f(11),lit?l:c,[c,2.5*q],o); r.rect(cx-f(2),cy-f(12),f(4),f(28),f(2),lit?l:c,null,o); for(let i=0;i<3;i++) r.path(`M${cx+f(16)} ${cy-f(26)+i*f(9)} L${cx+f(24)} ${cy-f(26)+i*f(9)}`,null,[c,2*q],lit?{glow:[c,70,4]}:{op:25}); }
+}
+r.layer('screen','The dark glass and the four status tiles with their icons dim.');
+r.rect(0,0,240,300,0,lin(90,[0,'#14102E'],[1,'#0A0618']),null);
+for(const k of Object.keys(T)){ const [cx,cy]=T[k]; r.rect(cx-52,cy-68,104,136,14,lin(90,[0,'#1E1840'],[1,'#10092A']),[tc[k],1.5],{glow:[tc[k],35,4]}); }
+for(const k of Object.keys(T)) icon(k,false);
+for(const k of Object.keys(T)){ r.layer('tile-'+k,`The ${k} tile lit: its icon bright with a glow.`); const [cx,cy]=T[k]; r.rect(cx-52,cy-68,104,136,14,rad([0,col[k][0]],[1,col[k][0],0]),null,{op:25,blur:6}); icon(k,true); }
+return r.obj();
+}
+
+function recipes(){ return [motorRecipe(), thermalRecipe(), tabletRecipe(), screenThermalRecipe(), screenTabletRecipe()]; }
 return recipes();
 }
 
@@ -548,7 +601,8 @@ function searchLogicProbability() {
 // helpers for the three monitor props (scratch generator)
 const TL=[12,20],TR=[288,46],BR=[288,158],BL=[12,188];
 const P=(u,v)=>{const t=[TL[0]+(TR[0]-TL[0])*u,TL[1]+(TR[1]-TL[1])*u],b=[BL[0]+(BR[0]-BL[0])*u,BL[1]+(BR[1]-BL[1])*u];return [t[0]+(b[0]-t[0])*v,t[1]+(b[1]-t[1])*v]};
-const G=(u,v)=>P(0.035+0.93*u,0.07+0.86*v);
+let FLAT=false;
+const G=(u,v)=>FLAT?[u*320,v*200]:P(0.035+0.93*u,0.07+0.86*v);
 const f=n=>Math.round(n*10)/10;
 const pt=p=>f(p[0])+' '+f(p[1]);
 const poly=(pts,close=true)=>'M'+pts.map(pt).join('L')+(close?'Z':'');
@@ -578,7 +632,7 @@ const op=o=>cmd('transparency.set',{opacity:o});
 const path=d=>cmd('path.create',{d});
 const ell=(c,rx,ry)=>cmd('shape.ellipse',{x:f(c[0]-rx),y:f(c[1]-ry),width:f(rx*2),height:f(ry*2)});
 const line=(d,c,w,o)=>{path(d);fill(null);stroke(c,w);if(o!=null)op(o)};
-const start=name=>cmd('file.new',{name,width:300,height:200,units:'Pixels',backgroundContents:'transparent',created:1767225600});
+const start=name=>cmd('file.new',{name,width:FLAT?320:300,height:200,units:'Pixels',backgroundContents:'transparent',created:1767225600});
 // monitor body: frame, side, glass, edge, reflection
 function monitor(){
   const sh=7;
@@ -594,11 +648,18 @@ function monitor(){
   // glass sheen
   path(poly([G(0,0),G(0.55,0),G(0.25,1),G(0,1)]));fill('#FFFFFF');stroke(null);op(5);
 }
+function glass(){
+  path('M0 0L320 0L320 200L0 200Z');fillGrad(70,['#0A1A33','#060C1C']);stroke(null);
+  for(let i=1;i<16;i++){line('M'+(i*20)+' 0L'+(i*20)+' 200','#22C7F0',0.5,14)}
+  for(let i=1;i<10;i++){line('M0 '+(i*20)+'L320 '+(i*20),'#22C7F0',0.5,14)}
+  path('M0 0L190 0L80 200L0 200Z');fill('#FFFFFF');stroke(null);op(5);
+  path('M1 1L319 1L319 199L1 199Z');fill(null);stroke('#22C7F0',1.2);glow('#22C7F0',45,3);op(70);
+}
 const node=(c,r,col='#C9F6FF',gl='#22C7F0')=>{ell(c,r,r*0.9);fillGrad(90,[ '#FFFFFF',col],'radial');stroke('#FFFFFF',1);glow(gl,85,5)};
 const finish=(id,description,after,layers)=>({"$schema":"../../contracts/crafted.draft.schema.json",id,description,after,scale:2,steps:[...S,{command:'select.none',params:{}}],layers:Object.fromEntries(layers.map(([l,d])=>[id+'-'+l,{layer:l,description:d}]))});
 
-function routeScreen(){
-S.length=0;
+function routeScreen(flat=false){
+FLAT=flat;S.length=0;
 const L=[[0.04,0.80],[0.28,0.80],[0.28,0.55],[0.50,0.55],[0.50,0.76],[0.78,0.76],[0.78,0.47]];
 const top=[[0.04,0.24],[0.40,0.24],[0.40,0.38],[0.55,0.38],[0.55,0.24],[0.65,0.24]];
 const stub=[[0.28,0.55],[0.28,0.40],[0.14,0.40]];
@@ -611,8 +672,8 @@ const planePts=()=>{ // plane silhouette in box
 };
 const boxPath=()=>poly(box.map(p=>bx(...p)));
 const dimRoute=(pts)=>{const d=rpoly(pts);path(d);fill(null);stroke('#3A6AA8',10);op(55);path(d);fill(null);stroke('#0B1B38',7);path(d);fill(null);stroke('#5E8FD0',1);op(60);};
-start('prop-route-screen');
-layer('screen');monitor();
+start(flat?'screen-route':'prop-route-screen');
+layer('screen');flat?glass():monitor();
 dimRoute(top);dimRoute(stub);dimRoute(L);
 // arrow head at top lane end
 path(poly([G(0.64,0.19),G(0.675,0.24),G(0.64,0.29)]));fill('#5E8FD0');stroke(null);op(70);
@@ -633,20 +694,20 @@ layer('plane');
 path(boxPath());fill('#22C7F0');stroke(null);op(16);
 path(boxPath());fill(null);stroke('#8FE6FA',2);glow('#22C7F0',85,7);
 path(poly(planePts()));fillGrad(45,['#FFFFFF','#C9F6FF']);stroke('#8FE6FA',0.8);glow('#22C7F0',85,6);
-const id='prop-route-screen';
+const id=flat?'screen-route':'prop-route-screen';
 const layers=[['screen','The steel-framed dark monitor in three-quarter view with the maze of track drawn dim across the glass and the plane in its box at the end, unlit.'],
 ['route-1','The first stretch of the found route in cyan light, ending in a bright node.'],['route-2','The second stretch of the route, lit, ending in a bright node.'],['route-3','The last stretch of the route up to the plane box, lit, ending in a bright node.'],['plane','The plane box lit: a cyan border and glow with the white plane icon.']];
-const recipe=finish(id,'A steel-framed monitor in three-quarter view, as in the route-search poster: a maze of dim track whose cyan route lights in three stretches to a plane icon in a box. Layers: screen, route-1..3, plane.',['route-screen'],layers);
+const recipe=finish(id,flat?"Only what the glass of the route monitor shows, flat and square with no frame, the content of its prop. Layers: screen, route-1..3, plane.":'A steel-framed monitor in three-quarter view, as in the route-search poster: a maze of dim track whose cyan route lights in three stretches to a plane icon in a box. Layers: screen, route-1..3, plane.',['route-screen'],flat?layers.map(([l,t])=>[l,t.replace('The steel-framed dark monitor in three-quarter view with','The flat dark glass with')]):layers);
 return recipe;
 }
 
-function rulesScreen(){
-S.length=0;
+function rulesScreen(flat=false){
+FLAT=flat;S.length=0;
 const rows=[[0.06,0.30],[0.37,0.61],[0.68,0.92]];
 const q=(u0,v0,u1,v1)=>poly([G(u0,v0),G(u1,v0),G(u1,v1),G(u0,v1)]);
 const rbox=(u0,v0,u1,v1)=>rpoly([[u0,v0+0.03],[u0,v0],[u0+0.02,v0],[u1,v0],[u1,v1],[u0,v1],[u0,v0+0.03]],0.012)+'Z';
-start('prop-rules-screen');
-layer('screen');monitor();
+start(flat?'screen-rules':'prop-rules-screen');
+layer('screen');flat?glass():monitor();
 const resBox=i=>[0.79,rows[i][0]+0.025,0.95,rows[i][1]-0.025];
 rows.forEach(([a,b],i)=>{
   const c=(a+b)/2;
@@ -683,18 +744,18 @@ names.forEach((n,i)=>{
   const c=P(0.035+0.93*(0.035+0.93*cx)*0+0,0); // placeholder
   const m=G(cx,cy);centers.push([m[0]/300,m[1]/200]);
 });
-const id='prop-rules-screen';
+const id=flat?'screen-rules':'prop-rules-screen';
 const layers=[['screen','The steel-framed dark monitor in three-quarter view with three rows, each a bag icon, an arrow and a belt shape, ending in an empty result box.'],['result-1','The first result box lit green with a check.'],['result-2','The second result box lit green with a check.'],['result-3','The third result box lit pink with a cross.']];
-const recipe=finish(id,'A steel-framed monitor in three-quarter view, as in the routing-rules poster: three rows of bag, arrow and belt shape with result boxes: two green checks and a pink cross. Layers: screen, result-1..3.',['rules-screen'],layers);
+const recipe=finish(id,flat?"Only what the glass of the rules monitor shows, flat and square with no frame, the content of its prop. Layers: screen, result-1..3.":'A steel-framed monitor in three-quarter view, as in the routing-rules poster: three rows of bag, arrow and belt shape with result boxes: two green checks and a pink cross. Layers: screen, result-1..3.',['rules-screen'],flat?layers.map(([l,t])=>[l,t.replace('The steel-framed dark monitor in three-quarter view with','The flat dark glass with')]):layers);
 return recipe;
 }
 
-function probabilityScreen(){
-S.length=0;
+function probabilityScreen(flat=false){
+FLAT=flat;S.length=0;
 const R=[[0.04,0.22],[0.40,0.22],[0.40,0.42],[0.12,0.42],[0.12,0.62],[0.60,0.62],[0.60,0.84],[0.30,0.84]];
 const dimRoute=(pts)=>{const d=rpoly(pts,0.04);path(d);fill(null);stroke('#5A7FB8',10);op(55);path(d);fill(null);stroke('#0B1B38',7);path(d);fill(null);stroke('#8FAEE0',1);op(55);};
-start('prop-probability-screen');
-layer('screen');monitor();
+start(flat?'screen-probability':'prop-probability-screen');
+layer('screen');flat?glass():monitor();
 dimRoute(R);
 // chart axes
 line('M'+pt(G(0.70,0.18))+'L'+pt(G(0.70,0.86))+'L'+pt(G(0.96,0.86)),'#8FAEE0',1.6,80);
@@ -714,13 +775,13 @@ hs.forEach((h,i)=>{const u0=us[i]-0.025,u1=us[i]+0.025,v=base-h*0.9+0.04;
  path(poly([G(u0,base-0.02),G(u0,v),G(u1,v),G(u1,base-0.02)]));fillGrad(90,['#F7A3CF','#E04595','#9A2A68']);stroke('#FFDCEE',0.8);glow('#E04595',80,5);
  path(poly([G(u0,v),G(u1,v),G(u1,v+0.02),G(u0,v+0.02)]));fill('#FFFFFF');stroke(null);op(50);});
 const bp=G(0.83,base-0.02);
-const id='prop-probability-screen';
+const id=flat?'screen-probability':'prop-probability-screen';
 const layers=[['screen','The steel-framed dark monitor in three-quarter view with the dim route and the empty axes of the small chart.'],['heat','The soft magenta heat spots over the route where the object may be.'],['spot','The bright most-likely spot on the route, at its updated place.'],['bars','The magenta bar chart, four bars rising.']];
-const recipe=finish(id,'A steel-framed monitor in three-quarter view, as in the probability poster: a route with soft magenta heat spots, one bright most-likely spot, and a small magenta bar chart. Layers: screen, heat, spot, bars.',['probability-screen'],layers);
+const recipe=finish(id,flat?"Only what the glass of the probability monitor shows, flat and square with no frame, the content of its prop. Layers: screen, heat, spot, bars.":'A steel-framed monitor in three-quarter view, as in the probability poster: a route with soft magenta heat spots, one bright most-likely spot, and a small magenta bar chart. Layers: screen, heat, spot, bars.',['probability-screen'],flat?layers.map(([l,t])=>[l,t.replace('The steel-framed dark monitor in three-quarter view with','The flat dark glass with')]):layers);
 return recipe;
 }
 
-function recipes(){return [routeScreen(),rulesScreen(),probabilityScreen()];}
+function recipes(){return [routeScreen(),rulesScreen(),probabilityScreen(),routeScreen(true),rulesScreen(true),probabilityScreen(true)];}
 return recipes();
 }
 
@@ -735,9 +796,12 @@ const stroke=(c,w=1,cap='round')=>{if(c===null)p('paint.setStroke',{none:true});
 const op=o=>p('transparency.set',{opacity:o});
 const glow=(color,opacity,blur)=>p('effect.apply',{effect:'stylize.outerGlow',params:{color,opacity,blur}});
 const blur=r=>p('effect.apply',{effect:'blur.gaussian',params:{radius:r}});
-const path=(d,f,s,w,extra)=>{p('path.create',{d});fill(f);stroke(s,w);extra&&extra();};
-const rect=(x,y,w,h,r,f,s,sw,extra)=>{p('shape.rectangle',{x,y,width:w,height:h,radius:r});fill(f);stroke(s,sw);extra&&extra();};
-const ell=(x,y,w,h,f,s,sw,extra)=>{p('shape.ellipse',{x,y,width:w,height:h});fill(f);stroke(s,sw);extra&&extra();};
+let TX={sx:1,sy:1,cx:0,cy:0,ox:0,oy:0};
+const tx=x=>(x-TX.cx)*TX.sx+TX.ox,ty=y=>(y-TX.cy)*TX.sy+TX.oy;
+const trd=d=>{let o='',i=0,t=d.match(/[A-Za-z]|-?\d*\.?\d+/g);for(const k of t){if(/[A-Za-z]/.test(k)){o+=k;i=0;}else{o+=(i%2?ty(+k):tx(+k)).toFixed(2)+' ';i++;}}return o.trim();};
+const path=(d,f,s,w,extra)=>{p('path.create',{d:trd(d)});fill(f);stroke(s,w);extra&&extra();};
+const rect=(x,y,w,h,r,f,s,sw,extra)=>{p('shape.rectangle',{x:tx(x),y:ty(y),width:w*TX.sx,height:h*TX.sy,radius:r*TX.sx});fill(f);stroke(s,sw);extra&&extra();};
+const ell=(x,y,w,h,f,s,sw,extra)=>{p('shape.ellipse',{x:tx(x),y:ty(y),width:w*TX.sx,height:h*TX.sy});fill(f);stroke(s,sw);extra&&extra();};
 const layer=n=>p('layer.new',{name:n,top:true});
 const start=(n,w,h)=>{S.length=0;p('file.new',{name:n,width:w,height:h,units:'Pixels',backgroundContents:'transparent',created:1767225600});};
 let OUT=[];
@@ -879,6 +943,110 @@ types('prop-tracking-screen','Prop: a tracking monitor drafting a reply','A moni
  [['screen','still'],['node-1','n1'],['node-2','n2'],['node-3','n3'],['reply-1','r1'],['reply-2','r2'],['reply-3','r3'],['reply-4','r4']],
  {label:'Record nodes light top to bottom, then the reply types in',seconds:3.6,keys:keys(J,[[0,1,0,0,0,0,0,0,0],[0.08,1,0,0,0,0,0,0,0],[0.18,1,1,0,0,0,0,0,0],[0.3,1,1,1,0,0,0,0,0],[0.42,1,1,1,1,0,0,0,0],[0.52,1,1,1,1,1,0,0,0],[0.64,1,1,1,1,1,1,0,0],[0.76,1,1,1,1,1,1,1,0],[0.88,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1]])});
 }
+
+// ================= front-on screens (320 x 200, no frame)
+{start('screen-xray',320,200);TX={sx:1,sy:1,cx:0,cy:0,ox:0,oy:0};
+layer('panel');
+rect(0,0,320,200,0,lin(90,'#0A1A33','#060C1C'),null,0);
+rect(0,0,320,70,0,'#8FE6FA',null,0,()=>{op(5);blur(10)});
+rect(30,40,260,146,16,lin(90,'#0F3A66','#071A38'),'#22C7F0',1.6,()=>glow('#22C7F0',40,5));
+path('M126 40L126 24Q126 20 130 20L190 20Q194 20 194 24L194 40',null,'#22C7F0',2.2,()=>glow('#22C7F0',40,4));
+rect(30,40,260,146,16,null,'#8FE6FA',0.7,()=>op(60));
+rect(42,52,236,122,9,null,'#22C7F0',0.8,()=>op(40));
+path('M62 178L62 190M258 178L258 190',null,'#22C7F0',3);
+layer('contents');
+TX={sx:1.2,sy:1.25,cx:42,cy:58,ox:62,oy:56};
+const G=()=>glow('#22C7F0',85,6);
+path('M52 70L72 62Q85 70 98 62L118 70L128 100L116 104L112 98L112 146L58 146L58 98L54 104L42 100Z',lin(90,'#1B6FB5','#0B3F77'),'#8FE6FA',1.6,G);
+path('M72 62Q85 80 98 62',null,'#C9F6FF',1.4);
+path('M85 78L85 146M78 100L92 100M78 112L92 112M78 124L92 124',null,'#8FE6FA',0.8,()=>op(70));
+path('M140 64L152 58Q162 64 172 58L184 64L192 84L184 88L182 84L182 112L142 112L142 84L140 88L132 84Z',lin(90,'#1B6FB5','#0B3F77'),'#8FE6FA',1.6,G);
+path('M152 58Q162 72 172 58',null,'#C9F6FF',1.4);
+path('M138 140Q140 124 152 122L164 130Q176 134 192 138Q208 142 208 150Q208 154 202 154L144 154Q138 154 138 150Z',lin(90,'#1B6FB5','#0B3F77'),'#8FE6FA',1.6,G);
+path('M142 148L206 148M158 132L162 138M166 135L170 141M174 138L178 144',null,'#C9F6FF',1.1);
+ell(48,60,90,70,'#22C7F0',null,0,()=>{op(10);blur(14)});
+TX={sx:1,sy:1,cx:0,cy:0,ox:0,oy:0};
+layer('scanline');
+rect(8,12,304,4,2,'#C9F6FF',null,0,()=>{glow('#22C7F0',100,10)});
+rect(8,8,304,12,6,'#22C7F0',null,0,()=>{op(30);blur(6)});
+save('screen-xray','Front-on glass of an x-ray screen: the suitcase outline, shirts and shoe in blue light and a cyan scan line drawn at the top; no frame. Layers panel, contents and scanline.',['xray-suitcase'],
+ [['panel','Dark glass with the suitcase\'s faint outline.'],['contents','Bright x-ray outlines of two shirts and a shoe.'],['scanline','Cyan scan line with soft glow, at the top where the sweep starts.']]);}
+
+{start('screen-detection',320,200);TX={sx:1,sy:1,cx:0,cy:0,ox:0,oy:0};
+layer('panel');
+rect(0,0,320,200,0,lin(90,'#0A1A33','#060C1C'),null,0);
+path('M0 160Q80 136 160 150T320 140L320 200L0 200Z',lin(0,'#E04595','#6A3AC8'),null,0,()=>{op(30);blur(6)});
+rect(0,0,320,60,0,'#8FE6FA',null,0,()=>{op(6);blur(8)});
+TX={sx:1.25,sy:1.25,cx:131,cy:100,ox:160,oy:100};
+// suitcase
+ell(56,142,160,16,'#000000',null,0,()=>{op(55);blur(6)});
+// right side face (dark)
+path('M192 84L204 64Q210 60 210 68L210 124Q210 130 204 136L192 148Z',lin(0,'#C9931A','#6E4A0B'),null);
+// top face (lit)
+path('M66 84Q60 84 66 77L84 62Q88 58 94 58L198 58Q208 58 204 66L192 80Q190 84 184 84Z',lin(90,'#FFE98F','#FAD24C'),null);
+for(const x of [92,112,132,152,172])path(`M${x} 60L${x-12} 82`,null,'#B8820F',1.3,()=>op(55));
+// front face
+rect(62,82,130,66,9,lin(90,'#FCDA5C','#EDB927','#C9931A'),null,0);
+for(const x of [76,92,108,124,140,156,172]){path(`M${x} 88L${x} 142`,null,'#8A610F',2,()=>op(35));path(`M${x+2} 88L${x+2} 142`,null,'#FFF3B0',1,()=>op(45));}
+// side ribs
+for(const [x,y1,y2] of [[196,82,142],[202,78,134]])path(`M${x} ${y1}L${x} ${y2}`,null,'#8A610F',1.4,()=>op(40));
+// navy strap round the middle (front + side)
+path('M62 104L192 104L208 86L208 94L192 112L62 112Z',lin(90,'#3A4766','#1B2440','#141A2E'),null);
+path('M62 105L192 105L207 88',null,'#7482A0',0.8,()=>op(70));
+// handle
+path('M122 60Q122 44 135 44Q148 44 148 60',null,'#141A2E',6,()=>{});
+path('M123 58Q123 47 135 47Q147 47 147 58',null,'#5B6A8C',1.6,()=>op(90));
+// side carry handle on the left end
+rect(52,110,10,18,4,lin(0,'#3A4766','#141A2E'),null,0);
+// gloss
+path('M70 88L116 88L86 142L70 142Z','#FFFFFF',null,0,()=>{op(16);blur(3)});
+path('M64 84L190 84',null,'#FFF8CC',1.4,()=>op(80));
+ell(76,90,44,7,'#FFFFFF',null,0,()=>{op(28);blur(3)});
+// wheels
+rect(66,142,16,10,4,lin(90,'#3A4766','#0A0F1E'),null,0);rect(172,142,16,10,4,lin(90,'#3A4766','#0A0F1E'),null,0);
+rect(196,138,10,8,3,lin(90,'#2A3350','#0A0F1E'),null,0);
+path('M70 144L78 144M176 144L184 144',null,'#8FA0C4',1,()=>op(70));
+// tag string and tag
+path('M146 56Q166 70 182 95',null,'#F4F6FF',1.2,()=>op(85));
+path('M172 96L190 94L194 142L176 144Z',lin(0,'#FFFFFF','#DDE4F5'),'#9AA8C8',0.6,()=>p('effect.apply',{effect:'stylize.dropShadow',params:{opacity:45,x:2,y:3,blur:3,color:'#000000'}}));
+path('M176 112L192 110.5M176 124L192 122.5',null,'#E04595',4);
+path('M177 104L188 103M177 132L190 130.5M177 138L186 137',null,'#9AA8C8',1.2);
+// magenta rim from the brackets' light
+path('M210 68L210 124Q210 130 204 136L192 148',null,'#E04595',1.6,()=>{glow('#E04595',80,5);op(80)});
+path('M204 64Q208 60 210 68',null,'#F7A3CF',1.2,()=>{op(80)});
+path('M62 90L62 140',null,'#E04595',1,()=>{op(40)});
+TX={sx:1,sy:1,cx:0,cy:0,ox:0,oy:0};
+layer('brackets');
+const B2=()=>glow('#E04595',90,6);
+const bd='M30 50L30 22L58 22M262 22L290 22L290 50M30 150L30 178L58 178M262 178L290 178L290 150';
+path('M30 50L30 22L58 22',null,'#F7A3CF',2.8,B2);path('M262 22L290 22L290 50',null,'#F7A3CF',2.8,B2);
+path('M30 150L30 178L58 178',null,'#F7A3CF',2.8,B2);path('M262 178L290 178L290 150',null,'#F7A3CF',2.8,B2);
+path(bd,null,'#FFDCEE',0.9);
+layer('lock');
+rect(24,16,272,168,6,null,'#E04595',6,()=>{op(55);blur(7)});
+rect(30,22,260,156,4,'#E04595',null,0,()=>{op(10);blur(10)});
+save('screen-detection','Front-on glass of a detection screen: the yellow suitcase with its tag, four pink corner brackets and a pink lock glow; no frame. Layers panel, brackets and lock.',['detection-screen'],
+ [['panel','Dark glass with the yellow suitcase and its tag.'],['brackets','Four pink corner brackets round the suitcase.'],['lock','Pink glow round the brackets when the detection locks.']]);}
+
+{start('screen-tracking',320,200);TX={sx:1,sy:1,cx:0,cy:0,ox:0,oy:0};
+layer('screen');
+rect(0,0,320,200,0,lin(90,'#0A1A33','#060C1C'),null,0);
+rect(10,10,300,180,6,null,'#22C7F0',0.7,()=>op(45));
+rect(18,18,112,164,6,'#0E2A55','#22C7F0',1);
+rect(56,28,36,26,5,'#E8EEFF',null,0);path('M66 28L66 23L82 23L82 28',null,'#E8EEFF',2.4);path('M56 40L92 40',null,'#7482A0',1.2);
+path('M74 66L74 170',null,'#3A6FB5',2.4);
+for(const y of [92,122,152]){ell(66,y-8,16,16,'#0A1A33','#3A6FB5',1.8);
+ path(`M94 ${y-4}L122 ${y-4}`,null,'#3A5A8A',3);path(`M94 ${y+6}L112 ${y+6}`,null,'#3A5A8A',3);}
+path('M148 32Q148 28 152 28L304 28Q308 28 308 32L308 142Q308 146 304 146L274 146L290 172L248 146L152 146Q148 146 148 142Z',lin(90,'#2B4A7C','#1A3358'),'#8FB0E8',1.4);
+for(const [n,y] of [[1,92],[2,122],[3,152]]){
+ layer('node-'+n);
+ ell(66,y-8,16,16,lin(90,'#C9F6FF','#22C7F0'),'#8FE6FA',1.8,()=>glow('#22C7F0',90,6));
+ path(`M94 ${y-4}L122 ${y-4}`,null,'#E8EEFF',3,()=>glow('#8FE6FA',50,3));path(`M94 ${y+6}L112 ${y+6}`,null,'#C9D1E2',3);
+ if(n<3)path(`M74 ${y+8}L74 ${y+22}`,null,'#8FE6FA',2.4,()=>glow('#22C7F0',80,4));
+}
+for(const [n,y,x2] of [[1,52,292],[2,76,292],[3,100,292],[4,124,236]]){layer('reply-'+n);path(`M164 ${y}L${x2} ${y}`,null,'#E8EEFF',5,()=>glow('#8FE6FA',40,3));}
+save('screen-tracking','Front-on glass of a tracking monitor: a bag icon over a three-node timeline with records, beside a speech bubble of four reply lines; no frame. Layers screen, node-1 to node-3, reply-1 to reply-4.',['tracking-screen'],
+ [['screen','Glass, timeline, dim nodes and the empty speech bubble.'],['node-1','First timeline node lit, with its record line.'],['node-2','Second timeline node lit, with its record line.'],['node-3','Third timeline node lit, with its record line.'],['reply-1','Reply line 1.'],['reply-2','Reply line 2.'],['reply-3','Reply line 3.'],['reply-4','Reply line 4, shorter.']]);}
 
 return OUT;
 }

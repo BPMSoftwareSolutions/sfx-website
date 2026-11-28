@@ -68,8 +68,8 @@ function rollerBelt(along, length, centre) {
 }
 /** The rails' light strips along a belt (they give light, so they glow and name no finish). */
 const railLights = (/** @type {'x' | 'z'} */ along, /** @type {number} */ length, /** @type {number} */ centre, /** @type {string} */ color) => (along === 'x'
-  ? [box([centre, 0.755, 0.495], [length, 0.012, 0.016], color, null, { glow: 0.9 }), box([centre, 0.755, -0.495], [length, 0.012, 0.016], color, null, { glow: 0.9 })]
-  : [box([0.495, 0.755, centre], [0.016, 0.012, length], color, null, { glow: 0.9 }), box([-0.495, 0.755, centre], [0.016, 0.012, length], color, null, { glow: 0.9 })]);
+  ? [box([centre, 0.757, 0.5], [length, 0.022, 0.03], color, null, { glow: 1 }), box([centre, 0.757, -0.5], [length, 0.022, 0.03], color, null, { glow: 1 }), box([centre, 0.68, 0.556], [length, 0.03, 0.012], color, null, { glow: 1 }), box([centre, 0.68, -0.556], [length, 0.03, 0.012], color, null, { glow: 1 })]
+  : [box([0.5, 0.757, centre], [0.03, 0.022, length], color, null, { glow: 1 }), box([-0.5, 0.757, centre], [0.03, 0.022, length], color, null, { glow: 1 }), box([0.556, 0.68, centre], [0.012, 0.03, length], color, null, { glow: 1 }), box([-0.556, 0.68, centre], [0.012, 0.03, length], color, null, { glow: 1 })]);
 
 /** The yellow hard-shell suitcase, standing on its wheels on a surface at height `y0`, its middle at x = 0. */
 function suitcase(/** @type {number} */ y0) {
@@ -80,7 +80,7 @@ function suitcase(/** @type {number} */ y0) {
     box([0, y, 0], [0.9, 0.62, 0.34], 'gold', 'gloss'),
     box([-0.33, y, 0.172], [0.018, 0.52, 0.01], RIB, 'gloss', { repeat: [7, [0.11, 0, 0]] }),
     box([-0.33, y, -0.172], [0.018, 0.52, 0.01], RIB, 'gloss', { repeat: [7, [0.11, 0, 0]] }),
-    box([0, y - 0.02, 0], [0.912, 0.08, 0.352], NAVY, 'matte'),
+    box([0, y - 0.02, 0], [0.916, 0.08, 0.364], NAVY, 'matte'),
     box([0, y + 0.37, 0], [0.26, 0.035, 0.06], 'dark', 'gasket'),
     box([-0.11, y + 0.34, 0], [0.035, 0.06, 0.05], 'dark', 'gasket', { repeat: [2, [0.22, 0, 0]] }),
     box([-0.465, y + 0.02, 0], [0.03, 0.2, 0.1], 'dark', 'gasket'),
@@ -199,6 +199,137 @@ types['fg-ready-gate'] = {
     },
   },
 };
+
+// The poster's monitors (the delayed-bag poster's six, each an AI technique): a display on a pole, its picture the 2D prop's content drawn front-on
+// for a screen (designs/infographic-layer/data/crafted/screen-<name>.json), one face for the glass and one for each layer that lights, a hair apart,
+// each lit face on a light joint of its own; what moves across the glass (a spot, a scan line, brackets) is a lit part of its own on its joint.
+const SCREEN = { w: 1.6, h: 1, y: 1.45, z: 0.0515 };
+/** Where a point of a screen's picture (its 320 × 200 document, y down) stands on the glass. */
+const onGlass = (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ z = SCREEN.z) => [round(-SCREEN.w / 2 + (SCREEN.w * u) / 320), round(SCREEN.y + SCREEN.h / 2 - (SCREEN.h * v) / 200), z];
+/** The monitor itself: a base, a pole, a bracket, the housing, the gloss bezel, the glass, the cyan light round its edge and a status lamp. */
+function monitorBody() {
+  const { w, h, y } = SCREEN, bw = 0.07;
+  return [
+    cyl([0, 0.02, -0.04], [0.32, 0.04, 0.32], 'dark', 'powder-coat'),
+    cyl([0, 0.046, -0.04], [0.3, 0.012, 0.3], 'metal', 'machined-aluminium'),
+    cyl([0, 0.475, -0.04], [0.035, 0.85, 0.035], 'metal', 'machined-aluminium'),
+    box([0, y - h / 2 - 0.02, -0.06], [0.22, 0.14, 0.05], 'slate', 'graphite-alloy'),
+    box([0, y, -0.01], [w + 2 * bw, h + 2 * bw, 0.1], 'dark', 'powder-coat'),
+    box([0, y + h / 2 + bw / 2, 0.045], [w + 2 * bw, bw, 0.012], 'dark', 'bezel'),
+    box([0, y - h / 2 - bw / 2, 0.045], [w + 2 * bw, bw, 0.012], 'dark', 'bezel'),
+    box([-w / 2 - bw / 2, y, 0.045], [bw, h, 0.012], 'dark', 'bezel'),
+    box([w / 2 + bw / 2, y, 0.045], [bw, h, 0.012], 'dark', 'bezel'),
+    box([0, y, 0.046], [w, h, 0.008], 'dark', 'gloss'),
+    box([0, y + h / 2 + bw, 0.052], [w + 2 * bw, 0.008, 0.006], 'ice', null, { glow: 0.8 }),
+    box([0, y - h / 2 - bw, 0.052], [w + 2 * bw, 0.008, 0.006], 'ice', null, { glow: 0.8 }),
+    box([-w / 2 - bw, y, 0.052], [0.008, h + 2 * bw, 0.006], 'ice', null, { glow: 0.8 }),
+    box([w / 2 + bw, y, 0.052], [0.008, h + 2 * bw, 0.006], 'ice', null, { glow: 0.8 }),
+    box([w / 2 + 0.01, y - h / 2 - bw / 2, 0.053], [0.03, 0.012, 0.006], 'ok', null, { glow: 1 }),
+  ];
+}
+/**
+ * A monitor type: its words, its picture (the screen recipe whose layers its faces wear), the faces lit by light joints in order, the joints that
+ * move lit parts across the glass, and its run.
+ * @param {{ label: string, meaning: string, art: string, base: string, lit: [string, string, string][], movers?: any[], run: { label: string, seconds: number, names: string[], rows: number[][] } }} o
+ *   lit: [face (the picture's layer), joint id, joint label]
+ */
+function monitor(o) {
+  const face = (/** @type {string} */ id, /** @type {number} */ i, /** @type {string | undefined} */ joint) => ({ id, at: [0, SCREEN.y, round(SCREEN.z + 0.0008 * i)], size: [SCREEN.w, SCREEN.h], ...(joint ? { joint } : {}), artwork: `${o.art}-${id}` });
+  return {
+    label: o.label,
+    meaning: o.meaning,
+    labelHeight: 2.2,
+    parts: monitorBody(),
+    faces: [face(o.base, 0), ...o.lit.map(([f, j], i) => face(f, i + 1, j))],
+    rig: {
+      // Each lit layer has its indicator lamp on the bezel below the glass, lighting with it.
+      joints: [...o.lit.map(([, id, label], i) => J(id, label, 'light', { min: 0, max: 1, home: 1, parts: [
+        box([-SCREEN.w / 2 + 0.06 + 0.07 * i, SCREEN.y - SCREEN.h / 2 - 0.035, 0.054], [0.03, 0.012, 0.006], 'ice', null, { glow: 1 }),
+      ] })), ...(o.movers ?? [])],
+      actions: { run: { label: o.run.label, seconds: o.run.seconds, keys: keys(o.run.names, o.run.rows) } },
+    },
+  };
+}
+
+types['fg-route-screen'] = monitor({
+  label: 'Route monitor (search)',
+  meaning: 'Search: a display on a pole where the route to the gate lights stretch by stretch until it reaches the plane.',
+  art: 'screen-route', base: 'screen',
+  lit: [['route-1', 'r1', 'The first stretch lights'], ['route-2', 'r2', 'The second stretch lights'], ['route-3', 'r3', 'The third stretch lights'], ['plane', 'arrive', 'The plane is reached']],
+  run: { label: 'The route lights to the plane', seconds: 3.6, names: ['r1', 'r2', 'r3', 'arrive'],
+    rows: [[0, 0, 0, 0, 0], [0.08, 0.3, 0, 0, 0], [0.22, 1, 0, 0, 0], [0.3, 1, 0.3, 0, 0], [0.44, 1, 1, 0, 0], [0.52, 1, 1, 0.3, 0], [0.68, 1, 1, 1, 0.1], [0.76, 1, 1, 1, 1], [0.82, 1, 1, 1, 0.55], [0.9, 1, 1, 1, 1], [1, 1, 1, 1, 1]] },
+});
+
+types['fg-rules-screen'] = monitor({
+  label: 'Rules monitor (logic)',
+  meaning: 'Logic: a display on a pole checking which routing rules apply, each row evaluated in turn: a check, a check, a cross.',
+  art: 'screen-rules', base: 'screen',
+  lit: [['result-1', 'row1', 'The first rule applies'], ['result-2', 'row2', 'The second rule applies'], ['result-3', 'row3', 'The third rule does not']],
+  run: { label: 'Each rule is checked in turn', seconds: 3, names: ['row1', 'row2', 'row3'],
+    rows: [[0, 0, 0, 0], [0.2, 0, 0, 0], [0.26, 1, 0, 0], [0.31, 0.6, 0, 0], [0.36, 1, 0, 0], [0.54, 1, 0, 0], [0.6, 1, 1, 0], [0.65, 1, 0.6, 0], [0.7, 1, 1, 0], [0.82, 1, 1, 0], [0.88, 1, 1, 1], [0.93, 1, 1, 0.6], [1, 1, 1, 1]] },
+});
+
+// The most likely place, a lit spot on the glass that moves down the route's lane to its new place after the scan.
+const spotAt = onGlass(192, 160, SCREEN.z + 0.006);
+types['fg-probability-screen'] = monitor({
+  label: 'Probability monitor',
+  meaning: 'Probability: a display on a pole where, after a scan, the heat pulses, the likely spot moves to its new place and the bars update.',
+  art: 'screen-probability', base: 'screen',
+  lit: [['heat', 'pulse', 'The heat pulses'], ['bars', 'update', 'The bars update']],
+  movers: [J('spot', 'The likely spot moves', 'prismatic', { axis: 'y', at: spotAt, min: -0.01, max: 0.17, home: 0, parts: [
+    P('sphere', spotAt, [0.032, 0.032, 0.012], 'white', null, { glow: 1 }),
+    P('sphere', spotAt, [0.06, 0.06, 0.008], 'orchid', null, { glow: 0.6 }),
+  ] })],
+  run: { label: 'The likely spot moves after the scan', seconds: 3.6, names: ['pulse', 'update', 'spot'],
+    rows: [[0, 1, 1, 0.16], [0.12, 0.3, 1, 0.16], [0.24, 1, 1, 0.16], [0.36, 0.4, 1, 0.16], [0.48, 1, 0.5, 0.16], [0.6, 0.7, 0.35, 0.1], [0.74, 0.9, 0.7, -0.008], [0.84, 1, 1, 0], [1, 1, 1, 0]] },
+});
+
+// The x-ray's scan line: a lit bar and its picture riding a slide down the glass, shown only while it sweeps.
+const lineAt = onGlass(160, 14, SCREEN.z + 0.004);
+types['fg-xray-scan'] = monitor({
+  label: 'X-ray monitor (classification)',
+  meaning: "Classification: a display on a pole where a scan line sweeps down the bag's x-ray and the contents light up behind it, ready to label.",
+  art: 'screen-xray', base: 'panel',
+  lit: [['contents', 'lit', 'The contents light up']],
+  movers: [
+    // A cursor slides down the bezel's left edge as the line sweeps; the line, lit only while it sweeps, reaches across the glass from it.
+    J('sweep', 'The scan line sweeps down', 'prismatic', { axis: 'y', at: lineAt, min: -0.86, max: 0, home: 0, parts: [box([-SCREEN.w / 2 - 0.035, lineAt[1], 0.055], [0.03, 0.03, 0.008], 'ice', null, { glow: 1 })] }),
+    J('line', 'The scan line shows', 'light', { parent: 'sweep', min: 0, max: 1, home: 0, parts: [box([-0.035, lineAt[1], lineAt[2]], [SCREEN.w + 0.07, 0.012, 0.004], 'ice', null, { glow: 1 })] }),
+  ],
+  run: { label: 'The scan line sweeps the contents', seconds: 3, names: ['lit', 'sweep', 'line'],
+    rows: [[0, 0.05, 0, 0], [0.06, 0.05, 0, 1], [0.3, 0.35, -0.3, 1], [0.5, 0.65, -0.52, 1], [0.7, 0.9, -0.74, 1], [0.82, 1, -0.85, 1], [0.9, 1, -0.85, 0], [0.96, 1, 0, 0], [1, 1, 0, 0]] },
+});
+types['fg-xray-scan'].faces.push({ id: 'scanline', at: [0, SCREEN.y, round(SCREEN.z + 0.004)], size: [SCREEN.w, SCREEN.h], joint: 'line', artwork: 'screen-xray-scanline' });
+
+// The detection's brackets: four lit corners on the glass, the left pair and the right pair sliding in on the bag from wide, then locking.
+/** A bracket corner at a point of the picture, its two arms reaching in toward the bag (sx, sy: which way each arm runs, in the picture's units). */
+const corner = (/** @type {number} */ u, /** @type {number} */ v, /** @type {number} */ sx, /** @type {number} */ sy) => {
+  const [x, y, z] = onGlass(u, v, SCREEN.z + 0.006), arm = 0.13, t = 0.016;
+  return [box([x + (sx * arm) / 2, y, z], [arm, t, 0.006], 'orchid', null, { glow: 1 }), box([x, y - (sy * arm) / 2, z], [t, arm, 0.006], 'orchid', null, { glow: 1 })];
+};
+types['fg-detection-screen'] = monitor({
+  label: 'Detection monitor (neural net)',
+  meaning: 'Neural networks: a display on a pole where the corner brackets close in on the bag in the camera frame and lock on.',
+  art: 'screen-detection', base: 'panel',
+  lit: [['lock', 'locked', 'The detection locks']],
+  movers: [
+    J('left', 'The left brackets close in', 'prismatic', { axis: 'x', at: onGlass(30, 100, SCREEN.z + 0.006), min: -0.22, max: 0.02, home: 0, parts: [...corner(30, 22, 1, 1), ...corner(30, 178, 1, -1)] }),
+    J('right', 'The right brackets close in', 'prismatic', { axis: '-x', at: onGlass(290, 100, SCREEN.z + 0.006), min: -0.22, max: 0.02, home: 0, parts: [...corner(290, 22, -1, 1), ...corner(290, 178, -1, -1)] }),
+  ],
+  run: { label: 'The brackets close in and lock', seconds: 2.6, names: ['left', 'right', 'locked'],
+    rows: [[0, -0.2, -0.2, 0], [0.45, 0.02, 0.02, 0], [0.6, -0.01, -0.01, 0], [0.68, 0, 0, 0.9], [0.8, 0, 0, 0.3], [0.9, 0, 0, 0.8], [1, 0, 0, 1]] },
+});
+
+types['fg-tracking-screen'] = monitor({
+  label: 'Tracking monitor (language model)',
+  meaning: "Language models: a display on a pole where the bag's tracking record lights step by step, then a reply is drafted from it line by line.",
+  art: 'screen-tracking', base: 'screen',
+  lit: [['node-1', 'n1', 'The first record lights'], ['node-2', 'n2', 'The second record lights'], ['node-3', 'n3', 'The third record lights'],
+    ['reply-1', 'r1', 'The first line is drafted'], ['reply-2', 'r2', 'The second line is drafted'], ['reply-3', 'r3', 'The third line is drafted'], ['reply-4', 'r4', 'The fourth line is drafted']],
+  run: { label: 'The record lights, the reply is drafted', seconds: 3.6, names: ['n1', 'n2', 'n3', 'r1', 'r2', 'r3', 'r4'],
+    rows: [[0, 0, 0, 0, 0, 0, 0, 0], [0.08, 0, 0, 0, 0, 0, 0, 0], [0.18, 1, 0, 0, 0, 0, 0, 0], [0.3, 1, 1, 0, 0, 0, 0, 0], [0.42, 1, 1, 1, 0, 0, 0, 0], [0.52, 1, 1, 1, 1, 0, 0, 0],
+      [0.64, 1, 1, 1, 1, 1, 0, 0], [0.76, 1, 1, 1, 1, 1, 1, 0], [0.88, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1]] },
+});
 
 const dir = process.argv[2] ?? path.join(HERE, '../data/objects');
 fs.mkdirSync(dir, { recursive: true });

@@ -235,31 +235,61 @@
      "mesh": "box",
      "at": [
       0,
-      0.755,
-      0.495
+      0.757,
+      0.5
      ],
      "size": [
       3.2,
-      0.012,
-      0.016
+      0.022,
+      0.03
      ],
      "color": "ice",
-     "glow": 0.9
+     "glow": 1
     },
     {
      "mesh": "box",
      "at": [
       0,
-      0.755,
-      -0.495
+      0.757,
+      -0.5
      ],
      "size": [
       3.2,
-      0.012,
-      0.016
+      0.022,
+      0.03
      ],
      "color": "ice",
-     "glow": 0.9
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.68,
+      0.556
+     ],
+     "size": [
+      3.2,
+      0.03,
+      0.012
+     ],
+     "color": "ice",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.68,
+      -0.556
+     ],
+     "size": [
+      3.2,
+      0.03,
+      0.012
+     ],
+     "color": "ice",
+     "glow": 1
     }
    ],
    "rig": {
@@ -415,9 +445,9 @@
          0
         ],
         "size": [
-         0.912,
+         0.916,
          0.08,
-         0.352
+         0.364
         ],
         "color": {
          "mix": [
@@ -1187,32 +1217,62 @@
        {
         "mesh": "box",
         "at": [
-         0.495,
-         0.755,
+         0.5,
+         0.757,
          -0.1
         ],
         "size": [
-         0.016,
-         0.012,
+         0.03,
+         0.022,
          3
         ],
         "color": "ok",
-        "glow": 0.9
+        "glow": 1
        },
        {
         "mesh": "box",
         "at": [
-         -0.495,
-         0.755,
+         -0.5,
+         0.757,
          -0.1
         ],
         "size": [
-         0.016,
-         0.012,
+         0.03,
+         0.022,
          3
         ],
         "color": "ok",
-        "glow": 0.9
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.556,
+         0.68,
+         -0.1
+        ],
+        "size": [
+         0.012,
+         0.03,
+         3
+        ],
+        "color": "ok",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.556,
+         0.68,
+         -0.1
+        ],
+        "size": [
+         0.012,
+         0.03,
+         3
+        ],
+        "color": "ok",
+        "glow": 1
        },
        {
         "mesh": "box",
@@ -1749,6 +1809,3054 @@
          "green": 1,
          "left": -75,
          "right": 75
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-route-screen": {
+   "label": "Route monitor (search)",
+   "meaning": "Search: a display on a pole where the route to the gate lights stretch by stretch until it reaches the plane.",
+   "labelHeight": 2.2,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.02,
+      -0.04
+     ],
+     "size": [
+      0.32,
+      0.04,
+      0.32
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.046,
+      -0.04
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.3
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.475,
+      -0.04
+     ],
+     "size": [
+      0.035,
+      0.85,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.93,
+      -0.06
+     ],
+     "size": [
+      0.22,
+      0.14,
+      0.05
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      -0.01
+     ],
+     "size": [
+      1.74,
+      1.14,
+      0.1
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.985,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.915,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      0.046
+     ],
+     "size": [
+      1.6,
+      1,
+      0.008
+     ],
+     "color": "dark",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.02,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.88,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.81,
+      0.915,
+      0.053
+     ],
+     "size": [
+      0.03,
+      0.012,
+      0.006
+     ],
+     "color": "ok",
+     "glow": 1
+    }
+   ],
+   "faces": [
+    {
+     "id": "screen",
+     "at": [
+      0,
+      1.45,
+      0.0515
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "artwork": "screen-route-screen"
+    },
+    {
+     "id": "route-1",
+     "at": [
+      0,
+      1.45,
+      0.0523
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "r1",
+     "artwork": "screen-route-route-1"
+    },
+    {
+     "id": "route-2",
+     "at": [
+      0,
+      1.45,
+      0.0531
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "r2",
+     "artwork": "screen-route-route-2"
+    },
+    {
+     "id": "route-3",
+     "at": [
+      0,
+      1.45,
+      0.0539
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "r3",
+     "artwork": "screen-route-route-3"
+    },
+    {
+     "id": "plane",
+     "at": [
+      0,
+      1.45,
+      0.0547
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "arrive",
+     "artwork": "screen-route-plane"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "r1",
+      "label": "The first stretch lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.74,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "r2",
+      "label": "The second stretch lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.67,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "r3",
+      "label": "The third stretch lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.6,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "arrive",
+      "label": "The plane is reached",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.53,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The route lights to the plane",
+      "seconds": 3.6,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "r1": 0,
+         "r2": 0,
+         "r3": 0,
+         "arrive": 0
+        }
+       },
+       {
+        "at": 0.08,
+        "joints": {
+         "r1": 0.3,
+         "r2": 0,
+         "r3": 0,
+         "arrive": 0
+        }
+       },
+       {
+        "at": 0.22,
+        "joints": {
+         "r1": 1,
+         "r2": 0,
+         "r3": 0,
+         "arrive": 0
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "r1": 1,
+         "r2": 0.3,
+         "r3": 0,
+         "arrive": 0
+        }
+       },
+       {
+        "at": 0.44,
+        "joints": {
+         "r1": 1,
+         "r2": 1,
+         "r3": 0,
+         "arrive": 0
+        }
+       },
+       {
+        "at": 0.52,
+        "joints": {
+         "r1": 1,
+         "r2": 1,
+         "r3": 0.3,
+         "arrive": 0
+        }
+       },
+       {
+        "at": 0.68,
+        "joints": {
+         "r1": 1,
+         "r2": 1,
+         "r3": 1,
+         "arrive": 0.1
+        }
+       },
+       {
+        "at": 0.76,
+        "joints": {
+         "r1": 1,
+         "r2": 1,
+         "r3": 1,
+         "arrive": 1
+        }
+       },
+       {
+        "at": 0.82,
+        "joints": {
+         "r1": 1,
+         "r2": 1,
+         "r3": 1,
+         "arrive": 0.55
+        }
+       },
+       {
+        "at": 0.9,
+        "joints": {
+         "r1": 1,
+         "r2": 1,
+         "r3": 1,
+         "arrive": 1
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "r1": 1,
+         "r2": 1,
+         "r3": 1,
+         "arrive": 1
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-rules-screen": {
+   "label": "Rules monitor (logic)",
+   "meaning": "Logic: a display on a pole checking which routing rules apply, each row evaluated in turn: a check, a check, a cross.",
+   "labelHeight": 2.2,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.02,
+      -0.04
+     ],
+     "size": [
+      0.32,
+      0.04,
+      0.32
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.046,
+      -0.04
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.3
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.475,
+      -0.04
+     ],
+     "size": [
+      0.035,
+      0.85,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.93,
+      -0.06
+     ],
+     "size": [
+      0.22,
+      0.14,
+      0.05
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      -0.01
+     ],
+     "size": [
+      1.74,
+      1.14,
+      0.1
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.985,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.915,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      0.046
+     ],
+     "size": [
+      1.6,
+      1,
+      0.008
+     ],
+     "color": "dark",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.02,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.88,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.81,
+      0.915,
+      0.053
+     ],
+     "size": [
+      0.03,
+      0.012,
+      0.006
+     ],
+     "color": "ok",
+     "glow": 1
+    }
+   ],
+   "faces": [
+    {
+     "id": "screen",
+     "at": [
+      0,
+      1.45,
+      0.0515
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "artwork": "screen-rules-screen"
+    },
+    {
+     "id": "result-1",
+     "at": [
+      0,
+      1.45,
+      0.0523
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "row1",
+     "artwork": "screen-rules-result-1"
+    },
+    {
+     "id": "result-2",
+     "at": [
+      0,
+      1.45,
+      0.0531
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "row2",
+     "artwork": "screen-rules-result-2"
+    },
+    {
+     "id": "result-3",
+     "at": [
+      0,
+      1.45,
+      0.0539
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "row3",
+     "artwork": "screen-rules-result-3"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "row1",
+      "label": "The first rule applies",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.74,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "row2",
+      "label": "The second rule applies",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.67,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "row3",
+      "label": "The third rule does not",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.6,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Each rule is checked in turn",
+      "seconds": 3,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "row1": 0,
+         "row2": 0,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.2,
+        "joints": {
+         "row1": 0,
+         "row2": 0,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.26,
+        "joints": {
+         "row1": 1,
+         "row2": 0,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.31,
+        "joints": {
+         "row1": 0.6,
+         "row2": 0,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.36,
+        "joints": {
+         "row1": 1,
+         "row2": 0,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.54,
+        "joints": {
+         "row1": 1,
+         "row2": 0,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.6,
+        "joints": {
+         "row1": 1,
+         "row2": 1,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.65,
+        "joints": {
+         "row1": 1,
+         "row2": 0.6,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.7,
+        "joints": {
+         "row1": 1,
+         "row2": 1,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.82,
+        "joints": {
+         "row1": 1,
+         "row2": 1,
+         "row3": 0
+        }
+       },
+       {
+        "at": 0.88,
+        "joints": {
+         "row1": 1,
+         "row2": 1,
+         "row3": 1
+        }
+       },
+       {
+        "at": 0.93,
+        "joints": {
+         "row1": 1,
+         "row2": 1,
+         "row3": 0.6
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "row1": 1,
+         "row2": 1,
+         "row3": 1
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-probability-screen": {
+   "label": "Probability monitor",
+   "meaning": "Probability: a display on a pole where, after a scan, the heat pulses, the likely spot moves to its new place and the bars update.",
+   "labelHeight": 2.2,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.02,
+      -0.04
+     ],
+     "size": [
+      0.32,
+      0.04,
+      0.32
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.046,
+      -0.04
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.3
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.475,
+      -0.04
+     ],
+     "size": [
+      0.035,
+      0.85,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.93,
+      -0.06
+     ],
+     "size": [
+      0.22,
+      0.14,
+      0.05
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      -0.01
+     ],
+     "size": [
+      1.74,
+      1.14,
+      0.1
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.985,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.915,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      0.046
+     ],
+     "size": [
+      1.6,
+      1,
+      0.008
+     ],
+     "color": "dark",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.02,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.88,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.81,
+      0.915,
+      0.053
+     ],
+     "size": [
+      0.03,
+      0.012,
+      0.006
+     ],
+     "color": "ok",
+     "glow": 1
+    }
+   ],
+   "faces": [
+    {
+     "id": "screen",
+     "at": [
+      0,
+      1.45,
+      0.0515
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "artwork": "screen-probability-screen"
+    },
+    {
+     "id": "heat",
+     "at": [
+      0,
+      1.45,
+      0.0523
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "pulse",
+     "artwork": "screen-probability-heat"
+    },
+    {
+     "id": "bars",
+     "at": [
+      0,
+      1.45,
+      0.0531
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "update",
+     "artwork": "screen-probability-bars"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "pulse",
+      "label": "The heat pulses",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.74,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "update",
+      "label": "The bars update",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.67,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "spot",
+      "label": "The likely spot moves",
+      "type": "prismatic",
+      "axis": "y",
+      "at": [
+       0.16,
+       1.15,
+       0.057499999999999996
+      ],
+      "min": -0.01,
+      "max": 0.17,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0.16,
+         1.15,
+         0.0575
+        ],
+        "size": [
+         0.032,
+         0.032,
+         0.012
+        ],
+        "color": "white",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.16,
+         1.15,
+         0.0575
+        ],
+        "size": [
+         0.06,
+         0.06,
+         0.008
+        ],
+        "color": "orchid",
+        "glow": 0.6
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The likely spot moves after the scan",
+      "seconds": 3.6,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "pulse": 1,
+         "update": 1,
+         "spot": 0.16
+        }
+       },
+       {
+        "at": 0.12,
+        "joints": {
+         "pulse": 0.3,
+         "update": 1,
+         "spot": 0.16
+        }
+       },
+       {
+        "at": 0.24,
+        "joints": {
+         "pulse": 1,
+         "update": 1,
+         "spot": 0.16
+        }
+       },
+       {
+        "at": 0.36,
+        "joints": {
+         "pulse": 0.4,
+         "update": 1,
+         "spot": 0.16
+        }
+       },
+       {
+        "at": 0.48,
+        "joints": {
+         "pulse": 1,
+         "update": 0.5,
+         "spot": 0.16
+        }
+       },
+       {
+        "at": 0.6,
+        "joints": {
+         "pulse": 0.7,
+         "update": 0.35,
+         "spot": 0.1
+        }
+       },
+       {
+        "at": 0.74,
+        "joints": {
+         "pulse": 0.9,
+         "update": 0.7,
+         "spot": -0.008
+        }
+       },
+       {
+        "at": 0.84,
+        "joints": {
+         "pulse": 1,
+         "update": 1,
+         "spot": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "pulse": 1,
+         "update": 1,
+         "spot": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-xray-scan": {
+   "label": "X-ray monitor (classification)",
+   "meaning": "Classification: a display on a pole where a scan line sweeps down the bag's x-ray and the contents light up behind it, ready to label.",
+   "labelHeight": 2.2,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.02,
+      -0.04
+     ],
+     "size": [
+      0.32,
+      0.04,
+      0.32
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.046,
+      -0.04
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.3
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.475,
+      -0.04
+     ],
+     "size": [
+      0.035,
+      0.85,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.93,
+      -0.06
+     ],
+     "size": [
+      0.22,
+      0.14,
+      0.05
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      -0.01
+     ],
+     "size": [
+      1.74,
+      1.14,
+      0.1
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.985,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.915,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      0.046
+     ],
+     "size": [
+      1.6,
+      1,
+      0.008
+     ],
+     "color": "dark",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.02,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.88,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.81,
+      0.915,
+      0.053
+     ],
+     "size": [
+      0.03,
+      0.012,
+      0.006
+     ],
+     "color": "ok",
+     "glow": 1
+    }
+   ],
+   "faces": [
+    {
+     "id": "panel",
+     "at": [
+      0,
+      1.45,
+      0.0515
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "artwork": "screen-xray-panel"
+    },
+    {
+     "id": "contents",
+     "at": [
+      0,
+      1.45,
+      0.0523
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "lit",
+     "artwork": "screen-xray-contents"
+    },
+    {
+     "id": "scanline",
+     "at": [
+      0,
+      1.45,
+      0.0555
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "line",
+     "artwork": "screen-xray-scanline"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "lit",
+      "label": "The contents light up",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.74,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "sweep",
+      "label": "The scan line sweeps down",
+      "type": "prismatic",
+      "axis": "y",
+      "at": [
+       0,
+       1.88,
+       0.055499999999999994
+      ],
+      "min": -0.86,
+      "max": 0,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.835,
+         1.88,
+         0.055
+        ],
+        "size": [
+         0.03,
+         0.03,
+         0.008
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "line",
+      "label": "The scan line shows",
+      "type": "light",
+      "parent": "sweep",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.035,
+         1.88,
+         0.0555
+        ],
+        "size": [
+         1.67,
+         0.012,
+         0.004
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The scan line sweeps the contents",
+      "seconds": 3,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "lit": 0.05,
+         "sweep": 0,
+         "line": 0
+        }
+       },
+       {
+        "at": 0.06,
+        "joints": {
+         "lit": 0.05,
+         "sweep": 0,
+         "line": 1
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "lit": 0.35,
+         "sweep": -0.3,
+         "line": 1
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "lit": 0.65,
+         "sweep": -0.52,
+         "line": 1
+        }
+       },
+       {
+        "at": 0.7,
+        "joints": {
+         "lit": 0.9,
+         "sweep": -0.74,
+         "line": 1
+        }
+       },
+       {
+        "at": 0.82,
+        "joints": {
+         "lit": 1,
+         "sweep": -0.85,
+         "line": 1
+        }
+       },
+       {
+        "at": 0.9,
+        "joints": {
+         "lit": 1,
+         "sweep": -0.85,
+         "line": 0
+        }
+       },
+       {
+        "at": 0.96,
+        "joints": {
+         "lit": 1,
+         "sweep": 0,
+         "line": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "lit": 1,
+         "sweep": 0,
+         "line": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-detection-screen": {
+   "label": "Detection monitor (neural net)",
+   "meaning": "Neural networks: a display on a pole where the corner brackets close in on the bag in the camera frame and lock on.",
+   "labelHeight": 2.2,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.02,
+      -0.04
+     ],
+     "size": [
+      0.32,
+      0.04,
+      0.32
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.046,
+      -0.04
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.3
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.475,
+      -0.04
+     ],
+     "size": [
+      0.035,
+      0.85,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.93,
+      -0.06
+     ],
+     "size": [
+      0.22,
+      0.14,
+      0.05
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      -0.01
+     ],
+     "size": [
+      1.74,
+      1.14,
+      0.1
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.985,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.915,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      0.046
+     ],
+     "size": [
+      1.6,
+      1,
+      0.008
+     ],
+     "color": "dark",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.02,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.88,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.81,
+      0.915,
+      0.053
+     ],
+     "size": [
+      0.03,
+      0.012,
+      0.006
+     ],
+     "color": "ok",
+     "glow": 1
+    }
+   ],
+   "faces": [
+    {
+     "id": "panel",
+     "at": [
+      0,
+      1.45,
+      0.0515
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "artwork": "screen-detection-panel"
+    },
+    {
+     "id": "lock",
+     "at": [
+      0,
+      1.45,
+      0.0523
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "locked",
+     "artwork": "screen-detection-lock"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "locked",
+      "label": "The detection locks",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.74,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "label": "The left brackets close in",
+      "type": "prismatic",
+      "axis": "x",
+      "at": [
+       -0.65,
+       1.45,
+       0.057499999999999996
+      ],
+      "min": -0.22,
+      "max": 0.02,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.585,
+         1.84,
+         0.0575
+        ],
+        "size": [
+         0.13,
+         0.016,
+         0.006
+        ],
+        "color": "orchid",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.65,
+         1.775,
+         0.0575
+        ],
+        "size": [
+         0.016,
+         0.13,
+         0.006
+        ],
+        "color": "orchid",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.585,
+         1.06,
+         0.0575
+        ],
+        "size": [
+         0.13,
+         0.016,
+         0.006
+        ],
+        "color": "orchid",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.65,
+         1.125,
+         0.0575
+        ],
+        "size": [
+         0.016,
+         0.13,
+         0.006
+        ],
+        "color": "orchid",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "label": "The right brackets close in",
+      "type": "prismatic",
+      "axis": "-x",
+      "at": [
+       0.65,
+       1.45,
+       0.057499999999999996
+      ],
+      "min": -0.22,
+      "max": 0.02,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.585,
+         1.84,
+         0.0575
+        ],
+        "size": [
+         0.13,
+         0.016,
+         0.006
+        ],
+        "color": "orchid",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.65,
+         1.775,
+         0.0575
+        ],
+        "size": [
+         0.016,
+         0.13,
+         0.006
+        ],
+        "color": "orchid",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.585,
+         1.06,
+         0.0575
+        ],
+        "size": [
+         0.13,
+         0.016,
+         0.006
+        ],
+        "color": "orchid",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.65,
+         1.125,
+         0.0575
+        ],
+        "size": [
+         0.016,
+         0.13,
+         0.006
+        ],
+        "color": "orchid",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The brackets close in and lock",
+      "seconds": 2.6,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "left": -0.2,
+         "right": -0.2,
+         "locked": 0
+        }
+       },
+       {
+        "at": 0.45,
+        "joints": {
+         "left": 0.02,
+         "right": 0.02,
+         "locked": 0
+        }
+       },
+       {
+        "at": 0.6,
+        "joints": {
+         "left": -0.01,
+         "right": -0.01,
+         "locked": 0
+        }
+       },
+       {
+        "at": 0.68,
+        "joints": {
+         "left": 0,
+         "right": 0,
+         "locked": 0.9
+        }
+       },
+       {
+        "at": 0.8,
+        "joints": {
+         "left": 0,
+         "right": 0,
+         "locked": 0.3
+        }
+       },
+       {
+        "at": 0.9,
+        "joints": {
+         "left": 0,
+         "right": 0,
+         "locked": 0.8
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "left": 0,
+         "right": 0,
+         "locked": 1
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-tracking-screen": {
+   "label": "Tracking monitor (language model)",
+   "meaning": "Language models: a display on a pole where the bag's tracking record lights step by step, then a reply is drafted from it line by line.",
+   "labelHeight": 2.2,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.02,
+      -0.04
+     ],
+     "size": [
+      0.32,
+      0.04,
+      0.32
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.046,
+      -0.04
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.3
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.475,
+      -0.04
+     ],
+     "size": [
+      0.035,
+      0.85,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.93,
+      -0.06
+     ],
+     "size": [
+      0.22,
+      0.14,
+      0.05
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      -0.01
+     ],
+     "size": [
+      1.74,
+      1.14,
+      0.1
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.985,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.915,
+      0.045
+     ],
+     "size": [
+      1.74,
+      0.07,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.835,
+      1.45,
+      0.045
+     ],
+     "size": [
+      0.07,
+      1,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.45,
+      0.046
+     ],
+     "size": [
+      1.6,
+      1,
+      0.008
+     ],
+     "color": "dark",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.02,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.88,
+      0.052
+     ],
+     "size": [
+      1.74,
+      0.008,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.87,
+      1.45,
+      0.052
+     ],
+     "size": [
+      0.008,
+      1.14,
+      0.006
+     ],
+     "color": "ice",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.81,
+      0.915,
+      0.053
+     ],
+     "size": [
+      0.03,
+      0.012,
+      0.006
+     ],
+     "color": "ok",
+     "glow": 1
+    }
+   ],
+   "faces": [
+    {
+     "id": "screen",
+     "at": [
+      0,
+      1.45,
+      0.0515
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "artwork": "screen-tracking-screen"
+    },
+    {
+     "id": "node-1",
+     "at": [
+      0,
+      1.45,
+      0.0523
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "n1",
+     "artwork": "screen-tracking-node-1"
+    },
+    {
+     "id": "node-2",
+     "at": [
+      0,
+      1.45,
+      0.0531
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "n2",
+     "artwork": "screen-tracking-node-2"
+    },
+    {
+     "id": "node-3",
+     "at": [
+      0,
+      1.45,
+      0.0539
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "n3",
+     "artwork": "screen-tracking-node-3"
+    },
+    {
+     "id": "reply-1",
+     "at": [
+      0,
+      1.45,
+      0.0547
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "r1",
+     "artwork": "screen-tracking-reply-1"
+    },
+    {
+     "id": "reply-2",
+     "at": [
+      0,
+      1.45,
+      0.0555
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "r2",
+     "artwork": "screen-tracking-reply-2"
+    },
+    {
+     "id": "reply-3",
+     "at": [
+      0,
+      1.45,
+      0.0563
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "r3",
+     "artwork": "screen-tracking-reply-3"
+    },
+    {
+     "id": "reply-4",
+     "at": [
+      0,
+      1.45,
+      0.0571
+     ],
+     "size": [
+      1.6,
+      1
+     ],
+     "joint": "r4",
+     "artwork": "screen-tracking-reply-4"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "n1",
+      "label": "The first record lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.74,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "n2",
+      "label": "The second record lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.67,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "n3",
+      "label": "The third record lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.6,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "r1",
+      "label": "The first line is drafted",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.53,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "r2",
+      "label": "The second line is drafted",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.46,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "r3",
+      "label": "The third line is drafted",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.39,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "r4",
+      "label": "The fourth line is drafted",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.32,
+         0.915,
+         0.054
+        ],
+        "size": [
+         0.03,
+         0.012,
+         0.006
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The record lights, the reply is drafted",
+      "seconds": 3.6,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "n1": 0,
+         "n2": 0,
+         "n3": 0,
+         "r1": 0,
+         "r2": 0,
+         "r3": 0,
+         "r4": 0
+        }
+       },
+       {
+        "at": 0.08,
+        "joints": {
+         "n1": 0,
+         "n2": 0,
+         "n3": 0,
+         "r1": 0,
+         "r2": 0,
+         "r3": 0,
+         "r4": 0
+        }
+       },
+       {
+        "at": 0.18,
+        "joints": {
+         "n1": 1,
+         "n2": 0,
+         "n3": 0,
+         "r1": 0,
+         "r2": 0,
+         "r3": 0,
+         "r4": 0
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "n1": 1,
+         "n2": 1,
+         "n3": 0,
+         "r1": 0,
+         "r2": 0,
+         "r3": 0,
+         "r4": 0
+        }
+       },
+       {
+        "at": 0.42,
+        "joints": {
+         "n1": 1,
+         "n2": 1,
+         "n3": 1,
+         "r1": 0,
+         "r2": 0,
+         "r3": 0,
+         "r4": 0
+        }
+       },
+       {
+        "at": 0.52,
+        "joints": {
+         "n1": 1,
+         "n2": 1,
+         "n3": 1,
+         "r1": 1,
+         "r2": 0,
+         "r3": 0,
+         "r4": 0
+        }
+       },
+       {
+        "at": 0.64,
+        "joints": {
+         "n1": 1,
+         "n2": 1,
+         "n3": 1,
+         "r1": 1,
+         "r2": 1,
+         "r3": 0,
+         "r4": 0
+        }
+       },
+       {
+        "at": 0.76,
+        "joints": {
+         "n1": 1,
+         "n2": 1,
+         "n3": 1,
+         "r1": 1,
+         "r2": 1,
+         "r3": 1,
+         "r4": 0
+        }
+       },
+       {
+        "at": 0.88,
+        "joints": {
+         "n1": 1,
+         "n2": 1,
+         "n3": 1,
+         "r1": 1,
+         "r2": 1,
+         "r3": 1,
+         "r4": 1
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "n1": 1,
+         "n2": 1,
+         "n3": 1,
+         "r1": 1,
+         "r2": 1,
+         "r3": 1,
+         "r4": 1
         }
        }
       ]

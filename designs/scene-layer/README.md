@@ -424,6 +424,16 @@ A scene can declare its background, key direction, fill light exposure and shado
 
 The design plays locally from its scene data.
 
+### Export an authored scene for YouTube
+
+From the repository root, set `CHROME` and `FILMCRAFT_CLI` to their local executables, then run the following command with a fresh output name.
+
+```sh
+node designs/scene-layer/scripts/video.mjs sovereignty-world "$HOME/Movies/Architectural Sovereignty.mp4"
+```
+
+The exporter films the WebGL canvas at 2560 × 1440 and 30 fps. Instrument displays stay in the picture. The MP4 includes chapter markers and narration. A separate English SRT supplies timed captions for YouTube. Each authored choice plays through its alternatives in order. The film gives each spoken line time to finish. The exporter uses Chrome WebCodecs for the picture and FFmpeg for audio and MP4 packaging. Pass `--work <dir>` to retain speech and picture checkpoints for a retry.
+
 ## Finishes: the station's surfaces on every part
 
 The owner, 2026-11-28, after the arm and Mars: “Let's make the other objects adopt the same realistic texture so that they don't look cartoonish.”
@@ -463,6 +473,19 @@ The library gained gloss and matte in a part's own tone, and solar glass.
 **What it costs:** 8 grain maps, 190 KB, cached by digest; a page loads only the grains its parts wear. A finished part reads each of its two maps three times per pixel. There are no estate reads or runs.
 
 **Not in the repository:** the station hull's model, `orbital-service-hardware`, was made by a Python script outside it (`/private/tmp/sfx-orbital-src/station.py`, with trimesh, PIL and scipy). The same is true of the arm's and Mars's conversions (`make.py`). Until they are brought in (AGENTS.md rule 19), those models cannot be made again from the repository.
+
+## The AI Techniques field guide's objects, in 3D
+
+The owner, 2026-11-28, on the sixteen moving props of the field guide's illustrated posters (the infographic layer's [In motion](../infographic-layer/README.md#in-motion-the-main-objects-redrawn-in-vectorcraft)): “make the props into 3D objects for the world scenes”.
+
+[Open the two](http://127.0.0.1:4180/designs/scene-layer/scenes/field-guide-objects) (this layer's server, design data). Each prop becomes a type of this layer's catalog (`data/objects/field-guide.json`, written by `scripts/field-guide-objects.mjs`), in the one part and rig grammar, every part wearing one of the finishes and only what gives light glowing, its `run` acting out what its 2D prop's run does:
+
+- **`fg-baggage-belt`**: a steel roller belt (graphite legs, a powder-coated bed, sixteen aluminium rollers, machined rails with cyan light strips) and the yellow hard-shell suitcase on its wheels (gloss shell and ribs, a matte navy strap, rubber handles), which rides in along the rollers to its stop, its bag tag swinging on the handle back as it sets off and forward as it stops.
+- **`fg-ready-gate`**: a machined-aluminium portal over a roller belt running through it, its sign, pillar strips and cabinet lamps red, then green with a check, as its two barred leaves swing open on their hinges toward the viewer, as the poster's stand. In 3D the leaves turn on their real hinges; the 2D prop had to slide them.
+
+**Two objects first** (AGENTS.md rule 7): the owner's two examples, `data/scenes/field-guide-objects.json` standing them under the station's light. The other fourteen (the scanner, the camera, the six screens, the barcode scanner, the box, the mailer, the motor, the thermal imager and the tablet) follow on the owner's word. A screen will wear its 2D prop's layers as artwork on its face, each lit layer on a face of its own.
+
+**What it costs:** 27 KB of object types for the two, 1.7 KB of scene; no artwork, no models. There are no estate reads or runs.
 
 ## What promotion moves
 
