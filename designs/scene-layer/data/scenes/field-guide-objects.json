@@ -2,20 +2,28 @@
  "$schema": "../../contracts/scene.draft.schema.json",
  "id": "field-guide-objects",
  "title": "The AI Techniques field guide's objects, in 3D",
- "about": "The field guide's objects made into 3D objects for world scenes, each wearing the layer's physical finishes and acting out what it does: a suitcase riding its roller belt, and the ready gate turning green and swinging open.",
+ "about": "The sixteen objects of the field guide's three illustrated posters as 3D objects for world scenes, each wearing the layer's physical finishes and acting out what it does, the camera holding each poster's objects in turn: the airport's belt, scanner and camera; its six monitors, one for each AI technique; the packing station; the workshop.",
  "source": {
-  "description": "The objects of the AI Techniques field guide's illustrated posters (designs/infographic-layer/data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters), made from their moving props (designs/infographic-layer/data/types/prop-baggage-belt.json and prop-ready-gate.json): the first two, for the owner to try before the rest are made."
+  "description": "The objects of the AI Techniques field guide's illustrated posters (designs/infographic-layer/data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters), made from their moving props (designs/infographic-layer/data/types/prop-*.json); the screens wear their pictures drawn front-on for a monitor's glass (designs/infographic-layer/data/crafted/screen-*.json)."
  },
  "objects": [
   "studio-floor",
   "fg-baggage-belt",
-  "fg-ready-gate",
+  "fg-baggage-scanner",
+  "fg-security-camera",
   "fg-route-screen",
   "fg-rules-screen",
   "fg-probability-screen",
   "fg-xray-scan",
   "fg-detection-screen",
-  "fg-tracking-screen"
+  "fg-tracking-screen",
+  "fg-ready-gate",
+  "fg-barcode-scanner",
+  "fg-parcel-box",
+  "fg-gold-mailer",
+  "fg-electric-motor",
+  "fg-thermal-camera",
+  "fg-diagnostic-tablet"
  ],
  "lighting": {
   "direction": [
@@ -45,9 +53,24 @@
  "background": "#030409",
  "views": [
   {
-   "id": "close",
-   "tilt": 66,
-   "azimuth": -18
+   "id": "south",
+   "tilt": 68,
+   "azimuth": -14
+  },
+  {
+   "id": "east",
+   "tilt": 68,
+   "azimuth": 76
+  },
+  {
+   "id": "north",
+   "tilt": 68,
+   "azimuth": 166
+  },
+  {
+   "id": "west",
+   "tilt": 68,
+   "azimuth": -104
   }
  ],
  "things": [
@@ -65,149 +88,337 @@
    "id": "belt",
    "object": "fg-baggage-belt",
    "at": [
-    -2.4,
+    -4.2,
     0,
-    0
+    6.2
    ],
    "label": "Suitcase on a roller belt"
   },
   {
-   "id": "gate",
-   "object": "fg-ready-gate",
+   "id": "scanner",
+   "object": "fg-baggage-scanner",
    "at": [
-    2.2,
+    -0.2,
     0,
-    0
+    6.2
    ],
-   "label": "Ready gate"
+   "label": "Baggage scanner"
+  },
+  {
+   "id": "camera",
+   "object": "fg-security-camera",
+   "at": [
+    3.2,
+    0,
+    6.2
+   ],
+   "label": "Security camera"
   },
   {
    "id": "route",
    "object": "fg-route-screen",
    "at": [
-    -5.5,
+    9,
     0,
-    -3.4
+    5.5
    ],
-   "label": "Search: route monitor"
+   "label": "Search: route monitor",
+   "facing": 90
   },
   {
    "id": "rules",
    "object": "fg-rules-screen",
    "at": [
-    -3.3,
+    9,
     0,
-    -3.4
+    3.3
    ],
-   "label": "Logic: rules monitor"
+   "label": "Logic: rules monitor",
+   "facing": 90
   },
   {
    "id": "probability",
    "object": "fg-probability-screen",
    "at": [
-    -1.0999999999999996,
+    9,
     0,
-    -3.4
+    1.1
    ],
-   "label": "Probability monitor"
+   "label": "Probability monitor",
+   "facing": 90
   },
   {
    "id": "xray",
    "object": "fg-xray-scan",
    "at": [
-    1.1000000000000005,
+    9,
     0,
-    -3.4
+    -1.1
    ],
-   "label": "Classification: x-ray monitor"
+   "label": "Classification: x-ray monitor",
+   "facing": 90
   },
   {
    "id": "detection",
    "object": "fg-detection-screen",
    "at": [
-    3.3000000000000007,
+    9,
     0,
-    -3.4
+    -3.3
    ],
-   "label": "Neural net: detection monitor"
+   "label": "Neural net: detection monitor",
+   "facing": 90
   },
   {
    "id": "tracking",
    "object": "fg-tracking-screen",
    "at": [
-    5.5,
+    9,
     0,
-    -3.4
+    -5.5
    ],
-   "label": "Language model: tracking monitor"
+   "label": "Language model: tracking monitor",
+   "facing": 90
+  },
+  {
+   "id": "gate",
+   "object": "fg-ready-gate",
+   "at": [
+    4.6,
+    0,
+    -6.2
+   ],
+   "label": "Ready gate",
+   "facing": 180
+  },
+  {
+   "id": "barcode",
+   "object": "fg-barcode-scanner",
+   "at": [
+    1.2,
+    0,
+    -6.2
+   ],
+   "label": "Barcode scanner",
+   "facing": 180
+  },
+  {
+   "id": "box",
+   "object": "fg-parcel-box",
+   "at": [
+    -1.1,
+    0,
+    -6.2
+   ],
+   "label": "Parcel box",
+   "facing": 180
+  },
+  {
+   "id": "mailer",
+   "object": "fg-gold-mailer",
+   "at": [
+    -3.5,
+    0,
+    -6.2
+   ],
+   "label": "Gold mailer",
+   "facing": 180
+  },
+  {
+   "id": "motor",
+   "object": "fg-electric-motor",
+   "at": [
+    -9,
+    0,
+    -2.8
+   ],
+   "label": "Electric motor",
+   "facing": -90
+  },
+  {
+   "id": "thermal",
+   "object": "fg-thermal-camera",
+   "at": [
+    -9,
+    0,
+    0.2
+   ],
+   "label": "Thermal imager",
+   "facing": -90
+  },
+  {
+   "id": "tablet",
+   "object": "fg-diagnostic-tablet",
+   "at": [
+    -9,
+    0,
+    2.8
+   ],
+   "label": "Diagnostic tablet",
+   "facing": -90
   }
  ],
  "time": {
-  "seconds": 8,
+  "seconds": 32,
   "loop": true,
   "autoplay": true
  },
  "tracks": [
   {
+   "shot": [
+    "belt",
+    "scanner",
+    "camera"
+   ],
+   "view": "south",
+   "start": 0,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.2
+  },
+  {
+   "shot": [
+    "route",
+    "rules",
+    "probability",
+    "xray",
+    "detection",
+    "tracking"
+   ],
+   "view": "east",
+   "start": 8,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.2
+  },
+  {
+   "shot": [
+    "gate",
+    "barcode",
+    "box",
+    "mailer"
+   ],
+   "view": "north",
+   "start": 16,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.2
+  },
+  {
+   "shot": [
+    "motor",
+    "thermal",
+    "tablet"
+   ],
+   "view": "west",
+   "start": 24,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.2
+  },
+  {
    "act": "belt",
    "action": "run",
-   "start": 0.5,
+   "start": 0.6,
    "repeat": "loop"
   },
   {
-   "act": "gate",
+   "act": "scanner",
    "action": "run",
-   "start": 0.8,
+   "start": 0.9,
+   "repeat": "loop"
+  },
+  {
+   "act": "camera",
+   "action": "run",
+   "start": 1.2,
    "repeat": "loop"
   },
   {
    "act": "route",
    "action": "run",
-   "start": 0.5,
+   "start": 8.4,
    "repeat": "loop"
   },
   {
    "act": "rules",
    "action": "run",
-   "start": 0.8,
+   "start": 8.7,
    "repeat": "loop"
   },
   {
    "act": "probability",
    "action": "run",
-   "start": 1.1,
+   "start": 9,
    "repeat": "loop"
   },
   {
    "act": "xray",
    "action": "run",
-   "start": 1.4,
+   "start": 9.3,
    "repeat": "loop"
   },
   {
    "act": "detection",
    "action": "run",
-   "start": 1.7,
+   "start": 9.6,
    "repeat": "loop"
   },
   {
    "act": "tracking",
    "action": "run",
-   "start": 2,
+   "start": 9.9,
+   "repeat": "loop"
+  },
+  {
+   "act": "gate",
+   "action": "run",
+   "start": 16.4,
+   "repeat": "loop"
+  },
+  {
+   "act": "barcode",
+   "action": "run",
+   "start": 16.7,
+   "repeat": "loop"
+  },
+  {
+   "act": "box",
+   "action": "run",
+   "start": 17,
+   "repeat": "loop"
+  },
+  {
+   "act": "mailer",
+   "action": "run",
+   "start": 17.3,
+   "repeat": "loop"
+  },
+  {
+   "act": "motor",
+   "action": "run",
+   "start": 24.4,
+   "repeat": "loop"
+  },
+  {
+   "act": "thermal",
+   "action": "run",
+   "start": 24.7,
+   "repeat": "loop"
+  },
+  {
+   "act": "tablet",
+   "action": "run",
+   "start": 25,
    "repeat": "loop"
   }
  ],
  "camera": {
-  "view": "close",
+  "view": "south",
   "frame": [
    "belt",
-   "gate",
-   "route",
-   "rules",
-   "probability",
-   "xray",
-   "detection",
-   "tracking"
+   "scanner",
+   "camera"
   ]
  }
 }

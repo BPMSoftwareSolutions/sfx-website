@@ -4863,6 +4863,7294 @@
      }
     }
    }
+  },
+  "fg-baggage-scanner": {
+   "label": "Baggage scanner over a roller belt",
+   "meaning": "A steel baggage-scanner arch over a roller belt: a yellow suitcase rides in under its magenta scan beam, which flares twice as it scans, its lamp lighting.",
+   "labelHeight": 2.6,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      -1.35,
+      0.015,
+      0.42
+     ],
+     "size": [
+      0.14,
+      0.03,
+      0.14
+     ],
+     "color": "shadow",
+     "finish": "gasket",
+     "repeat": {
+      "count": 2,
+      "step": [
+       2.7,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.35,
+      0.015,
+      -0.42
+     ],
+     "size": [
+      0.14,
+      0.03,
+      0.14
+     ],
+     "color": "shadow",
+     "finish": "gasket",
+     "repeat": {
+      "count": 2,
+      "step": [
+       2.7,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.35,
+      0.31,
+      0.42
+     ],
+     "size": [
+      0.08,
+      0.58,
+      0.08
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy",
+     "repeat": {
+      "count": 2,
+      "step": [
+       2.7,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.35,
+      0.31,
+      -0.42
+     ],
+     "size": [
+      0.08,
+      0.58,
+      0.08
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy",
+     "repeat": {
+      "count": 2,
+      "step": [
+       2.7,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.2,
+      0.42
+     ],
+     "size": [
+      2.7,
+      0.04,
+      0.04
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.2,
+      -0.42
+     ],
+     "size": [
+      2.7,
+      0.04,
+      0.04
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.6,
+      0
+     ],
+     "size": [
+      3.2,
+      0.06,
+      0.96
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -1.5,
+      0.67,
+      0
+     ],
+     "size": [
+      0.05,
+      0.98,
+      0.05
+     ],
+     "color": "metal",
+     "finish": "aluminium-alloy",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 16,
+      "step": [
+       0.2,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.68,
+      0.52
+     ],
+     "size": [
+      3.24,
+      0.14,
+      0.06
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.68,
+      -0.52
+     ],
+     "size": [
+      3.24,
+      0.14,
+      0.06
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.62,
+      0.66,
+      0
+     ],
+     "size": [
+      0.04,
+      0.16,
+      1.1
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      1.62,
+      0.66,
+      0
+     ],
+     "size": [
+      0.04,
+      0.16,
+      1.1
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.757,
+      0.5
+     ],
+     "size": [
+      3.2,
+      0.022,
+      0.03
+     ],
+     "color": "ice",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.757,
+      -0.5
+     ],
+     "size": [
+      3.2,
+      0.022,
+      0.03
+     ],
+     "color": "ice",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.68,
+      0.556
+     ],
+     "size": [
+      3.2,
+      0.03,
+      0.012
+     ],
+     "color": "ice",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.68,
+      -0.556
+     ],
+     "size": [
+      3.2,
+      0.03,
+      0.012
+     ],
+     "color": "ice",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.3,
+      1.17,
+      0.64
+     ],
+     "size": [
+      0.16,
+      0.9,
+      0.14
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.45
+      ]
+     },
+     "finish": "brushed-housing",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.6,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.3,
+      1.17,
+      -0.64
+     ],
+     "size": [
+      0.16,
+      0.9,
+      0.14
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.45
+      ]
+     },
+     "finish": "brushed-housing",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.6,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.86,
+      0.665
+     ],
+     "size": [
+      0.76,
+      0.2,
+      0.04
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.86,
+      -0.665
+     ],
+     "size": [
+      0.76,
+      0.2,
+      0.04
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.85,
+      0
+     ],
+     "size": [
+      0.84,
+      0.46,
+      1.5
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.45
+      ]
+     },
+     "finish": "brushed-housing"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.64,
+      0
+     ],
+     "size": [
+      0.9,
+      0.05,
+      1.56
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.09,
+      0
+     ],
+     "size": [
+      0.9,
+      0.04,
+      1.56
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.85,
+      0.755
+     ],
+     "size": [
+      0.9,
+      0.5,
+      0.03
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0,
+       0,
+       -1.51
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.28,
+      2.125,
+      0
+     ],
+     "size": [
+      0.04,
+      0.03,
+      1.2
+     ],
+     "color": "dark",
+     "finish": "bezel",
+     "repeat": {
+      "count": 5,
+      "step": [
+       0.14,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.3,
+      1.17,
+      0.725
+     ],
+     "size": [
+      0.1,
+      0.1,
+      0.03
+     ],
+     "color": "gold",
+     "finish": "enamel",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.6,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.3,
+      1.17,
+      -0.725
+     ],
+     "size": [
+      0.1,
+      0.1,
+      0.03
+     ],
+     "color": "gold",
+     "finish": "enamel",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.6,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.34,
+      0.66,
+      0.69
+     ],
+     "size": [
+      0.018,
+      0.02,
+      0.018
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.68,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.34,
+      0.66,
+      -0.69
+     ],
+     "size": [
+      0.018,
+      0.02,
+      0.018
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.68,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.4,
+      2.12,
+      0.7
+     ],
+     "size": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.8,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.4,
+      2.12,
+      -0.7
+     ],
+     "size": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.8,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.595,
+      0
+     ],
+     "size": [
+      0.56,
+      0.04,
+      0.2
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      2.135,
+      0
+     ],
+     "size": [
+      0.075,
+      0.05,
+      0.075
+     ],
+     "color": "dark",
+     "finish": "anodized"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      2.22,
+      0
+     ],
+     "size": [
+      0.085,
+      0.02,
+      0.085
+     ],
+     "color": "dark",
+     "finish": "gasket"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.86,
+      0.775
+     ],
+     "size": [
+      0.6,
+      0.32,
+      0.03
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.93,
+      0.795
+     ],
+     "size": [
+      0.44,
+      0.11,
+      0.01
+     ],
+     "color": "dark",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.18,
+      1.78,
+      0.795
+     ],
+     "size": [
+      0.028,
+      0.02,
+      0.028
+     ],
+     "color": "ok",
+     "glow": 0.8,
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 3,
+      "step": [
+       0.18,
+       0,
+       0
+      ]
+     }
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "beam",
+      "label": "The scan beam lighting",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0.35,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.57,
+         0
+        ],
+        "size": [
+         0.5,
+         0.012,
+         0.16
+        ],
+        "color": "orchid",
+        "glow": 1
+       },
+       {
+        "mesh": "cone",
+        "at": [
+         0,
+         1.17,
+         0
+        ],
+        "size": [
+         0.16,
+         0.8,
+         0.5
+        ],
+        "color": "orchid",
+        "taper": 0.05,
+        "glow": 0.3
+       },
+       {
+        "mesh": "cone",
+        "at": [
+         0,
+         1.17,
+         0
+        ],
+        "size": [
+         0.05,
+         0.8,
+         0.18
+        ],
+        "color": "white",
+        "taper": 0.1,
+        "glow": 0.6
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.742,
+         0
+        ],
+        "size": [
+         0.34,
+         0.008,
+         0.96
+        ],
+        "color": "orchid",
+        "glow": 0.8
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.93,
+         0.803
+        ],
+        "size": [
+         0.4,
+         0.014,
+         0.006
+        ],
+        "color": "orchid",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "lamp",
+      "label": "The roof lamp lighting",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0.3,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         2.275,
+         0
+        ],
+        "size": [
+         0.065,
+         0.06,
+         0.065
+        ],
+        "color": "warn",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         2.275,
+         0
+        ],
+        "size": [
+         0.09,
+         0.085,
+         0.09
+        ],
+        "color": "warn",
+        "glow": 0.3
+       }
+      ]
+     },
+     {
+      "id": "ride",
+      "label": "The suitcase rides the rollers",
+      "type": "prismatic",
+      "axis": "x",
+      "at": [
+       0,
+       0.72,
+       0
+      ],
+      "min": -1.1,
+      "max": 0,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.36,
+         0.755,
+         0.13
+        ],
+        "size": [
+         0.035,
+         0.03,
+         0.035
+        ],
+        "color": "dark",
+        "finish": "gasket",
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ],
+        "repeat": {
+         "count": 2,
+         "step": [
+          0.72,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.36,
+         0.755,
+         -0.13
+        ],
+        "size": [
+         0.035,
+         0.03,
+         0.035
+        ],
+        "color": "dark",
+        "finish": "gasket",
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ],
+        "repeat": {
+         "count": 2,
+         "step": [
+          0.72,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.1,
+         0
+        ],
+        "size": [
+         0.9,
+         0.62,
+         0.34
+        ],
+        "color": "gold",
+        "finish": "gloss"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.33,
+         1.1,
+         0.172
+        ],
+        "size": [
+         0.018,
+         0.52,
+         0.01
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "dark",
+          0.22
+         ]
+        },
+        "finish": "gloss",
+        "repeat": {
+         "count": 7,
+         "step": [
+          0.11,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.33,
+         1.1,
+         -0.172
+        ],
+        "size": [
+         0.018,
+         0.52,
+         0.01
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "dark",
+          0.22
+         ]
+        },
+        "finish": "gloss",
+        "repeat": {
+         "count": 7,
+         "step": [
+          0.11,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.08,
+         0
+        ],
+        "size": [
+         0.916,
+         0.08,
+         0.364
+        ],
+        "color": {
+         "mix": [
+          "dark",
+          "blue",
+          0.3
+         ]
+        },
+        "finish": "matte"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.47,
+         0
+        ],
+        "size": [
+         0.26,
+         0.035,
+         0.06
+        ],
+        "color": "dark",
+        "finish": "gasket"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.11,
+         1.44,
+         0
+        ],
+        "size": [
+         0.035,
+         0.06,
+         0.05
+        ],
+        "color": "dark",
+        "finish": "gasket",
+        "repeat": {
+         "count": 2,
+         "step": [
+          0.22,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.465,
+         1.12,
+         0
+        ],
+        "size": [
+         0.03,
+         0.2,
+         0.1
+        ],
+        "color": "dark",
+        "finish": "gasket"
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Suitcase rides in, the beam flares twice",
+      "seconds": 4,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "ride": -1.1,
+         "beam": 0.35,
+         "lamp": 0.3
+        }
+       },
+       {
+        "at": 0.08,
+        "joints": {
+         "ride": -1.08,
+         "beam": 0.2,
+         "lamp": 0.3
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "ride": -0.55,
+         "beam": 0.2,
+         "lamp": 0.5
+        }
+       },
+       {
+        "at": 0.46,
+        "joints": {
+         "ride": -0.07,
+         "beam": 0.25,
+         "lamp": 0.9
+        }
+       },
+       {
+        "at": 0.52,
+        "joints": {
+         "ride": 0,
+         "beam": 0.55,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.58,
+        "joints": {
+         "ride": 0,
+         "beam": 1,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.66,
+        "joints": {
+         "ride": 0,
+         "beam": 0.45,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.74,
+        "joints": {
+         "ride": 0,
+         "beam": 1,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.84,
+        "joints": {
+         "ride": 0,
+         "beam": 0.4,
+         "lamp": 0.8
+        }
+       },
+       {
+        "at": 0.92,
+        "joints": {
+         "ride": 0,
+         "beam": 0.38,
+         "lamp": 0.5
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "ride": 0,
+         "beam": 0.35,
+         "lamp": 0.3
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-security-camera": {
+   "label": "CCTV camera on a wall bracket",
+   "meaning": "A white CCTV camera on a steel wall bracket and post: its head pans across and back, its magenta view cone brightening as it settles, its red lamp blinking.",
+   "labelHeight": 2.05,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.02,
+      0
+     ],
+     "size": [
+      0.34,
+      0.04,
+      0.34
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.8,
+      0
+     ],
+     "size": [
+      0.07,
+      1.6,
+      0.07
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.08,
+      0
+     ],
+     "size": [
+      0.11,
+      0.1,
+      0.11
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.2,
+      0.045,
+      0
+     ],
+     "size": [
+      0.03,
+      0.03,
+      0.03
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       -0.4,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.5,
+      0.095
+     ],
+     "size": [
+      0.4,
+      0.5,
+      0.04
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.5,
+      0.12
+     ],
+     "size": [
+      0.34,
+      0.44,
+      0.012
+     ],
+     "color": "slate",
+     "finish": "brushed-housing"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.14,
+      1.68,
+      0.12
+     ],
+     "size": [
+      0.018,
+      0.02,
+      0.018
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.28,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.14,
+      1.32,
+      0.12
+     ],
+     "size": [
+      0.018,
+      0.02,
+      0.018
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.28,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.5,
+      0.27
+     ],
+     "size": [
+      0.09,
+      0.09,
+      0.3
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.4,
+      0.2
+     ],
+     "size": [
+      0.05,
+      0.05,
+      0.28
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      -0.45,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      1.45,
+      0.4
+     ],
+     "size": [
+      0.07,
+      0.1,
+      0.07
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "pan",
+      "label": "The head pans about the ball joint",
+      "type": "revolute",
+      "axis": "y",
+      "at": [
+       0,
+       1.5,
+       0.4
+      ],
+      "min": -40,
+      "max": 40,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.5,
+         0.4
+        ],
+        "size": [
+         0.1,
+         0.1,
+         0.1
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium"
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0,
+         1.5,
+         0.24
+        ],
+        "size": [
+         0.04,
+         0.34,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.62,
+         0.72
+        ],
+        "size": [
+         0.38,
+         0.3,
+         0.82
+        ],
+        "color": "white",
+        "finish": "ceramic-white",
+        "rotate": [
+         0.3,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.7456,
+         0.8216
+        ],
+        "size": [
+         0.4,
+         0.03,
+         0.98
+        ],
+        "color": "white",
+        "finish": "ceramic-white",
+        "rotate": [
+         0.3,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.7169,
+         0.8128
+        ],
+        "size": [
+         0.34,
+         0.025,
+         0.9
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0.3,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.19,
+         1.6978,
+         0.8069
+        ],
+        "size": [
+         0.02,
+         0.1,
+         0.95
+        ],
+        "color": "white",
+        "finish": "ceramic-white",
+        "rotate": [
+         0.3,
+         0,
+         0
+        ],
+        "repeat": {
+         "count": 2,
+         "step": [
+          -0.38,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.4959,
+         1.1212
+        ],
+        "size": [
+         0.42,
+         0.34,
+         0.03
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0.3,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0,
+         1.4716,
+         1.1661
+        ],
+        "size": [
+         0.15,
+         0.1,
+         0.15
+        ],
+        "color": "dark",
+        "finish": "bezel",
+        "rotate": [
+         1.8708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0,
+         1.4538,
+         1.2234
+        ],
+        "size": [
+         0.115,
+         0.03,
+         0.115
+        ],
+        "color": "dark",
+        "finish": "gloss",
+        "rotate": [
+         1.8708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.4568,
+         1.2138
+        ],
+        "size": [
+         0.09,
+         0.09,
+         0.05
+        ],
+        "color": "blue",
+        "finish": "gloss",
+        "rotate": [
+         0.3,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0,
+         1.4671,
+         1.1804
+        ],
+        "size": [
+         0.18,
+         0.01,
+         0.18
+        ],
+        "color": "orchid",
+        "glow": 0.8,
+        "rotate": [
+         1.8708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.5063,
+         0.5801
+        ],
+        "size": [
+         0.3,
+         0.03,
+         0.6
+        ],
+        "color": "slate",
+        "finish": "graphite-alloy",
+        "rotate": [
+         0.3,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0,
+         1.7339,
+         0.2842
+        ],
+        "size": [
+         0.05,
+         0.08,
+         0.05
+        ],
+        "color": "dark",
+        "finish": "gasket",
+        "rotate": [
+         1.8708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.6496,
+         0.6245
+        ],
+        "size": [
+         0.325,
+         0.012,
+         0.012
+        ],
+        "color": "slate",
+        "finish": "matte",
+        "rotate": [
+         0.3,
+         0,
+         0
+        ],
+        "repeat": {
+         "count": 4,
+         "step": [
+          0,
+          0,
+          0.14
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.12,
+         1.5598,
+         1.1515
+        ],
+        "size": [
+         0.03,
+         0.03,
+         0.01
+        ],
+        "color": "ok",
+        "glow": 0.4,
+        "rotate": [
+         0.3,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cone",
+      "label": "The view cone brightens",
+      "type": "light",
+      "parent": "pan",
+      "min": 0.1,
+      "max": 0.55,
+      "home": 0.2,
+      "parts": [
+       {
+        "mesh": "cone",
+        "at": [
+         0,
+         1.3371,
+         1.6007
+        ],
+        "size": [
+         0.3,
+         0.75,
+         0.21
+        ],
+        "color": "orchid",
+        "taper": 0.02,
+        "rotate": [
+         -1.2707963267948965,
+         0,
+         0
+        ],
+        "glow": 0.12
+       },
+       {
+        "mesh": "cone",
+        "at": [
+         0,
+         1.3371,
+         1.6007
+        ],
+        "size": [
+         0.09,
+         0.75,
+         0.06
+        ],
+        "color": "orchid",
+        "taper": 0.02,
+        "rotate": [
+         -1.2707963267948965,
+         0,
+         0
+        ],
+        "glow": 0.3
+       }
+      ]
+     },
+     {
+      "id": "lamp",
+      "label": "The recording lamp blinks",
+      "type": "light",
+      "parent": "pan",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0.12,
+         1.5598,
+         1.1515
+        ],
+        "size": [
+         0.03,
+         0.03,
+         0.03
+        ],
+        "color": "stop",
+        "glow": 1,
+        "rotate": [
+         0.3,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.12,
+         1.5598,
+         1.1515
+        ],
+        "size": [
+         0.045,
+         0.045,
+         0.045
+        ],
+        "color": "stop",
+        "glow": 0.3,
+        "rotate": [
+         0.3,
+         0,
+         0
+        ]
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Pans across and back, the lamp blinking",
+      "seconds": 4,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "pan": 0,
+         "cone": 0.2,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.12,
+        "joints": {
+         "pan": -10,
+         "cone": 0.14,
+         "lamp": 0.2
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "pan": -32,
+         "cone": 0.1,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "pan": 7,
+         "cone": 0.1,
+         "lamp": 0.2
+        }
+       },
+       {
+        "at": 0.62,
+        "joints": {
+         "pan": 28,
+         "cone": 0.17,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.7,
+        "joints": {
+         "pan": 32,
+         "cone": 0.35,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.76,
+        "joints": {
+         "pan": 25,
+         "cone": 0.55,
+         "lamp": 0.2
+        }
+       },
+       {
+        "at": 0.84,
+        "joints": {
+         "pan": 28,
+         "cone": 0.55,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.92,
+        "joints": {
+         "pan": 10,
+         "cone": 0.4,
+         "lamp": 0.2
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "pan": 0,
+         "cone": 0.2,
+         "lamp": 1
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-barcode-scanner": {
+   "label": "Barcode scanner in its cradle",
+   "meaning": "A glossy black pistol-grip barcode scanner standing in its charging cradle on a counter; it tips out, its green beam flashes as it reads, and it settles back.",
+   "labelHeight": 1.3,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.03,
+      0
+     ],
+     "size": [
+      1,
+      0.06,
+      0.7
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.55
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.1,
+      0
+     ],
+     "size": [
+      0.4,
+      0.08,
+      0.3
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.145,
+      0.16
+     ],
+     "size": [
+      0.4,
+      0.02,
+      0.012
+     ],
+     "color": "slate",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.17,
+      0.22,
+      0
+     ],
+     "size": [
+      0.06,
+      0.2,
+      0.3
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.15,
+      0
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.24
+     ],
+     "color": "slate",
+     "finish": "gasket"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "size": [
+      0.1,
+      0.12,
+      0.12
+     ],
+     "color": "dark",
+     "finish": "gasket"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.18,
+      0.1,
+      0.101
+     ],
+     "size": [
+      0.05,
+      0.015,
+      0.012
+     ],
+     "color": "ok",
+     "glow": 1
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "tilt",
+      "label": "The scanner tips out of the cradle",
+      "type": "revolute",
+      "axis": "z",
+      "at": [
+       0,
+       0.17,
+       0
+      ],
+      "min": -20,
+      "max": 8,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.0055,
+         0.4256,
+         0
+        ],
+        "size": [
+         0.17,
+         0.52,
+         0.22
+        ],
+        "color": {
+         "mix": [
+          "dark",
+          "slate",
+          0.45
+         ]
+        },
+        "finish": "gloss",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.0911,
+         0.3978,
+         0
+        ],
+        "size": [
+         0.012,
+         0.5,
+         0.18
+        ],
+        "color": "slate",
+        "finish": "gloss",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.0316,
+         0.3115,
+         0.113
+        ],
+        "size": [
+         0.15,
+         0.012,
+         0.006
+        ],
+        "color": "slate",
+        "finish": "gasket",
+        "repeat": {
+         "count": 6,
+         "step": [
+          0.017,
+          0.0523,
+          0
+         ]
+        },
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.0316,
+         0.3115,
+         -0.113
+        ],
+        "size": [
+         0.15,
+         0.012,
+         0.006
+        ],
+        "color": "slate",
+        "finish": "gasket",
+        "repeat": {
+         "count": 6,
+         "step": [
+          0.017,
+          0.0523,
+          0
+         ]
+        },
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.0656,
+         0.2069,
+         0
+        ],
+        "size": [
+         0.075,
+         0.05,
+         0.1
+        ],
+        "color": "dark",
+        "finish": "gasket",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.1253,
+         0.4708,
+         0
+        ],
+        "size": [
+         0.04,
+         0.1,
+         0.05
+        ],
+        "color": "dark",
+        "finish": "powder-coat",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.1195,
+         0.4044,
+         0
+        ],
+        "size": [
+         0.04,
+         0.012,
+         0.07
+        ],
+        "color": "dark",
+        "finish": "powder-coat",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.1306,
+         0.364,
+         0
+        ],
+        "size": [
+         0.012,
+         0.09,
+         0.07
+        ],
+        "color": "dark",
+        "finish": "powder-coat",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.0305,
+         0.3019,
+         0
+        ],
+        "size": [
+         0.012,
+         0.03,
+         0.08
+        ],
+        "color": "ok",
+        "finish": "enamel",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.237,
+         0.75,
+         0
+        ],
+        "size": [
+         0.4,
+         0.24,
+         0.28
+        ],
+        "color": {
+         "mix": [
+          "dark",
+          "slate",
+          0.45
+         ]
+        },
+        "finish": "gloss",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.4447,
+         0.6773,
+         0
+        ],
+        "size": [
+         0.12,
+         0.2,
+         0.24
+        ],
+        "color": {
+         "mix": [
+          "dark",
+          "slate",
+          0.45
+         ]
+        },
+        "finish": "gloss",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.2917,
+         0.8531,
+         0
+        ],
+        "size": [
+         0.4,
+         0.025,
+         0.22
+        ],
+        "color": "slate",
+        "finish": "gloss",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.0469,
+         0.8118,
+         0
+        ],
+        "size": [
+         0.13,
+         0.12,
+         0.14
+        ],
+        "color": {
+         "mix": [
+          "dark",
+          "slate",
+          0.45
+         ]
+        },
+        "finish": "gloss",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.2742,
+         0.8641,
+         0
+        ],
+        "size": [
+         0.2,
+         0.05,
+         0.12
+        ],
+        "color": {
+         "mix": [
+          "dark",
+          "slate",
+          0.45
+         ]
+        },
+        "finish": "gloss",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.4986,
+         0.665,
+         0
+        ],
+        "size": [
+         0.04,
+         0.19,
+         0.25
+        ],
+        "color": "dark",
+        "finish": "bezel",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.5033,
+         0.6635,
+         0
+        ],
+        "size": [
+         0.046,
+         0.13,
+         0.19
+        ],
+        "color": "slate",
+        "finish": "powder-coat",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.5281,
+         0.6554,
+         0
+        ],
+        "size": [
+         0.012,
+         0.11,
+         0.17
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.222,
+         0.6392,
+         0.131
+        ],
+        "size": [
+         0.4,
+         0.008,
+         0.006
+        ],
+        "color": "slate",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.222,
+         0.6392,
+         -0.131
+        ],
+        "size": [
+         0.4,
+         0.008,
+         0.006
+        ],
+        "color": "slate",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.206,
+         0.8809,
+         0
+        ],
+        "size": [
+         0.06,
+         0.012,
+         0.1
+        ],
+        "color": "slate",
+        "finish": "bezel",
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       }
+      ]
+     },
+     {
+      "id": "read",
+      "label": "The green beam flashes as it reads",
+      "type": "light",
+      "parent": "tilt",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "wedge",
+        "at": [
+         0.7601,
+         0.58,
+         0
+        ],
+        "size": [
+         0.45,
+         0.01,
+         0.5
+        ],
+        "color": "ok",
+        "glow": 0.45,
+        "rotate": [
+         0,
+         3.1416,
+         -0.3141
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.5604,
+         0.6449,
+         0
+        ],
+        "size": [
+         0.04,
+         0.012,
+         0.2
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         0,
+         -0.3141
+        ]
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Tips out, beam flashes, settles back",
+      "seconds": 3,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "tilt": 0,
+         "read": 0
+        }
+       },
+       {
+        "at": 0.1,
+        "joints": {
+         "tilt": 3,
+         "read": 0
+        }
+       },
+       {
+        "at": 0.28,
+        "joints": {
+         "tilt": -11,
+         "read": 0
+        }
+       },
+       {
+        "at": 0.38,
+        "joints": {
+         "tilt": -10,
+         "read": 1
+        }
+       },
+       {
+        "at": 0.46,
+        "joints": {
+         "tilt": -11,
+         "read": 0.1
+        }
+       },
+       {
+        "at": 0.54,
+        "joints": {
+         "tilt": -11,
+         "read": 1
+        }
+       },
+       {
+        "at": 0.62,
+        "joints": {
+         "tilt": -10,
+         "read": 0.2
+        }
+       },
+       {
+        "at": 0.7,
+        "joints": {
+         "tilt": -11,
+         "read": 0
+        }
+       },
+       {
+        "at": 0.82,
+        "joints": {
+         "tilt": 2,
+         "read": 0
+        }
+       },
+       {
+        "at": 0.92,
+        "joints": {
+         "tilt": -1,
+         "read": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "tilt": 0,
+         "read": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-parcel-box": {
+   "label": "Cardboard parcel box",
+   "meaning": "A corrugated cardboard parcel box: its two long top flaps stand open, fold shut one after the other with a small bounce, and a strip of tape seals them.",
+   "labelHeight": 1.15,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.29,
+      0
+     ],
+     "size": [
+      1,
+      0.58,
+      0.8
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "stop",
+       0.32
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.012,
+      0
+     ],
+     "size": [
+      1.02,
+      0.024,
+      0.82
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "stop",
+       0.4
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.585,
+      0.401
+     ],
+     "size": [
+      0.98,
+      0.03,
+      0.006
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "stop",
+       0.4
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.585,
+      -0.401
+     ],
+     "size": [
+      0.98,
+      0.03,
+      0.006
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "stop",
+       0.4
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.605,
+      0.397
+     ],
+     "size": [
+      0.9,
+      0.012,
+      0.012
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "stop",
+       0.4
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.605,
+      -0.397
+     ],
+     "size": [
+      0.9,
+      0.012,
+      0.012
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "stop",
+       0.4
+      ]
+     },
+     "finish": "matte"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "fold-left",
+      "label": "The left flap folds about its hinge",
+      "type": "revolute",
+      "axis": "z",
+      "at": [
+       -0.5,
+       0.6,
+       0
+      ],
+      "min": -10,
+      "max": 100,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.252,
+         0.607,
+         0
+        ],
+        "size": [
+         0.496,
+         0.014,
+         0.8
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.32
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.252,
+         0.616,
+         -0.34
+        ],
+        "size": [
+         0.436,
+         0.004,
+         0.012
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.4
+         ]
+        },
+        "finish": "matte",
+        "repeat": {
+         "count": 9,
+         "step": [
+          0,
+          0,
+          0.085
+         ]
+        },
+        "rotate": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.008,
+         0.607,
+         0
+        ],
+        "size": [
+         0.008,
+         0.018,
+         0.8
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.4
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "fold-right",
+      "label": "The right flap folds about its hinge",
+      "type": "revolute",
+      "axis": "z",
+      "at": [
+       0.5,
+       0.6,
+       0
+      ],
+      "min": -100,
+      "max": 10,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.252,
+         0.607,
+         0
+        ],
+        "size": [
+         0.496,
+         0.014,
+         0.8
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.32
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.252,
+         0.616,
+         -0.34
+        ],
+        "size": [
+         0.436,
+         0.004,
+         0.012
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.4
+         ]
+        },
+        "finish": "matte",
+        "repeat": {
+         "count": 9,
+         "step": [
+          0,
+          0,
+          0.085
+         ]
+        },
+        "rotate": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.008,
+         0.607,
+         0
+        ],
+        "size": [
+         0.008,
+         0.018,
+         0.8
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.4
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         0,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "seal",
+      "label": "The tape seals across the flaps",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.618,
+         0
+        ],
+        "size": [
+         0.13,
+         0.006,
+         0.81
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.22
+         ]
+        },
+        "finish": "gloss"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.5,
+         0.406
+        ],
+        "size": [
+         0.13,
+         0.22,
+         0.005
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.22
+         ]
+        },
+        "finish": "gloss"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.618,
+         -0.403
+        ],
+        "size": [
+         0.13,
+         0.006,
+         0.02
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.22
+         ]
+        },
+        "finish": "gloss"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.5,
+         -0.406
+        ],
+        "size": [
+         0.13,
+         0.22,
+         0.005
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.22
+         ]
+        },
+        "finish": "gloss"
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Flaps fold shut, then the tape seals",
+      "seconds": 3.4,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "fold-left": 70,
+         "fold-right": -70,
+         "seal": 0
+        }
+       },
+       {
+        "at": 0.12,
+        "joints": {
+         "fold-left": 70,
+         "fold-right": -70,
+         "seal": 0
+        }
+       },
+       {
+        "at": 0.34,
+        "joints": {
+         "fold-left": -6,
+         "fold-right": -70,
+         "seal": 0
+        }
+       },
+       {
+        "at": 0.4,
+        "joints": {
+         "fold-left": 5,
+         "fold-right": -70,
+         "seal": 0
+        }
+       },
+       {
+        "at": 0.45,
+        "joints": {
+         "fold-left": 0,
+         "fold-right": -70,
+         "seal": 0
+        }
+       },
+       {
+        "at": 0.56,
+        "joints": {
+         "fold-left": 0,
+         "fold-right": 6,
+         "seal": 0
+        }
+       },
+       {
+        "at": 0.68,
+        "joints": {
+         "fold-left": 0,
+         "fold-right": -6,
+         "seal": 0
+        }
+       },
+       {
+        "at": 0.74,
+        "joints": {
+         "fold-left": 0,
+         "fold-right": 0,
+         "seal": 0
+        }
+       },
+       {
+        "at": 0.84,
+        "joints": {
+         "fold-left": 0,
+         "fold-right": 0,
+         "seal": 1
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "fold-left": 0,
+         "fold-right": 0,
+         "seal": 1
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-gold-mailer": {
+   "label": "Gold foil mailer being scanned",
+   "meaning": "A puffy gold foil mailer lying flat with its white shipping label and barcode: a red scan line sweeps the barcode and back, then a green check lights.",
+   "labelHeight": 0.6,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.1,
+      0
+     ],
+     "size": [
+      1,
+      0.2,
+      0.74
+     ],
+     "color": "gold",
+     "finish": "anodized"
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      -0.5,
+      0.1,
+      0
+     ],
+     "size": [
+      0.17,
+      0.1,
+      0.37
+     ],
+     "color": "gold",
+     "finish": "anodized"
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      0.5,
+      0.1,
+      0
+     ],
+     "size": [
+      0.17,
+      0.1,
+      0.37
+     ],
+     "color": "gold",
+     "finish": "anodized"
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      0,
+      0.17,
+      0.3
+     ],
+     "size": [
+      0.5,
+      0.055,
+      0.1
+     ],
+     "color": "gold",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      0,
+      0.17,
+      -0.3
+     ],
+     "size": [
+      0.5,
+      0.055,
+      0.1
+     ],
+     "color": "gold",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.69,
+      0.1,
+      0
+     ],
+     "size": [
+      0.04,
+      0.05,
+      0.76
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "anodized"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.69,
+      0.1,
+      0
+     ],
+     "size": [
+      0.04,
+      0.05,
+      0.76
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "anodized"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.71,
+      0.1,
+      -0.32
+     ],
+     "size": [
+      0.012,
+      0.04,
+      0.03
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "dark",
+       0.4
+      ]
+     },
+     "finish": "anodized",
+     "repeat": {
+      "count": 11,
+      "step": [
+       0,
+       0,
+       0.064
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.71,
+      0.1,
+      -0.32
+     ],
+     "size": [
+      0.012,
+      0.04,
+      0.03
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "dark",
+       0.4
+      ]
+     },
+     "finish": "anodized",
+     "repeat": {
+      "count": 11,
+      "step": [
+       0,
+       0,
+       0.064
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.03,
+      0.375
+     ],
+     "size": [
+      1.3,
+      0.05,
+      0.02
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "anodized"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.45,
+      0.2,
+      -0.28
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.012
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "white",
+       0.4
+      ]
+     },
+     "finish": "gloss",
+     "rotate": [
+      0,
+      0.5,
+      0.05
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.45,
+      0.2,
+      0.28
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.012
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "white",
+       0.4
+      ]
+     },
+     "finish": "gloss",
+     "rotate": [
+      0,
+      -0.4,
+      -0.05
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.5,
+      0.2,
+      -0.28
+     ],
+     "size": [
+      0.25,
+      0.012,
+      0.012
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "gloss",
+     "rotate": [
+      0,
+      -0.7,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.5,
+      0.2,
+      0.26
+     ],
+     "size": [
+      0.25,
+      0.012,
+      0.012
+     ],
+     "color": {
+      "mix": [
+       "gold",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "gloss",
+     "rotate": [
+      0,
+      0.6,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.2,
+      -0.05
+     ],
+     "size": [
+      0.8,
+      0.012,
+      0.44
+     ],
+     "color": "white",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.2,
+      -0.05
+     ],
+     "size": [
+      0.82,
+      0.008,
+      0.46
+     ],
+     "color": "slate",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.3,
+      0.2085,
+      -0.2
+     ],
+     "size": [
+      0.34,
+      0.003,
+      0.014
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.3,
+      0.2085,
+      -0.16
+     ],
+     "size": [
+      0.24,
+      0.003,
+      0.012
+     ],
+     "color": "slate",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.3,
+      0.2085,
+      -0.12
+     ],
+     "size": [
+      0.3,
+      0.003,
+      0.012
+     ],
+     "color": "slate",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.2085,
+      0
+     ],
+     "size": [
+      0.76,
+      0.003,
+      0.004
+     ],
+     "color": "slate",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.267,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.006,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.2382,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.006,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.2094,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.018,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.1776,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.012,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.1518,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.006,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.117,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.018,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.0882,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.006,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.0594,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.006,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.0246,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.006,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.0012,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.012,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.027,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.006,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.0648,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.012,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.0906,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.006,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.1194,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.006,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.1482,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.018,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.18,
+      0.2105,
+      0.1
+     ],
+     "size": [
+      0.012,
+      0.003,
+      0.11
+     ],
+     "color": "dark",
+     "finish": "matte"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "sweep",
+      "label": "The scan line sweeps the barcode",
+      "type": "prismatic",
+      "axis": "x",
+      "at": [
+       -0.28,
+       0.21,
+       0.1
+      ],
+      "min": 0,
+      "max": 0.56,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.28,
+         0.2,
+         0.1
+        ],
+        "size": [
+         0.012,
+         0.004,
+         0.17
+        ],
+        "color": "white",
+        "finish": "matte"
+       }
+      ]
+     },
+     {
+      "id": "laser",
+      "label": "The scan line shows while it reads",
+      "type": "light",
+      "parent": "sweep",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.28,
+         0.216,
+         0.1
+        ],
+        "size": [
+         0.012,
+         0.008,
+         0.17
+        ],
+        "color": "stop",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.28,
+         0.212,
+         0.1
+        ],
+        "size": [
+         0.03,
+         0.002,
+         0.15
+        ],
+        "color": {
+         "mix": [
+          "stop",
+          "dark",
+          0.5
+         ]
+        },
+        "glow": 0.4
+       }
+      ]
+     },
+     {
+      "id": "verified",
+      "label": "The green check lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.3,
+         0.212,
+         -0.17
+        ],
+        "size": [
+         0.05,
+         0.006,
+         0.05
+        ],
+        "color": "ok",
+        "glow": 0.8
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.285,
+         0.217,
+         -0.165
+        ],
+        "size": [
+         0.03,
+         0.004,
+         0.012
+        ],
+        "color": "white",
+        "glow": 1,
+        "rotate": [
+         0,
+         -0.785,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.315,
+         0.217,
+         -0.175
+        ],
+        "size": [
+         0.06,
+         0.004,
+         0.012
+        ],
+        "color": "white",
+        "glow": 1,
+        "rotate": [
+         0,
+         0.785,
+         0
+        ]
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The barcode is scanned and checked",
+      "seconds": 3.2,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "sweep": 0,
+         "laser": 0,
+         "verified": 0
+        }
+       },
+       {
+        "at": 0.1,
+        "joints": {
+         "sweep": 0,
+         "laser": 1,
+         "verified": 0
+        }
+       },
+       {
+        "at": 0.4,
+        "joints": {
+         "sweep": 0.56,
+         "laser": 1,
+         "verified": 0
+        }
+       },
+       {
+        "at": 0.62,
+        "joints": {
+         "sweep": 0,
+         "laser": 1,
+         "verified": 0
+        }
+       },
+       {
+        "at": 0.7,
+        "joints": {
+         "sweep": 0,
+         "laser": 0,
+         "verified": 0
+        }
+       },
+       {
+        "at": 0.78,
+        "joints": {
+         "sweep": 0,
+         "laser": 0,
+         "verified": 1
+        }
+       },
+       {
+        "at": 0.93,
+        "joints": {
+         "sweep": 0,
+         "laser": 0,
+         "verified": 1
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "sweep": 0,
+         "laser": 0,
+         "verified": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-electric-motor": {
+   "label": "Industrial electric motor",
+   "meaning": "A finned cast-iron electric motor on its feet: its copper windings warm and glow as it starts and its shaft coupling spins up.",
+   "labelHeight": 1.75,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0.4,
+      0.035,
+      0
+     ],
+     "size": [
+      0.34,
+      0.07,
+      0.86
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy",
+     "repeat": {
+      "count": 2,
+      "step": [
+       -0.8,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.4,
+      0.17,
+      0
+     ],
+     "size": [
+      0.3,
+      0.2,
+      0.7
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.2
+      ]
+     },
+     "finish": "graphite-alloy",
+     "repeat": {
+      "count": 2,
+      "step": [
+       -0.8,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.09,
+      0
+     ],
+     "size": [
+      1.1,
+      0.04,
+      0.5
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.2
+      ]
+     },
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0.4,
+      0.09,
+      0.32
+     ],
+     "size": [
+      0.04,
+      0.04,
+      0.04
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       -0.8,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0.4,
+      0.09,
+      -0.32
+     ],
+     "size": [
+      0.04,
+      0.04,
+      0.04
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       -0.8,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.62,
+      0
+     ],
+     "size": [
+      0.38,
+      1.1,
+      0.38
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.2
+      ]
+     },
+     "finish": "graphite-alloy",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.46,
+      0.62,
+      0
+     ],
+     "size": [
+      0.47,
+      0.035,
+      0.47
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.1
+      ]
+     },
+     "finish": "graphite-alloy",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ],
+     "repeat": {
+      "count": 9,
+      "step": [
+       0.115,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.52,
+      0.62,
+      0
+     ],
+     "size": [
+      0.42,
+      0.04,
+      0.42
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.1
+      ]
+     },
+     "finish": "graphite-alloy",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.43,
+      0.62,
+      0
+     ],
+     "size": [
+      0.43,
+      0.025,
+      0.43
+     ],
+     "color": {
+      "mix": [
+       "warn",
+       "dark",
+       0.55
+      ]
+     },
+     "finish": "enamel",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ],
+     "repeat": {
+      "count": 21,
+      "step": [
+       0.043,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.7,
+      0.62,
+      0
+     ],
+     "size": [
+      0.41,
+      0.3,
+      0.41
+     ],
+     "color": {
+      "mix": [
+       "dark",
+       "blue",
+       0.4
+      ]
+     },
+     "finish": "enamel",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      -0.85,
+      0.62,
+      0
+     ],
+     "size": [
+      0.14,
+      0.4,
+      0.4
+     ],
+     "color": {
+      "mix": [
+       "dark",
+       "blue",
+       0.4
+      ]
+     },
+     "finish": "enamel"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.64,
+      0.62,
+      0
+     ],
+     "size": [
+      0.425,
+      0.022,
+      0.425
+     ],
+     "color": {
+      "mix": [
+       "dark",
+       "blue",
+       0.3
+      ]
+     },
+     "finish": "enamel",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ],
+     "repeat": {
+      "count": 6,
+      "step": [
+       -0.045,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.72,
+      0.74,
+      0.42
+     ],
+     "size": [
+      0.22,
+      0.02,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "gasket",
+     "repeat": {
+      "count": 5,
+      "step": [
+       0,
+       -0.06,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.72,
+      0.74,
+      -0.42
+     ],
+     "size": [
+      0.22,
+      0.02,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "gasket",
+     "repeat": {
+      "count": 5,
+      "step": [
+       0,
+       -0.06,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.55,
+      0.62,
+      0
+     ],
+     "size": [
+      0.44,
+      0.03,
+      0.44
+     ],
+     "color": {
+      "mix": [
+       "dark",
+       "blue",
+       0.3
+      ]
+     },
+     "finish": "enamel",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.62,
+      0.62,
+      0
+     ],
+     "size": [
+      0.47,
+      0.12,
+      0.47
+     ],
+     "color": {
+      "mix": [
+       "dark",
+       "blue",
+       0.4
+      ]
+     },
+     "finish": "enamel",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.695,
+      0.62,
+      0
+     ],
+     "size": [
+      0.47,
+      0.03,
+      0.47
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.692,
+      0.62,
+      0
+     ],
+     "size": [
+      0.42,
+      0.02,
+      0.42
+     ],
+     "color": "dark",
+     "finish": "gasket",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.89,
+      0
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.8694,
+      0.1033
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      0.3927,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.8109,
+      0.1909
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      0.7854,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.7233,
+      0.2494
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      1.1781,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.62,
+      0.27
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.5167,
+      0.2494
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      1.9635,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.4291,
+      0.1909
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      2.3562,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.3706,
+      0.1033
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      2.7489,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.35,
+      0
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      3.1416,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.3706,
+      -0.1033
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      3.5343,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.4291,
+      -0.1909
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      3.927,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.5167,
+      -0.2494
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      4.3197,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.62,
+      -0.27
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      4.7124,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.7233,
+      -0.2494
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      5.1051,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.8109,
+      -0.1909
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      5.4978,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.705,
+      0.8694,
+      -0.1033
+     ],
+     "size": [
+      0.03,
+      0.27,
+      0.045
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      5.8905,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0.72,
+      0.9028,
+      0.2828
+     ],
+     "size": [
+      0.035,
+      0.03,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0.72,
+      0.3372,
+      0.2828
+     ],
+     "size": [
+      0.035,
+      0.03,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0.72,
+      0.3372,
+      -0.2828
+     ],
+     "size": [
+      0.035,
+      0.03,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0.72,
+      0.9028,
+      -0.2828
+     ],
+     "size": [
+      0.035,
+      0.03,
+      0.035
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.73,
+      0.62,
+      0
+     ],
+     "size": [
+      0.15,
+      0.09,
+      0.15
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.775,
+      0.62,
+      0
+     ],
+     "size": [
+      0.1,
+      0.05,
+      0.1
+     ],
+     "color": "metal",
+     "finish": "brushed-housing",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.05,
+      1.065,
+      0
+     ],
+     "size": [
+      0.4,
+      0.06,
+      0.42
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.2
+      ]
+     },
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.05,
+      1.2,
+      0
+     ],
+     "size": [
+      0.34,
+      0.22,
+      0.36
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "metal",
+       0.2
+      ]
+     },
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.05,
+      1.335,
+      0
+     ],
+     "size": [
+      0.4,
+      0.05,
+      0.42
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      -0.18,
+      1.365,
+      0.17
+     ],
+     "size": [
+      0.025,
+      0.02,
+      0.025
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.26,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      -0.18,
+      1.365,
+      -0.17
+     ],
+     "size": [
+      0.025,
+      0.02,
+      0.025
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.26,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.05,
+      1.2,
+      0.2
+     ],
+     "size": [
+      0.055,
+      0.1,
+      0.055
+     ],
+     "color": "metal",
+     "finish": "brushed-housing",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.05,
+      1.395,
+      0
+     ],
+     "size": [
+      0.025,
+      0.06,
+      0.025
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      -0.05,
+      1.5,
+      0
+     ],
+     "size": [
+      0.085,
+      0.03,
+      0.085
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ]
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "warm",
+      "label": "The copper windings warm up",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.43,
+         0.62,
+         0
+        ],
+        "size": [
+         0.436,
+         0.025,
+         0.436
+        ],
+        "color": {
+         "mix": [
+          "warn",
+          "stop",
+          0.5
+         ]
+        },
+        "glow": 1,
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ],
+        "repeat": {
+         "count": 21,
+         "step": [
+          0.043,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0,
+         0.62,
+         0
+        ],
+        "size": [
+         0.4,
+         0.9,
+         0.4
+        ],
+        "color": {
+         "mix": [
+          "warn",
+          "stop",
+          0.3
+         ]
+        },
+        "glow": 0.8,
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       }
+      ]
+     },
+     {
+      "id": "heat",
+      "label": "Heat glow rising over the fins",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0.5,
+      "parts": [
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.46,
+         0.62,
+         0
+        ],
+        "size": [
+         0.478,
+         0.037,
+         0.478
+        ],
+        "color": "warn",
+        "glow": 0.18,
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ],
+        "repeat": {
+         "count": 9,
+         "step": [
+          0.115,
+          0,
+          0
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "spin",
+      "label": "The coupling spins on the shaft",
+      "type": "revolute",
+      "axis": "x",
+      "at": [
+       0.97,
+       0.62,
+       0
+      ],
+      "min": 0,
+      "max": 1080,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "cylinder",
+        "at": [
+         1,
+         0.62,
+         0
+        ],
+        "size": [
+         0.055,
+         0.45,
+         0.055
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.88,
+         0.678,
+         0
+        ],
+        "size": [
+         0.12,
+         0.02,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "brushed-housing"
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.97,
+         0.62,
+         0
+        ],
+        "size": [
+         0.2,
+         0.08,
+         0.2
+        ],
+        "color": "slate",
+        "finish": "brushed-housing",
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.97,
+         0.835,
+         0
+        ],
+        "size": [
+         0.08,
+         0.05,
+         0.05
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.97,
+         0.62,
+         0.215
+        ],
+        "size": [
+         0.08,
+         0.05,
+         0.05
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.97,
+         0.405,
+         0
+        ],
+        "size": [
+         0.08,
+         0.05,
+         0.05
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         3.1416,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.97,
+         0.62,
+         -0.215
+        ],
+        "size": [
+         0.08,
+         0.05,
+         0.05
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         4.7124,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "hex",
+        "at": [
+         1.015,
+         0.719,
+         0.099
+        ],
+        "size": [
+         0.03,
+         0.025,
+         0.03
+        ],
+        "color": "dark",
+        "finish": "powder-coat",
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "hex",
+        "at": [
+         1.015,
+         0.521,
+         0.099
+        ],
+        "size": [
+         0.03,
+         0.025,
+         0.03
+        ],
+        "color": "dark",
+        "finish": "powder-coat",
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "hex",
+        "at": [
+         1.015,
+         0.521,
+         -0.099
+        ],
+        "size": [
+         0.03,
+         0.025,
+         0.03
+        ],
+        "color": "dark",
+        "finish": "powder-coat",
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "hex",
+        "at": [
+         1.015,
+         0.719,
+         -0.099
+        ],
+        "size": [
+         0.03,
+         0.025,
+         0.03
+        ],
+        "color": "dark",
+        "finish": "powder-coat",
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         1.014,
+         0.72,
+         0
+        ],
+        "size": [
+         0.01,
+         0.1,
+         0.03
+        ],
+        "color": "white",
+        "finish": "ceramic-white"
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Starts, warms up and spools up",
+      "seconds": 4.5,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "warm": 0,
+         "heat": 0,
+         "spin": 0
+        }
+       },
+       {
+        "at": 0.12,
+        "joints": {
+         "warm": 0.05,
+         "heat": 0,
+         "spin": 3
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "warm": 0.45,
+         "heat": 0.2,
+         "spin": 180
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "warm": 0.9,
+         "heat": 0.7,
+         "spin": 560
+        }
+       },
+       {
+        "at": 0.68,
+        "joints": {
+         "warm": 1,
+         "heat": 0.85,
+         "spin": 880
+        }
+       },
+       {
+        "at": 0.78,
+        "joints": {
+         "warm": 1,
+         "heat": 0.6,
+         "spin": 940
+        }
+       },
+       {
+        "at": 0.9,
+        "joints": {
+         "warm": 1,
+         "heat": 0.5,
+         "spin": 990
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "warm": 1,
+         "heat": 0.5,
+         "spin": 1080
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-thermal-camera": {
+   "label": "Handheld thermal imager on its dock",
+   "meaning": "A rugged handheld thermal camera standing on its charging dock: its display fills with heat and its reticle closes in and locks.",
+   "labelHeight": 1.6,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.03,
+      0
+     ],
+     "size": [
+      0.74,
+      0.06,
+      0.6
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "enamel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.075,
+      0
+     ],
+     "size": [
+      0.64,
+      0.03,
+      0.5
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.17,
+      -0.1
+     ],
+     "size": [
+      0.46,
+      0.16,
+      0.18
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.17,
+      0.13
+     ],
+     "size": [
+      0.46,
+      0.16,
+      0.08
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.17,
+      0.17,
+      0.03
+     ],
+     "size": [
+      0.1,
+      0.16,
+      0.14
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.34,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.252,
+      0.03
+     ],
+     "size": [
+      0.34,
+      0.012,
+      0.14
+     ],
+     "color": "dark",
+     "finish": "gasket"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.032,
+      0.305
+     ],
+     "size": [
+      0.1,
+      0.02,
+      0.012
+     ],
+     "color": "ok",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.49,
+      -0.01
+     ],
+     "size": [
+      0.23,
+      0.5,
+      0.26
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.5
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.118,
+      0.5,
+      -0.01
+     ],
+     "size": [
+      0.012,
+      0.4,
+      0.2
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte",
+     "repeat": {
+      "count": 2,
+      "step": [
+       -0.236,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.38,
+      0.125
+     ],
+     "size": [
+      0.2,
+      0.012,
+      0.012
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte",
+     "repeat": {
+      "count": 4,
+      "step": [
+       0,
+       0.07,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.62,
+      0.15
+     ],
+     "size": [
+      0.07,
+      0.11,
+      0.06
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.02,
+      0
+     ],
+     "size": [
+      0.66,
+      0.72,
+      0.24
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.02,
+      0
+     ],
+     "size": [
+      0.7,
+      0.62,
+      0.2
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.5
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.33,
+      1.38,
+      0
+     ],
+     "size": [
+      0.06,
+      0.06,
+      0.26
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "matte",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.66,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.33,
+      0.67,
+      0
+     ],
+     "size": [
+      0.06,
+      0.06,
+      0.26
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "matte",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.66,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.31,
+      0.12
+     ],
+     "size": [
+      0.6,
+      0.05,
+      0.03
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.89,
+      0.12
+     ],
+     "size": [
+      0.6,
+      0.05,
+      0.03
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.27,
+      1.1,
+      0.12
+     ],
+     "size": [
+      0.05,
+      0.42,
+      0.03
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.54,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.1,
+      0.122
+     ],
+     "size": [
+      0.48,
+      0.36,
+      0.008
+     ],
+     "color": "dark",
+     "finish": "gloss"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.17,
+      0.81,
+      0.128
+     ],
+     "size": [
+      0.12,
+      0.07,
+      0.03
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "matte",
+     "rotate": [
+      0,
+      0,
+      0.18
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.17,
+      0.81,
+      0.128
+     ],
+     "size": [
+      0.12,
+      0.07,
+      0.03
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "matte",
+     "rotate": [
+      0,
+      0,
+      -0.18
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.81,
+      0.124
+     ],
+     "size": [
+      0.15,
+      0.115,
+      0.022
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.81,
+      0.14
+     ],
+     "size": [
+      0.115,
+      0.08,
+      0.025
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.3
+      ]
+     },
+     "finish": "matte"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.14,
+      1.2,
+      -0.17
+     ],
+     "size": [
+      0.11,
+      0.12,
+      0.11
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.75
+      ]
+     },
+     "finish": "enamel",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.14,
+      1.2,
+      -0.235
+     ],
+     "size": [
+      0.075,
+      0.02,
+      0.075
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.14,
+      1.2,
+      -0.248
+     ],
+     "size": [
+      0.055,
+      0.012,
+      0.055
+     ],
+     "color": "dark",
+     "finish": "gloss",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.12,
+      1.3,
+      -0.14
+     ],
+     "size": [
+      0.08,
+      0.04,
+      0.04
+     ],
+     "color": "dark",
+     "finish": "gasket"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "heat",
+      "label": "The display fills with heat",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.2,
+         1.405,
+         0.1
+        ],
+        "size": [
+         0.07,
+         0.012,
+         0.03
+        ],
+        "color": "warn",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "lock",
+      "label": "The reticle closes in and locks",
+      "type": "scale",
+      "axis": "z",
+      "at": [
+       0,
+       1.1,
+       0.1325
+      ],
+      "min": 0.95,
+      "max": 1.4,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.1,
+         0.1325
+        ],
+        "size": [
+         0.014,
+         0.014,
+         0.004
+        ],
+        "color": "ok",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Heat comes up, the reticle locks",
+      "seconds": 4,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "heat": 0,
+         "lock": 1.4
+        }
+       },
+       {
+        "at": 0.1,
+        "joints": {
+         "heat": 0,
+         "lock": 1.4
+        }
+       },
+       {
+        "at": 0.45,
+        "joints": {
+         "heat": 1,
+         "lock": 1.35
+        }
+       },
+       {
+        "at": 0.62,
+        "joints": {
+         "heat": 1,
+         "lock": 1.05
+        }
+       },
+       {
+        "at": 0.72,
+        "joints": {
+         "heat": 1,
+         "lock": 1
+        }
+       },
+       {
+        "at": 0.8,
+        "joints": {
+         "heat": 1,
+         "lock": 1.12
+        }
+       },
+       {
+        "at": 0.88,
+        "joints": {
+         "heat": 1,
+         "lock": 1
+        }
+       },
+       {
+        "at": 0.94,
+        "joints": {
+         "heat": 1,
+         "lock": 1.05
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "heat": 1,
+         "lock": 1
+        }
+       }
+      ]
+     }
+    }
+   },
+   "faces": [
+    {
+     "id": "screen",
+     "at": [
+      0,
+      1.1,
+      0.131
+     ],
+     "size": [
+      0.48,
+      0.36
+     ],
+     "artwork": "screen-thermal-screen"
+    },
+    {
+     "id": "heat",
+     "at": [
+      0,
+      1.1,
+      0.1325
+     ],
+     "size": [
+      0.48,
+      0.36
+     ],
+     "joint": "heat",
+     "artwork": "screen-thermal-heat"
+    },
+    {
+     "id": "reticle",
+     "at": [
+      0,
+      1.1,
+      0.134
+     ],
+     "size": [
+      0.48,
+      0.36
+     ],
+     "joint": "lock",
+     "artwork": "screen-thermal-reticle"
+    }
+   ]
+  },
+  "fg-diagnostic-tablet": {
+   "label": "Rugged diagnostic tablet and a finger",
+   "meaning": "A rugged tablet on its kickstand: its status tiles light in turn, then a finger presses the thermometer tile and that tile lights.",
+   "labelHeight": 1.6,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.66,
+      0
+     ],
+     "size": [
+      0.96,
+      1.2,
+      0.13
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.6
+      ]
+     },
+     "finish": "matte",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.6454,
+      -0.0685
+     ],
+     "size": [
+      0.86,
+      1.1,
+      0.02
+     ],
+     "color": "dark",
+     "finish": "gasket",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.66,
+      0
+     ],
+     "size": [
+      0.98,
+      1,
+      0.1
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.45
+      ]
+     },
+     "finish": "matte",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.66,
+      0
+     ],
+     "size": [
+      0.76,
+      1.22,
+      0.1
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.45
+      ]
+     },
+     "finish": "matte",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.42,
+      1.1882,
+      -0.1123
+     ],
+     "size": [
+      0.17,
+      0.17,
+      0.15
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.45
+      ]
+     },
+     "finish": "matte",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.42,
+      1.1882,
+      -0.1123
+     ],
+     "size": [
+      0.17,
+      0.17,
+      0.15
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.45
+      ]
+     },
+     "finish": "matte",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.42,
+      0.1318,
+      0.1123
+     ],
+     "size": [
+      0.17,
+      0.17,
+      0.15
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.45
+      ]
+     },
+     "finish": "matte",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.42,
+      0.1318,
+      0.1123
+     ],
+     "size": [
+      0.17,
+      0.17,
+      0.15
+     ],
+     "color": {
+      "mix": [
+       "slate",
+       "dark",
+       0.45
+      ]
+     },
+     "finish": "matte",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.6736,
+      0.0641
+     ],
+     "size": [
+      0.82,
+      1.02,
+      0.004
+     ],
+     "color": "dark",
+     "finish": "bezel",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.6743,
+      0.0675
+     ],
+     "size": [
+      0.8,
+      1,
+      0.008
+     ],
+     "color": {
+      "mix": [
+       "dark",
+       "violet",
+       0.25
+      ]
+     },
+     "finish": "gloss",
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.2551,
+      -0.0958
+     ],
+     "size": [
+      0.76,
+      0.012,
+      0.012
+     ],
+     "color": "orchid",
+     "glow": 1,
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.0774,
+      0.1545
+     ],
+     "size": [
+      0.76,
+      0.012,
+      0.012
+     ],
+     "color": "orchid",
+     "glow": 1,
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.482,
+      0.6662,
+      0.0293
+     ],
+     "size": [
+      0.012,
+      1,
+      0.012
+     ],
+     "color": "orchid",
+     "glow": 1,
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.482,
+      0.6662,
+      0.0293
+     ],
+     "size": [
+      0.012,
+      1,
+      0.012
+     ],
+     "color": "orchid",
+     "glow": 1,
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      1.2168,
+      -0.0499
+     ],
+     "size": [
+      0.012,
+      0.006,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "gloss",
+     "rotate": [
+      1.3614,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.42,
+      -0.3075
+     ],
+     "size": [
+      0.6,
+      0.9241,
+      0.03
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy",
+     "rotate": [
+      0.4298,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.02,
+      -0.5
+     ],
+     "size": [
+      0.62,
+      0.04,
+      0.08
+     ],
+     "color": "dark",
+     "finish": "gasket"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.3,
+      0.84,
+      -0.1349
+     ],
+     "size": [
+      0.03,
+      0.62,
+      0.03
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ]
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "check",
+      "label": "The check tile lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.12,
+         0.1408,
+         0.1788
+        ],
+        "size": [
+         0.05,
+         0.016,
+         0.012
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         -0.2094,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "warning",
+      "label": "The warning tile lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.04,
+         0.1408,
+         0.1788
+        ],
+        "size": [
+         0.05,
+         0.016,
+         0.012
+        ],
+        "color": "warn",
+        "glow": 1,
+        "rotate": [
+         -0.2094,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "gear",
+      "label": "The gear tile lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.04,
+         0.1408,
+         0.1788
+        ],
+        "size": [
+         0.05,
+         0.016,
+         0.012
+        ],
+        "color": "stop",
+        "glow": 1,
+        "rotate": [
+         -0.2094,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "thermo",
+      "label": "The thermometer tile lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.12,
+         0.1408,
+         0.1788
+        ],
+        "size": [
+         0.05,
+         0.016,
+         0.012
+        ],
+        "color": "orchid",
+        "glow": 1,
+        "rotate": [
+         -0.2094,
+         0,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "press",
+      "label": "The finger presses the lower right tile",
+      "type": "prismatic",
+      "axis": "z",
+      "at": [
+       0.2,
+       0.4617523306402102,
+       0.12545960143971222
+      ],
+      "min": -0.02,
+      "max": 0.5,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0.2,
+         0.4618,
+         0.1255
+        ],
+        "size": [
+         0.048,
+         0.0504,
+         0.048
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.68
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         -0.5236,
+         0,
+         1.0821
+        ]
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.2551,
+         0.4325,
+         0.1615
+        ],
+        "size": [
+         0.048,
+         0.144,
+         0.048
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.68
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         -0.5236,
+         0,
+         1.0821
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.3101,
+         0.4032,
+         0.1975
+        ],
+        "size": [
+         0.0499,
+         0.0499,
+         0.0499
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.68
+         ]
+        },
+        "finish": "matte"
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.3835,
+         0.3642,
+         0.2455
+        ],
+        "size": [
+         0.0504,
+         0.16,
+         0.0504
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.68
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         -0.5236,
+         0,
+         1.0821
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.4447,
+         0.3316,
+         0.2855
+        ],
+        "size": [
+         0.0528,
+         0.0528,
+         0.0528
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.68
+         ]
+        },
+        "finish": "matte"
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.5426,
+         0.2796,
+         0.3495
+        ],
+        "size": [
+         0.0538,
+         0.24,
+         0.0538
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.68
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         -0.5236,
+         0,
+         1.0821
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.6404,
+         0.2276,
+         0.4135
+        ],
+        "size": [
+         0.1,
+         0.1,
+         0.1
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.68
+         ]
+        },
+        "finish": "matte"
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.7417,
+         0.1737,
+         0.5028
+        ],
+        "size": [
+         0.11,
+         0.17,
+         0.05
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.68
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         -0.5236,
+         0,
+         1.0821
+        ]
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.8851,
+         0.0975,
+         0.5735
+        ],
+        "size": [
+         0.065,
+         0.24,
+         0.065
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "white",
+          0.68
+         ]
+        },
+        "finish": "matte",
+        "rotate": [
+         -0.5236,
+         0,
+         1.0821
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.2106,
+         0.4561,
+         0.1767
+        ],
+        "size": [
+         0.05,
+         0.07,
+         0.012
+        ],
+        "color": {
+         "mix": [
+          "white",
+          "orchid",
+          0.12
+         ]
+        },
+        "finish": "gloss",
+        "rotate": [
+         -0.5236,
+         0,
+         1.0821
+        ]
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Tiles light, the finger presses a tile",
+      "seconds": 5.5,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "check": 0,
+         "warning": 0,
+         "gear": 0,
+         "thermo": 0,
+         "press": 0.5
+        }
+       },
+       {
+        "at": 0.06,
+        "joints": {
+         "check": 0,
+         "warning": 0,
+         "gear": 0,
+         "thermo": 0,
+         "press": 0.5
+        }
+       },
+       {
+        "at": 0.12,
+        "joints": {
+         "check": 1,
+         "warning": 0,
+         "gear": 0,
+         "thermo": 0,
+         "press": 0.5
+        }
+       },
+       {
+        "at": 0.22,
+        "joints": {
+         "check": 1,
+         "warning": 1,
+         "gear": 0,
+         "thermo": 0,
+         "press": 0.5
+        }
+       },
+       {
+        "at": 0.32,
+        "joints": {
+         "check": 1,
+         "warning": 1,
+         "gear": 1,
+         "thermo": 0,
+         "press": 0.5
+        }
+       },
+       {
+        "at": 0.55,
+        "joints": {
+         "check": 1,
+         "warning": 1,
+         "gear": 1,
+         "thermo": 0,
+         "press": 0.22
+        }
+       },
+       {
+        "at": 0.68,
+        "joints": {
+         "check": 1,
+         "warning": 1,
+         "gear": 1,
+         "thermo": 0,
+         "press": 0.05
+        }
+       },
+       {
+        "at": 0.74,
+        "joints": {
+         "check": 1,
+         "warning": 1,
+         "gear": 1,
+         "thermo": 0,
+         "press": -0.015
+        }
+       },
+       {
+        "at": 0.78,
+        "joints": {
+         "check": 1,
+         "warning": 1,
+         "gear": 1,
+         "thermo": 1,
+         "press": -0.015
+        }
+       },
+       {
+        "at": 0.88,
+        "joints": {
+         "check": 1,
+         "warning": 1,
+         "gear": 1,
+         "thermo": 1,
+         "press": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "check": 1,
+         "warning": 1,
+         "gear": 1,
+         "thermo": 1,
+         "press": 0
+        }
+       }
+      ]
+     }
+    }
+   },
+   "faces": [
+    {
+     "id": "screen",
+     "at": [
+      0,
+      0.6757,
+      0.0739
+     ],
+     "size": [
+      0.8,
+      1
+     ],
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ],
+     "artwork": "screen-tablet-screen"
+    },
+    {
+     "id": "tile-check",
+     "at": [
+      0,
+      0.676,
+      0.0753
+     ],
+     "size": [
+      0.8,
+      1
+     ],
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ],
+     "joint": "check",
+     "artwork": "screen-tablet-tile-check"
+    },
+    {
+     "id": "tile-warning",
+     "at": [
+      0,
+      0.6763,
+      0.0768
+     ],
+     "size": [
+      0.8,
+      1
+     ],
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ],
+     "joint": "warning",
+     "artwork": "screen-tablet-tile-warning"
+    },
+    {
+     "id": "tile-gear",
+     "at": [
+      0,
+      0.6766,
+      0.0783
+     ],
+     "size": [
+      0.8,
+      1
+     ],
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ],
+     "joint": "gear",
+     "artwork": "screen-tablet-tile-gear"
+    },
+    {
+     "id": "tile-thermo",
+     "at": [
+      0,
+      0.6769,
+      0.0797
+     ],
+     "size": [
+      0.8,
+      1
+     ],
+     "rotate": [
+      -0.2094,
+      0,
+      0
+     ],
+     "joint": "thermo",
+     "artwork": "screen-tablet-tile-thermo"
+    }
+   ]
   }
  }
 }

@@ -331,6 +331,728 @@ types['fg-tracking-screen'] = monitor({
       [0.64, 1, 1, 1, 1, 1, 0, 0], [0.76, 1, 1, 1, 1, 1, 1, 0], [0.88, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1]] },
 });
 
+// The other twelve, as the makers who drew them alongside wrote them: each generator whole in a function of its own (its own helpers, the same
+// grammar), returning its types.
+
+/** The delayed-bag poster's machines: the baggage scanner (the suitcase rides in under its magenta beam) and the security camera (it pans and its beam settles). */
+function airport() {
+// @ts-check
+// Airport group 3D objects: fg-baggage-scanner, fg-security-camera. Usage: node airport.gen3d.mjs (run from the repository root)
+
+
+
+const QUARTER = Math.PI / 2;
+
+const round = (/** @type {number} */ n) => Number(n.toFixed(4));
+/**
+ * A part: its shape, where its centre stands, its size, its colour and finish; `o` adds glow, rotate or repeat. A part that gives light names no finish.
+ * @param {string} mesh @param {number[]} at @param {number[]} size @param {any} color @param {string | null} finish @param {Record<string, any>} [o]
+ */
+const P = (mesh, at, size, color, finish, o = {}) => {
+  /** @type {Record<string, any>} */
+  const p = { mesh, at: at.map(round), size: size.map(round), color };
+  if (finish) p.finish = finish;
+  if (o.glow !== undefined) p.glow = o.glow;
+  if (o.rotate) p.rotate = o.rotate.map(round);
+  if (o.repeat) p.repeat = { count: o.repeat[0], step: o.repeat[1].map(round) };
+  return p;
+};
+const box = (/** @type {number[]} */ at, /** @type {number[]} */ size, /** @type {any} */ color, /** @type {string | null} */ finish, o = {}) => P('box', at, size, color, finish, o);
+const cyl = (/** @type {number[]} */ at, /** @type {number[]} */ size, /** @type {any} */ color, /** @type {string | null} */ finish, o = {}) => P('cylinder', at, size, color, finish, o);
+const mix = (/** @type {string} */ a, /** @type {string} */ b, /** @type {number} */ s) => ({ mix: [a, b, s] });
+/** A rig joint: its identity, then what the type needs (axis, at, parent, limits, parts). */
+const J = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ type, /** @type {Record<string, any>} */ o) => ({ id, label, type, ...o });
+/** A run's keys: one row per moment, `[at, value of each named joint ...]`. */
+const keys = (/** @type {string[]} */ names, /** @type {number[][]} */ rows) => rows.map(([at, ...v]) => ({ at, joints: Object.fromEntries(names.map((n, i) => [n, v[i]])) }));
+
+const NAVY = mix('dark', 'blue', 0.3);
+const RIB = mix('gold', 'dark', 0.22);
+
+/**
+ * A roller belt's frame, bed, rollers and lit rails, running along x (`along` 'x') or z, centred on the foot, its rollers' tops at 0.72.
+ * @param {'x' | 'z'} along @param {number} length @param {number} centre where its middle stands along its run
+ */
+function rollerBelt(along, length, centre) {
+  const X = along === 'x', at = (/** @type {number} */ u, /** @type {number} */ y, /** @type {number} */ v) => (X ? [centre + u, y, v] : [v, y, centre + u]);
+  const size = (/** @type {number} */ u, /** @type {number} */ y, /** @type {number} */ v) => (X ? [u, y, v] : [v, y, u]);
+  const step = (/** @type {number} */ s) => (X ? [s, 0, 0] : [0, 0, s]);
+  const n = Math.round(length / 0.2), legs = length - 0.5;
+  return [
+    box(at(-legs / 2, 0.015, 0.42), size(0.14, 0.03, 0.14), 'shadow', 'gasket', { repeat: [2, step(legs)] }),
+    box(at(-legs / 2, 0.015, -0.42), size(0.14, 0.03, 0.14), 'shadow', 'gasket', { repeat: [2, step(legs)] }),
+    box(at(-legs / 2, 0.31, 0.42), size(0.08, 0.58, 0.08), 'slate', 'graphite-alloy', { repeat: [2, step(legs)] }),
+    box(at(-legs / 2, 0.31, -0.42), size(0.08, 0.58, 0.08), 'slate', 'graphite-alloy', { repeat: [2, step(legs)] }),
+    box(at(0, 0.2, 0.42), size(legs, 0.04, 0.04), 'slate', 'graphite-alloy'),
+    box(at(0, 0.2, -0.42), size(legs, 0.04, 0.04), 'slate', 'graphite-alloy'),
+    box(at(0, 0.6, 0), size(length, 0.06, 0.96), 'dark', 'powder-coat'),
+    cyl(at(-length / 2 + 0.1, 0.67, 0), [0.05, 0.98, 0.05], 'metal', 'aluminium-alloy', { rotate: X ? [QUARTER, 0, 0] : [0, 0, QUARTER], repeat: [n, step(0.2)] }),
+    box(at(0, 0.68, 0.52), size(length + 0.04, 0.14, 0.06), 'metal', 'machined-aluminium'),
+    box(at(0, 0.68, -0.52), size(length + 0.04, 0.14, 0.06), 'metal', 'machined-aluminium'),
+    box(at(-length / 2 - 0.02, 0.66, 0), size(0.04, 0.16, 1.1), 'metal', 'machined-aluminium'),
+    box(at(length / 2 + 0.02, 0.66, 0), size(0.04, 0.16, 1.1), 'metal', 'machined-aluminium'),
+  ];
+}
+/** The rails' light strips along a belt (they give light, so they glow and name no finish). */
+const railLights = (/** @type {'x' | 'z'} */ along, /** @type {number} */ length, /** @type {number} */ centre, /** @type {string} */ color) => (along === 'x'
+  ? [box([centre, 0.757, 0.5], [length, 0.022, 0.03], color, null, { glow: 1 }), box([centre, 0.757, -0.5], [length, 0.022, 0.03], color, null, { glow: 1 }), box([centre, 0.68, 0.556], [length, 0.03, 0.012], color, null, { glow: 1 }), box([centre, 0.68, -0.556], [length, 0.03, 0.012], color, null, { glow: 1 })]
+  : [box([0.5, 0.757, centre], [0.03, 0.022, length], color, null, { glow: 1 }), box([-0.5, 0.757, centre], [0.03, 0.022, length], color, null, { glow: 1 }), box([0.556, 0.68, centre], [0.012, 0.03, length], color, null, { glow: 1 }), box([-0.556, 0.68, centre], [0.012, 0.03, length], color, null, { glow: 1 })]);
+
+/** The yellow hard-shell suitcase, standing on its wheels on a surface at height `y0`, its middle at x = 0. */
+function suitcase(/** @type {number} */ y0) {
+  const y = y0 + 0.07 + 0.31;
+  return [
+    cyl([-0.36, y0 + 0.035, 0.13], [0.035, 0.03, 0.035], 'dark', 'gasket', { rotate: [QUARTER, 0, 0], repeat: [2, [0.72, 0, 0]] }),
+    cyl([-0.36, y0 + 0.035, -0.13], [0.035, 0.03, 0.035], 'dark', 'gasket', { rotate: [QUARTER, 0, 0], repeat: [2, [0.72, 0, 0]] }),
+    box([0, y, 0], [0.9, 0.62, 0.34], 'gold', 'gloss'),
+    box([-0.33, y, 0.172], [0.018, 0.52, 0.01], RIB, 'gloss', { repeat: [7, [0.11, 0, 0]] }),
+    box([-0.33, y, -0.172], [0.018, 0.52, 0.01], RIB, 'gloss', { repeat: [7, [0.11, 0, 0]] }),
+    box([0, y - 0.02, 0], [0.916, 0.08, 0.364], NAVY, 'matte'),
+    box([0, y + 0.37, 0], [0.26, 0.035, 0.06], 'dark', 'gasket'),
+    box([-0.11, y + 0.34, 0], [0.035, 0.06, 0.05], 'dark', 'gasket', { repeat: [2, [0.22, 0, 0]] }),
+    box([-0.465, y + 0.02, 0], [0.03, 0.2, 0.1], 'dark', 'gasket'),
+  ];
+}
+
+/** @type {Record<string, any>} */
+const T = {};
+
+const ROOT = process.cwd();
+const STEEL = mix('slate', 'metal', 0.45);
+
+// ---------- the baggage scanner ----------
+function scannerParts() {
+  const p = [...rollerBelt('x', 3.2, 0), ...railLights('x', 3.2, 0, 'ice')];
+  // gantry: four pillars, kick plates, the head housing over the belt
+  p.push(box([-0.3, 1.17, 0.64], [0.16, 0.9, 0.14], STEEL, 'brushed-housing', { repeat: [2, [0.6, 0, 0]] }));
+  p.push(box([-0.3, 1.17, -0.64], [0.16, 0.9, 0.14], STEEL, 'brushed-housing', { repeat: [2, [0.6, 0, 0]] }));
+  p.push(box([0, 0.86, 0.665], [0.76, 0.2, 0.04], 'dark', 'powder-coat'));
+  p.push(box([0, 0.86, -0.665], [0.76, 0.2, 0.04], 'dark', 'powder-coat'));
+  p.push(box([0, 1.85, 0], [0.84, 0.46, 1.5], STEEL, 'brushed-housing'));
+  p.push(box([0, 1.64, 0], [0.9, 0.05, 1.56], 'metal', 'machined-aluminium'));       // underside trim
+  p.push(box([0, 2.09, 0], [0.9, 0.04, 1.56], 'metal', 'machined-aluminium'));       // top trim
+  p.push(box([0, 1.85, 0.755], [0.9, 0.5, 0.03], 'metal', 'machined-aluminium', { repeat: [2, [0, 0, -1.51]] })); // face trims
+  p.push(box([-0.28, 2.125, 0], [0.04, 0.03, 1.2], 'dark', 'bezel', { repeat: [5, [0.14, 0, 0]] })); // roof vents
+  p.push(box([-0.3, 1.17, 0.725], [0.1, 0.1, 0.03], 'gold', 'enamel', { repeat: [2, [0.6, 0, 0]] })); // pillar brackets
+  p.push(box([-0.3, 1.17, -0.725], [0.1, 0.1, 0.03], 'gold', 'enamel', { repeat: [2, [0.6, 0, 0]] }));
+  p.push(cyl([-0.34, 0.66, 0.69], [0.018, 0.02, 0.018], 'metal', 'machined-aluminium', { rotate: [QUARTER, 0, 0], repeat: [2, [0.68, 0, 0]] }));
+  p.push(cyl([-0.34, 0.66, -0.69], [0.018, 0.02, 0.018], 'metal', 'machined-aluminium', { rotate: [QUARTER, 0, 0], repeat: [2, [0.68, 0, 0]] }));
+  p.push(cyl([-0.4, 2.12, 0.7], [0.02, 0.02, 0.02], 'metal', 'machined-aluminium', { repeat: [2, [0.8, 0, 0]] }));
+  p.push(cyl([-0.4, 2.12, -0.7], [0.02, 0.02, 0.02], 'metal', 'machined-aluminium', { repeat: [2, [0.8, 0, 0]] }));
+  p.push(box([0, 1.595, 0], [0.56, 0.04, 0.2], 'dark', 'bezel'));                    // the beam's emitter
+  // the lamp's mount
+  p.push(cyl([0, 2.135, 0], [0.075, 0.05, 0.075], 'dark', 'anodized'));
+  p.push(cyl([0, 2.22, 0], [0.085, 0.02, 0.085], 'dark', 'gasket'));
+  // the indicator panel on the front (+z)
+  p.push(box([0, 1.86, 0.775], [0.6, 0.32, 0.03], 'dark', 'bezel'));
+  p.push(box([0, 1.93, 0.795], [0.44, 0.11, 0.01], 'dark', 'gloss'));
+  p.push(cyl([-0.18, 1.78, 0.795], [0.028, 0.02, 0.028], 'ok', null, { glow: 0.8, rotate: [QUARTER, 0, 0], repeat: [3, [0.18, 0, 0]] }));
+  return p;
+}
+const beamParts = [
+  box([0, 1.57, 0], [0.5, 0.012, 0.16], 'orchid', null, { glow: 1 }),
+  { ...cone([0, 1.17, 0], [0.16, 0.8, 0.5], 'orchid', 0.05), glow: 0.3 },
+  { ...cone([0, 1.17, 0], [0.05, 0.8, 0.18], 'white', 0.1), glow: 0.6 },
+  box([0, 0.742, 0], [0.34, 0.008, 0.96], 'orchid', null, { glow: 0.8 }),
+  box([0, 1.93, 0.803], [0.4, 0.014, 0.006], 'orchid', null, { glow: 1 }),
+];
+const lampParts = [
+  P('sphere', [0, 2.275, 0], [0.065, 0.06, 0.065], 'warn', null, { glow: 1 }),
+  P('sphere', [0, 2.275, 0], [0.09, 0.085, 0.09], 'warn', null, { glow: 0.3 }),
+];
+T['fg-baggage-scanner'] = {
+  label: 'Baggage scanner over a roller belt',
+  meaning: 'A steel baggage-scanner arch over a roller belt: a yellow suitcase rides in under its magenta scan beam, which flares twice as it scans, its lamp lighting.',
+  labelHeight: 2.6,
+  parts: scannerParts(),
+  rig: {
+    joints: [
+      J('beam', 'The scan beam lighting', 'light', { min: 0, max: 1, home: 0.35, parts: beamParts }),
+      J('lamp', 'The roof lamp lighting', 'light', { min: 0, max: 1, home: 0.3, parts: lampParts }),
+      J('ride', 'The suitcase rides the rollers', 'prismatic', { axis: 'x', at: [0, 0.72, 0], min: -1.1, max: 0, home: 0, parts: suitcase(0.72) }),
+    ],
+    actions: {
+      run: {
+        label: 'Suitcase rides in, the beam flares twice',
+        seconds: 4,
+        keys: keys(['ride', 'beam', 'lamp'], [[0, -1.1, 0.35, 0.3], [0.08, -1.08, 0.2, 0.3], [0.3, -0.55, 0.2, 0.5], [0.46, -0.07, 0.25, 0.9], [0.52, 0, 0.55, 1], [0.58, 0, 1, 1],
+          [0.66, 0, 0.45, 1], [0.74, 0, 1, 1], [0.84, 0, 0.4, 0.8], [0.92, 0, 0.38, 0.5], [1, 0, 0.35, 0.3]]),
+      },
+    },
+  },
+};
+
+// ---------- the security camera ----------
+const PITCH = 0.3, SP = Math.sin(PITCH), CP = Math.cos(PITCH);
+const H = [0, 1.62, 0.72];
+/** A part given in head coordinates (u right, v up, w forward along the lens axis), pitched down with the head. axis: 'w' for a cylinder along the lens. */
+function hp(mesh, [u, v, w], size, color, finish, o = /** @type {any} */ ({})) {
+  const at = [H[0] + u, H[1] + v * CP - w * SP, H[2] + v * SP + w * CP];
+  const rotate = o.axis === 'w' ? [QUARTER + PITCH, 0, 0] : [PITCH, 0, 0];
+  return P(mesh, at, size, color, finish, { ...o, rotate });
+}
+function cone(at, size, color, taper) { return { ...P('cone', at, size, color, null, {}), taper }; }
+const BALL = [0, 1.5, 0.4];
+const headParts = [
+  P('sphere', BALL, [0.1, 0.1, 0.1], 'metal', 'machined-aluminium'),
+  cyl([0, 1.5, 0.24], [0.04, 0.34, 0.04], 'metal', 'machined-aluminium', { rotate: [QUARTER, 0, 0] }),
+  hp('box', [0, 0, 0], [0.38, 0.3, 0.82], 'white', 'ceramic-white'),
+  hp('box', [0, 0.15, 0.06], [0.4, 0.03, 0.98], 'white', 'ceramic-white'),     // sun visor
+  hp('box', [0, 0.12, 0.06], [0.34, 0.025, 0.9], 'metal', 'machined-aluminium'),
+  hp('box', [0.19, 0.1, 0.06], [0.02, 0.1, 0.95], 'white', 'ceramic-white', { repeat: [2, [-0.38, 0, 0]] }), // visor side lips follow the pitch only roughly
+  hp('box', [0, 0.0, 0.42], [0.42, 0.34, 0.03], 'metal', 'machined-aluminium'),  // front bezel plate
+  hp('cylinder', [0, -0.01, 0.47], [0.15, 0.1, 0.15], 'dark', 'bezel', { axis: 'w' }),
+  hp('cylinder', [0, -0.01, 0.53], [0.115, 0.03, 0.115], 'dark', 'gloss', { axis: 'w' }),
+  hp('sphere', [0, -0.01, 0.52], [0.09, 0.09, 0.05], 'blue', 'gloss'),
+  hp('cylinder', [0, -0.01, 0.485], [0.18, 0.01, 0.18], 'orchid', null, { axis: 'w', glow: 0.8 }),
+  hp('box', [0, -0.15, -0.1], [0.3, 0.03, 0.6], 'slate', 'graphite-alloy'),
+  hp('cylinder', [0, -0.02, -0.45], [0.05, 0.08, 0.05], 'dark', 'gasket', { axis: 'w' }),
+  hp('box', [0, 0.0, -0.1], [0.325, 0.012, 0.012], 'slate', 'matte', { repeat: [4, [0, 0.0, 0.14]] }),
+  hp('box', [-0.12, 0.07, 0.43], [0.03, 0.03, 0.01], 'ok', null, { glow: 0.4 }),
+];
+const camParts = [
+  cyl([0, 0.02, 0], [0.34, 0.04, 0.34], 'dark', 'powder-coat'),
+  cyl([0, 0.8, 0], [0.07, 1.6, 0.07], 'slate', 'graphite-alloy'),
+  cyl([0, 0.08, 0], [0.11, 0.1, 0.11], 'slate', 'graphite-alloy'),
+  cyl([0.2, 0.045, 0.0], [0.03, 0.03, 0.03], 'metal', 'machined-aluminium', { repeat: [2, [-0.4, 0, 0]] }),
+  box([0, 1.5, 0.095], [0.4, 0.5, 0.04], 'metal', 'machined-aluminium'),          // wall plate
+  box([0, 1.5, 0.12], [0.34, 0.44, 0.012], 'slate', 'brushed-housing'),
+  cyl([-0.14, 1.68, 0.12], [0.018, 0.02, 0.018], 'metal', 'machined-aluminium', { rotate: [QUARTER, 0, 0], repeat: [2, [0.28, 0, 0]] }),
+  cyl([-0.14, 1.32, 0.12], [0.018, 0.02, 0.018], 'metal', 'machined-aluminium', { rotate: [QUARTER, 0, 0], repeat: [2, [0.28, 0, 0]] }),
+  box([0, 1.5, 0.27], [0.09, 0.09, 0.3], 'metal', 'machined-aluminium'),           // the arm
+  box([0, 1.4, 0.2], [0.05, 0.05, 0.28], 'metal', 'machined-aluminium', { rotate: [-0.45, 0, 0] }),   // its brace
+  cyl([0, 1.45, 0.4], [0.07, 0.1, 0.07], 'slate', 'graphite-alloy'),               // socket under the ball
+];
+const coneLen = 0.75, coneBase = 0.3;
+const apexW = 0.55;
+const apexPt = [H[0], H[1] - 0.01 * CP - apexW * SP, H[2] - 0.01 * SP + apexW * CP];
+const cMid = [apexPt[0], apexPt[1] - (coneLen / 2) * SP, apexPt[2] + (coneLen / 2) * CP];
+const viewCone = [
+  { ...cone(cMid, [coneBase, coneLen, coneBase * 0.7], 'orchid', 0.02), rotate: [PITCH - QUARTER, 0, 0], glow: 0.12 },
+  { ...cone(cMid, [coneBase * 0.3, coneLen, coneBase * 0.2], 'orchid', 0.02), rotate: [PITCH - QUARTER, 0, 0], glow: 0.3 },
+];
+const recLamp = [hp('sphere', [0.12, 0.07, 0.43], [0.03, 0.03, 0.03], 'stop', null, { glow: 1 }), hp('sphere', [0.12, 0.07, 0.43], [0.045, 0.045, 0.045], 'stop', null, { glow: 0.3 })];
+T['fg-security-camera'] = {
+  label: 'CCTV camera on a wall bracket',
+  meaning: 'A white CCTV camera on a steel wall bracket and post: its head pans across and back, its magenta view cone brightening as it settles, its red lamp blinking.',
+  labelHeight: 2.05,
+  parts: camParts,
+  rig: {
+    joints: [
+      J('pan', 'The head pans about the ball joint', 'revolute', { axis: 'y', at: BALL, min: -40, max: 40, home: 0, parts: headParts }),
+      J('cone', 'The view cone brightens', 'light', { parent: 'pan', min: 0.1, max: 0.55, home: 0.2, parts: viewCone }),
+      J('lamp', 'The recording lamp blinks', 'light', { parent: 'pan', min: 0, max: 1, home: 1, parts: recLamp }),
+    ],
+    actions: {
+      run: {
+        label: 'Pans across and back, the lamp blinking',
+        seconds: 4,
+        keys: keys(['pan', 'cone', 'lamp'], [[0, 0, 0.2, 1], [0.12, -10, 0.14, 0.2], [0.3, -32, 0.1, 1], [0.5, 7, 0.1, 0.2], [0.62, 28, 0.17, 1], [0.7, 32, 0.35, 1],
+          [0.76, 25, 0.55, 0.2], [0.84, 28, 0.55, 1], [0.92, 10, 0.4, 0.2], [1, 0, 0.2, 1]]),
+      },
+    },
+  },
+};
+
+// ---------- files ----------
+const names = Object.keys(T);
+function types() { return T; }
+const rows = [['scanner', 'fg-baggage-scanner', -2, 'Baggage scanner'], ['camera', 'fg-security-camera', 1.8, 'Security camera']];
+const scene = {
+  $schema: '../../contracts/scene.draft.schema.json', id: 'fg-draft-airport', title: 'Airport objects, in 3D (draft)',
+  about: 'A baggage scanner scanning a suitcase and a security camera panning: the airport group of the field guide objects, a draft.',
+  source: { description: 'Made from the airport posters\' props prop-baggage-scanner and prop-security-camera.' },
+  objects: ['studio-floor', ...names],
+  lighting: { direction: [-2, 1.6, 1.6], ambient: 0.36, diffuse: 0.72, exposure: 1.22, shadow: { size: 1024, softness: 0, bias: 0.0008, strength: 0.7 }, fill: { direction: [0.4, 0.45, 1], color: '#e2e9f1', intensity: 1.15 } },
+  background: '#030409',
+  views: [{ id: 'close', tilt: 66, azimuth: -18 }, { id: 'side', tilt: 40, azimuth: 70 }, { id: 'back', tilt: 50, azimuth: 150 }],
+  things: [{ id: 'floor', object: 'studio-floor', at: [0, 0, 0], ground: true }, ...rows.map(([id, object, x, label]) => ({ id, object, at: [x, 0, 0], label }))],
+  time: { seconds: 6, loop: true, autoplay: true },
+  tracks: rows.map(([id]) => ({ act: id, action: 'run', start: 0.5, repeat: 'loop' })),
+  camera: { view: process.env.VIEW ?? 'close', frame: rows.map((r) => r[0]) },
+};
+return types();
+}
+
+/** The chaining poster's packing station: the barcode scanner (it tips out and reads), the parcel box (its flaps fold shut and are taped) and the gold mailer (its barcode is scanned and checked). */
+function packing() {
+// Packing-bench objects as 3D types: barcode scanner in cradle, parcel box, gold mailer.
+//   node packing.gen3d.mjs   writes data/objects/fg-draft-packing.json and data/scenes/fg-draft-packing.json
+
+
+
+const REPO = '/Users/sidney/source/repos/bpm/sfx-website/designs/scene-layer';
+const Q = Math.PI / 2;
+const round = (n) => Number(n.toFixed(4));
+const P = (mesh, at, size, color, finish, o = {}) => {
+  const p = { mesh, at: at.map(round), size: size.map(round), color };
+  if (finish) p.finish = finish;
+  if (o.glow !== undefined) p.glow = o.glow;
+  if (o.rotate) p.rotate = o.rotate.map(round);
+  if (o.repeat) p.repeat = { count: o.repeat[0], step: o.repeat[1].map(round) };
+  return p;
+};
+const box = (at, size, color, finish, o = {}) => P('box', at, size, color, finish, o);
+const cyl = (at, size, color, finish, o = {}) => P('cylinder', at, size, color, finish, o);
+const sph = (at, size, color, finish, o = {}) => P('sphere', at, size, color, finish, o);
+const mix = (a, b, s) => ({ mix: [a, b, s] });
+const J = (id, label, type, o) => ({ id, label, type, ...o });
+const keys = (names, rows) => rows.map(([at, ...v]) => ({ at, joints: Object.fromEntries(names.map((n, i) => [n, v[i]])) }));
+const rad = (d) => (d * Math.PI) / 180;
+/** Parts turned about a z-parallel axis through pivot [x,y] by deg (centres, own turn and repeat steps). */
+function turnedZ(parts, pivot, deg) {
+  const t = rad(deg), c = Math.cos(t), s = Math.sin(t);
+  const turn = (x, y) => [x * c - y * s, x * s + y * c];
+  return parts.map((p) => {
+    const [x, y] = turn(p.at[0] - pivot[0], p.at[1] - pivot[1]);
+    const q = { ...p, at: [round(pivot[0] + x), round(pivot[1] + y), p.at[2]] };
+    const r = p.rotate ?? [0, 0, 0];
+    q.rotate = [r[0], r[1], round(r[2] + t)];
+    if (p.repeat) { const [sx, sy] = turn(p.repeat.step[0], p.repeat.step[1]); q.repeat = { count: p.repeat.count, step: [round(sx), round(sy), p.repeat.step[2]] }; }
+    return q;
+  });
+}
+
+const types = {};
+const BLK = mix('dark', 'slate', 0.45);
+
+// ---------- 1. Barcode scanner in its cradle ----------
+const PIV = [0, 0.17];
+function scannerLocal() {
+  // upright frame; head parts are then tipped down a little, everything leaned back-to-front
+  const handle = [
+    box([0, 0.42, 0], [0.17, 0.52, 0.22], BLK, 'gloss'),
+    box([0.09, 0.42, 0], [0.012, 0.5, 0.18], 'slate', 'gloss'),
+    box([0, 0.3, 0.113], [0.15, 0.012, 0.006], 'slate', 'gasket', { repeat: [6, [0, 0.055, 0]] }),
+    box([0, 0.3, -0.113], [0.15, 0.012, 0.006], 'slate', 'gasket', { repeat: [6, [0, 0.055, 0]] }),
+    cyl([0, 0.19, 0], [0.075, 0.05, 0.1], 'dark', 'gasket'),
+    box([0.1, 0.5, 0], [0.04, 0.1, 0.05], 'dark', 'powder-coat'),
+    box([0.115, 0.435, 0], [0.04, 0.012, 0.07], 'dark', 'powder-coat'),
+    box([0.138, 0.4, 0], [0.012, 0.09, 0.07], 'dark', 'powder-coat'),
+    box([0.062, 0.31, 0], [0.012, 0.03, 0.08], 'ok', 'enamel'),
+  ];
+  const head = [
+    box([0.12, 0.8, 0], [0.4, 0.24, 0.28], BLK, 'gloss'),
+    box([0.34, 0.795, 0], [0.12, 0.2, 0.24], BLK, 'gloss'),
+    box([0.14, 0.915, 0], [0.4, 0.025, 0.22], 'slate', 'gloss'),
+    sph([-0.08, 0.8, 0], [0.13, 0.12, 0.14], BLK, 'gloss'),
+    sph([0.12, 0.92, 0], [0.2, 0.05, 0.12], BLK, 'gloss'),
+    box([0.395, 0.8, 0], [0.04, 0.19, 0.25], 'dark', 'bezel'),
+    box([0.4, 0.8, 0], [0.046, 0.13, 0.19], 'slate', 'powder-coat'),
+    box([0.426, 0.8, 0], [0.012, 0.11, 0.17], 'ok', null, { glow: 1 }),
+    box([0.14, 0.69, 0.131], [0.4, 0.008, 0.006], 'slate', 'machined-aluminium'),
+    box([0.14, 0.69, -0.131], [0.4, 0.008, 0.006], 'slate', 'machined-aluminium'),
+    box([0.05, 0.915, 0], [0.06, 0.012, 0.1], 'slate', 'bezel'),
+  ];
+  const beam = [P('wedge', [0.67, 0.8, 0], [0.45, 0.01, 0.5], 'ok', null, { glow: 0.45, rotate: [0, Math.PI, 0] }), box([0.46, 0.8, 0], [0.04, 0.012, 0.2], 'ok', null, { glow: 1 })];
+  const f = (parts) => turnedZ(turnedZ(parts, [0, 0.7], -8), PIV, -10);
+  return { body: f([...handle, ...head]), beam: f(beam) };
+}
+const sc = scannerLocal();
+types['fg-barcode-scanner'] = {
+  label: 'Barcode scanner in its cradle',
+  meaning: 'A glossy black pistol-grip barcode scanner standing in its charging cradle on a counter; it tips out, its green beam flashes as it reads, and it settles back.',
+  labelHeight: 1.3,
+  parts: [
+    box([0, 0.03, 0], [1, 0.06, 0.7], mix('slate', 'dark', 0.55), 'matte'),
+    box([0, 0.1, 0], [0.4, 0.08, 0.3], 'dark', 'powder-coat'),
+    box([0, 0.145, 0.16], [0.4, 0.02, 0.012], 'slate', 'machined-aluminium'),
+    box([-0.17, 0.22, 0], [0.06, 0.2, 0.3], 'dark', 'bezel'),
+    box([0, 0.15, 0], [0.3, 0.012, 0.24], 'slate', 'gasket'),
+    cyl([0, 0.2, 0], [0.1, 0.12, 0.12], 'dark', 'gasket'),
+    box([0.18, 0.1, 0.101], [0.05, 0.015, 0.012], 'ok', null, { glow: 1 }),
+    box([0.205, 0.1, -0.1], [0.012, 0.045, 0.012], 'slate', 'gasket', { repeat: [2, [0, 0, 0]] }),
+  ].slice(0, 7),
+  rig: {
+    joints: [
+      J('tilt', 'The scanner tips out of the cradle', 'revolute', { axis: 'z', at: [PIV[0], PIV[1], 0], min: -20, max: 8, home: 0, parts: sc.body }),
+      J('read', 'The green beam flashes as it reads', 'light', { parent: 'tilt', min: 0, max: 1, home: 0, parts: sc.beam }),
+    ],
+    actions: {
+      run: {
+        label: 'Tips out, beam flashes, settles back',
+        seconds: 3,
+        keys: keys(['tilt', 'read'], [[0, 0, 0], [0.1, 3, 0], [0.28, -11, 0], [0.38, -10, 1], [0.46, -11, 0.1], [0.54, -11, 1], [0.62, -10, 0.2], [0.7, -11, 0], [0.82, 2, 0], [0.92, -1, 0], [1, 0, 0]]),
+      },
+    },
+  },
+};
+
+// ---------- 2. Parcel box ----------
+const CARD = mix('gold', 'stop', 0.32), CARD2 = mix('gold', 'stop', 0.4), TAPE = mix('gold', 'stop', 0.22);
+const BW = 1, BH = 0.6, BD = 0.8, FT = 0.014;
+/** A flap hinged at x=hinge, reaching w toward the middle, closed, then turned open about z by deg. */
+const flap = (hinge, w, deg) => {
+  const s = Math.sign(w);
+  return turnedZ([
+    box([hinge + w / 2, BH + FT / 2, 0], [Math.abs(w), FT, BD], CARD, 'matte'),
+    box([hinge + w / 2, BH + FT + 0.002, -0.34], [Math.abs(w) - 0.06, 0.004, 0.012], CARD2, 'matte', { repeat: [9, [0, 0, 0.085]] }),
+    box([hinge + w - s * 0.004, BH + FT / 2, 0], [0.008, FT + 0.004, BD], CARD2, 'matte'),
+  ], [hinge, BH], deg);
+};
+types['fg-parcel-box'] = {
+  label: 'Cardboard parcel box',
+  meaning: 'A corrugated cardboard parcel box: its two long top flaps stand open, fold shut one after the other with a small bounce, and a strip of tape seals them.',
+  labelHeight: 1.15,
+  parts: [
+    box([0, BH / 2 - 0.01, 0], [BW, BH - 0.02, BD], CARD, 'matte'),
+    box([0, 0.012, 0], [BW + 0.02, 0.024, BD + 0.02], CARD2, 'matte'),
+    box([0, BH - 0.015, BD / 2 + 0.001], [BW - 0.02, 0.03, 0.006], CARD2, 'matte'),
+    box([0, BH - 0.015, -BD / 2 - 0.001], [BW - 0.02, 0.03, 0.006], CARD2, 'matte'),
+    box([0, BH + 0.005, BD / 2 - 0.003], [0.9, 0.012, 0.012], CARD2, 'matte'),
+    box([0, BH + 0.005, -BD / 2 + 0.003], [0.9, 0.012, 0.012], CARD2, 'matte'),
+  ],
+  rig: {
+    joints: [
+      J('fold-left', 'The left flap folds about its hinge', 'revolute', { axis: 'z', at: [-BW / 2, BH, 0], min: -10, max: 100, home: 0, parts: flap(-BW / 2, BW / 2 - 0.004, 0) }),
+      J('fold-right', 'The right flap folds about its hinge', 'revolute', { axis: 'z', at: [BW / 2, BH, 0], min: -100, max: 10, home: 0, parts: flap(BW / 2, -(BW / 2 - 0.004), 0) }),
+      J('seal', 'The tape seals across the flaps', 'light', { min: 0, max: 1, home: 1, parts: [
+        box([0, BH + FT + 0.004, 0], [0.13, 0.006, BD + 0.01], TAPE, 'gloss'),
+        box([0, BH - 0.1, BD / 2 + 0.006], [0.13, 0.22, 0.005], TAPE, 'gloss'),
+        box([0, BH + FT + 0.004, -BD / 2 - 0.003], [0.13, 0.006, 0.02], TAPE, 'gloss'),
+        box([0, BH - 0.1, -BD / 2 - 0.006], [0.13, 0.22, 0.005], TAPE, 'gloss'),
+      ] }),
+    ],
+    actions: {
+      run: {
+        label: 'Flaps fold shut, then the tape seals',
+        seconds: 3.4,
+        keys: keys(['fold-left', 'fold-right', 'seal'], [[0, 70, -70, 0], [0.12, 70, -70, 0], [0.34, -6, -70, 0], [0.4, 5, -70, 0], [0.45, 0, -70, 0], [0.56, 0, 6, 0],
+          [0.68, 0, -6, 0], [0.74, 0, 0, 0], [0.84, 0, 0, 1], [1, 0, 0, 1]]),
+      },
+    },
+  },
+};
+
+// ---------- 3. Gold mailer ----------
+const BARS = [];
+{
+  let x = -0.27;
+  const w = [1, 2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1, 1, 2, 1, 3, 1, 1, 2, 1, 1, 3, 2, 1, 1, 2, 1, 1, 3, 1, 2, 1];
+  w.forEach((u, i) => { const bw = 0.006 * u; if (i % 2 === 0) BARS.push(box([x + bw / 2, 0.2105, 0.1], [bw, 0.003, 0.11], 'dark', 'matte')); x += bw + 0.006 * 0.9; });
+}
+const FOIL = 'gold';
+types['fg-gold-mailer'] = {
+  label: 'Gold foil mailer being scanned',
+  meaning: 'A puffy gold foil mailer lying flat with its white shipping label and barcode: a red scan line sweeps the barcode and back, then a green check lights.',
+  labelHeight: 0.6,
+  parts: [
+    box([0, 0.1, 0], [1, 0.2, 0.74], FOIL, 'anodized'),
+    sph([-0.5, 0.1, 0], [0.17, 0.1, 0.37], FOIL, 'anodized'),
+    sph([0.5, 0.1, 0], [0.17, 0.1, 0.37], FOIL, 'anodized'),
+    sph([0, 0.17, 0.3], [0.5, 0.055, 0.1], FOIL, 'gloss'),
+    sph([0, 0.17, -0.3], [0.5, 0.055, 0.1], FOIL, 'gloss'),
+    box([-0.69, 0.1, 0], [0.04, 0.05, 0.76], mix('gold', 'dark', 0.3), 'anodized'),
+    box([0.69, 0.1, 0], [0.04, 0.05, 0.76], mix('gold', 'dark', 0.3), 'anodized'),
+    box([-0.71, 0.1, -0.32], [0.012, 0.04, 0.03], mix('gold', 'dark', 0.4), 'anodized', { repeat: [11, [0, 0, 0.064]] }),
+    box([0.71, 0.1, -0.32], [0.012, 0.04, 0.03], mix('gold', 'dark', 0.4), 'anodized', { repeat: [11, [0, 0, 0.064]] }),
+    box([0, 0.03, 0.375], [1.3, 0.05, 0.02], mix('gold', 'dark', 0.3), 'anodized'),
+    box([-0.45, 0.2, -0.28], [0.3, 0.012, 0.012], mix('gold', 'white', 0.4), 'gloss', { rotate: [0, 0.5, 0.05] }),
+    box([0.45, 0.2, 0.28], [0.3, 0.012, 0.012], mix('gold', 'white', 0.4), 'gloss', { rotate: [0, -0.4, -0.05] }),
+    box([0.5, 0.2, -0.28], [0.25, 0.012, 0.012], mix('gold', 'dark', 0.3), 'gloss', { rotate: [0, -0.7, 0] }),
+    box([-0.5, 0.2, 0.26], [0.25, 0.012, 0.012], mix('gold', 'dark', 0.3), 'gloss', { rotate: [0, 0.6, 0] }),
+    box([0, 0.2, -0.05], [0.8, 0.012, 0.44], 'white', 'matte'),
+    box([0, 0.2, -0.05], [0.82, 0.008, 0.46], 'slate', 'matte'),
+    box([-0.3, 0.2085, -0.2], [0.34, 0.003, 0.014], 'dark', 'matte'),
+    box([-0.3, 0.2085, -0.16], [0.24, 0.003, 0.012], 'slate', 'matte'),
+    box([-0.3, 0.2085, -0.12], [0.3, 0.003, 0.012], 'slate', 'matte'),
+    box([0, 0.2085, 0.0], [0.76, 0.003, 0.004], 'slate', 'matte'),
+    ...BARS,
+  ],
+  rig: {
+    joints: [
+      J('sweep', 'The scan line sweeps the barcode', 'prismatic', { axis: 'x', at: [-0.28, 0.21, 0.1], min: 0, max: 0.56, home: 0, parts: [box([-0.28, 0.2, 0.1], [0.012, 0.004, 0.17], 'white', 'matte')] }),
+      J('laser', 'The scan line shows while it reads', 'light', { parent: 'sweep', min: 0, max: 1, home: 0, parts: [
+        box([-0.28, 0.216, 0.1], [0.012, 0.008, 0.17], 'stop', null, { glow: 1 }),
+        box([-0.28, 0.212, 0.1], [0.03, 0.002, 0.15], mix('stop', 'dark', 0.5), null, { glow: 0.4 }),
+      ] }),
+      J('verified', 'The green check lights', 'light', { min: 0, max: 1, home: 0, parts: [
+        cyl([0.3, 0.212, -0.17], [0.05, 0.006, 0.05], 'ok', null, { glow: 0.8 }),
+        box([0.285, 0.217, -0.165], [0.03, 0.004, 0.012], 'white', null, { glow: 1, rotate: [0, -0.785, 0] }),
+        box([0.315, 0.217, -0.175], [0.06, 0.004, 0.012], 'white', null, { glow: 1, rotate: [0, 0.785, 0] }),
+      ] }),
+    ],
+    actions: {
+      run: {
+        label: 'The barcode is scanned and checked',
+        seconds: 3.2,
+        keys: keys(['sweep', 'laser', 'verified'], [[0, 0, 0, 0], [0.1, 0, 1, 0], [0.4, 0.56, 1, 0], [0.62, 0, 1, 0], [0.7, 0, 0, 0], [0.78, 0, 0, 1], [0.93, 0, 0, 1], [1, 0, 0, 0]]),
+      },
+    },
+  },
+};
+
+function types_fn() { return types; }
+return types_fn();
+}
+
+/** The fuzzy-logic poster's workshop: the electric motor (its windings warm, its coupling spins up), the thermal imager (its heat comes up, its reticle locks) and the diagnostic tablet (its tiles light, a finger presses one). */
+function workshop() {
+/**
+ * Workshop objects as 3D types: an electric motor, a thermal camera on its dock, a diagnostic tablet pressed by a finger.
+ *   n workshop.gen3d.mjs   writes data/objects/fg-draft-workshop.json and data/scenes/fg-draft-workshop.json
+ */
+
+
+
+const REPO = '/Users/sidney/source/repos/bpm/sfx-website/designs/scene-layer';
+const Q = Math.PI / 2, D2R = Math.PI / 180;
+const round = (n) => Number(n.toFixed(4));
+const P = (mesh, at, size, color, finish, o = {}) => {
+  const p = { mesh, at: at.map(round), size: size.map(round), color };
+  if (finish) p.finish = finish;
+  if (o.glow !== undefined) p.glow = o.glow;
+  if (o.rotate) p.rotate = o.rotate.map(round);
+  if (o.repeat) p.repeat = { count: o.repeat[0], step: o.repeat[1].map(round) };
+  return p;
+};
+const box = (at, size, color, finish, o = {}) => P('box', at, size, color, finish, o);
+const cyl = (at, size, color, finish, o = {}) => P('cylinder', at, size, color, finish, o);
+const sph = (at, size, color, finish, o = {}) => P('sphere', at, size, color, finish, o);
+const hex = (at, size, color, finish, o = {}) => P('hex', at, size, color, finish, o);
+const mix = (a, b, s) => ({ mix: [a, b, s] });
+const J = (id, label, type, o) => ({ id, label, type, ...o });
+const keys = (names, rows) => rows.map(([at, ...v]) => ({ at, joints: Object.fromEntries(names.map((n, i) => [n, v[i]])) }));
+/** Expand repeats into single parts. */
+const flat = (parts) => parts.flatMap((p) => {
+  if (!p.repeat) return [p];
+  const { count, step } = p.repeat; const { repeat, ...q } = p;
+  return Array.from({ length: count }, (_, i) => ({ ...q, at: q.at.map((v, k) => round(v + step[k] * i)) }));
+});
+/** Parts (rotations about x only, or none) turned about x through `pivot` by `a` radians. */
+const tiltX = (parts, pivot, a) => flat(parts).map((p) => {
+  const y = p.at[1] - pivot[1], z = p.at[2] - pivot[2], c = Math.cos(a), s = Math.sin(a);
+  const r = p.rotate ?? [0, 0, 0];
+  return { ...p, at: [p.at[0], round(pivot[1] + y * c - z * s), round(pivot[2] + y * s + z * c)], rotate: [round(r[0] + a), r[1], r[2]] };
+});
+const tiltPt = (pt, pivot, a) => { const y = pt[1] - pivot[1], z = pt[2] - pivot[2]; return [pt[0], pivot[1] + y * Math.cos(a) - z * Math.sin(a), pivot[2] + y * Math.sin(a) + z * Math.cos(a)]; };
+
+const types = {};
+
+// ---------------------------------------------------------------- electric motor
+const YC = 0.62, FINS = 9, FIN0 = -0.46, FINSTEP = 0.115;
+const IRON = mix('slate', 'metal', 0.2), FIN = mix('slate', 'metal', 0.1), NAVY = mix('dark', 'blue', 0.4);
+const COPPER = mix('warn', 'stop', 0.5);
+const spokes = Array.from({ length: 16 }, (_, i) => { const t = (i / 16) * 2 * Math.PI; return box([0.705, YC + 0.27 * Math.cos(t), 0.27 * Math.sin(t)], [0.03, 0.27, 0.045], 'metal', 'machined-aluminium', { rotate: [t, 0, 0] }); });
+const bellBolts = [45, 135, 225, 315].map((d) => { const t = d * D2R; return hex([0.72, YC + 0.4 * Math.cos(t), 0.4 * Math.sin(t)], [0.035, 0.03, 0.035], 'metal', 'machined-aluminium', { rotate: [0, 0, Q] }); });
+const keysLugs = [0, 90, 180, 270].map((d) => { const t = d * D2R; return box([0.97, YC + 0.215 * Math.cos(t), 0.215 * Math.sin(t)], [0.08, 0.05, 0.05], 'metal', 'machined-aluminium', { rotate: [t, 0, 0] }); });
+const couplingBolts = [45, 135, 225, 315].map((d) => { const t = d * D2R; return hex([1.015, YC + 0.14 * Math.cos(t), 0.14 * Math.sin(t)], [0.03, 0.025, 0.03], 'dark', 'powder-coat', { rotate: [0, 0, Q] }); });
+types['fg-electric-motor'] = {
+  label: 'Industrial electric motor',
+  meaning: 'A finned cast-iron electric motor on its feet: its copper windings warm and glow as it starts and its shaft coupling spins up.',
+  labelHeight: 1.75,
+  parts: [
+    box([0.4, 0.035, 0], [0.34, 0.07, 0.86], 'slate', 'graphite-alloy', { repeat: [2, [-0.8, 0, 0]] }),
+    box([0.4, 0.17, 0], [0.3, 0.2, 0.7], IRON, 'graphite-alloy', { repeat: [2, [-0.8, 0, 0]] }),
+    box([0, 0.09, 0], [1.1, 0.04, 0.5], IRON, 'graphite-alloy'),
+    hex([0.4, 0.09, 0.32], [0.04, 0.04, 0.04], 'metal', 'machined-aluminium', { repeat: [2, [-0.8, 0, 0]] }),
+    hex([0.4, 0.09, -0.32], [0.04, 0.04, 0.04], 'metal', 'machined-aluminium', { repeat: [2, [-0.8, 0, 0]] }),
+    cyl([0, YC, 0], [0.38, 1.1, 0.38], IRON, 'graphite-alloy', { rotate: [0, 0, Q] }),
+    cyl([FIN0, YC, 0], [0.47, 0.035, 0.47], FIN, 'graphite-alloy', { rotate: [0, 0, Q], repeat: [FINS, [FINSTEP, 0, 0]] }),
+    cyl([-0.52, YC, 0], [0.42, 0.04, 0.42], FIN, 'graphite-alloy', { rotate: [0, 0, Q] }),
+    // dull windings between the fins
+    cyl([-0.43, YC, 0], [0.43, 0.025, 0.43], mix('warn', 'dark', 0.55), 'enamel', { rotate: [0, 0, Q], repeat: [21, [0.043, 0, 0]] }),
+    // fan cover
+    cyl([-0.7, YC, 0], [0.41, 0.3, 0.41], NAVY, 'enamel', { rotate: [0, 0, Q] }),
+    sph([-0.85, YC, 0], [0.14, 0.4, 0.4], NAVY, 'enamel'),
+    cyl([-0.64, YC, 0], [0.425, 0.022, 0.425], mix('dark', 'blue', 0.3), 'enamel', { rotate: [0, 0, Q], repeat: [6, [-0.045, 0, 0]] }),
+    box([-0.72, YC + 0.12, 0.42], [0.22, 0.02, 0.012], 'dark', 'gasket', { repeat: [5, [0, -0.06, 0]] }),
+    box([-0.72, YC + 0.12, -0.42], [0.22, 0.02, 0.012], 'dark', 'gasket', { repeat: [5, [0, -0.06, 0]] }),
+    cyl([-0.55, YC, 0], [0.44, 0.03, 0.44], mix('dark', 'blue', 0.3), 'enamel', { rotate: [0, 0, Q] }),
+    // end bell
+    cyl([0.62, YC, 0], [0.47, 0.12, 0.47], NAVY, 'enamel', { rotate: [0, 0, Q] }),
+    cyl([0.695, YC, 0], [0.47, 0.03, 0.47], 'slate', 'graphite-alloy', { rotate: [0, 0, Q] }),
+    cyl([0.692, YC, 0], [0.42, 0.02, 0.42], 'dark', 'gasket', { rotate: [0, 0, Q] }),
+    ...spokes, ...bellBolts,
+    cyl([0.73, YC, 0], [0.15, 0.09, 0.15], 'metal', 'machined-aluminium', { rotate: [0, 0, Q] }),
+    cyl([0.775, YC, 0], [0.1, 0.05, 0.1], 'metal', 'brushed-housing', { rotate: [0, 0, Q] }),
+    // terminal box, lid, gland, eyebolt
+    box([-0.05, 1.065, 0], [0.4, 0.06, 0.42], IRON, 'graphite-alloy'),
+    box([-0.05, 1.2, 0], [0.34, 0.22, 0.36], IRON, 'graphite-alloy'),
+    box([-0.05, 1.335, 0], [0.4, 0.05, 0.42], 'slate', 'graphite-alloy'),
+    hex([-0.18, 1.365, 0.17], [0.025, 0.02, 0.025], 'metal', 'machined-aluminium', { repeat: [2, [0.26, 0, 0]] }),
+    hex([-0.18, 1.365, -0.17], [0.025, 0.02, 0.025], 'metal', 'machined-aluminium', { repeat: [2, [0.26, 0, 0]] }),
+    cyl([-0.05, 1.2, 0.2], [0.055, 0.1, 0.055], 'metal', 'brushed-housing', { rotate: [Q, 0, 0] }),
+    cyl([-0.05, 1.395, 0], [0.025, 0.06, 0.025], 'metal', 'machined-aluminium'),
+    P('ring', [-0.05, 1.5, 0], [0.085, 0.03, 0.085], 'metal', 'machined-aluminium', { rotate: [Q, 0, 0] }),
+  ],
+  rig: {
+    joints: [
+      J('warm', 'The copper windings warm up', 'light', { min: 0, max: 1, home: 1, parts: [
+        cyl([-0.43, YC, 0], [0.436, 0.025, 0.436], COPPER, null, { glow: 1, rotate: [0, 0, Q], repeat: [21, [0.043, 0, 0]] }),
+        cyl([0, YC, 0], [0.4, 0.9, 0.4], mix('warn', 'stop', 0.3), null, { glow: 0.8, rotate: [0, 0, Q] }),
+      ] }),
+      J('heat', 'Heat glow rising over the fins', 'light', { min: 0, max: 1, home: 0.5, parts: [
+        cyl([FIN0, YC, 0], [0.478, 0.037, 0.478], 'warn', null, { glow: 0.18, rotate: [0, 0, Q], repeat: [FINS, [FINSTEP, 0, 0]] }),
+      ] }),
+      J('spin', 'The coupling spins on the shaft', 'revolute', { axis: 'x', at: [0.97, YC, 0], min: 0, max: 1080, home: 0, parts: [
+        cyl([1.0, YC, 0], [0.055, 0.45, 0.055], 'metal', 'machined-aluminium', { rotate: [0, 0, Q] }),
+        box([0.88, YC + 0.058, 0], [0.12, 0.02, 0.04], 'metal', 'brushed-housing'),
+        cyl([0.97, YC, 0], [0.2, 0.08, 0.2], 'slate', 'brushed-housing', { rotate: [0, 0, Q] }),
+        ...keysLugs, ...couplingBolts,
+        box([1.014, YC + 0.1, 0], [0.01, 0.1, 0.03], 'white', 'ceramic-white'),
+      ] }),
+    ],
+    actions: {
+      run: {
+        label: 'Starts, warms up and spools up',
+        seconds: 4.5,
+        keys: keys(['warm', 'heat', 'spin'], [
+          [0, 0, 0, 0], [0.12, 0.05, 0, 3], [0.3, 0.45, 0.2, 180], [0.5, 0.9, 0.7, 560], [0.68, 1, 0.85, 880], [0.78, 1, 0.6, 940], [0.9, 1, 0.5, 1000], [1, 1, 0.5, 1000]]),
+      },
+    },
+  },
+};
+// the coupling's value wraps visually every 90 degrees: it ends at 1000 = 280 mod 360 ... keep ends on a quarter turn
+types['fg-electric-motor'].rig.actions.run.keys.at(-1).joints.spin = 1080;
+types['fg-electric-motor'].rig.actions.run.keys.at(-2).joints.spin = 990;
+
+// ---------------------------------------------------------------- thermal camera
+const RUB = mix('slate', 'dark', 0.5), BZ = mix('slate', 'dark', 0.75);
+const DW = 0.48, DH = 0.36, DY = 1.1, DZ = 0.12;
+const tFace = (id, z, joint) => ({ id, at: [0, DY, z], size: [round(DW), round(DH)], ...(joint ? { joint } : {}) });
+types['fg-thermal-camera'] = {
+  label: 'Handheld thermal imager on its dock',
+  meaning: 'A rugged handheld thermal camera standing on its charging dock: its display fills with heat and its reticle closes in and locks.',
+  labelHeight: 1.6,
+  parts: [
+    // dock
+    box([0, 0.03, 0], [0.74, 0.06, 0.6], BZ, 'enamel'),
+    box([0, 0.075, 0], [0.64, 0.03, 0.5], 'slate', 'graphite-alloy'),
+    box([0, 0.17, -0.1], [0.46, 0.16, 0.18], BZ, 'matte'),
+    box([0, 0.17, 0.13], [0.46, 0.16, 0.08], BZ, 'matte'),
+    box([-0.17, 0.17, 0.03], [0.1, 0.16, 0.14], BZ, 'matte', { repeat: [2, [0.34, 0, 0]] }),
+    box([0, 0.252, 0.03], [0.34, 0.012, 0.14], 'dark', 'gasket'),
+    box([0, 0.032, 0.305], [0.1, 0.02, 0.012], 'ok', null, { glow: 1 }),
+    // grip and body
+    box([0, 0.49, -0.01], [0.23, 0.5, 0.26], RUB, 'matte'),
+    box([0.118, 0.5, -0.01], [0.012, 0.4, 0.2], BZ, 'matte', { repeat: [2, [-0.236, 0, 0]] }),
+    box([0, 0.38, 0.125], [0.2, 0.012, 0.012], BZ, 'matte', { repeat: [4, [0, 0.07, 0]] }),
+    box([0, 0.62, 0.15], [0.07, 0.11, 0.06], mix('slate', 'dark', 0.3), 'matte'),
+    box([0, 1.02, 0], [0.66, 0.72, 0.24], BZ, 'matte'),
+    box([0, 1.02, 0], [0.7, 0.62, 0.2], RUB, 'matte'),
+    box([-0.33, 1.38, 0.0], [0.06, 0.06, 0.26], mix('slate', 'dark', 0.3), 'matte', { repeat: [2, [0.66, 0, 0]] }),
+    box([-0.33, 0.67, 0.0], [0.06, 0.06, 0.26], mix('slate', 'dark', 0.3), 'matte', { repeat: [2, [0.66, 0, 0]] }),
+    // raised bezel round the display
+    box([0, DY + DH / 2 + 0.03, DZ], [DW + 0.12, 0.05, 0.03], BZ, 'matte'),
+    box([0, DY - DH / 2 - 0.03, DZ], [DW + 0.12, 0.05, 0.03], BZ, 'matte'),
+    box([-(DW / 2 + 0.03), DY, DZ], [0.05, DH + 0.06, 0.03], BZ, 'matte', { repeat: [2, [DW + 0.06, 0, 0]] }),
+    box([0, DY, 0.122], [DW, DH, 0.008], 'dark', 'gloss'),
+    // buttons below the display
+    box([-0.17, 0.81, 0.128], [0.12, 0.07, 0.03], mix('slate', 'dark', 0.3), 'matte', { rotate: [0, 0, 0.18] }),
+    box([0.17, 0.81, 0.128], [0.12, 0.07, 0.03], mix('slate', 'dark', 0.3), 'matte', { rotate: [0, 0, -0.18] }),
+    box([0, 0.81, 0.124], [0.15, 0.115, 0.022], BZ, 'matte'),
+    box([0, 0.81, 0.14], [0.115, 0.08, 0.025], mix('slate', 'dark', 0.3), 'matte'),
+    // lens housing on the back
+    cyl([0.14, 1.2, -0.17], [0.11, 0.12, 0.11], BZ, 'enamel', { rotate: [Q, 0, 0] }),
+    cyl([0.14, 1.2, -0.235], [0.075, 0.02, 0.075], 'metal', 'machined-aluminium', { rotate: [Q, 0, 0] }),
+    cyl([0.14, 1.2, -0.248], [0.055, 0.012, 0.055], 'dark', 'gloss', { rotate: [Q, 0, 0] }),
+    box([-0.12, 1.3, -0.14], [0.08, 0.04, 0.04], 'dark', 'gasket'),
+  ],
+  rig: {
+    joints: [
+      J('heat', 'The display fills with heat', 'light', { min: 0, max: 1, home: 1, parts: [box([-0.2, 1.405, 0.1], [0.07, 0.012, 0.03], 'warn', null, { glow: 1 })] }),
+      J('lock', 'The reticle closes in and locks', 'scale', { axis: 'z', at: [0, DY, 0.1325], min: 0.95, max: 1.4, home: 1, parts: [box([0, DY, 0.1325], [0.014, 0.014, 0.004], 'ok', null, { glow: 1 })] }),
+    ],
+    actions: {
+      run: {
+        label: 'Heat comes up, the reticle locks',
+        seconds: 4,
+        keys: keys(['heat', 'lock'], [[0, 0, 1.4], [0.1, 0, 1.4], [0.45, 1, 1.35], [0.62, 1, 1.05], [0.72, 1, 1.0], [0.8, 1, 1.12], [0.88, 1, 1.0], [0.94, 1, 1.05], [1, 1, 1]]),
+      },
+    },
+  },
+  faces: [tFace('screen', 0.131), tFace('heat', 0.1325, 'heat'), tFace('reticle', 0.134, 'lock')],
+};
+
+// ---------------------------------------------------------------- diagnostic tablet
+const TILT = -12 * D2R, TW = 0.96, TH = 1.2, TD = 0.13, GW = 0.8, GH = 1.0;
+const T0 = [0, 0.66, 0]; // the tablet's centre when upright, which it tilts about
+const caseParts = [
+  box([0, 0, 0], [TW, TH, TD], mix('slate', 'dark', 0.6), 'matte'),
+  box([0, 0, -0.07], [TW - 0.1, TH - 0.1, 0.02], 'dark', 'gasket'),
+  box([0, 0, 0.0], [TW + 0.02, TH - 0.2, 0.1], RUBR(), 'matte'),
+  box([0, 0, 0.0], [TW - 0.2, TH + 0.02, 0.1], RUBR(), 'matte'),
+  box([-(TW / 2 - 0.06), TH / 2 - 0.06, 0.0], [0.17, 0.17, 0.15], RUBR(), 'matte', { repeat: [2, [TW - 0.12, 0, 0]] }),
+  box([-(TW / 2 - 0.06), -(TH / 2 - 0.06), 0.0], [0.17, 0.17, 0.15], RUBR(), 'matte', { repeat: [2, [TW - 0.12, 0, 0]] }),
+  box([0, 0, 0.0655], [GW + 0.02, GH + 0.02, 0.004], 'dark', 'bezel'),
+  box([0, 0, 0.069], [GW, GH, 0.008], mix('dark', 'violet', 0.25), 'gloss'),
+  // magenta lit edge
+  box([0, TH / 2 + 0.002, 0.03], [TW - 0.2, 0.012, 0.012], 'orchid', null, { glow: 1, repeat: [2, [0, -TH - 0.004, 0]] }),
+  box([-(TW / 2 + 0.002), 0, 0.03], [0.012, TH - 0.2, 0.012], 'orchid', null, { glow: 1, repeat: [2, [TW + 0.004, 0, 0]] }),
+  cyl([0, TH / 2 - 0.045, 0.067], [0.012, 0.006, 0.012], 'dark', 'gloss', { rotate: [Q, 0, 0] }),
+];
+function RUBR() { return mix('slate', 'dark', 0.45); }
+const place = (parts) => tiltX(parts.map((p) => ({ ...p, at: [p.at[0], p.at[1] + T0[1], p.at[2]] })), T0, TILT);
+const tabletFaces = [['screen', null, 0.0755], ['tile-check', 'check', 0.077], ['tile-warning', 'warning', 0.0785], ['tile-gear', 'gear', 0.08], ['tile-thermo', 'thermo', 0.0815]];
+const faceAt = (z) => { const p = tiltPt([0, T0[1], z], T0, TILT); return p.map(round); };
+const faces = tabletFaces.map(([id, joint, z]) => ({ id, at: faceAt(z), size: [GW, GH], rotate: [round(TILT), 0, 0], ...(joint ? { joint } : {}) }));
+// kickstand: a leg from the back of the case to the floor behind
+const H = tiltPt([0, T0[1] + 0.2, -0.075], T0, TILT), F = [0, 0.0, -0.5];
+const legLen = Math.hypot(H[1] - F[1], H[2] - F[2]), legRot = Math.atan2(H[2] - F[2], H[1] - F[1]);
+const legMid = [0, (H[1] + F[1]) / 2, (H[2] + F[2]) / 2];
+const stand = [
+  box(legMid, [0.6, legLen, 0.03], 'slate', 'graphite-alloy', { rotate: [legRot, 0, 0] }),
+  box([0, 0.02, F[2] - 0.0], [0.62, 0.04, 0.08], 'dark', 'gasket'),
+  cyl([-0.3, H[1], H[2] - 0.02], [0.03, 0.62, 0.03], 'metal', 'machined-aluminium', { rotate: [0, 0, Q] }),
+].map((p) => { delete p.repeat; return p; });
+// the finger: a rounded index finger and the back of a hand, pointing at the lower right tile
+const SKIN = mix('gold', 'white', 0.68), NAIL = mix('white', 'orchid', 0.12);
+const TIP = tiltPt([0.2, T0[1] - 0.22, 0.0815 + 0.0], T0, TILT);
+const fa = -30 * D2R, ft = 62 * D2R;
+const dir = [-Math.sin(ft) * Math.cos(fa), Math.cos(ft) * Math.cos(fa), Math.sin(fa)];
+const nrm = (() => { const y = -Math.sin(fa), z = Math.cos(fa); return [-y * Math.sin(ft), y * Math.cos(ft), z]; })();
+const along = (s, o = 0) => [0, 1, 2].map((k) => round(TIP[k] - dir[k] * s * 0.8 + nrm[k] * o));
+const frot = [fa, 0, ft];
+const R = 0.048;
+const finger = [
+  sph(along(0.0), [R, R * 1.05, R], SKIN, 'matte', { rotate: frot }),
+  cyl(along(0.09), [R, 0.144, R], SKIN, 'matte', { rotate: frot }),
+  sph(along(0.18), [R * 1.04, R * 1.04, R * 1.04], SKIN, 'matte'),
+  cyl(along(0.3), [R * 1.05, 0.16, R * 1.05], SKIN, 'matte', { rotate: frot }),
+  sph(along(0.4), [R * 1.1, R * 1.1, R * 1.1], SKIN, 'matte'),
+  cyl(along(0.56), [R * 1.12, 0.24, R * 1.12], SKIN, 'matte', { rotate: frot }),
+  sph(along(0.72), [0.1, 0.1, 0.1], SKIN, 'matte'),
+  sph(along(0.9, 0.02), [0.11, 0.17, 0.05], SKIN, 'matte', { rotate: frot }),
+  cyl(along(1.12), [0.065, 0.24, 0.065], SKIN, 'matte', { rotate: frot }),
+  box(along(0.045, R * 0.8), [0.05, 0.07, 0.012], NAIL, 'gloss', { rotate: frot }),
+];
+const led = (x, color) => place([box([x, -0.545, 0.067], [0.05, 0.016, 0.012], color, null, { glow: 1 })]);
+types['fg-diagnostic-tablet'] = {
+  label: 'Rugged diagnostic tablet and a finger',
+  meaning: 'A rugged tablet on its kickstand: its status tiles light in turn, then a finger presses the thermometer tile and that tile lights.',
+  labelHeight: 1.6,
+  parts: [...place(caseParts), ...stand],
+  rig: {
+    joints: [
+      J('check', 'The check tile lights', 'light', { min: 0, max: 1, home: 1, parts: led(-0.12, 'ok') }),
+      J('warning', 'The warning tile lights', 'light', { min: 0, max: 1, home: 1, parts: led(-0.04, 'warn') }),
+      J('gear', 'The gear tile lights', 'light', { min: 0, max: 1, home: 1, parts: led(0.04, 'stop') }),
+      J('thermo', 'The thermometer tile lights', 'light', { min: 0, max: 1, home: 1, parts: led(0.12, 'orchid') }),
+      J('press', 'The finger presses the lower right tile', 'prismatic', { axis: 'z', at: [TIP[0], TIP[1], TIP[2]], min: -0.02, max: 0.5, home: 0, parts: finger }),
+    ],
+    actions: {
+      run: {
+        label: 'Tiles light, the finger presses a tile',
+        seconds: 5.5,
+        keys: keys(['check', 'warning', 'gear', 'thermo', 'press'], [
+          [0, 0, 0, 0, 0, 0.5], [0.06, 0, 0, 0, 0, 0.5], [0.12, 1, 0, 0, 0, 0.5], [0.22, 1, 1, 0, 0, 0.5], [0.32, 1, 1, 1, 0, 0.5],
+          [0.55, 1, 1, 1, 0, 0.22], [0.68, 1, 1, 1, 0, 0.05], [0.74, 1, 1, 1, 0, -0.015], [0.78, 1, 1, 1, 1, -0.015], [0.88, 1, 1, 1, 1, 0.0], [1, 1, 1, 1, 1, 0]]),
+      },
+    },
+  },
+  faces,
+};
+
+function types_() { return types; }
+return types_();
+}
+
+Object.assign(types, airport(), packing(), workshop());
+// The coupling's four keys repeat every quarter turn: its run ends on whole turns (1080°), so the run ends where the coupling stands at home.
+// The displays wear their screens' pictures, drawn front-on for them (designs/infographic-layer/data/crafted/screen-thermal.json, screen-tablet.json),
+// each face the layer of its name.
+for (const [id, art] of [['fg-thermal-camera', 'screen-thermal'], ['fg-diagnostic-tablet', 'screen-tablet']]) for (const f of types[id].faces) f.artwork = `${art}-${f.id}`;
+
 const dir = process.argv[2] ?? path.join(HERE, '../data/objects');
 fs.mkdirSync(dir, { recursive: true });
 const file = path.join(dir, 'field-guide.json');
