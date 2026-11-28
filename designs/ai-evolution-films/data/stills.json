@@ -1,0 +1,1225 @@
+{
+ "$schema": "../contracts/stills.draft.schema.json",
+ "size": {
+  "width": 1280,
+  "height": 720,
+  "quality": 3
+ },
+ "render": {
+  "samples": 40,
+  "blender": "4.5.17",
+  "app": "/Applications/Blender.app/Contents/MacOS/Blender"
+ },
+ "comparisons": [
+  {
+   "id": "today-and-target",
+   "title": "What the films looked like, and what they will look like",
+   "lead": "The same kind of subject, filmed by the current producer and by a camera with a lens, an aperture, physical light and air.",
+   "stills": [
+    "engine-today",
+    "size-wide"
+   ]
+  }
+ ],
+ "stills": [
+  {
+   "id": "size-wide",
+   "caption": "Wide, 24 mm: the hero aisle, the cart halfway down it, the lit door at the end.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -9.4,
+      1.65
+     ],
+     "look": [
+      2.8,
+      6,
+      1.25
+     ],
+     "lens": 24,
+     "fstop": 5.6,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "size-epic",
+   "caption": "Epic, 16 mm from the hall's high corner: eight rows, every fixture, the haze holding the light.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      -12.0,
+      -9.6,
+      4.0
+     ],
+     "look": [
+      4.0,
+      5.0,
+      0.6
+     ],
+     "lens": 16
+    }
+   }
+  },
+  {
+   "id": "size-medium",
+   "caption": "Medium, 35 mm: the cart and the racks it serves, in one frame.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      1.75,
+      -4.6,
+      1.45
+     ],
+     "look": [
+      3.3,
+      -2.2,
+      1.0
+     ],
+     "lens": 35,
+     "fstop": 2.8,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "size-close",
+   "caption": "Close, 50 mm: the GPU server with its lid off, under the work light.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.35,
+      -3.35,
+      1.35
+     ],
+     "look": [
+      2.8,
+      -2.6,
+      0.9
+     ],
+     "lens": 50,
+     "fstop": 2.8,
+     "focus": [
+      2.8,
+      -2.75,
+      0.92
+     ]
+    }
+   }
+  },
+  {
+   "id": "size-insert",
+   "caption": "Insert, 100 mm at f/2.8: fins and copper heat pipes of one GPU.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.62,
+      -2.98,
+      1.0
+     ],
+     "look": [
+      2.69,
+      -2.72,
+      0.925
+     ],
+     "lens": 100,
+     "fstop": 2.8,
+     "focus": [
+      2.635,
+      -2.72,
+      0.93
+     ]
+    }
+   }
+  },
+  {
+   "id": "angle-eye",
+   "caption": "Eye level, 1.6 m: the aisle as a person standing in it sees it.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -7.0,
+      1.6
+     ],
+     "look": [
+      2.8,
+      3.0,
+      1.6
+     ],
+     "lens": 35,
+     "fstop": 4,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "angle-low",
+   "caption": "Low angle, 18 mm from the floor: the racks tower, the trays close overhead.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.35,
+      -5.0,
+      0.18
+     ],
+     "look": [
+      3.2,
+      -1.0,
+      2.4
+     ],
+     "lens": 18
+    }
+   }
+  },
+  {
+   "id": "angle-high",
+   "caption": "High angle: looking down on the cart, small in the long aisle.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.0,
+      -6.4,
+      3.3
+     ],
+     "look": [
+      2.8,
+      -2.6,
+      0.6
+     ],
+     "lens": 24,
+     "fstop": 5.6,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "angle-top",
+   "caption": "Top down, 16 mm: the aisle becomes a pattern of tiles, rack tops and the cart.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -2.6,
+      3.4
+     ],
+     "look": [
+      2.8,
+      -2.59,
+      0.0
+     ],
+     "lens": 16
+    }
+   }
+  },
+  {
+   "id": "push-in-1",
+   "caption": "Push in, start: the far amber rack is a detail at the end of the aisle (50 mm, focus on it).",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.4,
+      -9.2,
+      1.6
+     ],
+     "look": [
+      3.7,
+      3.3,
+      1.2
+     ],
+     "lens": 50,
+     "fstop": 2.8,
+     "focus": [
+      3.7,
+      3.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "id": "push-in-2",
+   "caption": "Push in, middle: the camera has passed the cart; the amber rack fills more of the frame.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.3,
+      -0.4,
+      1.5
+     ],
+     "look": [
+      3.7,
+      3.3,
+      1.2
+     ],
+     "lens": 50,
+     "fstop": 2.8,
+     "focus": [
+      3.7,
+      3.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "id": "push-in-3",
+   "caption": "Push in, end: the amber rack's faults fill the frame.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.55,
+      2.2,
+      1.35
+     ],
+     "look": [
+      3.7,
+      3.3,
+      1.2
+     ],
+     "lens": 50,
+     "fstop": 2.8,
+     "focus": [
+      3.7,
+      3.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "id": "pull-out-1",
+   "caption": "Pull out, start: one server's status lights, close enough to read.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.25,
+      0.3,
+      1.3
+     ],
+     "look": [
+      1.9,
+      0.3,
+      1.26
+     ],
+     "lens": 85,
+     "fstop": 2.0,
+     "focus": [
+      1.9,
+      0.3,
+      1.26
+     ]
+    }
+   }
+  },
+  {
+   "id": "pull-out-2",
+   "caption": "Pull out, middle: that server is one of forty in a rack, one rack in a row.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      3.6,
+      -1.6,
+      1.7
+     ],
+     "look": [
+      1.9,
+      0.3,
+      1.2
+     ],
+     "lens": 35,
+     "fstop": 4,
+     "focus": [
+      1.9,
+      0.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "id": "pull-out-3",
+   "caption": "Pull out, end: the whole aisle from above. The light is one of thousands.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      3.3,
+      -9.6,
+      3.6
+     ],
+     "look": [
+      2.0,
+      1.0,
+      0.9
+     ],
+     "lens": 20
+    }
+   }
+  },
+  {
+   "id": "orbit-1",
+   "caption": "Orbit, 1 of 3: the cart from the left, front.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.05,
+      -4.4,
+      1.5
+     ],
+     "look": [
+      2.8,
+      -2.6,
+      0.95
+     ],
+     "lens": 35,
+     "fstop": 2.8,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "orbit-2",
+   "caption": "Orbit, 2 of 3: from the right, front.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      3.6,
+      -4.0,
+      1.4
+     ],
+     "look": [
+      2.8,
+      -2.6,
+      0.95
+     ],
+     "lens": 35,
+     "fstop": 2.8,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "orbit-3",
+   "caption": "Orbit, 3 of 3: from the right, behind; the door now backlights it.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      3.55,
+      -1.0,
+      1.5
+     ],
+     "look": [
+      2.8,
+      -2.6,
+      0.95
+     ],
+     "lens": 35,
+     "fstop": 2.8,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "crane-1",
+   "caption": "Crane, start: low at the head of the aisle.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -9.4,
+      0.9
+     ],
+     "look": [
+      2.8,
+      6.0,
+      1.2
+     ],
+     "lens": 24
+    }
+   }
+  },
+  {
+   "id": "crane-2",
+   "caption": "Crane, rising: the trays and fixtures come into the frame.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -9.4,
+      2.4
+     ],
+     "look": [
+      2.8,
+      6.0,
+      0.9
+     ],
+     "lens": 24
+    }
+   }
+  },
+  {
+   "id": "crane-3",
+   "caption": "Crane, end: just under the ceiling, the aisle laid out below.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -9.6,
+      3.95
+     ],
+     "look": [
+      2.8,
+      4.0,
+      0.2
+     ],
+     "lens": 24
+    }
+   }
+  },
+  {
+   "id": "dolly-zoom-1",
+   "caption": "Dolly zoom, start: 16 mm from 1.2 m. The cart is this size; the door is far away.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -3.8,
+      1.2
+     ],
+     "look": [
+      2.8,
+      -2.6,
+      0.95
+     ],
+     "lens": 16,
+     "fstop": 5.6,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "dolly-zoom-2",
+   "caption": "Dolly zoom, middle: 37 mm from 2.8 m. Same cart size; the far end swells.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -5.4,
+      1.2
+     ],
+     "look": [
+      2.8,
+      -2.6,
+      0.95
+     ],
+     "lens": 37,
+     "fstop": 5.6,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "dolly-zoom-3",
+   "caption": "Dolly zoom, end: 88 mm from 6.6 m. The cart has not changed; the world behind it has.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -9.2,
+      1.2
+     ],
+     "look": [
+      2.8,
+      -2.6,
+      0.95
+     ],
+     "lens": 88,
+     "fstop": 5.6,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "lens-wide",
+   "caption": "Wide lens, 18 mm close to a row: lines rush away, the audience is inside it.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.2,
+      -1.2,
+      1.2
+     ],
+     "look": [
+      3.7,
+      1.5,
+      1.1
+     ],
+     "lens": 18,
+     "fstop": 5.6,
+     "focus": [
+      3.7,
+      0.2,
+      1.1
+     ]
+    }
+   }
+  },
+  {
+   "id": "lens-long",
+   "caption": "Long lens, 135 mm down the aisle: racks pile up, the far fault looms.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -9.6,
+      1.9
+     ],
+     "look": [
+      3.3,
+      3.3,
+      1.4
+     ],
+     "lens": 135,
+     "fstop": 4,
+     "focus": [
+      3.7,
+      3.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "id": "focus-shallow",
+   "caption": "Shallow focus, 85 mm at f/1.4: one GPU's fins sharp, the hall's LEDs melt into discs.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.4,
+      -3.3,
+      1.02
+     ],
+     "look": [
+      2.75,
+      -2.6,
+      0.93
+     ],
+     "lens": 85,
+     "fstop": 1.4,
+     "focus": [
+      2.635,
+      -2.72,
+      0.93
+     ]
+    }
+   }
+  },
+  {
+   "id": "focus-deep",
+   "caption": "Deep focus, the same frame at f/16: everything sharp, nothing chosen for the eye.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.4,
+      -3.3,
+      1.02
+     ],
+     "look": [
+      2.75,
+      -2.6,
+      0.93
+     ],
+     "lens": 85,
+     "fstop": 16,
+     "focus": [
+      2.635,
+      -2.72,
+      0.93
+     ]
+    }
+   }
+  },
+  {
+   "id": "rack-1",
+   "caption": "Rack focus, start: the laptop's screen is sharp.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.45,
+      -3.75,
+      1.05
+     ],
+     "look": [
+      2.95,
+      -1.0,
+      1.0
+     ],
+     "lens": 50,
+     "fstop": 1.8,
+     "focus": [
+      2.66,
+      -3.22,
+      0.99
+     ]
+    }
+   }
+  },
+  {
+   "id": "rack-2",
+   "caption": "Rack focus, end: the focus has moved to the failing rack far behind it.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.45,
+      -3.75,
+      1.05
+     ],
+     "look": [
+      2.95,
+      -1.0,
+      1.0
+     ],
+     "lens": 50,
+     "fstop": 1.8,
+     "focus": [
+      3.7,
+      3.3,
+      1.2
+     ]
+    }
+   }
+  },
+  {
+   "id": "low-key",
+   "caption": "Low key: fixtures off. Status lights, the doorway and the haze carry the frame.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {
+     "overhead": 0,
+     "haze": 0.02,
+     "door": 4,
+     "leds": 9,
+     "work": 0.5
+    },
+    "camera": {
+     "at": [
+      2.8,
+      -9.4,
+      1.65
+     ],
+     "look": [
+      2.8,
+      6,
+      1.25
+     ],
+     "lens": 24,
+     "fstop": 5.6,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "high-key",
+   "caption": "High key: every fixture full, little haze. Nothing to hide.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {
+     "overhead": 1.6,
+     "haze": 0.004,
+     "exposure": 0.4
+    },
+    "camera": {
+     "at": [
+      2.8,
+      -9.4,
+      1.65
+     ],
+     "look": [
+      2.8,
+      6,
+      1.25
+     ],
+     "lens": 24,
+     "fstop": 5.6,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "practical",
+   "caption": "Practical light: the hall dark, the laptop's screen lighting the cart.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {
+     "overhead": 0,
+     "work": 0,
+     "screen": 8,
+     "leds": 8,
+     "haze": 0.015
+    },
+    "camera": {
+     "at": [
+      2.3,
+      -3.7,
+      1.25
+     ],
+     "look": [
+      2.7,
+      -2.9,
+      0.95
+     ],
+     "lens": 35,
+     "fstop": 2.0,
+     "focus": [
+      2.66,
+      -3.2,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "shaft",
+   "caption": "Shafts of light: summer sun cutting through the room's haze.",
+   "render": {
+    "set": "seminar-room",
+    "variant": {
+     "season": "summer",
+     "haze": 0.09
+    },
+    "camera": {
+     "at": [
+      -1.0,
+      -3.2,
+      1.5
+     ],
+     "look": [
+      -1.5,
+      3.5,
+      2.0
+     ],
+     "lens": 24
+    }
+   }
+  },
+  {
+   "id": "reveal-1",
+   "caption": "Reveal by light, 1 of 3: the first fixtures come on.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {
+     "overhead": 1.0,
+     "rows": 1
+    },
+    "camera": {
+     "at": [
+      -12.0,
+      -9.6,
+      4.0
+     ],
+     "look": [
+      4.0,
+      5.0,
+      0.6
+     ],
+     "lens": 16
+    }
+   }
+  },
+  {
+   "id": "reveal-2",
+   "caption": "Reveal by light, 2 of 3: half the hall.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {
+     "overhead": 1.0,
+     "rows": 3
+    },
+    "camera": {
+     "at": [
+      -12.0,
+      -9.6,
+      4.0
+     ],
+     "look": [
+      4.0,
+      5.0,
+      0.6
+     ],
+     "lens": 16
+    }
+   }
+  },
+  {
+   "id": "reveal-3",
+   "caption": "Reveal by light, 3 of 3: all of it, at the line that names its size.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {
+     "overhead": 1.0,
+     "rows": 6
+    },
+    "camera": {
+     "at": [
+      -12.0,
+      -9.6,
+      4.0
+     ],
+     "look": [
+      4.0,
+      5.0,
+      0.6
+     ],
+     "lens": 16
+    }
+   }
+  },
+  {
+   "id": "materials",
+   "caption": "Physical materials: brushed aluminium, copper, black board, rubber and steel, each lit as itself.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      3.25,
+      -3.0,
+      1.05
+     ],
+     "look": [
+      2.8,
+      -2.55,
+      0.9
+     ],
+     "lens": 60,
+     "fstop": 4,
+     "focus": [
+      2.8,
+      -2.62,
+      0.93
+     ]
+    }
+   }
+  },
+  {
+   "id": "imperfection",
+   "caption": "Imperfection: papers out of line, cups left, pencils, dust in the sun.",
+   "render": {
+    "set": "seminar-room",
+    "variant": {
+     "season": "summer"
+    },
+    "camera": {
+     "at": [
+      -1.2,
+      -1.2,
+      1.15
+     ],
+     "look": [
+      -0.3,
+      0.0,
+      0.78
+     ],
+     "lens": 50,
+     "fstop": 2.8,
+     "focus": [
+      -0.4,
+      -0.1,
+      0.78
+     ]
+    }
+   }
+  },
+  {
+   "id": "haze-off",
+   "caption": "No haze: the same aisle is flat and close.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {
+     "haze": 0
+    },
+    "camera": {
+     "at": [
+      2.8,
+      -9.4,
+      1.65
+     ],
+     "look": [
+      2.8,
+      6,
+      1.25
+     ],
+     "lens": 24,
+     "fstop": 5.6,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    }
+   }
+  },
+  {
+   "id": "scope",
+   "caption": "Scope matte (2.39:1) on the epic frame: the film changes gear.",
+   "derive": {
+    "from": "size-epic"
+   },
+   "matte": "scope"
+  },
+  {
+   "id": "room-wide",
+   "caption": "The seminar room in summer, neutral: the source frame for the era grades and the world turn.",
+   "render": {
+    "set": "seminar-room",
+    "variant": {
+     "season": "summer"
+    },
+    "camera": {
+     "at": [
+      -4.5,
+      -3.1,
+      1.6
+     ],
+     "look": [
+      1.5,
+      1.2,
+      1.0
+     ],
+     "lens": 24,
+     "fstop": 4,
+     "focus": [
+      0,
+      0,
+      0.8
+     ]
+    }
+   }
+  },
+  {
+   "id": "grade-dartmouth-summer",
+   "caption": "Grade: the first summer (1956–1973).",
+   "derive": {
+    "from": "room-wide"
+   },
+   "grade": "dartmouth-summer"
+  },
+  {
+   "id": "grade-winter",
+   "caption": "Grade: the winters (1974–80, 1987–93).",
+   "derive": {
+    "from": "room-wide"
+   },
+   "grade": "winter"
+  },
+  {
+   "id": "grade-phosphor",
+   "caption": "Grade: expert systems, amber phosphor (1980–87).",
+   "derive": {
+    "from": "size-wide"
+   },
+   "grade": "phosphor"
+  },
+  {
+   "id": "grade-gpu",
+   "caption": "Grade: ignition, GPU green (2012–16).",
+   "derive": {
+    "from": "size-wide"
+   },
+   "grade": "gpu"
+  },
+  {
+   "id": "grade-attention",
+   "caption": "Grade: attention violet (2017–21).",
+   "derive": {
+    "from": "size-wide"
+   },
+   "grade": "attention"
+  },
+  {
+   "id": "grade-boom",
+   "caption": "Grade: the boom, white heat (2022–).",
+   "derive": {
+    "from": "size-wide"
+   },
+   "grade": "boom"
+  },
+  {
+   "id": "turn-winter",
+   "caption": "The world turns: the same room, the same camera, in winter. Chairs pushed in, papers gone, snow outside.",
+   "render": {
+    "set": "seminar-room",
+    "variant": {
+     "season": "winter"
+    },
+    "camera": {
+     "at": [
+      -4.5,
+      -3.1,
+      1.6
+     ],
+     "look": [
+      1.5,
+      1.2,
+      1.0
+     ],
+     "lens": 24,
+     "fstop": 4,
+     "focus": [
+      0,
+      0,
+      0.8
+     ]
+    }
+   },
+   "grade": "winter"
+  },
+  {
+   "id": "vertical",
+   "caption": "The vertical short, reframed for 9:16: the racks' height fills the frame instead of being cropped from a wide.",
+   "render": {
+    "set": "compute-hall",
+    "variant": {},
+    "camera": {
+     "at": [
+      2.8,
+      -8.5,
+      1.5
+     ],
+     "look": [
+      2.8,
+      6.0,
+      1.6
+     ],
+     "lens": 20,
+     "fstop": 5.6,
+     "focus": [
+      2.8,
+      -2.6,
+      0.95
+     ]
+    },
+    "width": 720,
+    "height": 1280
+   }
+  },
+  {
+   "id": "engine-today",
+   "caption": "Today's engine: the delayed-bag world as the current producer films it (flat light, no lens, no atmosphere).",
+   "scout": {
+    "production": "productions/engine-today.json",
+    "edition": "today",
+    "at": 58
+   }
+  }
+ ]
+}

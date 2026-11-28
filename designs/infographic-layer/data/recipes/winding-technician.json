@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "winding-technician",
+  "description": "A winding technician in navy coveralls with a reflective band and safety glasses, hair in a bun, reaching into a stator with a tool. Cut from the Motorworks night shift; her left leg, behind the parts cart, is left out.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [494, 276],
+    "cut": {
+      "object": [4, 4, 92, 240],
+      "edge": {
+        "radius": 3
+      },
+      "add": [
+        [[12, 25], [15, 19], [22, 15], [33, 12], [44, 14], [52, 20], [57, 27], [59, 35], [57, 42], [51, 45], [49, 50], [56, 55], [66, 55], [72, 51], [82, 50], [91, 52], [96, 57], [92, 64], [86, 72], [76, 75], [66, 76], [58, 80], [53, 86], [50, 99], [47, 114], [46, 134], [46, 164], [48, 194], [51, 214], [55, 224], [64, 229], [66, 236], [40, 237], [38, 229], [37, 204], [37, 174], [37, 134], [37, 112], [9, 112], [6, 94], [6, 79], [9, 67], [14, 57], [20, 50], [17, 42], [13, 34]]
+      ],
+      "subtract": [
+        [[0, 112], [37, 112], [37, 246], [0, 246]],
+        [[62, 80], [106, 80], [106, 246], [68, 246], [68, 236], [64, 228], [55, 223], [52, 214], [49, 194], [48, 164], [48, 134], [49, 114], [52, 99], [55, 87]]
+      ]
+    }
+  },
+  "document": {
+    "width": 100,
+    "height": 246,
+    "background": "transparent"
+  },
+  "ops": []
+}

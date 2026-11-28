@@ -1,0 +1,1475 @@
+{
+  "$schema": "../../contracts/film.draft.schema.json",
+  "id": "06-philosophy",
+  "number": 6,
+  "title": "The Room With the Slot",
+  "chapter": "designs/infographic-layer/data/artificial-intelligence/06-philosophy.md",
+  "logline": "In one plain room with a slot in its door, the film follows the definitions, limits and arguments about machine minds until the question turns on the viewer.",
+  "hook": "If something answered every question you slid under the door, perfectly, would there be anyone in there, and how would you ever know?",
+  "meaning": "Intelligence was never defined once, and whether a machine has a mind is open; the question about others has always rested on a polite convention.",
+  "runtime": 420,
+  "world": {
+    "name": "The Room With the Slot",
+    "setting": "One real room in an old plaster building, 4 m by 5 m: a bare wooden floor worn pale in a path, a table and one chair, a tall mirror on the far wall, one window facing north. Its door has a brass-lipped slot at waist height and opens onto a corridor 12 m long; beyond it are a few adjoining rooms of the same building: a joiner's bench, a draughtsman's table, an archive table and a council room. Nothing is elsewhere: the rooms are all in the one corridor.",
+    "look": "Quiet and silvery: soft north window light, long shafts, low dust, plaster, scuffed boards, brass, paper, oak. Shallow focus and long holds; the colour is drained by the mirror grade except the one beat where the red returns. No neon, no screens but the 1950s typewriter; no labels in space.",
+    "reuses": [
+      {
+        "what": "A desk and a chair of the lab workplace for the table and the chair",
+        "where": "designs/scene-layer/data/objects/lab-workplace.json"
+      },
+      {
+        "what": "Bodies and gestures for the hands and the figure seen only from behind",
+        "where": "designs/scene-layer/data/kits/bodies.json"
+      }
+    ],
+    "builds": [
+      {
+        "type": "slot-door",
+        "does": "A closed oak door with a brass-lipped slot: slips of paper are pushed through in and out; the slot's line of light brightens as tension rises."
+      },
+      {
+        "type": "paper-slip",
+        "does": "A folded slip of paper that travels through the slot, lands, trembles in a draught and is turned over."
+      },
+      {
+        "type": "rulebook-ledger",
+        "does": "A thick ledger on a stand with index-card drawers; pages turn as the rules are consulted."
+      },
+      {
+        "type": "standing-mirror",
+        "does": "A tall silvered mirror on the far wall that reflects the room and, at the climax, the corridor and the viewer's chair."
+      },
+      {
+        "type": "player-piano",
+        "does": "A player piano with a turning roll of punched paper: one instrument, another tune with another roll (software and hardware)."
+      },
+      {
+        "type": "music-box",
+        "does": "A clockwork music box and a candle before the mirror, played and left to run down."
+      },
+      {
+        "type": "robot-arm-1980s",
+        "does": "A grey steel arm that writes algebra on a slate and then overshoots and crushes an egg."
+      },
+      {
+        "type": "joiners-bench",
+        "does": "A bench with a hand plane and curled shavings: know-how felt by the hand."
+      },
+      {
+        "type": "document-table",
+        "does": "A municipal archive table with four bound definitions, one per institution, in a lamp's light."
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "narrator",
+      "role": "The series' narrator: calm, close to the microphone, never selling.",
+      "natural": "kokoro-heart",
+      "basic": "basic-female",
+      "pitch": "default",
+      "pace": 0.92
+    },
+    {
+      "id": "quoted",
+      "role": "Words the source quotes from a person, said in their own voice, never the narrator's.",
+      "natural": "kokoro-fenrir",
+      "basic": "basic-male",
+      "pitch": "low",
+      "pace": 0.95
+    }
+  ],
+  "acts": [
+    {
+      "id": "the-door",
+      "title": "The door",
+      "purpose": "Opens on a closed room and a slot in its door, and puts the question every later beat circles: is anyone there?",
+      "beats": [
+        {
+          "id": "empty-room",
+          "title": "The room",
+          "seconds": 12,
+          "tension": 0.1,
+          "picture": "A small plaster room in an old building, seen from the corridor through its open door: bare wooden floor worn pale in a path, a table and a single chair, a tall mirror on the far wall, a window of north light. The door has a brass-lipped slot at waist height.",
+          "motion": "Nothing moves but dust in the window light. The door closes slowly until only the slot shows a line of light.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "fade-black",
+            "zoom": 0.9,
+            "matte": "none"
+          },
+          "narration": [],
+          "sound": "Room tone, a clock somewhere far away, no music.",
+          "strategies": [
+            "story-cold-open",
+            "voice-silence",
+            "light-shaft",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "the-slot",
+          "title": "The slot",
+          "seconds": 10,
+          "tension": 0.2,
+          "picture": "The brass slot in the closed door, at close range: scuffed brass, a thin paper slip half in it, dust on the lip. A line of light from inside.",
+          "motion": "A folded slip of paper is pushed out through the slot and drops on the corridor floor. A second slip is pushed through a moment later.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Someone answers every question you slide under that door. Is anyone in there?"
+            }
+          ],
+          "sound": "Paper on brass, a soft thud on wood.",
+          "strategies": [
+            "story-cold-open",
+            "focus-shallow",
+            "anim-act-out",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "title",
+          "title": "Title",
+          "seconds": 6,
+          "tension": 0.1,
+          "picture": "The closed door in the corridor, its slot a line of light. The title is chalked low on the plaster wall beside it in an ordinary hand.",
+          "motion": "The line of light in the slot dims once.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [],
+          "sound": "A single low hit, then room tone.",
+          "strategies": [
+            "sound-hit",
+            "focus-shallow",
+            "light-low-key"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what-do-we-mean",
+      "title": "What do we mean by intelligence?",
+      "purpose": "Lays out the definitions the field has actually used, so the audience sees that the word was never settled.",
+      "beats": [
+        {
+          "id": "turing",
+          "title": "The test",
+          "seconds": 14,
+          "tension": 0.15,
+          "picture": "A 1950s study in tungsten lamp light: a desk with a typewriter and one typed page, a teleprinter paper roll and a dark window. A second desk across the room faces a plain screen.",
+          "motion": "A typed page is fed to one side; a typed reply comes back on the other. The room does not show who typed it.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "glide",
+            "zoom": 0.9,
+            "endZoom": 1.2,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1950, Alan Turing proposed a test that measures a machine's ability to simulate human conversation.",
+              "evidence": "he proposed the Turing test, which measures the ability of a machine to simulate human conversation"
+            },
+            {
+              "voice": "narrator",
+              "say": "Since we can only observe behaviour, it does not matter whether it is \"actually\" thinking.",
+              "evidence": "Since we can only observe the behaviour of the machine"
+            }
+          ],
+          "sound": "A typewriter's carriage return, a faint tungsten buzz.",
+          "strategies": [
+            "anim-act-out",
+            "light-practical",
+            "grade-era",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "polite-convention",
+          "title": "A polite convention",
+          "seconds": 10,
+          "tension": 0.17,
+          "picture": "A desk lamp lighting two empty chairs facing each other across a small table, a teacup on each saucer going cold.",
+          "motion": "Steam rises from one cup, and not the other.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "paper-tungsten",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "He noted we cannot determine this about other people either:",
+              "evidence": "we cannot determine these things about other people either"
+            },
+            {
+              "voice": "quoted",
+              "say": "it is usual to have a polite convention that everyone thinks.",
+              "evidence": "but \"it is usual to have a polite convention that everyone thinks.\""
+            }
+          ],
+          "sound": "Porcelain, a clock ticking, a faint tungsten buzz.",
+          "strategies": [
+            "voice-quoted",
+            "light-low-key",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "pigeons",
+          "title": "The pigeon",
+          "seconds": 15,
+          "tension": 0.18,
+          "picture": "The corridor window at dusk: a pigeon on the sill outside, a paper aeroplane model on the inside of the sill, and a small wooden aircraft model with a propeller on a desk.",
+          "motion": "The pigeon lifts off and flies. The propeller model is spun by a finger and rises on its string. They fly in different ways.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "glide",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Russell and Norvig, agreeing with Turing on behaviour, objected to imitating humans:",
+              "evidence": "they criticised the test for requiring machines to imitate humans"
+            },
+            {
+              "voice": "quoted",
+              "say": "Aeronautical engineering texts do not define the goal of their field as making machines that fly so exactly like pigeons that they can fool other pigeons.",
+              "evidence": "do not define the goal of their field as making 'machines that fly so exactly like pigeons that they can fool other pigeons.'"
+            }
+          ],
+          "sound": "A wing flutter, a propeller's thin buzz, evening air.",
+          "strategies": [
+            "anim-act-out",
+            "voice-quoted",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "mccarthy-minsky",
+          "title": "Two founders",
+          "seconds": 12,
+          "tension": 0.18,
+          "picture": "A chalkboard in a classroom after hours, two chairs at either end of a long table, dust drifting in the west light.",
+          "motion": "Two sheets of paper on the table slide a little apart as a door opens somewhere. Nothing else moves.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 0.9,
+            "endZoom": 1.1,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "John McCarthy defined intelligence as",
+              "evidence": "McCarthy defines intelligence as \"the computational part of the ability to achieve goals in the world\""
+            },
+            {
+              "voice": "quoted",
+              "say": "the computational part of the ability to achieve goals in the world.",
+              "evidence": "McCarthy defines intelligence as \"the computational part of the ability to achieve goals in the world\""
+            },
+            {
+              "voice": "narrator",
+              "say": "Marvin Minsky:",
+              "evidence": "Marvin Minsky, describes it as \"the ability to solve hard problems\""
+            },
+            {
+              "voice": "quoted",
+              "say": "the ability to solve hard problems.",
+              "evidence": "describes it as \"the ability to solve hard problems\""
+            }
+          ],
+          "sound": "A chalk tick, a door far away, room tone.",
+          "strategies": [
+            "voice-quoted",
+            "light-shaft"
+          ]
+        },
+        {
+          "id": "many-definitions",
+          "title": "Not settled",
+          "seconds": 10,
+          "tension": 0.2,
+          "picture": "A wall of pinned definition cards in a corridor, each a different paper stock, some curling, many in different handwriting. A hand-lettered \"AI\" card on a shop-bought product box beside them.",
+          "motion": "A draught lifts the cards; one falls and lies on the floor.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "glide",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The many definitions have been critically analysed, and in the 2020s the term was used as a marketing buzzword for products that do not use AI.",
+              "evidence": "During the 2020s AI boom, the term has been utilized as a marketing buzzword to promote products and services that do not use AI"
+            }
+          ],
+          "sound": "Paper rustle, a hallway echo.",
+          "strategies": [
+            "move-glide",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "four-definitions",
+          "title": "Four institutions",
+          "seconds": 15,
+          "tension": 0.22,
+          "picture": "A long table in a municipal archive: four slim bound documents, one at each place at the table, each with a different cover, under a green-shaded lamp. The pages are open and marked with slips.",
+          "motion": "The camera goes from document to document; the four pages show the same sentence set a little differently.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "glide",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2019, the OECD defined an \"AI system\", and revised it in 2023.",
+              "evidence": "In 2019, the OECD defined the term \"AI system\", later revising that definition in 2023"
+            },
+            {
+              "voice": "narrator",
+              "say": "So did the standards body ISO,",
+              "evidence": "The International Organization for Standardization describes an AI system as"
+            },
+            {
+              "voice": "narrator",
+              "say": "the EU's AI Act,",
+              "evidence": "The EU AI Act defines an AI system as"
+            },
+            {
+              "voice": "narrator",
+              "say": "and America's NIST.",
+              "evidence": "National Institute of Standards and Technology's AI Risk Management Framework offers a definition"
+            }
+          ],
+          "sound": "Library hush, page turns, a lamp buzz.",
+          "strategies": [
+            "anim-true-counts",
+            "move-glide",
+            "light-practical"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-rulebook",
+      "title": "The rulebook and its limits",
+      "purpose": "Walks the debate over how to build intelligence, and shows the symbolic rulebook working, then failing at what a child does.",
+      "beats": [
+        {
+          "id": "symbolic",
+          "title": "Rules",
+          "seconds": 14,
+          "tension": 0.2,
+          "picture": "The room from the opening, now seen from inside: the table with a thick ledger of rules on a stand, index cards in long drawers, a person's hands (no face) setting out a chess puzzle and a page of algebra. North light from the window.",
+          "motion": "The hands consult the ledger, turn a card, move a piece, write a line; the answer appears on the page. The rulebook works.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 0.9,
+            "endZoom": 1.25,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Symbolic AI simulated the conscious reasoning people use to solve puzzles, express legal reasoning and do mathematics.",
+              "evidence": "Symbolic AI (or \"GOFAI\") simulated the high-level conscious reasoning that people use when they solve puzzles, express legal reasoning and do mathematics"
+            },
+            {
+              "voice": "narrator",
+              "say": "It did well at algebra and IQ tests.",
+              "evidence": "It was highly successful at some \"intelligent\" tasks such as algebra or IQ tests"
+            }
+          ],
+          "sound": "Pen on paper, a drawer sliding, a wooden chess piece.",
+          "strategies": [
+            "anim-act-out",
+            "light-shaft",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "hypothesis",
+          "title": "The hypothesis",
+          "seconds": 10,
+          "tension": 0.2,
+          "picture": "The ledger on its stand, close, the spine and its gilt title worn away; the lamplight on its pages.",
+          "motion": "The pages turn on their own in a draught and settle at a page with a single line on it.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1976, Newell and Simon proposed:",
+              "evidence": "In 1976, Newell and Simon proposed the physical symbol systems hypothesis"
+            },
+            {
+              "voice": "quoted",
+              "say": "A physical symbol system has the necessary and sufficient means of general intelligent action.",
+              "evidence": "\"A physical symbol system has the necessary and sufficient means of general intelligent action.\""
+            }
+          ],
+          "sound": "Paper turning, a clock.",
+          "strategies": [
+            "voice-quoted",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "moravec",
+          "title": "What a child does",
+          "seconds": 14,
+          "tension": 0.25,
+          "picture": "On the room's table, a robot arm of 1980s grey steel beside a slate with a line of algebra in chalk and an egg in an egg cup. A child's wooden toy and a crumpled glove lie to one side.",
+          "motion": "The arm writes the algebra correctly in a few seconds. Then it reaches for the egg: it overshoots, stops, tries again, and cannot close its gripper on it without crushing it.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "But the symbolic approach failed at tasks people solve easily, like recognising an object or commonsense reasoning.",
+              "evidence": "the symbolic approach failed on many tasks that humans solve easily, such as learning, recognising an object or commonsense reasoning"
+            },
+            {
+              "voice": "narrator",
+              "say": "Moravec's paradox: high-level tasks were easy for AI, and low-level instinctive ones were extremely hard.",
+              "evidence": "high-level \"intelligent\" tasks were easy for AI, but low level \"instinctive\" tasks were extremely difficult"
+            }
+          ],
+          "sound": "Servo whine, chalk on slate, a shell cracking at the end.",
+          "strategies": [
+            "anim-act-out",
+            "anim-anticipation",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "dreyfus",
+          "title": "Know-how",
+          "seconds": 14,
+          "tension": 0.22,
+          "picture": "A joiner's bench in the same room: a hand plane, a half-planed board, curled shavings on the floor, a hand (no face) running a thumb along the grain. The rulebook is shut beside it.",
+          "motion": "The plane runs along the board and a long shaving curls off; the hand feels the surface and adjusts a fraction without looking.",
+          "shot": {
+            "size": "close",
+            "angle": "high",
+            "move": "push-in",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 1.2,
+            "endZoom": 1.5,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Philosopher Hubert Dreyfus argued that human expertise depends on embodied, situational know-how, and a \"feel\" for the situation.",
+              "evidence": "human expertise depends on embodied, situational know-how that is not representable as explicit symbolic rules"
+            },
+            {
+              "voice": "narrator",
+              "say": "He was ridiculed and ignored at first. Eventually AI research came to agree with him.",
+              "evidence": "Although his arguments had been ridiculed and ignored when they were first presented, eventually, AI research came to agree with him"
+            }
+          ],
+          "sound": "The plane's hiss, shavings dropping, a clock.",
+          "strategies": [
+            "anim-act-out",
+            "focus-shallow",
+            "real-materials",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "unresolved",
+          "title": "Unresolved",
+          "seconds": 10,
+          "tension": 0.2,
+          "picture": "The table with both the ledger and a bundle of loose handwritten notes tied with string, side by side in the north light.",
+          "motion": "A hand ties the string around the ledger and the notes together and sets them on the shelf.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The issue is not resolved. Noam Chomsky argues symbolic AI will still be needed for general intelligence, and neuro-symbolic AI tries to bridge the two.",
+              "evidence": "Critics such as Noam Chomsky argue continuing research into symbolic AI will still be necessary to attain general intelligence"
+            }
+          ],
+          "sound": "String tightening, a book on wood.",
+          "strategies": [
+            "anim-act-out"
+          ]
+        },
+        {
+          "id": "neats-scruffies",
+          "title": "Neat and scruffy",
+          "seconds": 12,
+          "tension": 0.2,
+          "picture": "Two workbenches side by side in a long room: one almost bare, with a single instrument and a ruled sheet; the other crowded with half-built contraptions, tools and notes. Window light on both.",
+          "motion": "A hand on the neat bench draws one clean line. On the scruffy bench a different hand tests a contraption, tweaks it and tests again.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "glide",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Neats hope intelligence follows simple, elegant principles. Scruffies expect many unrelated problems to be solved one by one.",
+              "evidence": "\"Neats\" hope that intelligent behaviour is described using simple, elegant principles"
+            },
+            {
+              "voice": "narrator",
+              "say": "The rise of deep learning may be a shift toward the scruffies.",
+              "evidence": "The rise of deep learning may represent a shift toward the scruffies"
+            }
+          ],
+          "sound": "A ruler line, a ratchet clicking, a workshop tone.",
+          "strategies": [
+            "anim-one-at-a-time",
+            "anim-act-out",
+            "move-glide"
+          ]
+        },
+        {
+          "id": "soft-hard",
+          "title": "Provable, or good enough",
+          "seconds": 10,
+          "tension": 0.2,
+          "picture": "A draughtsman's table: on one half a ruled geometric drawing with a compass and set-square; on the other a hand-sketched approximation of the same shape in soft pencil.",
+          "motion": "The compass draws a perfect circle on one half; on the other a loose pencil circle closes a little off.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 0.9,
+            "endZoom": 1.2,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Provably optimal solutions are intractable for many problems. Soft computing tolerates imprecision and approximation.",
+              "evidence": "Soft computing is a set of techniques, including genetic algorithms, fuzzy logic and neural networks, that are tolerant of imprecision, uncertainty, partial truth and approximation"
+            }
+          ],
+          "sound": "Compass on paper, soft pencil.",
+          "strategies": [
+            "anim-act-out",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "narrow-general",
+          "title": "Narrow or general",
+          "seconds": 10,
+          "tension": 0.22,
+          "picture": "A tool wall in a workshop: a pegboard of single-purpose tools, each with an outline; at its centre a single empty outline of an unmade tool, and on the bench one half-made universal tool.",
+          "motion": "A hand takes a single-purpose tool from the wall and hangs it back; the camera then rests on the empty outline.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 0.9,
+            "endZoom": 1.1,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Researchers are divided: pursue general intelligence directly, or solve as many specific problems as possible in hope they lead there.",
+              "evidence": "AI researchers are divided as to whether to pursue the goals of artificial general intelligence and superintelligence directly or to solve as many specific problems as possible"
+            }
+          ],
+          "sound": "Metal on wood, a workshop tone.",
+          "strategies": [
+            "anim-act-out",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "the-pause",
+          "title": "The pause",
+          "seconds": 8,
+          "tension": 0.2,
+          "picture": "The room at the end of the day: light moves across the floor and up the wall to the mirror; the chair and the table are still. No one is in the room.",
+          "motion": "The light slides slowly across the floorboards and onto the mirror, which holds it.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "fade-black",
+            "matte": "none"
+          },
+          "narration": [],
+          "sound": "Room tone and the clock; a silence held on purpose.",
+          "strategies": [
+            "voice-silence",
+            "light-shaft",
+            "time-held-breath"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-room-inside",
+      "title": "Inside the room",
+      "purpose": "Turns from what a machine does to what it might feel: the hard problem, the mind as software, and the argument that perfect behaviour is not enough.",
+      "beats": [
+        {
+          "id": "outside-inside",
+          "title": "Outside and inside",
+          "seconds": 12,
+          "tension": 0.25,
+          "picture": "The corridor again: the shut door and its slot in a dark hall; the light from the room is a line under the door. The camera rests at the door.",
+          "motion": "The camera moves toward the slot and goes through it into the room.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "glide",
+            "zoom": 0.9,
+            "endZoom": 1.4,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "There is no settled consensus on whether a machine can have a mind or subjective experiences. That question concerns its inside, not its behaviour.",
+              "evidence": "There is no settled consensus in philosophy of mind on whether a machine can have a mind, consciousness or subjective experiences in the same sense that human beings do"
+            }
+          ],
+          "sound": "A low pad rising, the slot's brass scrape.",
+          "strategies": [
+            "move-push-in",
+            "light-low-key",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "not-equipped",
+          "title": "Not our project",
+          "seconds": 14,
+          "tension": 0.2,
+          "picture": "The empty table by the window in morning light. On it, a book left open face down and a pen.",
+          "motion": "A page turns by itself and settles.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Mainstream AI research sets the question aside. Russell and Norvig add:",
+              "evidence": "Mainstream AI research considers this issue irrelevant because it does not affect the goals of the field"
+            },
+            {
+              "voice": "quoted",
+              "say": "The additional project of making a machine conscious in exactly the way humans are is not one that we are equipped to take on.",
+              "evidence": "additional project of making a machine conscious in exactly the way humans are is not one that we are equipped to take on"
+            }
+          ],
+          "sound": "A page turn, a clock.",
+          "strategies": [
+            "voice-quoted",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "hard-problem",
+          "title": "Easy and hard",
+          "seconds": 14,
+          "tension": 0.3,
+          "picture": "The mirror on the far wall in low light. Before it, on the table, a clockwork music box with its lid open and a lit candle.",
+          "motion": "The music box plays; the candle flame leans; the mirror holds both. The camera rests on the reflection.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 0.9,
+            "endZoom": 1.3,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "David Chalmers named two problems. The easy one is how the brain processes signals, makes plans and controls behaviour.",
+              "evidence": "The easy problem is understanding how the brain processes signals, makes plans and controls behaviour"
+            },
+            {
+              "voice": "narrator",
+              "say": "The hard one is why any of it should feel like anything at all.",
+              "evidence": "The hard problem is explaining how this feels or why it should feel like anything at all"
+            }
+          ],
+          "sound": "A music box melody, thinning; a candle's soft draw.",
+          "strategies": [
+            "anim-act-out",
+            "focus-shallow",
+            "light-low-key"
+          ]
+        },
+        {
+          "id": "red",
+          "title": "What red looks like",
+          "seconds": 10,
+          "tension": 0.28,
+          "picture": "A bare table in the window light with a single object: a bolt of deep red cloth. For one beat the colour is allowed to return.",
+          "motion": "A hand lays the cloth flat. The colour floods the frame, then the frame holds still on it.",
+          "shot": {
+            "size": "close",
+            "angle": "high",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Imagine a colour-blind person who can pick out red objects. What would they need, to know what red looks like?",
+              "evidence": "it is not clear what would be required for the person to know what red looks like"
+            }
+          ],
+          "sound": "Cloth on wood, a long breath of silence.",
+          "strategies": [
+            "anim-world-turn",
+            "anim-one-at-a-time",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "computationalism",
+          "title": "Software and hardware",
+          "seconds": 12,
+          "tension": 0.28,
+          "picture": "A player piano against the wall, its roll of punched paper turning and the keys sinking by themselves, in grey light. A stack of other rolls beside it on the floor.",
+          "motion": "The roll feeds through; the same piano plays another tune when another roll is fed in.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "orbit",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "orbit": 4,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Computationalism holds that the mind is an information processing system, and thinking a form of computing.",
+              "evidence": "Computationalism is the position in the philosophy of mind that the human mind is an information processing system and that thinking is a form of computing"
+            },
+            {
+              "voice": "narrator",
+              "say": "Mind and body, on this view, are like software and hardware.",
+              "evidence": "the relationship between mind and body is similar or identical to the relationship between software and hardware"
+            }
+          ],
+          "sound": "A player piano, a slight wooden thump of the keys.",
+          "strategies": [
+            "move-orbit",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "strong-ai",
+          "title": "Strong AI",
+          "seconds": 13,
+          "tension": 0.35,
+          "picture": "A lecture-hall lectern at the end of the empty room, a pointer, a chalked board of an outline of a head. The camera holds the lectern in the cold light.",
+          "motion": "The pointer rolls off the lectern and rests on the floor.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 0.9,
+            "endZoom": 1.2,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "John Searle called this position \"strong AI\":",
+              "evidence": "Philosopher John Searle characterised this position as \"strong AI\""
+            },
+            {
+              "voice": "quoted",
+              "say": "The appropriately programmed computer with the right inputs and outputs would thereby have a mind in exactly the same sense human beings have minds.",
+              "evidence": "\"The appropriately programmed computer with the right inputs and outputs would thereby have a mind in exactly the same sense human beings have minds.\""
+            }
+          ],
+          "sound": "Hall air, a pointer rolling on wood.",
+          "strategies": [
+            "voice-quoted",
+            "angle-low"
+          ]
+        },
+        {
+          "id": "chinese-room",
+          "title": "The Chinese room",
+          "seconds": 14,
+          "tension": 0.45,
+          "picture": "The room as a closed box: from the corridor, the shut door and its slot; inside through a cut-away wall, a person (back only, no face) seated at the table with a vast rulebook and a tray of paper slips, the slot at their elbow.",
+          "motion": "A slip arrives through the slot; the person looks it up in the rulebook, copies out a reply and pushes it back through. The next slip comes.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 0.9,
+            "endZoom": 1.2,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Searle challenges this with his Chinese room argument.",
+              "evidence": "Searle challenges this claim with his Chinese room argument"
+            },
+            {
+              "voice": "narrator",
+              "say": "It tries to show that even a computer perfectly simulating human behaviour would not have a mind.",
+              "evidence": "even a computer capable of perfectly simulating human behaviour would not have a mind"
+            }
+          ],
+          "sound": "Paper on wood, a pencil, a book page.",
+          "strategies": [
+            "anim-act-out",
+            "light-low-key",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "slips",
+          "title": "Slips in, slips out",
+          "seconds": 12,
+          "tension": 0.5,
+          "picture": "The slot in the door, at close range, then the tray inside: a steady stream of paper slips through, replies leaving by the other side. The camera does not show what is written on them.",
+          "motion": "Slips come in and go out in a steady rhythm, ever faster; the replies are exact; the person never looks up.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [],
+          "sound": "Only the sound of paper: slip, scratch, slip. The rhythm quickens.",
+          "strategies": [
+            "voice-silence",
+            "anim-one-at-a-time",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "central-question",
+          "title": "The central question",
+          "seconds": 10,
+          "tension": 0.35,
+          "picture": "The room in the morning: the shut door open on the corridor, light from the window lying across the floor, a paperback book on the table with a cover that is a plain dark robot silhouette. The mirror shows the doorway.",
+          "motion": "The camera lifts from the book to the mirror.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The question has become central to the philosophy of mind. It is also typically the central question in stories of AI in fiction.",
+              "evidence": "the question has become central to the philosophy of mind. It is also typically the central question at issue in artificial intelligence in fiction"
+            }
+          ],
+          "sound": "Room tone, birdsong outside.",
+          "strategies": [
+            "move-glide",
+            "story-open-ending"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-turn",
+      "title": "How would you know?",
+      "purpose": "The climax: the question turns around. From outside the door, we cannot tell, of anyone, and the rules for treating them have to be decided anyway.",
+      "beats": [
+        {
+          "id": "how-to-tell",
+          "title": "Impossible to say",
+          "seconds": 12,
+          "tension": 0.5,
+          "picture": "The corridor outside the shut door, at dusk. A single wooden chair sits in front of it, facing the door, as if for someone waiting. The slot has a line of light.",
+          "motion": "A new slip appears from the slot and rests on the floor. The chair is empty.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 0.8,
+            "endZoom": 1,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "It is difficult or impossible to reliably evaluate whether an advanced AI is sentient, and to what degree.",
+              "evidence": "It is difficult or impossible to reliably evaluate whether an advanced AI is sentient"
+            }
+          ],
+          "sound": "A held chord, the line of light humming faintly.",
+          "strategies": [
+            "move-push-in",
+            "light-low-key",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "significant-chance",
+          "title": "A significant chance",
+          "seconds": 6,
+          "tension": 0.6,
+          "picture": "The slip in close-up on the boards, then the camera lifts to the slot.",
+          "motion": "The slip trembles in a draught under the door.",
+          "shot": {
+            "size": "close",
+            "angle": "high",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "If there is a significant chance a machine can feel and suffer,",
+              "evidence": "if there is a significant chance that a given machine can feel and suffer"
+            }
+          ],
+          "sound": "The chord rising.",
+          "strategies": [
+            "sound-rise",
+            "anim-anticipation",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "rights",
+          "title": "Rights, like animals",
+          "seconds": 5,
+          "tension": 0.7,
+          "picture": "The door and the chair, from a lower angle, the line of light bright.",
+          "motion": "The line of light under the door widens a little.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 1,
+            "endZoom": 1.2,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "then it may be entitled to certain rights, like animals.",
+              "evidence": "then it may be entitled to certain rights or welfare protection measures, similarly to animals"
+            }
+          ],
+          "sound": "The chord, higher.",
+          "strategies": [
+            "sound-rise",
+            "angle-low"
+          ]
+        },
+        {
+          "id": "from-outside",
+          "title": "From outside",
+          "seconds": 4,
+          "tension": 0.8,
+          "picture": "The shut door, the slot and the line of light: a single frame.",
+          "motion": "The slot clicks and a last slip comes through.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 1.2,
+            "endZoom": 1.6,
+            "matte": "scope"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "And from outside the door, how would anyone tell?"
+            }
+          ],
+          "sound": "The chord holds on one note, then drops.",
+          "strategies": [
+            "sound-drop",
+            "matte-scope",
+            "story-withheld"
+          ]
+        },
+        {
+          "id": "the-convention",
+          "title": "The polite convention",
+          "seconds": 4,
+          "tension": 0.9,
+          "picture": "The door opens. The room is flooded with light: the table, the chair, the mirror. In the mirror, from where the viewer stands, the empty corridor and the chair set in front of the door: the viewer's own place.",
+          "motion": "The camera pulls back through the doorway until the mirror holds the whole corridor and the empty chair facing the room.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "pull-out",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "smash-cut",
+            "zoom": 1,
+            "endZoom": 0.5,
+            "matte": "scope"
+          },
+          "narration": [
+            {
+              "voice": "quoted",
+              "say": "a polite convention that everyone thinks.",
+              "evidence": "it is usual to have a polite convention that everyone thinks."
+            }
+          ],
+          "sound": "One low hit as the door opens, then nothing.",
+          "strategies": [
+            "story-reveal",
+            "move-pull-out",
+            "sound-hit",
+            "matte-scope"
+          ]
+        },
+        {
+          "id": "held-breath",
+          "title": "The held breath",
+          "seconds": 8,
+          "tension": 0.3,
+          "picture": "The open door, the lit room, the empty chair in front of it: held without a cut. Dust in the light.",
+          "motion": "Almost nothing moves: dust; the slip on the floor.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "scope"
+          },
+          "narration": [],
+          "sound": "Almost silence.",
+          "strategies": [
+            "time-held-breath",
+            "voice-silence",
+            "matte-scope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what-we-owe",
+      "title": "What we might owe",
+      "purpose": "The resolution: the proposals and objections on rights, the unresolved debate, and a return to the door left open.",
+      "beats": [
+        {
+          "id": "personhood",
+          "title": "Electronic personhood",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "A civic council chamber at dusk, empty: a semicircle of seats, a lectern, a printed agenda pinned on a board in a corridor beyond the door.",
+          "motion": "A hand pins a page to the board; the page lifts at one corner in a draught.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "glide",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2017, the European Union considered granting \"electronic personhood\" to some of the most capable AI systems.",
+              "evidence": "In 2017, the European Union considered granting \"electronic personhood\" to some of the most capable AI systems"
+            },
+            {
+              "voice": "narrator",
+              "say": "Like a company, it would have conferred rights and responsibilities.",
+              "evidence": "Similarly to the legal status of companies, it would have conferred rights but also responsibilities"
+            }
+          ],
+          "sound": "A building hum, paper on cork.",
+          "strategies": [
+            "move-glide",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "critics",
+          "title": "The critics",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "A glass-walled office at the end of the corridor, a desk with a stack of letters and a closed laptop, the evening city outside the glass.",
+          "motion": "A letter is slid off the stack and read; a second is laid on top of it.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut",
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2018, critics said AI rights would downplay human rights, and laws should address user needs.",
+              "evidence": "Critics argued in 2018 that granting rights to AI systems would downplay the importance of human rights, and that legislation should focus on user needs rather than speculative futuristic scenarios"
+            },
+            {
+              "voice": "narrator",
+              "say": "They noted that robots lacked the autonomy to take part in society.",
+              "evidence": "They also noted that robots lacked the autonomy to take part in society on their own"
+            }
+          ],
+          "sound": "Paper, evening city hush.",
+          "strategies": [
+            "focus-shallow",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "blind-spot",
+          "title": "A moral blind spot",
+          "seconds": 14,
+          "tension": 0.4,
+          "picture": "A barn doorway at dusk, its interior in shadow and a line of stalls; a gate left ajar. The light is cold and low.",
+          "motion": "The camera pushes slowly to the gate; the door creaks and a single lantern swings.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut",
+            "zoom": 0.9,
+            "endZoom": 1.2,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Proponents of AI welfare warn that sentience, if it emerges, would be easy to deny.",
+              "evidence": "Proponents of AI welfare and rights often argue that AI sentience, if it emerges, would be particularly easy to deny"
+            },
+            {
+              "voice": "narrator",
+              "say": "They call it a possible moral blind spot, like slavery or factory farming.",
+              "evidence": "this may be a moral blind spot analogous to slavery or factory farming"
+            }
+          ],
+          "sound": "A cold wind, a lantern's chain creak.",
+          "strategies": [
+            "angle-low",
+            "light-low-key",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "unsettled",
+          "title": "Still unsettled",
+          "seconds": 12,
+          "tension": 0.2,
+          "picture": "The original room in the morning, the door open, the chair now inside at the table; sunlight on the floor and the mirror; a slip lies on the table.",
+          "motion": "The slip on the table is turned over by the draught; nothing is written on the back.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "glide",
+            "zoom": 0.9,
+            "endZoom": 1.15,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "There is no settled consensus on whether a machine can have a mind.",
+              "evidence": "There is no settled consensus in philosophy of mind on whether a machine can have a mind"
+            }
+          ],
+          "sound": "Morning room tone and distant birds.",
+          "strategies": [
+            "light-shaft",
+            "story-open-ending",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "the-door-again",
+          "title": "The door, again",
+          "seconds": 14,
+          "tension": 0.15,
+          "picture": "The opening view of the corridor: the room with its table, chair and mirror, the door now open, a line of light across the boards. The chair stands at the table; a slip lies on the floor outside.",
+          "motion": "Nothing moves. The camera holds; the light shifts on the mirror.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "fade-black",
+            "zoom": 0.9,
+            "matte": "none"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "If something answered every question perfectly, what would you need to see, to know that anyone was there?"
+            }
+          ],
+          "sound": "Room tone, no music; the clock.",
+          "strategies": [
+            "story-callback",
+            "story-open-ending",
+            "voice-silence"
+          ]
+        }
+      ]
+    }
+  ],
+  "climax": "the-convention",
+  "short": {
+    "from": "how-to-tell",
+    "to": "held-breath",
+    "note": "The door is a tall, centred subject that fits 9:16 as it fits no other format: the slot and its line of light stay centred, the chair stands in front of it, and the climax's pull-back is a vertical slice of the corridor in the mirror, where the viewer's empty chair sits in the lower third of the portrait frame."
+  },
+  "facts": [
+    {
+      "claim": "The Chinese room is staged as a person with a rulebook passing slips through a slot.",
+      "note": "The chapter gives only Searle's conclusion, that a perfect simulation of behaviour would not have a mind; the staging is the usual way the thought experiment is pictured, and the narration says nothing beyond the chapter."
+    },
+    {
+      "claim": "Whether a machine can have a mind or can feel.",
+      "note": "The chapter says there is no settled consensus; every position is attributed to its holder (Searle, Chalmers, Dreyfus, Chomsky, proponents and critics of AI rights)."
+    },
+    {
+      "claim": "AI welfare proponents' warning of a moral blind spot.",
+      "note": "A view held by proponents, in the chapter's words; narrated as theirs, and the critics' 2018 view is given equal time."
+    },
+    {
+      "claim": "Dreyfus's arguments were ridiculed and ignored, and AI research eventually agreed with him.",
+      "note": "The chapter's own claim; narrated as the chapter states it."
+    },
+    {
+      "claim": "The four institutional definitions of an AI system.",
+      "note": "Four documents stand for the four institutions the chapter names (OECD, ISO, the EU AI Act, NIST); narration gives only that they each defined it."
+    }
+  ],
+  "credit": "Adapted from “Artificial intelligence”, Wikipedia, revision 1388322894 (27 November 2026), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)."
+}

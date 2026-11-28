@@ -495,6 +495,51 @@ The owner, 2026-11-28, on the sixteen moving props of the field guide's illustra
 
 **What it costs:** 177 KB of object types for the sixteen and 6.7 KB of scene. The screens' 35 picture layers are 873 KB in the infographic layer's catalog, loaded once by digest. No models. There are no estate reads or runs.
 
+## The delayed bag, as a world
+
+The owner, 2026-11-28, with the field guide's poster *AI Techniques: six ways to reason about a delayed bag*: “Now, let's build out the realistic 3D world scene”.
+
+[Open the world](http://127.0.0.1:4180/designs/scene-layer/scenes/delayed-bag-world) (this layer's server, design data). `data/scenes/delayed-bag-world.json` is the poster as a night-time baggage hall, data only, standing the field guide's objects where the poster has them:
+
+| The poster's | In the world |
+|---|---|
+| The terminal behind the title, the airliner on the apron | `fg-window-wall` across the back, open to `fg-apron` (its taxiway, edge lights and floodlight masts) and `fg-airliner` parked on it, its beacon flashing; `fg-hall-columns` down both sides; `fg-hall-floor`, dark concrete with yellow walkway lines and guide lights |
+| The winding cyan belt with its bags | `fg-winding-belt`, an S from the back wall to the front, lit along its rails; the delayed bag (`fg-delayed-bag`) and five others (`fg-bag-olive`, `-steel`, `-graphite`) riding it |
+| Search and Logic, at the back | the route monitor over its roller belt; the rules monitor beside a scanner arch |
+| Probability and Classification, in the middle | the probability monitor beside the scanner whose magenta beam reads the bag; the x-ray monitor beside another |
+| Neural networks and Language models, at the front | the security camera and the detection monitor over a belt; the tracking monitor over a belt, and the lit post |
+
+**Eight chapters, 80 seconds.** The hall, then one chapter for each technique, in the poster's own words, and the hall again. The delayed bag rides the belt and stops between each pair of stations; while it waits, the camera holds each station in turn and the technique acts on it (the route lights to the plane, the rules are checked, the scanner's beam flares and the likely spot moves, the x-ray sweeps, the camera pans and the brackets lock on the bag, the reply is drafted from the record). Then it rides to the front.
+
+**The belt carries the bags by name.** The belt's centreline is an S computed in `scripts/field-guide-objects.mjs`, its parts laid along it, and its type declares the line as ways: `whole`, and `leg-1` to `leg-4` between the places the bag stops. The scene moves each bag along a leg by its name, never by coordinates. Bags do not overtake on a belt, so the others wait a stop ahead of the delayed bag (or behind it) and move a leg when it does; one ahead reaches the front and is taken off (it fades), and two come in behind.
+
+**The hall** was modelled alongside by one maker and stands whole in the same generator. Its side columns are a type of their own, one row a side, so the wall's box is the wall's and nothing in the hall stands inside it (the check holds every pair of things apart).
+
+**What this design draws.** The world plays the poster's story; no readout counts anything, so it stands no situation's run. A world of a situation would stand the run of its model ([the rule](../../docs/contract-driven-spatial.md#a-scene-of-a-situation-stands-the-situations-counts)): many bags and their real routes, scans and delays.
+
+**What it costs:** the hall and belt add 80 KB of types (the belt 63 KB, its segments computed); the scene is 14 KB; the screens' pictures are already cached by digest. No models. There are no estate reads or runs.
+
+**Its film.** The owner, 2026-11-28: “Let's use our video production capabilities and create a video out of this”. `scripts/video/productions/delayed-bag.json` films it (`full-film`: 2560 × 1440, spoken, with captions), its narration the poster's own words, each technique named before its line. The direction follows [a film shows its world wide as well as close](../../scripts/video/README.md#a-film-shows-its-world-wide-as-well-as-close): it opens high and wide with a slow orbit, each chapter pushes in from wide to its station's machine, holds on the monitor face-on while it acts, and pulls back, the transits follow the bag between the pairs, and it closes wide. Three views were added for it: `high`, and `face-left` and `face-right`, which look at each side's monitors square on from 28° above (a lower view put the scanner arch in front of the probability monitor; the scout showed it).
+
+## Great Lakes Motorworks' objects, in 3D
+
+The owner, 2026-11-28, with the illustration *Night Shift at Great Lakes Motorworks* (the infographic layer's [real-world workflows](../infographic-layer/README.md#real-world-workflows-the-motor-repair-shops-objects)): “build out the objects in our inventory for creating real world scenes”, and “the craft suite is powerful with its vectoring, lighting, and texture capabilities”.
+
+[Open them](http://127.0.0.1:4180/designs/scene-layer/scenes/motorworks-objects) (this layer's server, design data). **Two first, for the owner to try** (AGENTS.md rule 7). Each is a type of this layer's catalog (`data/objects/motorworks.json`, written by `scripts/motorworks-objects.mjs`) at full size in metres, in the one part and rig grammar, every part wearing a physical finish, its `run` acting out what it does in the shop. The scene (`data/scenes/motorworks-objects.json`) holds each in turn, the camera turning slowly round it.
+
+| Object | What it is, and its run |
+|---|---|
+| `mw-crated-motor` | The teal TEFC motor, drawn after the cut-out `crated-motor`: its finned frame (26 fins), the drive-end shield's 24 ribs, the fan cover's grille, feet bolted to the crate's bearers, lifting eyes, a nameplate, the terminal box with three cable glands; the open crate of skids, deck boards, bearers and stacked rails on corner posts. Its run: the terminal lid lifts, the shaft runs up five turns on test, the lid closes. |
+| `mw-overhead-crane` | The yellow single-girder bridge crane, drawn after `hoisted-rotor`: four H columns, runway beams and rails, the box girder with its stiffeners and capacity plate, end carriages on wheels; the hoist under the girder (drum, motor, gearbox); four rope falls, the bottom block, a chain of three links, the spreader beam, two violet slings, and the rotor (its laminations, skewed bars, end rings, fan and long shaft). Its run: the bridge and hoist carry the rotor over, it swings and settles, the hook lowers it and brings it back. |
+
+**The craft is the finishes.** Seven finishes join the library as data (`data/layer.json` `solid.finishes`): the motor's teal enamel, safety yellow, machined steel, electrical steel, enamelled copper, rough-sawn timber and the slings' violet webbing. Timber needed a grain of its own, so `scripts/finishes.mjs` makes a fifth one, `timber` (coarse fibres one way with open checks between them), from its seed like the other four, which come out byte for byte as before. MaterialCraft holds only atomic nodes (noise, warp, blur, normal), so a timber graph would be assembled from scratch; the grain table is the mechanism this layer already has.
+
+**What a rope does when the hook lowers.** A part cannot stretch along one axis alone (a scale joint grows across a plane), so each rope fall is as long as the hook's whole drop. At home its top runs up inside the hoist's drum and the girder, and as the hook lowers, the falls slide down with it.
+
+**Next, on the owner's word:** the stator on its rewinding stand, the test cell with its motor, leads and console, the tool cart and drill, the parts cart, the wire reel, the steel coil, the core cart, the frame castings on their pallet, the wall lantern, the hydraulic press, the lathe and the three technicians.
+
+**What it costs:** 83 KB of object types for the two (116 and 137 parts) and 2 KB of scene. The timber grain is 79 KB (its normal and finish maps), loaded once by digest and only by a page whose parts wear it. No models. There are no estate reads or runs.
+
 ## What promotion moves
 
 - **Into the engine** (`public/js/spatial-engine.js`): the camera's hand (gestures) and printing an image on a square. The runtime holds them once for every scene; the business world's stage and the estate's view each hold a copy today.

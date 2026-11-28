@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "ai-films-engine-today",
+  "scene": "delayed-bag-world",
+  "editions": [
+    {
+      "id": "today",
+      "profile": "youtube-1440p",
+      "narration": {
+        "mode": "silent"
+      },
+      "captions": "none",
+      "shots": [
+        {
+          "start": 52,
+          "seconds": 8,
+          "shot": [
+            "belt",
+            "route",
+            "rules",
+            "tracking",
+            "camera"
+          ],
+          "view": "hall",
+          "zoom": 1
+        }
+      ]
+    }
+  ]
+}

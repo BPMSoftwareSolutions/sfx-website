@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "rotor-rigger",
+  "description": "A rigger in a cap, glasses and a navy work shirt with white gloves, reaching up to steady a hoisted rotor. Cut from the Motorworks night shift; the rotor he holds and the stand end before his left leg are left out.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [906, 282],
+    "cut": {
+      "lasso": [[10, 22], [15, 16], [22, 19], [26, 29], [34, 34], [42, 39], [49, 43], [52, 44], [51, 36], [51, 29], [52, 24], [60, 17], [72, 13], [84, 15], [89, 21], [90, 32], [88, 41], [90, 49], [90, 66], [89, 93], [87, 113], [86, 148], [86, 188], [88, 205], [56, 207], [57, 196], [57, 158], [56, 128], [55, 110], [53, 90], [52, 70], [48, 64], [42, 56], [34, 49], [24, 45], [14, 40], [9, 33]],
+      "edge": {
+        "radius": 3
+      },
+      "subtract": [
+        [[0, 116], [64, 116], [64, 140], [58, 140], [58, 208], [0, 208]]
+      ]
+    }
+  },
+  "document": {
+    "width": 98,
+    "height": 208,
+    "background": "transparent"
+  },
+  "ops": []
+}

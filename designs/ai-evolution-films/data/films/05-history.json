@@ -1,0 +1,2322 @@
+{
+  "$schema": "../../contracts/film.draft.schema.json",
+  "id": "05-history",
+  "number": 5,
+  "title": "The Evolution of AI: History",
+  "chapter": "designs/infographic-layer/data/artificial-intelligence/05-history.md",
+  "logline": "In one building across eight decades, a field rises on a promise, freezes twice, works on in the dark, and then is lit up by machines it had been waiting for.",
+  "hook": "How does an idea die twice and still come back, and will the heat hold this time?",
+  "meaning": "AI's winters did not kill the idea; they starved it of data and computation, so the question now is whether we know what we turned on.",
+  "runtime": 540,
+  "world": {
+    "name": "Calder Hall",
+    "setting": "A single four-storey brick-and-limestone university building, built 1931, shown across eight decades: a basement boiler room with a brass pressure gauge, a corridor of terrazzo and tall sash windows, a second-floor seminar room with an oak table and a slate chalkboard, a third-floor machine room, a fourth-floor attic laboratory under a skylight, and a lawn. Ceilings 3.6 m, corridor 2.4 m wide, a person fits every doorway. It is a composite stand-in; the Dartmouth workshop is staged in its seminar room. Later a hall of racks stands beyond the building.",
+    "look": "Brick, limestone, oak, slate, brass, terrazzo, paper and chalk; sunlight through haze in 1956, frost on glass in the winters, amber CRT glow in the 1980s, fluorescent tubes in the quiet years, server-room cyan and LED green in the 2010s, white overexposure in 2022. Dust in every shaft of light, scuffs, sagging cables, papers out of line, a fine grain. No flat colour, no neon edges, no floating labels. The boiler gauge is the field's temperature, the calendar its clock.",
+    "reuses": [
+      {
+        "what": "Monitors, racks and technical set pieces for the server and machine rooms",
+        "where": "designs/scene-layer/data/objects/field-guide.json"
+      },
+      {
+        "what": "Gauges and instruments for the boiler room",
+        "where": "designs/scene-layer/data/objects/station-instruments.json"
+      },
+      {
+        "what": "Laboratory benches and workplace furniture",
+        "where": "designs/scene-layer/data/objects/lab-workplace.json"
+      },
+      {
+        "what": "Learning objects for screens and diagrams on terminals",
+        "where": "src/content/workbench-learning-objects.json"
+      },
+      {
+        "what": "People at work (operators, loaders, pickers) as the figures' bodies",
+        "where": "designs/business-world/data/objects/people"
+      }
+    ],
+    "builds": [
+      {
+        "type": "boiler-pressure-gauge",
+        "does": "A cast-iron boiler with a plate-sized brass dial; its needle trembles off the stop in the cold open and climbs into the red at the end, acting out the field's heat."
+      },
+      {
+        "type": "slate-chalkboard",
+        "does": "An oak-framed slate with chalk that writes, erases and leaves dust; carries the circled 1985 and is the film's callback object."
+      },
+      {
+        "type": "mcculloch-pitts-relay-neuron",
+        "does": "A hand-wound relay with three inputs and a lamp output that fires when its threshold is crossed; it is shelved in a crate in 1974 and plugged into a server in 2012."
+      },
+      {
+        "type": "punched-tape-machine",
+        "does": "A paper tape head that reads and rewrites one square at a time: Turing's symbol shuffling."
+      },
+      {
+        "type": "torn-page-wall-calendar",
+        "does": "A wall calendar whose pages are years; its tears count twenty years of Simon's prediction."
+      },
+      {
+        "type": "checkers-teletype-station",
+        "does": "A checkers board with self-moving pieces, a chalkboard algebra problem, a proof stack and a teletype that types English."
+      },
+      {
+        "type": "amber-crt-terminal",
+        "does": "A 1980s terminal with a curved phosphor screen that asks questions and prints a diagnosis."
+      },
+      {
+        "type": "lisp-machine-workstation",
+        "does": "A grey workstation with a bit-mapped monitor on a pallet, wheeled out in 1987."
+      },
+      {
+        "type": "six-legged-walker",
+        "does": "Brooks's insect robot, bare metal and ribbon cable, walking a corridor and turning at a wall."
+      },
+      {
+        "type": "gpu-server-rack",
+        "does": "A steel rack of 4U GPU chassis with fans and green and cyan status LEDs that light in a travelling wave."
+      },
+      {
+        "type": "brass-word-lattice",
+        "does": "A glass case of brass rods and beads, each bead a word; related words move together."
+      },
+      {
+        "type": "go-board-table",
+        "does": "A kaya Go board with slate and shell stones, placed by hand, for the machine's unexpected move."
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "narrator",
+      "role": "The series' narrator: calm, close to the microphone, never selling.",
+      "natural": "kokoro-heart",
+      "basic": "basic-female",
+      "pitch": "default",
+      "pace": 0.92
+    },
+    {
+      "id": "quoted",
+      "role": "Words the source quotes from a person, said in their own voice, never the narrator's.",
+      "natural": "kokoro-fenrir",
+      "basic": "basic-male",
+      "pitch": "low",
+      "pace": 0.95
+    }
+  ],
+  "acts": [
+    {
+      "id": "cold-open",
+      "title": "The question",
+      "purpose": "Pose the question in a cold, empty building before any title, so the audience wants to know how it got this way.",
+      "beats": [
+        {
+          "id": "cold-boiler",
+          "title": "The boiler room, cold",
+          "seconds": 10,
+          "tension": 0.25,
+          "picture": "A basement boiler room under Calder Hall: a riveted cast-iron boiler the size of a small car, black with age, pipes lagged in cracked canvas, a brass pressure gauge as wide as a dinner plate on the wall. Frost feathers the one small window. The needle rests on its stop at zero. The frame is held low and wide; the only light is a bare bulb and grey daylight.",
+          "motion": "Breath fogs the air in the foreground as someone unseen exhales. The camera creeps toward the gauge. The needle trembles once, a hair above the stop, and settles back. Nothing else moves.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 0.8,
+            "endZoom": 1.1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "winter",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "How does an idea die twice, and still come back?"
+            }
+          ],
+          "sound": "Boiler tick, cooling iron, a long low room tone, wind in a flue. No music.",
+          "strategies": [
+            "story-cold-open",
+            "story-withheld",
+            "light-low-key",
+            "real-imperfection",
+            "anim-anticipation",
+            "move-push-in",
+            "lens-wide",
+            "grade-era"
+          ]
+        },
+        {
+          "id": "cold-hall",
+          "title": "The frozen chalkboard",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "Upstairs, a seminar room with its tall sash windows furred with frost and no one in it. An oak table, twelve wooden chairs pushed in, a slate chalkboard on the end wall. On the slate, in a faded hand, a single date is circled: 1985. Under it, half rubbed out, the words 'within twenty years'. Daylight is the colour of skimmed milk.",
+          "motion": "Dust turns slowly in the one shaft from the window. A radiator under the glass ticks as it cools. The camera drifts along the table and rack-focuses from the nearest chair to the circled date.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "winter",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Room tone, the radiator's last ticks, chalk dust settling. Silence is chosen: the date is left to read.",
+          "strategies": [
+            "story-withheld",
+            "voice-silence",
+            "focus-rack",
+            "real-imperfection",
+            "light-shaft",
+            "sound-bed",
+            "anim-one-at-a-time"
+          ]
+        },
+        {
+          "id": "title",
+          "title": "Title: The Evolution of AI, History",
+          "seconds": 6,
+          "tension": 0.2,
+          "picture": "The great oak door of Calder Hall, its frosted glass panel lettered in gold leaf: THE EVOLUTION OF AI. Beneath, smaller, painted on the stone lintel: HISTORY. Early light comes through the glass from outside, as if the building were about to be opened.",
+          "motion": "A hand turns the brass handle from inside. The door swings open into a flood of warm light that washes the lettering out to white, and the title holds on the light for a breath.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.15,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "A single low impact on the cut, then the first warm chord of strings; the cold room tone is gone at once.",
+          "strategies": [
+            "sound-hit",
+            "grade-era",
+            "real-materials",
+            "light-reveal"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hope",
+      "title": "Hope (1943 to 1973)",
+      "purpose": "Make the audience believe, so the fall will cost them something: a warm, sunlit building where the future seems a few years away.",
+      "beats": [
+        {
+          "id": "symbols",
+          "title": "A machine that shuffles symbols",
+          "seconds": 10,
+          "tension": 0.15,
+          "picture": "A wartime office, 1940s: a long wooden desk under a green-shaded lamp, a paper tape as long as the desk threaded through a brass-and-steel head, ink-stamped ones and zeros on the paper. Paper, graphite, a mug of tea gone cold, a slide rule.",
+          "motion": "The tape feeds one square at a time under the head. Each square is read, a mark is changed, the tape steps. Close, the head's small pins rise and fall and the marks on the paper shift to a new pattern: reasoning, mechanically.",
+          "shot": {
+            "size": "close",
+            "angle": "high",
+            "move": "follow",
+            "zoom": 1.2,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Turing's theory suggested a machine, shuffling symbols as simple as 0 and 1, could simulate any conceivable form of mathematical reasoning.",
+              "evidence": "a machine, by shuffling symbols as simple as \"0\" and \"1\", could simulate any conceivable form of mathematical reasoning"
+            }
+          ],
+          "sound": "Paper rustle, the tick of the head stepping, a lamp's faint buzz, a distant clock.",
+          "strategies": [
+            "real-materials",
+            "anim-act-out",
+            "anim-one-at-a-time",
+            "light-practical",
+            "move-follow",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "neurons",
+          "title": "The artificial neuron",
+          "seconds": 8,
+          "tension": 0.15,
+          "picture": "A workbench: a hand-wound relay with a coil of copper wire, three input wires and one output, a small lamp on the output. The wires are soldered with visible blobs of flux. A bench lamp throws a hard pool onto green baize.",
+          "motion": "Two inputs are switched on by a finger. Nothing. A third is switched on: the coil clicks, the relay closes, the output lamp lights. A threshold, crossed, by hand.",
+          "shot": {
+            "size": "insert",
+            "angle": "high",
+            "move": "orbit",
+            "zoom": 2.5,
+            "orbit": 4,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "match-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1943, McCulloch and Pitts designed artificial neurons.",
+              "evidence": "McCulloch and Pitts design for \"artificial neurons\" in 1943"
+            },
+            {
+              "voice": "narrator",
+              "say": "Researchers began to imagine an electronic brain.",
+              "evidence": "led researchers to consider the possibility of building an \"electronic brain\""
+            }
+          ],
+          "sound": "A relay's click, a hum of mains, the lamp coming on with a soft thermal tick.",
+          "strategies": [
+            "size-insert",
+            "move-orbit",
+            "anim-act-out",
+            "real-materials",
+            "focus-shallow",
+            "lens-long"
+          ]
+        },
+        {
+          "id": "turing",
+          "title": "Computing Machinery and Intelligence",
+          "seconds": 10,
+          "tension": 0.2,
+          "picture": "A typed manuscript under a desk lamp: the title 'Computing Machinery and Intelligence', foolscap, a typewriter ribbon's slightly uneven ink, margin notes in pencil. Behind the paper, soft, a second chair at the table across from the first, empty.",
+          "motion": "A pencil underlines a line in the typescript. Then the second chair, in the soft background, is occupied by a shadow that does not move, as if someone were answering: the camera racks from the page to the chair and back.",
+          "shot": {
+            "size": "close",
+            "angle": "high",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.25,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Turing's 1950 paper introduced the Turing test, and showed that machine intelligence was plausible.",
+              "evidence": "Turing's influential 1950 paper 'Computing Machinery and Intelligence', which introduced the Turing test and showed that \"machine intelligence\" was plausible"
+            }
+          ],
+          "sound": "Typewriter key, pencil on paper, a quiet piano figure begins.",
+          "strategies": [
+            "focus-rack",
+            "move-push-in",
+            "real-materials",
+            "anim-one-at-a-time",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "dartmouth",
+          "title": "Dartmouth, 1956",
+          "seconds": 12,
+          "tension": 0.2,
+          "picture": "Calder Hall's second-floor seminar room in high summer: sash windows thrown open, long shafts of late-afternoon sun full of dust and pollen, an oak table with ashtrays, coffee cups and papers, a slate chalkboard covered in diagrams. Perhaps a dozen men in shirtsleeves. Real brick and limestone beyond the glass, trees in full leaf.",
+          "motion": "The camera cranes up and in through the open window, as if arriving for the first time. Chalk hands move across the slate. Papers are passed along the table. A curtain lifts on the breeze. The room is alive.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "crane-up",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "dartmouth-summer",
+            "transition": "match-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1956, a workshop at Dartmouth College founded the field of AI research.",
+              "evidence": "The field of AI research was founded at a workshop at Dartmouth College in 1956"
+            }
+          ],
+          "sound": "Summer: birdsong, a lawn mower far off, chairs scraping, chalk. Strings warm and rise.",
+          "strategies": [
+            "size-wide",
+            "light-shaft",
+            "move-crane",
+            "haze-depth",
+            "lens-wide",
+            "anim-world-turn",
+            "grade-era",
+            "story-callback"
+          ]
+        },
+        {
+          "id": "logic-theorist",
+          "title": "The first AI program",
+          "seconds": 8,
+          "tension": 0.25,
+          "picture": "The seminar table, close: a stack of typed sheets and a half-finished sheet of paper with a logical proof written out line by line in pen. A pencil, a rubber, a cup ring on the page.",
+          "motion": "A hand writes the next line of the proof. Then, without a hand, the next line appears below it in the same ink, as a mechanical pen is guided by a punched card feeding in from the side. The line is correct. The room is silent.",
+          "shot": {
+            "size": "close",
+            "angle": "high",
+            "move": "hold",
+            "zoom": 1.2,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "dartmouth-summer",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The first AI program, Logic Theorist, was presented there.",
+              "evidence": "The first AI program, Logic Theorist, was presented at the workshop"
+            },
+            {
+              "voice": "narrator",
+              "say": "Allen Newell and Herbert Simon built it, with J. C. Shaw.",
+              "evidence": "created by future Turing Award winner Allen Newell and future Nobel Laureate Herbert A. Simon, in collaboration with J. C. Shaw"
+            }
+          ],
+          "sound": "The scratch of a pen, a card-reader's flutter, then a held quiet.",
+          "strategies": [
+            "anim-act-out",
+            "anim-anticipation",
+            "voice-evidence",
+            "focus-shallow",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "programs",
+          "title": "Four things computers learned",
+          "seconds": 12,
+          "tension": 0.25,
+          "picture": "A machine room on the third floor, 1960s: a grey steel mainframe cabinet taller than a man with a row of tiny lights, a magnetic tape unit, a teletype. Four small stations stand in the room in the sun: a checkers board on a table, a chalkboard with an algebra word problem, a stack of proof sheets, a teletype on a desk.",
+          "motion": "The camera moves between stations in a slow arc. At the checkers board the pieces move by themselves, one jump, then a capture. At the chalkboard a word problem is solved line by line. At the proof stack a page is stamped proven. At the teletype a sentence in English types itself out.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "dartmouth-summer",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Computers learned checkers strategies, solved algebra word problems, proved logical theorems, and spoke English.",
+              "evidence": "programs where computers were learning checkers strategies, solving word problems in algebra, proving logical theorems and speaking English"
+            }
+          ],
+          "sound": "Tape reels whirring, the mechanical clack of a teletype, soft optimistic strings. Four distinct small sounds, one at each station.",
+          "strategies": [
+            "move-glide",
+            "anim-one-at-a-time",
+            "anim-act-out",
+            "real-motion",
+            "voice-under-picture",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "labs",
+          "title": "New laboratories",
+          "seconds": 8,
+          "tension": 0.25,
+          "picture": "Calder Hall from the lawn, 1960s, sun on the brick. A new brick wing stands where there was only scaffolding in the frame before; windows on three floors are lit and open. Students cross the grass with armfuls of punched cards.",
+          "motion": "A time-lapse in a single move: scaffolding comes off the new wing, glass goes in, windows light one floor at a time. Brass plates are screwed onto doors, each a laboratory.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "dartmouth-summer",
+            "transition": "match-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Laboratories were set up at British and American universities in the late 1950s and early 1960s.",
+              "evidence": "Artificial intelligence laboratories were set up at a number of British and U.S. universities in the latter 1950s and early 1960s"
+            }
+          ],
+          "sound": "Hammers, a glass pane set, voices on the lawn, building strings.",
+          "strategies": [
+            "anim-world-turn",
+            "move-pull-out",
+            "size-wide",
+            "grade-era",
+            "real-motion"
+          ]
+        },
+        {
+          "id": "summer-montage",
+          "title": "A long afternoon",
+          "seconds": 8,
+          "tension": 0.1,
+          "picture": "Small moments of work in Calder Hall's rooms: a student asleep on a desk over a program listing, a pot of coffee, a window open on the quad, a flickering row of lights on the machine cabinet, a chalkboard erased and rewritten. The sun is low and gold.",
+          "motion": "Slow cross-dissolves between four rooms; in each, one thing is finished: a line on a board, a card in a hopper, a light going green. Optimism is a quiet thing.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "high-key",
+            "grade": "dartmouth-summer",
+            "transition": "glide"
+          },
+          "narration": [],
+          "sound": "Warm strings at their fullest, a distant bell, a fan. No voice: the audience is given the summer.",
+          "strategies": [
+            "voice-silence",
+            "light-shaft",
+            "real-imperfection",
+            "anim-one-at-a-time",
+            "move-glide"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hubris",
+      "title": "Hubris (1960s)",
+      "purpose": "Start a clock the audience can watch running out: two promises that sound like certainty.",
+      "beats": [
+        {
+          "id": "belief",
+          "title": "The goal of the field",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "The seminar room's long oak table, now covered with papers, and on the chalkboard a bold sentence in white chalk: 'A machine that can do anything'. A few men lean over the table; one stands at the board with chalk. The room is full of light.",
+          "motion": "The man at the board draws a line under the sentence and turns to the others. Heads nod. A pencil taps. Camera moves slowly in on the underline.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.15,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "high-key",
+            "grade": "dartmouth-summer",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Through the 1960s and 1970s, researchers believed their methods would eventually build a machine with general intelligence. That was the goal of their field.",
+              "evidence": "Researchers in the 1960s and the 1970s worked under the belief that their methods would eventually succeed in creating a machine with general intelligence and considered this the goal of their field"
+            }
+          ],
+          "sound": "A pencil tapping, chalk on slate, a low note enters under the strings.",
+          "strategies": [
+            "move-push-in",
+            "voice-under-picture",
+            "light-high-key",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "simon",
+          "title": "Simon, 1965",
+          "seconds": 10,
+          "tension": 0.4,
+          "picture": "A man's hand writing on the chalkboard in the sunlit room: '1965'. Then a long arrow in chalk to the right, ending on an empty space. We do not see his face; we see the hand, the cuff, the white dust.",
+          "motion": "The chalk draws the line across the slate. At its end the hand writes, slowly, '1985', and underlines it, and circles it, leaving the circle a little crooked. The camera pushes in on the circled number as the quoted line ends.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "high-key",
+            "grade": "dartmouth-summer",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1965, Herbert Simon predicted:",
+              "evidence": "In 1965 Herbert Simon predicted, \"machines will be capable, within twenty years, of doing any work a man can do\""
+            },
+            {
+              "voice": "quoted",
+              "say": "machines will be capable, within twenty years, of doing any work a man can do",
+              "evidence": "machines will be capable, within twenty years, of doing any work a man can do"
+            }
+          ],
+          "sound": "Chalk squeak, the strings holding a single high note; a low pulse begins underneath, like a clock far away.",
+          "strategies": [
+            "voice-quoted",
+            "story-ticking-clock",
+            "move-push-in",
+            "anim-act-out",
+            "sound-rise",
+            "light-high-key"
+          ]
+        },
+        {
+          "id": "minsky",
+          "title": "Minsky, 1967",
+          "seconds": 10,
+          "tension": 0.45,
+          "picture": "A different corner of the building: a typed page in a typewriter's carriage under a desk lamp, afternoon light behind it. The line being typed is a sentence with three dots in the middle. Beside the typewriter, an almanac open at 1985.",
+          "motion": "The typewriter types the sentence. The carriage returns with its bell. Behind it, in soft focus, the wall clock's second hand has begun to move; the camera racks from the page to the clock.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.2,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "dartmouth-summer",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1967, Marvin Minsky agreed.",
+              "evidence": "In 1967 Marvin Minsky agreed, writing that"
+            },
+            {
+              "voice": "quoted",
+              "say": "within a generation ... the problem of creating 'artificial intelligence' will substantially be solved",
+              "evidence": "within a generation ... the problem of creating 'artificial intelligence' will substantially be solved"
+            }
+          ],
+          "sound": "Typewriter keys and bell, a wall clock's tick enters and does not leave.",
+          "strategies": [
+            "voice-quoted",
+            "story-ticking-clock",
+            "focus-rack",
+            "sound-rise",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "clock",
+          "title": "Twenty pages",
+          "seconds": 10,
+          "tension": 0.5,
+          "picture": "A tear-off wall calendar in the seminar room, beside the chalkboard with its circled 1985. The pages are years, thick brown paper, the year printed large. Dust in the afternoon shaft. The room is still and sunlit and slightly too quiet.",
+          "motion": "A hand tears off 1965. The page falls. Then, in a slow accelerating rhythm, the pages come away one by one, 1966, 1967 and on, twenty tears in all, until the calendar shows 1985 and the sun in the room has gone from gold to the grey of late afternoon.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1.2,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "dartmouth-summer",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "A clock ticking louder, each torn page a paper snap; the strings thin out to one tone. Silence from the narrator: the clock is the line.",
+          "strategies": [
+            "story-ticking-clock",
+            "anim-true-counts",
+            "voice-silence",
+            "sound-rise",
+            "anim-anticipation"
+          ]
+        },
+        {
+          "id": "underestimated",
+          "title": "The difficulty, underestimated",
+          "seconds": 10,
+          "tension": 0.55,
+          "picture": "A long shot down the third-floor machine room: the mainframe's lights are mostly out, a printout has spilled to the floor in long white folds, a programmer sits with his head in his hands in a pool of lamp light. In the background the sun is going.",
+          "motion": "The camera holds. The printout continues to feed and pile on the floor in folds. At the end of the line of sight a single tall window; its sunlight narrows, and goes.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.8,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "dartmouth-summer",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "They had underestimated the difficulty of the problem.",
+              "evidence": "They had, however, underestimated the difficulty of the problem"
+            },
+            {
+              "voice": "quoted",
+              "say": "in almost all cases, these early systems failed on more difficult problems",
+              "evidence": "in almost all cases, these early systems failed on more difficult problems"
+            }
+          ],
+          "sound": "The printer's whine slowing to a stop, the mainframe's fans, a held bass note.",
+          "strategies": [
+            "story-dramatic-irony",
+            "voice-quoted",
+            "light-practical",
+            "real-imperfection",
+            "anim-anticipation",
+            "move-pull-out"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first-winter",
+      "title": "The first winter (1974)",
+      "purpose": "Turn the world: the building the audience has come to love goes cold, and the audience knows the idea they dismiss is the one that will win.",
+      "beats": [
+        {
+          "id": "lighthill",
+          "title": "Funding cut off, 1974",
+          "seconds": 10,
+          "tension": 0.6,
+          "picture": "A department office: a wooden desk, an inbox of typed letters, a government envelope with a crest slit open, a filing cabinet. A pale window. A man in a cardigan reads the letter without moving, in the cold light that comes from a different season.",
+          "motion": "The letter is set down. Another envelope is slit and read. On the wall behind him a framed map of research grants has its pins removed one at a time by an unseen hand. The window grows paler.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.2,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "winter",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1974, both governments cut off exploratory research, in response to Sir James Lighthill's criticism.",
+              "evidence": "In 1974, both the U.S. and British governments cut off exploratory research in response to the criticism of Sir James Lighthill"
+            },
+            {
+              "voice": "narrator",
+              "say": "Congress was pressing for more productive projects.",
+              "evidence": "ongoing pressure from the U.S. Congress to fund more productive projects"
+            }
+          ],
+          "sound": "A cut on a low impact; the strings are gone; paper, a radiator's hiss, one cello note.",
+          "strategies": [
+            "sound-hit",
+            "story-reveal",
+            "light-low-key",
+            "grade-era",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "perceptrons",
+          "title": "Perceptrons",
+          "seconds": 10,
+          "tension": 0.6,
+          "picture": "A thick paperback book, 'Perceptrons', on a desk under a lamp, its cover a plain grey. Behind it, in a corner of the basement archive, a wooden crate marked in stencil 'NEURAL NETWORK, SHELVED' that holds the relay neuron of 1943, wires and all. The basement is cold.",
+          "motion": "A hand slides the book onto a shelf. In the crate, in the dark, one lamp on the relay board is still lit, a tiny warm point. A second hand lowers the crate lid. The lamp's glow is the last thing seen through the slats.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.25,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "low-key",
+            "grade": "winter",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Minsky and Papert's book Perceptrons was understood as proving that neural networks would never be useful for real-world tasks.",
+              "evidence": "Minsky and Papert's book Perceptrons was understood as proving that artificial neural networks would never be useful for solving real-world tasks"
+            }
+          ],
+          "sound": "A heavy book set down, a crate lid, a small electrical hum under the silence that the audience can hear and the people cannot.",
+          "strategies": [
+            "story-dramatic-irony",
+            "focus-rack",
+            "light-low-key",
+            "anim-act-out",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "winter-falls",
+          "title": "The winter",
+          "seconds": 12,
+          "tension": 0.55,
+          "picture": "Calder Hall from the lawn, the same angle as the 1960s shot: brick, the new wing. Now: bare trees, grey sky, a smear of frost across every window, no one on the grass. The wing's windows are dark one by one.",
+          "motion": "The whole place changes state: the sunlight drains, green leaves go brown and fall, snow thickens on the sill and the lawn, windows frost over, the radiator in the foreground goes cold. Breath fogs. The camera holds still and lets it happen.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "hold",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "winter",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The AI winter followed: a period when obtaining funding for AI projects was difficult.",
+              "evidence": "The \"AI winter\", a period when obtaining funding for AI projects was difficult, followed"
+            }
+          ],
+          "sound": "Wind rises, the room tone drops out, snow's soft hiss. A long low string chord, then nothing.",
+          "strategies": [
+            "anim-world-turn",
+            "grade-era",
+            "haze-depth",
+            "light-low-key",
+            "real-imperfection",
+            "size-wide"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "false-summit",
+      "title": "The false summit (1980s)",
+      "purpose": "Let the audience hope again, so the second fall lands harder than the first.",
+      "beats": [
+        {
+          "id": "expert-systems",
+          "title": "Expert systems",
+          "seconds": 10,
+          "tension": 0.4,
+          "picture": "A dark office in the amber 1980s: a beige desktop terminal with a heavy curved CRT, green-amber text on black, a keyboard with worn keys, a stack of fanfold paper, a window with vertical blinds closed against the evening. A man in a short-sleeved shirt and tie leans in toward the glow.",
+          "motion": "The terminal asks a question in amber letters. The man answers on the keys. The terminal asks another, narrower question, then prints a diagnosis. He nods, the way a doctor does. Around him, in the dark, three more terminals light up, one by one.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.25,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In the early 1980s, expert systems revived the field.",
+              "evidence": "In the early 1980s, AI research was revived by the commercial success of expert systems"
+            },
+            {
+              "voice": "narrator",
+              "say": "These programs simulated the knowledge and analytical skills of human experts.",
+              "evidence": "a form of AI program that simulated the knowledge and analytical skills of human experts"
+            }
+          ],
+          "sound": "CRT hum, key clatter, the high whine of a flyback transformer, a dot-matrix printer; a synth line, brittle and hopeful.",
+          "strategies": [
+            "light-practical",
+            "anim-act-out",
+            "real-materials",
+            "grade-era",
+            "anim-one-at-a-time",
+            "move-push-in"
+          ]
+        },
+        {
+          "id": "billion",
+          "title": "A billion dollars, 1985",
+          "seconds": 8,
+          "tension": 0.5,
+          "picture": "A wall calendar and the chalkboard in the same seminar room, rebuilt as an office. The calendar's last torn page falls away and it reads 1985. Beside it, a framed report cover and a stack of cheques; on the desk a telephone with a lit line.",
+          "motion": "The telephone rings and goes on ringing; a second line lights, a third. A hand puts down the receiver and signs a cheque. The calendar's 1985, circled in chalk twenty years earlier, is in the corner of the frame, unremarked.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "By 1985, the market for AI had passed a billion dollars.",
+              "evidence": "By 1985, the market for AI had reached over a billion dollars"
+            }
+          ],
+          "sound": "A telephone's double-ring, paper, a ballpoint pen; the synth line rises a step.",
+          "strategies": [
+            "story-false-summit",
+            "focus-rack",
+            "story-ticking-clock",
+            "light-practical",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "fifth-generation",
+          "title": "Japan's fifth generation",
+          "seconds": 8,
+          "tension": 0.45,
+          "picture": "A government meeting room: a long table, name cards, tea cups, a tall window onto a city. On the table, a model of a computer, the fifth generation project, in cream plastic. Two flags in the corner, different flags, pinned on a wall.",
+          "motion": "A letter is passed along the table from one side to the other, hand to hand. Each hand that takes it, takes a seat closer to the table. At the end the signature is applied, and the funding stamp comes down with a thud.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Japan's fifth generation computer project inspired the American and British governments to restore funding for academic research.",
+              "evidence": "Japan's fifth generation computer project inspired the U.S. and British governments to restore funding for academic research"
+            }
+          ],
+          "sound": "Paper, a pen, a stamp's thud; the synth line holds.",
+          "strategies": [
+            "anim-flow",
+            "voice-under-picture",
+            "real-materials",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "summit",
+          "title": "The summit",
+          "seconds": 6,
+          "tension": 0.5,
+          "picture": "Calder Hall at night from the lawn: every window lit in amber, the whole four-storey front glowing against a dark sky. Snow is gone. It looks like a ship at sea, as bright as it has ever been.",
+          "motion": "The camera cranes up slowly and the lit windows climb the frame. A single light flickers on the top floor, then holds.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "phosphor",
+            "transition": "glide"
+          },
+          "narration": [],
+          "sound": "The synth chord swells to its highest; then, under it, a single sub-bass note begins, very low.",
+          "strategies": [
+            "story-false-summit",
+            "size-epic",
+            "move-crane",
+            "haze-depth",
+            "voice-silence",
+            "sound-rise"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second-winter",
+      "title": "The deeper fall (1987)",
+      "purpose": "Take it all away again, longer than before, until the audience wonders if the field will survive.",
+      "beats": [
+        {
+          "id": "lisp-collapse",
+          "title": "The Lisp Machine market collapses, 1987",
+          "seconds": 10,
+          "tension": 0.6,
+          "picture": "The loading dock behind Calder Hall at dusk, in sleet. Tall grey Lisp Machine workstations, each with its own bit-mapped monitor, are wheeled out on pallet trucks and stacked under a tarpaulin. A dealer's van waits with its tail-lift down. The amber glow in the windows above goes out, floor by floor.",
+          "motion": "A pallet truck rolls out a machine, a second, a third. A hand pulls the tarpaulin down over them. The van's tail-lift rises with a mechanical whine. In the building above, the lights in the windows go out in a descending row, to the ground floor.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "winter",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1987 the Lisp Machine market collapsed. AI fell into disrepute again, and a second, longer-lasting winter began.",
+              "evidence": "beginning with the collapse of the Lisp Machine market in 1987, AI once again fell into disrepute, and a second, longer-lasting winter began"
+            }
+          ],
+          "sound": "Sleet on tarpaulin, the van's whine, a final amber hum cutting out, a held cold drone.",
+          "strategies": [
+            "story-false-summit",
+            "anim-world-turn",
+            "light-low-key",
+            "real-imperfection",
+            "sound-drop",
+            "angle-low"
+          ]
+        },
+        {
+          "id": "empty-lab",
+          "title": "The empty lab",
+          "seconds": 12,
+          "tension": 0.45,
+          "picture": "The fourth-floor attic laboratory, dark: a single researcher at a desk beneath a skylight dusted with snow, a table lamp the only light, benches stripped of equipment, coat on. The frame is high and wide, so the room is large and the person small.",
+          "motion": "The researcher works on a notebook. A cold draught moves the pages. Far below, the boiler's gauge, glimpsed in a single cut, sits at the bottom of its dial. The camera slowly rises; the researcher does not look up.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "winter",
+            "transition": "fade-black"
+          },
+          "narration": [],
+          "sound": "Cold room tone, wind in the skylight's frame, a pen on paper. Silence is the point: the audience should feel how long it lasts.",
+          "strategies": [
+            "angle-high",
+            "voice-silence",
+            "light-low-key",
+            "real-imperfection",
+            "story-dramatic-irony",
+            "move-crane"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiet-work",
+      "title": "The quiet work (1980s to 2011)",
+      "purpose": "Show the work done in the dark that the audience knows will matter, while the people on screen do not.",
+      "beats": [
+        {
+          "id": "doubt",
+          "title": "Doubt in the symbols",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "A seminar room, now shabby: the chalkboard half-erased, a rolled-up plan of a symbolic reasoning system pinned to a wall, a researcher with a notepad at the window looking at the real world outside: a pigeon landing on a ledge. Overcast light. Radiators on but struggling.",
+          "motion": "The researcher watches the pigeon land, and a pencil moves in his notebook: a list of words, 'perception, robotics, learning, pattern recognition'. The camera racks from the notebook to the pigeon and back. A question forms and is not answered.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "winter",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Most funding had gone to high-level symbols.",
+              "evidence": "most of AI's funding had gone to projects that used high-level symbols to represent mental objects"
+            },
+            {
+              "voice": "narrator",
+              "say": "Some researchers began to doubt they could imitate perception, robotics, learning and pattern recognition.",
+              "evidence": "some researchers began to doubt that this approach would be able to imitate all the processes of human cognition, especially perception, robotics, learning and pattern recognition"
+            }
+          ],
+          "sound": "A pigeon's wings, a pen, a distant radiator, a thoughtful cello.",
+          "strategies": [
+            "focus-rack",
+            "light-practical",
+            "anim-act-out",
+            "voice-under-picture"
+          ]
+        },
+        {
+          "id": "brooks",
+          "title": "Machines that move and survive",
+          "seconds": 8,
+          "tension": 0.3,
+          "picture": "Calder Hall's long ground-floor corridor, terrazzo floor, tall sash windows with winter light. A small low insect-like robot of bare metal and exposed wiring walks the corridor on six legs, waist-high to a person, trailing a ribbon cable.",
+          "motion": "The robot walks, steps over a threshold, and turns at a wall without being told how: its legs adjust by themselves. A student stoops to watch it. Follow the robot at floor height.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "follow",
+            "zoom": 1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "winter",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Rodney Brooks rejected representation, and engineered machines that move and survive.",
+              "evidence": "Rodney Brooks rejected \"representation\" in general and focused directly on engineering machines that move and survive"
+            }
+          ],
+          "sound": "Tiny servos, claws on terrazzo, a student's footsteps, a tight wind in the corridor.",
+          "strategies": [
+            "move-follow",
+            "angle-low",
+            "lens-wide",
+            "anim-act-out",
+            "real-motion"
+          ]
+        },
+        {
+          "id": "pearl",
+          "title": "Reasonable guesses",
+          "seconds": 8,
+          "tension": 0.3,
+          "picture": "An office desk with a hand of cards, a weather chart and a barometer, a map with pencilled arrows. Window light. A researcher marks a probability beside each arrow with a pencil rather than a yes or no.",
+          "motion": "Pencil marks: 0.7, 0.2, 0.1 beside three arrows from a card on the map. A card is turned over to reveal what is true; the likeliest guess was right. The pencil writes 'probably' beside it.",
+          "shot": {
+            "size": "insert",
+            "angle": "high",
+            "move": "hold",
+            "zoom": 2.5,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "winter",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Judea Pearl, Lotfi Zadeh and others handled incomplete, uncertain information by making reasonable guesses rather than precise logic.",
+              "evidence": "Judea Pearl, Lotfi Zadeh, and others developed methods that handled incomplete and uncertain information by making reasonable guesses rather than precise logic"
+            }
+          ],
+          "sound": "A pencil's scratch, a card flipped, a barometer's tap.",
+          "strategies": [
+            "size-insert",
+            "anim-act-out",
+            "focus-shallow",
+            "lens-long",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "hinton",
+          "title": "Connectionism, revived",
+          "seconds": 10,
+          "tension": 0.4,
+          "picture": "The basement archive. The wooden crate of 1974 is open again: someone has pried off the lid, and the relay board of 1943 sits under a work lamp on a bench, with a newer board, a hand-built network of a few dozen small relay and transistor units beside it, wires fanned out. Cold, but a space heater glows by the bench.",
+          "motion": "A researcher plugs the old board's output lead into the new board's input. The old lamp that never went out brightens. On the bench a weight dial is turned a notch and the output lamp on the new board changes to match. The camera pushes slowly toward the lamp.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "winter",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "But the most important development was the revival of connectionism, including neural networks, by Geoffrey Hinton and others.",
+              "evidence": "the most important development was the revival of \"connectionism\", including neural network research, by Geoffrey Hinton and others"
+            }
+          ],
+          "sound": "A space heater's tick, a relay's click, a hopeful, small pulse that was not in the music until now.",
+          "strategies": [
+            "story-dramatic-irony",
+            "anim-act-out",
+            "light-practical",
+            "move-push-in",
+            "grade-era"
+          ]
+        },
+        {
+          "id": "lecun",
+          "title": "Handwritten digits, 1990",
+          "seconds": 10,
+          "tension": 0.4,
+          "picture": "A fluorescent-lit lab in 1990: a beige workstation, a flatbed scanner, a postal envelope with a hand-written zip code on it, a bulletin board of digit samples pinned in rows by hand. Green tubes buzz; the window is dark.",
+          "motion": "The scanner bar sweeps across the envelope. On the monitor, the digits appear as a grid of grey squares; patterns light up in layers; the screen shows the number the hand wrote, correctly. The researcher exhales and reaches for the next envelope.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.25,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "match-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1990, Yann LeCun showed that convolutional neural networks can recognise handwritten digits: the first of many successful applications.",
+              "evidence": "In 1990, Yann LeCun successfully showed that convolutional neural networks can recognise handwritten digits, the first of many successful applications of neural networks"
+            }
+          ],
+          "sound": "Scanner motor, fluorescent buzz, a click as the right digit is read.",
+          "strategies": [
+            "anim-act-out",
+            "light-practical",
+            "real-materials",
+            "grade-era",
+            "move-push-in"
+          ]
+        },
+        {
+          "id": "ai-effect",
+          "title": "The AI effect",
+          "seconds": 10,
+          "tension": 0.35,
+          "picture": "The ground-floor lobby of Calder Hall around 2000: a mail-sorting machine reads envelopes and flicks them into pigeonholes; a spam filter ticks quietly on a monitor at the porter's desk; a map on a phone. People pass through without looking up. On the department door, the brass plate that said 'Artificial Intelligence' has been unscrewed, leaving four pale screw marks.",
+          "motion": "The sorter works. People pass. A porter polishes the empty door plate's marks with his sleeve. The camera pans from the machine to the door to the porter to the machine: it works, and nobody calls it AI.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "By 2000, AI solutions were widely used. But in the 1990s they were rarely called artificial intelligence: the AI effect.",
+              "evidence": "By 2000, solutions developed by AI researchers were being widely used, although in the 1990s they were rarely described as \"artificial intelligence\" (a tendency known as the AI effect)"
+            }
+          ],
+          "sound": "A sorter's rhythmic clatter, footsteps, a tannoy, fluorescent buzz.",
+          "strategies": [
+            "move-glide",
+            "anim-flow",
+            "real-imperfection",
+            "voice-under-picture",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "night-work",
+          "title": "Late nights",
+          "seconds": 8,
+          "tension": 0.3,
+          "picture": "A lab at 2 a.m., fluorescent tubes, a whiteboard thick with equations, a window of rain, cables on the floor, takeaway boxes. A researcher sleeps in a chair with a laptop's screen lighting his face. On the desk a beige tower runs, its hard drive chattering.",
+          "motion": "A progress counter ticks in the corner of the screen. The researcher stirs, reads it, and writes a number on the whiteboard. Nothing dramatic. The tower goes on working.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "hold",
+            "zoom": 0.9,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "glide"
+          },
+          "narration": [],
+          "sound": "Rain on glass, tower fans, a hard drive's rattle, a single sustained piano note.",
+          "strategies": [
+            "voice-silence",
+            "real-imperfection",
+            "light-practical",
+            "story-dramatic-irony",
+            "sound-bed"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ignition",
+      "title": "Ignition (2012)",
+      "purpose": "Reveal what the audience has been waiting for: the same old idea, finally given the machines it always needed.",
+      "beats": [
+        {
+          "id": "hinton-2025",
+          "title": "Not enough data, not enough computation",
+          "seconds": 14,
+          "tension": 0.45,
+          "picture": "A university server room in the 2000s: a handful of beige tower servers on a steel shelf, one fan, a door with a paper sign, two network cables, a thermostat on the wall. Cold air. Compared with what the audience will see later, it is tiny and quiet. A whiteboard of weights and notation.",
+          "motion": "The camera stays and the room does very little: one drive light blinks. A progress bar on a monitor creeps and stalls. A researcher looks at the clock and sets down his pen.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 0.9,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2025, Geoffrey Hinton said, of the years until the 2010s:",
+              "evidence": "In 2025, Geoffrey Hinton said that, until the 2010s"
+            },
+            {
+              "voice": "quoted",
+              "say": "We couldn't do anything very impressive because we didn't have enough data and we didn't have enough computation.",
+              "evidence": "We couldn't do anything very impressive because we didn’t have enough data and we didn't have enough computation."
+            }
+          ],
+          "sound": "A single fan, a hard drive, one blinking tone; the lowest the film's sound has been.",
+          "strategies": [
+            "voice-quoted",
+            "story-dramatic-irony",
+            "light-low-key",
+            "real-scale",
+            "sound-drop",
+            "anim-anticipation"
+          ]
+        },
+        {
+          "id": "ignition-2012",
+          "title": "2012",
+          "seconds": 8,
+          "tension": 0.7,
+          "picture": "A hall-sized machine room: twenty rows of racks beneath a raised floor, thousands of dark indicator LEDs, aisles ten metres long, the cold air visible as slight haze. The room is entirely dark.",
+          "motion": "The lights come on: not all at once. The first row's LEDs go green, then the second, then the third, a wave of cyan and green racing away down the aisles, each rack's fans spinning up in turn. The haze fills with light. The room is enormous.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 0.7,
+            "endZoom": 1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Deep learning began to dominate industry benchmarks in 2012.",
+              "evidence": "Deep learning began to dominate industry benchmarks in 2012"
+            }
+          ],
+          "sound": "A relay's thud; then a wave of fans spinning up, rising in pitch over the whole room; a low synth swell.",
+          "strategies": [
+            "light-reveal",
+            "size-wide",
+            "real-scale",
+            "haze-depth",
+            "sound-hit",
+            "sound-rise",
+            "grade-era",
+            "story-reveal"
+          ]
+        },
+        {
+          "id": "not-new",
+          "title": "An old idea",
+          "seconds": 10,
+          "tension": 0.6,
+          "picture": "The basement relay board of 1943, now on a steel rack in the gleaming server hall, plugged into a GPU server by a thick new cable. Behind it the racks hum; in front of it a handwritten tag: 1950.",
+          "motion": "The old board and the new rack are joined by one cable. Light travels along it, from the old lamp to the server's first LED, which turns green. The old and the new work as one.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "It was no revolutionary new paradigm.",
+              "evidence": "Deep learning's success did not depend on a revolutionary new paradigm or theoretical breakthrough"
+            },
+            {
+              "voice": "narrator",
+              "say": "Deep neural networks and backpropagation had been in development since 1950.",
+              "evidence": "deep neural networks and backpropagation had been in development since 1950"
+            }
+          ],
+          "sound": "Server hum, a cable's connector click, the lamp's relay; the old tone beneath the new.",
+          "strategies": [
+            "story-dramatic-irony",
+            "story-callback",
+            "focus-rack",
+            "anim-flow",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "enabled",
+          "title": "What changed",
+          "seconds": 8,
+          "tension": 0.6,
+          "picture": "Inside the machine room: a row of GPU servers, each a 4U steel chassis with a bank of cards, blue-green LEDs, fans. Behind the glass at the end, the cloud's cold aisle. A technician's hand slides a card into a slot.",
+          "motion": "Hardware comes in turn: a faster processor board is inserted, then a graphics card, then a network line is connected; the servers' lights step up in brightness at each. The camera passes along the row at walking pace.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "follow",
+            "zoom": 1,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "What changed was hardware: faster computers, graphics processing units, cloud computing. And large amounts of data.",
+              "evidence": "was enabled by hardware improvements (faster computers, graphics processing units, cloud computing) and access to large amounts of data"
+            }
+          ],
+          "sound": "Card slotted, fans stepping up, connectors; a pulse is in the music now.",
+          "strategies": [
+            "move-follow",
+            "real-scale",
+            "anim-act-out",
+            "lens-long",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "imagenet",
+          "title": "Curated data",
+          "seconds": 8,
+          "tension": 0.6,
+          "picture": "A long industrial warehouse bay of steel shelving, with archive boxes of printed photographs, each box labelled by category; an operator with cotton gloves pulls a photograph, writes a label on its back. At the far end a monitor shows a neural network reading one: 'dog'.",
+          "motion": "A photograph is picked, a label written, the photograph filed. The row of boxes extends away from the camera; the camera tracks backward until its length is clear. At the monitor a photograph the network has not seen is read correctly.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "pull-out",
+            "zoom": 1.1,
+            "endZoom": 0.6,
+            "lens": "long",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "That data included curated sets for benchmark testing, such as ImageNet.",
+              "evidence": "including curated datasets used for benchmark testing, such as ImageNet"
+            }
+          ],
+          "sound": "Cardboard, pen scratch, fluorescents, a small chime when the network is right.",
+          "strategies": [
+            "move-pull-out",
+            "lens-long",
+            "real-scale",
+            "anim-act-out",
+            "anim-flow"
+          ]
+        },
+        {
+          "id": "gpu-hum",
+          "title": "The machines hum",
+          "seconds": 8,
+          "tension": 0.55,
+          "picture": "The machine room from above: ranks of GPU servers in long aisles, status lights in green and cyan, cable trays overhead, the floor panels a pattern of steel. Heat shimmers at the exhausts. A technician walks a distant aisle with a clipboard, tiny.",
+          "motion": "A single pattern of lights runs down every row and returns, as if the whole room were thinking. The technician stops, tilts her head to listen.",
+          "shot": {
+            "size": "wide",
+            "angle": "top",
+            "move": "orbit",
+            "zoom": 0.8,
+            "orbit": 4,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "glide"
+          },
+          "narration": [],
+          "sound": "A huge, steady drone of fans; a slow arpeggio rising in the synth; no voice.",
+          "strategies": [
+            "voice-silence",
+            "angle-top",
+            "size-wide",
+            "move-orbit",
+            "haze-depth",
+            "real-scale",
+            "sound-bed"
+          ]
+        },
+        {
+          "id": "abandoned",
+          "title": "Other methods set aside",
+          "seconds": 6,
+          "tension": 0.6,
+          "picture": "A long shelf at the machine room's end: manuals, floppy disks and printed listings of older methods, dust on every spine. A hand sets a binder onto the shelf and takes a hand-written label off the spine.",
+          "motion": "A hand shelves one binder after another and the dust on the shelf grows by the second, in a time-lapse. The whole shelf greys over.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1.3,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "For many specific tasks, other methods were abandoned.",
+              "evidence": "For many specific tasks, other methods were abandoned"
+            }
+          ],
+          "sound": "Paper, a binder's thud, dust settling.",
+          "strategies": [
+            "anim-act-out",
+            "focus-shallow",
+            "real-imperfection",
+            "voice-evidence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "acceleration",
+      "title": "Acceleration (2013 to 2020)",
+      "purpose": "Make the pace itself felt: the milestones come faster than the years, and the world around the machine begins to notice.",
+      "beats": [
+        {
+          "id": "word2vec",
+          "title": "Words as places",
+          "seconds": 6,
+          "tension": 0.65,
+          "picture": "A cavernous reading room: a vast glass case holding a three-dimensional lattice of brass rods and beads, each bead a word on a small enamel plate. 'king' near 'queen'; 'Paris' near 'France'. Lit from below like an orrery.",
+          "motion": "A hand moves one bead, 'walk', and the beads 'walking' and 'walked' move with it, along parallel rods. The camera orbits the lattice slowly.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "orbit",
+            "zoom": 1,
+            "orbit": 5,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "match-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2013, word2vec introduced efficient ways to learn word representations.",
+              "evidence": "In 2013, word2vec introduced efficient methods for learning distributed word representations"
+            }
+          ],
+          "sound": "Brass on brass, a small harmonic chime for each bead, a rising synth.",
+          "strategies": [
+            "move-orbit",
+            "anim-act-out",
+            "real-materials",
+            "focus-shallow",
+            "anim-one-at-a-time"
+          ]
+        },
+        {
+          "id": "attention-2014",
+          "title": "Attention",
+          "seconds": 6,
+          "tension": 0.65,
+          "picture": "A translation desk: a page of text in one language, a page in another, a lamp. Between them a bank of fine brass threads strung from word to word on the first page to words on the second, some thicker, some barely visible.",
+          "motion": "As the translation is written word by word, the threads from the source words tighten and loosen: the thread to the word being translated draws taut and bright, the rest slack. The camera pushes in on the taut thread.",
+          "shot": {
+            "size": "close",
+            "angle": "high",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2014 and 2015, attention mechanisms advanced neural machine translation.",
+              "evidence": "In 2014–2015, sequence-to-sequence and attention mechanisms advanced neural machine translation"
+            }
+          ],
+          "sound": "A pen scratch, threads thrumming faintly, a rising tone.",
+          "strategies": [
+            "anim-act-out",
+            "anim-flow",
+            "move-push-in",
+            "real-materials",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "clark-2015",
+          "title": "A landmark year",
+          "seconds": 8,
+          "tension": 0.7,
+          "picture": "The server hall's glass-walled control room: a wall of monitors showing plain red-and-green status, a man in a fleece reading a printed article, coffee. Outside the glass, the racks run to the horizon of the hall.",
+          "motion": "The man turns a page of the printout, looks up, and through the glass the racks' lights quicken. The camera pulls back from the glass until the hall's length is visible.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "pull-out",
+            "zoom": 1.1,
+            "endZoom": 0.7,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Jack Clark wrote in Bloomberg:",
+              "evidence": "Jack Clark wrote in Bloomberg"
+            },
+            {
+              "voice": "quoted",
+              "say": "After a half-decade of quiet breakthroughs in artificial intelligence, 2015 has been a landmark year.",
+              "evidence": "After a half-decade of quiet breakthroughs in artificial intelligence, 2015 has been a landmark year."
+            }
+          ],
+          "sound": "Paper, monitors' hum, a swelling pulse.",
+          "strategies": [
+            "voice-quoted",
+            "move-pull-out",
+            "real-scale",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "google-2700",
+          "title": "More than 2,700 projects",
+          "seconds": 8,
+          "tension": 0.7,
+          "picture": "A long wall of pigeonholes in the building's machine room: every one a Google project, a small metal box with a label. In 2012 a few are in place, a handful on the left of the wall; the rest of the wall is empty, bare shelf.",
+          "motion": "From the left, boxes fill the wall in time-lapse; the camera follows along them to the right, until the 2015 wall is stacked to the roof. The number is said, not counted: more than 2,700.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "follow",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "At Google, machine learning went from sporadic use in 2012 to more than 2,700 projects in 2015.",
+              "evidence": "the number of software projects that use machine learning at Google increased from a \"sporadic usage\" in 2012 to more than 2,700 projects in 2015"
+            }
+          ],
+          "sound": "Metal boxes thudding into place faster and faster; the pulse in the music accelerates.",
+          "strategies": [
+            "anim-world-turn",
+            "anim-true-counts",
+            "move-follow",
+            "real-scale",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "fifty-percent",
+          "title": "Half again",
+          "seconds": 6,
+          "tension": 0.7,
+          "picture": "Two stacks of printed journals on the long reading-room table: a stack of 2015's machine learning publications, as tall as a man's forearm, and beside it the 2019 stack, half again taller.",
+          "motion": "A hand takes the 2015 stack's height with a ruler. A second person adds journals to the second stack until it stands one and a half times as high. The camera holds on both.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Machine learning research grew by half between 2015 and 2019.",
+              "evidence": "The amount of machine learning research (measured by total publications) increased by 50% in the years 2015–2019"
+            }
+          ],
+          "sound": "Paper, thump, thump of stacks; a ruler's tap.",
+          "strategies": [
+            "anim-true-counts",
+            "anim-act-out",
+            "real-materials",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "alphago",
+          "title": "A strategy of its own",
+          "seconds": 8,
+          "tension": 0.75,
+          "picture": "A Go board on a low table in a quiet room: kaya wood, slate and shell stones, a single paper lantern. A man sits on one side; opposite, nobody, but a laptop with a thin cable and a speaker. Tatami, shōji light.",
+          "motion": "The man places a stone. The machine's response is a move to a place no one expected, the stone set by the human hand of a referee. The man looks at the board for a long time. The camera pushes slowly toward the empty side of the table.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.25,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "AlphaGo, developed by DeepMind.",
+              "evidence": "AlphaGo, developed by DeepMind"
+            },
+            {
+              "voice": "narrator",
+              "say": "It was taught only the game's rules, and developed a strategy by itself.",
+              "evidence": "The program taught only the game's rules and developed a strategy by itself"
+            }
+          ],
+          "sound": "Stones on wood, a long silence, the lantern's paper creaks.",
+          "strategies": [
+            "anim-anticipation",
+            "move-push-in",
+            "real-materials",
+            "voice-evidence",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "fairness-2016",
+          "title": "2016: fairness and alignment",
+          "seconds": 9,
+          "tension": 0.75,
+          "picture": "A conference hall: rows of lecturers' seats, a slide of two columns on the screen, a hand raised in the audience, a microphone stand in the aisle with a queue forming behind it. Researchers in lanyards.",
+          "motion": "The queue at the aisle microphone grows from two to a dozen to the back of the hall; heads turn toward the speaker. On the screen a long list gains a new heading. People who were working on something else stop and take out their notebooks.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "push-in",
+            "zoom": 0.8,
+            "endZoom": 1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2016, fairness and the misuse of technology moved to centre stage at machine learning conferences.",
+              "evidence": "In 2016, issues of fairness and the misuse of technology were catapulted into centre stage at machine learning conferences"
+            },
+            {
+              "voice": "narrator",
+              "say": "Alignment became a serious field of study.",
+              "evidence": "The alignment problem became a serious field of academic study"
+            }
+          ],
+          "sound": "Hall murmur, microphone thumps, a rising sub-bass.",
+          "strategies": [
+            "anim-world-turn",
+            "anim-flow",
+            "light-practical",
+            "real-scale",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "gpt-3",
+          "title": "GPT-3, 2020",
+          "seconds": 6,
+          "tension": 0.8,
+          "picture": "A dim reading room in violet light: a long oak desk, a single typewriter with a sheet of paper in it, and above it a wall of tall dark server racks glowing violet, the racks threaded with bright cables to the typewriter.",
+          "motion": "On the paper, with no one at the keys, a line of text types itself, key after key, in clean human-like prose. A second sentence follows. The bell rings, the carriage returns.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2020, OpenAI released GPT-3, a large language model that generates human-like text.",
+              "evidence": "GPT-3 is a large language model that was released in 2020 by OpenAI and is capable of generating high-quality human-like text"
+            }
+          ],
+          "sound": "Keys, bell, hum of racks; a violet synth.",
+          "strategies": [
+            "anim-act-out",
+            "grade-era",
+            "anim-flow",
+            "real-materials",
+            "move-push-in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "boom-run",
+      "title": "The boom (2022)",
+      "purpose": "Run the film at full tilt: short beats, one event, one number, and the world turned on at last.",
+      "beats": [
+        {
+          "id": "eve",
+          "title": "The night before",
+          "seconds": 8,
+          "tension": 0.55,
+          "picture": "Calder Hall's lobby at night, 29 November 2022. A porter's desk with a green lamp, a wall calendar, rain on the glass doors. Upstairs through the stairwell the glow of screens in empty offices. On the calendar the page is turned to November, the 30th circled in red.",
+          "motion": "The porter stands, hangs up his coat, and tears the day from the calendar; the page falls. Behind him, through the stairwell window, one screen after another in the building above lights up with a cursor, blinking.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.25,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Rain, a ticking clock, the radiator; the music drops to one held note. Anticipation.",
+          "strategies": [
+            "anim-anticipation",
+            "sound-drop",
+            "story-withheld",
+            "voice-silence",
+            "light-practical",
+            "story-ticking-clock"
+          ]
+        },
+        {
+          "id": "launch",
+          "title": "30 November 2022",
+          "seconds": 5,
+          "tension": 0.8,
+          "picture": "The same lobby's glass doors in the grey dawn. The calendar's page reads 30 November. The doors are locked. A queue of people is visible through the rain, a few umbrellas.",
+          "motion": "The porter turns the key; the doors swing open and the grey morning floods in; the first people step through.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "hold",
+            "zoom": 1,
+            "lens": "wide",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "boom",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "ChatGPT launched on 30 November 2022.",
+              "evidence": "ChatGPT, launched on 30 November 2022"
+            }
+          ],
+          "sound": "A key in a lock, the thud of the bolt, a rush of street noise and a big low impact.",
+          "strategies": [
+            "sound-hit",
+            "anim-world-turn",
+            "story-reveal",
+            "grade-era"
+          ]
+        },
+        {
+          "id": "breakout",
+          "title": "A breakout year",
+          "seconds": 5,
+          "tension": 0.8,
+          "picture": "The lobby, a minute later: a river of people through the doors, coats, bags, phones held up. The floor is wet. Every screen on the porter's desk is lit. Sunlight is white and blown out through the glass.",
+          "motion": "The crowd keeps coming through the doors. The camera rises and the lobby fills up.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "boom",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "It is widely regarded as AI's breakout year.",
+              "evidence": "It marked what is widely regarded as AI's breakout year"
+            }
+          ],
+          "sound": "Many footsteps, voices swelling into a roar, bright brass.",
+          "strategies": [
+            "light-high-key",
+            "move-crane",
+            "anim-world-turn",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "fifty-billion",
+          "title": "Fifty billion a year",
+          "seconds": 6,
+          "tension": 0.85,
+          "picture": "The lobby's wall of brass plaques is hung with company names, new ones being screwed to the stone as the camera watches, a line of delivery men with crates at the door. A fat ledger on a lectern, its pages thick.",
+          "motion": "The ledger's pages are turned by an unseen hand faster and faster as plates are screwed to the wall. The number is spoken, not shown: the amount invested in AI in a year in the U.S. alone.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "boom",
+            "matte": "scope",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Around 2022, about 50 billion dollars a year went into AI in the U.S. alone.",
+              "evidence": "about US$50 billion annually was invested in \"AI\" around 2022 in the U.S. alone"
+            }
+          ],
+          "sound": "Screws, drills, ledger pages like cards shuffled; percussion begins.",
+          "strategies": [
+            "anim-true-counts",
+            "light-high-key",
+            "sound-rise",
+            "matte-scope"
+          ]
+        },
+        {
+          "id": "eight-hundred-thousand",
+          "title": "Eight hundred thousand",
+          "seconds": 4,
+          "tension": 0.85,
+          "picture": "A wall of job-notice boards in the lobby, the pins and the paper cards, hundreds, all in the same typeface. People lined up in front of them.",
+          "motion": "More cards are pinned as we watch, in rapid cuts, each close on a hand and a pin. The audience does not see eight hundred thousand. The narrator says it.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1.2,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "high-key",
+            "grade": "boom",
+            "matte": "scope",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "About 800,000 AI-related job openings existed in 2022.",
+              "evidence": "About 800,000 \"AI\"-related U.S. job openings existed in 2022"
+            }
+          ],
+          "sound": "Pins thudding into cork, one per cut, accelerating.",
+          "strategies": [
+            "anim-true-counts",
+            "voice-evidence",
+            "sound-rise",
+            "matte-scope"
+          ]
+        },
+        {
+          "id": "fastest-growing",
+          "title": "The fastest-growing",
+          "seconds": 4,
+          "tension": 0.9,
+          "picture": "The lobby from the quad: the glass doors, and through them a flood of light and a crowd, and the sky behind turned the pure white of a flare. The whole front of Calder Hall is lit in every window, on every floor, all the era's colours at once: amber, cyan, violet, white.",
+          "motion": "The camera tilts up the whole facade as each floor, wing and window lights, a wave running from the doors to the roof.",
+          "shot": {
+            "size": "epic",
+            "angle": "low",
+            "move": "crane-up",
+            "zoom": 0.6,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "boom",
+            "matte": "scope",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The fastest-growing consumer software application in history.",
+              "evidence": "became the fastest-growing consumer software application in history"
+            }
+          ],
+          "sound": "The percussion is running at full speed; a choir rises with it.",
+          "strategies": [
+            "size-epic",
+            "angle-low",
+            "move-crane",
+            "light-reveal",
+            "sound-rise",
+            "matte-scope"
+          ]
+        },
+        {
+          "id": "hundred-million",
+          "title": "One hundred million",
+          "seconds": 3,
+          "tension": 1.0,
+          "picture": "From a great height, Calder Hall's quad with the whole campus around it, and beyond, the city, all of it lit and crowded, with light in every window to the horizon. Haze, white heat, overexposed.",
+          "motion": "The camera pulls straight back and up, from a single lit window to the building to the campus to the lit city to the horizon, in one unbroken move, until the building is a bright point among thousands.",
+          "shot": {
+            "size": "epic",
+            "angle": "top",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.35,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "boom",
+            "matte": "scope",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Over 100 million users in two months.",
+              "evidence": "gaining over 100 million users in two months"
+            }
+          ],
+          "sound": "Everything at its loudest at once, then, on the last frame, a hard cut to silence.",
+          "strategies": [
+            "story-reveal",
+            "size-epic",
+            "move-pull-out",
+            "matte-scope",
+            "sound-hit",
+            "haze-depth",
+            "anim-world-turn",
+            "anim-true-counts"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-heat",
+      "title": "Will the heat hold?",
+      "purpose": "Let the meaning land, call back the cold boiler room, and hand the audience the open question.",
+      "beats": [
+        {
+          "id": "held-breath",
+          "title": "The held breath",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "The seminar room at dawn after the night's noise: the same chalkboard, the same oak table, the same windows. All is still. The 1985 circle is on the slate in the corner, in the morning light. A single dust mote floats in the shaft. Outside, a faint hum of a city.",
+          "motion": "Nothing moves except dust and the light slowly shifting across the circled date.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "house",
+            "matte": "scope",
+            "transition": "fade-black"
+          },
+          "narration": [],
+          "sound": "Total silence but for room tone; the music has stopped. The audience hears its own breath.",
+          "strategies": [
+            "time-held-breath",
+            "sound-drop",
+            "voice-silence",
+            "story-callback",
+            "light-shaft",
+            "matte-scope"
+          ]
+        },
+        {
+          "id": "phd-share",
+          "title": "A generation of researchers",
+          "seconds": 14,
+          "tension": 0.35,
+          "picture": "A graduation ceremony on the lawn of Calder Hall in sun, the gowns and mortarboards, parents and cameras, a line of new doctors crossing the stage. On the lawn behind them the brick wing and its open windows.",
+          "motion": "The line of graduates passes the camera; a few look up at the building. In the background the open windows of the wing fill with lit screens.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "high-key",
+            "grade": "boom",
+            "transition": "match-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Large companies began investing billions of dollars in AI research.",
+              "evidence": "large companies began investing billions of dollars in AI research"
+            },
+            {
+              "voice": "narrator",
+              "say": "About 20 percent of new American computer science PhDs specialised in AI.",
+              "evidence": "about 20% of the new U.S. computer science PhD graduates have specialised in \"AI\""
+            }
+          ],
+          "sound": "A lawn's open air, applause, a gentle, wondering piano.",
+          "strategies": [
+            "light-high-key",
+            "move-glide",
+            "real-motion",
+            "voice-under-picture"
+          ]
+        },
+        {
+          "id": "startups",
+          "title": "One in five",
+          "seconds": 12,
+          "tension": 0.35,
+          "picture": "A co-working floor in a converted building: forty desks, each a founder with a laptop and a half-eaten lunch, banners with names. Natural light, plants. A whiteboard with a hand-lettered pitch.",
+          "motion": "The camera tracks past the desks; as it passes, every fifth laptop screen is showing the same blinking cursor.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "follow",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "boom",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2024, 22 percent of newly funded startups claimed to be AI companies.",
+              "evidence": "22% of newly funded startups in 2024 claimed to be AI companies"
+            }
+          ],
+          "sound": "Keys, a coffee grinder, room chatter.",
+          "strategies": [
+            "move-follow",
+            "anim-true-counts",
+            "voice-under-picture",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "decades",
+          "title": "The same house, every season",
+          "seconds": 16,
+          "tension": 0.4,
+          "picture": "Calder Hall's seminar room, the same camera position on the same chalkboard, dissolving through every era: summer light and chalk; frosted glass; amber CRT; cold fluorescent; server cyan; white. In each, the chalkboard carries the circled date in the corner.",
+          "motion": "A slow cross-dissolve rolls through the decades without a cut, the sun, snow, amber and cyan passing over the room like weather. The chalk circle stays.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "house",
+            "transition": "match-cut"
+          },
+          "narration": [],
+          "sound": "The film's themes return in order, shortened, one per era, over the room tone.",
+          "strategies": [
+            "story-callback",
+            "anim-world-turn",
+            "voice-silence",
+            "grade-era",
+            "light-shaft"
+          ]
+        },
+        {
+          "id": "twice",
+          "title": "Twice the heat went out",
+          "seconds": 14,
+          "tension": 0.5,
+          "picture": "The boiler room again, and the pressure gauge. Now the needle sits well above the stop, trembling in the red zone, the iron boiler hot enough to make the air ripple above it. Condensation on the pipes. A man in a hard hat stands with his hand on a valve and does not turn it.",
+          "motion": "The needle climbs a hair, shudders, climbs again. The man's hand rests on the valve. The camera pushes slowly toward the dial. The warmth is real; so is the pressure.",
+          "shot": {
+            "size": "close",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.35,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Twice, the heat went out.",
+              "evidence": "AI once again fell into disrepute, and a second, longer-lasting winter began"
+            },
+            {
+              "voice": "narrator",
+              "say": "Will it go out a third time?"
+            }
+          ],
+          "sound": "Boiler roar, steam, the needle's tick, a low string drone rising.",
+          "strategies": [
+            "story-open-ending",
+            "story-callback",
+            "anim-anticipation",
+            "move-push-in",
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "callback-window",
+          "title": "The window",
+          "seconds": 16,
+          "tension": 0.4,
+          "picture": "The corridor window from the cold open: the same frost, the same oak sill, the same radiator beneath. Now the frost is going: a clear patch grows from the bottom and, through it, the bare trees outside begin to show a few pale leaves, a low sun. Whether it is spring or the last warm day before winter, the frame does not say.",
+          "motion": "The frost recedes across the glass in slow branching lines; the radiator ticks, warm; a drop of water runs down the pane and hangs on the sill. The camera holds. At the last second, the light on the glass flickers.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1,
+            "lens": "long",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "horizon",
+            "transition": "fade-black"
+          },
+          "narration": [],
+          "sound": "A single ticking radiator, a bird, a held, open chord that does not resolve. Then silence.",
+          "strategies": [
+            "story-open-ending",
+            "story-callback",
+            "voice-silence",
+            "focus-rack",
+            "light-shaft",
+            "anim-world-turn"
+          ]
+        }
+      ]
+    }
+  ],
+  "climax": "hundred-million",
+  "short": {
+    "from": "eve",
+    "to": "held-breath",
+    "note": "Calder Hall's tall facade is the portrait frame: the lobby stacks the porter at the bottom and the stair-well screens above, and the final pull-out rises straight up the building's height, so the climb is vertical rather than a cropped widescreen move."
+  },
+  "facts": [
+    {
+      "claim": "AlphaGo, developed by DeepMind, beat the world champion Go player in 2015.",
+      "note": "The chapter's year is off: AlphaGo beat the European champion Fan Hui in October 2015 and the world champion Lee Sedol in March 2016. The narration omits the year and the win and uses only 'taught only the game's rules and developed a strategy by itself'."
+    },
+    {
+      "claim": "It marked what is widely regarded as AI's breakout year.",
+      "note": "Flagged [weasel words] in the source. Narrated only as 'widely regarded', never as a plain fact."
+    },
+    {
+      "claim": "Deep learning's success led to an enormous increase in interest and funding in AI.",
+      "note": "Flagged [vague] in the source. Not narrated; the film shows it with the counts the chapter does give (2,700 Google projects, 50% more publications)."
+    },
+    {
+      "claim": "Deep learning began to dominate industry benchmarks in 2012.",
+      "note": "Flagged [vague] in the source. Narrated plainly with the chapter's wording, and not enlarged."
+    },
+    {
+      "claim": "About US$50 billion annually was invested in 'AI' around 2022 in the U.S. alone.",
+      "note": "Attributed in the source to AI Impacts with a [who?] flag. The figure is given as the chapter's, and rounded 'about'."
+    },
+    {
+      "claim": "22% of newly funded startups in 2024 claimed to be AI companies.",
+      "note": "Flagged [non-primary source needed] in the source. Narrated as what the startups claimed, with the chapter's figure."
+    },
+    {
+      "claim": "Several academic researchers became concerned that AI was no longer pursuing its original goal.",
+      "note": "Flagged [weasel words] in the source, so it is not narrated."
+    },
+    {
+      "claim": "Dartmouth in the summer of 1956.",
+      "note": "The chapter gives 1956 and the workshop, not the season; the picture shows summer and the narration does not claim it. The seminar room is a stand-in, not Dartmouth Hall."
+    },
+    {
+      "claim": "Hinton's 2025 quotation on the years until the 2010s.",
+      "note": "Said in the quoted voice exactly as the chapter quotes it."
+    }
+  ],
+  "credit": "Adapted from “Artificial intelligence”, Wikipedia, revision 1388322894 (27 November 2026), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)."
+}

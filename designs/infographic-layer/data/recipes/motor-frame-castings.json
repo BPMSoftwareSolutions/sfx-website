@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "motor-frame-castings",
+  "description": "Two raw cast motor frames, finned and bored, standing end to end on a timber pallet. Cut from the Motorworks night shift; cut by its left edge, its lower right, behind the tool cart, left out.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [0, 504],
+    "cut": {
+      "object": [0, 6, 236, 292],
+      "edge": {
+        "radius": 3
+      },
+      "add": [
+        [[0, 8], [60, 6], [100, 10], [130, 18], [160, 28], [185, 40], [205, 54], [220, 71], [228, 78], [154, 78], [154, 122], [138, 122], [138, 266], [100, 281], [60, 291], [0, 296]]
+      ],
+      "subtract": [
+        [[155, 79], [240, 79], [240, 300], [139, 300], [139, 123], [155, 123]]
+      ]
+    }
+  },
+  "document": {
+    "width": 240,
+    "height": 300,
+    "background": "transparent"
+  },
+  "ops": []
+}

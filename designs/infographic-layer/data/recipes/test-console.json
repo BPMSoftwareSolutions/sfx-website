@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "test-console",
+  "description": "A grey test console on casters: a sloped deck of red and green buttons, a yellow-ringed emergency stop and lamps over two cabinet doors. Cut from the Motorworks night shift; the technician's hand and the leads are left out.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [1240, 556],
+    "cut": {
+      "object": [46, 6, 140, 320],
+      "edge": {
+        "radius": 3
+      },
+      "add": [
+        [[60, 10], [152, 4], [152, 38], [170, 41], [184, 50], [171, 57], [171, 300], [178, 306], [179, 328], [156, 331], [152, 306], [144, 301], [78, 286], [75, 306], [51, 305], [49, 280], [53, 56], [49, 50], [56, 24]]
+      ],
+      "subtract": [
+        [[0, 0], [46, 0], [46, 330], [0, 330]],
+        [[153, 0], [200, 0], [200, 334], [181, 334], [181, 300], [173, 300], [173, 58], [187, 51], [172, 40], [153, 37]]
+      ]
+    }
+  },
+  "document": {
+    "width": 192,
+    "height": 330,
+    "background": "transparent"
+  },
+  "ops": []
+}

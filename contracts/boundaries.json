@@ -8,11 +8,11 @@
       "carries": "Film editions and encoding profiles guide local scene capture. A validated receipt identifies the rendered media, input digest and tool versions.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/video/settings/v1.json",
+          "schema": "https://www.sidefx.io/contracts/video/settings/v2.json",
           "enforcedBy": ["manifest-source", "editor-bundle", "runtime-data", "tool-validator"]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/video/production/v1.json",
+          "schema": "https://www.sidefx.io/contracts/video/production/v2.json",
           "enforcedBy": [
             "tool-validator",
             "manifest-source"

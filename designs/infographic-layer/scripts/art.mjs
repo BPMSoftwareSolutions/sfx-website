@@ -75,14 +75,14 @@ try {
       if (cropWidth !== width || cropHeight !== height) {
         argv.push('--cmd', 'image.imageSize', '--params', JSON.stringify({ width, height }));
       }
-      // A cut: the object found (Object Selection in its rectangle, or Select Subject), its holes and what stands in front of it put right by the
-      // polygons, its edge refined and cleaned of the ground, onto a layer of its own with a mask; nothing else shows.
+      // A cut: the object found (Object Selection in its rectangle, Select Subject, or its traced outline), its holes and what stands in front of it
+      // put right by the polygons, its edge refined and cleaned of the ground, onto a layer of its own with a mask; nothing else shows.
       const cut = r.crop.cut;
       if (cut) {
         const lasso = (/** @type {number[][][]} */ list, /** @type {string} */ mode) => (list ?? []).map((points) => ({ tool: 'lasso', points, mode }));
         const e = cut.edge ?? {}, radius = e.radius ?? 0;
-        argv.push('--cmd', 'layer.new.layerFromBackground', '--params', '{"ifPresent":true}',
-          ...(cut.subject ? ['--cmd', 'select.subject', '--params', '{}'] : ['--cmd', 'select.object', '--params', JSON.stringify({ rect: cut.object })]),
+        const find = cut.subject ? ['select.subject', {}] : cut.lasso ? ['select.lasso', { points: cut.lasso, polygonal: true, antiAlias: true }] : ['select.object', { rect: cut.object }];
+        argv.push('--cmd', 'layer.new.layerFromBackground', '--params', '{"ifPresent":true}', '--cmd', String(find[0]), '--params', JSON.stringify(find[1]),
           '--cmd', 'select.refineEdge', '--params', JSON.stringify({
             edits: [...lasso(cut.add, 'add'), ...lasso(cut.subtract, 'subtract')],
             radius, smartRadius: radius > 0, smooth: e.smooth ?? 0, contrast: e.contrast ?? 0, shiftEdge: e.shift ?? 0,

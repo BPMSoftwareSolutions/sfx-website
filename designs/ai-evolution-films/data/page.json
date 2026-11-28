@@ -1,0 +1,99 @@
+{
+  "$schema": "../contracts/page.draft.schema.json",
+  "title": "The Evolution of AI · film design",
+  "kicker": "Design · how each film is directed, shot, timed and narrated, before it is made",
+  "nav": [
+    { "id": "today", "label": "Today and the target" },
+    { "id": "films", "label": "The nine films" },
+    { "id": "language", "label": "The film language" },
+    { "id": "grades", "label": "Era grades" },
+    { "id": "production", "label": "How they are made" }
+  ],
+  "labels": {
+    "films": "The nine films, in viewing order",
+    "filmsLead": "Each film is one real place, one question and one climax. The curve under each is its tension, beat by beat: the shape the audience feels.",
+    "language": "The film language",
+    "languageLead": "Every beat of every film is written in these words, each mapped to what the producer declares. Each strategy shows how it looks, shot on two look-development sets with a real lens, aperture, light and air.",
+    "grades": "Era grades",
+    "gradesLead": "Each era has its own colour, so the audience knows when they are without a caption.",
+    "runtime": "Runtime",
+    "minutes": "min",
+    "seconds": "s",
+    "beats": "beats",
+    "hook": "The question",
+    "meaning": "What the audience leaves with",
+    "world": "The world",
+    "setting": "Setting",
+    "look": "Look",
+    "reuses": "Read from the repository",
+    "builds": "New object types",
+    "acts": "Acts",
+    "tension": "Tension, beat by beat",
+    "beatSheet": "Beat sheet",
+    "time": "Time",
+    "beat": "Beat",
+    "shot": "Shot",
+    "picture": "Picture",
+    "motion": "Motion",
+    "narration": "Narration",
+    "sound": "Sound",
+    "strategies": "Strategies",
+    "silence": "Silence.",
+    "evidence": "Source",
+    "climax": "Climax",
+    "short": "Vertical short",
+    "facts": "Handled with care",
+    "credit": "Credit",
+    "status": { "engine": "The producer does this today", "build": "The build adds this" },
+    "statusShort": { "engine": "Today", "build": "Build" },
+    "usedIn": "Used in",
+    "notUsed": "Not used by any beat yet",
+    "back": "All films",
+    "words": "words",
+    "pace": "words a second",
+    "sequence": "Sequence",
+    "voices": "Voices",
+    "source": "Source"
+  },
+  "shot": {
+    "size": { "epic": "Epic", "wide": "Wide", "medium": "Medium", "close": "Close", "insert": "Insert" },
+    "angle": { "eye": "eye level", "low": "low angle", "tilted": "tilted", "high": "high angle", "top": "top down" },
+    "move": { "hold": "hold", "push-in": "push in", "pull-out": "pull out", "orbit": "orbit", "follow": "follow", "glide": "glide", "crane-up": "crane up", "crane-down": "crane down", "dolly-zoom": "dolly zoom" },
+    "lens": { "wide": "wide lens", "normal": "normal lens", "long": "long lens" },
+    "focus": { "deep": "deep focus", "shallow": "shallow focus", "rack": "rack focus" },
+    "light": { "low-key": "low key", "normal": "normal light", "high-key": "high key", "practical": "practical light" },
+    "matte": { "none": "", "scope": "scope 2.39:1" },
+    "transition": { "cut": "cut", "glide": "glide", "match-cut": "match cut", "smash-cut": "smash cut", "fade-black": "fade from black", "fade-white": "fade from white" }
+  },
+  "production": {
+    "title": "How they are made",
+    "lead": "A film is data from its treatment to its delivery. The treatment (this page) becomes a world, the world becomes a production, and the producer renders, narrates, captions and verifies it.",
+    "steps": [
+      { "title": "Treatment", "text": "data/films/<id>.json: every beat's picture, motion, shot, narration and sound. scripts/check.mjs holds it to its contract, its runtime, its pace and its source: every factual line's evidence is found word for word in its chapter." },
+      { "title": "World", "text": "A scene of the scene layer (designs/scene-layer/data/scenes): the world's objects at true scale, wearing physical finishes, with the rigs that act out each beat's motion. The object types each film needs are listed under its world." },
+      { "title": "Production", "text": "A production (scripts/video/productions) whose full-film edition's shots are the beats' shots in order: zoom, endZoom and orbit today; lens, focus, crane, matte and grade as the build adds them. The narration lines become the edition's lines, in the series' voices." },
+      { "title": "Render and delivery", "text": "npm run video -- render <film> renders the edition at 1440p, speaks and mixes the narration, writes the SRT, and verifies the delivery; the vertical short is a second edition of the climax." },
+      { "title": "Proof", "text": "The owner watches the film. Scout the ends of every move first (npm run video -- scout) so nothing is rendered blind." }
+    ],
+    "gap": {
+      "title": "What the build adds to the renderer",
+      "lead": "The stills on this page are rendered with a physical path tracer. The current producer films the scene layer's WebGL canvas, which has none of what makes them read as filmed: these strategies are marked Build, and each is a member the renderer gains once for every scene."
+    },
+    "decision": {
+      "title": "The one decision this needs",
+      "text": "How the films reach this look. Either the scene layer's engine gains a filmic pipeline (bounced light, depth of field, atmosphere, a filmic tone curve, motion blur), or the producer gains an offline renderer that reads the same scene data and renders it with Cycles, as these stills were. Both keep a scene as data and the producer as the one way films are made; they differ in cost per frame and in how far the interactive scenes share the look."
+    },
+    "cost": {
+      "title": "What it costs",
+      "items": [
+        "The treatments: 9 files, about 600 KB of JSON; the check runs in under a second.",
+        "The stills: 51 JPEGs at 1280 by 720, kept by digest in stills/; about 1 minute 20 seconds each to render on this Mac's CPU (Cycles, 40 samples, denoised); made again only when a still's inputs change.",
+        "No estate reads or runs. Blender 4.5 LTS and FFmpeg run on this machine."
+      ]
+    }
+  },
+  "today": {
+    "title": "Today and the target",
+    "lead": "The renders so far were diagrams in 3D: flat colour, one light, no lens, no air. The films need to look filmed. Below, the same kind of subject both ways."
+  }
+}

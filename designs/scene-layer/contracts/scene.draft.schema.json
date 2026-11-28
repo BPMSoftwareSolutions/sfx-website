@@ -73,6 +73,41 @@
       "type": "string", "pattern": "^#[0-9a-fA-F]{6}$",
       "description": "The visible world beyond its geometry, in sRGB. Omit to use the theme."
     },
+    "sky": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "stars": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "seed", "size", "brightness", "spread", "colors"],
+          "properties": {
+            "count": { "type": "integer", "minimum": 1, "maximum": 20000, "description": "How many stars, each in its own direction." },
+            "seed": { "type": "integer", "minimum": 0, "description": "Where they stand and how bright each is: the same seed, the same sky." },
+            "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 16, "description": "The brightest star's width, in pixels on a frame 1440 high; a fainter one is narrower, never under a pixel." },
+            "brightness": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The brightest star's light." },
+            "spread": { "type": "number", "minimum": 1, "maximum": 8, "description": "How the stars share out their light: each is brightness times a uniform share to this power, so the higher it is, the more faint stars to each bright one." },
+            "colors": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" }, "description": "The colours a star takes, each as likely, in sRGB." }
+          },
+          "description": "A starfield at infinity: it turns with the camera and never comes nearer, and everything the world stands covers it."
+        },
+        "sun": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["radius", "glow", "halo", "color", "intensity"],
+          "properties": {
+            "radius": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "description": "The disc's radius, in degrees of the view." },
+            "glow": { "type": "number", "exclusiveMinimum": 0, "maximum": 60, "description": "How far its glow reaches from its centre, in degrees of the view." },
+            "halo": { "type": "number", "minimum": 0, "maximum": 1, "description": "The glow's light at the disc's edge, against the disc's own." },
+            "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Its light, in sRGB." },
+            "intensity": { "type": "number", "exclusiveMinimum": 0, "maximum": 4, "description": "How bright the disc is." }
+          },
+          "description": "The sun, at infinity, standing where the scene's key light comes from, so what it lights and where it shows always agree; what the world stands in front of it covers it."
+        }
+      },
+      "description": "What the camera sees beyond the world's geometry, over its background: drawn first, so the world stands in front of all of it. Absent: the background alone."
+    },
     "lighting": {
       "type": "object",
       "additionalProperties": false,
@@ -126,8 +161,8 @@
           "tilt": {
             "type": "number",
             "minimum": 0,
-            "maximum": 90,
-            "description": "How far the camera leans from looking straight down, in degrees."
+            "maximum": 180,
+            "description": "How far the camera leans from looking straight down, in degrees: 90 looks level, more looks up from below (held to the camera's tiltMax)."
           },
           "azimuth": {
             "type": "number",
@@ -565,6 +600,12 @@
             "x-ref": "things"
           },
           "description": "The things the opening camera frames, where they stand as the scene opens."
+        },
+        "tiltMax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 175,
+          "description": "How far this scene's camera may tilt from looking straight down, in degrees, in place of the layer's limit: a world with no ground (space) lets it pass under, past 90, to look up. Absent: the layer's limit."
         }
       },
       "description": "The camera as the scene opens, and where Fit returns it."
@@ -1369,7 +1410,7 @@
             },
             "endZoom": {
               "type": "number", "exclusiveMinimum": 0, "maximum": 5,
-              "description": "End magnification of a timed shot. The camera interpolates from zoom to endZoom on the shot clock."
+              "description": "End magnification of a timed shot. The camera moves from zoom to endZoom on the shot clock at an even rate of magnification (equal ratios in equal times)."
             },
             "orbit": {
               "type": "number",

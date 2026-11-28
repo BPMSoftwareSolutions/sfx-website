@@ -210,9 +210,11 @@ function make(scene, settings) {
 			let shot = null;
 			for (const s of shots) if (s.q0 <= v + EPS && v < s.q1) shot = s;
 			const fromShot = shot ? { frame: shot.x.shot, view: shot.x.view, zoom: shot.x.zoom || 1, orbit: shot.x.orbit || 0, glide: shot.x.glide === undefined ? direction.glide : shot.x.glide, since: shot.q0, key: shot.key, front: null } : null;
+			// A move changes magnification at an even rate (equal ratios in equal times), so a push from a wide frame to a close one neither
+			// rushes off the wide end nor crawls into the close one.
 			if (shot && shot.x.endZoom !== undefined) {
 				const progress = Math.max(0, Math.min(1, (v - shot.q0) / (shot.q1 - shot.q0)));
-				fromShot.zoom += (shot.x.endZoom - fromShot.zoom) * progress;
+				fromShot.zoom *= Math.pow(shot.x.endZoom / fromShot.zoom, progress);
 			}
 			if (shot && shot.x.fixed) return fromShot;
 			for (const { rule, list } of events) {

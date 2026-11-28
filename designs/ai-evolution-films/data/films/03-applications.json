@@ -1,0 +1,1396 @@
+{
+  "$schema": "../../contracts/film.draft.schema.json",
+  "id": "03-applications",
+  "number": 3,
+  "title": "Applications",
+  "chapter": "designs/infographic-layer/data/artificial-intelligence/03-applications.md",
+  "logline": "One ordinary city over one day shows AI at work in every building, until the task that forks across the city and everything acts at once.",
+  "hook": "Where, in an ordinary city, is the artificial intelligence?",
+  "meaning": "AI has moved from a tool we use to an actor that acts, and it is already inside most of what we depend on.",
+  "runtime": 420,
+  "world": {
+    "name": "One city, one day",
+    "setting": "A real mid-sized river city from dawn to the next dawn, seen from one hillside and then inside nine buildings at true scale: a first-floor software studio with twelve desks, a kitchen, a library reading room, a hospital laboratory and ward, a chess hall and Go parlour, a mathematician's office, a trading floor of about thirty desks, a courthouse, a data hall, a campaign hall, an operations room and a warehouse dock.",
+    "look": "Practical light only: dawn haze, rain-streaked windows, desk lamps, fluorescent tubes, sodium streetlight and monitor glow. Worn oak, stainless steel, chalk, lino, marble and brick; dust in the shafts; steam, breath and mist; no logos, no real faces, no floating labels.",
+    "reuses": [
+      {
+        "what": "The delivery truck, loading dock, mobile robot, parcel and shelf rack of the warehouse night",
+        "where": "designs/business-world/data/objects/world"
+      },
+      {
+        "what": "The warehouse picker as the figure at the dock",
+        "where": "designs/business-world/data/objects/people/warehouse-picker.json"
+      }
+    ],
+    "builds": [
+      {
+        "type": "software-studio",
+        "does": "Twelve desks, monitors, a lit lead desk; code appears in the same line as the hand that edits it."
+      },
+      {
+        "type": "kitchen-table-phone",
+        "does": "A real kitchen table with a phone against a bowl; replies stream in while the kettle boils, and at night the phone keeps working alone."
+      },
+      {
+        "type": "protein-bench",
+        "does": "A bench with a hand-turned wire protein model and a monitor that resolves the same fold in seconds while a wall calendar turns months."
+      },
+      {
+        "type": "go-and-chess-hall",
+        "does": "A chessboard with an unattended side and a Go board that fills stone by stone; a clock ticks on the human side only."
+      },
+      {
+        "type": "chalk-office",
+        "does": "A blackboard where a second line of chalk appears without a hand."
+      },
+      {
+        "type": "trading-floor",
+        "does": "Thirty chairs, half empty; screens settle without hands as chairs are pushed in."
+      },
+      {
+        "type": "data-hall",
+        "does": "Racks, fans, a dripping coolant hose and a cooling tower breathing into the dusk."
+      },
+      {
+        "type": "fork-pulse",
+        "does": "A single pulse of light leaving the kitchen phone and forking into five, one to each of the five applications named for agents, landing together."
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "narrator",
+      "role": "The series' narrator: calm, close to the microphone, never selling.",
+      "natural": "kokoro-heart",
+      "basic": "basic-female",
+      "pitch": "default",
+      "pace": 0.92
+    },
+    {
+      "id": "quoted",
+      "role": "Words the source quotes from a person, said in their own voice, never the narrator's.",
+      "natural": "kokoro-fenrir",
+      "basic": "basic-male",
+      "pitch": "low",
+      "pace": 0.95
+    }
+  ],
+  "acts": [
+    {
+      "id": "dawn",
+      "title": "Dawn: the tools",
+      "purpose": "It sets the city and shows AI as a tool people use, calmly and plainly.",
+      "beats": [
+        {
+          "id": "cold-open",
+          "title": "One ordinary city",
+          "seconds": 20,
+          "tension": 0.2,
+          "picture": "Dawn over a mid-sized city seen from a hillside: grey-blue light, rooftops wet from the night, a tram line, a hospital block, a stone courthouse, a glass office tower, a low data hall at the edge. Mist lies in the river bend. The frame holds the whole day's stage before anyone is awake.",
+          "motion": "Streetlights switch off one by one along the avenue as the sky warms. A baker's van crosses the bridge. A single window lights on the third floor of an apartment block. Nothing yet shows what is at work in any of the buildings.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.5,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "horizon",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Look at this city. One ordinary day is about to start. Where, in all of it, is the artificial intelligence?"
+            }
+          ],
+          "sound": "Pre-dawn air, a far siren, birds; a low room tone. Silence under the question.",
+          "strategies": [
+            "story-cold-open",
+            "size-epic",
+            "move-crane",
+            "real-scale",
+            "haze-depth",
+            "grade-era",
+            "light-low-key",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "title",
+          "title": "The Evolution of AI: Applications",
+          "seconds": 8,
+          "tension": 0.15,
+          "picture": "A tram stop in the first sun: the typeset title on the tram shelter's frosted glass, the street beyond out of focus.",
+          "motion": "The tram arrives and its doors open on the title; steam rises from a drain.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "normal",
+            "grade": "horizon",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "A single warm note under the tram's brakes; no voice.",
+          "strategies": [
+            "voice-silence",
+            "focus-shallow",
+            "real-materials",
+            "sound-bed"
+          ]
+        },
+        {
+          "id": "dawn-streets",
+          "title": "Most of what a city does",
+          "seconds": 12,
+          "tension": 0.2,
+          "picture": "Eye-level on the avenue as shops open: a news-stand, a bus with its destination board, a delivery bike, a phone held up to translate a menu, a doorway camera.",
+          "motion": "People go about the morning. Each small act is held in focus for a second and released: a bus is routed, a screen suggests a song, a phone is unlocked by a glance, a driver is steered round a cyclist.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "follow",
+            "zoom": 0.9,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "normal",
+            "grade": "horizon",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "By the 2020s, machine learning sat inside most of what a city depends on.",
+              "evidence": "AI and machine learning technology is used in most of the essential applications of the 2020s"
+            }
+          ],
+          "sound": "Street ambience swelling: engines, shutters, a bicycle bell, a shop radio.",
+          "strategies": [
+            "anim-flow",
+            "real-motion",
+            "real-scale",
+            "focus-rack",
+            "voice-under-picture",
+            "sound-bed"
+          ]
+        },
+        {
+          "id": "translate",
+          "title": "A voice and a language",
+          "seconds": 10,
+          "tension": 0.22,
+          "picture": "A tram carriage at morning rush: window light, handrails, a tourist holding a phone to a menu board outside a cafe, a commuter asking a speaker on their wrist for the time.",
+          "motion": "The phone's screen turns foreign words into plain ones; the commuter's question is answered and the tram goes on.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Virtual assistants such as Siri and Alexa. Translators such as Microsoft Translator and Google Translate.",
+              "evidence": "virtual assistants (such as Siri or Alexa)"
+            }
+          ],
+          "sound": "Tram rattle, a station chime, a muffled foreign phrase.",
+          "strategies": [
+            "focus-rack",
+            "real-materials",
+            "voice-narrator",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "studio",
+          "title": "The software studio",
+          "seconds": 12,
+          "tension": 0.22,
+          "picture": "A long first-floor studio before the staff arrive: twelve desks, monitors dark, rain-streaked windows, a coffee machine with its red light on. The lead's desk at the end holds a single lit screen.",
+          "motion": "Lines of code appear on the lit screen faster than the cursor of a hand can type; a person arrives, sets down a cup, and reads them, changing one. The code and the hand work in the same line.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.15,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Rain on glass, a keyboard, the soft tick of a monitor waking. No voice: the chapter's section on software development has no text to claim.",
+          "strategies": [
+            "voice-silence",
+            "light-practical",
+            "real-materials",
+            "anim-act-out",
+            "move-push-in"
+          ]
+        },
+        {
+          "id": "kitchen",
+          "title": "A phone on the kitchen table",
+          "seconds": 12,
+          "tension": 0.25,
+          "picture": "A real kitchen in an apartment: scratched table, a kettle, a child's drawing on the fridge, a phone propped against a bowl. Morning light through net curtains.",
+          "motion": "A hand types a half-formed question; the phone's screen answers in a stream of lines that arrive one after another while the kettle comes to the boil.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Chatbots are one family of generative tools: ChatGPT, Claude, Microsoft Copilot, Gemini and others.",
+              "evidence": "Generative AI applications include chatbots such as ChatGPT, Claude, Microsoft Copilot, DeepSeek, Doubao, Google Gemini, Grok, Kimi and Qwen"
+            }
+          ],
+          "sound": "Kettle rising, a spoon in a cup, soft typing. The voice enters after the first line has finished.",
+          "strategies": [
+            "voice-narrator",
+            "focus-shallow",
+            "real-materials",
+            "light-practical",
+            "size-close"
+          ]
+        },
+        {
+          "id": "library-search",
+          "title": "The question to the search bar",
+          "seconds": 12,
+          "tension": 0.25,
+          "picture": "A public library reading room: oak desks, green-shaded lamps, rows of terminals among the card catalogues that nobody uses now.",
+          "motion": "A reader types; above the usual list of results a short written answer assembles itself, line by line, the reader's eyes moving to it first.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "glide",
+            "zoom": 0.9,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "normal",
+            "grade": "house",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Microsoft added Copilot Search in February 2023. Google added AI Overviews in May 2024, and AI Mode a year later.",
+              "evidence": "Generative AI features added to Google Search include AI Overviews in May 2024 and AI Mode in May 2025."
+            }
+          ],
+          "sound": "Library hush, a page turned, a distant cough; soft key taps.",
+          "strategies": [
+            "anim-act-out",
+            "real-materials",
+            "light-shaft",
+            "haze-depth",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "lab-protein",
+          "title": "Hours, not months",
+          "seconds": 14,
+          "tension": 0.3,
+          "picture": "A hospital research laboratory: stainless benches, glass pipettes in racks, a centrifuge, a window onto a ward block. On one bench a tangle of coloured wire models the shape of a protein.",
+          "motion": "The wire model is slowly turned in hand while a monitor beside it resolves the same folded shape in a few seconds; a wall calendar flips months away in time-lapse.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "orbit",
+            "orbit": 4,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "AlphaFold 2, in 2021, approximated a protein's three-dimensional structure in hours rather than months.",
+              "evidence": "AlphaFold 2 (2021) demonstrated the ability to approximate, in hours rather than months, the 3D structure of a protein."
+            },
+            {
+              "voice": "narrator",
+              "say": "In 2023, AI-guided drug discovery helped find a class of antibiotics that killed two drug-resistant bacteria.",
+              "evidence": "In 2023, it was reported that AI-guided drug discovery helped find a class of antibiotics capable of killing two different types of drug-resistant bacteria."
+            }
+          ],
+          "sound": "Refrigerator hum, a pipette click, a time-lapse tick that lengthens into a sustained note.",
+          "strategies": [
+            "anim-act-out",
+            "move-orbit",
+            "real-materials",
+            "focus-shallow",
+            "light-practical",
+            "story-reveal"
+          ]
+        },
+        {
+          "id": "lab-parkinson",
+          "title": "Ten-fold, a thousand-fold",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "The laboratory bench at midday: rows of small sample plates under a bench lamp, a screen with a long list of compounds.",
+          "motion": "A gloved hand slides a tray of plates away; the list on the screen shortens to a handful while a stack of used trays on the floor shrinks to one.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.1,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2024, machine learning sped up the first screening for Parkinson's drugs ten-fold and cut its cost a thousand-fold.",
+              "evidence": "They were able to speed up the initial screening process ten-fold and reduce the cost by a thousand-fold."
+            }
+          ],
+          "sound": "Plate seals peeling, a mechanical arm's whirr, a quiet bleep.",
+          "strategies": [
+            "anim-act-out",
+            "real-materials",
+            "light-practical",
+            "move-push-in",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "ward-data",
+          "title": "The data behind the tool",
+          "seconds": 14,
+          "tension": 0.35,
+          "picture": "A hospital ward corridor at shift change: lino floors, a trolley, a nurses' station under cold fluorescent light, and a printed chart pinned to a board.",
+          "motion": "A clinician reads a prediction on a tablet and glances at the patient; the chart's printed rows ripple and a few of them smudge, as though the paper under them were damp.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.1,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "low-key",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "quoted",
+              "say": "Dozens of AI disease-prediction models were trained on dubious data",
+              "evidence": "Dozens of AI disease-prediction models were trained on dubious data"
+            },
+            {
+              "voice": "narrator",
+              "say": "So a 2026 Nature article warned, across 125 papers. Some tools reached patients. Harm was not clear.",
+              "evidence": "Evidence suggested some of the AI tools that were developed on unreliable data had been used on patients, although it was not clear if there were adverse outcomes."
+            }
+          ],
+          "sound": "Fluorescent buzz, a monitor beep out of rhythm, footsteps; the bed thins as the second line begins.",
+          "strategies": [
+            "voice-quoted",
+            "voice-evidence",
+            "real-imperfection",
+            "focus-rack",
+            "light-low-key",
+            "story-dramatic-irony"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noon",
+      "title": "Noon: it plays, proves and trades",
+      "purpose": "It widens the cast and plants the first unease about data, jobs and verification.",
+      "beats": [
+        {
+          "id": "chess-hall",
+          "title": "A match, long ago",
+          "seconds": 14,
+          "tension": 0.3,
+          "picture": "A hall of dark panelling and green baize on a quiet midday; two chairs at a chessboard under one lamp, one chair empty, a crowd's seats stacked behind.",
+          "motion": "A hand reaches across and moves a piece, then withdraws; the opposite side moves without a hand. A clock ticks on the human side only.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Games have tested AI's most advanced techniques since the 1950s. Deep Blue beat the reigning world chess champion, Garry Kasparov, on 11 May 1997.",
+              "evidence": "Deep Blue became the first computer chess-playing system to beat a reigning world chess champion, Garry Kasparov, on 11 May 1997."
+            }
+          ],
+          "sound": "A lone clock, a hush; one piece set down on wood.",
+          "strategies": [
+            "light-practical",
+            "real-materials",
+            "anim-one-at-a-time",
+            "voice-narrator",
+            "story-dramatic-irony"
+          ]
+        },
+        {
+          "id": "go-board",
+          "title": "A board with too many futures",
+          "seconds": 12,
+          "tension": 0.35,
+          "picture": "A Go parlour with a kaya board, bowls of black and white stones, paper screens, a single tall window. The grid fills.",
+          "motion": "Stones are placed one at a time; at the fifth game a hand lifts to rest at the edge of the board and does not move.",
+          "shot": {
+            "size": "close",
+            "angle": "top",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.3,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In March 2016 AlphaGo won four of five games against the Go champion Lee Sedol, then beat Ke Jie in 2017.",
+              "evidence": "In March 2016, AlphaGo won 4 out of 5 games of Go in a match with Go champion Lee Sedol"
+            }
+          ],
+          "sound": "Stones clicking on wood; the click rhythm slows and stops.",
+          "strategies": [
+            "angle-top",
+            "move-push-in",
+            "real-materials",
+            "anim-one-at-a-time",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "arcade-wide",
+          "title": "Games with no board",
+          "seconds": 14,
+          "tension": 0.3,
+          "picture": "A wide room of cabinets and simulator seats with a cockpit rig, a handful of screens showing different games; late-night glow in daytime.",
+          "motion": "On four screens at once something plays without hands: a racing car takes a corner, a strategy map spreads, a character walks an unseen world.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "glide",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "normal",
+            "grade": "gpu",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2021 an agent beat four of the world's best Gran Turismo drivers. In 2024, SIMA played nine unseen open-world games.",
+              "evidence": "In 2021, an AI agent competed in a PlayStation Gran Turismo competition, winning against four of the world's best Gran Turismo drivers using deep reinforcement learning."
+            }
+          ],
+          "sound": "Cabinet hum, engine whine fading in and out; a soft chime for each machine, four in all.",
+          "strategies": [
+            "anim-true-counts",
+            "anim-flow",
+            "real-scale",
+            "lens-wide",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "maths-office",
+          "title": "Chalk and proof",
+          "seconds": 14,
+          "tension": 0.33,
+          "picture": "A mathematician's office: blackboard dense with chalk, a heavy desk lamp, stacked journals, a radiator under a window with frost at the corner.",
+          "motion": "A person writes an equation on the board and steps back; chalk dust drifts through the lamplight. A second line appears on the board, in chalk, with nobody holding it.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "orbit",
+            "orbit": 3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2025 Gemini Deep Think reached gold-medal results at the International Math Olympiad.",
+              "evidence": "The experimental model Gemini Deep Think accepts natural language prompts directly and achieved gold medal results in the International Math Olympiad of 2025."
+            }
+          ],
+          "sound": "Chalk scratch, radiator tick; the second chalk line is heard with no hand.",
+          "strategies": [
+            "anim-act-out",
+            "real-imperfection",
+            "light-practical",
+            "light-shaft",
+            "move-orbit"
+          ]
+        },
+        {
+          "id": "maths-letter",
+          "title": "A request to the profession",
+          "seconds": 10,
+          "tension": 0.38,
+          "picture": "The same office later, the board half wiped, a typed statement lying on the desk beneath the lamp.",
+          "motion": "A thumb turns the page toward the lamp; the signatures run down its margin; the lamp is switched off, then on again.",
+          "shot": {
+            "size": "insert",
+            "angle": "top",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In June 2026, an international group of mathematicians called on the profession to disclose the use of AI and to uphold peer review.",
+              "evidence": "In June 2026, an international group of mathematicians published a statement calling on mathematicians, professional organizations, and policymakers to disclose the use of AI, uphold peer review, and protect the openness and values of the discipline."
+            }
+          ],
+          "sound": "Paper under a thumb; the radiator stops.",
+          "strategies": [
+            "size-insert",
+            "focus-shallow",
+            "voice-narrator",
+            "real-materials",
+            "story-dramatic-irony"
+          ]
+        },
+        {
+          "id": "trading-floor",
+          "title": "The trading floor",
+          "seconds": 14,
+          "tension": 0.4,
+          "picture": "A trading floor in the afternoon: long banks of desks, double rows of screens, paper cups, a wall clock, glass offices on a mezzanine. About thirty chairs, half of them empty.",
+          "motion": "Screens scroll in amber and green; every few seconds a desk's screen settles without a hand, and a chair is pushed in by a departing figure.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.6,
+            "lens": "long",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "quoted",
+              "say": "the deployment of AI tools will simply further automatise things: destroying tens of thousands of jobs in banking",
+              "evidence": "the deployment of AI tools will simply further automatise things: destroying tens of thousands of jobs in banking"
+            },
+            {
+              "voice": "narrator",
+              "say": "A forum director's view; he adds it may be too early for new products.",
+              "evidence": "it may be too early to see the emergence of highly innovative AI-informed financial products and services"
+            }
+          ],
+          "sound": "Low floor chatter thinning out; a phone ringing unanswered; the HVAC.",
+          "strategies": [
+            "voice-quoted",
+            "voice-evidence",
+            "real-scale",
+            "move-pull-out",
+            "angle-high",
+            "story-dramatic-irony"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dusk",
+      "title": "Dusk: the lights it leaves on",
+      "purpose": "It shows the costs and risks while the day grows dark.",
+      "beats": [
+        {
+          "id": "court",
+          "title": "The citation that was never there",
+          "seconds": 12,
+          "tension": 0.4,
+          "picture": "A stone courthouse corridor: worn marble steps, benches, tall doors, a lawyer's briefcase on the floor beside a stack of printed filings.",
+          "motion": "A judge's hand turns a filing's pages, stops at one citation and puts a finger under it; a clerk searches a shelf of law reports and finds nothing.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.25,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "By 2026, judges had issued sanctions, and bar associations warnings, over court filings containing case citations that AI tools had hallucinated.",
+              "evidence": "By 2026, judges had issued sanctions and bar associations had issued warnings due to attorney submissions to the courts containing fabricated case law citations hallucinated by AI tools."
+            }
+          ],
+          "sound": "A courthouse echo; one door closing far away.",
+          "strategies": [
+            "real-materials",
+            "focus-shallow",
+            "light-low-key",
+            "voice-narrator",
+            "anim-act-out"
+          ]
+        },
+        {
+          "id": "campaign",
+          "title": "A speech in many tongues",
+          "seconds": 10,
+          "tension": 0.42,
+          "picture": "A campaign hall after dark: folding chairs, banners, a lectern, a printed placard stack, a projector.",
+          "motion": "A speaker at the lectern talks; on the wall behind, the projected speech is translated into one language after another, each line appearing in a different script.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "boom",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "During the 2024 Indian elections, US$50 million was spent on authorised AI-generated content, including translations of speeches into local languages.",
+              "evidence": "During the 2024 Indian elections, US$50 million was spent on authorised AI-generated content"
+            }
+          ],
+          "sound": "A room's applause; the speaker's voice fades beneath a murmur.",
+          "strategies": [
+            "real-scale",
+            "lens-wide",
+            "voice-narrator",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "generative-studio",
+          "title": "Something new is made",
+          "seconds": 14,
+          "tension": 0.45,
+          "picture": "A print-and-design studio crowded with trestles: papers, paint pots, scissors, a drawing tablet and a sound desk; a tall north window.",
+          "motion": "Words are typed on a screen; a picture develops from noise into a finished image, then a paragraph, then a few seconds of video and a piece of music, all from the one sentence.",
+          "shot": {
+            "size": "medium",
+            "angle": "tilted",
+            "move": "orbit",
+            "orbit": 4,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "high-key",
+            "grade": "boom",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Generative AI uses models to make text, images, video, audio and code. Many can produce incorrect answers, called hallucinations.",
+              "evidence": "Generative AI models can produce incorrect answers or \"hallucinations.\""
+            }
+          ],
+          "sound": "Studio quiet with a soft bed under; each result arrives with a distinct tone.",
+          "strategies": [
+            "anim-act-out",
+            "focus-rack",
+            "real-materials",
+            "light-high-key",
+            "voice-narrator",
+            "story-reveal"
+          ]
+        },
+        {
+          "id": "data-hall",
+          "title": "Where it lives",
+          "seconds": 14,
+          "tension": 0.48,
+          "picture": "The data hall at the edge of the city: rows of black racks under a low ceiling, cold aisles, cable trays, a floor of perforated tiles, a hose coupling dripping.",
+          "motion": "The camera moves between racks; fans spin, a drop of water forms on the coupling and falls. Outside, a cooling tower lets off vapour into the dusk.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "follow",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Many generative systems depend on large data centers: electronic waste, fresh water for cooling, and rising energy use.",
+              "evidence": "Many generative AI systems are reliant on large-scale data centers, whose environmental impacts include electronic waste, consumption of fresh water for cooling, and high energy consumption that is estimated to be growing steadily."
+            }
+          ],
+          "sound": "A dense fan roar; water drips distinctly.",
+          "strategies": [
+            "angle-low",
+            "real-scale",
+            "real-materials",
+            "haze-depth",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "ops-room",
+          "title": "A quiet room",
+          "seconds": 12,
+          "tension": 0.5,
+          "picture": "A dim operations room at dusk: a large paper map table, headsets hung on chairs, wall screens dark, a coffee mug left on a desk. No person is shown.",
+          "motion": "A cursor moves over the map alone while the room's lamps stay still; a stack of papers shifts as a printer finishes a page.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.05,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "shadow",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Military AI is being used to improve command, communications and sensors, and it has been used in operations in Iraq, Syria, Israel and Ukraine.",
+              "evidence": "AI has been used in military operations in Iraq, Syria, Israel and Ukraine."
+            }
+          ],
+          "sound": "A low room tone; no music.",
+          "strategies": [
+            "light-low-key",
+            "voice-under-picture",
+            "real-materials",
+            "size-medium",
+            "sound-drop",
+            "story-withheld"
+          ]
+        },
+        {
+          "id": "dark-window",
+          "title": "The intimate window",
+          "seconds": 6,
+          "tension": 0.45,
+          "picture": "A dark apartment window at night from the street, the curtains drawn, a single lamp behind.",
+          "motion": "Nothing moves except a lamp being switched off.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "shadow",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The chapter also records intimate uses, and the ethical and legal concern.",
+              "evidence": "raising significant ethical and legal concerns"
+            }
+          ],
+          "sound": "Street silence and a distant car.",
+          "strategies": [
+            "voice-narrator",
+            "light-low-key",
+            "story-withheld"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "night",
+      "title": "Night: from tool to actor",
+      "purpose": "It turns the tool into an actor and forks one task across the city until everything acts at once.",
+      "beats": [
+        {
+          "id": "agent-definition",
+          "title": "From a tool to an actor",
+          "seconds": 14,
+          "tension": 0.55,
+          "picture": "The kitchen again at nightfall, the same table. The phone leans against the bowl, a dinner plate beside it; the apartment's window shows the lit city.",
+          "motion": "A person speaks a single sentence to the phone and turns away to wash a plate. The phone's screen stays lit, working, without them.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.2,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Then comes the agent: software designed to perceive its environment, make decisions, and take actions on its own, toward a goal.",
+              "evidence": "AI agents are software entities designed to perceive their environment, make decisions, and take actions autonomously to achieve specific goals."
+            }
+          ],
+          "sound": "Water running, a plate on a rack; the room tone sinks.",
+          "strategies": [
+            "story-ticking-clock",
+            "anim-anticipation",
+            "voice-narrator",
+            "real-materials",
+            "light-practical",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "agent-limits",
+          "title": "What an agent cannot do",
+          "seconds": 12,
+          "tension": 0.5,
+          "picture": "A tall window, the apartment block's windows each lit a different warm yellow, the street below empty.",
+          "motion": "The phone's light dims; a thin line of a notebook page on the table is read: a boundary is drawn around the phone.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "It has limits. It stays within its defined scope, and has finite memory and processing.",
+              "evidence": "they are restricted to performing tasks within their defined scope and have finite memory and processing capabilities"
+            }
+          ],
+          "sound": "A distant tram; a clock somewhere.",
+          "strategies": [
+            "story-false-summit",
+            "voice-narrator",
+            "light-practical",
+            "sound-bed"
+          ]
+        },
+        {
+          "id": "agent-learns",
+          "title": "It learns",
+          "seconds": 10,
+          "tension": 0.6,
+          "picture": "The same phone, closer, its screen a faint reflection of the person's face asleep in the armchair behind.",
+          "motion": "Each time the screen takes an action it gets slightly quicker; a row of tiny results on the screen shortens.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.1,
+            "endZoom": 1.35,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Many agents learn: they improve with experience or training.",
+              "evidence": "Many AI agents incorporate learning algorithms, enabling them to improve their performance over time through experience or training."
+            }
+          ],
+          "sound": "The room tone tightens; a pulse enters.",
+          "strategies": [
+            "voice-narrator",
+            "move-push-in",
+            "sound-rise",
+            "light-low-key"
+          ]
+        },
+        {
+          "id": "one-task",
+          "title": "One sentence",
+          "seconds": 10,
+          "tension": 0.65,
+          "picture": "The phone alone in a dark kitchen, its glass a pool of light on the table. Behind it, through the window, the whole city.",
+          "motion": "The screen shows one line. A pulse of light leaves the phone through the window.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The pulse enters, steady, and the city's far hum below it.",
+          "strategies": [
+            "story-ticking-clock",
+            "voice-silence",
+            "size-insert",
+            "sound-rise",
+            "story-withheld"
+          ]
+        },
+        {
+          "id": "fork-assistants",
+          "title": "One: a voice answers",
+          "seconds": 6,
+          "tension": 0.7,
+          "picture": "The apartment's hallway, a smart speaker on a shelf among coats and keys.",
+          "motion": "The speaker's ring lights; a coat sways; a front door unlocks.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Virtual assistants.",
+              "evidence": "AI agents are used in various applications, including virtual assistants, chatbots, autonomous vehicles, game-playing systems, and industrial robotics."
+            }
+          ],
+          "sound": "The pulse hits each building as a single note; the notes stack.",
+          "strategies": [
+            "anim-flow",
+            "anim-true-counts",
+            "sound-rise",
+            "voice-narrator",
+            "time-shot-rhythm"
+          ]
+        },
+        {
+          "id": "fork-chatbots",
+          "title": "Two: a screen replies",
+          "seconds": 5,
+          "tension": 0.75,
+          "picture": "A night-shift help-desk office: eight desks, one lit screen.",
+          "motion": "Eight chairs empty; one screen types a reply.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Chatbots.",
+              "evidence": "AI agents are used in various applications, including virtual assistants, chatbots, autonomous vehicles, game-playing systems, and industrial robotics."
+            }
+          ],
+          "sound": "The pulse hits each building as a single note; the notes stack.",
+          "strategies": [
+            "anim-flow",
+            "anim-true-counts",
+            "sound-rise",
+            "voice-narrator",
+            "time-shot-rhythm"
+          ]
+        },
+        {
+          "id": "fork-vehicles",
+          "title": "Three: a car moves",
+          "seconds": 5,
+          "tension": 0.8,
+          "picture": "A rain-slick street, a single car at a crossing, no driver's hands on the wheel.",
+          "motion": "The car's wheel turns as it takes the corner and a pedestrian stands aside.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "follow",
+            "zoom": 0.9,
+            "lens": "long",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Autonomous vehicles.",
+              "evidence": "AI agents are used in various applications, including virtual assistants, chatbots, autonomous vehicles, game-playing systems, and industrial robotics."
+            }
+          ],
+          "sound": "The pulse hits each building as a single note; the notes stack.",
+          "strategies": [
+            "anim-flow",
+            "anim-true-counts",
+            "sound-rise",
+            "voice-narrator",
+            "time-shot-rhythm"
+          ]
+        },
+        {
+          "id": "fork-games",
+          "title": "Four: a game plays",
+          "seconds": 4,
+          "tension": 0.85,
+          "picture": "The arcade, a single seat, the screen racing.",
+          "motion": "The car on screen overtakes four others while the seat stays empty.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Game-playing systems.",
+              "evidence": "AI agents are used in various applications, including virtual assistants, chatbots, autonomous vehicles, game-playing systems, and industrial robotics."
+            }
+          ],
+          "sound": "The pulse hits each building as a single note; the notes stack.",
+          "strategies": [
+            "anim-flow",
+            "anim-true-counts",
+            "sound-rise",
+            "voice-narrator",
+            "time-shot-rhythm"
+          ]
+        },
+        {
+          "id": "fork-robots",
+          "title": "Five: a machine works",
+          "seconds": 4,
+          "tension": 0.9,
+          "picture": "A night-time warehouse with a loading dock and a mobile robot among shelf racks; a delivery truck's tail-lights.",
+          "motion": "The mobile robot rolls to a rack, lifts a parcel, and carries it to the truck.",
+          "shot": {
+            "size": "wide",
+            "angle": "tilted",
+            "move": "follow",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Industrial robotics.",
+              "evidence": "AI agents are used in various applications, including virtual assistants, chatbots, autonomous vehicles, game-playing systems, and industrial robotics."
+            }
+          ],
+          "sound": "The pulse hits each building as a single note; the notes stack.",
+          "strategies": [
+            "anim-flow",
+            "anim-true-counts",
+            "sound-rise",
+            "voice-narrator",
+            "time-shot-rhythm"
+          ]
+        },
+        {
+          "id": "all-at-once",
+          "title": "All at once",
+          "seconds": 4,
+          "tension": 1.0,
+          "picture": "The whole city from the hillside at night, as in the opening: five lit windows and one lit street across it, the sky behind them still.",
+          "motion": "Five things act at once: the speaker, the screen, the car, the game seat and the warehouse robot. Light travels between them along streets and cables, then every window brightens together.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.4,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "boom",
+            "matte": "scope",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Perceive. Decide. Act. All at once.",
+              "evidence": "perceive their environment, make decisions, and take actions autonomously"
+            }
+          ],
+          "sound": "Every pulse lands in the same bar: a deep chord, then everything cut to silence.",
+          "strategies": [
+            "story-reveal",
+            "size-epic",
+            "move-pull-out",
+            "matte-scope",
+            "anim-flow",
+            "anim-true-counts",
+            "sound-hit",
+            "voice-narrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "title": "The next morning",
+      "purpose": "It holds still, then returns to the first image with the question changed.",
+      "beats": [
+        {
+          "id": "held-breath",
+          "title": "The held breath",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "The same hillside viewpoint held, the five lit windows glowing steadily against the night; fog moves slowly in the river bend.",
+          "motion": "Nothing acts. The light holds. A single streetlight flickers once.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "hold",
+            "zoom": 0.5,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "fade-black"
+          },
+          "narration": [],
+          "sound": "Silence, a single low room tone, no music.",
+          "strategies": [
+            "time-held-breath",
+            "voice-silence",
+            "sound-drop",
+            "story-withheld"
+          ]
+        },
+        {
+          "id": "after-evidence",
+          "title": "The part that is still human",
+          "seconds": 16,
+          "tension": 0.25,
+          "picture": "The empty kitchen, the plate on the rack, a note on the fridge under the child's drawing; the phone dark on the table.",
+          "motion": "A kettle is switched on by hand; the phone's screen lights once, with a morning's first result.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "horizon",
+            "transition": "fade-white"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2017, one in five companies said they had incorporated AI in some offerings or processes.",
+              "evidence": "In a 2017 survey, one in five companies reported having incorporated \"AI\" in some offerings or processes."
+            }
+          ],
+          "sound": "Kitchen quiet, a kettle; a pale light.",
+          "strategies": [
+            "voice-narrator",
+            "real-materials",
+            "light-practical",
+            "story-callback"
+          ]
+        },
+        {
+          "id": "quiet-city",
+          "title": "The city, unchanged",
+          "seconds": 6,
+          "tension": 0.2,
+          "picture": "Rooftops in blue light, the lit windows going out one by one.",
+          "motion": "Smoke from a chimney; the window lights go out.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "hold",
+            "lens": "long",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "fade-black"
+          },
+          "narration": [],
+          "sound": "Wind, a single bird.",
+          "strategies": [
+            "voice-silence",
+            "story-withheld",
+            "haze-depth"
+          ]
+        },
+        {
+          "id": "evacuation",
+          "title": "What it was also used for",
+          "seconds": 20,
+          "tension": 0.3,
+          "picture": "The dawn street again: a bus stop in cold light, a map on a station wall, a city that does not know what has been going on.",
+          "motion": "A crowd of ordinary morning commuters walk the same routes; a map on the wall lights the paths people take.",
+          "shot": {
+            "size": "wide",
+            "angle": "top",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.7,
+            "lens": "long",
+            "focus": "deep",
+            "light": "normal",
+            "grade": "horizon",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "AI has also been used to study how crowds move in an evacuation, from GPS, video and social media.",
+              "evidence": "AI has been used to investigate patterns in large-scale and small-scale evacuations using historical data from GPS, videos or social media."
+            }
+          ],
+          "sound": "Footsteps, a station announcement far off, morning birds.",
+          "strategies": [
+            "angle-top",
+            "real-scale",
+            "voice-narrator",
+            "move-pull-out"
+          ]
+        },
+        {
+          "id": "ending",
+          "title": "Where is it?",
+          "seconds": 24,
+          "tension": 0.15,
+          "picture": "Dawn over the same city from the same hillside, every building as it was at the start; the lit windows now just ordinary lights going off in the day.",
+          "motion": "The streetlights switch off along the avenue as at the start of the film. A baker's van crosses the bridge. The third-floor window lights again. The camera cranes up and settles.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.5,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "normal",
+            "grade": "horizon",
+            "transition": "fade-white"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Where is the AI? In most of the essential things this city does."
+            },
+            {
+              "voice": "narrator",
+              "say": "And in the last of them, it is beginning to act."
+            }
+          ],
+          "sound": "The dawn chorus returns; one soft note that does not resolve.",
+          "strategies": [
+            "story-callback",
+            "story-open-ending",
+            "size-epic",
+            "move-crane",
+            "grade-era",
+            "voice-narrator"
+          ]
+        }
+      ]
+    }
+  ],
+  "climax": "all-at-once",
+  "short": {
+    "from": "fork-assistants",
+    "to": "held-breath",
+    "note": "The five forks and the pull-out stand on one centre line in 9:16: each action is a vertical stack of the speaker, the screen, the car, the game seat and the robot, with the city rising behind; the epic pull-out reads naturally in a tall frame."
+  },
+  "facts": [
+    {
+      "claim": "AI-assisted software development and chatbots",
+      "note": "The chapter gives these two sections no text of their own; the film shows them in pictures and makes no claim about them beyond the chatbot names listed under generative AI."
+    },
+    {
+      "claim": "Dubious data in medical prediction models",
+      "note": "The chapter says it was not clear whether there were adverse outcomes; the narration says so."
+    },
+    {
+      "claim": "Mathematics claims of September and November 2026",
+      "note": "The chapter reports an announced counter-example and a released Claude-assisted proof of the Riemann hypothesis; neither is narrated as verified. The film narrates only the 2025 Olympiad gold and the June 2026 statement."
+    },
+    {
+      "claim": "Finance",
+      "note": "The chapter holds only one director's opinion; it is told as his view in his quoted words and the film does not say that jobs have been lost."
+    },
+    {
+      "claim": "Military",
+      "note": "Kept sober: no weapons or harm are shown; the narration states only that it has been used in the four named places."
+    },
+    {
+      "claim": "Sexuality",
+      "note": "One neutral line about ethical and legal concern, no imagery."
+    },
+    {
+      "claim": "The agent fork",
+      "note": "The five applications are the chapter's own list for AI agents; the film does not claim any one task actually splits that way."
+    }
+  ],
+  "credit": "Adapted from “Artificial intelligence”, Wikipedia, revision 1388322894 (27 November 2026), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)."
+}

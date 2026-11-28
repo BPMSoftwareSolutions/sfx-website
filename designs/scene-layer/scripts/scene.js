@@ -371,7 +371,7 @@ const gestures = (engine, host, touched, tapped, hovered, pressed) => {
 /* ---------------------------------------------------------------- the scene */
 class Scene extends GL {
 	constructor(canvas, host, artwork, hooks) {
-		super(canvas, host, { palette: P, lighting: SP.lighting, camera: SP.camera, controls: SP.controls }, { onLost: hooks.onLost });
+		super(canvas, host, { palette: P, lighting: SP.lighting, camera: SP.camera, controls: SP.controls, sky: SP.sky }, { onLost: hooks.onLost });
 		this.hooks = hooks;
 		this.things = new Map(SC.things.map((t) => [t.id, t]));
 		// Each link drawn as its own show and route say, else the scene's arrows, else the layer's; the viewer may put them all away.

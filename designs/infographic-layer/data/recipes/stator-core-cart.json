@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "stator-core-cart",
+  "description": "A steel rolling rack of stacked stator cores, slotted lamination rings standing on edge in a row. Cut from the Motorworks night shift; cut by its left edge.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [0, 360],
+    "cut": {
+      "object": [0, 2, 248, 154],
+      "edge": {
+        "radius": 3
+      },
+      "subtract": [
+        [[0, 148], [90, 148], [90, 158], [0, 158]]
+      ]
+    }
+  },
+  "document": {
+    "width": 250,
+    "height": 158,
+    "background": "transparent"
+  },
+  "ops": []
+}

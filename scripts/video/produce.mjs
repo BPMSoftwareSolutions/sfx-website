@@ -31,7 +31,7 @@ async function validatedDelivery(dir, key) {
   return receipt;
 }
 
-async function openCapture({ scene, edition, profile }, chain) {
+async function openCapture({ scene, edition, profile, card }, chain) {
   let server, browser;
   try {
     server = await start(0, scene);
@@ -47,7 +47,7 @@ async function openCapture({ scene, edition, profile }, chain) {
     await page.goto(server.url + 'scenes/' + encodeURIComponent(scene.id) + '?t=0');
     if (!(await page.until("Boolean(document.querySelector('[data-sl-ready]'))", 120000)))
       throw new Error('Scene did not become ready. ' + page.errors.join('\n'));
-    const config = { ...profile, selections: edition.choices ?? {} };
+    const config = { ...profile, selections: edition.choices ?? {}, card };
     const source = await page.evaluate('(' + recorder.toString() + ')(' + JSON.stringify(config) + ')');
     return {
       page,
@@ -78,9 +78,14 @@ async function scout(plan, times, out = path.join(local, 'scouts')) {
   const dir = fs.mkdtempSync(path.join(dest, 'scout-'));
   const capture = await openCapture(plan, toolchain(false));
   try {
+    // Each still stands at its own second, which the title card's clock reads as the film's (before any voice hold stretches the film).
     for (const at of times) {
-      const spans = [{ from: at, to: at + 1, start: 0, end: 1 }];
-      const bytes = await capture.page.evaluate('window.captureSceneSegment(0,1,' + JSON.stringify(spans) + ')');
+      const frame = Math.round(at * plan.profile.fps),
+        start = frame / plan.profile.fps;
+      const spans = [{ from: at, to: at + 1, start, end: start + 1 }];
+      const bytes = await capture.page.evaluate(
+        'window.captureSceneSegment(' + frame + ',' + (frame + 1) + ',' + JSON.stringify(spans) + ')'
+      );
       if (capture.page.errors.length) throw new Error(capture.page.errors.join('\n'));
       run('ffmpeg', ['-v', 'error', '-f', 'h264', '-i', 'pipe:0', '-frames:v', '1', '-y', path.join(dir, at + 's.png')], {
         input: Buffer.from(bytes, 'base64')
@@ -96,7 +101,7 @@ export async function produce(
   plan,
   { out = path.join(local, 'output'), work = path.join(local, 'cache'), retake, speechDir } = {}
 ) {
-  const { scene, edition, profile, ranges, layer } = plan;
+  const { scene, edition, profile, ranges, layer, card } = plan;
   const spoken = edition.narration.mode === 'spoken';
   const chain = toolchain(spoken);
   requireEncoders(profile, spoken);
@@ -126,7 +131,8 @@ export async function produce(
           edition.choices ?? {},
           mix.spans,
           chain.versions.chrome,
-          process.platform
+          process.platform,
+          card
         ])
       );
     // The served scene includes resolved catalogs, GLB/artwork content digests and tracks. Hash the actual player and styles as well.

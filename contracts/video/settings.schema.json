@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/video/settings/v1.json",
+  "$id": "https://www.sidefx.io/contracts/video/settings/v2.json",
   "title": "Local video production policy",
   "type": "object", "additionalProperties": false,
-  "required": ["$schema","segmentSeconds","audio","captions"],
+  "required": ["$schema","segmentSeconds","audio","captions","titleCard"],
   "properties": {
     "$schema": { "type": "string" },
     "segmentSeconds": { "type": "integer", "minimum": 1 },
@@ -14,6 +14,33 @@
     "captions": {
       "type": "object", "additionalProperties": false, "required": ["lineWidth","pauseSeconds","silenceDb"],
       "properties": { "lineWidth": { "type": "integer", "minimum": 1 }, "pauseSeconds": { "type": "number", "exclusiveMinimum": 0 }, "silenceDb": { "type": "number", "maximum": 0 } }
+    },
+    "titleCard": {
+      "type": "object", "additionalProperties": false, "required": ["at", "mark", "font", "name", "heading", "subtitle", "gap", "scrim", "shadow"],
+      "description": "The house style of an edition's title card, laid over the picture as each frame is captured. Sizes are shares of the frame's height, so a portrait and a landscape edition hold the same proportions. The mark, the typeface and the site's name are the site's own, read where the site keeps them.",
+      "properties": {
+        "at": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "Where the card's middle stands, as shares of the frame's width and height from its top left: in the open sky of the opening shot, clear of what it shows." },
+        "mark": { "type": "object", "additionalProperties": false, "required": ["src", "size"], "properties": {
+          "src": { "$ref": "#/$defs/file", "description": "The site's mark, an SVG in the repository." }, "size": { "$ref": "#/$defs/share" } } },
+        "font": { "type": "object", "additionalProperties": false, "required": ["family", "src"], "properties": {
+          "family": { "type": "string", "minLength": 1 }, "src": { "$ref": "#/$defs/file", "description": "The site's typeface, a WOFF2 in the repository." } } },
+        "name": { "$ref": "#/$defs/type", "description": "The site's name, beside its mark." },
+        "heading": { "$ref": "#/$defs/type" },
+        "subtitle": { "$ref": "#/$defs/type" },
+        "gap": { "$ref": "#/$defs/share", "description": "The space between the card's rows." },
+        "scrim": { "type": "object", "additionalProperties": false, "required": ["color", "opacity", "reach"], "description": "A soft shade behind the card, darkest at its middle, so the words read over any picture.", "properties": {
+          "color": { "$ref": "#/$defs/color" }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "reach": { "$ref": "#/$defs/share", "description": "How far the shade reaches from the card's middle." } } },
+        "shadow": { "type": "object", "additionalProperties": false, "required": ["color", "blur"], "properties": {
+          "color": { "$ref": "#/$defs/color" }, "blur": { "$ref": "#/$defs/share" } } }
+      }
     }
+  },
+  "$defs": {
+    "share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "file": { "type": "string", "pattern": "^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$" },
+    "type": { "type": "object", "additionalProperties": false, "required": ["size", "weight", "tracking", "color"], "properties": {
+      "size": { "$ref": "#/$defs/share" }, "weight": { "type": "integer", "minimum": 100, "maximum": 900 },
+      "tracking": { "type": "number", "minimum": -0.2, "maximum": 1, "description": "Letter spacing, in ems." }, "color": { "$ref": "#/$defs/color" } } }
   }
 }

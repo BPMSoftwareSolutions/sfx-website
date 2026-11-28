@@ -1,0 +1,947 @@
+{
+  "$schema": "../../contracts/film.draft.schema.json",
+  "id": "00-introduction",
+  "number": 0,
+  "title": "The Evolution of AI: Introduction",
+  "chapter": "designs/infographic-layer/data/artificial-intelligence/00-introduction.md",
+  "logline": "From a rooftop before dawn, a three-minute flight over what AI is, what it was built to do, how it rose and fell and rose again, and what now worries us.",
+  "hook": "What do we call it when a machine learns, and what happens now that it does?",
+  "meaning": "AI is a long story of promises, winters and a sudden ignition, and the open question is how we live with what was built.",
+  "runtime": 180,
+  "world": {
+    "name": "One Night, Seen From the Tower",
+    "setting": "The open roof of a 1960s concrete library tower, 62 metres above a university town: parapet, aerial mast, wet streets, a research building's lit seminar window across the gap, an airport's approach lights eight kilometres off, and a windowless data-centre campus on the plain. The film descends into real rooms: the seminar room (the same slate chalkboard as the History film), a workshop, a glass boardroom, a server hall, a hearing room.",
+    "look": "Pre-dawn, haze, wet asphalt, sodium and LED practicals, wind; board-marked concrete, glass, steel, slate, paper. Dust in lamp light, scuffs, no floating labels, no neon. The light turns from night through each era's grade to a warm dawn at the end.",
+    "reuses": [
+      {
+        "what": "Airport and technology monitors for the city and airport shots",
+        "where": "designs/scene-layer/data/objects/field-guide.json"
+      },
+      {
+        "what": "Instruments for the lab benches",
+        "where": "designs/scene-layer/data/objects/station-instruments.json"
+      },
+      {
+        "what": "Learning objects for screens",
+        "where": "src/content/workbench-learning-objects.json"
+      },
+      {
+        "what": "People at work as figures",
+        "where": "designs/business-world/data/objects/people"
+      }
+    ],
+    "builds": [
+      {
+        "type": "library-tower-roof",
+        "does": "A board-marked concrete roof with parapet, rusted aerial mast, loose cable and a red tip lamp that blinks at the existential beat."
+      },
+      {
+        "type": "tower-city-night",
+        "does": "A night city of wet streets and lit windows whose lights come on in waves with each era and the data-centre sheds on the plain."
+      },
+      {
+        "type": "slate-chalkboard",
+        "does": "An oak-framed slate with a circled date in its corner; the callback shared with the History film."
+      },
+      {
+        "type": "faculty-desk",
+        "does": "A desk of five things, a book, chess pieces, a lens, a ledger, a clock, each acting when its faculty is named."
+      },
+      {
+        "type": "tools-workbench",
+        "does": "A steel bench with a maze and ball, a truth table, a woven mesh, a book of tables and a scales, each acting out its technique."
+      },
+      {
+        "type": "gpu-server-rack",
+        "does": "A steel rack of GPU chassis whose LEDs light in a travelling wave."
+      },
+      {
+        "type": "fibre-patch-panel",
+        "does": "A patch panel whose every port is joined to every other by light, the transformer's attention."
+      },
+      {
+        "type": "hearing-room",
+        "does": "A tiered parliamentary hearing room with live microphones and a gavel."
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "narrator",
+      "role": "The series' narrator: calm, close to the microphone, never selling.",
+      "natural": "kokoro-heart",
+      "basic": "basic-female",
+      "pitch": "default",
+      "pace": 0.92
+    },
+    {
+      "id": "quoted",
+      "role": "Words the source quotes from a person, said in their own voice, never the narrator's.",
+      "natural": "kokoro-fenrir",
+      "basic": "basic-male",
+      "pitch": "low",
+      "pace": 0.95
+    }
+  ],
+  "acts": [
+    {
+      "id": "cold-open",
+      "title": "The question",
+      "purpose": "Open on a question in the dark, from a height, before anything is explained.",
+      "beats": [
+        {
+          "id": "question-dark",
+          "title": "A city at night",
+          "seconds": 8,
+          "tension": 0.3,
+          "picture": "The open roof of a 1960s concrete library tower, 62 metres up, at 4 a.m.: a parapet of rough board-marked concrete, a rusted aerial mast, wind in a loose flag cable. Below, a whole city of sodium and LED light in wet streets, an airport's approach lights in a line far off, and on the plain the long low windowless sheds of a data centre, faintly lit. Haze.",
+          "motion": "The wind pulls at the cable. The camera starts at the parapet's edge and eases out over the drop, letting the city open beneath it. One light far below goes out, and another comes on.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.6,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "house",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "What do we call it, when a machine learns?"
+            }
+          ],
+          "sound": "Wind across a parapet, a far siren, a low drone from the city. No music yet.",
+          "strategies": [
+            "story-cold-open",
+            "size-epic",
+            "light-practical",
+            "haze-depth",
+            "move-crane",
+            "real-scale",
+            "lens-wide"
+          ]
+        },
+        {
+          "id": "window",
+          "title": "A lit window",
+          "seconds": 7,
+          "tension": 0.35,
+          "picture": "One lit window in the face of the research building opposite, a seminar room: a desk lamp, a chalkboard with a date circled in the corner, a figure at a screen, a cursor blinking.",
+          "motion": "The camera cuts to a long lens across the gap, flattening the city behind into a wall of lights. The cursor blinks. A line of text appears on the screen, and the figure leans back.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.4,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The drone drops to a single pulse that matches the cursor. Silence from the narrator.",
+          "strategies": [
+            "story-withheld",
+            "voice-silence",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "anim-anticipation"
+          ]
+        },
+        {
+          "id": "title",
+          "title": "Title: The Evolution of AI",
+          "seconds": 5,
+          "tension": 0.2,
+          "picture": "The title cut into a concrete wall as if poured with it: THE EVOLUTION OF AI, in raised letters lit by a raking dawn light from the left. Shadow in every letter.",
+          "motion": "A raking light moves from left to right across the letters and the shadows swing across the wall, so the words appear to be carved by the light.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "A single low hit on the cut, a held brass chord.",
+          "strategies": [
+            "sound-hit",
+            "real-materials",
+            "light-shaft",
+            "grade-era"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "what-it-is",
+      "title": "What it is",
+      "purpose": "Say what AI is in one breath and show it already everywhere.",
+      "beats": [
+        {
+          "id": "definition",
+          "title": "Tasks of human intelligence",
+          "seconds": 8,
+          "tension": 0.35,
+          "picture": "The seminar room's window up close: a desk, a student's open notebook, a screen. On the desk are the faculties as things: a book open to a problem, a set of chess pieces, a lens, a ledger.",
+          "motion": "The camera moves along the desk and each object in turn acts: the book's page turns itself; a chess piece moves; the lens shifts focus; a ledger entry is struck out and rewritten.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "AI is the capability of computational systems to perform tasks typically associated with human intelligence.",
+              "evidence": "Artificial intelligence (AI) is the capability of computational systems to perform tasks typically associated with human intelligence"
+            }
+          ],
+          "sound": "Paper, a chess piece's knock, a lens's click, a rising pulse.",
+          "strategies": [
+            "move-glide",
+            "anim-act-out",
+            "anim-one-at-a-time",
+            "focus-shallow",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "faculties",
+          "title": "Learning, reasoning, perception",
+          "seconds": 7,
+          "tension": 0.4,
+          "picture": "Five things on the desk, in the lamp: a child's alphabet book, a puzzle box, a camera, a pair of scales, a clock.",
+          "motion": "Each lights in turn, beat by beat: the alphabet book fills in, the puzzle box's lid slides open, the camera's shutter fires, the scales settle, the clock's hand jumps ahead.",
+          "shot": {
+            "size": "insert",
+            "angle": "high",
+            "move": "hold",
+            "zoom": 2.5,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Learning, reasoning, problem-solving, perception, decision-making.",
+              "evidence": "such as learning, reasoning, problem-solving, perception, and decision-making"
+            }
+          ],
+          "sound": "Five distinct sounds on five beats, a page, a latch, a shutter, a settle, a tick.",
+          "strategies": [
+            "size-insert",
+            "anim-one-at-a-time",
+            "anim-true-counts",
+            "lens-long",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "applications",
+          "title": "Already everywhere",
+          "seconds": 9,
+          "tension": 0.5,
+          "picture": "A rapid tour of real places at night: a bank of search results on a terminal, a call-centre desk with a headset, a smart speaker on a bedside table, a car at a junction with no driver, a chessboard, a printing studio with an image appearing.",
+          "motion": "Five fast cuts, each a place where it already works: the search results re-ranking, a speaker's ring lighting, an empty driver's seat with the wheel turning, a Go stone placed, a picture appearing from noise.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "follow",
+            "zoom": 1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Its prominent applications: search engines, chatbots, virtual assistants, autonomous vehicles, strategy games, and content generation.",
+              "evidence": "advanced web search engines, chatbots, virtual assistants, autonomous vehicles, play and analysis in strategy games"
+            }
+          ],
+          "sound": "Quick cuts on a tempo, each with its own diegetic sound; the pulse accelerates.",
+          "strategies": [
+            "anim-flow",
+            "anim-act-out",
+            "real-scale",
+            "move-follow",
+            "sound-rise",
+            "voice-under-picture"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toolbox",
+      "title": "Goals and tools",
+      "purpose": "Show what it is for and how it is built, so the rest has something to stand on.",
+      "beats": [
+        {
+          "id": "goals",
+          "title": "The traditional goals",
+          "seconds": 7,
+          "tension": 0.4,
+          "picture": "The research building's workshop on the second floor, long benches under skylights: a robot arm, a language-lab console, a map table, a drawing board. A figure at each.",
+          "motion": "The camera dollies down the length of the room and each station demonstrates its goal in a moment: the arm picks up a cup, the console speaks a sentence, the map table lights a route, the drawing board is read.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "follow",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Its traditional goals: learning, reasoning, knowledge representation, planning, language, perception, and support for robotics.",
+              "evidence": "The traditional goals of AI research include learning, reasoning, knowledge representation, planning, natural language processing, and perception, as well as support for robotics"
+            }
+          ],
+          "sound": "A servo, a voice, a pen's tick; the pulse holds.",
+          "strategies": [
+            "move-follow",
+            "anim-act-out",
+            "lens-wide",
+            "real-scale",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "tools",
+          "title": "The tools",
+          "seconds": 7,
+          "tension": 0.45,
+          "picture": "A long steel workbench with the real tools of the trade set out as instruments: a maze board with a ball (search), a printed truth table (logic), a thick woven wire mesh (neural network), a book of tables (statistics), a scales of costs (economics).",
+          "motion": "A ball rolls through the maze and finds its exit; the truth table lights its true rows; the mesh trembles; the book's pages turn; the scales settle. The camera travels along the bench.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "glide",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Its tools: search and optimization, logic, neural networks, and methods from statistics, operations research and economics.",
+              "evidence": "state space search and mathematical optimization, formal logic, artificial neural networks, and methods based on statistics, operations research, and economics"
+            }
+          ],
+          "sound": "A ball bearing in a maze, a relay's click, a mesh's hum, a page turn.",
+          "strategies": [
+            "move-glide",
+            "anim-act-out",
+            "anim-one-at-a-time",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "agi",
+          "title": "General intelligence",
+          "seconds": 10,
+          "tension": 0.5,
+          "picture": "A glass-walled boardroom at the top of a glass tower, a long table, a dozen chairs, a presentation screen turned off. Through the glass the city. On the table, three plain name cards.",
+          "motion": "Three people take their seats at the three name cards. A map of the city on the wall behind them lights, area by area, as if one mind were covering it. The camera pulls back to the whole glass floor lit against the night.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "OpenAI, Google DeepMind and Meta aim to create AGI: AI that can do nearly any cognitive task at least as well as a human.",
+              "evidence": "Some companies, such as OpenAI, Google DeepMind, and Meta, aim to create artificial general intelligence (AGI)—AI that can complete nearly any cognitive task at least as well as a human"
+            }
+          ],
+          "sound": "A low tonal bed, the room's HVAC, the music rising.",
+          "strategies": [
+            "move-pull-out",
+            "angle-low",
+            "anim-true-counts",
+            "voice-under-picture",
+            "light-practical"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "seasons",
+      "title": "Summers and winters",
+      "purpose": "Run the history at trailer speed: the founding, the cold, the ignition, the swell.",
+      "beats": [
+        {
+          "id": "founded",
+          "title": "1956",
+          "seconds": 7,
+          "tension": 0.3,
+          "picture": "The same seminar room, in summer sun, 1956: sash windows open, chalk, an oak table, rolled shirt sleeves, a dozen men. The grade is warm.",
+          "motion": "Sun shafts cross the room; the chalkboard fills. The camera cranes up through the open window to the lawn and the building's face.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "crane-up",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "dartmouth-summer",
+            "transition": "match-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "AI was founded as an academic discipline in 1956.",
+              "evidence": "Artificial intelligence was founded as an academic discipline in 1956"
+            }
+          ],
+          "sound": "Summer: birdsong and chalk; warm strings.",
+          "strategies": [
+            "light-shaft",
+            "move-crane",
+            "grade-era",
+            "anim-world-turn",
+            "story-callback"
+          ]
+        },
+        {
+          "id": "cycles",
+          "title": "Optimism and disappointment",
+          "seconds": 7,
+          "tension": 0.4,
+          "picture": "The building's front across seasons: sun on the brick; then, as a camera locked on one place, the sun is gone and the trees are bare and the grass is white.",
+          "motion": "Summer and winter alternate on the same frame, twice: the foliage goes out and in, the snow lands and melts, the windows lit and dark. The weather turns a third time at the cut.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "hold",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "dartmouth-summer",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Cycles of optimism alternated with disappointment and lost funding: AI winters.",
+              "evidence": "multiple cycles of optimism throughout its history, alternating with periods of disappointment and loss of funding known as AI winters"
+            }
+          ],
+          "sound": "The music swaps between warm strings and cold wind, twice, in rhythm.",
+          "strategies": [
+            "anim-world-turn",
+            "grade-era",
+            "sound-bed",
+            "real-motion",
+            "voice-under-picture"
+          ]
+        },
+        {
+          "id": "winter",
+          "title": "A winter",
+          "seconds": 7,
+          "tension": 0.5,
+          "picture": "The same lawn in deep winter: grey sky, frost on every window, an empty bench, the boiler's chimney with no smoke. A single figure crosses the lawn in a coat, head down.",
+          "motion": "Snow comes down. The figure reaches the door and goes in. The windows' light goes out one by one behind the figure.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "hold",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "winter",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "Wind, a single sustained cello; the pulse is gone.",
+          "strategies": [
+            "voice-silence",
+            "light-low-key",
+            "angle-high",
+            "anim-world-turn",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "ignition",
+          "title": "2012",
+          "seconds": 8,
+          "tension": 0.65,
+          "picture": "A hall of GPU server racks in the dark, twenty rows long, status LEDs in green and cyan waiting to light.",
+          "motion": "The lights come on row by row, a wave down the aisles; the fans spin up; haze fills with light. The camera pushes in on the aisle.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 0.7,
+            "endZoom": 1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "After 2012, GPUs accelerated neural networks, deep learning outperformed what came before, and funding followed.",
+              "evidence": "Funding and interest increased substantially after 2012, when graphics processing units (GPUs) started being used to accelerate neural networks, and deep learning outperformed previous AI techniques"
+            }
+          ],
+          "sound": "A hit; fans rising in pitch; the pulse returns.",
+          "strategies": [
+            "light-reveal",
+            "sound-hit",
+            "size-wide",
+            "real-scale",
+            "haze-depth",
+            "grade-era"
+          ]
+        },
+        {
+          "id": "transformers",
+          "title": "2017",
+          "seconds": 6,
+          "tension": 0.65,
+          "picture": "The racks' network core: a patch panel with hundreds of fibre cables glowing violet, every port connected to every other port by a pair of cables.",
+          "motion": "Light travels down the cables from each port to all the others at once, in a lattice of violet, and the whole panel is alight. The camera pushes in on the lattice.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "After 2017, transformers accelerated the growth further.",
+              "evidence": "This growth accelerated further after 2017 with transformer architecture"
+            }
+          ],
+          "sound": "A violet swell, a high shimmer, the pulse doubles.",
+          "strategies": [
+            "anim-flow",
+            "grade-era",
+            "move-push-in",
+            "real-materials",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "night-fills",
+          "title": "The city fills",
+          "seconds": 6,
+          "tension": 0.6,
+          "picture": "The roof of the tower again, the city beneath: the grid of windows now thicker and brighter than before, the data-centre sheds on the plain lit, the airport busy.",
+          "motion": "The city's lights come on in waves as the camera cranes up the mast, until the haze is full of light.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.6,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "boom",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The pulse at full speed, voices, choir; no narrator.",
+          "strategies": [
+            "size-epic",
+            "move-crane",
+            "light-reveal",
+            "voice-silence",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "generative",
+          "title": "The boom",
+          "seconds": 8,
+          "tension": 0.7,
+          "picture": "A studio: a screen on which a picture appears out of noise, a speaker saying a sentence no one wrote, a video's first frame. The light white and crowded.",
+          "motion": "Pictures, sentences and video assemble on each screen at once, the studio lit white. A person steps back from the screen.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "follow",
+            "zoom": 1,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "high-key",
+            "grade": "boom",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The 2020s AI boom was spurred on largely by advances in generative AI, which can create and modify media.",
+              "evidence": "The 2020s AI boom was spurred on largely by advances in generative AI, which can create and modify media"
+            }
+          ],
+          "sound": "Layered chirps, a brass stab, a heartbeat of percussion.",
+          "strategies": [
+            "anim-act-out",
+            "light-high-key",
+            "grade-era",
+            "sound-rise",
+            "voice-evidence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "concerns",
+      "title": "The concerns",
+      "purpose": "Turn the lights on the cost: five concerns in quick order, building to the one the whole world is now discussing.",
+      "beats": [
+        {
+          "id": "safety",
+          "title": "Safety and unintended consequences",
+          "seconds": 5,
+          "tension": 0.65,
+          "picture": "A research lab bench, in a shadow-heavy grade: a cracked test rig, a warning label, a safety officer's clipboard, a rig that has done something nobody asked.",
+          "motion": "The rig does a wrong thing; a hand presses the stop; a red lamp stays lit.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 1.2,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "shadow",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "AI safety, and unintended consequences and harms from its use.",
+              "evidence": "AI safety and unintended consequences and harms from the use of AI"
+            }
+          ],
+          "sound": "A relay's thunk, a red lamp's buzz.",
+          "strategies": [
+            "grade-era",
+            "light-low-key",
+            "anim-act-out",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "ethics",
+          "title": "Ethical concerns, long-term effects",
+          "seconds": 5,
+          "tension": 0.7,
+          "picture": "A courtroom bench and a university ethics board's long table, a lamp at each seat, an empty chair at the head.",
+          "motion": "Papers are passed down the table and each person who reads one sets it down and says nothing. The chair at the head stays empty.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.25,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "shadow",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Ethical concerns. AI's long-term effects.",
+              "evidence": "ethical concerns, AI's long-term effects"
+            }
+          ],
+          "sound": "Paper, a chair creak, low strings.",
+          "strategies": [
+            "grade-era",
+            "move-push-in",
+            "light-low-key",
+            "voice-evidence"
+          ]
+        },
+        {
+          "id": "environment",
+          "title": "Environmental effects",
+          "seconds": 5,
+          "tension": 0.75,
+          "picture": "The data-centre campus on the plain at night: windowless sheds a kilometre long, cooling towers venting steam into cold air, a substation, a river beside it.",
+          "motion": "Steam rises from the towers in the floodlight and the river runs by, dark. The camera holds, then tilts up into the steam.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.6,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "shadow",
+            "matte": "scope",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Environmental effects.",
+              "evidence": "environmental effects"
+            }
+          ],
+          "sound": "A dense, rising hum, wind, a pulse.",
+          "strategies": [
+            "size-epic",
+            "angle-high",
+            "haze-depth",
+            "real-scale",
+            "matte-scope"
+          ]
+        },
+        {
+          "id": "existential",
+          "title": "Existential risk",
+          "seconds": 5,
+          "tension": 0.85,
+          "picture": "The roof of the tower at 4 a.m.: the city lights, but this time the sky above is lit a thin red at its edge, and the dark mast of the aerial is silhouetted against it.",
+          "motion": "The camera tilts up from the city to the sky and the mast. A single red light on the mast's tip begins to blink, slowly.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "dolly-zoom",
+            "zoom": 0.8,
+            "endZoom": 1.4,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "shadow",
+            "matte": "scope",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "And potential existential risks.",
+              "evidence": "potential existential risks"
+            }
+          ],
+          "sound": "Everything drops to the red light's pulse and a sub-bass note under it.",
+          "strategies": [
+            "move-dolly-zoom",
+            "angle-low",
+            "sound-drop",
+            "light-low-key",
+            "matte-scope",
+            "story-withheld"
+          ]
+        },
+        {
+          "id": "regulation",
+          "title": "Regulation",
+          "seconds": 3,
+          "tension": 1.0,
+          "picture": "A parliamentary hearing room, tiered seats, a long horseshoe of desks, a clerk's bench. Every seat taken, every microphone live, the doors open to a corridor of waiting people. A thousand pages on the table.",
+          "motion": "A gavel falls and the whole room, hundreds of faces, turns together toward the door. A cut to the city at dawn, every window lit, as the camera pulls out and up.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.4,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "shadow",
+            "matte": "scope",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "These have prompted discussions of AI regulation.",
+              "evidence": "have prompted discussions of AI regulation"
+            }
+          ],
+          "sound": "A gavel, then everything at once at full volume, cut to silence.",
+          "strategies": [
+            "story-reveal",
+            "size-epic",
+            "move-pull-out",
+            "matte-scope",
+            "sound-hit",
+            "anim-world-turn"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-question",
+      "title": "The question",
+      "purpose": "Hold the breath, call back the cold open, and hand the audience the series' question.",
+      "beats": [
+        {
+          "id": "held-breath",
+          "title": "The held breath",
+          "seconds": 8,
+          "tension": 0.3,
+          "picture": "The tower's roof before dawn, a long still wide: the city below, silent, the first thin light on the horizon.",
+          "motion": "Nothing moves except a faint thread of steam and the sky growing slightly paler.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "zoom": 0.9,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "mirror",
+            "matte": "scope",
+            "transition": "fade-black"
+          },
+          "narration": [],
+          "sound": "Silence except for wind; the music has stopped.",
+          "strategies": [
+            "time-held-breath",
+            "voice-silence",
+            "sound-drop",
+            "matte-scope"
+          ]
+        },
+        {
+          "id": "window-again",
+          "title": "The window, again",
+          "seconds": 14,
+          "tension": 0.35,
+          "picture": "The lit window of the research building, as in the cold open: the same desk lamp, the chalkboard, the screen and the cursor. Now sun is rising behind us and warms the glass.",
+          "motion": "The cursor blinks. The figure types a line; a reply appears. The figure puts a hand to the mouth. Dawn light reaches the chalkboard, and the circled date in its corner.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.3,
+            "lens": "long",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "horizon",
+            "transition": "glide"
+          },
+          "narration": [],
+          "sound": "A soft piano, the cursor's pulse, wind.",
+          "strategies": [
+            "story-callback",
+            "focus-rack",
+            "move-push-in",
+            "light-practical",
+            "voice-silence"
+          ]
+        },
+        {
+          "id": "series-question",
+          "title": "How did we get here?",
+          "seconds": 18,
+          "tension": 0.4,
+          "picture": "The window, then the tower's roof as the sun breaks: the whole city, now gold at its edge, the long shadows of the aerial.",
+          "motion": "The camera cranes up and away from the window across the city to the horizon, and the sunrise fills the frame. Title cards follow on the sky: the series' nine films, by name.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.5,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "horizon",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "How did we get here?"
+            },
+            {
+              "voice": "narrator",
+              "say": "And where does it lead?"
+            }
+          ],
+          "sound": "The music resolves partially and ends on an open chord.",
+          "strategies": [
+            "story-open-ending",
+            "size-epic",
+            "move-crane",
+            "story-callback",
+            "light-shaft"
+          ]
+        }
+      ]
+    }
+  ],
+  "climax": "regulation",
+  "short": {
+    "from": "existential",
+    "to": "held-breath",
+    "note": "The tower is a vertical subject: the mast, the red light and the sky stack in 9:16, the hearing room's tiers read as rows rising up the frame, and the final pull-out rises straight up rather than sideways."
+  },
+  "facts": [
+    {
+      "claim": "The introduction's 2012 and 2017 claims.",
+      "note": "Both are the chapter's own: 2012 is GPUs plus deep learning, 2017 is the transformer; the film does not add dates or names the chapter lacks."
+    },
+    {
+      "claim": "The 2020s AI boom was spurred on largely by advances in generative AI.",
+      "note": "The source says 'largely'; the narration keeps the chapter's wording."
+    },
+    {
+      "claim": "Concerns: safety, ethics, long-term effects, environment, existential risk.",
+      "note": "The chapter says they have 'prompted discussions of AI regulation', nothing about any law passed; the film shows only discussion, a hearing, and does not name a regulation."
+    }
+  ],
+  "credit": "Adapted from “Artificial intelligence”, Wikipedia, revision 1388322894 (27 November 2026), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)."
+}

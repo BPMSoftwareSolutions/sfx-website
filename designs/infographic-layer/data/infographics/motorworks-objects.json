@@ -1,0 +1,906 @@
+{
+ "$schema": "../../contracts/infographic.draft.schema.json",
+ "id": "motorworks-objects",
+ "title": "Great Lakes Motorworks: the night shift's objects",
+ "about": "Every object cut out of the illustrations in data/real-world-workflows, each standing alone as the artwork it is kept as, taken up in turn.",
+ "source": {
+  "description": "Written by scripts/cutouts.mjs from the PhotoCraft recipes that cut objects out of the images in data/real-world-workflows.",
+  "from": "designs/infographic-layer/data/real-world-workflows"
+ },
+ "look": "sovereignty-poster",
+ "canvas": {
+  "size": [
+   2228,
+   1616
+  ]
+ },
+ "opening": false,
+ "things": [
+  {
+   "id": "page-title",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    40,
+    2100,
+    130
+   ],
+   "label": "Great Lakes Motorworks: the night shift's objects",
+   "vars": {
+    "style": "heading",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "page-about",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    160,
+    2100,
+    60
+   ],
+   "label": "Cut out by PhotoCraft, 15 objects; 0 redrawn in VectorCraft to move. For any poster, infographic or world. Pick one to play it.",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "image-1",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    280,
+    2100,
+    70
+   ],
+   "label": "Night Shift at Great Lakes Motorworks",
+   "vars": {
+    "style": "source",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "hoisted-rotor",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    184.5,
+    386,
+    179,
+    250
+   ],
+   "label": "Hoisted rotor",
+   "artwork": {
+    "picture": {
+     "asset": "hoisted-rotor"
+    }
+   }
+  },
+  {
+   "id": "hoisted-rotor-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    648,
+    400,
+    50
+   ],
+   "label": "Hoisted rotor",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "hoisted-rotor-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    698,
+    400,
+    46
+   ],
+   "label": "hoisted-rotor",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "copper-wire-reel",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    620.4,
+    424.6,
+    147.2,
+    172.8
+   ],
+   "label": "Copper wire reel",
+   "artwork": {
+    "picture": {
+     "asset": "copper-wire-reel"
+    }
+   }
+  },
+  {
+   "id": "copper-wire-reel-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    648,
+    400,
+    50
+   ],
+   "label": "Copper wire reel",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "copper-wire-reel-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    698,
+    400,
+    46
+   ],
+   "label": "copper-wire-reel",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "motor-stator",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    976.8,
+    386,
+    274.3,
+    250
+   ],
+   "label": "Motor stator",
+   "artwork": {
+    "picture": {
+     "asset": "motor-stator"
+    }
+   }
+  },
+  {
+   "id": "motor-stator-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    648,
+    400,
+    50
+   ],
+   "label": "Motor stator",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "motor-stator-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    698,
+    400,
+    46
+   ],
+   "label": "motor-stator",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "steel-coil",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1406,
+    391,
+    256,
+    240
+   ],
+   "label": "Steel coil",
+   "artwork": {
+    "picture": {
+     "asset": "steel-coil"
+    }
+   }
+  },
+  {
+   "id": "steel-coil-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    648,
+    400,
+    50
+   ],
+   "label": "Steel coil",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "steel-coil-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    698,
+    400,
+    46
+   ],
+   "label": "steel-coil",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "winding-technician",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1903.2,
+    386,
+    101.6,
+    250
+   ],
+   "label": "Winding technician",
+   "artwork": {
+    "picture": {
+     "asset": "winding-technician"
+    }
+   }
+  },
+  {
+   "id": "winding-technician-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    648,
+    400,
+    50
+   ],
+   "label": "Winding technician",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "winding-technician-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    698,
+    400,
+    46
+   ],
+   "label": "winding-technician",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "rotor-rigger",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    215.1,
+    786,
+    117.8,
+    250
+   ],
+   "label": "Rotor rigger",
+   "artwork": {
+    "picture": {
+     "asset": "rotor-rigger"
+    }
+   }
+  },
+  {
+   "id": "rotor-rigger-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1048,
+    400,
+    50
+   ],
+   "label": "Rotor rigger",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "rotor-rigger-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1098,
+    400,
+    46
+   ],
+   "label": "rotor-rigger",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "thermal-technician",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    661.4,
+    786,
+    65.2,
+    250
+   ],
+   "label": "Thermal technician",
+   "artwork": {
+    "picture": {
+     "asset": "thermal-technician"
+    }
+   }
+  },
+  {
+   "id": "thermal-technician-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1048,
+    400,
+    50
+   ],
+   "label": "Thermal technician",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "thermal-technician-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1098,
+    400,
+    46
+   ],
+   "label": "thermal-technician",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "parts-cart",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1023.6,
+    786,
+    180.9,
+    250
+   ],
+   "label": "Parts cart",
+   "artwork": {
+    "picture": {
+     "asset": "parts-cart"
+    }
+   }
+  },
+  {
+   "id": "parts-cart-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1048,
+    400,
+    50
+   ],
+   "label": "Parts cart",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "parts-cart-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1098,
+    400,
+    46
+   ],
+   "label": "parts-cart",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "stator-core-cart",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1374,
+    809.9,
+    320,
+    202.2
+   ],
+   "label": "Stator core cart",
+   "artwork": {
+    "picture": {
+     "asset": "stator-core-cart"
+    }
+   }
+  },
+  {
+   "id": "stator-core-cart-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1048,
+    400,
+    50
+   ],
+   "label": "Stator core cart",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "stator-core-cart-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1098,
+    400,
+    46
+   ],
+   "label": "stator-core-cart",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "test-cell-motor",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1817.5,
+    786,
+    273,
+    250
+   ],
+   "label": "Test cell motor",
+   "artwork": {
+    "picture": {
+     "asset": "test-cell-motor"
+    }
+   }
+  },
+  {
+   "id": "test-cell-motor-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1048,
+    400,
+    50
+   ],
+   "label": "Test cell motor",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "test-cell-motor-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1098,
+    400,
+    46
+   ],
+   "label": "test-cell-motor",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "crated-motor",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    114,
+    1214.4,
+    320,
+    193.1
+   ],
+   "label": "Crated motor",
+   "artwork": {
+    "picture": {
+     "asset": "crated-motor"
+    }
+   }
+  },
+  {
+   "id": "crated-motor-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1448,
+    400,
+    50
+   ],
+   "label": "Crated motor",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "crated-motor-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1498,
+    400,
+    46
+   ],
+   "label": "crated-motor",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "motor-frame-castings",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    594,
+    1186,
+    200,
+    250
+   ],
+   "label": "Motor frame castings",
+   "artwork": {
+    "picture": {
+     "asset": "motor-frame-castings"
+    }
+   }
+  },
+  {
+   "id": "motor-frame-castings-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1448,
+    400,
+    50
+   ],
+   "label": "Motor frame castings",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "motor-frame-castings-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1498,
+    400,
+    46
+   ],
+   "label": "motor-frame-castings",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "tool-cart",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1010.6,
+    1186,
+    206.8,
+    250
+   ],
+   "label": "Tool cart",
+   "artwork": {
+    "picture": {
+     "asset": "tool-cart"
+    }
+   }
+  },
+  {
+   "id": "tool-cart-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1448,
+    400,
+    50
+   ],
+   "label": "Tool cart",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "tool-cart-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1498,
+    400,
+    46
+   ],
+   "label": "tool-cart",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "cordless-drill",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1457.2,
+    1245.4,
+    153.6,
+    131.2
+   ],
+   "label": "Cordless drill",
+   "artwork": {
+    "picture": {
+     "asset": "cordless-drill"
+    }
+   }
+  },
+  {
+   "id": "cordless-drill-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1448,
+    400,
+    50
+   ],
+   "label": "Cordless drill",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "cordless-drill-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1498,
+    400,
+    46
+   ],
+   "label": "cordless-drill",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "test-console",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1881.3,
+    1186,
+    145.5,
+    250
+   ],
+   "label": "Test console",
+   "artwork": {
+    "picture": {
+     "asset": "test-console"
+    }
+   }
+  },
+  {
+   "id": "test-console-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1448,
+    400,
+    50
+   ],
+   "label": "Test console",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "test-console-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1498,
+    400,
+    46
+   ],
+   "label": "test-console",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  }
+ ],
+ "tracks": [
+  {
+   "act": "hoisted-rotor",
+   "action": "run",
+   "start": 0,
+   "repeat": "once"
+  },
+  {
+   "act": "copper-wire-reel",
+   "action": "run",
+   "start": 0.7,
+   "repeat": "once"
+  },
+  {
+   "act": "motor-stator",
+   "action": "run",
+   "start": 1.4,
+   "repeat": "once"
+  },
+  {
+   "act": "steel-coil",
+   "action": "run",
+   "start": 2.1,
+   "repeat": "once"
+  },
+  {
+   "act": "winding-technician",
+   "action": "run",
+   "start": 2.8,
+   "repeat": "once"
+  },
+  {
+   "act": "rotor-rigger",
+   "action": "run",
+   "start": 3.5,
+   "repeat": "once"
+  },
+  {
+   "act": "thermal-technician",
+   "action": "run",
+   "start": 4.2,
+   "repeat": "once"
+  },
+  {
+   "act": "parts-cart",
+   "action": "run",
+   "start": 4.9,
+   "repeat": "once"
+  },
+  {
+   "act": "stator-core-cart",
+   "action": "run",
+   "start": 5.6,
+   "repeat": "once"
+  },
+  {
+   "act": "test-cell-motor",
+   "action": "run",
+   "start": 6.3,
+   "repeat": "once"
+  },
+  {
+   "act": "crated-motor",
+   "action": "run",
+   "start": 7,
+   "repeat": "once"
+  },
+  {
+   "act": "motor-frame-castings",
+   "action": "run",
+   "start": 7.7,
+   "repeat": "once"
+  },
+  {
+   "act": "tool-cart",
+   "action": "run",
+   "start": 8.4,
+   "repeat": "once"
+  },
+  {
+   "act": "cordless-drill",
+   "action": "run",
+   "start": 9.1,
+   "repeat": "once"
+  },
+  {
+   "act": "test-console",
+   "action": "run",
+   "start": 9.8,
+   "repeat": "once"
+  },
+  {
+   "act": "page-title",
+   "action": "run",
+   "start": 11,
+   "repeat": "once"
+  }
+ ],
+ "time": {
+  "autoplay": true,
+  "loop": true,
+  "captions": false
+ }
+}

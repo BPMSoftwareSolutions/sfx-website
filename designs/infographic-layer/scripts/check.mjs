@@ -253,7 +253,11 @@ for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js
 for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
 // Every PhotoCraft set's recipes folder and catalog are kept by its declaration (data/layer.json photocraft sets), so a new set is data only.
 const setKept = [...L.layer.photocraft.sets, ...(L.layer.vectorcraft ? [L.layer.vectorcraft] : [])].flatMap((/** @type {any} */ s) => [path.basename(s.recipes), path.basename(s.catalog)]);
-const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'motifs', 'artwork', 'originals', 'metrics', 'marks', 'landscapes', 'storyboards', 'layer.json', 'effects.json', 'hooks.json', ...setKept, ...sources()]);
+// A folder of illustrations supplied to the design where they were given (data/real-world-workflows) is kept while a recipe cuts from it, and holds
+// images only.
+const given = new Set(Object.values(L.recipes).map((r) => r.crop?.from?.split('/')).filter((p) => p?.[0] === 'data' && p.length > 2).map((p) => p[1]));
+for (const name of given) if (!sources().includes(name)) for (const file of fs.readdirSync(path.join(DESIGN, 'data', name))) if (!finder(file) && !/\.(png|jpe?g)$/i.test(file)) fileFindings.push(`data/${name}/${file}: a folder of supplied illustrations holds images only`);
+const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'motifs', 'artwork', 'originals', 'metrics', 'marks', 'landscapes', 'storyboards', 'layer.json', 'effects.json', 'hooks.json', ...setKept, ...sources(), ...given]);
 for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name) && !finder(name)) fileFindings.push(`data/${name}: no contract holds it`);
 for (const dir of ['infographics', 'sheets', 'types', 'looks', 'motifs', 'metrics', 'marks', 'landscapes', 'storyboards', ...setKept.filter((n) => !n.endsWith('.json'))]) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
 report('files', fileFindings, 'nothing for an infographic but its data');

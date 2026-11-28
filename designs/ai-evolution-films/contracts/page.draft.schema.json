@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/ai-evolution-films/page.draft.json",
+  "title": "The review page's own words (DRAFT)",
+  "description": "Every word the review page draws that is not a film's, the language's, the series' or a still's: its title, navigation, labels, the shot vocabulary's display names, and the production section.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "title", "kicker", "nav", "labels", "shot", "production", "today"],
+  "properties": {
+    "$schema": { "const": "../contracts/page.draft.schema.json" },
+    "title": { "type": "string", "minLength": 1 },
+    "kicker": { "type": "string", "minLength": 1 },
+    "nav": {
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "label"], "properties": { "id": { "type": "string" }, "label": { "type": "string" } } }
+    },
+    "labels": {
+      "type": "object",
+      "additionalProperties": { "anyOf": [{ "type": "string" }, { "type": "object", "additionalProperties": { "type": "string" } }] }
+    },
+    "shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "angle", "move", "lens", "focus", "light", "matte", "transition"],
+      "properties": {
+        "size": { "$ref": "#/$defs/names" }, "angle": { "$ref": "#/$defs/names" }, "move": { "$ref": "#/$defs/names" }, "lens": { "$ref": "#/$defs/names" },
+        "focus": { "$ref": "#/$defs/names" }, "light": { "$ref": "#/$defs/names" }, "matte": { "$ref": "#/$defs/names" }, "transition": { "$ref": "#/$defs/names" }
+      },
+      "description": "The display name of every value the film contract's shot allows."
+    },
+    "production": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "lead", "steps", "gap", "decision", "cost"],
+      "properties": {
+        "title": { "type": "string" }, "lead": { "type": "string" },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/block" } },
+        "gap": { "type": "object", "additionalProperties": false, "required": ["title", "lead"], "properties": { "title": { "type": "string" }, "lead": { "type": "string" } } },
+        "decision": { "$ref": "#/$defs/block" },
+        "cost": { "type": "object", "additionalProperties": false, "required": ["title", "items"], "properties": { "title": { "type": "string" }, "items": { "type": "array", "items": { "type": "string" } } } }
+      }
+    },
+    "today": { "type": "object", "additionalProperties": false, "required": ["title", "lead"], "properties": { "title": { "type": "string" }, "lead": { "type": "string" } } }
+  },
+  "$defs": {
+    "names": { "type": "object", "additionalProperties": { "type": "string" } },
+    "block": { "type": "object", "additionalProperties": false, "required": ["title", "text"], "properties": { "title": { "type": "string" }, "text": { "type": "string" } } }
+  }
+}

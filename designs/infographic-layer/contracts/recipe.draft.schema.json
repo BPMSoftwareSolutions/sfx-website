@@ -21,12 +21,13 @@
         "size": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
         "outline": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/pair" } },
         "cut": {
-          "description": "The object cut out of the crop by PhotoCraft, every other pixel transparent: Object Selection inside object (or Select Subject over the whole crop), then Refine Edge with the polygons added (holes the finder left: a label's dark print, a glass screen) and subtracted (a thing in front of the object), its edge refined and its colours cleaned of the ground. In document pixels, after any resample. The same crop and cut make the same bytes.",
+          "description": "The object cut out of the crop by PhotoCraft, every other pixel transparent: Object Selection inside object (or Select Subject over the whole crop, or the object's traced outline), then Refine Edge with the polygons added (holes the finder left: a label's dark print, a glass screen) and subtracted (a thing in front of the object), its edge refined and its colours cleaned of the ground. In document pixels, after any resample. The same crop and cut make the same bytes.",
           "type": "object", "additionalProperties": false,
-          "oneOf": [{ "required": ["object"] }, { "required": ["subject"] }],
+          "oneOf": [{ "required": ["object"] }, { "required": ["subject"] }, { "required": ["lasso"] }],
           "properties": {
             "object": { "$ref": "#/$defs/rect", "description": "Object Selection's rectangle: the object, and as little else as can be helped." },
             "subject": { "const": true, "description": "Select Subject over the whole crop, for a crop that is the object." },
+            "lasso": { "$ref": "#/$defs/polygon", "description": "The object's outline, traced (scripts/trace.mjs), for an object neither finder sees in a dark or crowded picture: Refine Edge then fits the edge to the picture." },
             "add": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/polygon" } },
             "subtract": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/polygon" } },
             "edge": {

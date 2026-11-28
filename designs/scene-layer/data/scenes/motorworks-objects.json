@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "motorworks-objects",
+  "title": "Great Lakes Motorworks: the night shift's objects, in 3D",
+  "about": "The motor repair shop's objects as 3D objects for real-world scenes, each wearing the layer's physical finishes and acting out what it does: the crated motor's terminal lid lifts and its shaft runs up on test; the overhead crane carries a rotor across on its slings and lowers it.",
+  "source": {
+    "description": "The objects of the illustration Night Shift at Great Lakes Motorworks (designs/infographic-layer/data/real-world-workflows), each drawn after its cut-out in the infographic layer's catalog (crated-motor, hoisted-rotor)."
+  },
+  "objects": ["studio-floor", "mw-crated-motor", "mw-overhead-crane"],
+  "lighting": {
+    "direction": [-2, 1.6, 1.6],
+    "ambient": 0.36,
+    "diffuse": 0.72,
+    "exposure": 1.22,
+    "shadow": { "size": 1024, "softness": 0, "bias": 0.0008, "strength": 0.7 },
+    "fill": { "direction": [0.4, 0.45, 1], "color": "#e2e9f1", "intensity": 1.15 }
+  },
+  "background": "#030409",
+  "views": [
+    { "id": "front", "tilt": 70, "azimuth": -24 },
+    { "id": "bay", "tilt": 60, "azimuth": 18 }
+  ],
+  "things": [
+    { "id": "floor", "object": "studio-floor", "at": [0, 0, 0], "ground": true },
+    { "id": "motor", "object": "mw-crated-motor", "at": [-2.4, 0, 2.8], "label": "Crated TEFC motor", "facing": -20 },
+    { "id": "crane", "object": "mw-overhead-crane", "at": [0.8, 0, -1.2], "label": "Overhead crane with a rotor" }
+  ],
+  "time": { "seconds": 16, "loop": true, "autoplay": true },
+  "tracks": [
+    { "shot": ["motor"], "view": "front", "start": 0, "fixed": true, "seconds": 6, "glide": 1.2, "orbit": 4 },
+    { "shot": ["crane"], "view": "bay", "start": 6, "fixed": true, "seconds": 10, "glide": 1.2, "zoom": 0.7, "orbit": 3 },
+    { "act": "motor", "action": "run", "start": 0.4, "repeat": "loop" },
+    { "act": "crane", "action": "run", "start": 6.4, "repeat": "loop" }
+  ],
+  "camera": { "view": "front", "frame": ["motor"] }
+}

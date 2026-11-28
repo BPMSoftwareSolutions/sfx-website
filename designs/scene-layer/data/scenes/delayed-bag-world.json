@@ -1,0 +1,939 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "delayed-bag-world",
+ "title": "AI Techniques: six ways to reason about a delayed bag",
+ "about": "The field guide's poster as a world: a night-time airport baggage hall where a delayed yellow suitcase rides the winding belt from the back wall to the front, past six stations, and each AI technique reasons about it in turn: search, logic, probability, classification, neural networks and language models.",
+ "source": {
+  "description": "The AI Techniques field guide's illustrated poster Six ways to reason about a delayed bag (designs/infographic-layer/data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/01-Six-ways-to-reason-about-a-delayed-bag.png): its hall, its belt and stations, and its six techniques in its own words, standing its objects (data/objects/field-guide.json)."
+ },
+ "objects": [
+  "fg-hall-floor",
+  "fg-window-wall",
+  "fg-apron",
+  "fg-hall-columns",
+  "fg-airliner",
+  "fg-winding-belt",
+  "fg-delayed-bag",
+  "fg-bag-olive",
+  "fg-bag-steel",
+  "fg-bag-graphite",
+  "fg-route-screen",
+  "fg-baggage-belt",
+  "fg-rules-screen",
+  "fg-baggage-scanner",
+  "fg-probability-screen",
+  "fg-xray-scan",
+  "fg-security-camera",
+  "fg-detection-screen",
+  "fg-tracking-screen",
+  "fg-lit-post"
+ ],
+ "lighting": {
+  "direction": [
+   -1.2,
+   2.2,
+   1.4
+  ],
+  "ambient": 0.2,
+  "diffuse": 0.5,
+  "exposure": 1,
+  "shadow": {
+   "size": 2048,
+   "softness": 0,
+   "bias": 0.0008,
+   "strength": 0.7
+  },
+  "fill": {
+   "direction": [
+    0.5,
+    0.5,
+    1
+   ],
+   "color": "#bcd4ff",
+   "intensity": 0.6
+  }
+ },
+ "background": "#02040a",
+ "views": [
+  {
+   "id": "hall",
+   "tilt": 60,
+   "azimuth": 0
+  },
+  {
+   "id": "left",
+   "tilt": 54,
+   "azimuth": -26
+  },
+  {
+   "id": "right",
+   "tilt": 54,
+   "azimuth": 26
+  },
+  {
+   "id": "high",
+   "tilt": 44,
+   "azimuth": 0
+  },
+  {
+   "id": "face-left",
+   "tilt": 62,
+   "azimuth": 22
+  },
+  {
+   "id": "face-right",
+   "tilt": 62,
+   "azimuth": -22
+  }
+ ],
+ "things": [
+  {
+   "id": "floor",
+   "object": "fg-hall-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true
+  },
+  {
+   "id": "apron",
+   "object": "fg-apron",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true
+  },
+  {
+   "id": "wall",
+   "object": "fg-window-wall",
+   "at": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "columns-left",
+   "object": "fg-hall-columns",
+   "at": [
+    -14.6,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "columns-right",
+   "object": "fg-hall-columns",
+   "at": [
+    14.6,
+    0,
+    0
+   ],
+   "facing": 180
+  },
+  {
+   "id": "airliner",
+   "object": "fg-airliner",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "label": "Airliner"
+  },
+  {
+   "id": "belt",
+   "object": "fg-winding-belt",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "label": "The winding belt"
+  },
+  {
+   "id": "route",
+   "object": "fg-route-screen",
+   "at": [
+    -5.2,
+    0,
+    -8.4
+   ],
+   "facing": 18,
+   "label": "Search"
+  },
+  {
+   "id": "search-belt",
+   "object": "fg-baggage-belt",
+   "at": [
+    -5.4,
+    0,
+    -5.6
+   ],
+   "label": "Route to the gate"
+  },
+  {
+   "id": "rules",
+   "object": "fg-rules-screen",
+   "at": [
+    5.2,
+    0,
+    -8.4
+   ],
+   "facing": -18,
+   "label": "Logic"
+  },
+  {
+   "id": "logic-scanner",
+   "object": "fg-baggage-scanner",
+   "at": [
+    5.6,
+    0,
+    -5.4
+   ],
+   "label": "Routing check"
+  },
+  {
+   "id": "probability",
+   "object": "fg-probability-screen",
+   "at": [
+    -6.2,
+    0,
+    -0.9
+   ],
+   "facing": 24,
+   "label": "Probability"
+  },
+  {
+   "id": "scan-arch",
+   "object": "fg-baggage-scanner",
+   "at": [
+    -5.4,
+    0,
+    2.2
+   ],
+   "label": "Scan"
+  },
+  {
+   "id": "xray",
+   "object": "fg-xray-scan",
+   "at": [
+    6.2,
+    0,
+    -0.9
+   ],
+   "facing": -24,
+   "label": "Classification"
+  },
+  {
+   "id": "class-scanner",
+   "object": "fg-baggage-scanner",
+   "at": [
+    5.8,
+    0,
+    2.4
+   ],
+   "label": "X-ray scanner"
+  },
+  {
+   "id": "camera",
+   "object": "fg-security-camera",
+   "at": [
+    -9,
+    0,
+    5.6
+   ],
+   "facing": 65,
+   "label": "Camera"
+  },
+  {
+   "id": "detection",
+   "object": "fg-detection-screen",
+   "at": [
+    -5.2,
+    0,
+    4.9
+   ],
+   "facing": 20,
+   "label": "Neural networks"
+  },
+  {
+   "id": "nn-belt",
+   "object": "fg-baggage-belt",
+   "at": [
+    -5.6,
+    0,
+    8.6
+   ],
+   "label": "Camera frame"
+  },
+  {
+   "id": "tracking",
+   "object": "fg-tracking-screen",
+   "at": [
+    5.6,
+    0,
+    4.9
+   ],
+   "facing": -20,
+   "label": "Language models"
+  },
+  {
+   "id": "lm-belt",
+   "object": "fg-baggage-belt",
+   "at": [
+    5.8,
+    0,
+    8.6
+   ],
+   "label": "Tracking record"
+  },
+  {
+   "id": "post",
+   "object": "fg-lit-post",
+   "at": [
+    2.8,
+    0,
+    9.6
+   ],
+   "label": "Lit post"
+  },
+  {
+   "id": "hero",
+   "object": "fg-delayed-bag",
+   "at": [
+    0.6,
+    0.76,
+    -12
+   ],
+   "scale": 0.8,
+   "label": "The delayed bag"
+  },
+  {
+   "id": "olive",
+   "object": "fg-bag-olive",
+   "at": [
+    0.2,
+    0.76,
+    -6.6
+   ],
+   "scale": 0.8
+  },
+  {
+   "id": "steel",
+   "object": "fg-bag-steel",
+   "at": [
+    -0.3,
+    0.76,
+    0.6
+   ],
+   "scale": 0.8
+  },
+  {
+   "id": "graphite",
+   "object": "fg-bag-graphite",
+   "at": [
+    -0.2,
+    0.76,
+    6.6
+   ],
+   "scale": 0.8
+  },
+  {
+   "id": "olive-2",
+   "object": "fg-bag-olive",
+   "at": [
+    0.6,
+    0.76,
+    -12
+   ],
+   "scale": 0.8
+  },
+  {
+   "id": "steel-2",
+   "object": "fg-bag-steel",
+   "at": [
+    0.6,
+    0.76,
+    -12
+   ],
+   "scale": 0.8
+  }
+ ],
+ "time": {
+  "seconds": 80,
+  "loop": false,
+  "autoplay": true
+ },
+ "chapters": [
+  {
+   "id": "hall",
+   "title": "Six ways to reason about a delayed bag",
+   "start": 0
+  },
+  {
+   "id": "search",
+   "title": "Search · Find a route to the gate",
+   "start": 8
+  },
+  {
+   "id": "logic",
+   "title": "Logic · Check which routing rules apply",
+   "start": 16
+  },
+  {
+   "id": "probability",
+   "title": "Probability · Update the likely location after a scan",
+   "start": 30
+  },
+  {
+   "id": "classification",
+   "title": "Classification · Label the scan as normal or delayed",
+   "start": 38
+  },
+  {
+   "id": "recognition",
+   "title": "Neural networks · Recognize the bag in a camera frame",
+   "start": 52
+  },
+  {
+   "id": "reply",
+   "title": "Language models · Draft a reply from the tracking record",
+   "start": 60
+  },
+  {
+   "id": "together",
+   "title": "Six ways to reason about a delayed bag",
+   "start": 68
+  }
+ ],
+ "tracks": [
+  {
+   "shot": [
+    "belt",
+    "route",
+    "rules",
+    "tracking",
+    "camera"
+   ],
+   "view": "hall",
+   "start": 0,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 0
+  },
+  {
+   "shot": [
+    "route",
+    "search-belt",
+    "hero"
+   ],
+   "view": "left",
+   "start": 8,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.4
+  },
+  {
+   "shot": [
+    "rules",
+    "logic-scanner",
+    "hero"
+   ],
+   "view": "right",
+   "start": 16,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.4
+  },
+  {
+   "shot": [
+    "scan-arch",
+    "class-scanner",
+    "hero"
+   ],
+   "view": "hall",
+   "start": 24,
+   "fixed": true,
+   "seconds": 6,
+   "glide": 1.4
+  },
+  {
+   "shot": [
+    "probability",
+    "scan-arch",
+    "hero"
+   ],
+   "view": "left",
+   "start": 30,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.4
+  },
+  {
+   "shot": [
+    "xray",
+    "class-scanner",
+    "hero"
+   ],
+   "view": "right",
+   "start": 38,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.4
+  },
+  {
+   "shot": [
+    "detection",
+    "tracking",
+    "hero"
+   ],
+   "view": "hall",
+   "start": 46,
+   "fixed": true,
+   "seconds": 6,
+   "glide": 1.4
+  },
+  {
+   "shot": [
+    "camera",
+    "detection",
+    "nn-belt",
+    "hero"
+   ],
+   "view": "left",
+   "start": 52,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.4
+  },
+  {
+   "shot": [
+    "tracking",
+    "lm-belt",
+    "post",
+    "hero"
+   ],
+   "view": "right",
+   "start": 60,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.4
+  },
+  {
+   "shot": [
+    "belt",
+    "route",
+    "rules",
+    "tracking",
+    "camera"
+   ],
+   "view": "hall",
+   "start": 68,
+   "fixed": true,
+   "seconds": 12,
+   "glide": 1.6
+  },
+  {
+   "say": "Six ways to reason about a delayed bag.",
+   "by": "AI Techniques",
+   "start": 1,
+   "seconds": 5
+  },
+  {
+   "say": "Find a route to the gate.",
+   "by": "Search",
+   "start": 9,
+   "seconds": 6
+  },
+  {
+   "say": "Check which routing rules apply.",
+   "by": "Logic",
+   "start": 17,
+   "seconds": 6
+  },
+  {
+   "say": "Update the likely location after a scan.",
+   "by": "Probability",
+   "start": 31,
+   "seconds": 6
+  },
+  {
+   "say": "Label the scan as normal or delayed.",
+   "by": "Classification",
+   "start": 39,
+   "seconds": 6
+  },
+  {
+   "say": "Recognize the bag in a camera frame.",
+   "by": "Neural networks",
+   "start": 53,
+   "seconds": 6
+  },
+  {
+   "say": "Draft a reply from the tracking record.",
+   "by": "Language models",
+   "start": 61,
+   "seconds": 6
+  },
+  {
+   "say": "Six ways to reason about a delayed bag.",
+   "by": "AI Techniques",
+   "start": 70,
+   "seconds": 6
+  },
+  {
+   "act": "belt",
+   "action": "run",
+   "start": 0,
+   "repeat": "loop"
+  },
+  {
+   "act": "airliner",
+   "action": "run",
+   "start": 0.5,
+   "repeat": "loop"
+  },
+  {
+   "act": "apron",
+   "action": "run",
+   "start": 1.5,
+   "repeat": "loop"
+  },
+  {
+   "act": "wall",
+   "action": "run",
+   "start": 3,
+   "repeat": "loop"
+  },
+  {
+   "act": "columns-left",
+   "action": "run",
+   "start": 3.6,
+   "repeat": "loop"
+  },
+  {
+   "act": "columns-right",
+   "action": "run",
+   "start": 4.2,
+   "repeat": "loop"
+  },
+  {
+   "act": "floor",
+   "action": "run",
+   "start": 4.5,
+   "repeat": "loop"
+  },
+  {
+   "move": "hero",
+   "along": {
+    "thing": "belt",
+    "way": "leg-1"
+   },
+   "start": 2,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "hero",
+   "along": {
+    "thing": "belt",
+    "way": "leg-2"
+   },
+   "start": 24,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "hero",
+   "along": {
+    "thing": "belt",
+    "way": "leg-3"
+   },
+   "start": 46,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "hero",
+   "along": {
+    "thing": "belt",
+    "way": "leg-4"
+   },
+   "start": 68,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "olive",
+   "along": {
+    "thing": "belt",
+    "way": "leg-2"
+   },
+   "start": 2,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "olive",
+   "along": {
+    "thing": "belt",
+    "way": "leg-3"
+   },
+   "start": 24,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "olive",
+   "along": {
+    "thing": "belt",
+    "way": "leg-4"
+   },
+   "start": 46,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "tween": "olive",
+   "channel": "show",
+   "start": 52,
+   "seconds": 1.5,
+   "from": 1,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
+   "move": "steel",
+   "along": {
+    "thing": "belt",
+    "way": "leg-3"
+   },
+   "start": 2,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "steel",
+   "along": {
+    "thing": "belt",
+    "way": "leg-4"
+   },
+   "start": 24,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "tween": "steel",
+   "channel": "show",
+   "start": 30,
+   "seconds": 1.5,
+   "from": 1,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
+   "move": "graphite",
+   "along": {
+    "thing": "belt",
+    "way": "leg-4"
+   },
+   "start": 2,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "tween": "graphite",
+   "channel": "show",
+   "start": 8,
+   "seconds": 1.5,
+   "from": 1,
+   "to": 0,
+   "easing": "smooth"
+  },
+  {
+   "tween": "olive-2",
+   "channel": "show",
+   "start": 0,
+   "seconds": 0.1,
+   "from": 0,
+   "to": 0,
+   "easing": "linear"
+  },
+  {
+   "tween": "olive-2",
+   "channel": "show",
+   "start": 12,
+   "seconds": 1.5,
+   "from": 0,
+   "to": 1,
+   "easing": "smooth"
+  },
+  {
+   "move": "olive-2",
+   "along": {
+    "thing": "belt",
+    "way": "leg-1"
+   },
+   "start": 24,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "olive-2",
+   "along": {
+    "thing": "belt",
+    "way": "leg-2"
+   },
+   "start": 46,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "olive-2",
+   "along": {
+    "thing": "belt",
+    "way": "leg-3"
+   },
+   "start": 68,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "tween": "steel-2",
+   "channel": "show",
+   "start": 0,
+   "seconds": 0.1,
+   "from": 0,
+   "to": 0,
+   "easing": "linear"
+  },
+  {
+   "tween": "steel-2",
+   "channel": "show",
+   "start": 34,
+   "seconds": 1.5,
+   "from": 0,
+   "to": 1,
+   "easing": "smooth"
+  },
+  {
+   "move": "steel-2",
+   "along": {
+    "thing": "belt",
+    "way": "leg-1"
+   },
+   "start": 46,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "move": "steel-2",
+   "along": {
+    "thing": "belt",
+    "way": "leg-2"
+   },
+   "start": 68,
+   "seconds": 6,
+   "action": "run"
+  },
+  {
+   "act": "search-belt",
+   "action": "run",
+   "start": 8.6,
+   "repeat": "once"
+  },
+  {
+   "act": "route",
+   "action": "run",
+   "start": 9.4,
+   "repeat": "once"
+  },
+  {
+   "act": "logic-scanner",
+   "action": "run",
+   "start": 16.6,
+   "repeat": "once"
+  },
+  {
+   "act": "rules",
+   "action": "run",
+   "start": 18,
+   "repeat": "once"
+  },
+  {
+   "act": "scan-arch",
+   "action": "run",
+   "start": 30.4,
+   "repeat": "once"
+  },
+  {
+   "act": "probability",
+   "action": "run",
+   "start": 32.6,
+   "repeat": "once"
+  },
+  {
+   "act": "class-scanner",
+   "action": "run",
+   "start": 38.4,
+   "repeat": "once"
+  },
+  {
+   "act": "xray",
+   "action": "run",
+   "start": 40,
+   "repeat": "once"
+  },
+  {
+   "act": "camera",
+   "action": "run",
+   "start": 52.4,
+   "repeat": "once"
+  },
+  {
+   "act": "nn-belt",
+   "action": "run",
+   "start": 53,
+   "repeat": "once"
+  },
+  {
+   "act": "detection",
+   "action": "run",
+   "start": 55.2,
+   "repeat": "once"
+  },
+  {
+   "act": "lm-belt",
+   "action": "run",
+   "start": 60.4,
+   "repeat": "once"
+  },
+  {
+   "act": "tracking",
+   "action": "run",
+   "start": 61.6,
+   "repeat": "once"
+  },
+  {
+   "act": "post",
+   "action": "run",
+   "start": 63,
+   "repeat": "loop"
+  }
+ ],
+ "camera": {
+  "view": "hall",
+  "frame": [
+   "belt",
+   "route",
+   "rules",
+   "tracking",
+   "camera"
+  ]
+ }
+}

@@ -1121,3 +1121,31 @@ node designs/infographic-layer/scripts/cutouts.mjs ai-techniques-objects data/ar
 **What it costs.** The sixteen props' 68 layers are 1,778,545 bytes, each the prop's document at twice its size, loaded once by digest. Their recipes are 541 KB (the mailer's foil mesh is the largest), their types 56 KB, the tool 68 KB and the inventory page 38 KB. Each takes a few seconds to make. There are no estate reads or runs.
 
 **Their screens, front-on, for 3D.** The same objects stand as 3D objects in the scene layer's worlds ([its section](../scene-layer/README.md#the-ai-techniques-field-guides-objects-in-3d)). A 3D monitor frames its own glass, so each display's content is also drawn front-on, with no frame or perspective, and the same layers as its prop: `screen-route`, `screen-rules`, `screen-probability`, `screen-xray`, `screen-detection`, `screen-tracking` (320 × 200), `screen-thermal` (240 × 180) and `screen-tablet` (240 × 300), each `after` its cut-out and written by the same tool. Their 35 layers are 873,414 bytes.
+
+## Real-world workflows: the motor repair shop's objects
+
+The owner, 2026-11-28, with the illustration *Night Shift at Great Lakes Motorworks* (`data/real-world-workflows`): “Let's extract these images and build out the objects in our inventory for creating real world scenes”. And: “the craft suite is powerful with its vectoring, lighting, and texture capabilities”.
+
+[Open the inventory](http://127.0.0.1:4181/designs/infographic-layer/infographics/motorworks-objects) (the design server, design data). Fifteen objects are cut out by PhotoCraft and kept by digest in `data/artwork.json`, as the field guide's are, so any poster, infographic or world places one by its id. Their 3D versions stand in the scene layer ([its section](../scene-layer/README.md#great-lakes-motorworks-objects-in-3d)).
+
+| Group | Objects |
+|---|---|
+| The work | `crated-motor` (the teal TEFC motor in its timber crate), `hoisted-rotor` (the rotor on its slings, spreader beam, chain and hook block), `motor-stator` (the stator being rewound), `test-cell-motor` (the motor on the test bed, seen through the cell's glass) |
+| The people | `winding-technician`, `rotor-rigger`, `thermal-technician` (with his thermal imager) |
+| The shop | `test-console`, `tool-cart`, `cordless-drill`, `parts-cart`, `copper-wire-reel`, `steel-coil`, `stator-core-cart`, `motor-frame-castings` |
+
+**What each leaves out, as its description says.** The crate's front rails stand before the motor's feet, so the motor and its crate are one cut-out. The stator loses its lower left behind the technician and the rotor shaft in its bore. The technician's left leg is behind the parts cart. The castings lose their lower right behind the tool cart. Five things were not kept: the wall lantern (60 × 80 pixels, its scroll arm lost in the lit brick), the hydraulic press (behind its safety fence), the lathe and the shaft cart (through the doorway, behind a worker), and the crane girder (a long beam behind everything; the 3D crane draws it).
+
+**A cut can start from a traced outline.** In a dark, crowded picture Object Selection found nothing for the reel, the coil and the rigger, whatever its rectangle. So a cut may now start from `lasso`, the object's traced outline, and Refine Edge then fits the edge to the picture as it does a found one (`contracts/recipe.draft.schema.json` `crop.cut`, `scripts/art.mjs`). Where the finder sees most of an object, `add` and `subtract` polygons put the rest right, as before.
+
+**Outlines are traced on a grid.** `scripts/trace.mjs` draws a region of an image, scaled up under a labelled grid of its own pixels, with a recipe's crop, rectangle or outline, and its added and subtracted polygons over it. So a polygon is read off the grid and checked against the picture before PhotoCraft cuts. Chrome draws it into a throwaway file.
+
+**A folder of supplied illustrations is kept while a recipe cuts from it**, and holds images only (`scripts/check.mjs`).
+
+```
+node designs/infographic-layer/scripts/trace.mjs --recipe <recipe.json> <out.png> [--scale 3] [--step 10]       a recipe's crop, its cut drawn over it
+node designs/infographic-layer/scripts/trace.mjs <image> <x> <y> <w> <h> <out.png> [--recipe <recipe.json>]     any region
+node designs/infographic-layer/scripts/cutouts.mjs motorworks-objects data/real-world-workflows "Great Lakes Motorworks: the night shift's objects"
+```
+
+**What it costs.** The 15 PNGs are 1,707,714 bytes (10 KB for the drill to 753 KB for the crated motor), each loaded once by its digest by any page that places it. The 15 recipes are 15.6 KB, the inventory page 13.7 KB and the trace tool 6.6 KB. Making all 15 takes about 17 seconds. There are no estate reads or runs.

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "tool-cart",
+  "description": "A blue steel tool cart with a timber top on casters: a cordless drill, a red bin, a socket tray, wrenches and a shop rag on top, bins of fasteners below. Cut from the Motorworks night shift.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [132, 518],
+    "cut": {
+      "object": [4, 6, 298, 360],
+      "edge": {
+        "radius": 3
+      },
+      "add": [
+        [[204, 109], [233, 94], [288, 96], [301, 104], [300, 135], [292, 142], [260, 150], [258, 182], [254, 216], [218, 218], [208, 202], [204, 172]],
+        [[7, 308], [44, 312], [46, 350], [30, 362], [11, 354], [6, 332]]
+      ]
+    }
+  },
+  "document": {
+    "width": 306,
+    "height": 370,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "hoisted-rotor",
+  "description": "A laminated rotor with fan end and shaft, hung level on two purple slings from a yellow spreader beam under a crane hook and chain. Cut from the Motorworks night shift; the girder behind the hook and the rigger's glove left out.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [688, 0],
+    "cut": {
+      "object": [6, 0, 240, 350],
+      "edge": {
+        "radius": 3
+      },
+      "add": [
+        [[100, 32], [180, 33], [180, 67], [164, 87], [157, 88], [158, 105], [162, 120], [160, 140], [167, 150], [165, 172], [124, 172], [124, 150], [127, 140], [122, 120], [124, 105], [127, 88], [112, 83], [100, 53]],
+        [[103, 0], [108, 0], [108, 33], [103, 33]],
+        [[130, 0], [135, 0], [135, 33], [130, 33]],
+        [[166, 0], [173, 0], [173, 33], [166, 33]]
+      ],
+      "subtract": [
+        [[0, 0], [99, 0], [99, 112], [0, 112]],
+        [[183, 0], [252, 0], [252, 112], [183, 112]],
+        [[0, 112], [56, 112], [56, 284], [0, 284]],
+        [[0, 318], [56, 318], [56, 352], [0, 352]],
+        [[225, 284], [252, 284], [252, 352], [225, 352]],
+        [[109, 200], [188, 200], [204, 249], [109, 249]],
+        [[207, 120], [252, 120], [252, 284], [225, 284], [218, 250], [208, 200]],
+        [[135, 116], [148, 116], [148, 136], [135, 136]],
+        [[136, 149], [152, 149], [152, 166], [136, 166]],
+        [[56, 196], [80, 196], [64, 252], [56, 252]]
+      ]
+    }
+  },
+  "document": {
+    "width": 252,
+    "height": 352,
+    "background": "transparent"
+  },
+  "ops": []
+}

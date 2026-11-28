@@ -1,0 +1,54 @@
+{
+  "$schema": "../contracts/series.draft.schema.json",
+  "title": "The Evolution of AI",
+  "subtitle": "Nine films, from the first artificial neuron to the questions we cannot yet answer",
+  "audience": "Curious adults with no technical background, watching on YouTube: they stay for a story, a place and a question, and leave able to explain what they saw.",
+  "promise": "Every film is a real place filmed like cinema: physical light, real materials, true scale, and one question that the climax answers or leaves open on purpose. Nothing on screen is decoration; every object acts out what the narration means.",
+  "source": {
+    "title": "Artificial intelligence",
+    "publisher": "Wikipedia",
+    "revision": 1388322894,
+    "url": "https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&oldid=1388322894",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "order": [
+    { "film": "00-introduction", "runtime": 180, "why": "The trailer for the series: the whole field in three minutes, ending on the question every later film takes up." },
+    { "film": "05-history", "runtime": 540, "why": "The evolution itself: two winters and an ignition. It is the spine the other films hang from, so it plays second." },
+    { "film": "01-goals", "runtime": 360, "why": "What the field has been trying to build, faculty by faculty, toward general intelligence." },
+    { "film": "02-techniques", "runtime": 480, "why": "How it tries: search, logic, probability, learning, networks, and the hardware that made them work." },
+    { "film": "03-applications", "runtime": 420, "why": "Where it went: out of the lab and into every building of an ordinary city." },
+    { "film": "04-ethics", "runtime": 600, "why": "What it costs and who decides: the thriller of the series, and its longest film." },
+    { "film": "06-philosophy", "runtime": 420, "why": "What it is: can a machine think, and would we know?" },
+    { "film": "08-in-fiction", "runtime": 300, "why": "What we imagined before it arrived, and what those stories say about us." },
+    { "film": "07-future", "runtime": 240, "why": "The finale: an S-curve or a singularity. The series ends on the open question." }
+  ],
+  "narration": {
+    "wordsPerSecond": 2.6,
+    "target": 2.1,
+    "note": "A documentary narrator speaks about 125 words a minute (2.1 a second); no beat may ask for more than 2.6 a second, so every line is heard whole and the picture has room to speak."
+  },
+  "voices": [
+    { "id": "narrator", "role": "The series' narrator: calm, close to the microphone, never selling.", "natural": "kokoro-heart", "basic": "basic-female", "pitch": "default", "pace": 0.92 },
+    { "id": "quoted", "role": "Words the source quotes from a person, said in their own voice, never the narrator's.", "natural": "kokoro-fenrir", "basic": "basic-male", "pitch": "low", "pace": 0.95 }
+  ],
+  "formats": [
+    { "edition": "full-film", "profile": "youtube-1440p", "purpose": "The film as made: 2560x1440, 30 fps, narrated, with an English SRT." },
+    { "edition": "short", "profile": "vertical-hd", "purpose": "A 60-second vertical cut of each film's climax for Shorts and Reels, reframed for 9:16, never cropped blind." }
+  ],
+  "grades": [
+    { "id": "house", "era": "No era", "years": "", "mood": "Neutral: the light as it falls.", "swatch": ["#1c1f24", "#7d8590", "#e8ebef"], "params": {} },
+    { "id": "paper-tungsten", "era": "Origins", "years": "1943–1955", "mood": "Paper, ink and a desk lamp: warm, quiet, a little faded.", "swatch": ["#2a1f14", "#9c7a52", "#efdcb8"], "params": { "saturation": 0.6, "contrast": 1.05, "shadows": [0.08, 0.03, -0.08], "midtones": [0.08, 0.02, -0.1], "highlights": [0.05, 0, -0.06] } },
+    { "id": "dartmouth-summer", "era": "The first summer", "years": "1956–1973", "mood": "Late-afternoon sun through tall windows: optimism you can feel on your skin.", "swatch": ["#2b1c0e", "#c98a3e", "#ffe2a8"], "params": { "saturation": 1.1, "contrast": 1.06, "midtones": [0.06, 0.01, -0.08], "highlights": [0.08, 0.04, -0.06] } },
+    { "id": "winter", "era": "The winters", "years": "1974–1980 and 1987–1993", "mood": "The heat is off: cold blue, drained colour, breath in the air.", "swatch": ["#0e141c", "#5d7489", "#c9d8e6"], "params": { "saturation": 0.45, "contrast": 0.95, "brightness": -0.03, "shadows": [-0.05, 0, 0.12], "midtones": [-0.04, 0, 0.08], "highlights": [-0.02, 0, 0.06] } },
+    { "id": "phosphor", "era": "Expert systems", "years": "1980–1987", "mood": "Amber terminals in a dark office: the first money, the first hype.", "swatch": ["#1a1006", "#b0701c", "#ffc867"], "params": { "saturation": 0.8, "contrast": 1.1, "shadows": [0.04, 0, -0.04], "midtones": [0.1, 0.04, -0.12] } },
+    { "id": "quiet-lab", "era": "The quiet years", "years": "1990–2011", "mood": "Fluorescent tubes and late nights: unglamorous work that turned out to matter.", "swatch": ["#14181a", "#6f8a84", "#dfe8e4"], "params": { "saturation": 0.85, "contrast": 1.02, "midtones": [0, 0.03, 0.02] } },
+    { "id": "gpu", "era": "Ignition", "years": "2012–2016", "mood": "Server-room cyan and status-LED green: the machines finally hum.", "swatch": ["#041214", "#12806f", "#8ff5d8"], "params": { "saturation": 1.05, "contrast": 1.12, "shadows": [-0.06, 0.04, 0.06], "midtones": [0, 0.05, 0], "highlights": [-0.02, 0.03, 0] } },
+    { "id": "attention", "era": "Attention", "years": "2017–2021", "mood": "Violet and magenta: everything connected to everything.", "swatch": ["#120a1c", "#7a3fb0", "#e2b8ff"], "params": { "saturation": 1.1, "contrast": 1.08, "shadows": [0.04, 0, 0.1], "midtones": [0.04, -0.04, 0.08] } },
+    { "id": "boom", "era": "The boom", "years": "2022–", "mood": "White heat: overexposed, crowded, too bright to look at for long.", "swatch": ["#2a2a2e", "#c6c3cf", "#ffffff"], "params": { "saturation": 0.95, "contrast": 1.05, "brightness": 0.04, "gamma": 1.05, "highlights": [0.03, 0.03, 0.03] } },
+    { "id": "shadow", "era": "The cost", "years": "", "mood": "Crushed blacks and one warning colour: what we would rather not see.", "swatch": ["#050505", "#4a1a16", "#d23a2a"], "params": { "saturation": 0.7, "contrast": 1.25, "brightness": -0.05, "shadows": [0.06, 0, -0.02], "midtones": [0.03, 0, 0] } },
+    { "id": "mirror", "era": "The question of mind", "years": "", "mood": "Silver monochrome: no era, no place, only the question.", "swatch": ["#0b0c0e", "#7b8088", "#eef0f2"], "params": { "saturation": 0.12, "contrast": 1.1, "shadows": [0, 0, 0.02] } },
+    { "id": "horizon", "era": "What comes next", "years": "", "mood": "Dawn: cool shadows, warm light on the far edge.", "swatch": ["#0b1622", "#3f6c8f", "#ffc07a"], "params": { "saturation": 1.05, "contrast": 1.08, "shadows": [-0.04, 0, 0.08], "highlights": [0.1, 0.05, -0.04] } },
+    { "id": "footlights", "era": "The stories we told", "years": "", "mood": "A stage in a dark theatre: warm spotlight, deep falloff.", "swatch": ["#0c0806", "#8a4b26", "#ffd9a0"], "params": { "saturation": 0.9, "contrast": 1.15, "midtones": [0.06, 0, -0.06] } }
+  ]
+}

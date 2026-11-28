@@ -80,6 +80,16 @@
       "sha256": "acbf102fe567afab47b88f7852e728f9f98f2c4bac32596ef518f7fed4a00a6e",
       "description": "The rubber grain's finish map (green roughness, blue metal, each a share of its finish's), tileable.",
       "producer": "scripts/finishes.mjs"
+    },
+    "grain-timber-normal": {
+      "sha256": "01b299647447b52f6f580f762881c6350a704d9b9b46c3fe5ca4b4119188c350",
+      "description": "The timber grain's normal map, tileable: coarse fibres running one way with open checks between them, as on rough-sawn crate timber.",
+      "producer": "scripts/finishes.mjs"
+    },
+    "grain-timber-finish": {
+      "sha256": "5786889e75545de3390f827a4c6098919d22071f5db2f1e9bbb5b8680a58dd55",
+      "description": "The timber grain's finish map (green roughness, blue metal, each a share of its finish's), tileable.",
+      "producer": "scripts/finishes.mjs"
     }
   }
 }

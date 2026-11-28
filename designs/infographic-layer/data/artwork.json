@@ -3970,6 +3970,156 @@
         480,
         600
       ]
+    },
+    "crated-motor": {
+      "sha256": "6b0c27a4ef8e863b326e9c598a1183e9cbd8ca2176181d251127d471f49d804b",
+      "description": "A large blue TEFC induction motor, finned frame, terminal box with three cable glands, lifting eyes and a polished shaft, standing in its open timber shipping crate. Cut from the Motorworks night shift; the crate is cut by its lower edge.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "crated-motor",
+      "size": [
+        908,
+        548
+      ]
+    },
+    "hoisted-rotor": {
+      "sha256": "95f441ae05b30473e4b3a80f881c03dd3c6c7ef139026c2b5cbf374bd6fec327",
+      "description": "A laminated rotor with fan end and shaft, hung level on two purple slings from a yellow spreader beam under a crane hook and chain. Cut from the Motorworks night shift; the girder behind the hook and the rigger's glove left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "hoisted-rotor",
+      "size": [
+        252,
+        352
+      ]
+    },
+    "motor-stator": {
+      "sha256": "6c9efa0ae030c60fc7f8f30cd56a549026e7ff95ea478fa321eb7788f2d70ea6",
+      "description": "A stator being rewound: a finned cast frame with lifting lugs round laminations and tied copper end windings. Cut from the Motorworks night shift; its lower left behind the technician and the rotor shaft left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "motor-stator",
+      "size": [
+        248,
+        226
+      ]
+    },
+    "winding-technician": {
+      "sha256": "e9750d7400477943e546fe484c87b6a557e6c7eb658f38fddf1c83526f2f3159",
+      "description": "A winding technician in navy coveralls with a reflective band and safety glasses, hair in a bun, reaching into a stator with a tool. Cut from the Motorworks night shift; her left leg, behind the parts cart, is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "winding-technician",
+      "size": [
+        100,
+        246
+      ]
+    },
+    "parts-cart": {
+      "sha256": "157bb30f103eb6b6bcbe190a5d087166f05222b3a5163ac5378d7d5c46c77b0e",
+      "description": "A blue three-shelf parts cart on casters carrying a reel of copper magnet wire and two pots on top, orange and blue bins in the middle and a yellow bin below. Cut from the Motorworks night shift.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "parts-cart",
+      "size": [
+        136,
+        188
+      ]
+    },
+    "rotor-rigger": {
+      "sha256": "9acccedbd1d19e61641fe9a98ef20dd14360ad587ba63d231d50aed03ca25013",
+      "description": "A rigger in a cap, glasses and a navy work shirt with white gloves, reaching up to steady a hoisted rotor. Cut from the Motorworks night shift; the rotor he holds and the stand end before his left leg are left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "rotor-rigger",
+      "size": [
+        98,
+        208
+      ]
+    },
+    "test-console": {
+      "sha256": "90a3431cc0873ea9b307e066cfa3cc05f452ff1204eb23d8a6882540d0da01f9",
+      "description": "A grey test console on casters: a sloped deck of red and green buttons, a yellow-ringed emergency stop and lamps over two cabinet doors. Cut from the Motorworks night shift; the technician's hand and the leads are left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "test-console",
+      "size": [
+        192,
+        330
+      ]
+    },
+    "thermal-technician": {
+      "sha256": "5b0c824165d416df7c159c9003e03f6ffc0aba6a62c2686f0be5a88740c0c37c",
+      "description": "A test technician in navy coveralls with reflective bands, a cap and glasses, aiming a handheld thermal imager whose screen shows a hot spot. Cut from the Motorworks night shift; cut by its right edge, the console before him left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "thermal-technician",
+      "size": [
+        168,
+        644
+      ]
+    },
+    "test-cell-motor": {
+      "sha256": "ea0cd402c8f398852d636236715ae244aecc8aa656c40a5de89f37489f897dbc",
+      "description": "A blue TEFC motor bolted to a steel test bed, seen through the test cell's glass in its violet light. Cut from the Motorworks night shift; its shaft tip, behind the thermal imager, is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "test-cell-motor",
+      "size": [
+        214,
+        196
+      ]
+    },
+    "copper-wire-reel": {
+      "sha256": "f4d27e40b28e978c78027c0aeea613915bf0dcb5dfdbc58ecfa7e6e18f929137",
+      "description": "A large reel of bare copper magnet wire on dark flanged ends. Cut from the Motorworks night shift.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "copper-wire-reel",
+      "size": [
+        92,
+        108
+      ]
+    },
+    "steel-coil": {
+      "sha256": "68d2aee8f700ff6d212664f4ec3bc9a7ac7771afde85481584e50baca9832ee1",
+      "description": "A coil of electrical sheet steel for laminations, its rolled bands catching the light. Cut from the Motorworks night shift; its foot, behind the stator cores, and its cradle are left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "steel-coil",
+      "size": [
+        160,
+        150
+      ]
+    },
+    "stator-core-cart": {
+      "sha256": "697495763971079619a22d2cfb85e50a4ebcc201f4e7ae3c6fabaf736338d972",
+      "description": "A steel rolling rack of stacked stator cores, slotted lamination rings standing on edge in a row. Cut from the Motorworks night shift; cut by its left edge.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "stator-core-cart",
+      "size": [
+        250,
+        158
+      ]
+    },
+    "motor-frame-castings": {
+      "sha256": "7fcce719d1442de65f39261e3fe1098da1d4ca4d86cd8222a65a74f7e23420c4",
+      "description": "Two raw cast motor frames, finned and bored, standing end to end on a timber pallet. Cut from the Motorworks night shift; cut by its left edge, its lower right, behind the tool cart, left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "motor-frame-castings",
+      "size": [
+        240,
+        300
+      ]
+    },
+    "tool-cart": {
+      "sha256": "373e97a024f1caf09853b5a97cb0edb46e49575bfd33eca3ba9a3d966e1fa8f9",
+      "description": "A blue steel tool cart with a timber top on casters: a cordless drill, a red bin, a socket tray, wrenches and a shop rag on top, bins of fasteners below. Cut from the Motorworks night shift.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "tool-cart",
+      "size": [
+        306,
+        370
+      ]
+    },
+    "cordless-drill": {
+      "sha256": "edbcf2d9696eddce202dab226ae4823c960947a8a0f2d15c62aa56e4e1505cad",
+      "description": "A yellow and black cordless drill driver with its battery, standing on its base. Cut from the Motorworks night shift.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "cordless-drill",
+      "size": [
+        96,
+        82
+      ]
     }
   }
 }

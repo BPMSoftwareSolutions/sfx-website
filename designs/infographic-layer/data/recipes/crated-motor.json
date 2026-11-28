@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "crated-motor",
+  "description": "A large blue TEFC induction motor, finned frame, terminal box with three cable glands, lifting eyes and a polished shaft, standing in its open timber shipping crate. Cut from the Motorworks night shift; the crate is cut by its lower edge.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [376, 476],
+    "cut": {
+      "object": [6, 4, 898, 544],
+      "edge": {
+        "radius": 3
+      },
+      "subtract": [
+        [[0, 0], [64, 0], [64, 334], [0, 334]]
+      ]
+    }
+  },
+  "document": {
+    "width": 908,
+    "height": 548,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -27,15 +27,21 @@ test('excluded branch footage contributes no film time, chapter duration or spee
 });
 
 test('zoom moves play on the same scene clock and edition overrides leave the source reusable', () => {
-  const edit = production.editions.find(e => e.shots?.some(s => s.endZoom));
   const before = JSON.stringify(source);
-  const plan = resolveEdition(production, edit, layer);
-  const player = timeOf(layer, plan.scene).path({});
-  for (const shot of edit.shots) {
-    for (const fraction of [0, 0.25, 0.75]) {
-      const at = shot.start + shot.seconds * fraction;
-      const expected = shot.zoom + (shot.endZoom - shot.zoom) * fraction;
-      assert.ok(Math.abs(player.at(at).focus.zoom - expected) < 1e-6);
+  for (const edit of production.editions.filter(e => e.shots?.some(s => s.endZoom))) {
+    const plan = resolveEdition(production, edit, layer);
+    const clock = timeOf(layer, plan.scene);
+    for (const shot of edit.shots.filter(s => s.endZoom)) {
+      // Play the shot on the branch it was authored in.
+      const picked = Object.fromEntries((plan.scene.choices ?? []).flatMap(c =>
+        c.options.filter(o => o.from <= shot.start && shot.start < o.to).map(o => [c.id, o.id])));
+      const player = clock.path(picked);
+      for (const fraction of [0, 0.25, 0.75]) {
+        const at = shot.start + shot.seconds * fraction;
+        // An even rate of magnification: equal ratios in equal times.
+        const expected = shot.zoom * (shot.endZoom / shot.zoom) ** fraction;
+        assert.ok(Math.abs(player.at(at).focus.zoom - expected) < 1e-6, edit.id + ' shot at ' + shot.start);
+      }
     }
   }
   assert.equal(JSON.stringify(source), before);

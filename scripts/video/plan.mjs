@@ -76,7 +76,19 @@ export function resolveEdition(production, edition, layer = loadLayer()) {
   }
   const found = problems({ ...layer, scenes: { ...layer.scenes, [scene.id]: scene } }, scene.id);
   if (found.length) throw new Error(found.join('\n'));
-  return { production: production.id, edition, profile, scene, ranges, layer };
+  // The title card: the edition's words and times, the policy's house style, and the site's own mark, typeface and name, read where it keeps them.
+  const style = settings.titleCard,
+    site = path.resolve(here, '../..');
+  const card = edition.titleCard
+    ? {
+        ...edition.titleCard,
+        style,
+        name: json(path.join(site, 'src/content/site.json')).name,
+        mark: fs.readFileSync(path.join(site, style.mark.src), 'utf8'),
+        font: fs.readFileSync(path.join(site, style.font.src)).toString('base64')
+      }
+    : null;
+  return { production: production.id, edition, profile, scene, ranges, layer, card };
 }
 
 // Convert a chapter or shot boundary to film time, including voice holds and removed branches.

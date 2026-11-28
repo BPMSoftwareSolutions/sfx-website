@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "motor-stator",
+  "description": "A stator being rewound: a finned cast frame with lifting lugs round laminations and tied copper end windings. Cut from the Motorworks night shift; its lower left behind the technician and the rotor shaft left out.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [496, 184],
+    "cut": {
+      "object": [8, 6, 238, 216],
+      "edge": {
+        "radius": 3
+      },
+      "add": [
+        [[23, 56], [34, 52], [42, 48], [44, 31], [52, 26], [60, 29], [79, 27], [94, 23], [96, 9], [111, 7], [115, 21], [144, 21], [192, 23], [197, 20], [208, 22], [213, 31], [224, 48], [232, 64], [238, 96], [238, 146], [230, 182], [215, 207], [184, 219], [144, 217], [114, 207], [84, 202], [54, 197], [24, 161], [10, 121], [13, 86]]
+      ],
+      "subtract": [
+        [[0, 96], [30, 96], [44, 104], [56, 116], [60, 134], [74, 142], [88, 144], [90, 158], [72, 168], [70, 226], [0, 226]],
+        [[198, 100], [252, 100], [252, 134], [198, 134]],
+        [[107, 192], [141, 192], [141, 226], [107, 226]],
+        [[142, 184], [172, 184], [172, 226], [142, 226]],
+        [[71, 188], [86, 188], [86, 226], [71, 226]]
+      ]
+    }
+  },
+  "document": {
+    "width": 248,
+    "height": 226,
+    "background": "transparent"
+  },
+  "ops": []
+}

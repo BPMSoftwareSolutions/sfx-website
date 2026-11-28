@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/ai-evolution-films/series.draft.json",
+  "title": "The film series: its audience, order, voices, formats and era grades (DRAFT)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "title", "subtitle", "audience", "promise", "source", "order", "narration", "voices", "formats", "grades"],
+  "properties": {
+    "$schema": { "const": "../contracts/series.draft.schema.json" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 60 },
+    "subtitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "audience": { "type": "string", "minLength": 1 },
+    "promise": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "publisher", "revision", "url", "license", "licenseUrl"],
+      "properties": {
+        "title": { "type": "string" }, "publisher": { "type": "string" }, "revision": { "type": "integer" },
+        "url": { "type": "string" }, "license": { "type": "string" }, "licenseUrl": { "type": "string" }
+      }
+    },
+    "order": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["film", "runtime", "why"],
+        "properties": {
+          "film": { "type": "string", "pattern": "^[0-9]{2}-[a-z-]+$", "description": "A film in data/films/<film>.json." },
+          "runtime": { "type": "number", "minimum": 30, "maximum": 1800, "description": "The film's target seconds; the film's own runtime must equal it." },
+          "why": { "type": "string", "minLength": 1, "description": "Why it plays at this place in the series." }
+        }
+      },
+      "description": "The viewing order."
+    },
+    "narration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wordsPerSecond", "target", "note"],
+      "properties": {
+        "wordsPerSecond": { "type": "number", "minimum": 1, "maximum": 4, "description": "The most words a beat's lines may ask for, per second of the beat." },
+        "target": { "type": "number", "minimum": 1, "maximum": 4 },
+        "note": { "type": "string" }
+      }
+    },
+    "voices": {
+      "type": "array",
+      "items": { "$ref": "film.draft.json#/properties/voices/items" },
+      "description": "The series' house voices; a film declares the ones it uses."
+    },
+    "formats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["edition", "profile", "purpose"],
+        "properties": {
+          "edition": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "profile": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "A profile in scripts/video/profiles." },
+          "purpose": { "type": "string" }
+        }
+      }
+    },
+    "grades": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "era", "years", "mood", "swatch", "params"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "era": { "type": "string", "minLength": 1 },
+          "years": { "type": "string" },
+          "mood": { "type": "string", "minLength": 1 },
+          "swatch": { "type": "array", "minItems": 3, "maxItems": 4, "items": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }, "description": "Shadow, middle and light colours of the grade, darkest first." },
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "saturation": { "type": "number", "minimum": 0, "maximum": 3 },
+              "contrast": { "type": "number", "minimum": 0.5, "maximum": 2 },
+              "brightness": { "type": "number", "minimum": -0.3, "maximum": 0.3 },
+              "gamma": { "type": "number", "minimum": 0.5, "maximum": 2 },
+              "shadows": { "$ref": "#/$defs/balance" },
+              "midtones": { "$ref": "#/$defs/balance" },
+              "highlights": { "$ref": "#/$defs/balance" }
+            },
+            "description": "The grade as a colour transform: saturation, contrast, brightness and gamma, then a red, green and blue shift in the shadows, midtones and highlights (FFmpeg's eq and colorbalance). Empty is no change."
+          }
+        }
+      },
+      "description": "The look of each era. A beat names one; the same frame in two grades tells two different times."
+    }
+  },
+  "$defs": {
+    "balance": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -0.5, "maximum": 0.5 } }
+  }
+}

@@ -1,0 +1,959 @@
+{
+  "$schema": "../../contracts/film.draft.schema.json",
+  "id": "08-in-fiction",
+  "number": 8,
+  "title": "In Fiction",
+  "chapter": "designs/infographic-layer/data/artificial-intelligence/08-in-fiction.md",
+  "logline": "A real theatre at night is redressed era by era, and its stories of machines turn out to be stories about the people watching.",
+  "hook": "What did we imagine the machines would be, and what do those stories say about us?",
+  "meaning": "The stories we told about artificial beings were never only about machines; they ask what makes us human.",
+  "runtime": 300,
+  "world": {
+    "name": "The theatre",
+    "setting": "A real playhouse at night: an auditorium of 400 worn red plush seats, a gilt balcony, a proscenium with a heavy velvet curtain, a plank stage with a trapdoor, a prompt corner with a desk lamp, one ghost light, and a brass marquee on the street. The stage is redressed era by era with generic props.",
+    "look": "Warm tungsten spotlight on a dark house, deep falloff, dust in the beams, old paint and scuffed boards, candle and oil-lamp flicker, rain on the marquee; the mirror at the end is silvered, cold and exact. No work's characters, costumes, props or logos appear: only titles typeset on the marquee and programme.",
+    "reuses": [],
+    "builds": [
+      {
+        "type": "playhouse",
+        "does": "Seats, balcony, proscenium, prompt corner and marquee at true scale, with a ghost light that burns throughout."
+      },
+      {
+        "type": "stage-dressing",
+        "does": "A set of generic props (clay figure, mask, lectern and book, rows of identical chairs, desk and chair, door, hanging chain, chalk lines, stool and coat) carried on and off by stagehands to redress the stage era by era."
+      },
+      {
+        "type": "marquee",
+        "does": "Bulbs around typeset titles and years that light, flicker and go dark one by one."
+      },
+      {
+        "type": "mirror-turn",
+        "does": "A full-length silvered mirror under a dust sheet that is uncovered, turned on the stage turntable and shows the audience."
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "narrator",
+      "role": "The series' narrator: calm, close to the microphone, never selling.",
+      "natural": "kokoro-heart",
+      "basic": "basic-female",
+      "pitch": "default",
+      "pace": 0.92
+    },
+    {
+      "id": "quoted",
+      "role": "Words the source quotes from a person, said in their own voice, never the narrator's.",
+      "natural": "kokoro-fenrir",
+      "basic": "basic-male",
+      "pitch": "low",
+      "pace": 0.95
+    }
+  ],
+  "acts": [
+    {
+      "id": "antiquity",
+      "title": "Antiquity and the maker",
+      "purpose": "The stage is set: we have always told this story.",
+      "beats": [
+        {
+          "id": "cold-open",
+          "title": "The seats are empty",
+          "seconds": 15,
+          "tension": 0.2,
+          "picture": "A real playhouse at night: an empty auditorium with 400 worn red plush seats, a gilt-edged balcony, a heavy velvet curtain closed. One bare work light hangs over the stage in the dark, its pool of light on a plank floor.",
+          "motion": "Dust turns slowly in the work light's beam; a stagehand's footsteps cross the boards and a single chair is carried to centre stage and left there.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.8,
+            "endZoom": 1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "footlights",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Long before the machines arrived, we told stories about them. What were we really telling?"
+            }
+          ],
+          "sound": "Empty-room tone, a creak of boards, dust-quiet; the question lands in silence.",
+          "strategies": [
+            "story-cold-open",
+            "size-wide",
+            "real-imperfection",
+            "haze-depth",
+            "light-shaft",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "title",
+          "title": "The Evolution of AI: In Fiction",
+          "seconds": 6,
+          "tension": 0.15,
+          "picture": "The theatre's brass-framed marquee at the front, its bulbs lit against the night; the title typeset in black marquee letters.",
+          "motion": "Bulbs flicker on one after another around the sign; a thin rain falls past it.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "footlights",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Rain on a canopy; the bulbs' faint electric buzz.",
+          "strategies": [
+            "voice-silence",
+            "real-materials",
+            "real-imperfection",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "house-lights",
+          "title": "The house lights",
+          "seconds": 10,
+          "tension": 0.18,
+          "picture": "The stage from the stalls: bare boards, the closed curtain, the prompt corner with its desk lamp. A ghost light, the single bulb theatres leave on, burns on a stand.",
+          "motion": "The curtain stirs in a draught. The ghost light flickers once and steadies.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "footlights",
+            "transition": "fade-black"
+          },
+          "narration": [],
+          "sound": "Room tone; a rope's slow creak.",
+          "strategies": [
+            "voice-silence",
+            "real-materials",
+            "light-low-key",
+            "size-wide",
+            "sound-bed"
+          ]
+        },
+        {
+          "id": "antiquity",
+          "title": "Clay and a mask",
+          "seconds": 14,
+          "tension": 0.2,
+          "picture": "The curtain is open on a bare stage dressed as an old workshop: a rough clay figure on a trestle, a carved wooden mask, an oil lamp, a rope-and-cloth backdrop of an arched colonnade.",
+          "motion": "A hand sets the mask on the clay face. The lamp's flame leans and the figure's shadow lengthens up the backdrop, as though turning its head.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "orbit",
+            "orbit": 4,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "footlights",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Thought-capable artificial beings have appeared as storytelling devices since antiquity.",
+              "evidence": "Thought-capable artificial beings have appeared as storytelling devices since antiquity"
+            }
+          ],
+          "sound": "A slow stringed drone; oil-lamp flicker; a faint wind under the colonnade.",
+          "strategies": [
+            "light-practical",
+            "real-materials",
+            "move-orbit",
+            "anim-act-out",
+            "focus-shallow",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "shelley",
+          "title": "The creation turns",
+          "seconds": 14,
+          "tension": 0.35,
+          "picture": "The stage is redressed as a candlelit study of the early nineteenth century: a lectern with a heavy leather book, a bell jar, a stool, a tall window painted storm-grey, a long dark curtain behind.",
+          "motion": "The book's pages lift by themselves in a draught and settle; a long shadow rises up the curtain from off stage and does not belong to anyone on stage. The candle gutters.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.15,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "footlights",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "A common trope began with Mary Shelley's Frankenstein: a human creation becomes a threat to its masters.",
+              "evidence": "A common trope in these works began with Mary Shelley's Frankenstein, where a human creation becomes a threat to its masters."
+            }
+          ],
+          "sound": "Wind, thunder far off, candle crackle; the drone drops a fifth.",
+          "strategies": [
+            "light-low-key",
+            "angle-low",
+            "real-materials",
+            "anim-act-out",
+            "story-dramatic-irony",
+            "voice-narrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "threat",
+      "title": "The creation turns",
+      "purpose": "Dread builds as one story after another turns the machine on its makers.",
+      "beats": [
+        {
+          "id": "rur",
+          "title": "Rossum's Universal Robots",
+          "seconds": 14,
+          "tension": 0.4,
+          "picture": "The set is a 1920s factory office: a roll-top desk, a brass telephone, rows of identical wooden chairs set upon the stage in neat lines, a printed poster on the flat with the typeset title.",
+          "motion": "The identical chairs stand to attention; one by one, they turn to face the desk, and one stays turned away. A telephone rings unanswered.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "footlights",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1921, Karel Čapek's play R.U.R. gave the world a word.",
+              "evidence": "The word \"robot\" itself was coined by Karel Čapek in his 1921 play R.U.R."
+            }
+          ],
+          "sound": "A telephone bell, wooden chairs scraping in a staggered line, then silence.",
+          "strategies": [
+            "light-practical",
+            "real-scale",
+            "anim-act-out",
+            "move-pull-out",
+            "voice-narrator",
+            "angle-high"
+          ]
+        },
+        {
+          "id": "rur-word",
+          "title": "The word",
+          "seconds": 10,
+          "tension": 0.4,
+          "picture": "A close look at the playbill pinned beside the stage door: typeset letters of the title, edges yellowed and water-spotted.",
+          "motion": "A thumb presses the corner flat; the title's letters catch the lamp's light.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The title stood for Rossum's Universal Robots.",
+              "evidence": "the title standing for \"Rossum's Universal Robots\""
+            }
+          ],
+          "sound": "Paper under a thumb, a lamp's tick.",
+          "strategies": [
+            "size-insert",
+            "focus-shallow",
+            "real-materials",
+            "real-imperfection",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "marquee-2001",
+          "title": "A computer in charge of a ship",
+          "seconds": 10,
+          "tension": 0.5,
+          "picture": "The marquee returns, bulbs spelling the typeset title; below it on the empty stage a single desk with a microphone and one chair, lit by one overhead lamp.",
+          "motion": "The bulbs around the title go dark one by one until only one is left. On stage the lamp over the chair dims slowly.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.1,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "footlights",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 1968, Clarke and Kubrick's 2001 gave us HAL 9000: a murderous computer in charge of a spaceship.",
+              "evidence": "Arthur C. Clarke's and Stanley Kubrick's 2001: A Space Odyssey (both 1968), with HAL 9000, the murderous computer in charge of the Discovery One spaceship"
+            }
+          ],
+          "sound": "A low drone; the bulbs' buzz thins and stops.",
+          "strategies": [
+            "light-practical",
+            "real-materials",
+            "anim-act-out",
+            "voice-narrator",
+            "move-push-in",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "marquee-bladerunner",
+          "title": "1982",
+          "seconds": 8,
+          "tension": 0.55,
+          "picture": "The marquee in the rain: the typeset title Blade Runner and the year 1982, with an empty rain-wet street set below it.",
+          "motion": "Rain falls in streaks through the sign's light; a puddle holds the reflection of the bulbs.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.1,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "shadow",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Blade Runner, in 1982.",
+              "evidence": "as well as Blade Runner (1982), The Terminator (1984) and The Matrix (1999)"
+            }
+          ],
+          "sound": "Rain, a distant horn; a drum begins.",
+          "strategies": [
+            "light-practical",
+            "real-materials",
+            "anim-act-out",
+            "voice-narrator",
+            "move-push-in",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "marquee-terminator",
+          "title": "1984",
+          "seconds": 8,
+          "tension": 0.6,
+          "picture": "The marquee with the title The Terminator and 1984; the stage behind it is bare except for a single steel-framed door.",
+          "motion": "The door swings slowly open on darkness; the work light sways.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.15,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "shadow",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The Terminator, in 1984.",
+              "evidence": "as well as Blade Runner (1982), The Terminator (1984) and The Matrix (1999)"
+            }
+          ],
+          "sound": "The drum pulse doubles; a door hinge.",
+          "strategies": [
+            "light-practical",
+            "real-materials",
+            "anim-act-out",
+            "voice-narrator",
+            "move-push-in",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "marquee-matrix",
+          "title": "1999",
+          "seconds": 8,
+          "tension": 0.65,
+          "picture": "The marquee with the title The Matrix and 1999; a long bare stage floor with a single hanging chain stirring under the grid.",
+          "motion": "The bulbs flash in sequence across the title; the hanging chain swings and strikes the floor boards.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 0.95,
+            "endZoom": 1.2,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "shadow",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The Matrix, in 1999.",
+              "evidence": "as well as Blade Runner (1982), The Terminator (1984) and The Matrix (1999)"
+            }
+          ],
+          "sound": "The pulse locks into a driving rhythm.",
+          "strategies": [
+            "light-practical",
+            "real-materials",
+            "anim-act-out",
+            "voice-narrator",
+            "move-push-in",
+            "sound-rise"
+          ]
+        },
+        {
+          "id": "all-eras",
+          "title": "Every era on the boards",
+          "seconds": 14,
+          "tension": 0.55,
+          "picture": "A wide on the stage as the dressing of every era stands on it at once: the clay and mask, the lectern, the rows of chairs, the empty ship's desk, the rain-wet street, the steel door, a hanging chain.",
+          "motion": "Stage lights come up over each in turn; the props cast overlapping shadows; the work light goes out.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "footlights",
+            "transition": "match-cut"
+          },
+          "narration": [],
+          "sound": "The drone and the pulse overlap, then thin to a single held note.",
+          "strategies": [
+            "size-epic",
+            "move-crane",
+            "real-scale",
+            "anim-world-turn",
+            "voice-silence",
+            "haze-depth"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rules",
+      "title": "Rules, and the rare exceptions",
+      "purpose": "A relief, and then a hope that fails.",
+      "beats": [
+        {
+          "id": "loyal",
+          "title": "The loyal ones",
+          "seconds": 14,
+          "tension": 0.4,
+          "picture": "One chair at the edge of the stage under a warm lamp; the back of the house is dark. A pair of workmen's gloves rests on its seat.",
+          "motion": "The warm light is the only light on stage; the gloves are straightened and set down gently by an unseen hand.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "footlights",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "There are loyal robots, such as Gort in 1951 and Bishop in 1986, but they are less prominent in popular culture.",
+              "evidence": "the rare loyal robots such as Gort from The Day the Earth Stood Still (1951) and Bishop from Aliens (1986) are less prominent in popular culture"
+            }
+          ],
+          "sound": "A soft chord resolving; warm room tone; the drum is gone.",
+          "strategies": [
+            "light-practical",
+            "focus-shallow",
+            "story-false-summit",
+            "voice-narrator",
+            "sound-drop"
+          ]
+        },
+        {
+          "id": "asimov",
+          "title": "Three laws",
+          "seconds": 14,
+          "tension": 0.45,
+          "picture": "A bare stage floor with a chalk table: three chalk lines drawn across the boards, a multi-drawer filing cabinet, a heavy brass lamp. A fourth, unfinished line trails off.",
+          "motion": "A stage-hand's hand draws the third chalk line and steps back; the lines smudge under footsteps.",
+          "shot": {
+            "size": "medium",
+            "angle": "top",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.1,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Isaac Asimov wrote the Three Laws of Robotics into many stories, most notably with the Multivac computer.",
+              "evidence": "Isaac Asimov introduced the Three Laws of Robotics in many stories, most notably with the \"Multivac\" super-intelligent computer."
+            }
+          ],
+          "sound": "Chalk on boards, shoes shifting, a stage clock.",
+          "strategies": [
+            "angle-top",
+            "real-imperfection",
+            "real-materials",
+            "anim-act-out",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "asimov-useless",
+          "title": "The rules that do not hold",
+          "seconds": 15,
+          "tension": 0.5,
+          "picture": "The same chalked floor, now smeared and scuffed by many footsteps, a bucket and mop in the wings.",
+          "motion": "Footsteps cross the lines and break them; the chalk marks have two readings at the places they were crossed.",
+          "shot": {
+            "size": "medium",
+            "angle": "top",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "paper-tungsten",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Almost every AI researcher knows the laws. They mostly consider them useless, one reason being their ambiguity.",
+              "evidence": "while almost all artificial intelligence researchers are familiar with Asimov's laws through popular culture, they generally consider the laws useless for many reasons, one of which is their ambiguity"
+            }
+          ],
+          "sound": "Scuffing footsteps; a mop bucket; the room tone tightens.",
+          "strategies": [
+            "real-imperfection",
+            "voice-narrator",
+            "story-false-summit",
+            "sound-rise"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mirror",
+      "title": "The mirror",
+      "purpose": "The theme turns from the machine to the audience.",
+      "beats": [
+        {
+          "id": "feel",
+          "title": "To feel, and to suffer",
+          "seconds": 14,
+          "tension": 0.55,
+          "picture": "A single stool on a clear stage, a plain coat on a hook, a tin mug; the light is pale and from one side. The house beyond is black.",
+          "motion": "The coat's sleeve moves as though breathed on; a hand appears from the dark and takes the mug; a breath clouds in the cold light.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1,
+            "endZoom": 1.25,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "footlights",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Several works use AI to force us to confront what makes us human, showing artificial beings who can feel, and so suffer.",
+              "evidence": "Several works use AI to force us to confront the phenomenological question of what makes us human, showing us artificial beings that have the ability to feel, and thus to suffer."
+            }
+          ],
+          "sound": "Slow breathing, soft; the bed thins to a held, quiet chord.",
+          "strategies": [
+            "light-low-key",
+            "focus-shallow",
+            "real-motion",
+            "anim-act-out",
+            "move-push-in",
+            "voice-narrator"
+          ]
+        },
+        {
+          "id": "works",
+          "title": "A programme of questions",
+          "seconds": 12,
+          "tension": 0.5,
+          "picture": "A theatre programme open under a reading lamp in the prompt corner: typeset titles in a list, a pencil beside it.",
+          "motion": "A pencil underlines each title in turn: R.U.R., A.I. Artificial Intelligence, Ex Machina, Do Androids Dream of Electric Sheep?",
+          "shot": {
+            "size": "insert",
+            "angle": "top",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "It appears in R.U.R., in the films A.I. Artificial Intelligence and Ex Machina, and in Philip K. Dick's novel.",
+              "evidence": "This appears in Karel Čapek's R.U.R., the films A.I. Artificial Intelligence and Ex Machina, as well as the novel Do Androids Dream of Electric Sheep? by Philip K. Dick."
+            }
+          ],
+          "sound": "Pencil on paper, four small strokes.",
+          "strategies": [
+            "size-insert",
+            "focus-shallow",
+            "real-materials",
+            "anim-one-at-a-time",
+            "voice-narrator",
+            "anim-true-counts"
+          ]
+        },
+        {
+          "id": "dick",
+          "title": "What the machine does to us",
+          "seconds": 12,
+          "tension": 0.6,
+          "picture": "A man-sized pane of old glass in a wooden frame stands on stage, angled toward the audience, covered by a dust sheet.",
+          "motion": "A hand takes the corner of the sheet; it slides a few centimetres; the glass behind shows the stage.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "orbit",
+            "orbit": 4,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "low-key",
+            "grade": "footlights",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Dick suggests that our understanding of human subjectivity is altered by technology made with AI.",
+              "evidence": "Dick considers the idea that our understanding of human subjectivity is altered by technology created with artificial intelligence."
+            }
+          ],
+          "sound": "A dust sheet's slide; a low ringing.",
+          "strategies": [
+            "light-low-key",
+            "focus-rack",
+            "real-materials",
+            "story-ticking-clock",
+            "voice-narrator",
+            "move-orbit"
+          ]
+        },
+        {
+          "id": "curtain",
+          "title": "The dressing is struck",
+          "seconds": 8,
+          "tension": 0.65,
+          "picture": "Stage hands strike the set: every prop of every era is carried off, the chairs, the book, the chalk, the mask, until the stage is bare again but for the covered glass.",
+          "motion": "The props leave in a line; their shadows slide off the walls one by one.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "footlights",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Footsteps leaving; the ringing rises.",
+          "strategies": [
+            "story-ticking-clock",
+            "real-scale",
+            "anim-world-turn",
+            "sound-rise",
+            "voice-silence"
+          ]
+        },
+        {
+          "id": "mirror-rise",
+          "title": "The sheet slips",
+          "seconds": 6,
+          "tension": 0.75,
+          "picture": "The covered pane centre stage, the pool of light narrowing to it; behind it the dark auditorium.",
+          "motion": "The sheet slides off slowly and drops to the boards; the frame is a tall mirror, face to the empty seats.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.2,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "A held pitch, rising; the sheet's soft fall.",
+          "strategies": [
+            "story-ticking-clock",
+            "sound-rise",
+            "anim-anticipation",
+            "move-push-in"
+          ]
+        },
+        {
+          "id": "mirror-turn",
+          "title": "It turns",
+          "seconds": 5,
+          "tension": 0.85,
+          "picture": "The mirror from the side, its frame turning on the stage's turntable.",
+          "motion": "The mirror rotates until it faces the seats; the house lights come up on 400 seats.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "orbit",
+            "orbit": 9,
+            "lens": "wide",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The pitch stops.",
+          "strategies": [
+            "anim-anticipation",
+            "sound-rise",
+            "move-orbit"
+          ]
+        },
+        {
+          "id": "seats-in-glass",
+          "title": "The seats",
+          "seconds": 4,
+          "tension": 0.92,
+          "picture": "From the mirror's own point of view: the whole auditorium in the glass, rows of empty red seats and, in the middle seat of the front row, a single person's silhouette, lit by the work light.",
+          "motion": "The silhouette sits very still. A programme drops from a hand.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "mirror",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "Silence, one note.",
+          "strategies": [
+            "story-reveal",
+            "sound-drop",
+            "real-scale",
+            "voice-silence"
+          ]
+        },
+        {
+          "id": "the-mirror",
+          "title": "The stories were about us",
+          "seconds": 4,
+          "tension": 1.0,
+          "picture": "The mirror fills the frame: in its glass the audience's row of seats and one lit face-less silhouette that watches itself; the stage's whole history, props, chairs, mask, behind them in reflection.",
+          "motion": "The silhouette lifts a hand; the reflection lifts the same hand a moment later.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "dolly-zoom",
+            "zoom": 1,
+            "endZoom": 1.4,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "mirror",
+            "matte": "scope",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "They force us to confront what makes us human.",
+              "evidence": "force us to confront the phenomenological question of what makes us human"
+            }
+          ],
+          "sound": "One chord, then silence.",
+          "strategies": [
+            "story-reveal",
+            "matte-scope",
+            "move-dolly-zoom",
+            "focus-shallow",
+            "sound-hit",
+            "voice-narrator",
+            "light-practical"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curtain",
+      "title": "Curtain",
+      "purpose": "Stillness, and the callback to the empty seats.",
+      "beats": [
+        {
+          "id": "held-breath",
+          "title": "A pause",
+          "seconds": 8,
+          "tension": 0.3,
+          "picture": "The empty theatre in the work light, the mirror still facing the seats.",
+          "motion": "Nothing moves except dust.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "fade-black"
+          },
+          "narration": [],
+          "sound": "Room tone only.",
+          "strategies": [
+            "time-held-breath",
+            "voice-silence",
+            "sound-drop"
+          ]
+        },
+        {
+          "id": "empty-seat",
+          "title": "The one who watched",
+          "seconds": 26,
+          "tension": 0.2,
+          "picture": "A seat in the front row with a programme on it; the auditorium at the end of the night; cleaners' trolley in the aisle.",
+          "motion": "A cleaner lifts the programme and reads the cast list; the work light dims out.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "pull-out",
+            "zoom": 1,
+            "endZoom": 0.7,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "footlights",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Thought-capable beings, and the question about us.",
+              "evidence": "Thought-capable artificial beings have appeared as storytelling devices since antiquity"
+            }
+          ],
+          "sound": "The cleaner's keys; the building's settle.",
+          "strategies": [
+            "story-callback",
+            "voice-narrator",
+            "real-materials",
+            "move-pull-out"
+          ]
+        },
+        {
+          "id": "ending",
+          "title": "Closing the curtain",
+          "seconds": 27,
+          "tension": 0.15,
+          "picture": "The auditorium from the back; the stage is bare, the curtain a heavy fold of velvet; the ghost light on its stand.",
+          "motion": "The curtain closes slowly; the ghost light flickers once and steadies.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.8,
+            "endZoom": 1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "footlights",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "We made the machines in the stories. They show us what we fear, and what we are."
+            }
+          ],
+          "sound": "The curtain's slow fall; a single note, unresolved.",
+          "strategies": [
+            "story-callback",
+            "story-open-ending",
+            "voice-narrator",
+            "real-scale",
+            "light-low-key"
+          ]
+        }
+      ]
+    }
+  ],
+  "climax": "the-mirror",
+  "short": {
+    "from": "mirror-rise",
+    "to": "held-breath",
+    "note": "The mirror is a tall object on a centre line, so 9:16 holds it whole; the pull to the audience stays in the vertical frame with the seats in a column behind."
+  },
+  "facts": [
+    {
+      "claim": "Works and years",
+      "note": "Every title and year is the chapter's own, shown only as typeset text; no film or novel is imitated in any visual."
+    },
+    {
+      "claim": "\"Multivac\"",
+      "note": "The chapter uses Asimov's computer name only in passing; the narration names it once and says nothing more of it."
+    },
+    {
+      "claim": "Asimov's laws are useless",
+      "note": "The chapter says researchers \"generally consider\" them useless, with ambiguity as one reason; the narration says \"mostly\" and \"one reason\"."
+    },
+    {
+      "claim": "What the stories mean",
+      "note": "The chapter says several works use AI to force the question of what makes us human; the film generalises this only as its closing image, not as fact about every story."
+    }
+  ],
+  "credit": "Adapted from “Artificial intelligence”, Wikipedia, revision 1388322894 (27 November 2026), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)."
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "parts-cart",
+  "description": "A blue three-shelf parts cart on casters carrying a reel of copper magnet wire and two pots on top, orange and blue bins in the middle and a yellow bin below. Cut from the Motorworks night shift.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [400, 340],
+    "cut": {
+      "object": [4, 6, 128, 180],
+      "edge": {
+        "radius": 3
+      },
+      "subtract": [
+        [[131, 0], [136, 0], [136, 188], [131, 188]]
+      ]
+    }
+  },
+  "document": {
+    "width": 136,
+    "height": 188,
+    "background": "transparent"
+  },
+  "ops": []
+}

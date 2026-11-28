@@ -30,6 +30,7 @@ const GRAINS = {
   cast: { about: 'a fine even speckle, as on bead-blasted or cast alloy', size: 128, seed: 414, blur: [1.1, 1.1], strength: 0.45, rough: [0.9, 0.08] },
   paint: { about: 'a soft orange peel under a fine tooth, as on enamel or powder coat', size: 256, seed: 415, blur: [5, 5], strength: 3.2, rough: [0.94, 0.05], fine: [0.7, 0.05] },
   rubber: { about: 'a tight matte tooth, as on a moulded gasket or rubber', size: 128, seed: 416, blur: [0.8, 0.8], strength: 0.15, rough: [0.97, 0.04] },
+  timber: { about: 'coarse fibres running one way with open checks between them, as on rough-sawn crate timber', size: 256, seed: 417, blur: [1.3, 24], strength: 1.4, rough: [0.9, 0.07], fine: [0.6, 0.04] },
 };
 
 /** A seeded generator (mulberry32) and normal samples from it (Box-Muller). @param {number} seed */

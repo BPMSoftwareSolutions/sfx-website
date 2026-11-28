@@ -1,0 +1,1131 @@
+{
+  "$schema": "../../contracts/film.draft.schema.json",
+  "id": "07-future",
+  "number": 7,
+  "title": "The Future",
+  "chapter": "designs/infographic-layer/data/artificial-intelligence/07-future.md",
+  "logline": "On a mountain road at dawn, a surveyor asks whether the climb of machine intelligence bends into an S-curve or turns vertical.",
+  "hook": "Does the climb of artificial intelligence keep getting steeper, or does it level off?",
+  "meaning": "Two serious views of the future, an intelligence explosion and an S-shaped limit, are both still only views; nobody has surveyed the road ahead.",
+  "runtime": 240,
+  "world": {
+    "name": "The Pass at Dawn",
+    "setting": "A real alpine pass road at dawn: ten metres of fresh asphalt with guardrails and survey posts climbing through hairpins to a fork at the top, a lookout tower on the ridge, three abandoned mine roads across the valley, a mountain hut beside the road with a workbench, and a ten-metre road cutting that exposes strata. A surveyor in an orange jacket, two metres tall, gives true scale.",
+    "look": "Physical dawn light: cold blue shadow, warm sun on the far edge, frost, haze with dust in the shafts, lichen on granite, scuffed asphalt with visible aggregate, brass and enamel on the instrument, sodium-warm window light in the hut. No labels, no overlay; the only lettering is on the boundary stone and the milestone, carved in the stone.",
+    "reuses": [],
+    "builds": [
+      {
+        "type": "alpine-pass-road",
+        "does": "The road bed in true segments (asphalt with aggregate, painted line, guardrail posts, survey posts) with a fork: the left branch's gradient flattens onto a meadow, the right keeps rising; its run tilts the right branch toward vertical and holds the plumb line beside it."
+      },
+      {
+        "type": "theodolite-and-surveyor",
+        "does": "Brass theodolite on a tripod with a plumb bob and a surveyor figure in an orange jacket; its run sights up a slope, reads an angle, writes in the field book, and swings and stills the plumb bob."
+      },
+      {
+        "type": "self-improving-paver",
+        "does": "A yellow paver with hopper, screed and hydraulic arm; its run lays a bend of road, then assembles a larger paver from its own hopper which drives off faster; four in a line, true count."
+      },
+      {
+        "type": "old-mine-road-trio",
+        "does": "Three abandoned mine roads cut in the far slope, each steep then level on a shelf; its run lights each from foot to shelf in turn."
+      },
+      {
+        "type": "strata-cutting",
+        "does": "A ten-metre road cutting of layered strata with an ammonite, bone, a coal seam, and rusted gear teeth and a circuit board in the topsoil; its run sweeps a work light from the lowest layer to the top."
+      },
+      {
+        "type": "hut-workbench",
+        "does": "A pine bench with a robot hand and calipers, two cloth-bound books on a shelf; its run closes the robot hand finger by finger in mirror of a human hand."
+      },
+      {
+        "type": "milestone-1863",
+        "does": "A lichen-covered carved milestone with the date 1863 and a modern paperback leaning at its foot."
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "narrator",
+      "role": "The series' narrator: calm, close to the microphone, never selling.",
+      "natural": "kokoro-heart",
+      "basic": "basic-female",
+      "pitch": "default",
+      "pace": 0.92
+    },
+    {
+      "id": "quoted",
+      "role": "Words the source quotes from a person, said in their own voice, never the narrator's.",
+      "natural": "kokoro-fenrir",
+      "basic": "basic-male",
+      "pitch": "low",
+      "pace": 0.95
+    }
+  ],
+  "acts": [
+    {
+      "id": "the-question",
+      "title": "The question",
+      "purpose": "Plant a place and the film's question: does the climb steepen forever or level off?",
+      "beats": [
+        {
+          "id": "cold-open",
+          "title": "First light on the road",
+          "seconds": 14,
+          "tension": 0.2,
+          "picture": "Blue hour on an alpine pass, before sunrise. Fresh asphalt with a painted centre line climbs from the camera into low fog and out of sight. A hurricane lantern hangs from a white-and-red survey post at the end of the new surface; frost glitters on the guardrail. A surveyor in an orange jacket, a figure two metres tall against a ten-metre-wide road, stands behind a brass theodolite on its tripod, back to camera.",
+          "motion": "Breath mist rises from the surveyor. The lantern flame wavers and throws a small warm pool on the post and the frost. The fog slowly thins to show the first three hairpin bends climbing the slope, and above them a ridge still in shadow. The surveyor bends to the eyepiece and tilts the instrument up the road.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.8,
+            "endZoom": 1.0,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Does this road keep climbing, faster and faster, or does it level off?"
+            }
+          ],
+          "sound": "Wind across rock, very low. Frost ticking as it warms. A single distant bird. No music yet.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-push-in",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "story-cold-open",
+            "story-withheld",
+            "real-scale",
+            "haze-depth",
+            "light-practical",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "title",
+          "title": "The Future",
+          "seconds": 8,
+          "tension": 0.1,
+          "picture": "A boundary stone at the roadside, waist-high granite with a worn chisel face. THE FUTURE is cut into it in plain capitals, as a surveyor would mark a boundary. The first sun grazes its top edge; the carving fills with shadow and the grain of the granite shows.",
+          "motion": "The sunlight edge creeps down the stone and the letters come up out of shadow one by one. Lichen on the stone's shoulder trembles in the wind. Nothing else moves.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "normal",
+            "grade": "horizon",
+            "transition": "glide"
+          },
+          "narration": [],
+          "sound": "A single low string note rising from the wind. Silence as the title settles.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "lens-long",
+            "focus-shallow",
+            "grade-era",
+            "voice-silence",
+            "real-materials",
+            "light-shaft",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "hypothetical-summit",
+          "title": "The summit nobody has seen",
+          "seconds": 12,
+          "tension": 0.2,
+          "picture": "Dawn clears the fog. A hairpin bend with a stone lookout tower on the ridge above it, a human-built landmark that marks the highest anyone has reached on this slope. Far above and behind it, half in cloud, a peak rises many times higher: a hypothetical summit. The surveyor stands tiny on the bend for scale.",
+          "motion": "Cloud slides away from the far peak in slow bands. Warm light climbs the ridge, reaches the lookout tower, then keeps climbing past it up the peak. The surveyor looks up at the peak, then down at the instrument.",
+          "shot": {
+            "size": "epic",
+            "angle": "high",
+            "move": "crane-up",
+            "zoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "normal",
+            "grade": "horizon",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "A superintelligence is a hypothetical agent that would possess intelligence far surpassing that of the brightest and most gifted human mind.",
+              "evidence": "A superintelligence is a hypothetical agent that would possess intelligence far surpassing that of the brightest and most gifted human mind."
+            }
+          ],
+          "sound": "Wind opens up. A cold string pad. The lookout tower's weathervane creaks.",
+          "strategies": [
+            "size-epic",
+            "angle-high",
+            "move-crane",
+            "lens-wide",
+            "focus-deep",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-scale",
+            "light-shaft",
+            "haze-depth",
+            "story-withheld"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-explosion",
+      "title": "The explosion",
+      "purpose": "Let the audience feel an intelligence explosion as machines that build better machines, speeding up.",
+      "beats": [
+        {
+          "id": "reprogram",
+          "title": "A road that builds its own builders",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "The new asphalt at the first bend. A yellow road paver, four metres long, stands with its hopper full of steaming asphalt and its screed lowered; a roller waits behind it. Beyond the bend, on the next stretch of road, stands a second paver, visibly larger.",
+          "motion": "The first paver lays a bend of road, behind it a gleaming black strip. From its own hopper it then lifts a rough chassis and bolts it together with a hydraulic arm: a larger paver, with a longer screed. The larger paver starts up and drives off up the road, past the first.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "follow",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "horizon",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "If software became intelligent enough, it might reprogram and improve itself.",
+              "evidence": "If research into artificial general intelligence produced sufficiently intelligent software, it might be able to reprogram and improve itself."
+            }
+          ],
+          "sound": "Diesel idle, hydraulics, the hiss of hot asphalt. Under it a pulse starts, slow.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-follow",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "anim-one-at-a-time",
+            "real-materials",
+            "real-scale",
+            "real-imperfection",
+            "real-motion"
+          ]
+        },
+        {
+          "id": "improving",
+          "title": "Better at improving itself",
+          "seconds": 6,
+          "tension": 0.45,
+          "picture": "The road ahead, three bends up. The larger paver now builds a larger paver of its own at the next bend. Each bend holds one more machine than the last, and each is bigger: four pavers up the slope, in a line.",
+          "motion": "Each paver builds the next faster than the one before. The distance between bends shortens in time as the machines stack up the slope; the road's gradient rises as each stretch is laid.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.1,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "normal",
+            "grade": "horizon",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The improved software would be even better at improving itself.",
+              "evidence": "The improved software would be even better at improving itself"
+            }
+          ],
+          "sound": "The pulse speeds up with each paver. Engines overlap.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-push-in",
+            "move-cut",
+            "focus-deep",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-true-counts",
+            "anim-flow",
+            "story-ticking-clock",
+            "real-motion"
+          ]
+        },
+        {
+          "id": "good-explosion",
+          "title": "An intelligence explosion",
+          "seconds": 5,
+          "tension": 0.5,
+          "picture": "The pavers' dust and steam fill a long, hot valley of road. A gauge on the surveyor's clipboard, a plumb line swinging beside the instrument, is the only calm thing in the frame.",
+          "motion": "The plumb bob swings with the vibration of engines, then steadies. The pavers' exhaust climbs in columns up the slope.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "horizon",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "I. J. Good called it",
+              "evidence": "leading to what I. J. Good called an \"intelligence explosion\""
+            },
+            {
+              "voice": "quoted",
+              "say": "an intelligence explosion.",
+              "evidence": "what I. J. Good called an \"intelligence explosion\""
+            }
+          ],
+          "sound": "Low rumble. The narrator's line lands on a single bass note.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-quoted",
+            "voice-evidence",
+            "story-ticking-clock"
+          ]
+        },
+        {
+          "id": "vinge-singularity",
+          "title": "A singularity",
+          "seconds": 5,
+          "tension": 0.55,
+          "picture": "A long lens up the road. The line of pavers compresses into a single dark ridge of machines on the slope, the road disappearing behind them into haze.",
+          "motion": "The compressed pavers shimmer in heat. Nothing beyond them is visible.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "hold",
+            "lens": "long",
+            "focus": "deep",
+            "light": "normal",
+            "grade": "horizon",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Vernor Vinge called it",
+              "evidence": "what I. J. Good called an \"intelligence explosion\" and Vernor Vinge called a \"singularity\""
+            },
+            {
+              "voice": "quoted",
+              "say": "a singularity.",
+              "evidence": "Vernor Vinge called a \"singularity\""
+            }
+          ],
+          "sound": "The bass note holds, then the engines cut out to wind.",
+          "strategies": [
+            "size-wide",
+            "angle-low",
+            "move-cut",
+            "lens-long",
+            "focus-deep",
+            "grade-era",
+            "voice-narrator",
+            "voice-quoted",
+            "voice-evidence",
+            "story-withheld"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-doubt",
+      "title": "The doubt",
+      "purpose": "Cool the film with Russell and Norvig's S-curve: every road so far has levelled off.",
+      "beats": [
+        {
+          "id": "doubt",
+          "title": "A sceptic with a level",
+          "seconds": 10,
+          "tension": 0.35,
+          "picture": "Mid-morning light, cooler. The surveyor has moved the theodolite to a flat shelf of rock above the road. Beside the tripod a wooden survey rod stands plumb; across the valley, in plain light, the far slope shows old cuts in the hillside.",
+          "motion": "The surveyor sights along the far slope and writes a figure in a field book, turns a brass dial, sights again. A gust lifts the page.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "normal",
+            "grade": "winter",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Russell and Norvig cast doubt on the possibility of a singularity.",
+              "evidence": "Russel and Norvig cast doubt on the possibility of a singularity"
+            }
+          ],
+          "sound": "Wind drops. A single sustained clarinet-like tone, cold. The pencil on paper.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "focus-rack",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-anticipation",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "s-curve",
+          "title": "Every technology so far",
+          "seconds": 12,
+          "tension": 0.4,
+          "picture": "Across the valley, in clear flat light, three abandoned mine roads are cut into the hillside, one above another. Each one climbs steeply at first, then flattens along a shelf and runs level into the scree. Three roads, three shelves.",
+          "motion": "Sun touches the lowest road first and lights it from its foot up its climb to the level shelf. Then the middle road, then the highest. The surveyor's sight line follows the curve of each from steep to flat.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "glide",
+            "lens": "long",
+            "focus": "deep",
+            "light": "normal",
+            "grade": "winter",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Their argument:"
+            },
+            {
+              "voice": "quoted",
+              "say": "So far, every technology has followed an S-shaped curve.",
+              "evidence": "so far, every technology has followed an S-shaped curve"
+            }
+          ],
+          "sound": "Cold air. A long note settles with each road lit.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-glide",
+            "lens-long",
+            "focus-deep",
+            "grade-era",
+            "voice-narrator",
+            "voice-quoted",
+            "voice-evidence",
+            "anim-one-at-a-time",
+            "anim-true-counts",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "not-possible",
+          "title": "Growth that stops",
+          "seconds": 10,
+          "tension": 0.4,
+          "picture": "The top of the highest old road. It ends at a fenced rockfall, a collapsed section of hillside where a cliff drop begins. A weathered sign hangs from the fence. Gravel, scree, a rusted drum, thin grass.",
+          "motion": "A few loose stones roll across the end of the road and drop out of frame. The camera moves slowly along the fence to the break.",
+          "shot": {
+            "size": "close",
+            "angle": "tilted",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "winter",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "quoted",
+              "say": "Sometimes it is not possible to keep the growth going.",
+              "evidence": "sometimes it is not possible to keep the growth going."
+            }
+          ],
+          "sound": "Wind and rolling stone. The note falls away. Silence after the line.",
+          "strategies": [
+            "size-close",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-quoted",
+            "voice-evidence",
+            "real-imperfection",
+            "real-materials"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-merge",
+      "title": "The merge and the old idea",
+      "purpose": "Widen from machines to people: transhumanism, the next step in evolution, and an idea older than the computer.",
+      "beats": [
+        {
+          "id": "merge",
+          "title": "Humans and machines",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "A mountain hut by the road, interior at breakfast light. A scarred pine workbench holds a robot hand with exposed tendons and servo housings, a pair of calipers, and a mug. A window shows the road. A technician's bare hand rests on the bench beside the machine hand, the same size.",
+          "motion": "The technician slides their hand beside the robot hand; the robot hand's fingers close slowly in mirror of the human fingers, one at a time. A thin line of steam rises from the mug.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "orbit",
+            "orbit": 4,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Hans Moravec, Kevin Warwick and Ray Kurzweil predicted that humans and machines may merge into cyborgs.",
+              "evidence": "Robot designer Hans Moravec, cyberneticist Kevin Warwick and inventor Ray Kurzweil have predicted that humans and machines may merge in the future into cyborgs that are more capable and powerful than either."
+            }
+          ],
+          "sound": "Interior hush, the stove ticking. Servo whine, tiny. A warm chord under.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-orbit",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "roots",
+          "title": "Where the idea comes from",
+          "seconds": 10,
+          "tension": 0.25,
+          "picture": "The hut's shelf: two old cloth-bound books on their sides, spines cracked, held up by a brass bookend. A shaft of window light crosses them. The bench lamp is off.",
+          "motion": "Dust drifts through the shaft. One book's page edge lifts in the draught. The robot hand, out of focus behind, stops moving.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "This idea is called transhumanism. It has roots in the writings of Aldous Huxley and Robert Ettinger.",
+              "evidence": "This idea, called transhumanism, has roots in the writings of Aldous Huxley and Robert Ettinger."
+            }
+          ],
+          "sound": "Dust and clock. Soft piano, single notes.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "light-shaft",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "next-step",
+          "title": "The next step in evolution",
+          "seconds": 12,
+          "tension": 0.35,
+          "picture": "A road cutting on the way back down: a ten-metre wall of exposed strata beside the asphalt. Layer by layer: red clay with an ammonite spiral, grey bone-bearing silt, a seam of coal, and, near the top under the grass roots, rusted gear teeth and a circuit board in the soil.",
+          "motion": "A work light on a stand sweeps from the bottom of the cutting to the top, lighting each layer in turn on the strata's own timeline. At the top it rests on the circuit board in the topsoil.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "crane-up",
+            "zoom": 0.9,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Edward Fredkin argues:"
+            },
+            {
+              "voice": "quoted",
+              "say": "Artificial intelligence is the next step in evolution.",
+              "evidence": "artificial intelligence is the next step in evolution"
+            }
+          ],
+          "sound": "Gravel crunch, a distant mechanical hum. A slow strings rise tracks the light up.",
+          "strategies": [
+            "size-wide",
+            "angle-low",
+            "move-crane",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-quoted",
+            "voice-evidence",
+            "anim-one-at-a-time",
+            "light-reveal",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "butler-1863",
+          "title": "Older than the machines",
+          "seconds": 10,
+          "tension": 0.25,
+          "picture": "A lichen-covered stone milestone beside the road, carved with the year 1863 and a faded name, half sunk in verge grass. It is far older than the asphalt beside it.",
+          "motion": "A beetle crosses the carving. The sun tracks across it and lichen colour warms; the carved date holds in clear raking light.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.4,
+            "lens": "long",
+            "focus": "shallow",
+            "light": "normal",
+            "grade": "paper-tungsten",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Older still: Samuel Butler, in 1863.",
+              "evidence": "Samuel Butler's \"Darwin among the Machines\" as far back as 1863"
+            },
+            {
+              "voice": "quoted",
+              "say": "Darwin among the Machines.",
+              "evidence": "Samuel Butler's \"Darwin among the Machines\" as far back as 1863"
+            }
+          ],
+          "sound": "Insects, grass. Soft upright piano.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "grade-era",
+            "voice-narrator",
+            "voice-quoted",
+            "voice-evidence",
+            "real-materials",
+            "real-imperfection",
+            "light-shaft"
+          ]
+        },
+        {
+          "id": "dyson-1998",
+          "title": "Expanded in 1998",
+          "seconds": 8,
+          "tension": 0.25,
+          "picture": "The same milestone, now with a modern paperback leaning against its foot, the cover creased, a pen mark in the margin. The stone and the book are the same height.",
+          "motion": "A page of the paperback turns in the wind and settles.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "normal",
+            "grade": "paper-tungsten",
+            "transition": "match-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "George Dyson expanded on it in 1998, in a book of the same name.",
+              "evidence": "expanded upon by George Dyson in his 1998 book Darwin Among the Machines: The Evolution of Global Intelligence"
+            }
+          ],
+          "sound": "Wind, pages. The piano ends.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "focus-shallow",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "story-callback",
+            "real-imperfection"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-wall",
+      "title": "The wall",
+      "purpose": "Return to the road and let the suspense run: the curve turns vertical, the film's one dolly zoom.",
+      "beats": [
+        {
+          "id": "the-fork",
+          "title": "Which road is this?",
+          "seconds": 10,
+          "tension": 0.45,
+          "picture": "Evening light on a fork at the top of the pass. The left branch runs into a broad high meadow and goes level, the road almost flat to the horizon. The right branch keeps climbing in a stair of tight hairpins up a bare rock face. The surveyor, now small, stands at the fork with the instrument.",
+          "motion": "The surveyor sights down the left branch, then the right. The lantern on its post at the fork is lit. The plumb bob swings and stills.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "horizon",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "So which road is this?"
+            }
+          ],
+          "sound": "The wind returns. Low strings enter and slowly build.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "story-withheld",
+            "real-scale",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "steepening",
+          "title": "The gradient",
+          "seconds": 6,
+          "tension": 0.55,
+          "picture": "The right branch up the rock face. The road tilts steeper than any road should; the guardrail posts lean into the hill. The surveyor walks up it, hands out for balance.",
+          "motion": "Gravel slides back under the surveyor's boots. The theodolite tilts to follow the slope; its bubble level slides to the end of its tube.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "follow",
+            "lens": "wide",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "horizon",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Strings climb in pitch with each step. Gravel hiss.",
+          "strategies": [
+            "size-medium",
+            "angle-low",
+            "move-follow",
+            "move-cut",
+            "lens-wide",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "story-ticking-clock",
+            "real-motion"
+          ]
+        },
+        {
+          "id": "steeper-1",
+          "title": "Steeper",
+          "seconds": 5,
+          "tension": 0.62,
+          "picture": "The wall of hairpins now climbs at forty-five degrees. The pavers from the first beat, small, scale it in a line, each with its own roar.",
+          "motion": "The pavers climb faster than they should for the slope; the road they lay turns toward the vertical behind them.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "horizon",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Engines doubling. Heartbeat pulse starts under the strings.",
+          "strategies": [
+            "size-wide",
+            "angle-low",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "anim-flow",
+            "story-ticking-clock"
+          ]
+        },
+        {
+          "id": "steeper-2",
+          "title": "Steeper still",
+          "seconds": 5,
+          "tension": 0.7,
+          "picture": "A close view of the road surface: the painted centre line, vertical pebbles in asphalt, the camera tipping so that the road face fills the frame like a wall.",
+          "motion": "Asphalt gravel breaks free and falls past the camera. The centre line runs off the top of the frame.",
+          "shot": {
+            "size": "close",
+            "angle": "tilted",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.2,
+            "lens": "wide",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "horizon",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "Pulse at double speed. A pitch rising without end.",
+          "strategies": [
+            "size-close",
+            "move-push-in",
+            "move-cut",
+            "lens-wide",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "story-ticking-clock",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "steeper-3",
+          "title": "The plumb line",
+          "seconds": 5,
+          "tension": 0.78,
+          "picture": "The surveyor's plumb bob hanging on its line. Behind it, out of focus, the road face steeps up until it is almost parallel to the cord.",
+          "motion": "The plumb line hangs straight down; the road's edge rotates toward it, closing the gap between the two lines.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "shadow",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Everything quiet but the pulse. Then the pulse stops.",
+          "strategies": [
+            "size-insert",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "story-ticking-clock",
+            "real-materials",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "steeper-4",
+          "title": "Almost",
+          "seconds": 5,
+          "tension": 0.85,
+          "picture": "The surveyor at the foot of a rock wall, face lit by the lantern. The road runs up the wall behind in a near-vertical line, the cord of the plumb line hanging beside it.",
+          "motion": "The surveyor looks from the plumb line to the road and back. They reach for the lantern.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "shadow",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Breath. A held chord. No pulse.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "story-ticking-clock",
+            "story-withheld"
+          ]
+        },
+        {
+          "id": "last-breath",
+          "title": "The last second",
+          "seconds": 4,
+          "tension": 0.9,
+          "picture": "The surveyor's face, eyes wide, lantern light and frost on the lashes. Behind, the mountain's face is a flat dark wall with the road a pale stripe on it.",
+          "motion": "The surveyor's eyes track a thin line up the wall.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "shadow",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "Silence. One note in the bass.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "story-withheld"
+          ]
+        },
+        {
+          "id": "vertical",
+          "title": "The curve turns vertical",
+          "seconds": 4,
+          "tension": 1.0,
+          "picture": "The surveyor at the foot of the wall, a figure two metres tall holding the plumb line, the mountain face filling the frame behind: the road runs straight up beside the plumb cord, parallel to it, vertical, at the top lost in cloud.",
+          "motion": "The surveyor stays the same size in the frame while the mountain wall behind swells and recedes at once: the world changes as the camera stays on the figure. The plumb line and the road run parallel, unbent.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "dolly-zoom",
+            "zoom": 1.0,
+            "endZoom": 2.4,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "shadow",
+            "matte": "scope",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "The pulse returns as a single deafening beat, then everything cuts to wind. The strings hit one chord and hold.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-dolly-zoom",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "matte-scope",
+            "voice-silence",
+            "story-reveal",
+            "sound-hit",
+            "real-scale"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-open-road",
+      "title": "The open road",
+      "purpose": "Hold a breath, then end with both roads in the light and the question left open.",
+      "beats": [
+        {
+          "id": "held-breath",
+          "title": "Nothing answers",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "The surveyor at the foot of the wall, tiny, the lantern a pinprick, the wall impossibly tall. A cloud edge drifts across the face. No sign of whether the road bends at the top.",
+          "motion": "The lantern gutters once. The surveyor takes a long breath, shoulders drop. Clouds move.",
+          "shot": {
+            "size": "epic",
+            "angle": "low",
+            "move": "hold",
+            "zoom": 0.6,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "shadow",
+            "matte": "scope",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Wind only. No music.",
+          "strategies": [
+            "size-epic",
+            "angle-low",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "matte-scope",
+            "voice-silence",
+            "time-held-breath",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "both-lit",
+          "title": "Both roads in the light",
+          "seconds": 20,
+          "tension": 0.2,
+          "picture": "The sun clears the eastern ridge and lights both branches at the fork: the meadow road level and gold, the hairpin stair climbing bright. The surveyor stands between them again, small and warm.",
+          "motion": "Light moves across the meadow and up the rock stair, one after the other. The lantern's flame is pale in the daylight. The surveyor packs the theodolite and closes the field book.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "pull-out",
+            "zoom": 1.0,
+            "endZoom": 0.6,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "horizon",
+            "transition": "fade-white"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Two views, one road, and no survey of it yet."
+            }
+          ],
+          "sound": "Birdsong. Warm strings, resolving but not closing.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-pull-out",
+            "lens-wide",
+            "focus-deep",
+            "light-high-key",
+            "grade-era",
+            "voice-narrator",
+            "light-shaft",
+            "story-open-ending",
+            "story-reveal"
+          ]
+        },
+        {
+          "id": "callback",
+          "title": "The lantern",
+          "seconds": 20,
+          "tension": 0.15,
+          "picture": "The first image, again: the lantern hung on the white-and-red survey post at the fork, now in full morning. The surveyor has walked on, a small figure on the right branch. The lantern is left lit.",
+          "motion": "The camera holds on the lantern in daylight; its flame bends in the wind and keeps burning. The surveyor continues up the road.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "pull-out",
+            "zoom": 1.2,
+            "endZoom": 0.8,
+            "lens": "normal",
+            "focus": "rack",
+            "light": "normal",
+            "grade": "horizon",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Nobody can say yet which road this is. Someone has to keep walking."
+            }
+          ],
+          "sound": "A single bird, a long low tone, then silence into the end card.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-pull-out",
+            "focus-rack",
+            "grade-era",
+            "voice-narrator",
+            "story-callback",
+            "story-open-ending"
+          ]
+        }
+      ]
+    }
+  ],
+  "climax": "vertical",
+  "short": {
+    "from": "steeper-1",
+    "to": "held-breath",
+    "note": "The surveyor and the plumb line stand on the centre line, so the vertical frame holds them; the wall's height is what 9:16 is for, and the dolly zoom's swelling mountain fills the tall frame."
+  },
+  "facts": [
+    {
+      "claim": "A superintelligence or singularity will happen.",
+      "note": "The chapter says only hypothetical, might, and that Good and Vinge so named it; Russell and Norvig doubt it. The narration says might and hypothetical and never predicts."
+    },
+    {
+      "claim": "Humans and machines will merge.",
+      "note": "The chapter says Moravec, Warwick and Kurzweil have predicted it may happen; narration says predicted and may."
+    },
+    {
+      "claim": "A road that turns vertical.",
+      "note": "The vertical road is a picture of the intelligence explosion, not a chapter claim; it is held in the picture, with no narration claiming a rate."
+    }
+  ],
+  "credit": "Adapted from “Artificial intelligence”, Wikipedia, revision 1388322894 (27 November 2026), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)."
+}

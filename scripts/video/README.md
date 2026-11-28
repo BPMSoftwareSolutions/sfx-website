@@ -31,11 +31,21 @@ Start from the [station production](productions/architectural-sovereignty.json).
 | --- | --- |
 | Framing and encoding | Name a [profile](profiles). Width and height set the native viewport, including portrait and square. FPS, bitrate, browser H.264 profile/level and delivery container are explicit. MP4 carries H.264/AAC and WebM carries VP9/Opus when audio is present. |
 | Story path | Use `range.from` and `range.to` on the source clock. The interval includes its start. In `choices`, map a choice ID to its option ID. Each unspecified choice shows all alternatives in authored order. Chapters, visuals, speech and subtitles use the resulting cut. |
-| Direction | Inherit the authored shots or supply the edition's shot track. Each timed shot names its objects and camera view. Set `zoom` and `endZoom` for a continuous move and `orbit` for degrees per second. Shots cut at their start and the scene's direction handles uncovered time. |
+| Direction | Inherit the authored shots or supply the edition's shot track. Each timed shot names its objects and camera view. Set `zoom` and `endZoom` for a continuous move (an even rate of magnification, so a push from 0.36 to 1.08 neither rushes nor crawls) and `orbit` for degrees per second. Shots cut at their start and the scene's direction handles uncovered time. |
 | Scene | Select the source by ID. An edition can give it a title and exposure, or change an identified object's mount, position, facing and scale. Overrides apply to that export in memory. |
 | Narration | Choose `spoken` or `silent`. Spoken editions inherit the scene's dialogue and cast. An edition can override voice, pace and pitch, or supply its own timestamped `lines`. A line that starts within the selected footage plays in full. |
 | Captions | Choose a timed SRT sidecar or `none`. Speech timing, subtitle cues and camera timing share the edit. |
 | Audio and checkpoints | The [production policy](../../src/policy/video-production.json) holds checkpoint length, peak level, loudness range and caption segmentation. The existing [film settings](../../src/content/learning-world-film.json) supply the default narrator, voice gap, sample rate and target loudness. |
+
+### A film shows its world wide as well as close
+
+The owner, 2026-11-28, on the first station film: “Most of the scenes are zoomed in and don't illustrate the zoomed out perspective much.” Every one of its 34 inherited shots framed one panel. A film's coverage moves between three distances:
+
+- **Wide:** the whole world, framed by its outermost objects from a high view, with a slow `orbit` or push. It opens the film, closes it, and plays where a flow spreads across the world.
+- **Medium:** the objects at both ends of a flow, so the dot is seen travelling between them.
+- **Close:** one object, at the moment it acts or its face changes.
+
+Each chapter opens wide or pushes in from wide (`zoom` about 0.36 to `endZoom` about 1.1). A close-up that ends a beat can pull back (`endZoom` about 0.3 to 0.4) to show where it stands. Pull back from a high view (in the station, its `station`, `hub`, `rail` or `bench` view). A view that looks along a row hides the subject behind the row in front. Scout the ends of every move (`scout --at`) before rendering. The station's [full film](productions/architectural-sovereignty.json) is the worked example.
 
 The editorial regression checks run with `node --test scripts/video/production.test.mjs`. They exercise the scene clock across removed branches and both directions of a camera move.
 

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/ai-evolution-films/stills.draft.json",
+  "title": "The example stills the film language shows, and how each is made (DRAFT)",
+  "description": "A still is rendered on one of the look-development sets (scripts/sets.py) through a camera with a lens, an aperture and a focus point; or scouted from a production by the repository's video producer; or derived from another still. Any still can then take an era grade and the scope matte. scripts/stills.mjs makes them and keeps each JPEG by its SHA-256 (data/made.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "size", "render", "comparisons", "stills"],
+  "properties": {
+    "$schema": { "const": "../contracts/stills.draft.schema.json" },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "quality"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 320, "maximum": 3840 },
+        "height": { "type": "integer", "minimum": 180, "maximum": 3840 },
+        "quality": { "type": "integer", "minimum": 2, "maximum": 10, "description": "FFmpeg's JPEG quality scale (2 best)." }
+      },
+      "description": "The kept JPEG's default size; a render that declares its own size keeps its own."
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["samples", "blender", "app"],
+      "properties": {
+        "samples": { "type": "integer", "minimum": 8, "maximum": 4096, "description": "Cycles samples per pixel, denoised." },
+        "blender": { "type": "string", "description": "The Blender release the sets are written for." },
+        "app": { "type": "string", "description": "Where the Blender executable is on this machine (BLENDER overrides it)." }
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "lead", "stills"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "type": "string", "minLength": 1 },
+          "lead": { "type": "string", "minLength": 1 },
+          "stills": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/id" } }
+        }
+      },
+      "description": "Stills shown side by side."
+    },
+    "stills": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "caption"],
+        "oneOf": [{ "required": ["render"] }, { "required": ["scout"] }, { "required": ["derive"] }],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "caption": { "type": "string", "minLength": 1, "description": "What the still shows and what to notice." },
+          "render": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["set", "variant", "camera"],
+            "properties": {
+              "set": { "enum": ["compute-hall", "seminar-room"] },
+              "variant": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "overhead": { "type": "number", "minimum": 0, "maximum": 4, "description": "The hall's aisle fixtures (0 off)." },
+                  "rows": { "type": "integer", "minimum": 0, "maximum": 6, "description": "Fixture rows lit from the near end." },
+                  "haze": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "The atmosphere's density." },
+                  "door": { "type": "number", "minimum": 0, "maximum": 40 },
+                  "leds": { "type": "number", "minimum": 0, "maximum": 40 },
+                  "work": { "type": "number", "minimum": 0, "maximum": 10, "description": "The work light over the cart." },
+                  "screen": { "type": "number", "minimum": 0, "maximum": 40, "description": "The laptop screen's brightness." },
+                  "laptop": { "type": "boolean" },
+                  "exposure": { "type": "number", "minimum": -4, "maximum": 4, "description": "Stops." },
+                  "season": { "enum": ["summer", "winter"] },
+                  "lamps": { "type": "boolean" }
+                }
+              },
+              "camera": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["at", "look", "lens"],
+                "properties": {
+                  "at": { "$ref": "#/$defs/point" },
+                  "look": { "$ref": "#/$defs/point" },
+                  "lens": { "type": "number", "minimum": 8, "maximum": 400, "description": "Focal length in mm on a 36 mm sensor." },
+                  "fstop": { "type": "number", "minimum": 0.9, "maximum": 32, "description": "Aperture; absent: everything sharp." },
+                  "focus": { "$ref": "#/$defs/point", "description": "The point in focus; absent: the look point." }
+                }
+              },
+              "width": { "type": "integer", "minimum": 320, "maximum": 3840 },
+              "height": { "type": "integer", "minimum": 180, "maximum": 3840 }
+            }
+          },
+          "scout": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["production", "edition", "at"],
+            "properties": {
+              "production": { "type": "string", "pattern": "^productions/[a-z0-9-]+\\.json$" },
+              "edition": { "$ref": "#/$defs/id" },
+              "at": { "type": "number", "minimum": 0 }
+            }
+          },
+          "derive": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from"],
+            "properties": { "from": { "$ref": "#/$defs/id" } }
+          },
+          "grade": { "$ref": "#/$defs/id", "description": "An era grade from data/series.json." },
+          "matte": { "const": "scope" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "point": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -100, "maximum": 100 } }
+  }
+}

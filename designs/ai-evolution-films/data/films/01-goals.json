@@ -1,0 +1,1420 @@
+{
+  "$schema": "../../contracts/film.draft.schema.json",
+  "id": "01-goals",
+  "number": 1,
+  "title": "Goals",
+  "chapter": "designs/infographic-layer/data/artificial-intelligence/01-goals.md",
+  "logline": "In a night workshop, one half-built machine gains the traits researchers expect of intelligence, one lamp at a time, until all of them must work at once.",
+  "hook": "Can the separate traits of intelligence be joined into one general intelligence?",
+  "meaning": "Each faculty of a mind can be built and shown to work; general intelligence, all of them together with a human's breadth, is still described in the conditional.",
+  "runtime": 360,
+  "world": {
+    "name": "The Night Workshop",
+    "setting": "A converted brick mill machine shop at two in the morning, about twenty metres by ten: steel-topped benches, a pegboard of hand tools, steel shelving with eight stencilled crates, a steel card-index cabinet, a taped obstacle course on the concrete floor with a charging dock, tall arched windows onto a wet street, and a loading door. At the centre stands the Frame, a hand-built robot on a wheeled base with eight chest lamps. A visitor and a worker (two metres tall) give scale.",
+    "look": "Physical night light: one clamp-on work lamp, a desk lamp, amber then cool fluorescent tubes, monitor glow on faces, sodium street light through rain on glass, and dawn grey at the end. Oak, painted steel, aluminium, rubber, paper, scuffed concrete; dust in the lamp cones; cables that sag. No labels floating in space: lettering exists only stencilled or hand-written on objects.",
+    "reuses": [],
+    "builds": [
+      {
+        "type": "the-frame",
+        "does": "A hand-built robot: wheeled base, aluminium torso, one arm with a hand, a sensor mast (camera, lidar puck, microphone array, radar block), and eight chest lamps. Its run lights one lamp as each faculty is shown, and drives, speaks, reaches and reads as the beat needs; at the climax seven run together and the eighth stays dark."
+      },
+      {
+        "type": "hanoi-tower",
+        "does": "Oak discs on three pegs, from three discs to a tower beyond the lamp; its run moves discs stepwise and doubles the moves with each disc added, ending with the arm stopped and the stop-clock running."
+      },
+      {
+        "type": "card-index-cabinet",
+        "does": "A steel card-index cabinet of drawers with brass label holders; its run opens drawers and pulls cards, and it grows into stacks to the ceiling beams."
+      },
+      {
+        "type": "floor-course",
+        "does": "A taped course with crates, a pallet jack, a spilt oil drum and a charging dock; its run is the route taken, replanned around a walking worker and the oil."
+      },
+      {
+        "type": "balance-tray",
+        "does": "A steel tray with a ball, a webcam and a green and red lamp pair; its run drops the ball again and again, each attempt lasting longer."
+      },
+      {
+        "type": "micro-world-table",
+        "does": "A table with a painted square of six coloured blocks, and a mug and newspaper outside it; its run obeys commands inside the square and stalls outside it."
+      },
+      {
+        "type": "animatronic-head",
+        "does": "A 1990s robot head with ears, eyelids, eyebrows and a wire lip; its run mirrors a smile and a frown."
+      },
+      {
+        "type": "thermal-printer-strip",
+        "does": "A thermal printer feeding a strip of plain-type working; its run prints lines, one marked wrong in pencil."
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "narrator",
+      "role": "The series' narrator: calm, close to the microphone, never selling.",
+      "natural": "kokoro-heart",
+      "basic": "basic-female",
+      "pitch": "default",
+      "pace": 0.92
+    },
+    {
+      "id": "quoted",
+      "role": "Words the source quotes from a person, said in their own voice, never the narrator's.",
+      "natural": "kokoro-fenrir",
+      "basic": "basic-male",
+      "pitch": "low",
+      "pace": 0.95
+    }
+  ],
+  "acts": [
+    {
+      "id": "the-bench",
+      "title": "A mind in pieces",
+      "purpose": "Plant the workshop, the unfinished machine and the question: what would it take to build a mind?",
+      "beats": [
+        {
+          "id": "cold-open",
+          "title": "A mind on the bench",
+          "seconds": 22,
+          "tension": 0.2,
+          "picture": "A converted brick mill at two in the morning, now an engineering workshop. Long steel-topped benches, pegboard of tools, steel shelving with labelled crates, rain on tall arched windows, a street lamp's sodium glow on wet glass. At the centre, under a single clamp-on work lamp, stands the Frame: a half-built robot on a wheeled base, aluminium torso, one arm, an empty sensor mast, and a row of eight small dark lamps across its chest. Eight blank crates sit on the shelf above it.",
+          "motion": "The work lamp flickers once and steadies. Rain runs down the windows. A cooling fan in the Frame's base spins up and slows. One chest lamp, the first, pulses faintly and goes out. A hand-lettered tag swings on the arm.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.8,
+            "endZoom": 1.05,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "house",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "What would it take to build a mind?"
+            },
+            {
+              "voice": "narrator",
+              "say": "The general problem of simulating, or creating, intelligence has been broken down into subproblems.",
+              "evidence": "The general problem of simulating (or creating) intelligence has been broken down into subproblems."
+            }
+          ],
+          "sound": "Rain on glass, a distant tram. The fan. A low drone, barely heard. No music.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-push-in",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "story-cold-open",
+            "story-withheld",
+            "light-practical",
+            "haze-depth",
+            "real-scale",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "title",
+          "title": "Goals",
+          "seconds": 8,
+          "tension": 0.1,
+          "picture": "A stencilled steel parts crate on the shelf, GOALS painted on its side in white, the paint chipped at the corner. The work lamp's edge light grazes the grain of the paint and the metal.",
+          "motion": "Dust drifts through the lamp's cone. A moth bumps the shade and the crate's shadow shifts. The title letters hold.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "glide"
+          },
+          "narration": [],
+          "sound": "The rain thins. A single low note settles.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "premise",
+          "title": "Eight traits",
+          "seconds": 12,
+          "tension": 0.2,
+          "picture": "The steel shelf above the Frame, eight crates in a row, each stencilled with one faculty. A person in a work apron, a figure that gives scale, lifts the first crate down. Inside, loose electronics and a hand-wound coil on a card.",
+          "motion": "The person slides the eight crates along the shelf one by one, checking each against a clipboard. The Frame's lamp row stays dark; its arm hangs.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "These are specific traits or capabilities that researchers expect an intelligent system to display.",
+              "evidence": "These consist of specific traits or capabilities that researchers expect an intelligent system to display."
+            }
+          ],
+          "sound": "Crate metal, footsteps on concrete, the fan.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-glide",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-one-at-a-time",
+            "anim-true-counts",
+            "real-scale"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thinking",
+      "title": "Thinking",
+      "purpose": "Give the machine reasoning, knowledge and planning, each shown at work and each shown to fail where the chapter says it fails.",
+      "beats": [
+        {
+          "id": "reasoning-puzzle",
+          "title": "Reasoning: step by step",
+          "seconds": 11,
+          "tension": 0.25,
+          "picture": "The workbench with the Frame's arm over a wooden Tower of Hanoi: three pegs and discs of oak, dark with handling. A desk lamp with a paper-tungsten glow lights it. The first chest lamp is dark.",
+          "motion": "The arm lifts the smallest disc, sets it on the far peg, then the next, then the next, stepwise. Each move taps wood. When the tower is on the far peg, the first chest lamp comes on, a steady warm white.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.2,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Early researchers built algorithms that imitated the step-by-step reasoning people use on puzzles and logical deductions.",
+              "evidence": "Early researchers developed algorithms that imitated step-by-step reasoning that humans use when solving puzzles or making logical deductions."
+            }
+          ],
+          "sound": "Wood tapping in even time. Servo whine. A gentle tick under.",
+          "strategies": [
+            "size-medium",
+            "angle-high",
+            "move-push-in",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "anim-one-at-a-time",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "combinatorial",
+          "title": "The explosion that stops it",
+          "seconds": 12,
+          "tension": 0.35,
+          "picture": "The same bench; the Hanoi set has been replaced by a far taller tower of oak discs running up past the lamp, forty discs high and more, the far pegs lost in the dark of the shelf. The arm is at the base, small beside it.",
+          "motion": "The arm lifts discs at an even rate. A stop-clock beside the bench ticks on: each added disc doubles the number of moves. The arm slows, then stops, one disc raised. The clock keeps running.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "pull-out",
+            "zoom": 1.0,
+            "endZoom": 0.6,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "paper-tungsten",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The algorithms were insufficient for large problems: they became exponentially slower as the problems grew.",
+              "evidence": "they become exponentially slower as the problems grow"
+            },
+            {
+              "voice": "narrator",
+              "say": "Humans mostly use fast, intuitive judgments instead.",
+              "evidence": "Humans solve most of their problems using fast, intuitive judgments."
+            }
+          ],
+          "sound": "The clock ticking louder; the arm's motor winds down to silence.",
+          "strategies": [
+            "size-wide",
+            "angle-low",
+            "move-pull-out",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "story-ticking-clock",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "reasoning-models",
+          "title": "Chains of thought",
+          "seconds": 9,
+          "tension": 0.3,
+          "picture": "A thermal printer on the bench feeding a long paper strip, each line a step of working in plain type. The strip curls over the edge of the bench. One line mid-strip is wrong, marked with a pencil ring by the person's hand.",
+          "motion": "The printer feeds line after line. The person's pencil circles one line and stops. The first chest lamp flickers, then holds.",
+          "shot": {
+            "size": "insert",
+            "angle": "top",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "paper-tungsten",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Reasoning models emerged in 2024.",
+              "evidence": "Reasoning models, a type of large language model (LLM) trained to generate intermediate chains of thought, emerged in 2024"
+            },
+            {
+              "voice": "narrator",
+              "say": "They can still produce incorrect outputs.",
+              "evidence": "These models can produce incorrect outputs or 'hallucinations'"
+            }
+          ],
+          "sound": "Printer chatter, a pencil scratch, then silence.",
+          "strategies": [
+            "size-insert",
+            "angle-top",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "knowledge-shelf",
+          "title": "Knowledge in a form a program can use",
+          "seconds": 12,
+          "tension": 0.25,
+          "picture": "A steel card-index cabinet, forty drawers, each with a brass label holder. The Frame stands before it with its arm hovering, a visitor off to one side holding a question on a slip. The room is lit by amber fluorescent tubes, a little yellowed.",
+          "motion": "The visitor hands the slip to the Frame. The arm opens a drawer, flicks through cards with the tips of its fingers, pulls one, and holds it up. The second chest lamp comes on.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.15,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "To answer questions, a program needs knowledge in a form it can use.",
+              "evidence": "A knowledge base is a body of knowledge represented in a form that can be used by a program."
+            }
+          ],
+          "sound": "Drawer runners, card flick, a distant hum.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "commonsense",
+          "title": "Too much to write down",
+          "seconds": 12,
+          "tension": 0.35,
+          "picture": "The index cabinet from the floor, but it has grown: drawers stack past the shelving to the ceiling beams, a rolling ladder at the foot, cards spilling from open drawers across the concrete. At the foot, the Frame is a small shape.",
+          "motion": "The camera rises past stack after stack of drawers. Cards flutter down. The ladder, tiny at the base, does not reach even the first row. Nobody is writing any card.",
+          "shot": {
+            "size": "epic",
+            "angle": "low",
+            "move": "crane-up",
+            "zoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "phosphor",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The facts an average person knows are enormous in number.",
+              "evidence": "the set of atomic facts the average person knows is enormous"
+            },
+            {
+              "voice": "narrator",
+              "say": "Much of it was never put into words.",
+              "evidence": "much of what people know is not represented as facts or statements that they can express verbally"
+            }
+          ],
+          "sound": "Paper rustling. A rising hum of fluorescent tubes. Low strings.",
+          "strategies": [
+            "size-epic",
+            "angle-low",
+            "move-crane",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-scale",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "learned-knowledge",
+          "title": "Knowledge from reading",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "The workshop's loading door open to the street rain. A pallet trolley of book cartons stands under the lamp, cartons slit open with books stacked loose on the pallet, their spines in many sizes and colours.",
+          "motion": "The visitor tips a carton; books slide out in a heap. The Frame turns its head toward the pile and its mast light brightens.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Language models now acquire knowledge by training on the combined text of millions of books and billions of websites.",
+              "evidence": "They acquire knowledge by being trained on the combined text of millions of books and billions of websites."
+            }
+          ],
+          "sound": "Cardboard, paper slide, rain through the door.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "planning-route",
+          "title": "Planning: a goal",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "The shop floor from the mezzanine: tape lines on the concrete, three wooden crates as obstacles, a pallet jack, and at the far wall a charging dock with a green indicator. The Frame stands on its wheeled base at the opposite end.",
+          "motion": "The Frame's mast turns, and the base rolls out. It threads between crates, stops short of a pallet jack, reverses and takes the longer open lane to the dock. The third chest lamp comes on as it docks.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "follow",
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "A rational agent has goals or preferences and takes actions to make them happen.",
+              "evidence": "A rational agent has goals or preferences and takes actions to make them happen."
+            }
+          ],
+          "sound": "Rubber wheels on concrete, fluorescent buzz, the dock click.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-follow",
+            "move-cut",
+            "focus-deep",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "planning-uncertain",
+          "title": "Planning when the world changes",
+          "seconds": 12,
+          "tension": 0.4,
+          "picture": "The same course; this time a worker in a hi-vis vest walks through at an angle with a trolley, and a drum of oil has been tipped over a stretch of the floor. The Frame's mast tracks them both. The dock indicator is green at the far wall.",
+          "motion": "The Frame starts toward the dock, stops as the worker crosses, moves left, loses its footing a little on the oil, and corrects. It reaches a corner, scans, adjusts its route, goes on.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "follow",
+            "lens": "wide",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In most real problems it cannot be certain what will happen next.",
+              "evidence": "In most real-world problems, however, the agent might not understand its current situation with certainty"
+            },
+            {
+              "voice": "narrator",
+              "say": "So it guesses, acts, and checks.",
+              "evidence": "It must choose an action by making a probabilistic guess and then reassess the situation to see if the action had the desired effect."
+            }
+          ],
+          "sound": "Trolley wheels, a splash, wheels slipping. A tense low tone.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-follow",
+            "lens-wide",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "anim-anticipation",
+            "real-motion"
+          ]
+        },
+        {
+          "id": "planning-trust",
+          "title": "An explanation builds trust",
+          "seconds": 10,
+          "tension": 0.2,
+          "picture": "The Frame stopped at the dock. The visitor in front of a monitor on the bench, reading a printed plan. A pencil mark on the log beside it.",
+          "motion": "The visitor taps a line of the log and nods. The Frame's mast turns toward them and holds.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "An explanation of why the agent decided as it did is a way to build trust.",
+              "evidence": "having an explanation for why the agent took certain decisions is a way to build trust"
+            }
+          ],
+          "sound": "Quiet. The fan. A pencil tap.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "learning-and-the-world",
+      "title": "Learning and the world",
+      "purpose": "Give it learning, language, perception and a face, one lamp at a time, and show how friendliness can overstate what is there.",
+      "beats": [
+        {
+          "id": "learning-practice",
+          "title": "Learning: improving by itself",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "The bench, the Frame's hand holding a flat steel tray with a steel ball. A webcam on a stand watches the ball. The floor around the tray's drop point is dotted with dents and a few spare ball bearings.",
+          "motion": "The ball rolls off the tray and drops. The Frame tries again, tilting less. It drops again. Then the Frame holds the ball in the tray's centre for three seconds. The fourth chest lamp lights.",
+          "shot": {
+            "size": "close",
+            "angle": "high",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Machine learning is the study of programs that improve their performance on a task automatically.",
+              "evidence": "Machine learning is the study of programs that can improve their performance on a given task automatically."
+            }
+          ],
+          "sound": "Steel ball on steel, small servo corrections, the lamp's mains hum.",
+          "strategies": [
+            "size-close",
+            "angle-high",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "learning-reward",
+          "title": "Rewarded and punished",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "The same tray, now with a second Frame-sized arm beside: a small panel of two lamps, one green, one red, taped to the bench. A hand-written log of attempts in pencil.",
+          "motion": "A green lamp comes on after the ball holds. A red lamp after each drop. The attempts get longer: first one second, then three, then ten.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "It has been a part of AI from the beginning.",
+              "evidence": "It has been a part of AI from the beginning."
+            },
+            {
+              "voice": "narrator",
+              "say": "The agent is rewarded for good responses and punished for bad ones.",
+              "evidence": "the agent is rewarded for good responses and punished for bad ones"
+            }
+          ],
+          "sound": "Click of a relay for each lamp. Soft pulse.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "language-speech",
+          "title": "Language: read, write, speak",
+          "seconds": 12,
+          "tension": 0.25,
+          "picture": "The visitor stands at the bench with a printed letter and a phone in hand; the Frame faces them, its microphone grille toward the visitor. The workshop's bench lamp is warm and the street rain is quieter.",
+          "motion": "The visitor reads a line aloud. The Frame answers aloud, translates it onto a thermal printout, hands it over. The fifth chest lamp comes on.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "orbit",
+            "orbit": 3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Natural language processing lets programs read, write and communicate in human languages.",
+              "evidence": "Natural language processing (NLP) allows programs to read, write, and communicate in human languages."
+            }
+          ],
+          "sound": "Speech murmur (never intelligible), printer chatter. Soft violet pad.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-orbit",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "language-microworld",
+          "title": "Language in a small world",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "A table the size of a desk, a painted square outline: a micro-world with six coloured wooden blocks. At its edge, a coffee mug and a newspaper outside the outline. The Frame at the table.",
+          "motion": "The visitor says 'pick up the red block' and the Frame does. The visitor says a sentence about the mug; the arm hesitates, hand open over the table's edge, and does nothing.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Early programs only worked inside small domains called 'micro-worlds'.",
+              "evidence": "small domains called \"micro-worlds\""
+            }
+          ],
+          "sound": "Wooden clicks. A pause. The fan.",
+          "strategies": [
+            "size-medium",
+            "angle-high",
+            "move-cut",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials",
+            "anim-act-out"
+          ]
+        },
+        {
+          "id": "language-gpt",
+          "title": "Text that reads like text",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "A monitor on the bench with a long line of text, its glow the only key on the visitor's face and on the Frame's mast. The visitor leans in and reads.",
+          "motion": "Text types itself onto the monitor, coherent, line after line, the visitor nodding as they read. The screen light flickers on their face.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.25,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In 2019, GPT language models began to generate coherent text.",
+              "evidence": "In 2019, generative pre-trained transformer (or \"GPT\") language models began to generate coherent text."
+            }
+          ],
+          "sound": "Keyboard-like patter, soft. A rising pad.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "perception-sensors",
+          "title": "Perception: sensors",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "The Frame's sensor mast now complete: a camera, a spinning lidar puck, a microphone array and a small radar block. The workshop is dark except for the work lamp; the lidar's faint red dot pattern runs across the crates.",
+          "motion": "The lidar puck spins. A thin red pattern sweeps the crates and the pallet jack. The mast turns and tracks a rolling spare bearing across the floor. The sixth chest lamp lights.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "orbit",
+            "orbit": 4,
+            "lens": "wide",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Machine perception uses sensors such as cameras, microphones, lidar, sonar and radar to deduce aspects of the world.",
+              "evidence": "Machine perception is the ability to use input from sensors (such as cameras, microphones, wireless signals, active lidar, sonar, radar, and tactile sensors) to deduce aspects of the world."
+            }
+          ],
+          "sound": "Low motor whine of the lidar. Faint electrical sizzle. Deep tone.",
+          "strategies": [
+            "size-medium",
+            "angle-low",
+            "move-orbit",
+            "move-cut",
+            "lens-wide",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials",
+            "light-practical"
+          ]
+        },
+        {
+          "id": "perception-recognise",
+          "title": "Seeing what it is",
+          "seconds": 10,
+          "tension": 0.35,
+          "picture": "A close view of the camera: a lens with coloured coatings, and in its reflection, a wrench held up by the visitor, then the visitor's face.",
+          "motion": "The camera's iris adjusts. A wrench is held up and the head nods. A face is held up, the camera tracks it.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Soft servo whine. Quiet.",
+          "strategies": [
+            "size-insert",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "social-kismet",
+          "title": "Social intelligence: a face",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "An animatronic robot head of the 1990s on the bench: big ears, painted eyelids, expressive eyebrows, a wire lip. The Frame's own camera watches it from across the bench. The visitor leans in to the head's eye level.",
+          "motion": "The visitor smiles. The head raises its eyebrows, its ears lift, and the lip curls. The visitor frowns; the head's eyelids lower. The Frame's seventh chest lamp lights.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Affective computing builds systems that recognise, interpret, process or simulate human feeling.",
+              "evidence": "systems that recognise, interpret, process, or simulate human affect (feeling, emotion, and mood)"
+            }
+          ],
+          "sound": "Servo whirr; small clicks. Warm pad.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "social-caution",
+          "title": "It only seems to understand",
+          "seconds": 12,
+          "tension": 0.4,
+          "picture": "The visitor thanks the Frame and pats its shoulder. The Frame's head turns and its chest lamps blink in a friendly pattern. Behind, on the bench, the animatronic head sits with its eyebrows still raised.",
+          "motion": "The visitor tells the Frame a joke and it banters back. The visitor leaves the frame; the Frame's head stays a moment on the empty space, then turns toward the monitor.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "house",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Such friendliness gives naive users an unrealistic idea of how intelligent the program is.",
+              "evidence": "this tends to give naïve users an unrealistic conception of the intelligence of existing computer agents"
+            }
+          ],
+          "sound": "Fan. A slightly hollow quiet.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-cut",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "story-dramatic-irony",
+            "real-motion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-at-once",
+      "title": "All at once",
+      "purpose": "Join the seven faculties on one task, drawn as many things acting at the same time, and build to the moment they all work together.",
+      "beats": [
+        {
+          "id": "turn",
+          "title": "Seven faculties. One mind?",
+          "seconds": 10,
+          "tension": 0.4,
+          "picture": "The Frame at the centre of the shop, work lamp over it; seven of its eight chest lamps lit, the last dark. The shop is quiet, the rain has stopped, and a first grey light shows in the arched windows.",
+          "motion": "The seven lit chest lamps pulse out of step with each other, one at a time. The eighth, dark, does not.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "house",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Each works. Can they work together?"
+            }
+          ],
+          "sound": "Silence, then a single held tone.",
+          "strategies": [
+            "size-wide",
+            "angle-low",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "story-withheld",
+            "anim-one-at-a-time",
+            "real-scale",
+            "haze-depth"
+          ]
+        },
+        {
+          "id": "general-intelligence",
+          "title": "The eighth: general intelligence",
+          "seconds": 14,
+          "tension": 0.45,
+          "picture": "The Frame on its stand with seven lamps lit and the eighth dark. On the bench beside it, eight crates: seven empty, one still full. A visitor holds out a shut sheet-steel box, a task with several steps and an unknown. Dawn grey fills the windows.",
+          "motion": "The visitor places the box before the Frame and steps back. The Frame's mast, head and arm all turn toward it at once.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.15,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "A machine with general intelligence would be able to solve a wide variety of problems, with breadth and versatility similar to human intelligence.",
+              "evidence": "A machine with artificial general intelligence (AGI) would be able to solve a wide variety of problems with breadth and versatility similar to human intelligence."
+            }
+          ],
+          "sound": "Low strings, rising. Fan.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-push-in",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "story-ticking-clock",
+            "anim-anticipation"
+          ]
+        },
+        {
+          "id": "task",
+          "title": "One task, every faculty",
+          "seconds": 8,
+          "tension": 0.5,
+          "picture": "The shop, as the visitor's task begins: the steel box has a jammed latch and a stencilled diagram; the Frame, the visitor and the worker (third person) around the bench; the first light of day through the windows.",
+          "motion": "The Frame's camera reads the box's markings. The visitor speaks. The arm reaches toward the latch.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "glide",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "A quickening pulse begins.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-glide",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "story-ticking-clock",
+            "anim-flow",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "together-1",
+          "title": "At once: sight and speech",
+          "seconds": 5,
+          "tension": 0.6,
+          "picture": "The Frame's camera and microphones in one frame with the visitor: the camera reads the label while the Frame answers the visitor aloud.",
+          "motion": "Two chest lamps are lit and pulsing together, the perception lamp and the language lamp, while the arm moves.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "The pulse doubles. A rising pitch.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "anim-flow",
+            "story-ticking-clock"
+          ]
+        },
+        {
+          "id": "together-2",
+          "title": "At once: plan and reason",
+          "seconds": 5,
+          "tension": 0.68,
+          "picture": "Floor view: the base rolls to the bench around a coiled cable and a crate, while the arm works the latch, the camera tracking the visitor's hand.",
+          "motion": "The base moves, the arm turns, the mast tracks. Three chest lamps pulse together.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "follow",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Pulse continues; more layers enter.",
+          "strategies": [
+            "size-medium",
+            "angle-high",
+            "move-follow",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "anim-flow",
+            "story-ticking-clock"
+          ]
+        },
+        {
+          "id": "together-3",
+          "title": "At once: learn and know",
+          "seconds": 5,
+          "tension": 0.75,
+          "picture": "The latch resists. The arm adjusts its grip and tries again; behind, the card cabinet's drawer slides open at the Frame's request; a page of notes prints.",
+          "motion": "The arm retries, the drawer opens, the printer feeds, five chest lamps pulse.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The pulse tightens. Percussion.",
+          "strategies": [
+            "size-insert",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "anim-flow",
+            "story-ticking-clock"
+          ]
+        },
+        {
+          "id": "together-4",
+          "title": "At once: reading faces",
+          "seconds": 5,
+          "tension": 0.82,
+          "picture": "The Frame's camera swings to the visitor's face, which is tense; its head turns, a soothing phrase goes out, and the arm keeps working the latch.",
+          "motion": "Six chest lamps pulse together. The latch clicks.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.2,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "A single clean hit, then the pulse again, fast.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "anim-flow",
+            "sound-hit",
+            "story-ticking-clock"
+          ]
+        },
+        {
+          "id": "together-5",
+          "title": "Seven at once",
+          "seconds": 5,
+          "tension": 0.9,
+          "picture": "The whole shop in one frame: the Frame at the centre, the bench, the visitor and worker, the card cabinet, the course on the floor, the monitor, the animatronic head. All seven lamps lit.",
+          "motion": "Everything moves at once: the arm, the base, the mast, the head, the printer. The eighth lamp stays dark.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "pull-out",
+            "zoom": 1.0,
+            "endZoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "boom",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "The sound swells, everything rises.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-pull-out",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "anim-flow",
+            "story-ticking-clock",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "all-at-once",
+          "title": "Everything working at once",
+          "seconds": 4,
+          "tension": 1.0,
+          "picture": "The Frame centred in the shop, every faculty visibly working in the same moment: the arm turning the latch, the head toward the visitor's face, the mast tracking, the printer running, the base turning, seven chest lamps in full white and the eighth dark.",
+          "motion": "All seven faculties act in the same second. The latch opens. The visitor and the worker both lean forward. The eighth lamp is dark in the middle of it all.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.3,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "boom",
+            "matte": "scope",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "Full swell and a single enormous chord; then silence at the cut.",
+          "strategies": [
+            "size-medium",
+            "angle-low",
+            "move-push-in",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-high-key",
+            "grade-era",
+            "matte-scope",
+            "voice-silence",
+            "sound-hit",
+            "story-reveal",
+            "anim-flow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-eighth-lamp",
+      "title": "The eighth lamp",
+      "purpose": "Hold a breath, then end on general intelligence as something the chapter still says in the conditional.",
+      "beats": [
+        {
+          "id": "held-breath",
+          "title": "The eighth lamp",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "The Frame, still. The seven lamps fading to a steady glow, the eighth dark, in a dim dawn-grey shop. The box is open on the bench. Nobody speaks.",
+          "motion": "The visitor looks into the open box: it is empty. The lamps' glow settles. The eighth lamp does not light.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "mirror",
+            "matte": "scope",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Silence. A fan, slow. No music.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "matte-scope",
+            "voice-silence",
+            "time-held-breath",
+            "story-withheld"
+          ]
+        },
+        {
+          "id": "how-far",
+          "title": "Still described as a would",
+          "seconds": 22,
+          "tension": 0.2,
+          "picture": "The Frame on its stand, the shop emptying: the visitor and the worker leave through the loading door into dawn, which lights the wet street. On the shelf, the eight crates are all still labelled. The eighth lamp is a small dark bead on the chest.",
+          "motion": "The door closes. Light from the street comes in under it. The Frame's seven lit lamps dim to idle.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "pull-out",
+            "zoom": 1.0,
+            "endZoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "house",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The chapter describes that machine in the conditional: it would be able to."
+            },
+            {
+              "voice": "narrator",
+              "say": "And the models we have can still produce incorrect outputs.",
+              "evidence": "These models can produce incorrect outputs or 'hallucinations'"
+            }
+          ],
+          "sound": "The shop is quiet. A distant bird. A low tone fades.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-pull-out",
+            "lens-wide",
+            "focus-deep",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "story-open-ending",
+            "real-scale",
+            "voice-under-picture"
+          ]
+        },
+        {
+          "id": "callback",
+          "title": "The lamp",
+          "seconds": 25,
+          "tension": 0.15,
+          "picture": "The work lamp over the empty bench, the Frame beneath it, the eight crates above. The scene as at the start, but the windows grey with morning instead of night. The seven lamps glow faintly; the eighth is dark.",
+          "motion": "The work lamp clicks off. The Frame's seven lamps dim to idle and the room is lit only by dawn. The eighth lamp stays dark.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.2,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "mirror",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "What would it take to build a mind? The question is still on the bench."
+            }
+          ],
+          "sound": "Dawn quiet, the rain over. A single note and silence into the end card.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-push-in",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "story-callback",
+            "story-open-ending",
+            "real-scale",
+            "light-practical"
+          ]
+        }
+      ]
+    }
+  ],
+  "climax": "all-at-once",
+  "short": {
+    "from": "together-1",
+    "to": "held-breath",
+    "note": "The Frame stands in the middle of the frame and every faculty acts on its own vertical band (head and mast above, arm and base below, printer and drawers at the sides), so 9:16 holds the whole machine and its lamps; the final held breath rests on the eighth dark lamp."
+  },
+  "facts": [
+    {
+      "claim": "There are eight traits.",
+      "note": "The count of eight is the number of the chapter's trait headings (reasoning and problem-solving, knowledge representation, planning and decision-making, learning, natural language processing, perception, social intelligence, general intelligence); the chapter does not state a number. The film shows eight lamps and crates for those eight headings and narrates no count."
+    },
+    {
+      "claim": "How far general intelligence still is.",
+      "note": "The chapter defines AGI in the conditional and gives no estimate or date. The ending relies only on that conditional and on the chapter's own caveats (hallucinations, naive users' unrealistic conceptions), and claims no distance."
+    },
+    {
+      "claim": "A Tower of Hanoi, a balance tray and a micro-world table.",
+      "note": "These are staged demonstrations of a faculty, not examples the chapter names; the chapter names puzzles, combinatorial explosion and micro-worlds in general terms. The narration states only the chapter's general claims."
+    },
+    {
+      "claim": "Reasoning models produce incorrect outputs.",
+      "note": "The chapter says they 'can produce incorrect outputs or hallucinations, unlike symbolic reasoning systems'; narration says 'can still' and makes no rate claim."
+    }
+  ],
+  "credit": "Adapted from “Artificial intelligence”, Wikipedia, revision 1388322894 (27 November 2026), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)."
+}

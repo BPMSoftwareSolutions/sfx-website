@@ -17,7 +17,8 @@
     {"id": "bulkhead", "tilt": 83, "azimuth": -13},
     {"id": "rail", "tilt": 63, "azimuth": -20},
     {"id": "bench", "tilt": 63, "azimuth": 24},
-    {"id": "receiver", "tilt": 86, "azimuth": 6}
+    {"id": "receiver", "tilt": 86, "azimuth": 6},
+    {"id": "sunward", "tilt": 114, "azimuth": 136}
   ],
   "arrows": {"show": "flowing", "route": "arc"},
   "things": [
@@ -311,7 +312,11 @@
     {"print": "map", "face": "status", "start": 112, "show": {"ground": "dark", "lines": [{"text": "CONTACT  /  MADRID", "height": 0.67, "color": "ice", "weight": 600}]}},
     {"shot": ["physical", "globe", "line", "site-6"], "view": "station", "start": 113, "fixed": true, "seconds": 3, "glide": 1.2, "zoom": 0.95}
   ],
-  "camera": {"view": "service", "frame": ["physical", "server", "line", "provider-4", "site-6"]},
+  "camera": {"view": "service", "frame": ["physical", "server", "line", "provider-4", "site-6"], "tiltMax": 125},
   "background": "#030409",
+  "sky": {
+    "stars": {"count": 14000, "seed": 11, "size": 3.4, "brightness": 1, "spread": 2.2, "colors": ["#ffffff", "#dbe6ff", "#fff3dc", "#ffe2c4", "#cfdcff"]},
+    "sun": {"radius": 0.7, "glow": 18, "halo": 0.5, "color": "#fff4e2", "intensity": 1.4}
+  },
   "labels": "focus"
 }

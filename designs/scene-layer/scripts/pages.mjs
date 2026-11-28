@@ -155,7 +155,9 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
     grains: Object.fromEntries([...new Set([...worn].map((n) => F.list[n].grain))].map((g) => [g, { normal: mapOf(F.grains[g].normal), finish: mapOf(F.grains[g].finish) }])),
   } : null;
   const palette = scene.background ? { ...L.spatial.palette, bg: [1, 3, 5].map((i) => parseInt(scene.background.slice(i, i + 2), 16) / 255) } : L.spatial.palette;
-  const spatial = { ...L.spatial, palette, lighting: { ...L.spatial.lighting, ...scene.lighting, ...(solids ? {
+  // A world with no ground may let its camera pass under it (scene.camera.tiltMax); its sky stands beyond its geometry (scene.sky).
+  const camera = scene.camera.tiltMax === undefined ? L.spatial.camera : { ...L.spatial.camera, limits: { ...L.spatial.camera.limits, tiltMax: scene.camera.tiltMax } };
+  const spatial = { ...L.spatial, camera, ...(scene.sky ? { sky: scene.sky } : {}), palette, lighting: { ...L.spatial.lighting, ...scene.lighting, ...(solids ? {
     solid: { ...(scene.lighting ? { ...light, key: { ...light.key, direction: scene.lighting.direction, shadow: scene.lighting.shadow ?? light.key.shadow },
       exposure: scene.lighting.exposure ?? light.exposure, fill: scene.lighting.fill ?? light.fill } : light), ...(finishes ? { finishes } : {}) }
   } : {}) } };

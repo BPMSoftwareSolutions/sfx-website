@@ -1,0 +1,756 @@
+{
+  "$schema": "../contracts/language.draft.schema.json",
+  "sections": [
+    {
+      "id": "coverage",
+      "title": "How much of the world the frame holds",
+      "lead": "A film breathes between distances. Wide tells the audience where they are and how big it is; close tells them what matters. A film that stays close loses its world; a film that stays wide loses its people.",
+      "strategies": [
+        {
+          "id": "size-epic",
+          "name": "Epic",
+          "does": "Makes the audience feel small in front of something enormous: the scale of the world, of the industry, of the moment.",
+          "use": "The opening image, the turn of an era, the climax's pull-back. At most three times a film, so it stays large.",
+          "declare": "A shot whose subjects are the world's outermost objects, from a high view, zoom 0.4 to 0.7; the build adds a crane (move crane-up) and the scope matte.",
+          "status": "engine",
+          "stills": [
+            "size-epic"
+          ]
+        },
+        {
+          "id": "size-wide",
+          "name": "Wide",
+          "does": "Shows where everything stands, so later close-ups make sense.",
+          "use": "Each act opens wide, or pushes in from wide.",
+          "declare": "Subjects: the act's outermost objects. zoom 0.8 to 1.",
+          "status": "engine",
+          "stills": [
+            "size-wide"
+          ]
+        },
+        {
+          "id": "size-medium",
+          "name": "Medium",
+          "does": "Holds two things that affect each other, so cause and effect are in one frame.",
+          "use": "A flow between two objects; a person and the machine they work at.",
+          "declare": "Subjects: both ends of the flow. zoom about 1.",
+          "status": "engine",
+          "stills": [
+            "size-medium"
+          ]
+        },
+        {
+          "id": "size-close",
+          "name": "Close",
+          "does": "Puts the audience's eye on the one thing that is acting or changing now.",
+          "use": "The moment an object acts, a face changes, a light comes on.",
+          "declare": "Subjects: the one object. zoom 1 to 1.3.",
+          "status": "engine",
+          "stills": [
+            "size-close"
+          ]
+        },
+        {
+          "id": "size-insert",
+          "name": "Insert",
+          "does": "A detail fills the screen: a chip, a line of a paper, a status light. It makes the small decisive.",
+          "use": "The fact the whole act turns on. Two or three seconds; longer and it becomes abstract.",
+          "declare": "Subjects: the part (a face or a joint of an object). zoom 2.5 to 4, long lens, shallow focus.",
+          "status": "build",
+          "stills": [
+            "size-insert"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "angle",
+      "title": "Where the camera stands",
+      "lead": "The angle decides the audience's relationship to the subject: equal, beneath, above, or outside looking down at a pattern.",
+      "strategies": [
+        {
+          "id": "angle-eye",
+          "name": "Eye level",
+          "does": "Puts the audience in the room as a person would stand: honest, intimate, equal.",
+          "use": "People at work, conversations, the quiet beats.",
+          "declare": "A view with tilt 80 to 88 (90 is level).",
+          "status": "engine",
+          "stills": [
+            "angle-eye"
+          ]
+        },
+        {
+          "id": "angle-low",
+          "name": "Low angle",
+          "does": "Makes the subject tower: power, ambition, threat.",
+          "use": "The data centre at its peak, a machine that outgrows its makers, a warning.",
+          "declare": "The build adds a camera height under the subject's middle (a view with tilt over 90).",
+          "status": "build",
+          "stills": [
+            "angle-low"
+          ]
+        },
+        {
+          "id": "angle-high",
+          "name": "High angle",
+          "does": "Looks down on the subject: vulnerable, small, part of something larger.",
+          "use": "A lone researcher in an empty lab in winter; a city that does not know what is coming.",
+          "declare": "A view with tilt 30 to 50.",
+          "status": "engine",
+          "stills": [
+            "angle-high"
+          ]
+        },
+        {
+          "id": "angle-top",
+          "name": "Top down",
+          "does": "Turns a place into a pattern: rows, grids, networks, crowds.",
+          "use": "Scale and order: rows of racks, a city grid, a network's layers.",
+          "declare": "A view with tilt 0 to 8.",
+          "status": "engine",
+          "stills": [
+            "angle-top"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "move",
+      "title": "How the camera moves",
+      "lead": "A move is a sentence with a verb. Every move starts from a reason and ends on something; a camera that drifts with nothing to arrive at is noise. Moves ease in and out with weight, the way a real dolly or crane does.",
+      "strategies": [
+        {
+          "id": "move-push-in",
+          "name": "Push in",
+          "does": "Builds attention and realisation: the audience leans in with the camera.",
+          "use": "Into the thing the narration is about to name; into a face as it understands.",
+          "declare": "zoom to endZoom over the shot's seconds, at an even rate of magnification (0.4 to 1.1 is a full push).",
+          "status": "engine",
+          "stills": [
+            "push-in-1",
+            "push-in-2",
+            "push-in-3"
+          ]
+        },
+        {
+          "id": "move-pull-out",
+          "name": "Pull out (the reveal)",
+          "does": "Answers 'what is this part of?': the detail turns out to be one of thousands, or alone in the dark.",
+          "use": "The end of a beat that should land as consequence or scale; the climax's widening.",
+          "declare": "zoom over 1 to endZoom 0.3 to 0.4, from a high view so nothing in front hides the subject.",
+          "status": "engine",
+          "stills": [
+            "pull-out-1",
+            "pull-out-2",
+            "pull-out-3"
+          ]
+        },
+        {
+          "id": "move-orbit",
+          "name": "Orbit",
+          "does": "Circles a subject: contemplation, wonder, an object being considered from every side.",
+          "use": "A single object that matters (the first neuron, a chip, a book); slow, 3 to 8 degrees a second.",
+          "declare": "orbit in degrees a second while the shot holds.",
+          "status": "engine",
+          "stills": [
+            "orbit-1",
+            "orbit-2",
+            "orbit-3"
+          ]
+        },
+        {
+          "id": "move-follow",
+          "name": "Follow",
+          "does": "Travels with something that moves, so the audience goes on its journey.",
+          "use": "A signal along a wire, a letter through a building, a token through a network.",
+          "declare": "A shot whose subject moves; the camera keeps it framed.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "move-crane",
+          "name": "Crane",
+          "does": "Rises (or falls) through the world: from one person to the whole place, from the floor to the sky.",
+          "use": "Openings and endings; a rise that turns one machine into an industry.",
+          "declare": "The build adds an end view to a shot (tilt changes over the shot), as endZoom changes distance.",
+          "status": "build",
+          "stills": [
+            "crane-1",
+            "crane-2",
+            "crane-3"
+          ]
+        },
+        {
+          "id": "move-dolly-zoom",
+          "name": "Dolly zoom",
+          "does": "The subject stays the same size while the world behind it swells or shrinks: vertigo, the floor dropping away.",
+          "use": "Once in the series at most: the moment a curve turns vertical (the singularity question), or a realisation that changes everything.",
+          "declare": "The build adds a lens change over a shot while the distance changes to keep the subject's size.",
+          "status": "build",
+          "stills": [
+            "dolly-zoom-1",
+            "dolly-zoom-2",
+            "dolly-zoom-3"
+          ]
+        },
+        {
+          "id": "move-glide",
+          "name": "Glide",
+          "does": "Carries the eye from one subject to the next without a cut: continuity, one world.",
+          "use": "Between two places that are causally linked.",
+          "declare": "A rule's or shot's glide in seconds.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "move-cut",
+          "name": "Cut",
+          "does": "Jumps: energy, contrast, time passing. A hard cut on a sound hit lands like a door slamming.",
+          "use": "Between eras, into the climax, and wherever a glide would wander.",
+          "declare": "A shot cuts at its start (glide 0).",
+          "status": "engine",
+          "stills": []
+        }
+      ]
+    },
+    {
+      "id": "lens",
+      "title": "Lens and focus",
+      "lead": "The lens is what makes a frame look filmed rather than rendered. A wide lens exaggerates space and puts the audience inside it; a long lens compresses space and piles the world up behind the subject. Focus tells the eye where to look before the narration does.",
+      "strategies": [
+        {
+          "id": "lens-wide",
+          "name": "Wide lens (18 to 24 mm)",
+          "does": "Deep space, strong perspective lines, the audience inside the room.",
+          "use": "Interiors, scale, a camera close to a subject with its world around it.",
+          "declare": "lens: wide. The build adds a field of view per shot (the engine has one).",
+          "status": "build",
+          "stills": [
+            "lens-wide"
+          ]
+        },
+        {
+          "id": "lens-long",
+          "name": "Long lens (85 to 135 mm)",
+          "does": "Flattens distance: rows pile up, a crowd becomes a wall, the subject is isolated.",
+          "use": "Repetition and density; isolating one thing in a crowd of others.",
+          "declare": "lens: long, from further away.",
+          "status": "build",
+          "stills": [
+            "lens-long"
+          ]
+        },
+        {
+          "id": "focus-shallow",
+          "name": "Shallow focus",
+          "does": "One plane is sharp and the rest melts: the eye goes where the focus is, the image feels photographed.",
+          "use": "Close and insert shots; anything the audience must look at first.",
+          "declare": "focus: shallow. The build adds depth of field (aperture and focus distance, from the depth of each pixel).",
+          "status": "build",
+          "stills": [
+            "focus-shallow"
+          ]
+        },
+        {
+          "id": "focus-rack",
+          "name": "Rack focus",
+          "does": "Moves the focus from one subject to another inside a held shot: the audience's attention is handed over.",
+          "use": "Cause to effect in one frame: the prediction on the page, then the empty lab behind it.",
+          "declare": "focus: rack, from the first subject to the second over the beat.",
+          "status": "build",
+          "stills": [
+            "rack-1",
+            "rack-2"
+          ]
+        },
+        {
+          "id": "focus-deep",
+          "name": "Deep focus",
+          "does": "Everything is sharp: the audience may look anywhere, the world is the subject.",
+          "use": "Epic and wide shots, top-down patterns.",
+          "declare": "focus: deep (a small aperture).",
+          "status": "build",
+          "stills": [
+            "focus-deep"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "title": "Light",
+      "lead": "Light is the strongest storytelling tool the films have. It decides mood before a word is said, and its changes (on, off, colder, warmer) are events the audience feels.",
+      "strategies": [
+        {
+          "id": "light-low-key",
+          "name": "Low key",
+          "does": "Mostly darkness with pools of light: suspense, the unknown, things not yet understood.",
+          "use": "Winters, risks, cold opens, anything withheld.",
+          "declare": "light: low-key (the scene's exposure about 0.4, one hard key, little fill).",
+          "status": "engine",
+          "stills": [
+            "low-key"
+          ]
+        },
+        {
+          "id": "light-high-key",
+          "name": "High key",
+          "does": "Bright, even, few shadows: confidence, revelation, a world with nothing to hide (or one too bright to see clearly).",
+          "use": "Optimistic summers, the boom.",
+          "declare": "light: high-key (exposure about 1.5, strong fill).",
+          "status": "engine",
+          "stills": [
+            "high-key"
+          ]
+        },
+        {
+          "id": "light-practical",
+          "name": "Practical light",
+          "does": "The light comes from things in the world: screens, status lights, a desk lamp. It makes a scene feel real and lets machines light the people who use them.",
+          "use": "Every interior; screens as the key light on a face.",
+          "declare": "Parts that give light (a part's glow, a light joint) carry the scene's light; the build makes them cast it.",
+          "status": "build",
+          "stills": [
+            "practical"
+          ]
+        },
+        {
+          "id": "light-shaft",
+          "name": "Shafts of light",
+          "does": "Sunlight through haze draws the light's path in the air: hope, time, presence.",
+          "use": "The first summer, a door opening, a dawn.",
+          "declare": "A key light through a window into the haze (atmosphere haze-depth).",
+          "status": "build",
+          "stills": [
+            "shaft"
+          ]
+        },
+        {
+          "id": "light-reveal",
+          "name": "The reveal by light",
+          "does": "The world appears as the lights come on, row by row: the audience sees its size the moment the narration names it.",
+          "use": "Ignition moments: 2012, the boom.",
+          "declare": "Light joints on the world's lamps keyed in sequence on the scene's clock.",
+          "status": "engine",
+          "stills": [
+            "reveal-1",
+            "reveal-2",
+            "reveal-3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "realism",
+      "title": "Realism",
+      "lead": "The films must look like places that exist, filmed by a camera. That comes from physics, not decoration: light that bounces, materials that have weight, scale a person could stand in, and the small imperfections of the real.",
+      "strategies": [
+        {
+          "id": "real-materials",
+          "name": "Physical materials",
+          "does": "Metal reflects, paint is rough, glass refracts, rubber is matte: the eye believes what it sees.",
+          "use": "Every object. No flat colour, no neon edge strips, no glowing outlines.",
+          "declare": "Every part wears a finish from the layer's library; the build lights it with bounced light and reflections.",
+          "status": "build",
+          "stills": [
+            "materials"
+          ]
+        },
+        {
+          "id": "real-scale",
+          "name": "True scale",
+          "does": "A rack is two metres tall, a desk is waist-high, a person fits the doorway: the audience reads size without being told.",
+          "use": "Every world: objects at their real dimensions, a person for scale where it helps.",
+          "declare": "Object types in metres; the build adds a person to stand in a frame.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "real-imperfection",
+          "name": "Imperfection",
+          "does": "Dust in the light, scuffs on the floor, cables that sag, papers out of line: nothing real is perfectly clean or perfectly aligned.",
+          "use": "Every set dressing pass.",
+          "declare": "Grains on finishes, scattered props placed by seed, haze with dust.",
+          "status": "build",
+          "stills": [
+            "imperfection"
+          ]
+        },
+        {
+          "id": "real-motion",
+          "name": "Weighted motion",
+          "does": "Cameras and machines start and stop with weight; fast moves blur. Nothing snaps.",
+          "use": "Every move eases in and out; motion blur on anything fast.",
+          "declare": "The producer's even-rate zoom plus eased starts and stops; the build adds motion blur.",
+          "status": "build",
+          "stills": []
+        },
+        {
+          "id": "real-grain",
+          "name": "Film response",
+          "does": "Highlights roll off softly, blacks are not pure digital black, a fine grain holds the image together.",
+          "use": "Every frame, under the grade.",
+          "declare": "The build adds a filmic tone curve, a soft bloom on bright lights and fine grain.",
+          "status": "build",
+          "stills": []
+        }
+      ]
+    },
+    {
+      "id": "atmosphere",
+      "title": "Grade and atmosphere",
+      "lead": "Each era of AI has its own colour, so the audience knows when they are without a caption. Haze gives depth and makes light visible. The scope matte marks the film's largest moments.",
+      "strategies": [
+        {
+          "id": "grade-era",
+          "name": "Era grades",
+          "does": "The same place looks like a different time: warm summer of 1956, the cold winters, the amber 1980s, the green of 2012, the white heat of the boom.",
+          "use": "Every beat names its grade (data/series.json grades).",
+          "declare": "grade: <id>, applied to the delivered frame.",
+          "status": "build",
+          "stills": [
+            "room-wide",
+            "grade-dartmouth-summer",
+            "grade-winter",
+            "size-wide",
+            "grade-phosphor",
+            "grade-gpu",
+            "grade-attention",
+            "grade-boom"
+          ]
+        },
+        {
+          "id": "haze-depth",
+          "name": "Haze",
+          "does": "Far things fade into the air, so the frame has depth; lights draw beams; a room has a temperature.",
+          "use": "Large interiors, dawns, anything epic.",
+          "declare": "The build adds an atmosphere: density, colour and how it thins with height.",
+          "status": "build",
+          "stills": [
+            "haze-off",
+            "size-wide"
+          ]
+        },
+        {
+          "id": "matte-scope",
+          "name": "Scope matte",
+          "does": "Black bars widen the frame to 2.39:1 for the biggest moments: the audience feels the film change gear.",
+          "use": "The climax and the epic shots around it, never the whole film.",
+          "declare": "matte: scope.",
+          "status": "build",
+          "stills": [
+            "scope"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "animation",
+      "title": "What moves in the frame",
+      "lead": "Motion is how the films explain. Every animation acts out what the narration means, one thing at a time, with a pause before the decisive act.",
+      "strategies": [
+        {
+          "id": "anim-one-at-a-time",
+          "name": "One thing at a time",
+          "does": "Only the thing the narration is about moves; everything else holds. The eye cannot miss it.",
+          "use": "Every explanatory beat.",
+          "declare": "Tracks keyed so one action plays per moment.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "anim-anticipation",
+          "name": "Anticipation",
+          "does": "A beat of stillness, or a small wind-up, before the decisive act makes the act land.",
+          "use": "Before every reveal, verdict and climax.",
+          "declare": "A held second in the tracks before the act; the sound drops first.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "anim-act-out",
+          "name": "Act out the meaning",
+          "does": "The object does what the idea does: a search tree grows branch by branch, a network's weights shift, a winter's lights go out.",
+          "use": "Every concept the narration names.",
+          "declare": "The object's rig and its run (the scene layer's one rig grammar).",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "anim-world-turn",
+          "name": "The world turns",
+          "does": "The whole place changes state: summer to winter, dark to lit, empty to crowded. It is how an era ends.",
+          "use": "Era boundaries.",
+          "declare": "Lighting, grade and the world's light joints change together over one beat.",
+          "status": "build",
+          "stills": [
+            "room-wide",
+            "turn-winter"
+          ]
+        },
+        {
+          "id": "anim-true-counts",
+          "name": "True counts",
+          "does": "When the film shows how many, it stands that many: two GPUs are two GPUs. A number too large to stand is said, never faked with a crowd.",
+          "use": "Every number on screen.",
+          "declare": "Objects placed one per member; a number beyond the world is narration.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "anim-flow",
+          "name": "Flow",
+          "does": "A signal travels between objects, so cause and effect are seen in order.",
+          "use": "Data moving, a question and its answer, influence spreading.",
+          "declare": "A flow along links (one dot, forking where the path forks).",
+          "status": "engine",
+          "stills": []
+        }
+      ]
+    },
+    {
+      "id": "time",
+      "title": "Time and rhythm",
+      "lead": "Length is a choice. Shots get shorter as tension rises and long again when the film lets the audience breathe. The curve of tension across a film is planned, beat by beat.",
+      "strategies": [
+        {
+          "id": "time-runtime",
+          "name": "Runtime",
+          "does": "Each film is as long as its story, from a three-minute trailer to a ten-minute thriller.",
+          "use": "data/series.json order holds each runtime.",
+          "declare": "The sum of the film's beats.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "time-act-shape",
+          "name": "Act shape",
+          "does": "A quarter to set up, half to build, the climax at about 80 percent, a short resolution.",
+          "use": "Every film; the tension curve shows it.",
+          "declare": "Acts and beats in order with their tension.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "time-shot-rhythm",
+          "name": "Shot rhythm",
+          "does": "Calm beats hold 8 to 15 seconds; building beats 4 to 6; the climax cuts at 1.5 to 3.",
+          "use": "Plan the beat lengths from the tension.",
+          "declare": "Beat seconds.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "time-held-breath",
+          "name": "The held breath",
+          "does": "Right after the climax, one long still shot with almost no sound lets the meaning land.",
+          "use": "Once per film, after the climax.",
+          "declare": "A held beat of 6 to 12 seconds, little or no narration.",
+          "status": "engine",
+          "stills": []
+        }
+      ]
+    },
+    {
+      "id": "story",
+      "title": "Suspense and climax",
+      "lead": "The films are true stories, so their suspense comes from the record: predictions that failed, money that vanished, breakthroughs that waited decades for hardware. These are the devices that turn the record into a story.",
+      "strategies": [
+        {
+          "id": "story-cold-open",
+          "name": "Cold open",
+          "does": "The film starts in the middle of something, with a question, before any title.",
+          "use": "Every film's first 15 to 30 seconds.",
+          "declare": "The first act's first beats, then the title.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "story-ticking-clock",
+          "name": "The ticking clock",
+          "does": "A deadline the audience can watch running out.",
+          "use": "1965's 'within twenty years': a clock runs toward 1985 while the winter arrives.",
+          "declare": "A clock or counter object keyed on the scene's time.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "story-false-summit",
+          "name": "The false summit",
+          "does": "The story rises to what looks like the top, then falls further than before.",
+          "use": "The 1960s optimism before the first winter; the 1985 market before the second.",
+          "declare": "Tension rises, then a smash cut to a low-key, winter-graded beat.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "story-dramatic-irony",
+          "name": "Dramatic irony",
+          "does": "The audience knows what the people on screen do not: that the winter is coming, that the idea they dismissed will win.",
+          "use": "Perceptrons in 1969; neural networks in the quiet years.",
+          "declare": "Narration that tells the audience the future while the picture stays in the past.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "story-withheld",
+          "name": "The withheld subject",
+          "does": "The film shows the effect before the cause, or the sound before the picture, so the audience wants to see.",
+          "use": "Cold opens and climaxes.",
+          "declare": "Low key and shallow focus keep the subject out of sight until its beat.",
+          "status": "build",
+          "stills": []
+        },
+        {
+          "id": "story-reveal",
+          "name": "The reveal",
+          "does": "The withheld thing is shown at its full scale, at the moment the narration names it.",
+          "use": "The climax.",
+          "declare": "A pull-out or a light reveal, on the line that names it.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "story-callback",
+          "name": "Callback",
+          "does": "An image from the start returns at the end, changed: the audience feels how far the story has come.",
+          "use": "Every film's final image, and across the series.",
+          "declare": "The last beat repeats an early beat's framing with a different grade and state.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "story-open-ending",
+          "name": "The open ending",
+          "does": "Some questions are honestly unanswered; ending on them respects the audience.",
+          "use": "Philosophy, the future, existential risk.",
+          "declare": "A final beat whose narration asks rather than tells.",
+          "status": "engine",
+          "stills": []
+        }
+      ]
+    },
+    {
+      "id": "narration",
+      "title": "Narration",
+      "lead": "One calm voice, close to the microphone, never selling. It says what the picture cannot, and stops when the picture can.",
+      "strategies": [
+        {
+          "id": "voice-narrator",
+          "name": "One narrator",
+          "does": "A single trusted voice carries the series, so the audience relaxes into it.",
+          "use": "Every film (data/series.json voices).",
+          "declare": "Lines in the narrator's voice.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "voice-quoted",
+          "name": "Quoted voices",
+          "does": "When the source quotes a person, the words are heard in a voice of their own, so a prediction sounds like a person making it.",
+          "use": "Simon in 1965, Minsky in 1967, Hinton in 2025, and every quotation the source gives.",
+          "declare": "Lines in the quoted voice, with their evidence.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "voice-under-picture",
+          "name": "Say what the picture cannot",
+          "does": "The narration adds the why, the when and the how many; it never describes what is already on screen.",
+          "use": "Every line.",
+          "declare": "Lines written against the beat's picture.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "voice-silence",
+          "name": "Silence",
+          "does": "No narration for a beat lets music, sound and picture carry it; the next line lands harder.",
+          "use": "Before the climax, after it, and on the most beautiful shots.",
+          "declare": "A beat with no lines.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "voice-evidence",
+          "name": "Every claim has its evidence",
+          "does": "Each factual line is backed by words in the source chapter, so the films say only what the record supports.",
+          "use": "Every line that claims something.",
+          "declare": "A line's evidence: the chapter's words it rests on (scripts/check.mjs finds them).",
+          "status": "engine",
+          "stills": []
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "title": "Sound",
+      "lead": "Sound is half the suspense. A bed sets the era, a rise builds, a drop to silence makes the audience hold their breath, a hit lands the turn.",
+      "strategies": [
+        {
+          "id": "sound-bed",
+          "name": "The bed",
+          "does": "A continuous texture under the act: room tone, a hum of machines, wind in winter.",
+          "use": "Every act.",
+          "declare": "A bed per act (SoundCraft makes it).",
+          "status": "build",
+          "stills": []
+        },
+        {
+          "id": "sound-rise",
+          "name": "The rise",
+          "does": "Sound climbs in pitch and density under rising tension.",
+          "use": "The beats before a climax.",
+          "declare": "An automated rise on the bed.",
+          "status": "build",
+          "stills": []
+        },
+        {
+          "id": "sound-drop",
+          "name": "The drop",
+          "does": "Everything cuts to near silence: the audience leans in.",
+          "use": "The beat before a reveal; the held breath after it.",
+          "declare": "The bed ducks to silence on a beat's start.",
+          "status": "build",
+          "stills": []
+        },
+        {
+          "id": "sound-hit",
+          "name": "The hit",
+          "does": "One low impact on a cut marks a turn the audience must not miss.",
+          "use": "Era boundaries, the climax, the title.",
+          "declare": "An effect on the beat's first frame.",
+          "status": "build",
+          "stills": []
+        }
+      ]
+    },
+    {
+      "id": "format",
+      "title": "Formats",
+      "lead": "Each film is made once, as the full film, and cut again for vertical screens.",
+      "strategies": [
+        {
+          "id": "format-full",
+          "name": "The full film",
+          "does": "The film as directed: 16:9, 1440p, narrated, captioned.",
+          "use": "YouTube.",
+          "declare": "Edition full-film, profile youtube-1440p.",
+          "status": "engine",
+          "stills": []
+        },
+        {
+          "id": "format-vertical",
+          "name": "The vertical short",
+          "does": "The climax reframed for 9:16: subjects re-staged to stack vertically, never a blind centre crop.",
+          "use": "Shorts and Reels, 60 seconds or less.",
+          "declare": "Edition short, profile vertical-hd, its own shots.",
+          "status": "engine",
+          "stills": [
+            "vertical"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/ai-evolution-films/made.draft.json",
+  "title": "What scripts/stills.mjs made: each still's JPEG by digest and the inputs it was made from (DRAFT)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "stills"],
+  "properties": {
+    "$schema": { "const": "../contracts/made.draft.schema.json" },
+    "stills": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "bytes", "width", "height", "inputs", "seconds"],
+        "properties": {
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "The kept file is stills/<sha256>.jpg." },
+          "bytes": { "type": "integer", "minimum": 1 },
+          "width": { "type": "integer", "minimum": 1 },
+          "height": { "type": "integer", "minimum": 1 },
+          "inputs": { "type": "string", "pattern": "^[a-f0-9]{64}$", "description": "The digest of everything it was made from: its declaration, the set script, the grade, its source still." },
+          "seconds": { "type": "number", "minimum": 0, "description": "How long it took to make." }
+        }
+      }
+    }
+  }
+}

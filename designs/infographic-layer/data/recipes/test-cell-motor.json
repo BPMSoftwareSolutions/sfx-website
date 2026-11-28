@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "test-cell-motor",
+  "description": "A blue TEFC motor bolted to a steel test bed, seen through the test cell's glass in its violet light. Cut from the Motorworks night shift; its shaft tip, behind the thermal imager, is left out.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [1176, 368],
+    "cut": {
+      "object": [2, 4, 206, 188],
+      "edge": {
+        "radius": 3
+      },
+      "subtract": [
+        [[200, 12], [216, 12], [216, 132], [200, 132]]
+      ]
+    }
+  },
+  "document": {
+    "width": 214,
+    "height": 196,
+    "background": "transparent"
+  },
+  "ops": []
+}

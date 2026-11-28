@@ -36,7 +36,8 @@
         "brushed": { "normal": "grain-brushed-normal", "finish": "grain-brushed-finish" },
         "cast": { "normal": "grain-cast-normal", "finish": "grain-cast-finish" },
         "paint": { "normal": "grain-paint-normal", "finish": "grain-paint-finish" },
-        "rubber": { "normal": "grain-rubber-normal", "finish": "grain-rubber-finish" }
+        "rubber": { "normal": "grain-rubber-normal", "finish": "grain-rubber-finish" },
+        "timber": { "normal": "grain-timber-normal", "finish": "grain-timber-finish" }
       },
       "list": {
         "aluminium-alloy": { "label": "Aluminium alloy", "color": "#BCC1C2", "metallic": 0.52, "roughness": 0.51, "grain": "brushed", "tile": 0.25 },
@@ -53,7 +54,14 @@
         "bezel": { "label": "Gloss black bezel", "color": "#15181B", "metallic": 0.1, "roughness": 0.28, "grain": "paint", "tile": 0.6 },
         "gloss": { "label": "Gloss, in the part's tone", "metallic": 0.1, "roughness": 0.25, "grain": "paint", "tile": 0.6 },
         "matte": { "label": "Matte, in the part's tone", "metallic": 0, "roughness": 0.92, "grain": "rubber", "tile": 0.15 },
-        "solar-glass": { "label": "Solar cells under glass", "color": "#1B2A45", "metallic": 0.3, "roughness": 0.22, "grain": "paint", "tile": 0.3 }
+        "solar-glass": { "label": "Solar cells under glass", "color": "#1B2A45", "metallic": 0.3, "roughness": 0.22, "grain": "paint", "tile": 0.3 },
+        "motor-enamel": { "label": "Motor enamel, deep teal", "color": "#1F5566", "metallic": 0.12, "roughness": 0.36, "grain": "paint", "tile": 0.6 },
+        "safety-yellow": { "label": "Safety yellow enamel", "color": "#E0A21A", "metallic": 0.1, "roughness": 0.42, "grain": "paint", "tile": 0.6 },
+        "machined-steel": { "label": "Machined steel", "color": "#A7ACAE", "metallic": 0.85, "roughness": 0.3, "grain": "brushed", "tile": 0.25 },
+        "electrical-steel": { "label": "Electrical steel laminations", "color": "#8C9396", "metallic": 0.75, "roughness": 0.38, "grain": "brushed", "tile": 0.2 },
+        "copper-winding": { "label": "Enamelled copper winding", "color": "#B8622C", "metallic": 0.85, "roughness": 0.3, "grain": "brushed", "tile": 0.15 },
+        "rough-timber": { "label": "Rough-sawn timber", "color": "#A47A4E", "metallic": 0, "roughness": 0.86, "grain": "timber", "tile": 0.6 },
+        "sling-webbing": { "label": "Polyester sling webbing, violet", "color": "#7A3C9E", "metallic": 0, "roughness": 0.8, "grain": "rubber", "tile": 0.15 }
       }
     },
     "light": {

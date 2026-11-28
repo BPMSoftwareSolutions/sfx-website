@@ -234,6 +234,25 @@ const VS_DRAW_DEPTH = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 
 const FS_DRAW_DEPTH = 'precision highp float;varying vec2 vUV;uniform sampler2D uImage;void main(){if(texture2D(uImage,vUV).a<0.5)discard;vec2 e=fract(gl_FragCoord.z*vec2(1.0,255.0));e.x-=e.y/255.0;gl_FragColor=vec4(e,0.0,0.0);}';
 const SQUARE_AT = [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], SQUARE_UV = [0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0];
 
+/* ---------------------------------------------------------------- the sky */
+/* Beyond the world (settings.sky: the scene's sky), drawn first after the clear and writing no depth, so whatever the world stands covers it. A star or
+ * the sun is a direction at infinity, set SKY_DISTANCE from the eye (inside the camera's far plane, 1000): it turns with the camera and never comes
+ * nearer. A frame 1440 high is the size a star's width is given at. */
+const SKY_DISTANCE = 900, SKY_LINES = 1440;
+const VS_STARS = 'attribute vec3 aPosition;attribute vec4 aStar;uniform mat4 uVP;uniform vec3 uEye;uniform float uSize;varying vec4 vStar;'
+	+ 'void main(){gl_Position=uVP*vec4(uEye+aPosition*' + SKY_DISTANCE.toFixed(1) + ',1.0);gl_PointSize=max(1.0,uSize*aStar.a);vStar=aStar;}';
+// A star is a soft round point, as bright as its share of the brightest.
+const FS_STARS = 'precision mediump float;varying vec4 vStar;uniform float uBright;'
+	+ 'void main(){vec2 p=gl_PointCoord*2.0-1.0;float a=clamp(1.0-dot(p,p),0.0,1.0);gl_FragColor=vec4(vStar.rgb*(uBright*vStar.a*a),1.0);}';
+const VS_SUN = 'attribute vec3 aPosition;attribute vec2 aUV;uniform mat4 uVP;varying vec2 vUV;void main(){vUV=aUV;gl_Position=uVP*vec4(aPosition,1.0);}';
+// The sun: its disc (uDisc, as a share of its glow's reach), and the glow falling from uHalo of the disc's light at its edge to nothing at its reach.
+const FS_SUN = 'precision mediump float;varying vec2 vUV;uniform vec3 uColor;uniform float uDisc,uHalo,uIntensity;'
+	+ 'void main(){float r=length(vUV);if(r>=1.0)discard;float disc=smoothstep(uDisc*1.05,uDisc*0.95,r);'
+	+ 'float glow=uHalo*pow(clamp((1.0-r)/(1.0-uDisc),0.0,1.0),3.0);gl_FragColor=vec4(uColor*uIntensity*max(disc,glow),1.0);}';
+/* The same seed, the same sky (mulberry32). */
+const seeded = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const srgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+
 const ONE = [1, 1, 1];
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const ortho = (l, r, b, t, n, f) => [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1];
@@ -256,6 +275,7 @@ class SolidSpatialEngine extends Base {
 	constructor(canvas, host, settings, hooks) {
 		super(canvas, host, settings, hooks);
 		this.solidLight = settings.lighting && settings.lighting.solid;
+		this.skySettings = settings.sky || null;
 		this.drawn = []; this.drawnGlass = []; this.later = []; this.casters = null; this.glassCasters = []; this.shadowSig = ''; this.solidBuffers = new WeakMap();
 		this.pbr = !this.soft && Boolean(this.solidLight) && this.setup();
 		this.finishes = new Map(); this.grains = new Map();
@@ -315,6 +335,7 @@ class SolidSpatialEngine extends Base {
 			this.reliefDepth = program(VS_DRAW_DEPTH, FS_DRAW_DEPTH, ['uMVP', 'uImage'], 'aUV');
 			const buffer = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b; };
 			this.square = { at: buffer(SQUARE_AT), uv: buffer(SQUARE_UV) };
+			if (this.skySettings) this.skyAt = this.skyPrepare(program, buffer);
 			const size = S.key.shadow.size, tex = (w, h, format) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, format, w, h, 0, format, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
 			this.shadowTex = tex(size, size, gl.RGBA);
 			this.shadowFbo = gl.createFramebuffer(); const rb = gl.createRenderbuffer();
@@ -671,6 +692,58 @@ class SolidSpatialEngine extends Base {
 		}
 		gl.depthMask(true);
 	}
+	/* The sky's programs and its stars, once: each star a direction (uniform over the sphere) and its colour and share of the brightest light. */
+	skyPrepare(program, buffer) {
+		const gl = this.gl, K = this.skySettings, out = {};
+		if (K.stars) {
+			const S = K.stars, rand = seeded(S.seed), at = [], star = [];
+			for (let i = 0; i < S.count; i++) {
+				const z = 2 * rand() - 1, phi = 2 * Math.PI * rand(), r = Math.sqrt(1 - z * z);
+				at.push(r * Math.cos(phi), z, r * Math.sin(phi));
+				star.push(...srgb(S.colors[Math.floor(rand() * S.colors.length)]), Math.pow(rand(), S.spread));
+			}
+			out.stars = { u: program(VS_STARS, FS_STARS, ['uVP', 'uEye', 'uSize', 'uBright'], 'aStar'), at: buffer(at), star: buffer(star), count: S.count };
+		}
+		if (K.sun) {
+			const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, 6 * 3 * 4, gl.DYNAMIC_DRAW);
+			out.sun = { u: program(VS_SUN, FS_SUN, ['uVP', 'uColor', 'uDisc', 'uHalo', 'uIntensity'], 'aUV'), at: b, uv: buffer([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]) };
+		}
+		return out;
+	}
+	/* The stars, then the sun where the key light comes from: added to the background, writing no depth, so the world covers them. */
+	drawSky() {
+		const gl = this.gl, sky = this.skyAt, K = this.skySettings;
+		if (!sky) return;
+		// The world's passes keep the blend they were set up with: the sky gives it back as it found it.
+		const blended = gl.isEnabled(gl.BLEND), tested = gl.isEnabled(gl.DEPTH_TEST), program = gl.getParameter(gl.CURRENT_PROGRAM);
+		const blend = [gl.BLEND_SRC_RGB, gl.BLEND_DST_RGB, gl.BLEND_SRC_ALPHA, gl.BLEND_DST_ALPHA].map((k) => gl.getParameter(k));
+		gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+		gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
+		if (sky.stars) {
+			const u = sky.stars.u; gl.useProgram(u.prog);
+			gl.uniformMatrix4fv(u.uVP, false, this.vp); gl.uniform3fv(u.uEye, this.eye);
+			gl.uniform1f(u.uSize, K.stars.size * this.canvas.height / SKY_LINES); gl.uniform1f(u.uBright, K.stars.brightness);
+			gl.bindBuffer(gl.ARRAY_BUFFER, sky.stars.at); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+			gl.bindBuffer(gl.ARRAY_BUFFER, sky.stars.star); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
+			gl.drawArrays(gl.POINTS, 0, sky.stars.count);
+		}
+		if (sky.sun) {
+			// A square across the glow's reach, facing the eye, at the key light's direction.
+			const S = K.sun, L = norm(this.solidLight.key.direction), RAD = Math.PI / 180;
+			const side = norm(Math.abs(L[1]) > 0.99 ? [1, 0, 0] : [L[2], 0, -L[0]]), up = [L[1] * side[2] - L[2] * side[1], L[2] * side[0] - L[0] * side[2], L[0] * side[1] - L[1] * side[0]];
+			const c = add(this.eye, scale(L, SKY_DISTANCE)), h = SKY_DISTANCE * Math.tan(S.glow * RAD), corner = (x, y) => add(c, add(scale(side, x * h), scale(up, y * h)));
+			const quad = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, -1), corner(1, 1), corner(-1, 1)].flat();
+			const u = sky.sun.u; gl.useProgram(u.prog);
+			gl.uniformMatrix4fv(u.uVP, false, this.vp); gl.uniform3fv(u.uColor, srgb(S.color)); gl.uniform1f(u.uIntensity, S.intensity);
+			gl.uniform1f(u.uDisc, Math.tan(S.radius * RAD) / Math.tan(S.glow * RAD)); gl.uniform1f(u.uHalo, S.halo);
+			gl.bindBuffer(gl.ARRAY_BUFFER, sky.sun.at); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(quad)); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+			gl.bindBuffer(gl.ARRAY_BUFFER, sky.sun.uv); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+			gl.drawArrays(gl.TRIANGLES, 0, 6);
+		}
+		gl.depthMask(true); gl.blendFuncSeparate(blend[0], blend[1], blend[2], blend[3]); gl.useProgram(program);
+		if (tested) gl.enable(gl.DEPTH_TEST);
+		if (!blended) gl.disable(gl.BLEND);
+	}
 	render() {
 		if (!this.pbr) { super.render(); return; }
 		const host = this.host, gl = this.gl;
@@ -683,6 +756,7 @@ class SolidSpatialEngine extends Base {
 		const P = this.palette;
 		gl.viewport(0, 0, this.canvas.width, this.canvas.height);
 		gl.clearColor(P.bg[0], P.bg[1], P.bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+		this.drawSky();
 		gl.useProgram(this.lit.prog); gl.uniform1f(this.lit.uUnlit, 0); this.frameLight(this.lit);
 		gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1);
 		this.drawn = []; this.drawnGlass = []; this.later = []; this.reliefs = [];

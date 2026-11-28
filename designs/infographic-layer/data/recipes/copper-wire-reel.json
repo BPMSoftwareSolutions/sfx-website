@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "copper-wire-reel",
+  "description": "A large reel of bare copper magnet wire on dark flanged ends. Cut from the Motorworks night shift.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [70, 158],
+    "cut": {
+      "lasso": [[10, 20], [14, 10], [22, 5], [30, 8], [42, 12], [65, 10], [72, 5], [80, 4], [87, 10], [90, 22], [92, 42], [92, 72], [90, 92], [86, 102], [14, 103], [10, 92], [8, 62], [8, 37]],
+      "edge": {
+        "radius": 3
+      }
+    }
+  },
+  "document": {
+    "width": 92,
+    "height": 108,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,2033 @@
+{
+  "$schema": "../../contracts/film.draft.schema.json",
+  "id": "02-techniques",
+  "number": 2,
+  "title": "Techniques",
+  "chapter": "designs/infographic-layer/data/artificial-intelligence/02-techniques.md",
+  "logline": "One delayed bag in a night baggage hall is attacked by each AI technique in turn, until the hardware behind the newest ones is revealed beneath the floor.",
+  "hook": "What are the ways a machine can try to solve a problem, and what made the newest ones work?",
+  "meaning": "AI is a toolkit, not one idea; each technique answers a limit of the one before, and the recent ones work because of the hardware beneath them.",
+  "runtime": 480,
+  "world": {
+    "name": "The Night Baggage Hall",
+    "setting": "An airport baggage reclaim hall at three in the morning, forty metres long: a rubber-flap belt looping from the apron wall to the carousel, steel columns, tall apron windows onto a parked airliner under floodlights, an airline service desk, a screening room with an X-ray monitor, a staff break room, and back corridors. Beneath it, reached by a steel fire door, a data hall of rows of two-metre racks. Staff in hi-vis give scale.",
+    "look": "Film realism: fluorescent tubes (two flickering), amber work lights, monitor glow on faces, tarmac floodlight through glass, cold cyan LED light in the data hall. Polished and scuffed concrete, rubber, painted steel, brass, paper, enamel; dust and haze in the light; cables that sag. No floating labels: lettering exists only on the split-flap board, the clock, stencils and paper.",
+    "reuses": [
+      {
+        "what": "The hall world: its floor, window wall, apron, columns, airliner, winding belt, delayed bag, scanner, screens, security camera and lit post, as the starting set raised to film realism",
+        "where": "designs/scene-layer/data/scenes/delayed-bag-world.json"
+      },
+      {
+        "what": "The field guide's object types the hall is stood from",
+        "where": "designs/scene-layer/data/objects/field-guide.json"
+      },
+      {
+        "what": "The 54 technique cards, as the index of which technique each beat stands for",
+        "where": "designs/infographic-layer/data/artificial-intelligence/AI-Techniques-Neon-Infographics/Index-and-credits.txt"
+      }
+    ],
+    "builds": [
+      {
+        "type": "split-flap-board",
+        "does": "A mechanical departure board with flaps and a clack; its run turns a line to the word it spells and steps the flight's status towards LAST CALL."
+      },
+      {
+        "type": "departure-clock",
+        "does": "An analogue clock above the carousel; its run steps the minute hand from ten to four to four twenty."
+      },
+      {
+        "type": "baggage-tractor-lanes",
+        "does": "A tractor and cart on a corridor floor of painted lanes that branch; its run tries lane after lane, leaving a tree of tyre marks, then many tractors jamming."
+      },
+      {
+        "type": "bowl-sorter-dish",
+        "does": "A two-metre curved steel dish with three balls; its run rolls the three balls to the lowest point."
+      },
+      {
+        "type": "proof-corkboard",
+        "does": "A cork board of index cards and red string; its run pins cards and pulls string from leaves up to the root."
+      },
+      {
+        "type": "neuron-lattice",
+        "does": "A steel gantry of frames (three, then five) of lamp-and-photocell nodes with hand-set dials and looping cables; its run passes a wave of light through the frames, lights edges then textures then the whole bag, and has technicians turn dials back through the frames to train it."
+      },
+      {
+        "type": "ai-kiosk",
+        "does": "A terminal with a receipt printer; its run prints one word at a time with candidates shown in light, takes paper from a conveyor, and prints a confident wrong answer."
+      },
+      {
+        "type": "data-hall-racks",
+        "does": "Rows of two-metre server racks with fans and green LEDs in a cold aisle, a hundred rows; its run lights row by row on the scene's clock, then all at once."
+      },
+      {
+        "type": "odometer-counter",
+        "does": "A brass-wheeled counter beside a pencil-drawn trend; its run turns faster, wheel by wheel."
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "narrator",
+      "role": "The series' narrator: calm, close to the microphone, never selling.",
+      "natural": "kokoro-heart",
+      "basic": "basic-female",
+      "pitch": "default",
+      "pace": 0.92
+    },
+    {
+      "id": "quoted",
+      "role": "Words the source quotes from a person, said in their own voice, never the narrator's.",
+      "natural": "kokoro-fenrir",
+      "basic": "basic-male",
+      "pitch": "low",
+      "pace": 0.95
+    }
+  ],
+  "acts": [
+    {
+      "id": "one-late-bag",
+      "title": "One late bag",
+      "purpose": "Plant the hall, the bag and the clock, and promise a toolkit that each tries a different way.",
+      "beats": [
+        {
+          "id": "cold-open",
+          "title": "One bag is late",
+          "seconds": 22,
+          "tension": 0.2,
+          "picture": "Three in the morning in an airport baggage reclaim hall, forty metres long: a polished concrete floor with scuffs, steel columns, long fluorescent tubes (two flickering), a rubber-flap belt looping in a wide curve from the apron wall to the carousel. Beyond the tall apron windows an airliner stands on the wet tarmac under floodlights with an amber beacon. Every bag has gone but one: a yellow hard-shell suitcase stuck at the flap, wheels half-turned, tag hanging.",
+          "motion": "The belt loops empty and the flaps swing. The yellow suitcase is nudged by the belt but not carried; it rocks and settles. A cleaner's trolley rolls through the far background. A split-flap board over the carousel flutters through a line.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.8,
+            "endZoom": 1.05,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "quiet-lab",
+            "transition": "fade-black"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "One bag is late. Where is it, and what do we tell its owner?"
+            }
+          ],
+          "sound": "Fluorescent hum, a ticking belt motor, the distant roar of a jet's APU. Almost no music.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-push-in",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "story-cold-open",
+            "story-withheld",
+            "story-ticking-clock",
+            "haze-depth",
+            "real-scale",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "title",
+          "title": "Techniques",
+          "seconds": 9,
+          "tension": 0.1,
+          "picture": "A split-flap departure board in the hall, mechanical flaps with black and white letters; the line spells TECHNIQUES as the flaps turn.",
+          "motion": "The flaps fall one after another, clacking, until the word is complete. Dust sits on the board's frame.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "glide"
+          },
+          "narration": [],
+          "sound": "The clack of flaps like a rolling shuffle, settling. Then quiet.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "toolkit",
+          "title": "A toolkit",
+          "seconds": 10,
+          "tension": 0.2,
+          "picture": "The hall's service office behind a glass partition: a pegboard of hand tools in rows, a workbench, and a chair. Through the glass the yellow suitcase waits on the belt.",
+          "motion": "A ground-handler in hi-vis slides a toolbox open on the bench; the camera tracks past the tools to the suitcase.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "AI research uses a wide variety of techniques to accomplish its goals.",
+              "evidence": "AI research uses a wide variety of techniques to accomplish the goals above."
+            }
+          ],
+          "sound": "Tool clinks. Fluorescent hum.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-glide",
+            "move-cut",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-anticipation",
+            "real-materials"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search-and-logic",
+      "title": "Search and logic",
+      "purpose": "Show the first tools, searching and proving, and why each hits a wall.",
+      "beats": [
+        {
+          "id": "search-tree",
+          "title": "Search: try the corridors",
+          "seconds": 12,
+          "tension": 0.25,
+          "picture": "A top-down view of the hall's back corridors, painted lane lines on grey concrete: a baggage tractor with one cart waits at a junction, three lanes leading off, each branching again into two. A gate sign over the far lane. Amber work lights.",
+          "motion": "The tractor tries one lane, reaches a dead end at a roller door, and backs out. It tries the next. The camera's top view shows its path draw a tree of attempts, each branch a tyre mark in the dust.",
+          "shot": {
+            "size": "wide",
+            "angle": "top",
+            "move": "push-in",
+            "zoom": 0.8,
+            "endZoom": 1.0,
+            "lens": "normal",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "State space search looks through a tree of possible states for a goal state.",
+              "evidence": "State space search searches through a tree of possible states to try to find a goal state."
+            }
+          ],
+          "sound": "Diesel tractor idle, tyres on concrete.",
+          "strategies": [
+            "size-wide",
+            "angle-top",
+            "move-push-in",
+            "move-cut",
+            "focus-deep",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "search-explosion",
+          "title": "Too many corridors",
+          "seconds": 12,
+          "tension": 0.35,
+          "picture": "The corridors multiply: the junction becomes a maze of lanes branching into hundreds, a vast warehouse floor of painted lines under dim tubes, tractors in many lanes, tyre dust hanging. The original tractor is a tiny shape in the centre.",
+          "motion": "Tractors fan out into every lane at once; each branch splits again. They collide, back up, jam. The search never completes. A clock above ticks.",
+          "shot": {
+            "size": "epic",
+            "angle": "top",
+            "move": "pull-out",
+            "zoom": 1.0,
+            "endZoom": 0.45,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "phosphor",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Simple exhaustive searches are rarely enough: the number of places to look quickly grows impractically large.",
+              "evidence": "the search space (the number of places to search) quickly grows to impractically large numbers"
+            }
+          ],
+          "sound": "Many engines overlapping into a roar. Low strings.",
+          "strategies": [
+            "size-epic",
+            "angle-top",
+            "move-pull-out",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-flow",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "search-heuristic",
+          "title": "A rule of thumb",
+          "seconds": 8,
+          "tension": 0.25,
+          "picture": "A baggage marshal in hi-vis at the junction holds a light wand and points down one lane. The tractor's headlights catch the wand. The lane has a tarmac arrow painted on it.",
+          "motion": "The marshal points, the tractor takes the pointed lane first. Other lanes are left unexplored in dim light.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Heuristics, or rules of thumb, can help prioritise choices more likely to reach a goal.",
+              "evidence": "\"Heuristics\" or \"rules of thumb\" can help prioritise choices that are more likely to reach a goal."
+            }
+          ],
+          "sound": "Tractor idle, the wand's click.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "search-adversarial",
+          "title": "Search against an opponent",
+          "seconds": 10,
+          "tension": 0.25,
+          "picture": "The ground handlers' break room: a plastic table, a worn chess set mid-game, two paper cups, a kettle, a wall clock. One handler leans on a hand, the other has just moved a knight.",
+          "motion": "The first handler's eyes move over the board as if tracing move after move; a hand lifts a bishop, hovers, goes back. The board shows the tree of moves in the handler's gaze.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Adversarial search is used for game-playing programs such as chess or Go. It searches moves and countermoves for a winning position.",
+              "evidence": "Adversarial search is used for game-playing programs, such as chess or Go. It searches through a tree of possible moves and countermoves, looking for a winning position."
+            }
+          ],
+          "sound": "Kettle simmer, a clock tick, a piece set down.",
+          "strategies": [
+            "size-medium",
+            "angle-high",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "local-search",
+          "title": "Local search: refine a guess",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "A bowl-shaped steel sorter dish, two metres wide, set into the hall floor: a smooth curved surface. Three steel balls sit at three different points on its rim. A technician's lamp rakes the curve.",
+          "motion": "The three balls roll down the curve at different starts and settle at the lowest point, small steps first, then smaller. Each leaves a faint track in the oil film on the steel.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.15,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Local search begins with a guess and refines it a little at a time.",
+              "evidence": "It begins with some form of guess and refines it incrementally."
+            }
+          ],
+          "sound": "Steel rolling in a shallow bowl, a fading ring as each stops.",
+          "strategies": [
+            "size-medium",
+            "angle-high",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "anim-true-counts",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "evolve-swarm",
+          "title": "Borrowing from nature",
+          "seconds": 10,
+          "tension": 0.25,
+          "picture": "The belt's side: a line of palm-sized tug robots with antennae travel in a trail along a painted guide line; a second set of toy-sized candidate bags is arranged on a table, some taped together, some cut apart.",
+          "motion": "The tug robots follow one another along the trail and the trail darkens where more pass. On the table, candidates are recombined, the weaker pushed aside, the fittest kept.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Evolutionary methods improve candidate solutions by mutating and recombining them.",
+              "evidence": "iteratively improve a set of candidate solutions by \"mutating\" and \"recombining\" them"
+            },
+            {
+              "voice": "narrator",
+              "say": "Swarm methods copy bird flocks and ant trails.",
+              "evidence": "particle swarm optimisation (inspired by bird flocking) and ant colony optimisation (inspired by ant trails)"
+            }
+          ],
+          "sound": "Tiny wheels. Soft chime on each recombination.",
+          "strategies": [
+            "size-medium",
+            "angle-high",
+            "move-cut",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-flow",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "clock-1",
+          "title": "Ten to four",
+          "seconds": 5,
+          "tension": 0.4,
+          "picture": "A big analogue departure clock above the carousel: black face, white hands, a hand showing ten to four. The split-flap board beneath says the flight's status and gate.",
+          "motion": "The minute hand of the departure clock steps forward with a mechanical clack; the split-flap board below flutters one line and settles, the flight's status line turning from BOARDING to LAST CALL.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The clock clack. A low tick bed. Silence between clacks.",
+          "strategies": [
+            "size-insert",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "story-ticking-clock",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "logic-premises",
+          "title": "Logic: from premises",
+          "seconds": 12,
+          "tension": 0.25,
+          "picture": "The airline service desk in the hall: a counter with a steel binder of regulations, a rubber stamp and an ink pad, a hole-punched stack of forms. A clerk at the counter turns a page; the yellow suitcase's tag lies on the counter.",
+          "motion": "The clerk reads a rule from the binder, stamps a form, reads a second, stamps again. Each stamp mark builds on the last.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.15,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Formal logic proves a new statement from statements that are given and assumed to be true.",
+              "evidence": "Deductive reasoning in logic is the process of proving a new statement (conclusion) from other statements that are given and assumed to be true (the premises)."
+            }
+          ],
+          "sound": "Stamp thumps, paper, a pen click.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "logic-tree",
+          "title": "The proof as a tree",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "A cork board in the office, with index cards pinned in a branching tree, red string joining each card to the next, a lamp raking the cork. The root card at the top reads the bag's destination; leaf cards at the bottom carry the given facts.",
+          "motion": "The clerk pins a card and pulls red string from two leaf cards up to a parent card, then from parents to the root. The tree closes upward.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "crane-up",
+            "zoom": 1.0,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "A proof can be drawn as a tree, each branch joined by a rule of inference.",
+              "evidence": "Proofs can be structured as proof trees, in which nodes are labelled by sentences, and children nodes are connected to parent nodes by inference rules."
+            }
+          ],
+          "sound": "Pins into cork, thread pulled taut.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-crane",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "anim-one-at-a-time",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "logic-horn",
+          "title": "Backward from the problem",
+          "seconds": 8,
+          "tension": 0.25,
+          "picture": "The office terminal, an amber monochrome screen and a keyboard with worn letters. A clerk at the desk reads the screen.",
+          "motion": "Characters appear on the screen from the answer back to the first facts, line by line, and the clerk's finger traces back up the lines.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Backward reasoning with Horn clauses underpins the logic programming language Prolog.",
+              "evidence": "backward reasoning with Horn clauses, which underpins computation in the logic programming language Prolog"
+            }
+          ],
+          "sound": "Keyboard clatter. Faint CRT whine.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "logic-fuzzy",
+          "title": "Partly true",
+          "seconds": 10,
+          "tension": 0.2,
+          "picture": "A dial gauge on the wall of the office, a needle between two painted marks: DELAYED at the left, ON TIME at the right. It sits about two thirds across the dial. The clerk taps the glass.",
+          "motion": "The needle trembles and settles at seven tenths. The clerk writes 0.7 on a form.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "phosphor",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Fuzzy logic gives a statement a degree of truth between 0 and 1, so vague things can be partly true.",
+              "evidence": "Fuzzy logic assigns a \"degree of truth\" between 0 and 1. It can therefore handle propositions that are vague and partially true."
+            }
+          ],
+          "sound": "A needle's small tick. Quiet.",
+          "strategies": [
+            "size-insert",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uncertainty-and-examples",
+      "title": "Uncertainty and examples",
+      "purpose": "Move from certainty to probability and from rules to examples.",
+      "beats": [
+        {
+          "id": "prob-uncertain",
+          "title": "Probability: incomplete information",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "The security X-ray scanner's monitor in the baggage screening room: a bag's scan, half of it hidden by a shielded panel, the rest a mess of overlapping tones. A screener leans in, face lit by the monitor.",
+          "motion": "The screener rotates the scan; the image resolves only in part. A second shape appears behind the first, then fades in noise.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Many problems must be solved with incomplete or uncertain information.",
+              "evidence": "require the agent to operate with incomplete or uncertain information"
+            }
+          ],
+          "sound": "Scanner motor, a soft beep, the monitor's high hum.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "prob-tools",
+          "title": "Tools for choosing",
+          "seconds": 10,
+          "tension": 0.25,
+          "picture": "The screening room's wall: a bank of four monitors and a row of gauges on a bench, each gauge a rolling LED bar. A whiteboard behind with scrawled arrows from box to box.",
+          "motion": "The bars rise and fall as readings come in; the screener reads off each; nods.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Researchers borrowed from probability theory and economics to help an agent choose and plan.",
+              "evidence": "using methods from probability theory and economics"
+            }
+          ],
+          "sound": "Monitor hum, a faint pulse as bars shift.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-cut",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "prob-streams",
+          "title": "Reading a stream of data",
+          "seconds": 8,
+          "tension": 0.25,
+          "picture": "The tracking room: a wall of scan-point lights along the belt on a diagram painted on the wall, each point a small LED; a technician at a desk, a cup of coffee, a rolling trace on a monitor.",
+          "motion": "A trace scrolls across the monitor, wobbling; the technician's finger follows it, and an LED on the wall nearest the bag brightens.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "follow",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Probabilistic algorithms can filter, predict and find explanations in streams of data.",
+              "evidence": "Probabilistic algorithms can also be used for filtering, prediction, smoothing, and finding explanations for streams of data"
+            }
+          ],
+          "sound": "Keyboard, a pen click, the trace's tick.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-follow",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "clock-2",
+          "title": "Seven past four",
+          "seconds": 5,
+          "tension": 0.45,
+          "picture": "The big departure clock: hands at seven past four. Beneath it the split-flap board's status line flickers and the first letters of LAST CALL fall.",
+          "motion": "The minute hand of the departure clock steps forward with a mechanical clack; the split-flap board below flutters one line and settles, the flight's status line turning from BOARDING to LAST CALL.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The clock clack. A low tick bed. Silence between clacks.",
+          "strategies": [
+            "size-insert",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "story-ticking-clock",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "classifiers",
+          "title": "Classifiers",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "A sorter arch over the belt: a gantry with a camera, a diverter arm, and two chutes, one painted green and one red. Bags pass on a belt under the arch. A technician holds a clipboard.",
+          "motion": "Bags pass under the arch: a grey bag goes to the green chute, a tagged bag is flicked by the arm to the red. A lamp on the arch lights as each rule fires.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "follow",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "The simplest applications come in two kinds. A classifier says,"
+            },
+            {
+              "voice": "quoted",
+              "say": "if shiny then diamond.",
+              "evidence": "classifiers (e.g., \"if shiny then diamond\")"
+            },
+            {
+              "voice": "narrator",
+              "say": "A controller says,"
+            },
+            {
+              "voice": "quoted",
+              "say": "if diamond then pick up.",
+              "evidence": "controllers (e.g., \"if diamond then pick up\")"
+            }
+          ],
+          "sound": "Belt rumble, diverter thunk, a relay click for each rule.",
+          "strategies": [
+            "size-medium",
+            "angle-high",
+            "move-follow",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-quoted",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "classifier-data",
+          "title": "A data set",
+          "seconds": 10,
+          "tension": 0.25,
+          "picture": "A long wall of pinned scan photographs in the screening room: hundreds of prints in a grid, each with a hand-written label, DELAYED or NORMAL, the paper curled with age. A technician matches a fresh print against the wall.",
+          "motion": "The technician holds a fresh scan to the wall, slides it along the rows until it matches a group, and pins it there.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "glide",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "All the observations and their labels form a data set. A new observation is classified from past experience.",
+              "evidence": "All the observations combined with their class labels are known as a data set. When a new observation is received, that observation is classified based on previous experience."
+            }
+          ],
+          "sound": "Paper rustle, tape on a print.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-glide",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "classifier-kinds",
+          "title": "Many kinds",
+          "seconds": 10,
+          "tension": 0.25,
+          "picture": "On the bench in the screening room, five physical stand-ins: a wooden decision-tree toy with flip tags, a bowl of coloured buttons, a stretched string between two pegs, a tally counter and a clipboard. The buttons in the bowl are sorted by colour.",
+          "motion": "The camera passes along the bench, each object in turn: the tree toy's tag flips, a button is chosen by its nearest neighbours, the string pulls taut between button groups.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "glide",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Decision trees, nearest neighbours, support vector machines and naive Bayes are among them.",
+              "evidence": "The decision tree is the simplest and most widely used symbolic machine learning algorithm."
+            },
+            {
+              "voice": "narrator",
+              "say": "Naive Bayes is reportedly the most widely used learner at Google.",
+              "evidence": "The naive Bayes classifier is reportedly the \"most widely used learner\" at Google"
+            }
+          ],
+          "sound": "Small wooden clicks, a bell tick.",
+          "strategies": [
+            "size-medium",
+            "angle-high",
+            "move-glide",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-one-at-a-time",
+            "anim-true-counts",
+            "real-materials"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "networks-and-language",
+      "title": "Networks and language",
+      "purpose": "Build from a single neuron to deep layers to language models, and let one confident wrong answer shake the audience.",
+      "beats": [
+        {
+          "id": "nn-nodes",
+          "title": "Neural networks: nodes",
+          "seconds": 12,
+          "tension": 0.3,
+          "picture": "Over the belt stands the neuron lattice, a steel gantry of three frames in a row, each frame a grid of small lamps wired to photocells, with cables looping between the frames and hand-set rotary dials at each junction. Inputs: a camera on the first frame; output: two lamps on the last. The hall's fluorescent light is dimmer here and the lamps' glow stands out.",
+          "motion": "Light from the bag's image reaches the first frame; lamps glow brighter or dimmer; where a lamp's brightness crosses its dial's threshold, the next frame's lamps catch it. A wave of lamps passes through the lattice.",
+          "shot": {
+            "size": "wide",
+            "angle": "tilted",
+            "move": "glide",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "A neural network is built from nodes, called artificial neurons, which loosely model neurons in a biological brain.",
+              "evidence": "An artificial neural network is based on a collection of nodes also known as artificial neurons, which loosely model the neurons in a biological brain."
+            }
+          ],
+          "sound": "A soft electrical hum, relay-like ticks as lamps cross their thresholds.",
+          "strategies": [
+            "size-wide",
+            "move-glide",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-flow",
+            "real-materials",
+            "light-practical",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "nn-train",
+          "title": "Trained, not told",
+          "seconds": 10,
+          "tension": 0.35,
+          "picture": "The lattice again, with a technician at each frame holding a screwdriver and a card. A scan of a bag appears on the input; the output lamp that lights is the wrong one; a technician turns a dial a notch.",
+          "motion": "The wrong lamp lights. The technician at the last frame turns the nearest dial, then the next technician turns theirs, back through the frames. The right output lamp lights next time.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "follow",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "A network is trained to recognise patterns; once trained, it can recognise them in fresh data.",
+              "evidence": "It is trained to recognise patterns; once trained, it can recognise those patterns in fresh data."
+            },
+            {
+              "voice": "narrator",
+              "say": "Backpropagation is the most common way to train one.",
+              "evidence": "The most common training technique is the backpropagation algorithm."
+            }
+          ],
+          "sound": "Dials clicking, technician murmur (no words), a rising electrical pad.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-follow",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "anim-one-at-a-time",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "nn-kinds",
+          "title": "Signals in loops and kernels",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "Beside the lattice, three smaller rigs: a one-way line of lamps (feedforward), a rig whose last lamp is wired back to the first by a loop of cable (recurrent), and a rig with a small square glass kernel sliding across a photograph (convolutional).",
+          "motion": "A pulse passes along the first rig in one direction only. On the second, the pulse returns to the start and passes again. On the third, the square glass kernel slides across the print and a lamp lights at each edge it finds.",
+          "shot": {
+            "size": "medium",
+            "angle": "high",
+            "move": "glide",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "In feedforward networks the signal passes in only one direction. Recurrent ones feed output back to input.",
+              "evidence": "In feedforward neural networks the signal passes in only one direction."
+            },
+            {
+              "voice": "narrator",
+              "say": "Convolutional networks use kernels to process local patterns.",
+              "evidence": "Convolutional neural networks (CNNs) use layers of kernels to more efficiently process local patterns."
+            }
+          ],
+          "sound": "A pulse's tick, a return tick, a glass slide on a photograph.",
+          "strategies": [
+            "size-medium",
+            "angle-high",
+            "move-glide",
+            "move-cut",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-one-at-a-time",
+            "real-materials",
+            "anim-flow"
+          ]
+        },
+        {
+          "id": "deep-layers",
+          "title": "Deep learning: layers",
+          "seconds": 12,
+          "tension": 0.4,
+          "picture": "The lattice has grown: five frames now stand in a row across the whole belt width. The camera is the input at the front; the bag is on the belt under it. A technician watches from a gallery above.",
+          "motion": "The camera sees the bag. The first frame lights only the edges of the suitcase, as a line drawing in lamps. The second lights textures and corners. The third, the handle and the wheels. By the last frame, the whole shape of the bag lights as a single steady point.",
+          "shot": {
+            "size": "wide",
+            "angle": "tilted",
+            "move": "follow",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Deep learning uses many layers. Early layers find edges; later layers find whole objects.",
+              "evidence": "the early CNN layers typically identify simple local patterns such as edges and curves, with subsequent layers detecting more complex patterns like textures, and eventually whole objects"
+            }
+          ],
+          "sound": "Electrical hum rises at each frame. A swelling pad.",
+          "strategies": [
+            "size-wide",
+            "move-follow",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-one-at-a-time",
+            "anim-flow",
+            "real-scale",
+            "light-reveal"
+          ]
+        },
+        {
+          "id": "clock-3",
+          "title": "Eleven past four",
+          "seconds": 5,
+          "tension": 0.5,
+          "picture": "The big departure clock: eleven past four. The board's last-call line steady and white. The yellow suitcase is lit by the lattice's glow on the belt.",
+          "motion": "The minute hand of the departure clock steps forward with a mechanical clack; the split-flap board below flutters one line and settles, the flight's status line turning from BOARDING to LAST CALL.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The clock clack. A low tick bed. Silence between clacks.",
+          "strategies": [
+            "size-insert",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "story-ticking-clock",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "gpt-predict",
+          "title": "Predict the next token",
+          "seconds": 12,
+          "tension": 0.35,
+          "picture": "A kiosk at the end of the belt: a terminal in a steel housing with a keyboard and a long paper receipt printer, the paper hanging in a coil. A traveller types a short question; the receipt printer begins.",
+          "motion": "The printer prints one word, then the next, each choice shown in light on the screen as a spread of faint candidate words, one brightening. The receipt grows line by line.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.3,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "A language model is trained to predict the next token. Doing that over and over, it writes.",
+              "evidence": "The pretraining consists of predicting the next token"
+            }
+          ],
+          "sound": "A printer's stutter. The kiosk fan.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "gpt-knowledge",
+          "title": "Knowledge from a large corpus",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "Behind the kiosk, in a glassed room, shelves of printed paper reaching to the ceiling: stacks of text from many sources, loose pages and bound volumes. A conveyor feeds sheets slowly into a hopper in the kiosk's base.",
+          "motion": "Sheets pass along the conveyor into the hopper; the kiosk's indicator light changes from red to green.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "glide",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Pre-trained on a large corpus of text, such as text from the Internet, these models accumulate knowledge about the world.",
+              "evidence": "Text-based GPT models are pre-trained on a large corpus of text that can be from the Internet."
+            }
+          ],
+          "sound": "Paper through rollers; a rising violet pad.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-glide",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-scale",
+            "real-materials",
+            "anim-flow"
+          ]
+        },
+        {
+          "id": "gpt-rlhf",
+          "title": "Taught to be truthful",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "A bench with a staff member in a headset marking printed answers with a red pen and a green pen on a stack of receipts, one at a time. The kiosk's screen shows the next answer.",
+          "motion": "The staff member reads a receipt and ticks it green or crosses it red. The kiosk's next printed answer is shorter and more careful.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "A later training phase makes the model more truthful, useful and harmless, usually with human feedback.",
+              "evidence": "Typically, a subsequent training phase makes the model more truthful, useful, and harmless, usually with a technique called reinforcement learning from human feedback (RLHF)."
+            }
+          ],
+          "sound": "Pen scratches, a soft pad.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "gpt-models",
+          "title": "Many models, many modes",
+          "seconds": 8,
+          "tension": 0.3,
+          "picture": "Five kiosks stand side by side in the reclaim hall, their screens lit in violet and white. A traveller holds up a photo of the bag to the middle one; its camera reads it.",
+          "motion": "Each kiosk answers in turn along the row. The middle kiosk lights its camera and its speaker. A printed receipt leaves each of the five.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "glide",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "ChatGPT, Claude, Gemini, Copilot and Meta AI are current examples.",
+              "evidence": "Current models and services include ChatGPT, Claude, Gemini, Copilot, and Meta AI."
+            }
+          ],
+          "sound": "Five soft chimes in a row. Violet pad.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-glide",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-one-at-a-time",
+            "anim-true-counts",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "gpt-hallucination",
+          "title": "A confident wrong answer",
+          "seconds": 10,
+          "tension": 0.5,
+          "picture": "The kiosk's screen at the carousel: the traveller reads the printed reply, a clear friendly paragraph. The staff member checks it against the real gate board: the reply is wrong, the gate named does not exist.",
+          "motion": "The traveller reads and starts toward the gate named. The staff member stops them, shakes their head, taps the board. The traveller looks back at the receipt.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "smash-cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Current models can generate falsehoods, called hallucinations.",
+              "evidence": "Current GPT models are prone to generating falsehoods called \"hallucinations\"."
+            },
+            {
+              "voice": "narrator",
+              "say": "The problem has been getting worse for reasoning systems.",
+              "evidence": "the problem has been getting worse for reasoning systems"
+            }
+          ],
+          "sound": "A single hard note. Then the hall's hum.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-cut",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "story-false-summit",
+            "story-dramatic-irony",
+            "real-motion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-room-behind",
+      "title": "The room behind the hall",
+      "purpose": "Answer what runs all this: the light reveal of the hardware that made the networks work.",
+      "beats": [
+        {
+          "id": "clock-4",
+          "title": "Fourteen past four",
+          "seconds": 6,
+          "tension": 0.55,
+          "picture": "The big departure clock: fourteen past four. The last-call line is now flashing. The bag is still on the belt.",
+          "motion": "The minute hand of the departure clock steps forward with a mechanical clack; the split-flap board below flutters one line and settles, the flight's status line turning from BOARDING to LAST CALL.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The clock clack. A low tick bed. Silence between clacks.",
+          "strategies": [
+            "size-insert",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "story-ticking-clock",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "what-runs",
+          "title": "What runs all this?",
+          "seconds": 8,
+          "tension": 0.45,
+          "picture": "The hall at the belt, empty, lights low. The kiosk's cooling fan turns; under the floor a very faint vibration shows in a glass of water on the service desk, ripples in rings.",
+          "motion": "The water ripples with a rhythm. A cleaner stops, looks down at the floor. The kiosk's fan speeds.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "What actually runs all of this?"
+            }
+          ],
+          "sound": "A deep sub-bass pulse, the water's tiny slosh.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-narrator",
+            "story-withheld",
+            "anim-anticipation",
+            "real-motion"
+          ]
+        },
+        {
+          "id": "hw-cpu",
+          "title": "Before: processors",
+          "seconds": 10,
+          "tension": 0.35,
+          "picture": "A back-office under the hall: a beige tower server in a cupboard with one fan and a sticker, a single status light, dust on top. A ground-handler's coffee mug sits on it.",
+          "motion": "The fan spins; the status light blinks. A technician pulls a lead and plugs another in. The single machine labours at one thing at a time.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Until the late 2010s, central processors did this work.",
+              "evidence": "In the late 2010s, graphics processing units (GPUs) that were increasingly designed with AI-specific enhancements and used with specialized TensorFlow software had replaced previously used central processing units (CPUs)"
+            }
+          ],
+          "sound": "One fan, a drive's whisper.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-cut",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials",
+            "real-imperfection",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "hw-door",
+          "title": "The service door",
+          "seconds": 6,
+          "tension": 0.5,
+          "picture": "A grey steel fire door marked STAFF at the end of the corridor, beside the beige cupboard. A thin line of cold cyan light shows along its bottom edge, and the door handle hums.",
+          "motion": "The technician pushes the door; a flood of cold air and cyan light spills out into the corridor, dust rising in the beam.",
+          "shot": {
+            "size": "medium",
+            "angle": "low",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.3,
+            "lens": "wide",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "A deep rushing hum, rising. Door bar clunk.",
+          "strategies": [
+            "size-medium",
+            "angle-low",
+            "move-push-in",
+            "move-cut",
+            "lens-wide",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "light-shaft",
+            "story-reveal",
+            "sound-rise",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "hw-corridor",
+          "title": "The cold aisle",
+          "seconds": 5,
+          "tension": 0.55,
+          "picture": "A cable-lined corridor beneath the hall: ladder racking of cables overhead, tiles on the floor, cold white lights flickering on in a line ahead. The hum is thick.",
+          "motion": "The camera moves down the aisle; the lights come on in sequence ahead of it, pulling the dark back. Cables sway slightly in the air from the cooling.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.2,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The hum becomes a roar; the lights' clicks.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "light-reveal",
+            "real-scale",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "hw-gpus",
+          "title": "Graphics chips for AI",
+          "seconds": 6,
+          "tension": 0.6,
+          "picture": "A rack opened on its rail: a server chassis pulled out, with a heat-sinked graphics card, a ribbon of copper heatpipes, rows of fans and blue status LEDs. A technician's gloved hand points.",
+          "motion": "The fans on the server spin up to a blur; the LEDs run in sequence. The heat shimmers over the heat-sink.",
+          "shot": {
+            "size": "insert",
+            "angle": "eye",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Graphics processors, redesigned for AI, replaced central processors for training.",
+              "evidence": "used with specialized TensorFlow software had replaced previously used central processing units (CPUs) as the dominant means for large-scale (commercial and academic) machine learning models' training"
+            }
+          ],
+          "sound": "Fans roar, a sharp electrical edge to the sound.",
+          "strategies": [
+            "size-insert",
+            "angle-eye",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials",
+            "real-motion"
+          ]
+        },
+        {
+          "id": "rows-1",
+          "title": "Rows of racks",
+          "seconds": 5,
+          "tension": 0.7,
+          "picture": "The data hall under the terminal: rows of black server racks two metres tall in a cold aisle, each with blinking green LEDs. Humming, cold light, a perforated floor. The technician stands at the end of a row.",
+          "motion": "The first row of racks lights up and its LEDs start to blink. The technician is dwarfed.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 0.9,
+            "endZoom": 1.1,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The roar builds. A rising drone.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "light-reveal",
+            "real-scale",
+            "anim-one-at-a-time"
+          ]
+        },
+        {
+          "id": "rows-2",
+          "title": "More rows",
+          "seconds": 5,
+          "tension": 0.78,
+          "picture": "Beyond the first row, a second, and a third, going back into the dark; the hall is a hundred metres long under the whole terminal.",
+          "motion": "Rows light up one after another, row by row, further away each time.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "crane-up",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The roar builds. Percussion enters.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-crane",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "light-reveal",
+            "anim-one-at-a-time",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "rows-3",
+          "title": "The aisle ends nowhere",
+          "seconds": 5,
+          "tension": 0.86,
+          "picture": "A long lens down the central aisle: the rows converge into a bright vanishing point of hundreds of green lights.",
+          "motion": "Lights come on right to the end of the aisle; the heat haze shimmers above the racks.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.2,
+            "lens": "long",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "A held chord, building.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-push-in",
+            "move-cut",
+            "lens-long",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "light-reveal",
+            "haze-depth"
+          ]
+        },
+        {
+          "id": "pre-reveal",
+          "title": "Last row",
+          "seconds": 6,
+          "tension": 0.92,
+          "picture": "The technician at the end of the aisle looking up at a wall of racks floor to ceiling. Cyan light bathes their face and their breath fogs in the cold.",
+          "motion": "The technician looks up; the racks' LEDs flicker in rhythm. Dust motes in the cyan light.",
+          "shot": {
+            "size": "close",
+            "angle": "low",
+            "move": "hold",
+            "lens": "long",
+            "focus": "shallow",
+            "light": "low-key",
+            "grade": "gpu",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "The sound drops to a hush, then a pulse.",
+          "strategies": [
+            "size-close",
+            "angle-low",
+            "move-cut",
+            "lens-long",
+            "focus-shallow",
+            "light-low-key",
+            "grade-era",
+            "voice-silence",
+            "sound-drop",
+            "story-withheld"
+          ]
+        },
+        {
+          "id": "reveal",
+          "title": "The hardware revealed",
+          "seconds": 4,
+          "tension": 1.0,
+          "picture": "From above the hall, the whole data centre: a hundred rows of racks stretching away beneath the terminal in cold cyan light, tens of thousands of green LEDs, the technician a speck at the end of one aisle, the baggage hall's tiny rectangle of fluorescent light a glimmer in the ceiling far above.",
+          "motion": "Every row is lit in the same second. A pulse runs down the rows. The technician is a speck.",
+          "shot": {
+            "size": "epic",
+            "angle": "top",
+            "move": "pull-out",
+            "zoom": 1.0,
+            "endZoom": 0.35,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "gpu",
+            "matte": "scope",
+            "transition": "smash-cut"
+          },
+          "narration": [],
+          "sound": "A full-spectrum swell and a bass hit that holds, then a sudden cut.",
+          "strategies": [
+            "size-epic",
+            "angle-top",
+            "move-pull-out",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "matte-scope",
+            "voice-silence",
+            "light-reveal",
+            "story-reveal",
+            "sound-hit",
+            "real-scale"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "the-bag-arrives",
+      "title": "The bag arrives",
+      "purpose": "Hold a breath, place the hardware in its trend, and return to the bag.",
+      "beats": [
+        {
+          "id": "held-breath",
+          "title": "The hum",
+          "seconds": 10,
+          "tension": 0.3,
+          "picture": "The technician alone at the end of the aisle in cyan light, small against the racks. The hum fills the frame; a single cable sways.",
+          "motion": "The technician looks along the rows; breath mist drifts. A single LED turns amber, then back to green.",
+          "shot": {
+            "size": "wide",
+            "angle": "low",
+            "move": "hold",
+            "lens": "wide",
+            "focus": "deep",
+            "light": "low-key",
+            "grade": "house",
+            "matte": "scope",
+            "transition": "cut"
+          },
+          "narration": [],
+          "sound": "Only the hum. No music.",
+          "strategies": [
+            "size-wide",
+            "angle-low",
+            "move-cut",
+            "lens-wide",
+            "focus-deep",
+            "light-low-key",
+            "grade-era",
+            "matte-scope",
+            "voice-silence",
+            "time-held-breath",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "moores-law",
+          "title": "Faster than the trend",
+          "seconds": 16,
+          "tension": 0.2,
+          "picture": "A mechanical counter on the end of a rack, the odometer type with brass wheels. A taped paper strip beside it holds two pencil-drawn lines of growth. The technician flips a switch.",
+          "motion": "The odometer's brass wheels turn faster and faster, each one nudging the next. The pencil lines are drawn on the paper one beneath the other, the second climbing faster.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "push-in",
+            "zoom": 1.0,
+            "endZoom": 1.2,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "attention",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Transistor density has been observed to roughly double every 18 months. This is Moore's law.",
+              "evidence": "The transistor density in integrated circuits has been observed to roughly double every 18 months"
+            },
+            {
+              "voice": "narrator",
+              "say": "GPU improvements have been faster still, called Huang's law.",
+              "evidence": "Improvements in GPUs have been even faster, a trend sometimes called Huang's law"
+            }
+          ],
+          "sound": "A brass counter whirring. Warm strings.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-push-in",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "anim-act-out",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "software",
+          "title": "Prolog and Python",
+          "seconds": 14,
+          "tension": 0.2,
+          "picture": "A desk in the service room: an old amber terminal with a Prolog prompt on the left, a modern laptop with an editor on the right, a dusty keyboard and a clean one. A technician sits between them.",
+          "motion": "The old terminal's cursor blinks. The technician turns to the laptop and types; the screen fills with lines. The old terminal's cursor goes on blinking alone.",
+          "shot": {
+            "size": "medium",
+            "angle": "eye",
+            "move": "glide",
+            "lens": "normal",
+            "focus": "rack",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "cut"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Specialised languages such as Prolog served early AI research, but general-purpose Python has become predominant.",
+              "evidence": "Specialized programming languages such as Prolog were used in early AI research, but general-purpose programming languages like Python have become predominant."
+            }
+          ],
+          "sound": "Two keyboards. A fan.",
+          "strategies": [
+            "size-medium",
+            "angle-eye",
+            "move-glide",
+            "move-cut",
+            "focus-rack",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "voice-evidence",
+            "real-materials",
+            "real-imperfection"
+          ]
+        },
+        {
+          "id": "return",
+          "title": "Back to the bag",
+          "seconds": 16,
+          "tension": 0.25,
+          "picture": "The reclaim hall at the belt, the clock at four twenty, the bag still at the flap. The six technique stations stand around the belt in a ring, each with its device lit: the route lanes, the rule binder, the probability gauges, the sorter arch, the lattice, the kiosk. The staff member walks to the bag.",
+          "motion": "The six stations light in turn around the hall, then all together. The staff member lifts the suitcase onto a trolley, and the belt starts to move.",
+          "shot": {
+            "size": "wide",
+            "angle": "high",
+            "move": "orbit",
+            "orbit": 3,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "practical",
+            "grade": "quiet-lab",
+            "transition": "fade-white"
+          },
+          "narration": [],
+          "sound": "The hall hum. A warm, slowly resolving chord.",
+          "strategies": [
+            "size-wide",
+            "angle-high",
+            "move-orbit",
+            "lens-wide",
+            "focus-deep",
+            "light-practical",
+            "grade-era",
+            "voice-silence",
+            "story-callback",
+            "anim-one-at-a-time",
+            "anim-true-counts",
+            "real-scale"
+          ]
+        },
+        {
+          "id": "together",
+          "title": "Six ways at one bag",
+          "seconds": 20,
+          "tension": 0.2,
+          "picture": "A close orbit of the bag on its trolley, the six stations behind it in soft focus, each a small coloured lamp at distance: green, blue, amber, violet, cyan, white.",
+          "motion": "The camera circles the yellow bag. As it passes each station, that lamp brightens for a moment, then fades, the bag staying lit in the middle.",
+          "shot": {
+            "size": "close",
+            "angle": "eye",
+            "move": "orbit",
+            "orbit": 5,
+            "lens": "normal",
+            "focus": "shallow",
+            "light": "practical",
+            "grade": "house",
+            "transition": "glide"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "Search, logic, probability, classifiers, neural networks and language models: each found a different way to the same bag."
+            }
+          ],
+          "sound": "Soft chord, one note per station.",
+          "strategies": [
+            "size-close",
+            "angle-eye",
+            "move-orbit",
+            "focus-shallow",
+            "light-practical",
+            "grade-era",
+            "voice-narrator",
+            "anim-one-at-a-time",
+            "real-materials"
+          ]
+        },
+        {
+          "id": "callback",
+          "title": "The flight",
+          "seconds": 20,
+          "tension": 0.1,
+          "picture": "The reclaim hall at dawn. The yellow bag rides the belt to the carousel and stops at the front; a passenger with a tired face takes it off. Beyond the apron window the airliner's engines start and the first sun clears the horizon.",
+          "motion": "The passenger lifts the bag from the belt. The belt keeps running. The airliner turns toward the runway.",
+          "shot": {
+            "size": "wide",
+            "angle": "eye",
+            "move": "pull-out",
+            "zoom": 1.0,
+            "endZoom": 0.7,
+            "lens": "wide",
+            "focus": "deep",
+            "light": "high-key",
+            "grade": "quiet-lab",
+            "transition": "fade-white"
+          },
+          "narration": [
+            {
+              "voice": "narrator",
+              "say": "One bag, found. What would we ask of these tools next?"
+            }
+          ],
+          "sound": "Engine spool-up outside; the hall's hum fades. A last warm note.",
+          "strategies": [
+            "size-wide",
+            "angle-eye",
+            "move-pull-out",
+            "lens-wide",
+            "focus-deep",
+            "light-high-key",
+            "grade-era",
+            "voice-narrator",
+            "story-callback",
+            "real-scale",
+            "light-shaft"
+          ]
+        }
+      ]
+    }
+  ],
+  "climax": "reveal",
+  "short": {
+    "from": "hw-corridor",
+    "to": "held-breath",
+    "note": "The aisle's vanishing point and the technician sit on the centre line, so the lights coming on row by row read along the tall frame; the final pull-out rises over the racks, which 9:16 shows as a long column of light."
+  },
+  "facts": [
+    {
+      "claim": "The naive Bayes classifier is the most widely used learner at Google.",
+      "note": "The chapter says it is 'reportedly' so, due in part to its scalability; narration says 'reportedly'."
+    },
+    {
+      "claim": "Hallucinations are getting worse.",
+      "note": "The chapter says 'the problem has been getting worse for reasoning systems', not for all models; narration keeps that scope."
+    },
+    {
+      "claim": "GPUs replaced CPUs for training.",
+      "note": "The chapter says 'in the late 2010s', GPUs 'had replaced' CPUs as the dominant means for large-scale training; narration says 'until the late 2010s' and 'dominant' and does not date a single moment."
+    },
+    {
+      "claim": "Moore's law and Huang's law.",
+      "note": "Moore's law is 'observed' to roughly double every 18 months; Huang's law is 'sometimes called' and 'even faster'. Narration says observed and keeps both unquantified for Huang."
+    },
+    {
+      "claim": "The hall, the tractor lanes, the kiosks and the data hall.",
+      "note": "These are staging for each technique, not examples the chapter names; the narration states only the chapter's general claims."
+    },
+    {
+      "claim": "One bag 'found by each technique'.",
+      "note": "The chapter does not say any technique solves baggage handling; the closing lines frame the bag as the film's staging, not a claim about real airports."
+    }
+  ],
+  "credit": "Adapted from “Artificial intelligence”, Wikipedia, revision 1388322894 (27 November 2026), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)."
+}

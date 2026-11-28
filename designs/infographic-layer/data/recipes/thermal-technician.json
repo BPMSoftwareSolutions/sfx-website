@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "thermal-technician",
+  "description": "A test technician in navy coveralls with reflective bands, a cap and glasses, aiming a handheld thermal imager whose screen shows a hot spot. Cut from the Motorworks night shift; cut by its right edge, the console before him left out.",
+  "crop": {
+    "from": "data/real-world-workflows/Night Shift at Great Lakes Motorworks.png",
+    "sha256": "77f342cbc0fb71b882b3f1c755e1218835116b79966d527720a1f4aa2ee0ff67",
+    "at": [1368, 332],
+    "cut": {
+      "object": [4, 4, 164, 636],
+      "edge": {
+        "radius": 3
+      },
+      "subtract": [
+        [[0, 266], [59, 266], [59, 278], [43, 282], [43, 644], [0, 644]],
+        [[0, 208], [22, 208], [22, 266], [0, 266]],
+        [[0, 113], [10, 113], [10, 153], [0, 153]]
+      ]
+    }
+  },
+  "document": {
+    "width": 168,
+    "height": 644,
+    "background": "transparent"
+  },
+  "ops": []
+}
