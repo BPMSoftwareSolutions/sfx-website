@@ -686,7 +686,7 @@ export function loadLayer() {
   found.push(...artworkFindings, ...soundFindings);
   const layer = json(path.join(DESIGN, 'data/layer.json'));
   if (!validators.layer(layer)) found.push(...said('data/layer.json', validators.layer.errors));
-  else found.push(...references(SCHEMAS.layer, layer, { glyphs: new Set(iconNames) }, {}).map((p) => `data/layer.json ${p}`));
+  else found.push(...references(SCHEMAS.layer, layer, { glyphs: new Set(iconNames), artwork: new Set(Object.keys(artwork)) }, {}).map((p) => `data/layer.json ${p}`));
   /** @type {Record<string, any>} */
   const catalog = {};
   /** @type {Record<string, string>} */
@@ -721,6 +721,17 @@ export function loadLayer() {
   }
   // Every solid part stood as the box its bodies fill, from its model as the Craft suite retains it (scripts/solids.mjs).
   found.push(...standSolids(catalog, layer.solid));
+  // Every finish a part wears is one of the layer's, on a shape of the grammar (a model's bodies and a drawing wear their own), and every grain a
+  // finish lays is one of its grains (data/layer.json solid.finishes).
+  const finishes = layer.solid?.finishes;
+  for (const [name, f] of Object.entries(finishes?.list ?? {})) if (!finishes.grains[/** @type {any} */ (f).grain]) found.push(`data/layer.json solid.finishes ${name}: no grain ${/** @type {any} */ (f).grain}`);
+  for (const [id, type] of Object.entries(catalog)) {
+    for (const p of [...(type.parts ?? []), ...(type.rig?.joints ?? []).flatMap((/** @type {any} */ j) => j.parts ?? [])]) {
+      if (!p.finish) continue;
+      if (!finishes?.list?.[p.finish]) found.push(`${sourceOf[id]} ${id}: ${p.finish} is none of the finishes (data/layer.json solid.finishes)`);
+      else if (p.mesh === 'solid' || p.mesh === 'drawing') found.push(`${sourceOf[id]} ${id}: a ${p.mesh} part wears its own finish, not ${p.finish}`);
+    }
+  }
   const dir = path.join(DESIGN, 'data/scenes');
   const scenes = Object.fromEntries(fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => [path.basename(n, '.json'), json(path.join(dir, n))]));
   const collectionData = json(path.join(DESIGN, 'data/collections.json'));

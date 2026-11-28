@@ -40,6 +40,46 @@
       "sha256": "6c0d772496731b0cc2fe954b47d6727a3ef9398f0a77c413d401b9cb442247df",
       "description": "A roadside horizon with a warm dusk sky and overlapping foothills, painted as a distant backdrop.",
       "producer": "PhotoCraft CLI 0.23.1 (45066c482)"
+    },
+    "grain-brushed-normal": {
+      "sha256": "70b3e40a8dddf1142e4897120aa5d6fce9b8aa83bab3bb2af349ff642d32068b",
+      "description": "The brushed grain's normal map, tileable: directional machining, fine lines running one way, as on brushed or machined aluminium.",
+      "producer": "scripts/finishes.mjs"
+    },
+    "grain-brushed-finish": {
+      "sha256": "d9c0b224fa0eaf584147ca1f4dd099623ff89f201e9475bb05770f02d884122a",
+      "description": "The brushed grain's finish map (green roughness, blue metal, each a share of its finish's), tileable.",
+      "producer": "scripts/finishes.mjs"
+    },
+    "grain-cast-normal": {
+      "sha256": "2f760d3cec902941c69071ad970951c0b36b2291bae640e0d85a58e33f1f5a14",
+      "description": "The cast grain's normal map, tileable: a fine even speckle, as on bead-blasted or cast alloy.",
+      "producer": "scripts/finishes.mjs"
+    },
+    "grain-cast-finish": {
+      "sha256": "16816adb2f0f192b7e2b8712587b7a88cef0ca36f3bb58c0ade525b44d2b0906",
+      "description": "The cast grain's finish map (green roughness, blue metal, each a share of its finish's), tileable.",
+      "producer": "scripts/finishes.mjs"
+    },
+    "grain-paint-normal": {
+      "sha256": "b0f5a7d6abf4824e290df04ce6b473fea71bd95d40341115213ecda61c49c6fd",
+      "description": "The paint grain's normal map, tileable: a soft orange peel under a fine tooth, as on enamel or powder coat.",
+      "producer": "scripts/finishes.mjs"
+    },
+    "grain-paint-finish": {
+      "sha256": "450aa1bb4221fad67ce2acb261adaeb5ea0ccb2227e6173d93864dc53925013c",
+      "description": "The paint grain's finish map (green roughness, blue metal, each a share of its finish's), tileable.",
+      "producer": "scripts/finishes.mjs"
+    },
+    "grain-rubber-normal": {
+      "sha256": "ed767a466ea3e53dd32a747b5617f75b9d01739c3696ddf99abbd4b05a18c837",
+      "description": "The rubber grain's normal map, tileable: a tight matte tooth, as on a moulded gasket or rubber.",
+      "producer": "scripts/finishes.mjs"
+    },
+    "grain-rubber-finish": {
+      "sha256": "acbf102fe567afab47b88f7852e728f9f98f2c4bac32596ef518f7fed4a00a6e",
+      "description": "The rubber grain's finish map (green roughness, blue metal, each a share of its finish's), tileable.",
+      "producer": "scripts/finishes.mjs"
     }
   }
 }

@@ -145,10 +145,18 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   // other scene keeps the shared engine's light as it is (two pages first).
   const solids = Boolean(L.layer.solid) && usesSolids(types);
   const light = L.layer.solid?.light;
+  // The finishes its parts wear (data/layer.json solid.finishes), each grain's maps by the address its digest is served at: only those its types wear.
+  const F = L.layer.solid?.finishes;
+  const worn = new Set(Object.values(types).flatMap((/** @type {any} */ t) => [...(t.parts ?? []), ...(t.rig?.joints ?? []).flatMap((/** @type {any} */ j) => j.parts ?? [])]).map((/** @type {any} */ p) => p.finish).filter(Boolean));
+  const mapOf = (/** @type {string} */ id) => `${ARTWORK_PATH}${L.artwork[id].sha256}.png`;
+  const finishes = F && worn.size ? {
+    list: Object.fromEntries([...worn].map((n) => [n, F.list[n]])),
+    grains: Object.fromEntries([...new Set([...worn].map((n) => F.list[n].grain))].map((g) => [g, { normal: mapOf(F.grains[g].normal), finish: mapOf(F.grains[g].finish) }])),
+  } : null;
   const palette = scene.background ? { ...L.spatial.palette, bg: [1, 3, 5].map((i) => parseInt(scene.background.slice(i, i + 2), 16) / 255) } : L.spatial.palette;
   const spatial = { ...L.spatial, palette, lighting: { ...L.spatial.lighting, ...scene.lighting, ...(solids ? {
-    solid: scene.lighting ? { ...light, key: { ...light.key, direction: scene.lighting.direction, shadow: scene.lighting.shadow ?? light.key.shadow },
-      exposure: scene.lighting.exposure ?? light.exposure, fill: scene.lighting.fill ?? light.fill } : light
+    solid: { ...(scene.lighting ? { ...light, key: { ...light.key, direction: scene.lighting.direction, shadow: scene.lighting.shadow ?? light.key.shadow },
+      exposure: scene.lighting.exposure ?? light.exposure, fill: scene.lighting.fill ?? light.fill } : light), ...(finishes ? { finishes } : {}) }
   } : {}) } };
   const data = { scene, types, spatial, voice, artwork, sound, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);

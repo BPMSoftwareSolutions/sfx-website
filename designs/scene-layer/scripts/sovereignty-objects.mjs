@@ -221,42 +221,43 @@ function sources() {
   const types = {};
   const R90 = 1.5708;
 
-  // the coding station: a desk with a monitor of code, a keyboard whose two rows of keys type, and a sign panel above
+  // the coding station: a desk with a monitor of code, a keyboard whose two rows of keys type, and a sign panel above. Every part wears the finish
+  // its real counterpart would (data/layer.json solid.finishes): a powder-coated frame, a ceramic worktop, aluminium trims, a gloss bezel.
   {
     const parts = [
-      box([0, 0.72, 0], [2.0, 0.07, 1.1], 'dark'), box([0, 0.77, 0.0], [1.94, 0.03, 1.04], 'slate'),
-      box([0, 0.745, 0.55], [2.02, 0.025, 0.025], 'dot', { glow: 0.95 }),
-      box([-0.99, 0.36, 0], [0.06, 0.7, 1.0], 'dark'), box([0.99, 0.36, 0], [0.06, 0.7, 1.0], 'dark'),
-      box([0, 0.4, -0.45], [1.9, 0.6, 0.05], 'dark'),
-      box([-0.99, 0.36, 0.5], [0.03, 0.7, 0.025], 'dot', { glow: 0.9 }), box([0.99, 0.36, 0.5], [0.03, 0.7, 0.025], 'dot', { glow: 0.9 }),
+      box([0, 0.72, 0], [2.0, 0.07, 1.1], 'dark', { finish: 'powder-coat' }), box([0, 0.77, 0.0], [1.94, 0.03, 1.04], 'slate', { finish: 'ceramic-white' }),
+      box([0, 0.745, 0.55], [2.02, 0.025, 0.025], 'metal', { finish: 'machined-aluminium' }),
+      box([-0.99, 0.36, 0], [0.06, 0.7, 1.0], 'dark', { finish: 'powder-coat' }), box([0.99, 0.36, 0], [0.06, 0.7, 1.0], 'dark', { finish: 'powder-coat' }),
+      box([0, 0.4, -0.45], [1.9, 0.6, 0.05], 'dark', { finish: 'powder-coat' }),
+      box([-0.99, 0.36, 0.5], [0.03, 0.7, 0.025], 'metal', { finish: 'machined-aluminium' }), box([0.99, 0.36, 0.5], [0.03, 0.7, 0.025], 'metal', { finish: 'machined-aluminium' }),
       box([0, 0.03, 0], [2.0, 0.06, 1.05], 'shadow'),
-      // the monitor's stand and body, framed in light
-      box([0, 0.81, -0.2], [0.5, 0.03, 0.3], 'metal'), box([0, 0.98, -0.22], [0.1, 0.35, 0.06], 'metal'),
-      box([0, 1.38, -0.22], [1.46, 0.9, 0.07], 'dark'),
-      box([0, 1.38, -0.255], [1.5, 0.94, 0.03], 'slate'),
-      box([0, 0.93, -0.18], [1.46, 0.025, 0.03], 'dot', { glow: 0.9 }),
-      box([-0.73, 1.38, -0.18], [0.025, 0.9, 0.03], 'dot', { glow: 0.8 }), box([0.73, 1.38, -0.18], [0.025, 0.9, 0.03], 'dot', { glow: 0.8 }),
-      box([0, 1.83, -0.18], [1.46, 0.025, 0.03], 'dot', { glow: 0.9 }),
-      // the sign post and its panel, framed in violet
-      box([0, 1.95, -0.24], [0.12, 0.2, 0.08], 'metal'),
-      box([0, 2.42, -0.24], [0.74, 0.74, 0.07], 'dark'),
+      // the monitor's arm and body, in a thin gloss bezel
+      box([0, 0.81, -0.2], [0.5, 0.03, 0.3], 'metal', { finish: 'machined-aluminium' }), box([0, 0.98, -0.22], [0.1, 0.35, 0.06], 'metal', { finish: 'machined-aluminium' }),
+      box([0, 1.38, -0.22], [1.46, 0.9, 0.07], 'dark', { finish: 'bezel' }),
+      box([0, 1.38, -0.255], [1.5, 0.94, 0.03], 'slate', { finish: 'powder-coat' }),
+      box([0, 0.93, -0.18], [1.46, 0.025, 0.03], 'dark', { finish: 'bezel' }),
+      box([-0.73, 1.38, -0.18], [0.025, 0.9, 0.03], 'dark', { finish: 'bezel' }), box([0.73, 1.38, -0.18], [0.025, 0.9, 0.03], 'dark', { finish: 'bezel' }),
+      box([0, 1.83, -0.18], [1.46, 0.025, 0.03], 'dark', { finish: 'bezel' }),
+      // the sign post and its panel, framed in violet anodizing
+      box([0, 1.95, -0.24], [0.12, 0.2, 0.08], 'metal', { finish: 'machined-aluminium' }),
+      box([0, 2.42, -0.24], [0.74, 0.74, 0.07], 'dark', { finish: 'bezel' }),
       box([0, 2.42, -0.2], [0.68, 0.68, 0.02], 'shadow'),
-      box([0, 2.8, -0.2], [0.74, 0.025, 0.03], 'violet', { glow: 0.9 }), box([0, 2.04, -0.2], [0.74, 0.025, 0.03], 'violet', { glow: 0.9 }),
-      box([-0.37, 2.42, -0.2], [0.025, 0.76, 0.03], 'violet', { glow: 0.9 }), box([0.37, 2.42, -0.2], [0.025, 0.76, 0.03], 'violet', { glow: 0.9 }),
-      // the keyboard
-      box([0, 0.8, 0.3], [0.74, 0.035, 0.28], 'slate'),
+      box([0, 2.8, -0.2], [0.74, 0.025, 0.03], 'violet', { finish: 'anodized' }), box([0, 2.04, -0.2], [0.74, 0.025, 0.03], 'violet', { finish: 'anodized' }),
+      box([-0.37, 2.42, -0.2], [0.025, 0.76, 0.03], 'violet', { finish: 'anodized' }), box([0.37, 2.42, -0.2], [0.025, 0.76, 0.03], 'violet', { finish: 'anodized' }),
+      // the keyboard: an aluminium deck, its keys in rubber
+      box([0, 0.8, 0.3], [0.74, 0.035, 0.28], 'slate', { finish: 'aluminium-alloy' }),
       box([0, 0.802, 0.3], [0.7, 0.03, 0.24], 'shadow'),
-      box([0, 0.79, 0.445], [0.76, 0.012, 0.012], 'dot', { glow: 0.9 }),
-      // the mouse and the lamp
-      box([0.6, 0.8, 0.32], [0.1, 0.035, 0.16], 'slate'), box([0.6, 0.822, 0.32], [0.1, 0.012, 0.16], 'dot', { glow: 0.5 }),
-      cyl([-0.8, 0.78, 0.1], [0.12, 0.035, 0.12], 'metal'), cyl([-0.8, 0.9, 0.1], [0.015, 0.22, 0.015], 'metal'),
+      box([0, 0.79, 0.445], [0.76, 0.012, 0.012], 'metal', { finish: 'machined-aluminium' }),
+      // the mouse and the lamp, its bulb the one light on the desk
+      box([0.6, 0.8, 0.32], [0.1, 0.035, 0.16], 'slate', { finish: 'ceramic-white' }), box([0.6, 0.822, 0.32], [0.1, 0.012, 0.16], 'dark', { finish: 'gasket' }),
+      cyl([-0.8, 0.78, 0.1], [0.12, 0.035, 0.12], 'metal', { finish: 'machined-aluminium' }), cyl([-0.8, 0.9, 0.1], [0.015, 0.22, 0.015], 'metal', { finish: 'machined-aluminium' }),
       sph([-0.8, 1.02, 0.1], [0.07, 0.05, 0.07], 'gold', { glow: 0.9 }),
-      box([-0.7, 0.82, 0.35], [0.14, 0.05, 0.14], 'dark'), box([-0.7, 0.85, 0.35], [0.08, 0.01, 0.08], 'gold', { glow: 0.8 }),
+      box([-0.7, 0.82, 0.35], [0.14, 0.05, 0.14], 'dark', { finish: 'gasket' }), box([-0.7, 0.85, 0.35], [0.08, 0.01, 0.08], 'gold', { glow: 0.8 }),
     ];
     /** a row of seven keys, repeated across by 0.1 */
-    const keyRow = (x, z) => box([x, 0.83, z], [0.05, 0.03, 0.05], 'ice', { repeat: { count: 7, step: [0.1, 0, 0] } });
+    const keyRow = (x, z) => box([x, 0.83, z], [0.05, 0.03, 0.05], 'ice', { repeat: { count: 7, step: [0.1, 0, 0] }, finish: 'insulating-collar' });
     const keysA = [keyRow(-0.3, 0.2), keyRow(-0.3, 0.35)];
-    const keysB = [keyRow(-0.25, 0.275), box([-0.15, 0.83, 0.35], [0.38, 0.03, 0.05], 'white')];
+    const keysB = [keyRow(-0.25, 0.275), box([-0.15, 0.83, 0.35], [0.38, 0.03, 0.05], 'white', { finish: 'insulating-collar' })];
     const k = (a, b, glow) => ({ 'keys-a': a, 'keys-b': b, glow });
     types['sv-coding-station'] = {
       label: 'AI coding station', meaning: 'A developer workstation where AI coding assistants write code: a monitor of code, a keyboard and a tile above.', labelHeight: 3.1, parts,
@@ -264,7 +265,7 @@ function sources() {
         { id: 'keys-a', label: 'Keys, first hand', type: 'prismatic', axis: '-y', at: [0, 0.82, 0.3], min: 0, max: 0.03, home: 0, parts: keysA },
         { id: 'keys-b', label: 'Keys, second hand', type: 'prismatic', axis: '-y', at: [0, 0.82, 0.3], min: 0, max: 0.03, home: 0, parts: keysB },
         { id: 'glow', label: 'Screen glow', type: 'light', min: 0, max: 1, home: 0.55, parts: [
-          box([0, 1.38, -0.172], [1.3, 0.78, 0.012], 'dot', { glow: 0.6 }), box([0, 1.38, -0.21], [1.52, 0.96, 0.012], 'violet', { glow: 0.9 })] }],
+          box([0, 1.38, -0.172], [1.3, 0.78, 0.012], mix('dark', 'dot', 0.22), { glow: 0.5 }), box([0, 1.38, -0.21], [1.52, 0.96, 0.012], 'violet', { glow: 0.35 })] }],
       actions: { run: { label: 'Typing; the screen brightens', seconds: 3, keys: [
         key(0, k(0, 0, 0.45)), key(0.15, k(0.025, 0, 0.7)), key(0.3, k(0, 0.025, 0.9)), key(0.45, k(0.025, 0, 0.8)),
         key(0.6, k(0, 0.025, 1)), key(0.75, k(0.025, 0, 0.9)), key(0.9, k(0, 0.025, 0.8)), key(1, k(0, 0, 0.55))] } } },
@@ -272,36 +273,39 @@ function sources() {
     };
   }
 
-  // the agent bot: a friendly robot that nods, waves and blinks, an agent badge on its chest
+  // the agent bot: a friendly robot that nods, waves and blinks, an agent badge on its chest. Built as the service arm beside it is: a ceramic shell,
+  // machined aluminium limbs, rubber collars at its joints, a gloss visor, violet anodizing and enamel for its accents; only its eyes, mouth, badge
+  // and antenna tip give light.
   {
     const parts = [
-      box([-0.17, 0.06, 0.04], [0.26, 0.12, 0.42], 'slate'), box([0.17, 0.06, 0.04], [0.26, 0.12, 0.42], 'slate'),
-      box([-0.17, 0.125, 0.2], [0.26, 0.012, 0.012], 'violet', { glow: 0.9 }), box([0.17, 0.125, 0.2], [0.26, 0.012, 0.012], 'violet', { glow: 0.9 }),
-      cyl([-0.17, 0.4, 0], [0.07, 0.55, 0.07], 'metal'), cyl([0.17, 0.4, 0], [0.07, 0.55, 0.07], 'metal'),
-      sph([-0.17, 0.68, 0], [0.1, 0.08, 0.1], 'slate'), sph([0.17, 0.68, 0], [0.1, 0.08, 0.1], 'slate'),
-      box([0, 0.82, 0], [0.5, 0.25, 0.34], 'dark'),
-      box([0, 1.1, 0], [0.66, 0.5, 0.4], 'dark'),
-      box([0, 1.1, 0], [0.7, 0.46, 0.36], 'slate'),
-      box([0, 1.1, 0.205], [0.5, 0.46, 0.02], 'shadow'),
-      box([0, 1.34, 0.2], [0.68, 0.02, 0.02], 'violet', { glow: 0.9 }), box([0, 0.86, 0.2], [0.68, 0.02, 0.02], 'violet', { glow: 0.9 }),
-      box([-0.34, 1.1, 0.2], [0.02, 0.5, 0.02], 'violet', { glow: 0.9 }), box([0.34, 1.1, 0.2], [0.02, 0.5, 0.02], 'violet', { glow: 0.9 }),
-      box([0, 1.1, 0.21], [0.44, 0.44, 0.012], 'violet', { glow: 0.5 }),
-      box([0, 0.72, 0.17], [0.4, 0.02, 0.02], 'violet', { glow: 0.9 }),
-      cyl([0, 1.4, 0], [0.12, 0.12, 0.12], 'metal'),
-      sph([-0.38, 1.28, 0], [0.12, 0.12, 0.12], 'metal'), sph([0.38, 1.28, 0], [0.12, 0.12, 0.12], 'metal'),
+      box([-0.17, 0.06, 0.04], [0.26, 0.12, 0.42], 'slate', { finish: 'graphite-alloy' }), box([0.17, 0.06, 0.04], [0.26, 0.12, 0.42], 'slate', { finish: 'graphite-alloy' }),
+      box([-0.17, 0.125, 0.2], [0.26, 0.012, 0.012], 'violet', { finish: 'anodized' }), box([0.17, 0.125, 0.2], [0.26, 0.012, 0.012], 'violet', { finish: 'anodized' }),
+      cyl([-0.17, 0.4, 0], [0.07, 0.55, 0.07], 'metal', { finish: 'machined-aluminium' }), cyl([0.17, 0.4, 0], [0.07, 0.55, 0.07], 'metal', { finish: 'machined-aluminium' }),
+      sph([-0.17, 0.68, 0], [0.1, 0.08, 0.1], 'slate', { finish: 'insulating-collar' }), sph([0.17, 0.68, 0], [0.1, 0.08, 0.1], 'slate', { finish: 'insulating-collar' }),
+      box([0, 0.82, 0], [0.5, 0.25, 0.34], 'dark', { finish: 'graphite-alloy' }),
+      box([0, 1.1, 0], [0.66, 0.5, 0.4], 'dark', { finish: 'graphite-alloy' }),
+      box([0, 1.1, 0], [0.7, 0.46, 0.36], 'slate', { finish: 'ceramic-white' }),
+      box([0, 1.1, 0.205], [0.5, 0.46, 0.02], 'shadow', { finish: 'bezel' }),
+      box([0, 1.34, 0.2], [0.68, 0.02, 0.02], 'violet', { finish: 'anodized' }), box([0, 0.86, 0.2], [0.68, 0.02, 0.02], 'violet', { finish: 'anodized' }),
+      box([-0.34, 1.1, 0.2], [0.02, 0.5, 0.02], 'violet', { finish: 'anodized' }), box([0.34, 1.1, 0.2], [0.02, 0.5, 0.02], 'violet', { finish: 'anodized' }),
+      box([0, 1.1, 0.21], [0.44, 0.44, 0.012], mix('dark', 'violet', 0.45), { glow: 0.3 }),
+      box([0, 0.72, 0.17], [0.4, 0.02, 0.02], 'violet', { finish: 'anodized' }),
+      cyl([0, 1.4, 0], [0.12, 0.12, 0.12], 'metal', { finish: 'machined-aluminium' }),
+      sph([-0.38, 1.28, 0], [0.12, 0.12, 0.12], 'metal', { finish: 'graphite-alloy' }), sph([0.38, 1.28, 0], [0.12, 0.12, 0.12], 'metal', { finish: 'graphite-alloy' }),
     ];
     const head = [
-      box([0, 1.62, 0], [0.6, 0.44, 0.46], 'dark'), sph([0, 1.62, 0], [0.33, 0.25, 0.26], 'dark'),
-      box([0, 1.62, 0.235], [0.54, 0.38, 0.02], 'shadow'),
-      box([0, 1.84, 0.2], [0.5, 0.02, 0.02], 'violet', { glow: 0.9 }), box([0, 1.4, 0.2], [0.5, 0.02, 0.02], 'violet', { glow: 0.9 }),
-      cyl([-0.32, 1.62, 0], [0.07, 0.1, 0.07], 'violet', { rotate: [0, 0, R90], glow: 0.8 }), cyl([0.32, 1.62, 0], [0.07, 0.1, 0.07], 'violet', { rotate: [0, 0, R90], glow: 0.8 }),
-      box([0, 1.54, 0.25], [0.2, 0.035, 0.015], 'violet', { glow: 0.9 }),
-      cyl([0, 1.92, 0], [0.015, 0.14, 0.015], 'metal'), sph([0, 2.0, 0], [0.055, 0.055, 0.055], 'violet', { glow: 1 }),
+      box([0, 1.62, 0], [0.6, 0.44, 0.46], 'dark', { finish: 'ceramic-white' }), sph([0, 1.62, 0], [0.33, 0.25, 0.22], 'dark', { finish: 'ceramic-white' }),
+      box([0, 1.62, 0.235], [0.54, 0.38, 0.02], 'shadow', { finish: 'bezel' }),
+      box([0, 1.84, 0.2], [0.5, 0.02, 0.02], 'violet', { finish: 'anodized' }), box([0, 1.4, 0.2], [0.5, 0.02, 0.02], 'violet', { finish: 'anodized' }),
+      cyl([-0.32, 1.62, 0], [0.07, 0.1, 0.07], 'violet', { rotate: [0, 0, R90], finish: 'enamel' }), cyl([0.32, 1.62, 0], [0.07, 0.1, 0.07], 'violet', { rotate: [0, 0, R90], finish: 'enamel' }),
+      box([0, 1.54, 0.25], [0.2, 0.035, 0.015], 'violet', { glow: 0.6 }),
+      cyl([0, 1.92, 0], [0.015, 0.14, 0.015], 'metal', { finish: 'machined-aluminium' }), sph([0, 2.0, 0], [0.055, 0.055, 0.055], 'violet', { glow: 1 }),
     ];
-    const eyes = [sph([-0.12, 1.67, 0.24], [0.07, 0.07, 0.03], 'dot', { glow: 1 }), sph([0.12, 1.67, 0.24], [0.07, 0.07, 0.03], 'dot', { glow: 1 }),
-      sph([-0.12, 1.67, 0.235], [0.095, 0.095, 0.02], 'violet', { glow: 0.8 }), sph([0.12, 1.67, 0.235], [0.095, 0.095, 0.02], 'violet', { glow: 0.8 })];
+    const eyes = [sph([-0.12, 1.67, 0.24], [0.045, 0.045, 0.025], 'dot', { glow: 0.9 }), sph([0.12, 1.67, 0.24], [0.045, 0.045, 0.025], 'dot', { glow: 0.9 }),
+      sph([-0.12, 1.67, 0.235], [0.075, 0.075, 0.02], 'dark', { finish: 'bezel' }), sph([0.12, 1.67, 0.235], [0.075, 0.075, 0.02], 'dark', { finish: 'bezel' })];
     /** one arm, s = -1 for left, +1 for right */
-    const arm = (s) => [sph([s * 0.38, 1.28, 0], [0.1, 0.1, 0.1], 'slate'), cyl([s * 0.42, 0.98, 0], [0.065, 0.6, 0.065], 'metal'), box([s * 0.42, 0.9, 0], [0.12, 0.04, 0.12], 'violet', { glow: 0.8 }), sph([s * 0.42, 0.64, 0], [0.09, 0.09, 0.09], 'white')];
+    const arm = (s) => [sph([s * 0.38, 1.28, 0], [0.1, 0.1, 0.1], 'violet', { finish: 'enamel' }), cyl([s * 0.42, 0.98, 0], [0.065, 0.6, 0.065], 'metal', { finish: 'machined-aluminium' }),
+      box([s * 0.42, 0.9, 0], [0.12, 0.04, 0.12], 'violet', { finish: 'anodized' }), sph([s * 0.42, 0.64, 0], [0.09, 0.09, 0.09], 'white', { finish: 'ceramic-white' })];
     const b = (head, eyes, l, r) => ({ head, eyes, 'arm-l': l, 'arm-r': r });
     types['sv-agent-bot'] = {
       label: 'Agent robot', meaning: 'A friendly agent robot that does the work you ask of it: it nods, waves and blinks, with an agent badge on its chest.', labelHeight: 2.3, parts,

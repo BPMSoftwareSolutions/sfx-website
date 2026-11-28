@@ -11,6 +11,9 @@
  *   drawings  a part whose mesh is drawing shows a piece of a Flat drawing (the page hands its pieces over, each cut to its outline: scripts/scene.js
  *             loadDrawing) on the square its box faces, as deep as its box (slices behind its face, a shade darker, where it is solid), casting the
  *             key light's shadow and taking it, and otherwise exactly as the Flat drawing paints it: the light paints no shading of its own on it
+ *   finishes  a shape of the grammar that wears a finish (settings.lighting.solid.finishes: the scene layer's data/layer.json solid.finishes) is lit as a
+ *             model's body is: its colour (the finish's own, or the part's), metal and roughness, and its grain's normal and finish maps laid over the
+ *             part's own surface from its three sides (triplanar), at the finish's scale, so the grain keeps its size on any part and moves with it
  * The grammar's unit shapes are lit the same way (light.parts gives their finish), so the whole view holds one fidelity. Without WebGL it draws as the
  * shared engine does, its solids as flat-shaded triangles. Once the owner approves the design, these members move into public/js/spatial-engine.js
  * itself and this file goes. It reads no page and no selector. */
@@ -125,12 +128,12 @@ const loadModel = (src) => {
 /* ---------------------------------------------------------------- shaders */
 const mapUV = 'varying vec2 vBaseUV;varying vec2 vNormalUV;varying vec2 vFinishUV;';
 const VS = mapUV + 'attribute vec2 aBaseUV;attribute vec2 aNormalUV;attribute vec2 aFinishUV;attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;uniform mat3 uNormalMat;uniform mat4 uLightVP;'
-	+ 'varying vec3 vNormal;varying vec3 vWorld;varying vec4 vLight;'
-	+ 'void main(){vBaseUV=aBaseUV;vNormalUV=aNormalUV;vFinishUV=aFinishUV;vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;vNormal=uNormalMat*aNormal;vLight=uLightVP*w;gl_Position=uMVP*vec4(aPosition,1.0);}';
+	+ 'uniform vec3 uPartScale;varying vec3 vNormal;varying vec3 vWorld;varying vec4 vLight;varying vec3 vLocal;varying vec3 vLocalN;'
+	+ 'void main(){vBaseUV=aBaseUV;vNormalUV=aNormalUV;vFinishUV=aFinishUV;vLocal=aPosition*uPartScale;vLocalN=aNormal;vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;vNormal=uNormalMat*aNormal;vLight=uLightVP*w;gl_Position=uMVP*vec4(aPosition,1.0);}';
 /* What every lit surface shares: the light (key, fill, sky, softboxes, rim), the shadow, tone mapping. */
 const LIGHT = 'precision highp float;' + mapUV
-	+ 'uniform sampler2D uBaseMap,uNormalMap,uFinishMap;uniform vec3 uHasMap;uniform float uNormalScale;'
-	+ 'varying vec3 vNormal;varying vec3 vWorld;varying vec4 vLight;'
+	+ 'uniform sampler2D uBaseMap,uNormalMap,uFinishMap;uniform vec3 uHasMap;uniform float uNormalScale;uniform float uTri;uniform mat3 uNormalMat;'
+	+ 'varying vec3 vNormal;varying vec3 vWorld;varying vec4 vLight;varying vec3 vLocal;varying vec3 vLocalN;'
 	+ 'uniform vec3 uEye;uniform vec3 uKeyDir;uniform vec3 uKeyColor;uniform float uKeySpec;uniform vec3 uFillDir;uniform vec3 uFillColor;'
 	+ 'uniform vec3 uSkyTop;uniform vec3 uSkyHorizon;uniform vec3 uSkyGround;uniform vec4 uBox[4];uniform vec3 uBoxColor[4];'
 	+ 'uniform vec3 uRimColor;uniform float uRim;uniform float uExposure;uniform float uTone;uniform vec3 uFadeTo;uniform float uFade;uniform vec3 uHotColor;uniform float uHot;'
@@ -146,8 +149,18 @@ const LIGHT = 'precision highp float;' + mapUV
 	+ 'if(uShadowParams.y==0.0){vec4 t=texture2D(uShadow,p.xy);float v=p.z-bias>unpack(t.rg)?0.0:(p.z-bias>unpack(t.ba)?uGlassLight:1.0);return mix(1.0-uShadowParams.w,1.0,v);}'
 	+ 'for(int i=0;i<6;i++)for(int j=0;j<6;j++){vec2 o=(vec2(float(i),float(j))-2.5)/2.5*r;vec4 t=texture2D(uShadow,p.xy+o);s+=p.z-bias>unpack(t.rg)?0.0:(p.z-bias>unpack(t.ba)?uGlassLight:1.0);}'
 	+ 'return mix(1.0-uShadowParams.w,1.0,s/36.0);}'
-	+ `vec3 mappedNormal(){
+	+ `vec3 triWeights(){vec3 w=pow(abs(normalize(vLocalN)),vec3(4.0));return w/(w.x+w.y+w.z);}
+	vec3 mappedNormal(){
 		vec3 n=normalize(vNormal);
+		/* A finish's grain, laid from the part's three sides at its scale and blended where they meet (whiteout), then turned as the part is. */
+		if(uTri>0.0){
+			if(uHasMap.y<0.5)return n;
+			vec3 ln=normalize(vLocalN),w=triWeights(),p=vLocal/uTri;
+			vec3 tx=texture2D(uNormalMap,p.zy).xyz*2.0-1.0,ty=texture2D(uNormalMap,p.xz).xyz*2.0-1.0,tz=texture2D(uNormalMap,p.xy).xyz*2.0-1.0;
+			tx.xy*=uNormalScale;ty.xy*=uNormalScale;tz.xy*=uNormalScale;
+			vec3 nx=vec3(tx.xy+ln.zy,abs(tx.z)*ln.x),ny=vec3(ty.xy+ln.xz,abs(ty.z)*ln.y),nz=vec3(tz.xy+ln.xy,abs(tz.z)*ln.z);
+			return normalize(uNormalMat*normalize(nx.zyx*w.x+ny.xzy*w.y+nz.xyz*w.z));
+		}
 		#ifdef MAP_DERIVATIVES
 		if(uHasMap.y>0.5){
 			vec3 dx=dFdx(vWorld),dy=dFdy(vWorld);vec2 sx=dFdx(vNormalUV),sy=dFdy(vNormalUV);
@@ -163,7 +176,11 @@ const LIGHT = 'precision highp float;' + mapUV
 		return n;
 	}
 	vec4 baseSample(){return uHasMap.x>0.5?texture2D(uBaseMap,vBaseUV):vec4(1.0);}
-	vec2 finishSample(){return uHasMap.z>0.5?texture2D(uFinishMap,vFinishUV).gb:vec2(1.0);}
+	vec2 finishSample(){
+		if(uHasMap.z<0.5)return vec2(1.0);
+		if(uTri>0.0){vec3 w=triWeights(),p=vLocal/uTri;return texture2D(uFinishMap,p.zy).gb*w.x+texture2D(uFinishMap,p.xz).gb*w.y+texture2D(uFinishMap,p.xy).gb*w.z;}
+		return texture2D(uFinishMap,vFinishUV).gb;
+	}
 	`
 	+ 'vec3 shade(vec3 albedo,float metal,float rough,float glow,out float NdV){vec3 N=mappedNormal();vec3 V=normalize(uEye-vWorld);if(dot(N,V)<0.0)N=-N;'
 	+ 'rough=clamp(rough,0.045,1.0);float a=rough*rough;vec3 F0=mix(vec3(0.04),albedo,metal);NdV=max(dot(N,V),0.001);'
@@ -241,6 +258,36 @@ class SolidSpatialEngine extends Base {
 		this.solidLight = settings.lighting && settings.lighting.solid;
 		this.drawn = []; this.drawnGlass = []; this.later = []; this.casters = null; this.glassCasters = []; this.shadowSig = ''; this.solidBuffers = new WeakMap();
 		this.pbr = !this.soft && Boolean(this.solidLight) && this.setup();
+		this.finishes = new Map(); this.grains = new Map();
+		if (this.pbr) this.loadGrains();
+	}
+	/* Each grain's two maps, once for the canvas, tiled (they repeat), mipmapped and read as they are (no colour conversion); the frame is asked for
+	 * again as each arrives, a part showing its finish's colour, metal and roughness without its grain until then. */
+	loadGrains() {
+		const gl = this.gl, F = this.solidLight.finishes;
+		for (const [name, g] of Object.entries((F && F.grains) || {})) {
+			const entry = { maps: [null, null], ready: false };
+			this.grains.set(name, entry);
+			Promise.all([g.normal, g.finish].map((src) => root.fetch(src).then((r) => { if (!r.ok) throw new Error(src + ': ' + r.status); return r.blob(); })
+				.then((blob) => createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })))).then((images) => {
+				entry.maps = images.map((image) => {
+					const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+					gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+					for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.REPEAT], [gl.TEXTURE_WRAP_T, gl.REPEAT], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+					gl.generateMipmap(gl.TEXTURE_2D);
+					return t;
+				});
+				gl.bindTexture(gl.TEXTURE_2D, null); entry.ready = true; this.request();
+			}).catch((err) => console.error('solid engine: grain', name, err));
+		}
+	}
+	/* A finish as the light reads it, by its name: its colour (null: the part's), metal, roughness, its grain and the scale it lays it at. */
+	finishOf(name) {
+		if (this.finishes.has(name)) return this.finishes.get(name);
+		const f = this.solidLight && this.solidLight.finishes && this.solidLight.finishes.list[name];
+		const out = f ? { base: ONE, alpha: 1, metallic: f.metallic, roughness: f.roughness, transmission: 0, ior: 1.5, tint: null, color: f.color ? hex(f.color) : null, grain: f.grain, tile: f.tile, normalScale: f.relief == null ? 1 : f.relief } : null;
+		this.finishes.set(name, out);
+		return out;
 	}
 	/* The programs and the shadow map; false when this WebGL cannot hold them (the shared engine's light then stands). */
 	setup() {
@@ -260,7 +307,7 @@ class SolidSpatialEngine extends Base {
 				return u;
 			};
 			const derivatives = gl.getExtension('OES_standard_derivatives') ? '#extension GL_OES_standard_derivatives : enable\n#define MAP_DERIVATIVES\n' : '';
-			const lightNames = ['uBaseMap', 'uNormalMap', 'uFinishMap', 'uHasMap', 'uNormalScale', 'uGlassLight', 'uEye', 'uKeyDir', 'uKeyColor', 'uKeySpec', 'uFillDir', 'uFillColor', 'uSkyTop', 'uSkyHorizon', 'uSkyGround', 'uBox', 'uBoxColor', 'uRimColor', 'uRim', 'uExposure', 'uTone', 'uFadeTo', 'uFade', 'uHotColor', 'uHot', 'uShadow', 'uShadowParams', 'uShadowOn', 'uMVP', 'uModel', 'uNormalMat', 'uLightVP'];
+			const lightNames = ['uBaseMap', 'uNormalMap', 'uFinishMap', 'uHasMap', 'uNormalScale', 'uTri', 'uPartScale', 'uGlassLight', 'uEye', 'uKeyDir', 'uKeyColor', 'uKeySpec', 'uFillDir', 'uFillColor', 'uSkyTop', 'uSkyHorizon', 'uSkyGround', 'uBox', 'uBoxColor', 'uRimColor', 'uRim', 'uExposure', 'uTone', 'uFadeTo', 'uFade', 'uHotColor', 'uHot', 'uShadow', 'uShadowParams', 'uShadowOn', 'uMVP', 'uModel', 'uNormalMat', 'uLightVP'];
 			this.lit = program(VS, derivatives + FS, [...lightNames, 'uColor', 'uBase', 'uMetal', 'uRough', 'uEmission', 'uAlpha', 'uUnlit']);
 			this.glass = program(VS, derivatives + FS_GLASS, [...lightNames, 'uColor', 'uBase', 'uRough', 'uEmission', 'uIor', 'uScene', 'uScreen', 'uView', 'uBend', 'uBlur', 'uTint']);
 			this.depth = program(VS_DEPTH, FS_DEPTH, ['uMVP', 'uGlass']);
@@ -389,6 +436,9 @@ class SolidSpatialEngine extends Base {
 	draw(kind, m, color, emission, alpha, dim, hot, more) {
 		const b = this.meshes.get(kind);
 		if (!b) return;
+		// A shape of the grammar that wears a finish: lit in it, in the finish's own colour where it has one (any light, the shared engine's too).
+		const worn = more && more.finish && !b.solid && !b.drawing ? this.finishOf(more.finish) : null;
+		if (worn && worn.color) color = worn.color;
 		// A dimmed part (a thing off the trace that plays) fades toward the light's fade colour: its own colour and glow, at its share.
 		const fade = this.pbr && dim != null && dim < 1 ? Math.max(dim, 0.001) : 1;
 		if (fade < 1) { color = color.map((v) => v / fade); emission = (emission || 0) / fade; }
@@ -412,7 +462,7 @@ class SolidSpatialEngine extends Base {
 			return;
 		}
 		if (!this.pbr) { super.draw(kind, m, color, emission, alpha); return; }
-		this.part(b, m, color, emission, alpha, null, fade, hot);
+		this.part(b, m, color, emission, alpha, worn, fade, hot);
 	}
 	/* A solid's primitive in the shared engine's own light, where this WebGL cannot hold the solid light. */
 	plain(buf, m, color, emission, alpha) {
@@ -441,8 +491,16 @@ class SolidSpatialEngine extends Base {
 		gl.uniform1f(u.uRough, finish ? finish.roughness : P.roughness); gl.uniform1f(u.uEmission, emission || 0);
 		if (u.uMetal) gl.uniform1f(u.uMetal, finish ? finish.metallic : P.metallic);
 		if (u.uAlpha) gl.uniform1f(u.uAlpha, alpha);
-		const maps = buf.maps || [];
-		gl.uniform3f(u.uHasMap, +!!maps[0], +!!maps[1], +!!maps[2]);
+		// A finish's grain, from the part's three sides at the finish's scale (the part's own size, so it keeps its size on any part).
+		const grain = finish && finish.grain ? this.grains.get(finish.grain) : null;
+		gl.uniform1f(u.uTri, grain && grain.ready ? finish.tile : 0);
+		const maps = grain ? [] : buf.maps || [];
+		if (grain && grain.ready) {
+			gl.uniform3f(u.uHasMap, 0, 1, 1); gl.uniform1f(u.uNormalScale, finish.normalScale);
+			gl.uniform3fv(u.uPartScale, [Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])]);
+			grain.maps.forEach((t, i) => { gl.activeTexture(gl.TEXTURE4 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+			gl.activeTexture(gl.TEXTURE0);
+		} else gl.uniform3f(u.uHasMap, +!!maps[0], +!!maps[1], +!!maps[2]);
 		if (maps.some(Boolean)) {
 			gl.uniform1f(u.uNormalScale, finish.normalScale);
 			maps.forEach((map, i) => {
@@ -455,6 +513,8 @@ class SolidSpatialEngine extends Base {
 		if (u.uIor) gl.uniform1f(u.uIor, finish ? finish.ior : 1.5);
 		this.triangles(buf, true);
 		maps.forEach((map, i) => { if (map) gl.disableVertexAttribArray(2 + i); });
+		// The program goes back as it was: the runtime's own draws use it too (scripts/scene.js image).
+		if (grain && grain.ready) { gl.uniform1f(u.uTri, 0); gl.uniform3f(u.uHasMap, 0, 0, 0); }
 	}
 	triangles(buf, normals) {
 		const gl = this.gl;

@@ -149,6 +149,8 @@ export function loadLayer() {
     else for (const [asset, l] of Object.entries(r.layers)) if (!r.steps.some((/** @type {any} */ s) => s.command === 'layer.new' && s.params?.name === l.layer)) found.push(`${vc.recipes}/${id}.json: ${asset} names layer ${l.layer}, which no layer.new step makes`);
   }
   if (vc && !(layer.artwork ?? []).includes(vc.catalog)) found.push(`data/layer.json vectorcraft: ${vc.catalog} is none of the layer's artwork catalogs`);
+  // What a picture is drawn after is artwork the catalogs keep (a cut-out it redraws with moving parts).
+  for (const [id, r] of Object.entries(crafted)) for (const a of /** @type {any} */ (r).after ?? []) if (!Object.hasOwn(artwork, a)) found.push(`${vc.recipes}/${id}.json: drawn after ${a}, which no catalog keeps`);
   // The faces' recorded metrics a look may name, each held to its contract.
   const metricsDir = path.join(DESIGN, 'data/metrics');
   if (fs.existsSync(metricsDir)) for (const [id, m] of Object.entries(folder(metricsDir))) if (!validators.metrics(m)) found.push(...said(`data/metrics/${id}.json`, validators.metrics.errors));

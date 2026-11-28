@@ -3,7 +3,8 @@
  * The cut-outs of supplied illustrations, on one page: reads every PhotoCraft recipe (data/recipes) whose crop cuts an object out of an image in the
  * given folder (crop.from under it, with a cut), and writes an inventory infographic, data/infographics/<page-id>.json, that stands each object alone in
  * a grid cell at its own proportions with the `cutout` type, its name from its id and its asset id under it (the id a poster or world binds), grouped under the image it was cut from
- * (named from the image's file name), in the order the image shows them, top to bottom. The page plays every object's run in turn and loops, and
+ * (named from the image's file name), in the order the image shows them, top to bottom; and after them, “In motion”, every VectorCraft prop drawn
+ * after them (data/crafted, its `after` naming one of them), by its type of the same id. The page plays every object's run in turn and loops, and
  * picking one plays it again. It is data like any infographic: check.mjs holds it, and nothing of an object is copied into it but its asset id (its
  * description stays in the catalog).
  *
@@ -23,6 +24,12 @@ const recipes = fs.readdirSync(path.join(DESIGN, 'data/recipes')).filter((n) => 
   .map((n) => JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/recipes', n), 'utf8')))
   .filter((r) => r.crop?.cut && r.crop.from.startsWith(under));
 if (!recipes.length) { console.error(`no recipe cuts an object out of an image in ${folder}`); process.exit(1); }
+const cutIds = new Set(recipes.map((r) => r.id));
+const props = fs.readdirSync(path.join(DESIGN, 'data/crafted')).filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/crafted', f), 'utf8')))
+  .filter((r) => (r.after ?? []).some((/** @type {string} */ a) => cutIds.has(a)) && fs.existsSync(path.join(DESIGN, `data/types/${r.id}.json`)))
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .map((recipe) => ({ recipe, type: JSON.parse(fs.readFileSync(path.join(DESIGN, `data/types/${recipe.id}.json`), 'utf8')) }));
 
 // The grid, as kit.mjs lays a poster's objects: five to a row, each object fitted into its cell's area at its own proportions, no larger than `grow`
 // times its own size; a heading over each image's objects.
@@ -39,7 +46,7 @@ for (const r of recipes.sort((a, b) => a.crop.from.localeCompare(b.crop.from) ||
 const things = [], tracks = [];
 things.push(
   { id: 'page-title', role: 'header', object: 'neon-text', box: [K.margin, 40, K.width - 2 * K.margin, 130], label: title, vars: { style: 'heading', tone: 'white' } },
-  { id: 'page-about', role: 'header', object: 'neon-text', box: [K.margin, 160, K.width - 2 * K.margin, 60], label: `Cut out by PhotoCraft and kept by digest, for any poster, infographic or world: ${recipes.length} objects. Pick one to take it up.`, vars: { style: 'detail', tone: 'muted' } },
+  { id: 'page-about', role: 'header', object: 'neon-text', box: [K.margin, 160, K.width - 2 * K.margin, 60], label: `Cut out by PhotoCraft, ${recipes.length} objects; ${props.length} redrawn in VectorCraft to move. For any poster, infographic or world. Pick one to play it.`, vars: { style: 'detail', tone: 'muted' } },
 );
 let y = K.top, i = 0;
 [...groups.entries()].forEach(([from, list], g) => {
@@ -57,6 +64,25 @@ let y = K.top, i = 0;
     tracks.push({ act: r.id, action: 'run', start: n(i++ * K.step), repeat: 'once' });
   });
   y += Math.ceil(list.length / K.columns) * K.cell[1] + 24;
+  // The VectorCraft props drawn after this image's cut-outs (data/crafted, their `after`), each by its type of the same id with every layer bound to
+  // the face of that name, fitted at its document's proportions, and its own run in turn: the object in motion.
+  const cut = new Set(list.map((r) => r.id)), moving = props.filter((p) => p.recipe.after.some((/** @type {string} */ a) => cut.has(a)));
+  if (moving.length) {
+    things.push({ id: `image-${g + 1}-moving`, role: 'header', object: 'neon-text', box: [K.margin, y, K.width - 2 * K.margin, 60], label: 'In motion', vars: { style: 'kicker', tone: 'muted' } });
+    y += K.heading - 20;
+    moving.forEach(({ recipe: r, type: t }, k) => {
+      const { width: W, height: H } = r.steps[0].params, s = Math.min(K.area[0] / W, K.area[1] / H, K.grow), w = W * s, h = H * s;
+      const x0 = K.margin + (k % K.columns) * K.cell[0], y0 = y + Math.floor(k / K.columns) * K.cell[1], cx = x0 + K.cell[0] / 2, cy = y0 + 10 + K.area[1] / 2;
+      const key = r.id.replace(/^prop-/, ''), artwork = Object.fromEntries(Object.entries(r.layers).map(([asset, l]) => [/** @type {any} */ (l).layer, { asset }]));
+      things.push(
+        { id: r.id, role: 'node', object: r.id, box: [n(cx - w / 2), n(cy - h / 2), n(w), n(h)], label: t.label.replace(/^Prop: */, ''), artwork },
+        { id: `${r.id}-name`, role: 'note', object: 'neon-text-center', box: [x0 + 10, y0 + 272, K.cell[0] - 20, 50], label: nameOf(key), vars: { style: 'step', tone: 'white' } },
+        { id: `${r.id}-id`, role: 'note', object: 'neon-text-center', box: [x0 + 10, y0 + 322, K.cell[0] - 20, 46], label: r.id, vars: { style: 'detail', tone: 'muted' } },
+      );
+      tracks.push({ act: r.id, action: 'run', start: n(i++ * K.step), repeat: 'once' });
+    });
+    y += Math.ceil(moving.length / K.columns) * K.cell[1] + 24;
+  }
 });
 const page = {
   $schema: '../../contracts/infographic.draft.schema.json',

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-ready-gate",
+  "kind": "mark",
+  "label": "Prop: a ready gate over a roller belt",
+  "meaning": "The packing line's ready gate, the rule's conclusion; its run turns the sign from red to green and slides the two leaves open along their track, letting the belt run through. Its art is data/crafted/prop-ready-gate.json.",
+  "layer": "things",
+  "faces": [
+    {"id": "back", "holds": "artwork", "required": true},
+    {"id": "door-left", "holds": "artwork", "required": true},
+    {"id": "door-right", "holds": "artwork", "required": true},
+    {"id": "front", "holds": "artwork", "required": true},
+    {"id": "stop", "holds": "artwork", "required": true},
+    {"id": "sign", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "back", "joint": "still", "image": {"face": "back", "fit": "fill"}},
+    {"id": "door-left", "joint": "left", "image": {"face": "door-left", "fit": "fill"}},
+    {"id": "door-right", "joint": "right", "image": {"face": "door-right", "fit": "fill"}},
+    {"id": "front", "joint": "still", "image": {"face": "front", "fit": "fill"}},
+    {"id": "stop", "joint": "red", "image": {"face": "stop", "fit": "fill"}},
+    {"id": "sign", "joint": "green", "image": {"face": "sign", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "still", "label": "The portal and belt stay", "type": "light", "min": 0.9, "max": 1, "home": 1},
+      {"id": "left", "label": "The left leaf slides open", "type": "prismatic", "axis": "-x", "min": 0, "max": 78, "home": 74},
+      {"id": "right", "label": "The right leaf slides open", "type": "prismatic", "axis": "x", "min": 0, "max": 78, "home": 74},
+      {"id": "red", "label": "Not ready: the sign and strips red", "type": "light", "min": 0, "max": 1, "home": 0},
+      {"id": "green", "label": "Ready: the sign lit green", "type": "light", "min": 0, "max": 1, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "Turns green and slides open",
+        "seconds": 3.4,
+        "keys": [
+          {"at": 0, "joints": {"still": 1, "left": 0, "right": 0, "red": 1, "green": 0}},
+          {"at": 0.18, "joints": {"still": 1, "left": 0, "right": 0, "red": 1, "green": 0}},
+          {"at": 0.26, "joints": {"still": 1, "left": 0, "right": 0, "red": 0.4, "green": 0.55}},
+          {"at": 0.3, "joints": {"still": 1, "left": 0, "right": 0, "red": 0.5, "green": 0.2}},
+          {"at": 0.36, "joints": {"still": 1, "left": 0, "right": 0, "red": 0, "green": 1}},
+          {"at": 0.44, "joints": {"still": 1, "left": 3, "right": 3, "red": 0, "green": 1}},
+          {"at": 0.78, "joints": {"still": 1, "left": 78, "right": 78, "red": 0, "green": 1}},
+          {"at": 0.88, "joints": {"still": 1, "left": 72, "right": 72, "red": 0, "green": 1}},
+          {"at": 1, "joints": {"still": 1, "left": 74, "right": 74, "red": 0, "green": 1}}
+        ]
+      }
+    }
+  }
+}

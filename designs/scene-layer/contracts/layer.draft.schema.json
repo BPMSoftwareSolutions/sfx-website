@@ -126,6 +126,39 @@
           },
           "description": "Licensed models retained locally by digest, served through the same verified GLB route as Craft output."
         },
+        "finishes": {
+          "type": "object", "additionalProperties": false, "required": ["grains", "list"],
+          "properties": {
+            "grains": {
+              "type": "object", "minProperties": 1, "maxProperties": 16, "propertyNames": { "pattern": "^[a-z][a-z0-9-]{1,23}$" },
+              "additionalProperties": {
+                "type": "object", "additionalProperties": false, "required": ["normal", "finish"],
+                "properties": {
+                  "normal": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "x-ref": "artwork", "description": "Its normal map, tileable: tangent space, red across, green along, blue out." },
+                  "finish": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "x-ref": "artwork", "description": "Its finish map, tileable: green a share of the finish's roughness, blue a share of its metal (glTF's packed channels)." }
+                }
+              },
+              "description": "Each grain by its two maps in the scene layer's artwork catalog (scripts/finishes.mjs makes them)."
+            },
+            "list": {
+              "type": "object", "minProperties": 1, "maxProperties": 64, "propertyNames": { "pattern": "^[a-z][a-z0-9-]{1,47}$" },
+              "additionalProperties": {
+                "type": "object", "additionalProperties": false, "required": ["label", "metallic", "roughness", "grain", "tile"],
+                "properties": {
+                  "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+                  "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Its own colour, in place of the part's. Absent: the part's colour (an enamel or an anodizing takes the part's tone)." },
+                  "metallic": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "grain": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,23}$", "description": "One of grains." },
+                  "tile": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "description": "How much of the world one tile of its grain covers, in world units, laid over the part's own surface so it moves with the part." },
+                  "relief": { "type": "number", "minimum": 0, "maximum": 4, "description": "How strongly its grain tilts the surface, a share of the grain's own. Absent: 1." }
+                }
+              },
+              "description": "Each finish by its name, as a part names it."
+            }
+          },
+          "description": "Finishes (DRAFT, the solid layer): the physical surfaces a part of the grammar wears (contracts/objects.draft.schema.json part finish), lit as a model's bodies are: a colour, metal and roughness, and a grain laid over the part's own surface. A finish is data, so a new one needs no code."
+        },
         "light": {
           "type": "object",
           "additionalProperties": false,

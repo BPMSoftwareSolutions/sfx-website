@@ -427,6 +427,31 @@ A scene can declare its background, key direction, fill light exposure and shado
 
 The design plays locally from its scene data.
 
+## Finishes: the station's surfaces on every part
+
+The owner, 2026-11-28, after the arm and Mars: “Let's make the other objects adopt the same realistic texture so that they don't look cartoonish.”
+
+The station and the arm are models whose bodies carry physical materials (base colour, normal and roughness maps). The poster's objects are shapes of the part grammar, and a shape had one flat colour and the light's single finish for parts. So a part can now wear a **finish**: one of the layer's physical surfaces, lit as a model's body is.
+
+- **The library** (`data/layer.json` `solid.finishes`, `contracts/layer.draft.schema.json`) holds the station's own materials, with its colours, metal and roughness: aluminium alloy, machined aluminium, brushed housing, graphite alloy, ceramic white, gasket, insulating collar and anodized amber. It adds a graphite powder coat and a gloss bezel. Two finishes take the part's own tone: anodized and enamel. A finish is data, so a new one needs no code.
+- **The grains** are tileable maps made from seeded noise by `scripts/finishes.mjs`: brushed (the arm's machining, made the same way), cast, paint and rubber. Each grain is a normal map plus a finish map in glTF's packed channels, kept by digest in `data/artwork`. `--check` makes them again and compares them byte for byte.
+- **A part names its finish** (`"finish": "aluminium-alloy"`, `contracts/objects.draft.schema.json`). Every finish named must be in the library, and only a shape of the grammar may wear one; `scripts/layer.mjs` holds both.
+- **The engine** (`scripts/solid-engine.js`) lays a finish's grain over the part's own surface from its three sides, blended where they meet (triplanar). A finish's colour stands in for the part's.
+  - The grain keeps its size on any part, and moves with a part that turns or slides.
+  - Its maps load once for the page, and only for the grains its parts wear.
+
+**Two objects first** (AGENTS.md rule 7): the coding station and the agent robot (`scripts/sovereignty-objects.mjs`).
+- The neon edge strips became physical trims: machined aluminium, a gloss bezel, violet anodizing.
+- The desk is powder-coated, with a ceramic worktop and rubber keys. The robot has a ceramic shell, aluminium limbs, graphite joints and a gloss visor.
+- Only what really gives light still glows. The monitor is a dark editor screen that brightens as the typing runs; the robot's eyes are small lenses in dark rims; its badge, mouth and antenna tip are dimmed indicators.
+- [The objects, up close](http://127.0.0.1:4180/designs/scene-layer/scenes/sovereignty-objects) (`data/scenes/sovereignty-objects.json`) stands the two beside the service arm, with the rack and the gate as they were for comparison. The same two stand in [the world](http://127.0.0.1:4180/designs/scene-layer/scenes/sovereignty-world).
+
+**Next, on the owner's word:** the other seventeen objects wear finishes the same way, as data in `scripts/sovereignty-objects.mjs`, and the review scene stands them.
+
+**What it costs:** 8 grain maps, 190 KB, cached by digest; a page loads only the grains its parts wear. A finished part reads each of its two maps three times per pixel. There are no estate reads or runs.
+
+**Not in the repository:** the station hull's model, `orbital-service-hardware`, was made by a Python script outside it (`/private/tmp/sfx-orbital-src/station.py`, with trimesh, PIL and scipy). The same is true of the arm's and Mars's conversions (`make.py`). Until they are brought in (AGENTS.md rule 19), those models cannot be made again from the repository.
+
 ## What promotion moves
 
 - **Into the engine** (`public/js/spatial-engine.js`): the camera's hand (gestures) and printing an image on a square. The runtime holds them once for every scene; the business world's stage and the estate's view each hold a copy today.

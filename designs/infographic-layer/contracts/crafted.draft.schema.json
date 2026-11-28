@@ -9,6 +9,7 @@
     "$schema": {"const": "../../contracts/crafted.draft.schema.json"},
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$"},
     "description": {"type": "string", "minLength": 1, "maxLength": 240, "description": "What the picture is, as a whole."},
+    "after": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,63}$"}, "description": "The artwork it is drawn after, by asset id: the cut-outs of a supplied illustration that this picture redraws with moving parts. scripts/cutouts.mjs stands it beside them."},
     "scale": {"type": "number", "minimum": 1, "maximum": 4, "description": "Pixels per point of each PNG: 2 draws a 530x450 document 1060x900, sharp in a card that is drawn at twice its size."},
     "steps": {
       "type": "array",

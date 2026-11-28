@@ -2940,6 +2940,96 @@
         190,
         150
       ]
+    },
+    "prop-baggage-belt-belt": {
+      "sha256": "4bf570a0066c21632d92a9f7dd52f6bcb2b0415ce85e811229e6b5b441c9f234",
+      "description": "A steel roller belt in three-quarter view, its rollers lit and its front rail edged in cyan light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-baggage-belt",
+      "size": [
+        620,
+        340
+      ]
+    },
+    "prop-baggage-belt-suitcase": {
+      "sha256": "1e6a4ee333032f4b56812ff80e1b75e6fb40c1ce9902a8b117124983349710d1",
+      "description": "A yellow ribbed hard-shell suitcase with a navy strap, handles, wheels and its shadow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-baggage-belt",
+      "size": [
+        620,
+        340
+      ]
+    },
+    "prop-baggage-belt-tag": {
+      "sha256": "186e8c8a912d11a92a11e92885aaf2946bc2a2402350f5b57fe78a56bfee069d",
+      "description": "The suitcase's white bag tag with its pink bands, hanging from the handle.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-baggage-belt",
+      "size": [
+        620,
+        340
+      ]
+    },
+    "prop-ready-gate-back": {
+      "sha256": "de6928d4253add815aa2dfaa03261718a51980efcfbecc0b5ac6ac9a41e4999e",
+      "description": "The roller belt running through the gate into the distance, its rollers lit and edged in green.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ready-gate",
+      "size": [
+        720,
+        504
+      ]
+    },
+    "prop-ready-gate-door-left": {
+      "sha256": "c414cfe8d4b49fd2adcd8b24498d5fb51e9d46365893a3bcf76a0d8f1451f03d",
+      "description": "The gate's left barred leaf, edged in green light, hung on its track rollers; drawn closed.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ready-gate",
+      "size": [
+        720,
+        504
+      ]
+    },
+    "prop-ready-gate-door-right": {
+      "sha256": "8b2966375c062485963759a8dd2d6d84ed54487f2010df9bdf112978333e9f01",
+      "description": "The gate's right barred leaf, edged in green light, hung on its track rollers; drawn closed.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ready-gate",
+      "size": [
+        720,
+        504
+      ]
+    },
+    "prop-ready-gate-front": {
+      "sha256": "dabdf58f81e13c1a8cfabfd07cd2b4c66b08fbca8b8afc7eb727b6121c0921b8",
+      "description": "The steel portal: pillars with green light strips, the beam, the side cabinets and the top track the leaves run on.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ready-gate",
+      "size": [
+        720,
+        504
+      ]
+    },
+    "prop-ready-gate-stop": {
+      "sha256": "9f34b266c240d2925b19d3959c2453b1aa734be01a389303e29bb12d6db66b92",
+      "description": "The red state: the sign red, the pillars red-lit and a red wash over the closed leaves.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ready-gate",
+      "size": [
+        720,
+        504
+      ]
+    },
+    "prop-ready-gate-sign": {
+      "sha256": "29c1433f8fb7f694f28edc76e85e57cb6de96e0067569f11aa9fc2c3f81378f6",
+      "description": "The ready state: the sign lit green with a check, and green light spilled on the belt.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ready-gate",
+      "size": [
+        720,
+        504
+      ]
     }
   }
 }

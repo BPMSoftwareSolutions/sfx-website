@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "sovereignty-objects",
+  "title": "The sovereignty world's objects, up close",
+  "about": "The world's poster objects stood close on one station module under its light, beside the service arm, so each one's finish can be judged against the arm's: the coding station and the agent robot in their finishes, the gate and the rack as they were.",
+  "source": { "description": "A review of the sovereignty world's objects (data/scenes/sovereignty-world.json), stood as that world stands them, for the owner to judge the finishes (data/layer.json solid.finishes) before every object wears them." },
+  "objects": ["pressure-module", "sv-arm", "sv-coding-station", "sv-agent-bot", "sv-gate", "sv-server"],
+  "lighting": { "direction": [-2, 1.6, 1.6], "ambient": 0.36, "diffuse": 0.72, "exposure": 1.22, "shadow": { "size": 1024, "softness": 0, "bias": 0.0008, "strength": 0.7 }, "fill": { "direction": [0.4, 0.45, 1], "color": "#e2e9f1", "intensity": 1.15 } },
+  "background": "#030409",
+  "things": [
+    { "id": "deck", "object": "pressure-module", "at": [0, -0.004, 0], "ground": true },
+    { "id": "arm", "object": "sv-arm", "at": [-3.201, -1.61, 0], "scale": 0.4, "on": "deck", "label": "Service arm" },
+    { "id": "coding", "object": "sv-coding-station", "at": [-0.9, 0.004, 0], "on": "deck", "label": "AI coding", "artwork": { "screen": { "asset": "prop-code-tile-icon" }, "sign": { "asset": "prop-code-tile-icon" } } },
+    { "id": "agent", "object": "sv-agent-bot", "at": [0.45, 0.004, 0], "on": "deck", "label": "Agentic work", "artwork": { "badge": { "asset": "prop-agent-tile-icon" } } },
+    { "id": "gate", "object": "sv-gate", "at": [2.4, 0.004, 0], "on": "deck", "label": "Governed execution", "artwork": { "crest": { "asset": "prop-gear-shield-shield" } } },
+    { "id": "server", "object": "sv-server", "at": [-2.25, 0.004, 0], "on": "deck", "label": "A real system" }
+  ],
+  "time": { "seconds": 8, "loop": true, "autoplay": true },
+  "tracks": [
+    { "act": "coding", "action": "run", "start": 0, "repeat": "loop" },
+    { "act": "agent", "action": "run", "start": 0.6, "repeat": "loop" },
+    { "act": "arm", "action": "run", "start": 0, "repeat": "loop" }
+  ],
+  "camera": { "view": "tilted", "frame": ["coding", "agent"] }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-baggage-belt",
+  "kind": "mark",
+  "label": "Prop: a suitcase riding a roller belt",
+  "meaning": "A yellow suitcase riding a steel roller belt, a bag moving through the system; its run carries it in from the left to its stop, its tag swinging. Its art is data/crafted/prop-baggage-belt.json.",
+  "layer": "things",
+  "faces": [
+    {"id": "belt", "holds": "artwork", "required": true},
+    {"id": "suitcase", "holds": "artwork", "required": true},
+    {"id": "tag", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "belt", "joint": "still", "image": {"face": "belt", "fit": "fill"}},
+    {"id": "suitcase", "joint": "ride", "image": {"face": "suitcase", "fit": "fill"}},
+    {"id": "tag", "joint": "swing", "image": {"face": "tag", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "still", "label": "The belt stays", "type": "light", "min": 0.9, "max": 1, "home": 1},
+      {"id": "ride", "label": "The suitcase rides the belt", "type": "prismatic", "axis": "x", "min": -80, "max": 0, "home": 0},
+      {"id": "swing", "label": "The tag swings from the handle", "type": "revolute", "parent": "ride", "at": ["w * 0.5065", "h * 0.32"], "min": -16, "max": 16, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Rides in from the left to its stop, the tag swinging",
+        "seconds": 3,
+        "keys": [
+          {"at": 0, "joints": {"still": 1, "ride": -80, "swing": 0}},
+          {"at": 0.12, "joints": {"still": 1, "ride": -75, "swing": 12}},
+          {"at": 0.35, "joints": {"still": 1, "ride": -48, "swing": 5}},
+          {"at": 0.62, "joints": {"still": 1, "ride": -12, "swing": 3}},
+          {"at": 0.72, "joints": {"still": 1, "ride": 0, "swing": -12}},
+          {"at": 0.82, "joints": {"still": 1, "ride": 0, "swing": 7}},
+          {"at": 0.91, "joints": {"still": 1, "ride": 0, "swing": -3}},
+          {"at": 1, "joints": {"still": 1, "ride": 0, "swing": 0}}
+        ]
+      }
+    }
+  }
+}

@@ -25,6 +25,28 @@
         }
       }
     },
+    "finishes": {
+      "grains": {
+        "brushed": { "normal": "grain-brushed-normal", "finish": "grain-brushed-finish" },
+        "cast": { "normal": "grain-cast-normal", "finish": "grain-cast-finish" },
+        "paint": { "normal": "grain-paint-normal", "finish": "grain-paint-finish" },
+        "rubber": { "normal": "grain-rubber-normal", "finish": "grain-rubber-finish" }
+      },
+      "list": {
+        "aluminium-alloy": { "label": "Aluminium alloy", "color": "#BCC1C2", "metallic": 0.52, "roughness": 0.51, "grain": "brushed", "tile": 0.25 },
+        "machined-aluminium": { "label": "Machined aluminium", "color": "#B5B9B7", "metallic": 0.5, "roughness": 0.78, "grain": "brushed", "tile": 0.25 },
+        "brushed-housing": { "label": "Brushed link housing", "color": "#D8D5CB", "metallic": 0.39, "roughness": 0.71, "grain": "brushed", "tile": 0.25 },
+        "graphite-alloy": { "label": "Graphite alloy", "color": "#595D5C", "metallic": 0.65, "roughness": 0.48, "grain": "cast", "tile": 0.2 },
+        "ceramic-white": { "label": "Ceramic white", "color": "#D3D0C2", "metallic": 0.3, "roughness": 0.43, "grain": "paint", "tile": 0.6 },
+        "powder-coat": { "label": "Graphite powder coat", "color": "#2E3338", "metallic": 0.2, "roughness": 0.62, "grain": "paint", "tile": 0.6 },
+        "gasket": { "label": "Gasket", "color": "#292E31", "metallic": 0.13, "roughness": 0.64, "grain": "rubber", "tile": 0.15 },
+        "insulating-collar": { "label": "Insulating collar", "color": "#2D2E2E", "metallic": 0.12, "roughness": 0.58, "grain": "rubber", "tile": 0.15 },
+        "anodized-amber": { "label": "Anodized amber", "color": "#B17730", "metallic": 0.52, "roughness": 0.42, "grain": "brushed", "tile": 0.25 },
+        "anodized": { "label": "Anodized, in the part's tone", "metallic": 0.5, "roughness": 0.4, "grain": "brushed", "tile": 0.25 },
+        "enamel": { "label": "Enamel, in the part's tone", "metallic": 0.08, "roughness": 0.52, "grain": "paint", "tile": 0.6 },
+        "bezel": { "label": "Gloss black bezel", "color": "#15181B", "metallic": 0.1, "roughness": 0.28, "grain": "paint", "tile": 0.6 }
+      }
+    },
     "light": {
       "exposure": 1.0,
       "tone": "neutral",

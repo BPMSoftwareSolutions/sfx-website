@@ -539,12 +539,12 @@ class Scene extends GL {
 				const show = clamp(st.opacity[t.id + '|show'] ?? 1, 0, 1), drawn = clamp(st.opacity[t.id + '|draw'] ?? 1, 0, 1);
 				if (show <= 0.001) continue;
 				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, this.dimOf(t), this.onHot(t.id) ? LY.flow.hot : 0), values = this.poseOf(t);
-				for (const p of kit.parts) this.draw(this.meshNow(p, t.id), mul(m, p.m), p.color, p.glow, show < 1 ? show : undefined, p.dim, p.hot, p.part.reveal ? { drawn, reveal: p.part.reveal } : undefined);
+				for (const p of kit.parts) this.draw(this.meshNow(p, t.id), mul(m, p.m), p.color, p.glow, show < 1 ? show : undefined, p.dim, p.hot, p.part.reveal || p.part.finish ? { drawn, reveal: p.part.reveal, finish: p.part.finish } : undefined);
 				for (const j of type.rig.joints) {
 					const a = show * (j.type === 'light' ? clamp(values && values[j.id] != null ? values[j.id] : j.home, 0, 1) : 1);
 					if (a <= 0.001) continue;
 					const jm = mul(m, this.chainOf(type.rig, values, j.id));
-					for (const p of kit.joints.get(j.id)) this.draw(this.meshNow(p, t.id), mul(jm, p.m), p.color, p.glow, a < 1 ? a : undefined, p.dim, p.hot, p.part.reveal ? { drawn, reveal: p.part.reveal } : undefined);
+					for (const p of kit.joints.get(j.id)) this.draw(this.meshNow(p, t.id), mul(jm, p.m), p.color, p.glow, a < 1 ? a : undefined, p.dim, p.hot, p.part.reveal || p.part.finish ? { drawn, reveal: p.part.reveal, finish: p.part.finish } : undefined);
 				}
 				for (const f of type.faces || []) {
 					const key = t.id + '|' + f.id, timed = st.printing[key];

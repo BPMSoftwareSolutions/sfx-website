@@ -11,7 +11,7 @@
  "canvas": {
   "size": [
    2228,
-   2656
+   3656
   ]
  },
  "opening": false,
@@ -42,7 +42,7 @@
     2100,
     60
    ],
-   "label": "Cut out by PhotoCraft and kept by digest, for any poster, infographic or world: 22 objects. Pick one to take it up.",
+   "label": "Cut out by PhotoCraft, 22 objects; 2 redrawn in VectorCraft to move. For any poster, infographic or world. Pick one to play it.",
    "vars": {
     "style": "detail",
     "tone": "muted"
@@ -751,12 +751,83 @@
    }
   },
   {
-   "id": "image-2",
+   "id": "image-1-moving",
    "role": "header",
    "object": "neon-text",
    "box": [
     64,
     1600,
+    2100,
+    60
+   ],
+   "label": "In motion",
+   "vars": {
+    "style": "kicker",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-baggage-belt",
+   "role": "node",
+   "object": "prop-baggage-belt",
+   "box": [
+    114,
+    1723.3,
+    320,
+    175.5
+   ],
+   "label": "a suitcase riding a roller belt",
+   "artwork": {
+    "belt": {
+     "asset": "prop-baggage-belt-belt"
+    },
+    "suitcase": {
+     "asset": "prop-baggage-belt-suitcase"
+    },
+    "tag": {
+     "asset": "prop-baggage-belt-tag"
+    }
+   }
+  },
+  {
+   "id": "prop-baggage-belt-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1948,
+    400,
+    50
+   ],
+   "label": "Baggage belt",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-baggage-belt-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1998,
+    400,
+    46
+   ],
+   "label": "prop-baggage-belt",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "image-2",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    2100,
     2100,
     70
    ],
@@ -772,7 +843,7 @@
    "object": "cutout",
    "box": [
     222.6,
-    1706,
+    2206,
     102.9,
     250
    ],
@@ -789,7 +860,7 @@
    "object": "neon-text-center",
    "box": [
     74,
-    1968,
+    2468,
     400,
     50
    ],
@@ -805,7 +876,7 @@
    "object": "neon-text-center",
    "box": [
     74,
-    2018,
+    2518,
     400,
     46
    ],
@@ -821,7 +892,7 @@
    "object": "cutout",
    "box": [
     534,
-    1712.5,
+    2212.5,
     320,
     237.1
    ],
@@ -838,7 +909,7 @@
    "object": "neon-text-center",
    "box": [
     494,
-    1968,
+    2468,
     400,
     50
    ],
@@ -854,7 +925,7 @@
    "object": "neon-text-center",
    "box": [
     494,
-    2018,
+    2518,
     400,
     46
    ],
@@ -870,7 +941,7 @@
    "object": "cutout",
    "box": [
     1001.6,
-    1706,
+    2206,
     224.7,
     250
    ],
@@ -887,7 +958,7 @@
    "object": "neon-text-center",
    "box": [
     914,
-    1968,
+    2468,
     400,
     50
    ],
@@ -903,7 +974,7 @@
    "object": "neon-text-center",
    "box": [
     914,
-    2018,
+    2518,
     400,
     46
    ],
@@ -919,7 +990,7 @@
    "object": "cutout",
    "box": [
     1374,
-    1717.9,
+    2217.9,
     320,
     226.1
    ],
@@ -936,7 +1007,7 @@
    "object": "neon-text-center",
    "box": [
     1334,
-    1968,
+    2468,
     400,
     50
    ],
@@ -952,7 +1023,7 @@
    "object": "neon-text-center",
    "box": [
     1334,
-    2018,
+    2518,
     400,
     46
    ],
@@ -968,7 +1039,7 @@
    "object": "cutout",
    "box": [
     1794,
-    1762.7,
+    2262.7,
     320,
     136.7
    ],
@@ -985,7 +1056,7 @@
    "object": "neon-text-center",
    "box": [
     1754,
-    1968,
+    2468,
     400,
     50
    ],
@@ -1001,11 +1072,91 @@
    "object": "neon-text-center",
    "box": [
     1754,
-    2018,
+    2518,
     400,
     46
    ],
    "label": "gold-mailer",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "image-2-moving",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    2620,
+    2100,
+    60
+   ],
+   "label": "In motion",
+   "vars": {
+    "style": "kicker",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-ready-gate",
+   "role": "node",
+   "object": "prop-ready-gate",
+   "box": [
+    114,
+    2719,
+    320,
+    224
+   ],
+   "label": "a ready gate over a roller belt",
+   "artwork": {
+    "back": {
+     "asset": "prop-ready-gate-back"
+    },
+    "door-left": {
+     "asset": "prop-ready-gate-door-left"
+    },
+    "door-right": {
+     "asset": "prop-ready-gate-door-right"
+    },
+    "front": {
+     "asset": "prop-ready-gate-front"
+    },
+    "stop": {
+     "asset": "prop-ready-gate-stop"
+    },
+    "sign": {
+     "asset": "prop-ready-gate-sign"
+    }
+   }
+  },
+  {
+   "id": "prop-ready-gate-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    2968,
+    400,
+    50
+   ],
+   "label": "Ready gate",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-ready-gate-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    3018,
+    400,
+    46
+   ],
+   "label": "prop-ready-gate",
    "vars": {
     "style": "detail",
     "tone": "muted"
@@ -1017,7 +1168,7 @@
    "object": "neon-text",
    "box": [
     64,
-    2120,
+    3120,
     2100,
     70
    ],
@@ -1033,7 +1184,7 @@
    "object": "cutout",
    "box": [
     155.5,
-    2226,
+    3226,
     236.9,
     250
    ],
@@ -1050,7 +1201,7 @@
    "object": "neon-text-center",
    "box": [
     74,
-    2488,
+    3488,
     400,
     50
    ],
@@ -1066,7 +1217,7 @@
    "object": "neon-text-center",
    "box": [
     74,
-    2538,
+    3538,
     400,
     46
    ],
@@ -1082,7 +1233,7 @@
    "object": "cutout",
    "box": [
     584.8,
-    2226,
+    3226,
     218.3,
     250
    ],
@@ -1099,7 +1250,7 @@
    "object": "neon-text-center",
    "box": [
     494,
-    2488,
+    3488,
     400,
     50
    ],
@@ -1115,7 +1266,7 @@
    "object": "neon-text-center",
    "box": [
     494,
-    2538,
+    3538,
     400,
     46
    ],
@@ -1131,7 +1282,7 @@
    "object": "cutout",
    "box": [
     1028.6,
-    2226,
+    3226,
     170.8,
     250
    ],
@@ -1148,7 +1299,7 @@
    "object": "neon-text-center",
    "box": [
     914,
-    2488,
+    3488,
     400,
     50
    ],
@@ -1164,7 +1315,7 @@
    "object": "neon-text-center",
    "box": [
     914,
-    2538,
+    3538,
     400,
     46
    ],
@@ -1261,51 +1412,63 @@
    "repeat": "once"
   },
   {
-   "act": "warehouse-worker",
+   "act": "prop-baggage-belt",
    "action": "run",
    "start": 9.8,
    "repeat": "once"
   },
   {
-   "act": "ready-gate",
+   "act": "warehouse-worker",
    "action": "run",
    "start": 10.5,
    "repeat": "once"
   },
   {
-   "act": "barcode-scanner",
+   "act": "ready-gate",
    "action": "run",
    "start": 11.2,
    "repeat": "once"
   },
   {
-   "act": "cardboard-box",
+   "act": "barcode-scanner",
    "action": "run",
    "start": 11.9,
    "repeat": "once"
   },
   {
-   "act": "gold-mailer",
+   "act": "cardboard-box",
    "action": "run",
    "start": 12.6,
    "repeat": "once"
   },
   {
-   "act": "electric-motor",
+   "act": "gold-mailer",
    "action": "run",
    "start": 13.3,
    "repeat": "once"
   },
   {
-   "act": "diagnostic-tablet",
+   "act": "prop-ready-gate",
    "action": "run",
    "start": 14,
    "repeat": "once"
   },
   {
-   "act": "thermal-camera",
+   "act": "electric-motor",
    "action": "run",
    "start": 14.7,
+   "repeat": "once"
+  },
+  {
+   "act": "diagnostic-tablet",
+   "action": "run",
+   "start": 15.4,
+   "repeat": "once"
+  },
+  {
+   "act": "thermal-camera",
+   "action": "run",
+   "start": 16.1,
    "repeat": "once"
   }
  ],
