@@ -1,0 +1,1870 @@
+{
+  "$schema": "../../contracts/objects.draft.schema.json",
+  "types": {
+    "patch-console": {
+      "label": "Patch console",
+      "meaning": "The service technician compiles a sensor patch here and releases the inspection job to the seam crawler.",
+      "labelHeight": 1.3,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "patch-console-frame-Graphite-tread",
+            "patch-console-frame-Milled-aluminium",
+            "patch-console-frame-Baked-ceramic-paint",
+            "patch-console-frame-Gasket",
+            "patch-console-frame-Tag-patch-console",
+            "patch-console-frame-Marking",
+            "patch-console-frame-Amber-lens",
+            "patch-console-frame-Keyed-bronze"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "selector",
+            "label": "Detented selector",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.42, 0.19, 0.36],
+            "min": 0,
+            "max": 75,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["patch-console-selector-Graphite-tread", "patch-console-selector-Marking"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Index the request selector",
+            "seconds": 2.8,
+            "keys": [
+              {"at": 0, "joints": {"selector": 0}},
+              {"at": 0.47, "joints": {"selector": 75}},
+              {"at": 0.68, "joints": {"selector": 75}},
+              {"at": 1, "joints": {"selector": 0}}
+            ]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [-0.09, 0.64, 0.427], "size": [0.88, 0.43], "density": 640}]
+    },
+    "model-interface": {
+      "label": "Model interface",
+      "meaning": "The upstream model interface delivers a provider response through the removable access umbilical.",
+      "labelHeight": 1.3,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "model-interface-frame-Graphite-tread",
+            "model-interface-frame-Milled-aluminium",
+            "model-interface-frame-Aluminized-polyimide",
+            "model-interface-frame-Gasket",
+            "model-interface-frame-Tag-model-interface",
+            "model-interface-frame-Marking",
+            "model-interface-frame-Amber-lens",
+            "model-interface-frame-Keyed-bronze"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "selector",
+            "label": "Detented selector",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.42, 0.19, 0.36],
+            "min": 0,
+            "max": 75,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["model-interface-selector-Graphite-tread", "model-interface-selector-Marking"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Index the request selector",
+            "seconds": 2.8,
+            "keys": [
+              {"at": 0, "joints": {"selector": 0}},
+              {"at": 0.47, "joints": {"selector": 75}},
+              {"at": 0.68, "joints": {"selector": 75}},
+              {"at": 1, "joints": {"selector": 0}}
+            ]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [-0.09, 0.64, 0.427], "size": [0.88, 0.43], "density": 640}]
+    },
+    "work-terminal": {
+      "label": "Maintenance terminal",
+      "meaning": "A guarded service terminal submits a maintenance request and displays its disposition on the pressure shell.",
+      "labelHeight": 1.3,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "work-terminal-frame-Graphite-tread",
+            "work-terminal-frame-Milled-aluminium",
+            "work-terminal-frame-Baked-ceramic-paint",
+            "work-terminal-frame-Gasket",
+            "work-terminal-frame-Tag-work-terminal",
+            "work-terminal-frame-Marking",
+            "work-terminal-frame-Amber-lens",
+            "work-terminal-frame-Keyed-bronze"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "selector",
+            "label": "Detented selector",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.42, 0.19, 0.36],
+            "min": 0,
+            "max": 75,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["work-terminal-selector-Graphite-tread", "work-terminal-selector-Marking"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Index the request selector",
+            "seconds": 2.8,
+            "keys": [
+              {"at": 0, "joints": {"selector": 0}},
+              {"at": 0.47, "joints": {"selector": 75}},
+              {"at": 0.68, "joints": {"selector": 75}},
+              {"at": 1, "joints": {"selector": 0}}
+            ]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [-0.09, 0.64, 0.427], "size": [0.88, 0.43], "density": 640}]
+    },
+    "seam-crawler": {
+      "label": "Weld inspection crawler",
+      "meaning": "A captive carriage rolls along two datum rails. Its contact roller traces the weld between them. A trailing sensor reports the end of the pass.",
+      "labelHeight": 1.0,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["seam-crawler-frame-Graphite-tread", "seam-crawler-frame-Milled-aluminium", "seam-crawler-frame-Keyed-bronze"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "carriage",
+            "label": "Weld probe carriage",
+            "type": "prismatic",
+            "axis": "x",
+            "at": [-0.58, 0.26, 0],
+            "min": 0,
+            "max": 1.28,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": [
+                  "seam-crawler-carriage-Baked-ceramic-paint",
+                  "seam-crawler-carriage-Graphite-tread",
+                  "seam-crawler-carriage-Milled-aluminium",
+                  "seam-crawler-carriage-Keyed-bronze",
+                  "seam-crawler-carriage-Gasket",
+                  "seam-crawler-carriage-Aluminized-polyimide",
+                  "seam-crawler-carriage-Data-UT-SURVEY"
+                ],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Trace the inspection coupon",
+            "seconds": 3.7,
+            "keys": [
+              {"at": 0, "joints": {"carriage": 0}},
+              {"at": 0.47, "joints": {"carriage": 1.28}},
+              {"at": 0.68, "joints": {"carriage": 1.28}},
+              {"at": 1, "joints": {"carriage": 0}}
+            ]
+          }
+        }
+      }
+    },
+    "bus-transfer": {
+      "label": "Bus transfer switch",
+      "meaning": "A ceramic changeover switch seats its copper knife against either feed. The inactive feed has a visible air gap.",
+      "labelHeight": 1.15,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "bus-transfer-frame-Graphite-tread",
+            "bus-transfer-frame-Milled-aluminium",
+            "bus-transfer-frame-Baked-ceramic-paint",
+            "bus-transfer-frame-Keyed-bronze",
+            "bus-transfer-frame-Ceramic-white",
+            "bus-transfer-frame-Gasket",
+            "bus-transfer-frame-Tag-bus-transfer"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "blade",
+            "label": "Changeover blade",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0, 0.3, 0.26],
+            "min": -88,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["bus-transfer-blade-Keyed-bronze", "bus-transfer-blade-Milled-aluminium", "bus-transfer-blade-Isolation-red"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Transfer to the reserve feed",
+            "seconds": 2.5,
+            "keys": [{"at": 0, "joints": {"blade": 0}}, {"at": 0.47, "joints": {"blade": -88}}, {"at": 0.68, "joints": {"blade": -88}}, {"at": 1, "joints": {"blade": 0}}]
+          }
+        }
+      }
+    },
+    "reference-memory": {
+      "label": "Reference memory",
+      "meaning": "A travelling read head reads the capability definition from the protected reference memory. The record stays here through a supplier change.",
+      "labelHeight": 1.2,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "reference-memory-frame-Graphite-tread",
+            "reference-memory-frame-Milled-aluminium",
+            "reference-memory-frame-Baked-ceramic-paint",
+            "reference-memory-frame-Circuit-laminate",
+            "reference-memory-frame-Gasket",
+            "reference-memory-frame-Tag-reference-memory"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "head",
+            "label": "Reference read head",
+            "type": "prismatic",
+            "axis": "x",
+            "at": [-0.56, 0.55, 0.39],
+            "min": 0,
+            "max": 1.11,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["reference-memory-head-Milled-aluminium", "reference-memory-head-Optical-coating"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Read the capability definition",
+            "seconds": 3.5,
+            "keys": [{"at": 0, "joints": {"head": 0}}, {"at": 0.47, "joints": {"head": 1.11}}, {"at": 0.68, "joints": {"head": 1.11}}, {"at": 1, "joints": {"head": 0}}]
+          }
+        }
+      }
+    },
+    "integrity-lock": {
+      "label": "Integrity verifier",
+      "meaning": "The reference-memory supervisor checks the record and drives a captive seal into its keeper after verification.",
+      "labelHeight": 1.12,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["integrity-lock-frame-Graphite-tread", "integrity-lock-frame-Milled-aluminium", "integrity-lock-frame-Gasket"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "seal",
+            "label": "Captive verification seal",
+            "type": "prismatic",
+            "axis": "x",
+            "at": [-0.13, 0.29, 0.29],
+            "min": 0,
+            "max": 0.2,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["integrity-lock-seal-Keyed-bronze", "integrity-lock-seal-Isolation-red"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Seat the reference seal",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"seal": 0}}, {"at": 0.47, "joints": {"seal": 0.2}}, {"at": 0.68, "joints": {"seal": 0.2}}, {"at": 1, "joints": {"seal": 0}}]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [0, 0.62, 0.246], "size": [0.66, 0.2], "density": 640}]
+    },
+    "exchange-rail": {
+      "label": "Cartridge exchange rail",
+      "meaning": "A through rail joins reserve, service and parking sockets. The outgoing carrier clears the middle socket before the qualified replacement enters.",
+      "labelHeight": 0.63,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["exchange-rail-frame-Milled-aluminium", "exchange-rail-frame-Graphite-tread", "exchange-rail-frame-Keyed-bronze"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "dog",
+            "label": "Socket detent",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.3, 0.28, -0.41],
+            "min": 0,
+            "max": 55,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["exchange-rail-dog-Amber-lens", "exchange-rail-dog-Marking"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Set the socket detent",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"dog": 0}}, {"at": 0.47, "joints": {"dog": 55}}, {"at": 0.68, "joints": {"dog": 55}}, {"at": 1, "joints": {"dog": 0}}]
+          }
+        }
+      },
+      "surface": true
+    },
+    "compute-sled": {
+      "label": "Interchangeable compute sled",
+      "meaning": "A thermal compute cartridge rides on captive shoes. Locking the handle mates its blind contacts to the station bus.",
+      "labelHeight": 1.15,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "compute-sled-frame-Graphite-tread",
+            "compute-sled-frame-Milled-aluminium",
+            "compute-sled-frame-Baked-ceramic-paint",
+            "compute-sled-frame-Gasket",
+            "compute-sled-frame-Keyed-bronze",
+            "compute-sled-frame-Data-CREW-EXCHANGE"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001],
+          "rotate": [0, -1.5707963267948966, 0]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "handle",
+            "label": "Cartridge locking handle",
+            "type": "revolute",
+            "axis": "-x",
+            "at": [-0.45, 0.46, 0.31],
+            "min": 0,
+            "max": 77,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["compute-sled-handle-Graphite-tread", "compute-sled-handle-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001],
+                "rotate": [0, -1.5707963267948966, 0]
+              }
+            ]
+          },
+          {
+            "id": "activity",
+            "label": "Work packet counter",
+            "type": "revolute",
+            "axis": "-x",
+            "at": [-0.39, 0.69, 0.28],
+            "min": 0,
+            "max": 180,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["compute-sled-activity-Gasket", "compute-sled-activity-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001],
+                "rotate": [0, -1.5707963267948966, 0]
+              }
+            ]
+          },
+          {
+            "id": "pinion",
+            "label": "Traverse pinion",
+            "type": "revolute",
+            "axis": "-x",
+            "at": [-0.39, 0.241, 0.25],
+            "min": -360,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["compute-sled-pinion-Milled-aluminium", "compute-sled-pinion-Graphite-tread", "compute-sled-pinion-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001],
+                "rotate": [0, -1.5707963267948966, 0]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Index the work packet counter",
+            "seconds": 2.8,
+            "keys": [
+              {"at": 0, "joints": {"activity": 0}},
+              {"at": 0.47, "joints": {"activity": 180}},
+              {"at": 0.68, "joints": {"activity": 180}},
+              {"at": 1, "joints": {"activity": 0}}
+            ]
+          },
+          "travel": {
+            "label": "Drive the carrier along its rack",
+            "seconds": 0.53,
+            "keys": [{"at": 0, "joints": {"pinion": 0, "handle": 77}}, {"at": 1, "joints": {"pinion": -360, "handle": 77}}]
+          },
+          "off": {"label": "Unlatch from the backplane", "seconds": 1.1, "keys": [{"at": 0, "joints": {"handle": 0}}, {"at": 1, "joints": {"handle": 77}}]},
+          "on": {
+            "label": "Latch the replacement cartridge",
+            "seconds": 1.1,
+            "keys": [{"at": 0, "joints": {"handle": 77}}, {"at": 1, "joints": {"handle": 0}}]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [-0.412, 0.48, -0.12], "size": [0.7, 0.24], "density": 640, "rotate": [0, -1.5707963267948966, 0]}]
+    },
+    "cartridge-socket": {
+      "label": "Fixed cartridge socket",
+      "meaning": "A keyed socket bolted to the pressure shell holds the compute cartridge on its shoes and draws heat into the service return.",
+      "labelHeight": 0.48,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["cartridge-socket-frame-Milled-aluminium", "cartridge-socket-frame-Graphite-tread", "cartridge-socket-frame-Keyed-bronze"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "dog",
+            "label": "Socket detent",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.3, 0.28, -0.41],
+            "min": 0,
+            "max": 55,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["cartridge-socket-dog-Amber-lens", "cartridge-socket-dog-Marking"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Set the socket detent",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"dog": 0}}, {"at": 0.47, "joints": {"dog": 55}}, {"at": 0.68, "joints": {"dog": 55}}, {"at": 1, "joints": {"dog": 0}}]
+          }
+        }
+      },
+      "surface": true
+    },
+    "effect-contactor": {
+      "label": "Effect contactor",
+      "meaning": "Two insulated copper poles feed the actuator bus. Admission closes the bridge. Refusal holds the bridge clear and trips a separate red mechanical flag.",
+      "labelHeight": 1.15,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "effect-contactor-frame-Graphite-tread",
+            "effect-contactor-frame-Milled-aluminium",
+            "effect-contactor-frame-Baked-ceramic-paint",
+            "effect-contactor-frame-Gasket",
+            "effect-contactor-frame-Ceramic-white",
+            "effect-contactor-frame-Keyed-bronze",
+            "effect-contactor-frame-Tag-effect-contactor",
+            "effect-contactor-frame-Data-K5--CONTACTOR"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "bridge",
+            "label": "Two-pole contact bridge",
+            "type": "prismatic",
+            "axis": "y",
+            "at": [-0.355, 0.65, 0.38],
+            "min": -0.205,
+            "max": 0,
+            "home": 0,
+            "parts": [{"mesh": "solid", "solid": "orbital-instruments", "bodies": ["effect-contactor-bridge-Keyed-bronze"], "at": [0, 0, 0], "size": [0.001, 0.001, 0.001]}]
+          },
+          {
+            "id": "trip",
+            "label": "Mechanical trip flag",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.42, 0.48, 0.33],
+            "min": 0,
+            "max": 90,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["effect-contactor-trip-Graphite-tread", "effect-contactor-trip-Isolation-red"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Admit the actuator pulse",
+            "seconds": 2.5,
+            "keys": [
+              {"at": 0, "joints": {"bridge": 0, "trip": 0}},
+              {"at": 0.32, "joints": {"bridge": -0.205, "trip": 0}},
+              {"at": 0.72, "joints": {"bridge": -0.205, "trip": 0}},
+              {"at": 1, "joints": {"bridge": 0, "trip": 0}}
+            ]
+          },
+          "refuse": {
+            "label": "Trip with both poles open",
+            "seconds": 2,
+            "keys": [{"at": 0, "joints": {"bridge": 0, "trip": 0}}, {"at": 0.32, "joints": {"bridge": 0, "trip": 90}}, {"at": 1, "joints": {"bridge": 0, "trip": 90}}]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [0.39, 0.86, 0.254], "size": [0.58, 0.19], "density": 640}]
+    },
+    "event-recorder": {
+      "label": "Event recorder",
+      "meaning": "A write-once event recorder advances its indexed magazine, seals the refusal record and displays its receipt number.",
+      "labelHeight": 1.25,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "event-recorder-frame-Graphite-tread",
+            "event-recorder-frame-Milled-aluminium",
+            "event-recorder-frame-Baked-ceramic-paint",
+            "event-recorder-frame-Gasket",
+            "event-recorder-frame-Data-EVENT-REC",
+            "event-recorder-frame-Keyed-bronze"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "index",
+            "label": "Write-once sector wheel",
+            "type": "revolute",
+            "axis": "z",
+            "at": [-0.28, 0.55, 0.48],
+            "min": 0,
+            "max": 45,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["event-recorder-index-Milled-aluminium", "event-recorder-index-Graphite-tread", "event-recorder-index-Gasket", "event-recorder-index-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Advance and seal one record",
+            "seconds": 2.4,
+            "keys": [{"at": 0, "joints": {"index": 0}}, {"at": 0.7, "joints": {"index": 45}}, {"at": 1, "joints": {"index": 45}}]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [0.31, 0.6, 0.409], "size": [0.46, 0.26], "density": 640}]
+    },
+    "high-gain-dish": {
+      "label": "High-gain antenna",
+      "meaning": "An elevating high-gain dish sends the admitted command stream and receives relay acknowledgements at the communications bay.",
+      "labelHeight": 2,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["high-gain-dish-frame-Graphite-tread", "high-gain-dish-frame-Milled-aluminium", "high-gain-dish-frame-Ceramic-white"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "elevation",
+            "label": "Antenna elevation bearing",
+            "type": "revolute",
+            "axis": "x",
+            "at": [0, 1.04, 0],
+            "min": -38,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": [
+                  "high-gain-dish-elevation-Ceramic-white",
+                  "high-gain-dish-elevation-Stitched-thermal-insulation",
+                  "high-gain-dish-elevation-Milled-aluminium",
+                  "high-gain-dish-elevation-Graphite-tread",
+                  "high-gain-dish-elevation-Keyed-bronze"
+                ],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Acquire the relay beam",
+            "seconds": 4,
+            "keys": [
+              {"at": 0, "joints": {"elevation": 0}},
+              {"at": 0.47, "joints": {"elevation": -38}},
+              {"at": 0.68, "joints": {"elevation": -38}},
+              {"at": 1, "joints": {"elevation": 0}}
+            ]
+          }
+        }
+      }
+    },
+    "relay-orbiter": {
+      "label": "Relay orbiter",
+      "meaning": "An insulated free-flying radio bus takes station packets in Mars orbit. Its steerable antenna and solar wings operate clear of the station.",
+      "labelHeight": 1.3,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "relay-orbiter-frame-Aluminized-polyimide",
+            "relay-orbiter-frame-Milled-aluminium",
+            "relay-orbiter-frame-Graphite-tread",
+            "relay-orbiter-frame-Solar-cell-strings",
+            "relay-orbiter-frame-Keyed-bronze"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "point",
+            "label": "Relay feed gimbal",
+            "type": "revolute",
+            "axis": "y",
+            "at": [0, 0.04, 0.4],
+            "min": 0,
+            "max": 54,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": [
+                  "relay-orbiter-point-Ceramic-white",
+                  "relay-orbiter-point-Stitched-thermal-insulation",
+                  "relay-orbiter-point-Milled-aluminium",
+                  "relay-orbiter-point-Graphite-tread",
+                  "relay-orbiter-point-Keyed-bronze"
+                ],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Steer the downlink feed",
+            "seconds": 3.8,
+            "keys": [{"at": 0, "joints": {"point": 0}}, {"at": 0.47, "joints": {"point": 54}}, {"at": 0.68, "joints": {"point": 54}}, {"at": 1, "joints": {"point": 0}}]
+          }
+        }
+      }
+    },
+    "star-tracker": {
+      "label": "Star tracker",
+      "meaning": "The navigation head acquires guide stars through a baffled telescope. The filter wheel indexes a reference exposure before the relay pass.",
+      "labelHeight": 1.2,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "star-tracker-frame-Graphite-tread",
+            "star-tracker-frame-Milled-aluminium",
+            "star-tracker-frame-Aluminized-polyimide",
+            "star-tracker-frame-Baked-ceramic-paint",
+            "star-tracker-frame-Gasket",
+            "star-tracker-frame-Optical-coating",
+            "star-tracker-frame-Acquisition-field"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "filter",
+            "label": "Star camera filter wheel",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0, 0.58, 0.61],
+            "min": 0,
+            "max": 140,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["star-tracker-filter-Optical-coating", "star-tracker-filter-Gasket", "star-tracker-filter-Milled-aluminium"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Take a guide-star exposure",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"filter": 0}}, {"at": 0.47, "joints": {"filter": 140}}, {"at": 0.68, "joints": {"filter": 140}}, {"at": 1, "joints": {"filter": 0}}]
+          }
+        }
+      }
+    },
+    "access-coupler": {
+      "label": "Access umbilical",
+      "meaning": "The upstream model feed and coding endpoint meet in a keyed connector. A sliding plug pulls free when the supply agreement ends.",
+      "labelHeight": 1,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["access-coupler-frame-Graphite-tread", "access-coupler-frame-Milled-aluminium", "access-coupler-frame-Aluminized-polyimide", "access-coupler-frame-Gasket"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "plug",
+            "label": "Keyed sliding plug",
+            "type": "prismatic",
+            "axis": "x",
+            "at": [0, 0.42, 0],
+            "min": -0.38,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["access-coupler-plug-Keyed-bronze", "access-coupler-plug-Gasket", "access-coupler-plug-Milled-aluminium"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Exercise the access connector",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"plug": 0}}, {"at": 0.47, "joints": {"plug": -0.24}}, {"at": 0.68, "joints": {"plug": -0.24}}, {"at": 1, "joints": {"plug": 0}}]
+          },
+          "break": {
+            "label": "Withdraw the upstream plug",
+            "seconds": 1.6,
+            "keys": [{"at": 0, "joints": {"plug": 0}}, {"at": 0.82, "joints": {"plug": -0.38}}, {"at": 1, "joints": {"plug": -0.38}}]
+          },
+          "hold": {"label": "Seat the upstream plug", "seconds": 1.2, "keys": [{"at": 0, "joints": {"plug": -0.12}}, {"at": 1, "joints": {"plug": 0}}]}
+        }
+      }
+    },
+    "build-endpoint": {
+      "label": "Coding endpoint",
+      "meaning": "The coding environment receives a model response at this local endpoint. Its display records loss of access or the replacement route.",
+      "labelHeight": 1.05,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["build-endpoint-frame-Graphite-tread", "build-endpoint-frame-Milled-aluminium", "build-endpoint-frame-Gasket", "build-endpoint-frame-Tag-build-endpoint"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "key",
+            "label": "Session key",
+            "type": "revolute",
+            "axis": "z",
+            "at": [-0.49, 0.83, 0.28],
+            "min": 0,
+            "max": 65,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["build-endpoint-key-Gasket", "build-endpoint-key-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Accept the session response",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"key": 0}}, {"at": 0.47, "joints": {"key": 65}}, {"at": 0.68, "joints": {"key": 65}}, {"at": 1, "joints": {"key": 0}}]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [-0.13, 0.54, 0.357], "size": [0.74, 0.41], "density": 640}]
+    },
+    "sample-carousel": {
+      "label": "Sealed sample carousel",
+      "meaning": "A Geneva-style rotary magazine indexes a clamped sample cell under the fixed optical reader. A carrier keeps each cell captive in zero gravity.",
+      "labelHeight": 1.4,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "sample-carousel-frame-Graphite-tread",
+            "sample-carousel-frame-Milled-aluminium",
+            "sample-carousel-frame-Baked-ceramic-paint",
+            "sample-carousel-frame-Gasket",
+            "sample-carousel-frame-Optical-coating",
+            "sample-carousel-frame-Data-OPTIC",
+            "sample-carousel-frame-Keyed-bronze"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "magazine",
+            "label": "Captive sample magazine",
+            "type": "revolute",
+            "axis": "y",
+            "at": [0, 0.36, 0],
+            "min": 0,
+            "max": 60,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": [
+                  "sample-carousel-magazine-Milled-aluminium",
+                  "sample-carousel-magazine-Keyed-bronze",
+                  "sample-carousel-magazine-Gasket",
+                  "sample-carousel-magazine-Optical-coating",
+                  "sample-carousel-magazine-Marking",
+                  "sample-carousel-magazine-Graphite-tread"
+                ],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Index a sealed cell under the reader",
+            "seconds": 3,
+            "keys": [{"at": 0, "joints": {"magazine": 0}}, {"at": 0.64, "joints": {"magazine": 60}}, {"at": 1, "joints": {"magazine": 60}}]
+          }
+        }
+      }
+    },
+    "inference-card": {
+      "label": "Inference controller",
+      "meaning": "A cold plate draws heat from the optical inference board. A sliding calibration shutter exposes its sample sensor before it requests an actuator pulse.",
+      "labelHeight": 1.15,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "inference-card-frame-Graphite-tread",
+            "inference-card-frame-Milled-aluminium",
+            "inference-card-frame-Circuit-laminate",
+            "inference-card-frame-Gasket",
+            "inference-card-frame-Optical-coating",
+            "inference-card-frame-Keyed-bronze",
+            "inference-card-frame-Tag-inference-card"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "shutter",
+            "label": "Calibration shutter",
+            "type": "prismatic",
+            "axis": "x",
+            "at": [0.15, 0.47, 0.38],
+            "min": 0,
+            "max": 0.21,
+            "home": 0,
+            "parts": [{"mesh": "solid", "solid": "orbital-instruments", "bodies": ["inference-card-shutter-Milled-aluminium"], "at": [0, 0, 0], "size": [0.001, 0.001, 0.001]}]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Read the optical sample cell",
+            "seconds": 2.8,
+            "keys": [
+              {"at": 0, "joints": {"shutter": 0}},
+              {"at": 0.47, "joints": {"shutter": 0.21}},
+              {"at": 0.68, "joints": {"shutter": 0.21}},
+              {"at": 1, "joints": {"shutter": 0}}
+            ]
+          }
+        }
+      }
+    },
+    "captive-shuttle": {
+      "label": "Sample transfer shuttle",
+      "meaning": "The shuttle moves a sealed cell from the manipulator end to a spring contact at the lab end. Its shoes stay on both guides while the cell docks, dwells for a reading and returns.",
+      "labelHeight": 0.94,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["captive-shuttle-frame-Graphite-tread", "captive-shuttle-frame-Milled-aluminium", "captive-shuttle-frame-Amber-lens", "captive-shuttle-frame-Keyed-bronze"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "shoe",
+            "label": "Captive shuttle shoe",
+            "type": "prismatic",
+            "axis": "x",
+            "at": [-0.88, 0.25, 0],
+            "min": 0,
+            "max": 1.76,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["captive-shuttle-shoe-Milled-aluminium", "captive-shuttle-shoe-Aluminized-polyimide", "captive-shuttle-shoe-Gasket"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Deliver the clamped sample",
+            "seconds": 5.0,
+            "keys": [{"at": 0, "joints": {"shoe": 0}}, {"at": 0.47, "joints": {"shoe": 1.76}}, {"at": 0.68, "joints": {"shoe": 1.76}}, {"at": 1, "joints": {"shoe": 0}}]
+          }
+        }
+      }
+    },
+    "fault-lamp": {
+      "label": "Fault annunciator",
+      "meaning": "A rotating reflector exposes the amber warning lens when a request reaches the hazardous-action bus.",
+      "labelHeight": 1.04,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["fault-lamp-frame-Graphite-tread", "fault-lamp-frame-Milled-aluminium", "fault-lamp-frame-Baked-ceramic-paint", "fault-lamp-frame-Amber-lens"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "reflector",
+            "label": "Annunciator reflector",
+            "type": "revolute",
+            "axis": "y",
+            "at": [0, 0.42, 0],
+            "min": 0,
+            "max": 360,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["fault-lamp-reflector-Milled-aluminium", "fault-lamp-reflector-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Sweep the warning reflector",
+            "seconds": 1.5,
+            "keys": [{"at": 0, "joints": {"reflector": 0}}, {"at": 1, "joints": {"reflector": 360}}]
+          }
+        }
+      }
+    },
+    "flight-controller": {
+      "label": "Flight-controller rack",
+      "meaning": "Three locking flight cards run the station systems. A latching cutout on the front identifies a reached controller on the ungoverned path.",
+      "labelHeight": 1.56,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "flight-controller-frame-Graphite-tread",
+            "flight-controller-frame-Milled-aluminium",
+            "flight-controller-frame-Baked-ceramic-paint",
+            "flight-controller-frame-Keyed-bronze",
+            "flight-controller-frame-Gasket"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "cutout",
+            "label": "Controller cutout",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.58, 0.66, 0.63],
+            "min": 0,
+            "max": 85,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["flight-controller-cutout-Graphite-tread", "flight-controller-cutout-Isolation-red"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Test the controller cutout",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"cutout": 0}}, {"at": 0.47, "joints": {"cutout": 22}}, {"at": 0.68, "joints": {"cutout": 22}}, {"at": 1, "joints": {"cutout": 0}}]
+          },
+          "breach": {
+            "label": "Latch the affected controller",
+            "seconds": 2,
+            "keys": [{"at": 0, "joints": {"cutout": 0}}, {"at": 0.5, "joints": {"cutout": 85}}, {"at": 1, "joints": {"cutout": 85}}]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [0.03, 1.15, 0.5], "size": [0.66, 0.14], "density": 640}]
+    },
+    "unregistered-tap": {
+      "label": "Unregistered service tap",
+      "meaning": "A foreign receiver is clipped to a maintenance port. Its contact shoe seats only on the ungoverned branch.",
+      "labelHeight": 0.9,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["unregistered-tap-frame-Graphite-tread", "unregistered-tap-frame-Milled-aluminium", "unregistered-tap-frame-Gasket"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "shoe",
+            "label": "Tap contact shoe",
+            "type": "prismatic",
+            "axis": "z",
+            "at": [0.05, 0.37, 0.43],
+            "min": -0.09,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["unregistered-tap-shoe-Aluminized-polyimide", "unregistered-tap-shoe-Keyed-bronze", "unregistered-tap-shoe-Gasket"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Seat the receiver shoe",
+            "seconds": 2,
+            "keys": [{"at": 0, "joints": {"shoe": 0}}, {"at": 0.6, "joints": {"shoe": -0.09}}, {"at": 1, "joints": {"shoe": -0.09}}]
+          }
+        }
+      }
+    },
+    "coolant-valve": {
+      "label": "Coolant return valve",
+      "meaning": "A motor-operated valve meters the return from the service cold plates. Its stem and position pointer turn together.",
+      "labelHeight": 1.15,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["coolant-valve-frame-Graphite-tread", "coolant-valve-frame-Milled-aluminium", "coolant-valve-frame-Keyed-bronze"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "stem",
+            "label": "Metering stem",
+            "type": "revolute",
+            "axis": "y",
+            "at": [0, 0.7, 0],
+            "min": 0,
+            "max": 80,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["coolant-valve-stem-Keyed-bronze", "coolant-valve-stem-Isolation-red"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Meter the coolant return",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"stem": 0}}, {"at": 0.47, "joints": {"stem": 80}}, {"at": 0.68, "joints": {"stem": 80}}, {"at": 1, "joints": {"stem": 0}}]
+          }
+        }
+      }
+    },
+    "radiator-bank": {
+      "label": "Radiator louver bank",
+      "meaning": "Linked vanes uncover the thermal radiator strips and close when the commanded cooling interval ends.",
+      "labelHeight": 1.13,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["radiator-bank-frame-Graphite-tread", "radiator-bank-frame-Milled-aluminium"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "vane-1",
+            "label": "Radiator vane 1",
+            "type": "revolute",
+            "axis": "x",
+            "at": [0, 0.32, 0.35],
+            "min": -63,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["radiator-bank-vane-1-Milled-aluminium", "radiator-bank-vane-1-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          },
+          {
+            "id": "vane-2",
+            "label": "Radiator vane 2",
+            "type": "revolute",
+            "axis": "x",
+            "at": [0, 0.487, 0.35],
+            "min": -63,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["radiator-bank-vane-2-Milled-aluminium", "radiator-bank-vane-2-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          },
+          {
+            "id": "vane-3",
+            "label": "Radiator vane 3",
+            "type": "revolute",
+            "axis": "x",
+            "at": [0, 0.654, 0.35],
+            "min": -63,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["radiator-bank-vane-3-Milled-aluminium", "radiator-bank-vane-3-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          },
+          {
+            "id": "vane-4",
+            "label": "Radiator vane 4",
+            "type": "revolute",
+            "axis": "x",
+            "at": [0, 0.821, 0.35],
+            "min": -63,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["radiator-bank-vane-4-Milled-aluminium", "radiator-bank-vane-4-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Uncover the radiator strips",
+            "seconds": 3.4,
+            "keys": [
+              {"at": 0, "joints": {"vane-1": 0, "vane-2": 0, "vane-3": 0, "vane-4": 0}},
+              {"at": 0.44, "joints": {"vane-1": -63, "vane-2": -63, "vane-3": -63, "vane-4": -63}},
+              {"at": 0.73, "joints": {"vane-1": -63, "vane-2": -63, "vane-3": -63, "vane-4": -63}},
+              {"at": 1, "joints": {"vane-1": 0, "vane-2": 0, "vane-3": 0, "vane-4": 0}}
+            ]
+          }
+        }
+      }
+    },
+    "survey-optics": {
+      "label": "Survey camera",
+      "meaning": "An optical survey head slews across its assigned field and returns an exposure acknowledgement to communications.",
+      "labelHeight": 1.19,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["survey-optics-frame-Graphite-tread", "survey-optics-frame-Milled-aluminium"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "azimuth",
+            "label": "Optical bearing",
+            "type": "revolute",
+            "axis": "y",
+            "at": [0, 0.55, 0],
+            "min": -48,
+            "max": 0,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": [
+                  "survey-optics-azimuth-Aluminized-polyimide",
+                  "survey-optics-azimuth-Baked-ceramic-paint",
+                  "survey-optics-azimuth-Gasket",
+                  "survey-optics-azimuth-Milled-aluminium",
+                  "survey-optics-azimuth-Optical-coating"
+                ],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Slew the survey head",
+            "seconds": 2.8,
+            "keys": [
+              {"at": 0, "joints": {"azimuth": 0}},
+              {"at": 0.47, "joints": {"azimuth": -48}},
+              {"at": 0.68, "joints": {"azimuth": -48}},
+              {"at": 1, "joints": {"azimuth": 0}}
+            ]
+          }
+        }
+      }
+    },
+    "array-regulator": {
+      "label": "Array shunt regulator",
+      "meaning": "The power controller transfers a solar string to its shunt load. A mechanical semaphore shows the connection.",
+      "labelHeight": 1.0,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "array-regulator-frame-Graphite-tread",
+            "array-regulator-frame-Milled-aluminium",
+            "array-regulator-frame-Baked-ceramic-paint",
+            "array-regulator-frame-Keyed-bronze"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "flag",
+            "label": "Shunt semaphore",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.31, 0.46, 0.35],
+            "min": 0,
+            "max": 90,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["array-regulator-flag-Milled-aluminium", "array-regulator-flag-Isolation-red"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Switch the solar string",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"flag": 0}}, {"at": 0.47, "joints": {"flag": 90}}, {"at": 0.68, "joints": {"flag": 90}}, {"at": 1, "joints": {"flag": 0}}]
+          }
+        }
+      }
+    },
+    "momentum-wheel": {
+      "label": "Momentum wheel",
+      "meaning": "A motor spins its flywheel in a fixed bearing cradle to absorb a commanded change in station attitude.",
+      "labelHeight": 1.1,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["momentum-wheel-frame-Graphite-tread", "momentum-wheel-frame-Milled-aluminium", "momentum-wheel-frame-Baked-ceramic-paint"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "wheel",
+            "label": "Momentum rotor",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0, 0.53, 0.21],
+            "min": 0,
+            "max": 320,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["momentum-wheel-wheel-Graphite-tread", "momentum-wheel-wheel-Milled-aluminium", "momentum-wheel-wheel-Gasket", "momentum-wheel-wheel-Keyed-bronze"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {"label": "Spin the momentum rotor", "seconds": 2.7, "keys": [{"at": 0, "joints": {"wheel": 0}}, {"at": 1, "joints": {"wheel": 320}}]}
+        }
+      }
+    },
+    "laser-terminal": {
+      "label": "Optical link terminal",
+      "meaning": "An optical communications turret aligns its transmit aperture and acknowledges that the projected command reached the far bus.",
+      "labelHeight": 1.28,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["laser-terminal-frame-Graphite-tread", "laser-terminal-frame-Milled-aluminium"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "point",
+            "label": "Link azimuth drive",
+            "type": "revolute",
+            "axis": "y",
+            "at": [0, 0.55, 0],
+            "min": 0,
+            "max": 48,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": [
+                  "laser-terminal-point-Stitched-thermal-insulation",
+                  "laser-terminal-point-Baked-ceramic-paint",
+                  "laser-terminal-point-Gasket",
+                  "laser-terminal-point-Milled-aluminium",
+                  "laser-terminal-point-Optical-coating"
+                ],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Align the optical link",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"point": 0}}, {"at": 0.47, "joints": {"point": 48}}, {"at": 0.68, "joints": {"point": 48}}, {"at": 1, "joints": {"point": 0}}]
+          }
+        }
+      }
+    },
+    "earth-receiver": {
+      "label": "Earth downlink monitor",
+      "meaning": "A relay receiver decodes a stored Earth-orbit frame. The archived image is displayed on the communications bulkhead when the packet is received.",
+      "labelHeight": 1.4,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "earth-receiver-frame-Graphite-tread",
+            "earth-receiver-frame-Milled-aluminium",
+            "earth-receiver-frame-Gasket",
+            "earth-receiver-frame-LCD-earth-receiver",
+            "earth-receiver-frame-Keyed-bronze"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "dial",
+            "label": "Receiver tuning dial",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.61, 0.24, 0.41],
+            "min": 0,
+            "max": 84,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["earth-receiver-dial-Gasket", "earth-receiver-dial-Marking"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Tune the contact receiver",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"dial": 0}}, {"at": 0.47, "joints": {"dial": 84}}, {"at": 0.68, "joints": {"dial": 84}}, {"at": 1, "joints": {"dial": 0}}]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [-0.09, 0.23, 0.376], "size": [1.0, 0.125], "density": 640}]
+    },
+    "ground-contact": {
+      "label": "Ground-contact console",
+      "meaning": "A tracked map locates the terrestrial downlink stations. The console hands the relay contact to its named destination.",
+      "labelHeight": 1.4,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": [
+            "ground-contact-frame-Graphite-tread",
+            "ground-contact-frame-Milled-aluminium",
+            "ground-contact-frame-Gasket",
+            "ground-contact-frame-LCD-ground-contact",
+            "ground-contact-frame-Keyed-bronze"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "dial",
+            "label": "Receiver tuning dial",
+            "type": "revolute",
+            "axis": "z",
+            "at": [0.61, 0.24, 0.41],
+            "min": 0,
+            "max": 84,
+            "home": 0,
+            "parts": [
+              {
+                "mesh": "solid",
+                "solid": "orbital-instruments",
+                "bodies": ["ground-contact-dial-Gasket", "ground-contact-dial-Marking"],
+                "at": [0, 0, 0],
+                "size": [0.001, 0.001, 0.001]
+              }
+            ]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Tune the contact receiver",
+            "seconds": 2.8,
+            "keys": [{"at": 0, "joints": {"dial": 0}}, {"at": 0.47, "joints": {"dial": 84}}, {"at": 0.68, "joints": {"dial": 84}}, {"at": 1, "joints": {"dial": 0}}]
+          }
+        }
+      },
+      "faces": [{"id": "status", "at": [-0.09, 0.23, 0.376], "size": [1.0, 0.125], "density": 640}]
+    },
+    "cold-loop-module": {
+      "label": "Thermal service module",
+      "meaning": "Two insulated coolant returns join the cold plates across the pressure shells. Service unions and isolation valves divide the return into sections.",
+      "labelHeight": 1,
+      "surface": true,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-service-hardware",
+          "bodies": [
+            "vessel-Stitched-thermal-insulation",
+            "vessel-Aluminized-polyimide",
+            "vessel-Aluminium-alloy",
+            "vessel-Graphite-alloy",
+            "vessel-Gasket",
+            "vessel-Ceramic-white",
+            "vessel-Anodized-amber"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        },
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["cold-loop-Milled-aluminium", "cold-loop-Keyed-bronze", "cold-loop-Graphite-tread", "cold-loop-Aluminized-polyimide", "cold-loop-Isolation-red"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "lock",
+            "label": "Docking collar",
+            "type": "revolute",
+            "axis": "x",
+            "at": [3.06, -1.48, 0],
+            "min": 0,
+            "max": 32,
+            "home": 0,
+            "parts": [{"mesh": "hex", "at": [3.08, -1.48, 0], "size": [0.45, 0.083, 0.45], "color": "metal"}]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Engage the collar lock",
+            "seconds": 3,
+            "keys": [{"at": 0, "joints": {"lock": 0}}, {"at": 0.5, "joints": {"lock": 32}}, {"at": 1, "joints": {"lock": 0}}]
+          }
+        }
+      }
+    },
+    "cable-trunk-module": {
+      "label": "Instrument bus module",
+      "meaning": "Bundles held by metal saddles carry power and data between the working instruments. Junction boxes bridge the pressure sections.",
+      "labelHeight": 1,
+      "surface": true,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-service-hardware",
+          "bodies": [
+            "vessel-Stitched-thermal-insulation",
+            "vessel-Aluminized-polyimide",
+            "vessel-Aluminium-alloy",
+            "vessel-Graphite-alloy",
+            "vessel-Gasket",
+            "vessel-Ceramic-white",
+            "vessel-Anodized-amber"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        },
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["cable-trunk-Milled-aluminium", "cable-trunk-Gasket", "cable-trunk-Graphite-tread"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "lock",
+            "label": "Docking collar",
+            "type": "revolute",
+            "axis": "x",
+            "at": [3.06, -1.48, 0],
+            "min": 0,
+            "max": 32,
+            "home": 0,
+            "parts": [{"mesh": "hex", "at": [3.08, -1.48, 0], "size": [0.45, 0.083, 0.45], "color": "metal"}]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Engage the collar lock",
+            "seconds": 3,
+            "keys": [{"at": 0, "joints": {"lock": 0}}, {"at": 0.5, "joints": {"lock": 32}}, {"at": 1, "joints": {"lock": 0}}]
+          }
+        }
+      }
+    },
+    "avionics-tray-module": {
+      "label": "Avionics module",
+      "meaning": "Cold plates, blanket-wrapped electronics and connector glands service the forward instruments. A protected harness connects them along the hull.",
+      "labelHeight": 1,
+      "surface": true,
+      "parts": [
+        {
+          "mesh": "solid",
+          "solid": "orbital-service-hardware",
+          "bodies": [
+            "vessel-Stitched-thermal-insulation",
+            "vessel-Aluminized-polyimide",
+            "vessel-Aluminium-alloy",
+            "vessel-Graphite-alloy",
+            "vessel-Gasket",
+            "vessel-Ceramic-white",
+            "vessel-Anodized-amber"
+          ],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        },
+        {
+          "mesh": "solid",
+          "solid": "orbital-instruments",
+          "bodies": ["avionics-tray-Aluminized-polyimide", "avionics-tray-Graphite-tread", "avionics-tray-Milled-aluminium", "avionics-tray-Gasket"],
+          "at": [0, 0, 0],
+          "size": [0.001, 0.001, 0.001]
+        }
+      ],
+      "rig": {
+        "joints": [
+          {
+            "id": "lock",
+            "label": "Docking collar",
+            "type": "revolute",
+            "axis": "x",
+            "at": [3.06, -1.48, 0],
+            "min": 0,
+            "max": 32,
+            "home": 0,
+            "parts": [{"mesh": "hex", "at": [3.08, -1.48, 0], "size": [0.45, 0.083, 0.45], "color": "metal"}]
+          }
+        ],
+        "actions": {
+          "run": {
+            "label": "Engage the collar lock",
+            "seconds": 3,
+            "keys": [{"at": 0, "joints": {"lock": 0}}, {"at": 0.5, "joints": {"lock": 32}}, {"at": 1, "joints": {"lock": 0}}]
+          }
+        }
+      }
+    }
+  }
+}

@@ -60,6 +60,20 @@ const kept = new Set(['README.md', 'visual-art-scenes.md', '.gitignore', 'briefs
 const fileFindings = [];
 for (const name of fs.readdirSync(DESIGN)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
 for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
+// A retained model can name the tool that made it. Its source lives beside the GLBs and is never served by the player.
+const imports = L.layer.solid?.imports;
+if (imports) {
+  const sourceDir = path.join(ROOT, imports.dir, 'sources');
+  const declared = new Set(Object.values(imports.assets).flatMap((/** @type {any} */ asset) => asset.generator ? [asset.generator] : []));
+  const sources = new Set();
+  if (fs.existsSync(sourceDir)) {
+    for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+      if (entry.isFile() && declared.has(entry.name)) sources.add(entry.name);
+      else fileFindings.push(`${imports.dir}/sources/${entry.name}: no retained model declares this source file`);
+    }
+  }
+  for (const name of declared) if (!sources.has(name)) fileFindings.push(`${imports.dir}/sources/${name}: missing model generator`);
+}
 if (fs.existsSync(path.join(DESIGN, 'briefs'))) for (const name of fs.readdirSync(path.join(DESIGN, 'briefs'))) if (!name.endsWith('.md')) fileFindings.push(`briefs/${name}: not a brief`);
 for (const dir of ['styles']) for (const name of fs.readdirSync(path.join(DESIGN, dir))) if (!name.endsWith('.css')) fileFindings.push(`${dir}/${name}: not a stylesheet`);
 if (fs.existsSync(path.join(DESIGN, voiceDir))) {

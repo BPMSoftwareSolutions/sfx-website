@@ -119,7 +119,8 @@
                 "properties": {
                   "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
                   "source": { "type": "string", "minLength": 1 },
-                  "credit": { "type": "string", "minLength": 1 }
+                  "credit": { "type": "string", "minLength": 1 },
+                  "generator": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.(py|mjs)$", "description": "Optional authoring tool retained in the imports directory under sources. Rebuilds the model offline from its verified inputs." }
                 }
               }
             }

@@ -592,8 +592,9 @@ function signals() {
       sb([0, 0.0, -0.1], [0.8, 0.6, 0.04], 'slate')];
     for (let i = 0; i < 5; i++) parts.push(box([-0.3 + i * 0.15, 1.0, 0.1], [0.1, 0.012, 0.07], 'dot', { glow: 0.3 }));
     for (let i = 0; i < 6; i++) parts.push(box([-0.35 + i * 0.14, 1.0, 0.01], [0.1, 0.012, 0.07], 'dot', { glow: 0.3 }));
-    const edge = [sb([0, 0.34, 0.0], [1.0, 0.03, 0.1], 'dot', 1), sb([0, -0.34, 0], [1.0, 0.03, 0.1], 'dot', 1),
-      sb([-0.485, 0, 0], [0.03, 0.7, 0.1], 'dot', 1), sb([0.485, 0, 0], [0.03, 0.7, 0.1], 'dot', 1)];
+    // the console's status light round its screen: dim at rest, flashing in its run
+    const edge = [sb([0, 0.34, 0.0], [1.0, 0.03, 0.1], 'dot', 0.5), sb([0, -0.34, 0], [1.0, 0.03, 0.1], 'dot', 0.5),
+      sb([-0.485, 0, 0], [0.03, 0.7, 0.1], 'dot', 0.5), sb([0.485, 0, 0], [0.03, 0.7, 0.1], 'dot', 0.5)];
     const cur = [sb([-0.26, -0.06, 0.025], [0.07, 0.12, 0.01], 'dot', 1)];
     const nrm = tilt([0, 0, 0], [0, 0, 0.07]);
     const k = (cursor, edge) => ({ cursor, edge });

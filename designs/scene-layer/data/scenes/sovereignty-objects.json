@@ -24,7 +24,7 @@
     { "id": "churn", "object": "sv-churn", "at": [2.4, 0.004, 0], "on": "deck-1", "label": "Provider churn", "artwork": { "sign": { "asset": "prop-churn-tile-icon" } } },
 
     { "id": "core", "object": "sv-core", "at": [-1.6, 0.004, 0], "on": "deck-2", "label": "The durable thing", "artwork": { "crest": { "asset": "prop-shield-check-shield" }, "meaning": { "asset": "prop-brain-brain" } } },
-    { "id": "provider", "object": "sv-provider", "at": [1.3, 0.004, 0], "on": "deck-2", "label": "Replaceable provider", "artwork": { "badge": { "asset": "prop-layers-violet-top" } } },
+    { "id": "provider", "object": "sv-provider", "at": [1.3, 0.004, 0], "on": "deck-2", "label": "Replaceable provider" },
 
     { "id": "gate", "object": "sv-gate", "at": [-1.3, 0.004, 0], "on": "deck-3", "label": "Governed execution", "artwork": { "crest": { "asset": "prop-gear-shield-shield" } } },
     { "id": "globe", "object": "sv-globe", "at": [1.7, 0.004, 0], "on": "deck-3", "label": "Portable projection" },
@@ -35,9 +35,9 @@
     { "id": "beacon", "object": "sv-beacon", "at": [2.3, 0.004, 0], "on": "deck-4", "label": "Consequential action", "artwork": { "sign": { "asset": "prop-warning-mark" } } },
 
     { "id": "chip", "object": "sv-chip", "at": [-1.2, 0.004, 0], "on": "deck-5", "label": "AI model chip", "artwork": { "front": { "asset": "prop-brain-brain" } } },
-    { "id": "lab", "object": "sv-lab-bench", "at": [1.8, 0.004, 0], "on": "deck-5", "label": "Programmable lab", "artwork": { "screen": { "asset": "prop-flask-liquid" }, "sign": { "asset": "prop-flask-glass" } } },
+    { "id": "lab", "object": "sv-lab-bench", "at": [1.8, 0.004, 0], "on": "deck-5", "label": "Programmable lab", "artwork": { "sign": { "asset": "prop-flask-glass" } } },
 
-    { "id": "line", "object": "conveyor", "at": [-1.0, 0.004, 0], "scale": [1.1, 0.84, 0.88], "wears": { "dark": "powder-coat", "metal": "machined-aluminium", "slate": "graphite-alloy", "white": "ceramic-white", "warn": "enamel" }, "label": "The production line" },
+    { "id": "line", "object": "conveyor", "at": [-1.0, 0.004, 0], "scale": [1.1, 0.84, 0.88], "on": "deck-6", "wears": { "dark": "powder-coat", "metal": "machined-aluminium", "slate": "graphite-alloy", "white": "ceramic-white", "warn": "enamel" }, "label": "The production line" },
     { "id": "evidence", "object": "evidence-archive", "at": [2.0, 0.004, 0], "on": "deck-6", "wears": { "metal": "aluminium-alloy", "slate": "graphite-alloy", "gold": "anodized-amber", "teal": "anodized", "white": "ceramic-white" }, "label": "Evidence" },
 
     { "id": "terminal", "object": "sv-terminal", "at": [-2.2, 0.004, 0], "on": "deck-7", "label": "A coding agent", "artwork": { "screen": { "asset": "prop-terminal-prompt" } } },

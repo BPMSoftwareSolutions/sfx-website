@@ -1,0 +1,1760 @@
+{
+ "$schema": "../../contracts/objects.draft.schema.json",
+ "types": {
+  "fg-baggage-belt": {
+   "label": "Suitcase on a roller belt",
+   "meaning": "A yellow hard-shell suitcase riding a steel roller belt, a bag moving through the system: it rides in to its stop, its tag swinging.",
+   "labelHeight": 1.75,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      -1.35,
+      0.015,
+      0.42
+     ],
+     "size": [
+      0.14,
+      0.03,
+      0.14
+     ],
+     "color": "shadow",
+     "finish": "gasket",
+     "repeat": {
+      "count": 2,
+      "step": [
+       2.7,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.35,
+      0.015,
+      -0.42
+     ],
+     "size": [
+      0.14,
+      0.03,
+      0.14
+     ],
+     "color": "shadow",
+     "finish": "gasket",
+     "repeat": {
+      "count": 2,
+      "step": [
+       2.7,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.35,
+      0.31,
+      0.42
+     ],
+     "size": [
+      0.08,
+      0.58,
+      0.08
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy",
+     "repeat": {
+      "count": 2,
+      "step": [
+       2.7,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.35,
+      0.31,
+      -0.42
+     ],
+     "size": [
+      0.08,
+      0.58,
+      0.08
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy",
+     "repeat": {
+      "count": 2,
+      "step": [
+       2.7,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.2,
+      0.42
+     ],
+     "size": [
+      2.7,
+      0.04,
+      0.04
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.2,
+      -0.42
+     ],
+     "size": [
+      2.7,
+      0.04,
+      0.04
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.6,
+      0
+     ],
+     "size": [
+      3.2,
+      0.06,
+      0.96
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -1.5,
+      0.67,
+      0
+     ],
+     "size": [
+      0.05,
+      0.98,
+      0.05
+     ],
+     "color": "metal",
+     "finish": "aluminium-alloy",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 16,
+      "step": [
+       0.2,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.68,
+      0.52
+     ],
+     "size": [
+      3.24,
+      0.14,
+      0.06
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.68,
+      -0.52
+     ],
+     "size": [
+      3.24,
+      0.14,
+      0.06
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.62,
+      0.66,
+      0
+     ],
+     "size": [
+      0.04,
+      0.16,
+      1.1
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      1.62,
+      0.66,
+      0
+     ],
+     "size": [
+      0.04,
+      0.16,
+      1.1
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.755,
+      0.495
+     ],
+     "size": [
+      3.2,
+      0.012,
+      0.016
+     ],
+     "color": "ice",
+     "glow": 0.9
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.755,
+      -0.495
+     ],
+     "size": [
+      3.2,
+      0.012,
+      0.016
+     ],
+     "color": "ice",
+     "glow": 0.9
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "ride",
+      "label": "The suitcase rides the belt",
+      "type": "prismatic",
+      "axis": "x",
+      "at": [
+       0,
+       0.72,
+       0
+      ],
+      "min": -1,
+      "max": 0,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.36,
+         0.755,
+         0.13
+        ],
+        "size": [
+         0.035,
+         0.03,
+         0.035
+        ],
+        "color": "dark",
+        "finish": "gasket",
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ],
+        "repeat": {
+         "count": 2,
+         "step": [
+          0.72,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.36,
+         0.755,
+         -0.13
+        ],
+        "size": [
+         0.035,
+         0.03,
+         0.035
+        ],
+        "color": "dark",
+        "finish": "gasket",
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ],
+        "repeat": {
+         "count": 2,
+         "step": [
+          0.72,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.1,
+         0
+        ],
+        "size": [
+         0.9,
+         0.62,
+         0.34
+        ],
+        "color": "gold",
+        "finish": "gloss"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.33,
+         1.1,
+         0.172
+        ],
+        "size": [
+         0.018,
+         0.52,
+         0.01
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "dark",
+          0.22
+         ]
+        },
+        "finish": "gloss",
+        "repeat": {
+         "count": 7,
+         "step": [
+          0.11,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.33,
+         1.1,
+         -0.172
+        ],
+        "size": [
+         0.018,
+         0.52,
+         0.01
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "dark",
+          0.22
+         ]
+        },
+        "finish": "gloss",
+        "repeat": {
+         "count": 7,
+         "step": [
+          0.11,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.08,
+         0
+        ],
+        "size": [
+         0.912,
+         0.08,
+         0.352
+        ],
+        "color": {
+         "mix": [
+          "dark",
+          "blue",
+          0.3
+         ]
+        },
+        "finish": "matte"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.47,
+         0
+        ],
+        "size": [
+         0.26,
+         0.035,
+         0.06
+        ],
+        "color": "dark",
+        "finish": "gasket"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.11,
+         1.44,
+         0
+        ],
+        "size": [
+         0.035,
+         0.06,
+         0.05
+        ],
+        "color": "dark",
+        "finish": "gasket",
+        "repeat": {
+         "count": 2,
+         "step": [
+          0.22,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.465,
+         1.12,
+         0
+        ],
+        "size": [
+         0.03,
+         0.2,
+         0.1
+        ],
+        "color": "dark",
+        "finish": "gasket"
+       }
+      ]
+     },
+     {
+      "id": "swing",
+      "label": "The tag swings from the handle",
+      "type": "revolute",
+      "parent": "ride",
+      "axis": "z",
+      "at": [
+       0.15,
+       1.43,
+       0.19
+      ],
+      "min": -20,
+      "max": 20,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.15,
+         1.4,
+         0.19
+        ],
+        "size": [
+         0.008,
+         0.06,
+         0.008
+        ],
+        "color": "white",
+        "finish": "matte"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.15,
+         1.22,
+         0.19
+        ],
+        "size": [
+         0.09,
+         0.32,
+         0.008
+        ],
+        "color": "white",
+        "finish": "ceramic-white"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.15,
+         1.31,
+         0.1955
+        ],
+        "size": [
+         0.09,
+         0.03,
+         0.004
+        ],
+        "color": "orchid",
+        "finish": "enamel",
+        "repeat": {
+         "count": 2,
+         "step": [
+          0,
+          -0.16,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.15,
+         1.24,
+         0.1955
+        ],
+        "size": [
+         0.06,
+         0.008,
+         0.004
+        ],
+        "color": "slate",
+        "finish": "matte",
+        "repeat": {
+         "count": 3,
+         "step": [
+          0,
+          -0.03,
+          0
+         ]
+        }
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Rides in to its stop, the tag swinging",
+      "seconds": 3,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "ride": -1,
+         "swing": 0
+        }
+       },
+       {
+        "at": 0.12,
+        "joints": {
+         "ride": -0.94,
+         "swing": 12
+        }
+       },
+       {
+        "at": 0.35,
+        "joints": {
+         "ride": -0.6,
+         "swing": 5
+        }
+       },
+       {
+        "at": 0.62,
+        "joints": {
+         "ride": -0.15,
+         "swing": 3
+        }
+       },
+       {
+        "at": 0.72,
+        "joints": {
+         "ride": 0,
+         "swing": -12
+        }
+       },
+       {
+        "at": 0.82,
+        "joints": {
+         "ride": 0,
+         "swing": 7
+        }
+       },
+       {
+        "at": 0.91,
+        "joints": {
+         "ride": 0,
+         "swing": -3
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "ride": 0,
+         "swing": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "fg-ready-gate": {
+   "label": "Ready gate over a roller belt",
+   "meaning": "The packing line's ready gate, the rule's conclusion: its sign turns from red to green and its two barred leaves swing open, letting the belt run through.",
+   "labelHeight": 3.05,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0.42,
+      0.015,
+      -1.35
+     ],
+     "size": [
+      0.14,
+      0.03,
+      0.14
+     ],
+     "color": "shadow",
+     "finish": "gasket",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0,
+       0,
+       2.5
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.42,
+      0.015,
+      -1.35
+     ],
+     "size": [
+      0.14,
+      0.03,
+      0.14
+     ],
+     "color": "shadow",
+     "finish": "gasket",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0,
+       0,
+       2.5
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.42,
+      0.31,
+      -1.35
+     ],
+     "size": [
+      0.08,
+      0.58,
+      0.08
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0,
+       0,
+       2.5
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.42,
+      0.31,
+      -1.35
+     ],
+     "size": [
+      0.08,
+      0.58,
+      0.08
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0,
+       0,
+       2.5
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.42,
+      0.2,
+      -0.1
+     ],
+     "size": [
+      0.04,
+      0.04,
+      2.5
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.42,
+      0.2,
+      -0.1
+     ],
+     "size": [
+      0.04,
+      0.04,
+      2.5
+     ],
+     "color": "slate",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.6,
+      -0.1
+     ],
+     "size": [
+      0.96,
+      0.06,
+      3
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.67,
+      -1.5
+     ],
+     "size": [
+      0.05,
+      0.98,
+      0.05
+     ],
+     "color": "metal",
+     "finish": "aluminium-alloy",
+     "rotate": [
+      0,
+      0,
+      1.5708
+     ],
+     "repeat": {
+      "count": 15,
+      "step": [
+       0,
+       0,
+       0.2
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.52,
+      0.68,
+      -0.1
+     ],
+     "size": [
+      0.06,
+      0.14,
+      3.04
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.52,
+      0.68,
+      -0.1
+     ],
+     "size": [
+      0.06,
+      0.14,
+      3.04
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.66,
+      -1.62
+     ],
+     "size": [
+      1.1,
+      0.16,
+      0.04
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.66,
+      1.42
+     ],
+     "size": [
+      1.1,
+      0.16,
+      0.04
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.86,
+      1.15,
+      0
+     ],
+     "size": [
+      0.2,
+      2.3,
+      0.24
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.86,
+      1.15,
+      0
+     ],
+     "size": [
+      0.2,
+      2.3,
+      0.24
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.38,
+      0
+     ],
+     "size": [
+      2.1,
+      0.2,
+      0.28
+     ],
+     "color": "metal",
+     "finish": "brushed-housing"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.22,
+      0.6,
+      0
+     ],
+     "size": [
+      0.44,
+      1.2,
+      0.5
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      1.22,
+      0.6,
+      0
+     ],
+     "size": [
+      0.44,
+      1.2,
+      0.5
+     ],
+     "color": "dark",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.3,
+      2.51,
+      0
+     ],
+     "size": [
+      0.04,
+      0.06,
+      0.04
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.6,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.66,
+      0
+     ],
+     "size": [
+      1,
+      0.34,
+      0.1
+     ],
+     "color": "dark",
+     "finish": "bezel"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "red",
+      "label": "Not ready: the sign and strips red",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         2.66,
+         0.052
+        ],
+        "size": [
+         0.94,
+         0.28,
+         0.004
+        ],
+        "color": {
+         "mix": [
+          "dark",
+          "stop",
+          0.35
+         ]
+        },
+        "glow": 0.5
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.755,
+         1.15,
+         0
+        ],
+        "size": [
+         0.012,
+         1.9,
+         0.05
+        ],
+        "color": "stop",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.755,
+         1.15,
+         0
+        ],
+        "size": [
+         0.012,
+         1.9,
+         0.05
+        ],
+        "color": "stop",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -1.22,
+         0.95,
+         0.255
+        ],
+        "size": [
+         0.16,
+         0.05,
+         0.01
+        ],
+        "color": "stop",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         1.22,
+         0.95,
+         0.255
+        ],
+        "size": [
+         0.16,
+         0.05,
+         0.01
+        ],
+        "color": "stop",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         2.66,
+         0.056
+        ],
+        "size": [
+         0.34,
+         0.06,
+         0.008
+        ],
+        "color": "stop",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "green",
+      "label": "Ready: the sign lit green",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         2.66,
+         0.052
+        ],
+        "size": [
+         0.94,
+         0.28,
+         0.004
+        ],
+        "color": {
+         "mix": [
+          "dark",
+          "ok",
+          0.35
+         ]
+        },
+        "glow": 0.5
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.755,
+         1.15,
+         0
+        ],
+        "size": [
+         0.012,
+         1.9,
+         0.05
+        ],
+        "color": "ok",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.755,
+         1.15,
+         0
+        ],
+        "size": [
+         0.012,
+         1.9,
+         0.05
+        ],
+        "color": "ok",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -1.22,
+         0.95,
+         0.255
+        ],
+        "size": [
+         0.16,
+         0.05,
+         0.01
+        ],
+        "color": "ok",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         1.22,
+         0.95,
+         0.255
+        ],
+        "size": [
+         0.16,
+         0.05,
+         0.01
+        ],
+        "color": "ok",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.495,
+         0.755,
+         -0.1
+        ],
+        "size": [
+         0.016,
+         0.012,
+         3
+        ],
+        "color": "ok",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.495,
+         0.755,
+         -0.1
+        ],
+        "size": [
+         0.016,
+         0.012,
+         3
+        ],
+        "color": "ok",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.07,
+         2.63,
+         0.056
+        ],
+        "size": [
+         0.13,
+         0.04,
+         0.008
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         0,
+         -0.8
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.045,
+         2.665,
+         0.056
+        ],
+        "size": [
+         0.25,
+         0.04,
+         0.008
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         0,
+         0.85
+        ]
+       }
+      ]
+     },
+     {
+      "id": "left",
+      "label": "The left leaf swings open",
+      "type": "revolute",
+      "axis": "y",
+      "at": [
+       -0.75,
+       1.45,
+       0.13
+      ],
+      "min": -80,
+      "max": 0,
+      "home": -75,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.7448,
+         1.45,
+         0.1493
+        ],
+        "size": [
+         0.04,
+         1.3,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         -1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.5637,
+         1.45,
+         0.8255
+        ],
+        "size": [
+         0.04,
+         1.3,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         -1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.6542,
+         2.08,
+         0.4874
+        ],
+        "size": [
+         0.74,
+         0.04,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         -1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.6542,
+         0.82,
+         0.4874
+        ],
+        "size": [
+         0.74,
+         0.04,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         -1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.6542,
+         1.45,
+         0.4874
+        ],
+        "size": [
+         0.74,
+         0.03,
+         0.03
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         -1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.7241,
+         1.45,
+         0.2266
+        ],
+        "size": [
+         0.012,
+         1.22,
+         0.012
+        ],
+        "color": "ok",
+        "glow": 0.55,
+        "repeat": {
+         "count": 7,
+         "step": [
+          0.0233,
+          0,
+          0.0869
+         ]
+        },
+        "rotate": [
+         0,
+         -1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.6784,
+         2.1,
+         0.4939
+        ],
+        "size": [
+         0.74,
+         0.012,
+         0.012
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         -1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.6784,
+         0.8,
+         0.4939
+        ],
+        "size": [
+         0.74,
+         0.012,
+         0.012
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         -1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.5878,
+         1.45,
+         0.8319
+        ],
+        "size": [
+         0.012,
+         1.3,
+         0.012
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         -1.309,
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "right",
+      "label": "The right leaf swings open",
+      "type": "revolute",
+      "axis": "y",
+      "at": [
+       0.75,
+       1.45,
+       0.13
+      ],
+      "min": 0,
+      "max": 80,
+      "home": 75,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.7448,
+         1.45,
+         0.1493
+        ],
+        "size": [
+         0.04,
+         1.3,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.5637,
+         1.45,
+         0.8255
+        ],
+        "size": [
+         0.04,
+         1.3,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.6542,
+         2.08,
+         0.4874
+        ],
+        "size": [
+         0.74,
+         0.04,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.6542,
+         0.82,
+         0.4874
+        ],
+        "size": [
+         0.74,
+         0.04,
+         0.04
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.6542,
+         1.45,
+         0.4874
+        ],
+        "size": [
+         0.74,
+         0.03,
+         0.03
+        ],
+        "color": "metal",
+        "finish": "machined-aluminium",
+        "rotate": [
+         0,
+         1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.7241,
+         1.45,
+         0.2266
+        ],
+        "size": [
+         0.012,
+         1.22,
+         0.012
+        ],
+        "color": "ok",
+        "glow": 0.55,
+        "repeat": {
+         "count": 7,
+         "step": [
+          -0.0233,
+          0,
+          0.0869
+         ]
+        },
+        "rotate": [
+         0,
+         1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.6784,
+         2.1,
+         0.4939
+        ],
+        "size": [
+         0.74,
+         0.012,
+         0.012
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.6784,
+         0.8,
+         0.4939
+        ],
+        "size": [
+         0.74,
+         0.012,
+         0.012
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         1.309,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.5878,
+         1.45,
+         0.8319
+        ],
+        "size": [
+         0.012,
+         1.3,
+         0.012
+        ],
+        "color": "ok",
+        "glow": 1,
+        "rotate": [
+         0,
+         1.309,
+         0
+        ]
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Turns green and swings open",
+      "seconds": 3.4,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "red": 1,
+         "green": 0,
+         "left": 0,
+         "right": 0
+        }
+       },
+       {
+        "at": 0.18,
+        "joints": {
+         "red": 1,
+         "green": 0,
+         "left": 0,
+         "right": 0
+        }
+       },
+       {
+        "at": 0.26,
+        "joints": {
+         "red": 0.4,
+         "green": 0.55,
+         "left": 0,
+         "right": 0
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "red": 0.5,
+         "green": 0.2,
+         "left": 0,
+         "right": 0
+        }
+       },
+       {
+        "at": 0.36,
+        "joints": {
+         "red": 0,
+         "green": 1,
+         "left": 0,
+         "right": 0
+        }
+       },
+       {
+        "at": 0.44,
+        "joints": {
+         "red": 0,
+         "green": 1,
+         "left": -3,
+         "right": 3
+        }
+       },
+       {
+        "at": 0.78,
+        "joints": {
+         "red": 0,
+         "green": 1,
+         "left": -80,
+         "right": 80
+        }
+       },
+       {
+        "at": 0.88,
+        "joints": {
+         "red": 0,
+         "green": 1,
+         "left": -72,
+         "right": 72
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "red": 0,
+         "green": 1,
+         "left": -75,
+         "right": 75
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

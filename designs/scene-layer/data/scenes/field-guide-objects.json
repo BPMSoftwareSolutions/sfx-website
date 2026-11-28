@@ -1,0 +1,24 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "field-guide-objects",
+ "title": "The AI Techniques field guide's objects, in 3D",
+ "about": "The field guide's objects made into 3D objects for world scenes, each wearing the layer's physical finishes and acting out what it does: a suitcase riding its roller belt, and the ready gate turning green and swinging open.",
+ "source": {
+  "description": "The objects of the AI Techniques field guide's illustrated posters (designs/infographic-layer/data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters), made from their moving props (designs/infographic-layer/data/types/prop-baggage-belt.json and prop-ready-gate.json): the first two, for the owner to try before the rest are made."
+ },
+ "objects": ["studio-floor", "fg-baggage-belt", "fg-ready-gate"],
+ "lighting": {"direction": [-2, 1.6, 1.6], "ambient": 0.36, "diffuse": 0.72, "exposure": 1.22, "shadow": {"size": 1024, "softness": 0, "bias": 0.0008, "strength": 0.7}, "fill": {"direction": [0.4, 0.45, 1], "color": "#e2e9f1", "intensity": 1.15}},
+ "background": "#030409",
+ "views": [{"id": "close", "tilt": 66, "azimuth": -18}],
+ "things": [
+  {"id": "floor", "object": "studio-floor", "at": [0, 0, 0], "ground": true},
+  {"id": "belt", "object": "fg-baggage-belt", "at": [-2.4, 0, 0], "label": "Suitcase on a roller belt"},
+  {"id": "gate", "object": "fg-ready-gate", "at": [2.2, 0, 0], "label": "Ready gate"}
+ ],
+ "time": {"seconds": 8, "loop": true, "autoplay": true},
+ "tracks": [
+  {"act": "belt", "action": "run", "start": 0.5, "repeat": "loop"},
+  {"act": "gate", "action": "run", "start": 0.8, "repeat": "loop"}
+ ],
+ "camera": {"view": "close", "frame": ["belt", "gate"]}
+}

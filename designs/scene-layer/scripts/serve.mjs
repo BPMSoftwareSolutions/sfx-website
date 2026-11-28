@@ -26,8 +26,8 @@ import { galleryId, galleryOf, kindsOf } from './gallery.mjs';
 const TYPES = { '.glb': 'model/gltf-binary', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.wav': 'audio/wav' };
 /** The files served as they are: the app's public folder, the layer's runtime and its time, its stylesheet, and the spoken clips (only the clips, never
  * their list), from the folder the layer's data names. */
-const STATIC = () => {
-  const voice = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/layer.json'), 'utf8')).voice?.dir ?? 'voice';
+/** @param {string} voice */
+const STATIC = (voice) => {
   return [
     { prefix: '/public/', dir: path.join(ROOT, 'public'), only: null, ext: null },
     { prefix: `${BASE}scripts/`, dir: path.join(DESIGN, 'scripts'), only: ['scene.js', 'timeline.js', 'solid-engine.js'], ext: null },
@@ -85,7 +85,9 @@ function answer(req, res) {
   }
   // A solid's model, by digest, as the Craft suite retains it (data/layer.json solid.models): only a model its catalog lists, only bytes that are
   // binary glTF and what their digest says.
-  const solid = loadLayer().layer.solid;
+  // Static assets need the live path settings only. Standing every scene model here repeats the page build for each mesh, font and script.
+  const settings = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/layer.json'), 'utf8'));
+  const solid = settings.solid;
   if (solid && p.startsWith(solid.models.path)) {
     const [, digest] = /^([a-f0-9]{64})\.glb$/.exec(p.slice(solid.models.path.length)) ?? [];
     return digest ? sendRetained(req, res, TYPES['.glb'], modelBytes(solid, digest)) : send(res, 404, 'text/plain; charset=utf-8', 'not found');
@@ -100,7 +102,7 @@ function answer(req, res) {
     const found = problems(L, id);
     return found.length ? send(res, 422, HTML, refusedOf(L, id, found)) : send(res, 200, HTML, pageOf(L, id));
   }
-  for (const s of STATIC()) {
+  for (const s of STATIC(settings.voice?.dir ?? 'voice')) {
     if (!p.startsWith(s.prefix)) continue;
     const rel = p.slice(s.prefix.length), file = path.resolve(s.dir, rel);
     if ((s.only && !s.only.includes(rel)) || (s.ext && path.extname(file) !== s.ext) || !file.startsWith(s.dir + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) break;

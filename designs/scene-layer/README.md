@@ -388,37 +388,34 @@ The owner, 2026-11-28, on the infographic layer's *Architectural sovereignty* po
 
 The camera opens outside a Mars station. A service manipulator bolts to the circular end of a pressure vessel. Its probe reaches a plumbed inspection fitting on the same bulkhead. Docked modules, their connecting passages, coolant pipes and hinged photovoltaic wings establish the rest of the station. Drag to orbit the fitting or press Play to follow the work. [Open the world](http://127.0.0.1:4180/designs/scene-layer/scenes/sovereignty-world)
 
-The first two subjects for visual review are Mars and the arm. The globe uses the Viking global color mosaic. The arm uses UR5e link geometry, with an inspection tool on its wrist. Both are rigged models. The other poster subjects still use the earlier object designs. [Viking mosaic](https://www.mars.asu.edu/data/mdim_color/) · [UR5e model and license](https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e)
+Mars uses the Viking color mosaic. Both service manipulators use articulated UR5e link geometry with an inspection probe. The remaining 22 poster subjects have duties aboard the station or its relay. The equipment is independently modeled and can be inspected from any angle. [Viking mosaic](https://www.mars.asu.edu/data/mdim_color/) · [UR5e geometry and license](https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e)
 
-| The poster's | In the world |
+| Poster subjects | Installation and operation |
 |---|---|
-| The four sources | a coding workstation, agent robot, service manipulator and churn indicator along the service modules |
-| The durable thing | the core at the centre: a hex plinth, a cage of glowing rings round the capability's meaning (the brain art), rings that turn, the shield crest |
-| Replaceable providers | provider modules docked round the core, and a fourth standing by |
-| Governed execution | a gate the work passes: its gear turns and its curtain flashes to admit; its bar drops and its lamp turns red to refuse |
-| Portable projection | a globe that turns and sends its wave to six sites |
-| Signal 1 | OpenAI's mark and the coding environment's cube on two pillars, the chain of their relationship between them |
-| Signal 2 | a lab bench, the agent's model as a glowing chip, an industrial arm and a production line |
-| Signal 3 | a coding agent's terminal, a warning beacon, a real system's rack, an intruder, and the evidence archive by the gate |
+| Code tile, agent tile, churn tile | The service-bay console releases a patch. A captive crawler follows the weld with its probe. A copper changeover blade switches the supply feed. |
+| Brain, checked shield | A read head traverses the reference memory. A separate verifier drives a seal into its keeper. The definition stays aboard during a supplier change. |
+| Provider layers | Four compute cartridges carry their own identities. The active cartridge unlatches and drives along the exchange rack to the parking socket. The reserve enters the vacated socket and latches. |
+| Geared shield | A two-pole contactor switches the actuator bus. Admission closes the contacts for the pulse. Refusal trips the red flag with both contacts open, and the adjacent recorder indexes a receipt. |
+| Starfield, satellite, globe | The optical star tracker acquires a guide field, the communications dish steers the beam, and a free-flying relay carries the downlink in Mars orbit. |
+| Earth horizon, world map | The outboard communications bulkhead displays an archived Earth-orbit frame and its ground contact. The handoff changes the selected site from Goldstone to Madrid. The monitor plays a NASA archive frame. The map uses Natural Earth coastlines. [NASA STS-114 frame S114-E-6076](https://images.nasa.gov/details/s114e6076) · [Natural Earth land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) |
+| Model medallion, broken link, environment cube | The model interface and coding endpoint share a keyed umbilical on the lab hull. Its plug withdraws when upstream access ends. The endpoint displays the outcome of the supplier choice. |
+| Flask, AI chip, conveyor | A captive carousel indexes a sealed cell under an optical reader. The controller samples it using a calibration shutter. After admission, the manufacturing arm inspects its fitting and the rack-mounted shuttle carries its clamped sample to the end stop. |
+| Terminal, warning, server, intruder | The maintenance terminal submits a request and the amber reflector sweeps. On the ungoverned path, the foreign service tap seats and the flight rack trips. On the governed path, the rack stays nominal. |
 
-**Six chapters and two choices**, 116 seconds laid out and 92 on any path. The four sources' work joins at the core, and the providers serve it through the gate to the globe and its sites. Then the signals:
-- **The model's owner ends the coding environment's access. What is the coding capability bound to?** To today's implementation: the chain breaks, provider 1 goes dark, the coding environment fades, and work continuing falls to 64 %. To its meaning: provider 1 goes dark and leaves, provider 4 docks in its place and lights, the work goes on through it, and the coding environment is served again from the core: 100 %.
-- **Signal 2** sends the chip's physical effect through the same gate before the probe inspects the fitting and the line runs.
-- **A coding agent's output tries to act on a real system. How does it run?** Ungoverned: the rack's lamps turn red and the intruder's eyes ignite. Governed: the gate refuses it, and the refusal goes to the evidence archive.
-- **The implication**: own the meaning, swap providers, project anywhere, with the poster's closing line.
+The six destinations of a projected command operate different hardware. The coolant valve meters a return, radiator vanes expose cooling fins, a survey camera slews, an array regulator switches a solar string, the momentum wheel spins and the optical terminal points its apertures. The hull carries the service plumbing, cable trays, connector blocks and thermal enclosures between the instruments.
 
-The readout (*The capability · simulated*) shows work continuing, effects admitted under policy, unsafe effects refused and systems an intruder reached. The scene's rules hold the three counts rising on every path. The camera holds each chapter's part of the station; the Top, Tilted, Zoom and Fit controls, Previous and Next, and picking a thing for its card are the layer's own.
+Six chapters span 116 authored seconds and 92 seconds on each chosen path. At the first choice, binding to the supplier leaves the endpoint without a provider and continuity falls to 64%. Binding to the capability allows the replacement to serve at 100%. At the second choice, ungoverned execution reaches one system. Governed execution records one refusal and reaches zero systems. These values come from the design timeline.
 
-The placements, timeline and two choices live in `data/scenes/sovereignty-world.json`. The mounted instruments reference their host modules. The arm, planet, vessel and wing use the part and rig grammar in `data/objects/orbital-hardware.json`. The earlier poster objects come from `data/objects/sovereignty-{hub,sources,signals}.json`, the conveyor and the evidence archive.
+The placements, choices and instrument readouts live in `data/scenes/sovereignty-world.json`. The original orbital hardware and new instrument types live in `data/objects/orbital-hardware.json` and `data/objects/station-instruments.json`. The shared instrument model is built by `data/models/sources/orbital-instruments.py`. Its `--check` mode rebuilds the model and compares its bytes with the retained GLB. The asset generator's header lists its dependencies and offline input option.
 
 **Model surfaces and lighting**
 
 The design player resolves a solid from the Craft catalog or from `solid.imports` in `data/layer.json`. An imported model declares its source, credit and SHA-256. Each GLB is served locally by digest and shared across placements. The player loads its geometry and decodes embedded textures before playback. The WebGL material reads base color in sRGB, tangent-space normals from the normal map, roughness from green and metalness from blue in the glTF packed material texture. The software fallback draws the solid geometry in its base color.
 
-A scene can declare its background, key direction, fill light exposure and shadow properties. Mars and the station share the key light. The thermal blankets, service fitting and solar wings have their own surface materials. The station geometry, color mosaic and robot geometry total about 5.0 MB across three cached models.
+A scene can declare its background, key direction, fill light exposure and shadow properties. Mars and the station share the key light. The thermal blankets, service fitting and solar wings have their own surface materials. The station loads four local models, shared across all placements. The instrument library includes the material maps, markings, archive frame and ground map in its GLB.
 
 - **A light joint on any object.** The relief's `light` joint (a lamp turning on, a mark popping in) now serves any type. The shipped rig rules know only joints that turn or slide, so the layer's checker (`scripts/layer.mjs` `rigProblems`) holds a light as a joint that stays where it is: its parts touch what they ride on, and its range, home and keys sit within 0 to 1. Before this the checker threw on any type with one.
-- **Product marks.** The infographic layer's ecosystem catalog (`designs/infographic-layer/data/ecosystem.json`) is among the catalogs scenes bind from, so a scene stands a product by its own mark, as the world stands OpenAI's.
+- **Product marks.** The infographic layer's ecosystem catalog (`designs/infographic-layer/data/ecosystem.json`) is among the catalogs scenes bind from, so a scene can stand a product by its own mark.
 
 **What this design draws, and what the build needs.** The readout's values are drawn for this design. A world of a situation stands the run of a model ([the rule](../../docs/contract-driven-spatial.md#a-scene-of-a-situation-stands-the-situations-counts)), and the simulation engine (`public/js/simulation-model.js`) cannot yet move an item to another member of a population when its own stops answering. “Swap providers without losing continuity” is that move. When the owner approves this world, the build will:
 1. add it to the engine and its model contract: a call whose callee fails over to the next live member;
@@ -444,9 +441,24 @@ The station and the arm are models whose bodies carry physical materials (base c
 - The neon edge strips became physical trims: machined aluminium, a gloss bezel, violet anodizing.
 - The desk is powder-coated, with a ceramic worktop and rubber keys. The robot has a ceramic shell, aluminium limbs, graphite joints and a gloss visor.
 - Only what really gives light still glows. The monitor is a dark editor screen that brightens as the typing runs; the robot's eyes are small lenses in dark rims; its badge, mouth and antenna tip are dimmed indicators.
-- [The objects, up close](http://127.0.0.1:4180/designs/scene-layer/scenes/sovereignty-objects) (`data/scenes/sovereignty-objects.json`) stands the two beside the service arm, with the rack and the gate as they were for comparison. The same two stand in [the world](http://127.0.0.1:4180/designs/scene-layer/scenes/sovereignty-world).
 
-**Next, on the owner's word:** the other seventeen objects wear finishes the same way, as data in `scripts/sovereignty-objects.mjs`, and the review scene stands them.
+**Then the other seventeen.** The owner, 2026-11-28: “yes, do the other seventeen.” One rule dresses them (`dress()` in `scripts/sovereignty-objects.mjs`):
+- A part that names a finish keeps it.
+- A small lamp or bead that gives light keeps its glow, and so does every part of a light joint, since its value is how much light it gives.
+- Any other glowing part was the neon edge recipe, so it becomes a physical trim: bright aluminium for a pale tone, and anodizing in its own tone for the others.
+- Every other part wears its colour's finish: powder coat for dark, graphite for slate, machined aluminium for metal, ceramic for white, gasket for a shadow, amber anodizing for gold, solar glass for blue, gloss for a mix, and enamel for a tone.
+- A type's own choices come first:
+  - the core's meaning cluster and the globe's wave stay light, and so do the beacon's beams;
+  - the globe itself is glass;
+  - the terminal's keys are rubber;
+  - the intruder's cloak is matte.
+- Each provider's neon edges became violet trims and an LED bar per plate, which is what lights as it serves.
+
+The library gained gloss and matte in a part's own tone, and solar glass.
+
+**A scene dresses a shared type with `wears`** (`contracts/scene.draft.schema.json`): a thing names a finish for each colour its type paints, and a part of that colour that gives no light and names no finish wears it. So the world dressed its conveyor (the business world's) and its evidence archive (the app's) without changing either; every other scene keeps them as they are. `scripts/layer.mjs` holds each finish to the library and each colour to one the type paints.
+
+[The objects, up close](http://127.0.0.1:4180/designs/scene-layer/scenes/sovereignty-objects) (`data/scenes/sovereignty-objects.json`) stands all nineteen and the service arm on seven station modules. The camera holds each module's objects in turn, six seconds apiece.
 
 **What it costs:** 8 grain maps, 190 KB, cached by digest; a page loads only the grains its parts wear. A finished part reads each of its two maps three times per pixel. There are no estate reads or runs.
 

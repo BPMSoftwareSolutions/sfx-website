@@ -18,6 +18,12 @@
           "credit": "ROS Industrial Consortium, BSD-3-Clause. Meshes adapted from MuJoCo Menagerie with an inspection tool.",
           "source": "https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e"
         },
+        "orbital-instruments": {
+          "sha256": "b65ddcc8456157b48845c7c7c49ad88ea339b15c95db0b78a24d18af96450da1",
+          "credit": "Station instrument library. Earth image S114-E-6076, NASA. Coastlines from Natural Earth, public domain.",
+          "source": "NASA Image and Video Library (S114-E-6076) and Natural Earth 1:110m land, embedded on instrument screens",
+          "generator": "orbital-instruments.py"
+        },
         "orbital-service-hardware": {
           "sha256": "9cecd28e75d3fc9855c6aab850727cc90fe211749b5760ebffb2e199fa4067a5",
           "credit": "Original station pressure shells, thermal blankets, photovoltaic strings and inspection fixture.",
