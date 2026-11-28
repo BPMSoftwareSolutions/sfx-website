@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/settings/v1.json",
+  "title": "Local video production policy",
+  "type": "object", "additionalProperties": false,
+  "required": ["$schema","segmentSeconds","audio","captions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "segmentSeconds": { "type": "integer", "minimum": 1 },
+    "audio": {
+      "type": "object", "additionalProperties": false, "required": ["peakDb","rangeLu"],
+      "properties": { "peakDb": { "type": "number", "minimum": -9, "maximum": 0 }, "rangeLu": { "type": "number", "minimum": 1, "maximum": 50 } }
+    },
+    "captions": {
+      "type": "object", "additionalProperties": false, "required": ["lineWidth","pauseSeconds","silenceDb"],
+      "properties": { "lineWidth": { "type": "integer", "minimum": 1 }, "pauseSeconds": { "type": "number", "exclusiveMinimum": 0 }, "silenceDb": { "type": "number", "maximum": 0 } }
+    }
+  }
+}

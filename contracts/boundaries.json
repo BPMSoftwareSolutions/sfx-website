@@ -2,6 +2,38 @@
   "$schema": "editor/boundaries.schema.json",
   "boundaries": [
     {
+      "id": "video-production",
+      "from": "content",
+      "to": "generator",
+      "carries": "Film editions and encoding profiles guide local scene capture. A validated receipt identifies the rendered media, input digest and tool versions.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/video/settings/v1.json",
+          "enforcedBy": ["manifest-source", "editor-bundle", "runtime-data", "tool-validator"]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/video/production/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/video/profile/v1.json",
+          "enforcedBy": [
+            "tool-validator",
+            "manifest-source"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/video/receipt/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        }
+      ]
+    },
+    {
       "id": "sfx-api-foundation",
       "from": "server",
       "to": "sfx-api",

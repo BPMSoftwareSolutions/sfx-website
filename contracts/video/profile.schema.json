@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/profile/v1.json",
+  "title": "Video delivery profile",
+  "type": "object", "additionalProperties": false,
+  "required": ["container", "width", "height", "fps", "captureCodec", "videoBitrate", "audioBitrate"],
+  "properties": {
+    "container": { "enum": ["mp4", "webm"] },
+    "width": { "type": "integer", "minimum": 2, "multipleOf": 2 },
+    "height": { "type": "integer", "minimum": 2, "multipleOf": 2 },
+    "fps": { "type": "integer", "minimum": 1 },
+    "captureCodec": { "type": "string", "pattern": "^avc1\\.64[0-9a-fA-F]{4}$", "description": "H.264 High profile and level requested from the browser encoder." },
+    "videoBitrate": { "type": "integer", "minimum": 1 },
+    "audioBitrate": { "type": "integer", "minimum": 1 }
+  }
+}

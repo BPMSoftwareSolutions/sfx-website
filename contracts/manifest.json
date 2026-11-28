@@ -2,6 +2,23 @@
   "$schema": "./manifest.schema.json",
   "sources": [
     {
+      "schema": "https://www.sidefx.io/contracts/video/settings/v1.json",
+      "file": "src/policy/video-production.json",
+      "description": "Audio mastering, subtitle timing and checkpoint policy for the local film producer."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/video/profile/v1.json",
+      "dir": "scripts/video/profiles",
+      "match": "^[a-z][a-z0-9-]*\\.json$",
+      "description": "Repository video production profiles validated before rendering."
+    },
+    {
+      "schema": "https://www.sidefx.io/contracts/video/production/v1.json",
+      "dir": "scripts/video/productions",
+      "match": "^[a-z][a-z0-9-]*\\.json$",
+      "description": "Repository video production productions validated before rendering."
+    },
+    {
       "schema": "https://www.sidefx.io/contracts/architecture/sfx-api-boundary/v1.json",
       "module": "scripts/contracts/sources/sfx-api-boundary.mjs",
       "export": "shippedSurface",
@@ -3801,6 +3818,14 @@
       },
       "out": "src/generated/flight.js",
       "description": "The flight foundation: the invariant, the mission (variability), the composed plan and its projection into the existing estate recording format (src/lib/flight.js composeFlight)."
+    },
+    {
+      "from": {
+        "dir": "contracts/video",
+        "suffix": ".schema.json"
+      },
+      "out": "scripts/video/generated/video.js",
+      "description": "Compiled production, delivery profile and output receipt contracts for the offline video tool."
     }
   ],
   "tokens": [

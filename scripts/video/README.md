@@ -1,0 +1,50 @@
+# Spatial video production
+
+A production names a source scene and its editions. Each edition selects a delivery profile and makes its own editorial choices. The producer reads the registered contracts, resolves the scene, renders its WebGL canvas at the delivery dimensions, mixes the program, and publishes the verified media locally. The player controls never enter the encoder.
+
+## Run locally
+
+Use Node 20.11 or newer and install the repository's development dependencies with `npm ci`. The worker invokes Google Chrome with WebGL and H.264 WebCodecs, plus FFmpeg and ffprobe on PATH. A WebM profile needs an FFmpeg build with libvpx-vp9 and, for spoken editions, libopus. Set `CHROME` to select another Chrome executable. Spoken editions use the repository's pinned FilmCraft CLI. On macOS the Craft suite installs and verifies that dependency with the following command.
+
+```sh
+node designs/craft-suite/scripts/install.mjs filmcraft
+npm run video -- doctor --spoken
+```
+
+On another installation, point `FILMCRAFT_CLI` to FilmCraft of the same version. Install the chosen voice using FilmCraft's `tts.downloadVoices` command when using its natural voices. The CLI path and version pin come from the [Craft suite](../../designs/craft-suite/README.md). Chrome, the codecs and voice models are installed worker dependencies. The shot selection, camera, capture, retake, narration, packaging and verification tools are source in this repository.
+
+```sh
+npm run video -- check architectural-sovereignty
+npm run video -- scout architectural-sovereignty --edition full-film --at 69.8
+npm run video -- render architectural-sovereignty --edition full-film
+npm run video -- render architectural-sovereignty --edition inspection
+npm run video -- render architectural-sovereignty --edition governed-response --retake 87,88
+```
+
+Omit `--edition` to render all editions. A worker can take a single edition per invocation. An automation can pass a JSON file path in place of the production ID and use `npm run --silent video -- render ...` for one delivery directory per line on stdout. Progress goes to stderr. A validation, dependency, rendering or delivery failure exits nonzero. Use `--out DIR` for deliveries and `--work DIR` for reusable checkpoints. Both default under the repository's ignored `data/video/` directory. A scout produces full-resolution PNGs at the specified authored seconds without synthesizing speech.
+
+## Author an edition
+
+Start from the [station production](productions/architectural-sovereignty.json). The production, profile, policy and receipt schemas live in [contracts/video](../../contracts/video). Both the repository contract suite and the CLI validate production inputs. The resolved scene also passes the scene layer's schema, object references and rig checks before recording.
+
+| Choice | How the edition declares it |
+| --- | --- |
+| Framing and encoding | Name a [profile](profiles). Width and height set the native viewport, including portrait and square. FPS, bitrate, browser H.264 profile/level and delivery container are explicit. MP4 carries H.264/AAC and WebM carries VP9/Opus when audio is present. |
+| Story path | Use `range.from` and `range.to` on the source clock. The interval includes its start. In `choices`, map a choice ID to its option ID. Each unspecified choice shows all alternatives in authored order. Chapters, visuals, speech and subtitles use the resulting cut. |
+| Direction | Inherit the authored shots or supply the edition's shot track. Each timed shot names its objects and camera view. Set `zoom` and `endZoom` for a continuous move and `orbit` for degrees per second. Shots cut at their start and the scene's direction handles uncovered time. |
+| Scene | Select the source by ID. An edition can give it a title and exposure, or change an identified object's mount, position, facing and scale. Overrides apply to that export in memory. |
+| Narration | Choose `spoken` or `silent`. Spoken editions inherit the scene's dialogue and cast. An edition can override voice, pace and pitch, or supply its own timestamped `lines`. A line that starts within the selected footage plays in full. |
+| Captions | Choose a timed SRT sidecar or `none`. Speech timing, subtitle cues and camera timing share the edit. |
+| Audio and checkpoints | The [production policy](../../src/policy/video-production.json) holds checkpoint length, peak level, loudness range and caption segmentation. The existing [film settings](../../src/content/learning-world-film.json) supply the default narrator, voice gap, sample rate and target loudness. |
+
+The editorial regression checks run with `node --test scripts/video/production.test.mjs`. They exercise the scene clock across removed branches and both directions of a camera move.
+
+## Reuse, retake and delivery
+
+Speech is cached by the pinned voice tool, text, voice, pace and pitch. Each capture checkpoint starts on a keyframe and carries a digest. An interrupted worker can resume with the same work directory. An unreadable or corrupt checkpoint is recaptured. Picture reuse depends on the served scene and its asset digests, capture code, camera choices, actual timing, encoder configuration and browser. Editions that share those inputs can reuse frames when their packaging differs. A change to scene geometry or camera data invalidates the old picture.
+
+A targeted retake refreshes the checkpoints intersecting the authored interval. Other checkpoints can still be reused. Each worker builds in a private staging directory. It checks the codec, frame count, native dimensions, frame rate, audio and chapters, decodes the full delivery, and generates a shot contact sheet. It publishes the media, optional SRT, sheet and validated `receipt.json` together. The receipt records input identity, actual tool versions and SHA-256 for each delivered file.
+
+Deliveries live under `<out>/<production>/<edition>/<input-digest>/`. An identical invocation verifies the published hashes and returns the existing delivery. A requested retake of a published edition gets a separate delivery directory. Run `npm run video -- verify <delivery-directory>` to recheck its receipt, file digests and decoded streams. Render costs are local. Running these commands makes no external publication or estate admission.
+
+The current adapter films authored scene-layer timelines with optional speech. Simulation-model clocks and scene effect-track mixing are outside this adapter's supported inputs.

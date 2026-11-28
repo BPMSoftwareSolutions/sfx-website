@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/receipt/v1.json",
+  "title": "Verified local film delivery",
+  "type": "object", "additionalProperties": false,
+  "required": ["version", "production", "edition", "scene", "profile", "inputDigest", "frames", "seconds", "audio", "chapters", "tools", "files"],
+  "properties": {
+    "version": { "const": 1 }, "production": { "$ref": "#/$defs/id" }, "edition": { "$ref": "#/$defs/id" }, "scene": { "$ref": "#/$defs/id" },
+    "profile": { "$ref": "https://www.sidefx.io/contracts/video/profile/v1.json" }, "inputDigest": { "$ref": "#/$defs/digest" },
+    "frames": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "exclusiveMinimum": 0 }, "chapters": { "type": "integer", "minimum": 0 },
+    "audio": { "type": "boolean" },
+    "tools": { "type": "object", "additionalProperties": false, "required": ["chrome", "ffmpeg", "ffprobe", "node"], "properties": {
+      "chrome": { "type": "string" }, "ffmpeg": { "type": "string" }, "ffprobe": { "type": "string" }, "node": { "type": "string" }, "filmcraft": { "type": "string" }
+    } },
+    "files": { "type": "array", "minItems": 1, "x-uniqueBy": "name", "items": { "type": "object", "additionalProperties": false, "required": ["name","sha256"], "properties": {
+      "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.(mp4|webm|srt|jpg)$" }, "sha256": { "$ref": "#/$defs/digest" }
+    } } }
+  },
+  "$defs": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" } }
+}

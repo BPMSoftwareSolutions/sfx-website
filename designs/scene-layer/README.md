@@ -426,13 +426,13 @@ The design plays locally from its scene data.
 
 ### Export an authored scene for YouTube
 
-From the repository root, set `CHROME` and `FILMCRAFT_CLI` to their local executables, then run the following command with a fresh output name.
+The repository's [video producer](../../scripts/video/README.md) films the WebGL canvas at the edition's native dimensions. Timed shots can interpolate from `zoom` to `endZoom` while following their subjects. The [station production](../../scripts/video/productions/architectural-sovereignty.json) declares the complete YouTube film, a vertical inspection and a narrated branch cut.
 
 ```sh
-node designs/scene-layer/scripts/video.mjs sovereignty-world "$HOME/Movies/Architectural Sovereignty.mp4"
+npm run video -- render architectural-sovereignty --edition full-film
 ```
 
-The exporter films the WebGL canvas at 2560 × 1440 and 30 fps. Instrument displays stay in the picture. The MP4 includes chapter markers and narration. A separate English SRT supplies timed captions for YouTube. Each authored choice plays through its alternatives in order. The film gives each spoken line time to finish. The exporter uses Chrome WebCodecs for the picture and FFmpeg for audio and MP4 packaging. Pass `--work <dir>` to retain speech and picture checkpoints for a retry.
+The original `node designs/scene-layer/scripts/video.mjs <scene-id> <output.mp4>` command uses the same producer.
 
 ## Finishes: the station's surfaces on every part
 

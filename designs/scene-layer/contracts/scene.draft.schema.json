@@ -1367,6 +1367,10 @@
               "description": "How much closer than a frame of its things the camera comes (more than 1 closer, less than 1 wider). Absent: 1.",
               "exclusiveMinimum": 0
             },
+            "endZoom": {
+              "type": "number", "exclusiveMinimum": 0, "maximum": 5,
+              "description": "End magnification of a timed shot. The camera interpolates from zoom to endZoom on the shot clock."
+            },
             "orbit": {
               "type": "number",
               "minimum": -90,
@@ -1374,6 +1378,7 @@
               "description": "How fast the camera turns round its things while the shot holds, in degrees a second. Absent: still."
             }
           },
+          "dependentRequired": { "endZoom": ["seconds"] },
           "description": "The camera framing some things from a view: following a thing that moves, coming to them over its glide (or cutting), turning round them as it holds, until the next shot or its seconds run out. A fixed shot holds against the direction's rules. The person moving the camera takes over; Fit gives it back."
         }
       ]

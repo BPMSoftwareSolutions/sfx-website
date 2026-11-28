@@ -24,10 +24,10 @@ import { join } from 'node:path';
 const chromePath = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function launch({ webgl = false, args = [] } = {}) {
+export async function launch({ webgl = false, args = [], executable = chromePath } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'sp-chrome-'));
   const gpu = webgl ? ['--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu'];
-  const child = spawn(chromePath, ['--headless=new', ...gpu, ...args, '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+  const child = spawn(executable, ['--headless=new', ...gpu, ...args, '--hide-scrollbars', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
     '--allow-file-access-from-files', `--user-data-dir=${profile}`, '--remote-debugging-pipe', 'about:blank'], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
   const out = child.stdio[3], inn = child.stdio[4];
   let id = 0, buffer = '';

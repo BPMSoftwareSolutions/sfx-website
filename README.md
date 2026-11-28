@@ -13,6 +13,10 @@ Marketing site and lead-capture service for **SideFX — the product development
 
 [Retirement and private wealth integration workshop strategy](docs/retirement-wealth-workshop-strategy.md): researched curriculum, staged simulations, cloud labs and flight-based course delivery.
 
+## Video production
+
+Render an authored spatial scene with `npm run video -- render <production-id>`. Productions, format profiles, camera moves, narration and branch choices are configured in versioned JSON. The [video production guide](scripts/video/README.md) covers the local toolchain, camera scouting, batch workers and verified deliveries.
+
 ## Run locally
 
 Requires Node.js 20.11 or newer. Node 24 (the production runtime) is recommended.

@@ -1,0 +1,20 @@
+{
+  "version": 1, "id": "architectural-sovereignty", "scene": "sovereignty-world",
+  "editions": [
+    { "id": "full-film", "profile": "youtube-1440p", "narration": { "mode": "spoken" }, "captions": "srt" },
+    {
+      "id": "inspection", "profile": "vertical-hd", "range": { "from": 0, "to": 4 }, "narration": { "mode": "silent" }, "captions": "none",
+      "scene": { "title": "Inspection of the service fitting", "exposure": 1.16 },
+      "shots": [
+        { "start": 0, "seconds": 2, "shot": ["physical"], "view": "service", "zoom": 0.82, "endZoom": 1.06 },
+        { "start": 2, "seconds": 2, "shot": ["physical"], "view": "service", "zoom": 1.06, "endZoom": 0.82 }
+      ]
+    },
+    {
+      "id": "governed-response", "profile": "youtube-1440p", "range": { "from": 74, "to": 90.85 },
+      "choices": { "execution": "governed" },
+      "narration": { "mode": "spoken", "lines": [{ "start": 86, "say": "The contactor stays open. The station records the refused request." }] },
+      "captions": "srt"
+    }
+  ]
+}

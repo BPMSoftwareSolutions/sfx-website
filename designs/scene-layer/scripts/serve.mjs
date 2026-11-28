@@ -61,7 +61,7 @@ const sendFile = (req, res, file) => {
 };
 
 /** @param {http.IncomingMessage} req @param {http.ServerResponse} res */
-function answer(req, res) {
+function answer(req, res, productionScene) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain; charset=utf-8', 'GET only');
   let p;
   try { p = decodeURIComponent(new URL(req.url ?? '/', 'http://127.0.0.1').pathname); } catch { return send(res, 400, 'text/plain; charset=utf-8', 'bad address'); }
@@ -95,6 +95,7 @@ function answer(req, res) {
   if (p === FIGURES_PATH) return send(res, 200, HTML, figuresOf(loadLayer()));
   if (p.startsWith(`${BASE}scenes/`)) {
     const id = p.slice(`${BASE}scenes/`.length), L = loadLayer();
+    if (productionScene?.id === id) L.scenes[id] = productionScene;
     // A kind's gallery of figures is a scene built when it is asked for (scripts/gallery.mjs), held to every check a scene is.
     const gallery = kindsOf(L).find((k) => galleryId(k.kit) === id);
     if (gallery && !Object.hasOwn(L.scenes, id)) L.scenes[id] = galleryOf(L, gallery.kit);
@@ -112,9 +113,9 @@ function answer(req, res) {
 }
 
 /** A server on this machine, on a port (0: any free one). @param {number} port @returns {Promise<{url: string, close: () => Promise<void>}>} */
-export function start(port) {
+export function start(port, productionScene = null) {
   return new Promise((resolve, reject) => {
-    const server = http.createServer(answer);
+    const server = http.createServer((req, res) => answer(req, res, productionScene));
     server.on('error', reject);
     server.listen(port, '127.0.0.1', () => {
       const address = /** @type {import('node:net').AddressInfo} */ (server.address());

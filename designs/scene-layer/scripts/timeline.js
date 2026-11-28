@@ -210,6 +210,10 @@ function make(scene, settings) {
 			let shot = null;
 			for (const s of shots) if (s.q0 <= v + EPS && v < s.q1) shot = s;
 			const fromShot = shot ? { frame: shot.x.shot, view: shot.x.view, zoom: shot.x.zoom || 1, orbit: shot.x.orbit || 0, glide: shot.x.glide === undefined ? direction.glide : shot.x.glide, since: shot.q0, key: shot.key, front: null } : null;
+			if (shot && shot.x.endZoom !== undefined) {
+				const progress = Math.max(0, Math.min(1, (v - shot.q0) / (shot.q1 - shot.q0)));
+				fromShot.zoom += (shot.x.endZoom - fromShot.zoom) * progress;
+			}
 			if (shot && shot.x.fixed) return fromShot;
 			for (const { rule, list } of events) {
 				let ev = null;

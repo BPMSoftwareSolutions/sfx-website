@@ -1,0 +1,6 @@
+{
+  "$schema": "../../contracts/editor/video/settings.schema.json",
+  "segmentSeconds": 2,
+  "audio": { "peakDb": -1.5, "rangeLu": 7 },
+  "captions": { "lineWidth": 46, "pauseSeconds": 0.48, "silenceDb": -36 }
+}
