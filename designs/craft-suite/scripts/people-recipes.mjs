@@ -39,7 +39,11 @@ const PEOPLE = {
 };
 
 /** Bodies drawn through fewer sections than their data lists: a loft costs about a thousand vertices a section, so a body keeps only as many as its shape needs. */
-const THIN = { 'Head-hair': 6, 'Head-bun': 4, 'Head-cap-crown': 4, 'Head-beard-chin': 4, 'Head-ear-Left': 3, 'Head-ear-Right': 3, 'Head-beard-cheek-Left': 3, 'Head-beard-cheek-Right': 3, 'Torso-zip-tape': 3, 'Torso-placket': 3 };
+const THIN = {
+  'Head-hair': 5, 'Head-bun': 4, 'Head-cap-crown': 3, 'Head-cap-peak': 2, 'Head-cap-brim': 3, 'Head-beard-chin': 4, 'Head-ear-Left': 3, 'Head-ear-Right': 3, 'Torso-zip-tape': 3, 'Torso-placket': 3,
+  'Torso-body': [0, 2, 3, 4, 5, 6], 'leg-trouser': [0, 1, 3, 4, 6, 7], 'leg-boot-shaft': 2, 'leg-boot-foot': [0, 1, 3, 4], 'arm-sleeve': [0, 1, 2, 3, 5, 6], 'forearm-sleeve': [0, 1, 2, 4],
+  'Torso-collar-Left': 3, 'Torso-collar-Right': 3,
+};
 
 /** Looks: colour and the physical response SolidCraft keeps on a body. */
 const LOOK = {
@@ -81,7 +85,8 @@ function personRecipe(id, o) {
   };
 
   // ---- the SolidCraft DSL: a body is a loft through sections -------------------------------------------------------------------------------------
-  const PLANE = /** @type {const} */ ({ y: 'XZ', z: 'XY', x: 'YZ' });
+  // SolidCraft's world is Z up and exports to glTF as (x, z, -y): the model's y (height) is its z, and its front (+z) is its -y. So a section across the
+  // height is drawn on the XY plane at its height, one across the depth on XZ at minus its depth, and one across the width on YZ at its width.
   /**
    * A section's sketch: shape 'e' ellipse, 'p<N>' polygon, 'r' rectangle, 'rr' rounded rectangle; centre c and radii r in metres, in the axis's own
    * pair of world coordinates (y: x,z; z: x,y; x: y,z); a hole is a smaller concentric shape.
@@ -89,10 +94,11 @@ function personRecipe(id, o) {
    */
   function section(axis, t, kind, c, r, rad, hole) {
     const name = `s${n++}`;
-    steps.push({ command: 'sketch.create', params: { plane: PLANE[axis], offset: mm(t), name } });
-    const cx = mm(c[0]), cy = mm(axis === 'y' ? -c[1] : c[1]);
+    const plane = axis === 'y' ? 'XY' : axis === 'z' ? 'XZ' : 'YZ', off = axis === 'z' ? -t : t;
+    const [cx, cy] = axis === 'x' ? [-mm(c[1]), mm(c[0])] : [mm(c[0]), -mm(c[1])];
+    steps.push({ command: 'sketch.create', params: { plane, offset: mm(off), name } });
     for (const rr of hole ? [r, hole] : [r]) {
-      const a = mm(rr[0]), b = mm(rr[1]);
+      const [a, b] = axis === 'x' ? [mm(rr[1]), mm(rr[0])] : [mm(rr[0]), mm(rr[1])];
       if (kind === 'e') steps.push({ command: 'sketch.ellipse', params: { center: [cx, cy], major: [cx + a, cy], minor_radius: b, axes: false } });
       else if (kind === 'r') steps.push({ command: 'sketch.rectangle.two_point', params: { p0: [cx - a, cy - b], p1: [cx + a, cy + b] } });
       else if (kind === 'rr') steps.push({ command: 'sketch.rectangle.rounded', params: { p0: [cx - a, cy - b], p1: [cx + a, cy + b], radius: mm(rad) } });
@@ -110,8 +116,9 @@ function personRecipe(id, o) {
    * @param {string} name @param {'x'|'y'|'z'} axis @param {number[][]} secs @param {string} look @param {{kind?:string, rad?:number, hole?:number}} [w]
    */
   function loft(name, axis, secs, look, w = {}) {
-    const kind = w.kind ?? 'e', thin = THIN[name];
-    if (thin && secs.length > thin) secs = Array.from({ length: thin }, (_, i) => secs[Math.round((i * (secs.length - 1)) / (thin - 1))]);
+    const kind = w.kind ?? 'e', thin = THIN[name] ?? THIN[name.replace(/^(Left|Right)-/, '')];
+    if (Array.isArray(thin)) secs = thin.filter((i) => i < secs.length).map((i) => secs[i]);
+    else if (thin && secs.length > thin) secs = Array.from({ length: thin }, (_, i) => secs[Math.round((i * (secs.length - 1)) / (thin - 1))]);
     const names = secs.map((s) => section(axis, s[0], kind, [s[1], s[2]], [s[3], s[4]], w.rad ?? 0.004, w.hole ? [s[3] * w.hole, s[4] * w.hole] : undefined));
     steps.push({ command: 'solid.loft', params: { sections: names.map((s) => ({ sketch: s })), body_name: name } });
     bodies.set(name, look);
@@ -144,8 +151,8 @@ function personRecipe(id, o) {
   ].map((s) => [s[0], s[1], s[2], s[3] + cz0(s[0])]);
   const torsAt = (/** @type {number} */ y, /** @type {number} */ pad = 0) => [lerp(tors, y, 1) + pad, lerp(tors, y, 2) + pad, lerp(tors, y, 3)];
   /** The front of the torso at (x, y). */
-  const torsoZ = (/** @type {number} */ x, /** @type {number} */ y) => { const [rx, rz, cz] = torsAt(y); return cz + rz * Math.sqrt(Math.max(0.05, 1 - (x / rx) ** 2)); };
-  const ring = (/** @type {string} */ name, /** @type {number[][]} */ tab, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ pad, /** @type {string} */ look, /** @type {number} */ cx = 0, /** @type {string} */ kind = 'p32') => {
+  const torsoZ = (/** @type {number} */ x, /** @type {number} */ y) => { const [rx, rz, cz] = torsAt(y); return 0.004 + cz + rz * Math.sqrt(Math.max(0.05, 1 - (x / rx) ** 2)); };
+  const ring = (/** @type {string} */ name, /** @type {number[][]} */ tab, /** @type {number} */ y0, /** @type {number} */ y1, /** @type {number} */ pad, /** @type {string} */ look, /** @type {number} */ cx = 0, /** @type {string} */ kind = 'p64') => {
     const at = (/** @type {number} */ y) => [lerp(tab, y, 1) + pad, lerp(tab, y, 2) + pad, lerp(tab, y, 3)];
     loft(name, 'y', [y0, y1].map((y) => [y, cx, at(y)[2], at(y)[0], at(y)[1]]), look, { kind });
   };
@@ -169,7 +176,7 @@ function personRecipe(id, o) {
     loft(`${L}-boot-foot`, 'z', [[-0.095, x, 0.05, 0.03, 0.04], [-0.03, x, 0.058, 0.043, 0.056], [0.05, x, 0.052, 0.047, 0.048], [0.14, x, 0.04, 0.044, 0.034], [0.205, x, 0.034, 0.02, 0.02]], 'boot');
     loft(`${L}-boot-toecap`, 'z', [[0.1, x, 0.0485, 0.0475, 0.0425], [0.16, x, 0.040, 0.0445, 0.0345], [0.209, x, 0.034, 0.021, 0.021]], 'rubber', { kind: 'p24' });
     loft(`${L}-boot-sole`, 'y', [[0, x, 0.055, 0.049, 0.15], [0.012, x, 0.055, 0.0505, 0.152], [0.024, x, 0.055, 0.047, 0.147]], 'rubber', { kind: 'p24' });
-    slab(`${L}-boot-laces`, 'z', 0.0, 0.09, [x, 0.116], [0.016, 0.0035], 'rope', { c1: [x, 0.093], r1: [0.015, 0.0035] });
+    slab(`${L}-boot-laces`, 'z', 0.02, 0.1, [x, 0.112], [0.016, 0.0035], 'leather', { c1: [x, 0.092], r1: [0.015, 0.0035] });
     if (id === 'thermal-technician') {
       for (const [b, y] of [['upper', 0.64], ['lower', 0.27]]) ring(`${L}-reflective-${b}`, leg.map((p) => [p[0], p[1], p[2], p[3]]), Y(y) - 0.022, Y(y) + 0.022, 0.0035, 'tape', x);
       // cargo pocket on the left thigh, a flap and a snap
@@ -216,8 +223,8 @@ function personRecipe(id, o) {
   // belts, pockets and the rest, each to its person
   if (id === 'winding-technician') {
     const cy = Y(1.17);
-    ring('Torso-reflective-chest', tors, cy - 0.022, cy + 0.022, 0.004, 'tape');
-    ring('Torso-reflective-waist', tors, Y(1.025) - 0.009, Y(1.025) + 0.009, 0.0035, 'tape');
+    ring('Torso-reflective-chest', tors, cy - 0.022, cy + 0.022, 0.006, 'tape');
+    ring('Torso-reflective-waist', tors, Y(1.025) - 0.009, Y(1.025) + 0.009, 0.005, 'tape');
     const px = 0.075, py = cy + 0.1, pz = torsoZ(px, py);
     slab('Torso-pocket', 'z', pz - 0.004, pz + 0.006, [px, py], [0.04, 0.038], 'pocket');
     slab('Torso-pocket-flap', 'z', pz - 0.004, pz + 0.01, [px, py + 0.035], [0.042, 0.013], 'twillDark');
@@ -324,6 +331,14 @@ function personRecipe(id, o) {
   const faceZ = (/** @type {number} */ x, /** @type {number} */ dy) => { const rx = skAt(dy, 1); return hz + skAt(dy, 3) + skAt(dy, 2) * Math.sqrt(Math.max(0.04, 1 - (x / rx) ** 2)); };
   const hy = (/** @type {number} */ dy) => hc + dy * hs;
   loft('Head-skull', 'y', [0.114, 0.1, 0.07, 0.025, -0.03, -0.065, -0.095, -0.115].map((d) => [hc + d * hs, 0, hz + skAt(d * hs, 3), skAt(d * hs, 1), skAt(d * hs, 2)]), skinLook);
+  /**
+   * A beard: a shell over the jaw whose front lies under the skin at the cheeks and mouth and comes out below the lip, and whose sides stand off as whiskers; k scales how full.
+   * @param {string} look @param {number} k
+   */
+  const beard = (look, k) => loft('Head-beard-chin', 'y', [-0.02, -0.05, -0.075, -0.1, -0.125, -0.142].map((d, i) => {
+    const f = [-0.007, -0.005, 0.004 * k, 0.01 * k, 0.009 * k, 0.003 * k][i], sd = [0.006, 0.006, 0.007, 0.008, 0.006, 0.002][i] * k;
+    return [hy(d), 0, hz + skAt(d * hs, 3), skAt(d * hs, 1) + sd, skAt(d * hs, 2) + f];
+  }), look);
   // nose: bridge, tip, wings
   {
     const nz = (/** @type {number} */ dy) => faceZ(0, dy * hs);
@@ -338,7 +353,7 @@ function personRecipe(id, o) {
     const ex = s * 0.034 * hs, ey = 0.006;
     const fz = faceZ(ex, ey * hs);
     // the brow: an arch from the nose outward, resting on the brow ridge
-    const ax = [0.01, 0.022, 0.036, 0.05], ad = [0.036, 0.04, 0.0415, 0.036];
+    const ax = [0.01, 0.022, 0.036, 0.05], ad = [0.026, 0.03, 0.0315, 0.027];
     loft(`Head-brow-${S}`, 'x', ax.map((a, i) => { const bx = s * a * hs, byy = hy(ad[i]); return [bx, byy, faceZ(bx, ad[i] * hs) + 0.0015, 0.0048 * hs * (1 - i * 0.12), 0.0042 * hs]; }).sort((p, q) => p[0] - q[0]), hairLook, { kind: 'p8' });
     // eye socket: a soft shadow of the lid, then the eyeball, iris and pupil
     loft(`Head-eyelid-${S}`, 'z', [[fz - 0.004, ex, hy(ey) + 0.0015, 0.0138 * hs, 0.0098 * hs], [fz + 0.0005, ex, hy(ey) + 0.0015, 0.0138 * hs, 0.0098 * hs]], skinLook, { kind: 'p16' });
@@ -353,26 +368,24 @@ function personRecipe(id, o) {
   {
     const lipz = (/** @type {number} */ x, /** @type {number} */ dy) => faceZ(x, dy * hs);
     const xs = [-0.022, -0.011, 0, 0.011, 0.022];
-    loft('Head-lip-upper', 'x', xs.map((x) => [x * hs, hy(-0.051), lipz(x * hs, -0.051) + 0.002, 0.0042 * hs * (1 - (Math.abs(x) / 0.025) ** 2 * 0.7) + 0.0008, 0.0058 * hs * (1 - (Math.abs(x) / 0.025) ** 2 * 0.5)]), lipLook, { kind: 'p10' });
+    loft('Head-lip-upper', 'x', xs.map((x) => [x * hs, hy(-0.051), lipz(x * hs, -0.051) + 0.002, 0.0034 * hs * (1 - (Math.abs(x) / 0.025) ** 2 * 0.7) + 0.0008, 0.005 * hs * (1 - (Math.abs(x) / 0.025) ** 2 * 0.5)]), lipLook, { kind: 'p10' });
     slab('Head-mouth-cavity', 'z', lipz(0, -0.057) - 0.012, lipz(0, -0.057) - 0.0035, [0, hy(-0.0585)], [0.02 * hs, 0.0085 * hs], 'mouth');
-    slab('Head-teeth', 'z', lipz(0, -0.057) - 0.006, lipz(0, -0.057) - 0.003, [0, hy(-0.0548)], [0.016 * hs, 0.0032 * hs], 'teeth');
-    loft('Mouth-lip-lower', 'x', xs.map((x) => [x * hs, hy(-0.0645), lipz(x * hs, -0.0645) + 0.0015, 0.0048 * hs * (1 - (Math.abs(x) / 0.025) ** 2 * 0.7) + 0.0008, 0.0062 * hs * (1 - (Math.abs(x) / 0.025) ** 2 * 0.5)]), lipLook, { kind: 'p10' });
+    loft('Mouth-lip-lower', 'x', xs.map((x) => [x * hs, hy(-0.0645), lipz(x * hs, -0.0645) + 0.0015, 0.0042 * hs * (1 - (Math.abs(x) / 0.025) ** 2 * 0.7) + 0.0008, 0.0055 * hs * (1 - (Math.abs(x) / 0.025) ** 2 * 0.5)]), lipLook, { kind: 'p10' });
   }
   // what each wears on the head
   if (id === 'winding-technician') {
     // safety glasses: two wide lenses in a dark frame, side shields, temples to the ears
     const gy = hy(0.006), gz = faceZ(0, 0.006 * hs) + 0.016;
     for (const [S, s] of /** @type {const} */ ([['Left', 1], ['Right', -1]])) {
-      slab(`Head-glasses-lens-${S}`, 'z', gz, gz + 0.003, [s * 0.036 * hs, gy], [0.034, 0.021], 'lensTint', { rad: 0.011 });
-      slab(`Head-glasses-rim-${S}`, 'z', gz - 0.001, gz + 0.0045, [s * 0.036 * hs, gy], [0.0375, 0.024], 'plastic', { rad: 0.012 });
+      slab(`Head-glasses-lens-${S}`, 'z', gz, gz + 0.003, [s * 0.036 * hs, gy], [0.034, 0.021], 'lens', { rad: 0.011 });
+      loft(`Head-glasses-rim-${S}`, 'z', [[gz - 0.001, s * 0.036 * hs, gy, 0.0375, 0.024], [gz + 0.0045, s * 0.036 * hs, gy, 0.0375, 0.024]], 'plastic', { kind: 'rr', rad: 0.012, hole: 0.9 });
       slab(`Head-glasses-temple-${S}`, 'z', hz - 0.01 * hs, gz, [s * 0.0815 * hs, gy + 0.004], [0.0035, 0.007], 'plastic', { c1: [s * 0.07 * hs, gy + 0.004] });
     }
     slab('Head-glasses-bridge', 'z', gz - 0.001, gz + 0.004, [0, gy + 0.008], [0.009, 0.0045], 'plastic');
     // hair, drawn back over the crown into a bun with a band
     loft('Head-hair', 'y', [
-      [hc + 0.119 * hs, 0, hz - 0.012 * hs, 0.012 * hs, 0.014 * hs], [hc + 0.108 * hs, 0, hz - 0.016 * hs, 0.054 * hs, 0.068 * hs], [hc + 0.09 * hs, 0, hz - 0.022 * hs, 0.073 * hs, 0.092 * hs], [hc + 0.06 * hs, 0, hz - 0.018 * hs, 0.082 * hs, 0.103 * hs],
-      [hc + 0.03 * hs, 0, hz - 0.036 * hs, 0.083 * hs, 0.103 * hs], [hc + 0.0, 0, hz - 0.052 * hs, 0.08 * hs, 0.1 * hs], [hc - 0.03 * hs, 0, hz - 0.06 * hs, 0.062 * hs, 0.09 * hs], [hc - 0.06 * hs, 0, hz - 0.06 * hs, 0.04 * hs, 0.06 * hs],
-      [hc - 0.075 * hs, 0, hz - 0.058 * hs, 0.015 * hs, 0.025 * hs],
+      [hc + 0.12 * hs, 0, hz - 0.014 * hs, 0.02 * hs, 0.024 * hs], [hc + 0.1 * hs, 0, hz - 0.012 * hs, 0.07 * hs, 0.088 * hs], [hc + 0.07 * hs, 0, hz - 0.01 * hs, 0.083 * hs, 0.103 * hs],
+      [hc + 0.02 * hs, 0, hz - 0.04 * hs, 0.083 * hs, 0.1 * hs], [hc - 0.04 * hs, 0, hz - 0.058 * hs, 0.055 * hs, 0.078 * hs], [hc - 0.075 * hs, 0, hz - 0.058 * hs, 0.015 * hs, 0.025 * hs],
     ], 'hairDark');
     const by = hc + 0.07 * hs, bzz = hz - 0.138 * hs;
     loft('Head-bun', 'y', [[by + 0.06 * hs, 0, bzz, 0.01 * hs, 0.01 * hs], [by + 0.045 * hs, 0, bzz, 0.03 * hs, 0.03 * hs], [by + 0.022 * hs, 0, bzz, 0.044 * hs, 0.044 * hs], [by - 0.004 * hs, 0, bzz, 0.042 * hs, 0.042 * hs], [by - 0.022 * hs, 0, bzz + 0.008, 0.03 * hs, 0.03 * hs], [by - 0.032 * hs, 0, bzz + 0.015, 0.016 * hs, 0.016 * hs]], 'hairDark');
@@ -396,19 +409,13 @@ function personRecipe(id, o) {
     // grey hair at the sides and back under the cap
     loft('Head-hair', 'y', [[hc + 0.05 * hs, 0, hz - 0.02 * hs, 0.083 * hs, 0.104 * hs], [hc + 0.02 * hs, 0, hz - 0.032 * hs, 0.083 * hs, 0.103 * hs], [hc - 0.01 * hs, 0, hz - 0.04 * hs, 0.08 * hs, 0.098 * hs], [hc - 0.04 * hs, 0, hz - 0.044 * hs, 0.063 * hs, 0.088 * hs], [hc - 0.062 * hs, 0, hz - 0.044 * hs, 0.03 * hs, 0.05 * hs]], 'hairGrey');
     // full beard: chin and jaw, cheeks, a moustache over the lip
-    loft('Head-beard-chin', 'y', [
-      [hy(-0.07), 0, hz + 0.012 * hs + 0.016, 0.07 * hs, 0.07 * hs], [hy(-0.09), 0, hz + 0.02 * hs + 0.014, 0.062 * hs, 0.074 * hs], [hy(-0.112), 0, hz + 0.033 * hs + 0.012, 0.046 * hs, 0.062 * hs],
-      [hy(-0.134), 0, hz + 0.042 * hs + 0.006, 0.026 * hs, 0.04 * hs], [hy(-0.145), 0, hz + 0.044 * hs + 0.002, 0.008 * hs, 0.012 * hs],
-    ], 'beardSalt');
-    for (const [S, s] of /** @type {const} */ ([['Left', 1], ['Right', -1]])) {
-      loft(`Head-beard-cheek-${S}`, 'y', [[hy(0.015), s * 0.077 * hs, hz - 0.02 * hs, 0.006 * hs, 0.04 * hs], [hy(-0.015), s * 0.073 * hs, hz - 0.004 * hs, 0.012 * hs, 0.065 * hs], [hy(-0.045), s * 0.066 * hs, hz + 0.014 * hs, 0.014 * hs, 0.075 * hs], [hy(-0.07), s * 0.052 * hs, hz + 0.024 * hs, 0.012 * hs, 0.065 * hs], [hy(-0.09), s * 0.036 * hs, hz + 0.03 * hs, 0.006 * hs, 0.04 * hs]], 'beardSalt', { kind: 'p12' });
-    }
+    beard('beardSalt', 1.25);
     loft('Head-moustache', 'x', [-0.026, -0.013, 0, 0.013, 0.026].map((x) => [x * hs, hy(-0.046), faceZ(x * hs, -0.046 * hs) + 0.005, 0.0075 * hs * (1 - (Math.abs(x) / 0.03) ** 2 * 0.6), 0.0085 * hs]), 'beardSalt', { kind: 'p10' });
   } else {
     // thermal technician: rectangular glasses, a ball cap with a long brim, a short beard
     const gy = hy(0.006), gz = faceZ(0, 0.006 * hs) + 0.013;
     for (const [S, s] of /** @type {const} */ ([['Left', 1], ['Right', -1]])) {
-      slab(`Head-glasses-rim-${S}`, 'z', gz, gz + 0.0028, [s * 0.036 * hs, gy], [0.0255, 0.0185], 'plastic', { rad: 0.006 });
+      loft(`Head-glasses-rim-${S}`, 'z', [[gz, s * 0.036 * hs, gy, 0.0255, 0.0185], [gz + 0.0028, s * 0.036 * hs, gy, 0.0255, 0.0185]], 'plastic', { kind: 'rr', rad: 0.006, hole: 0.88 });
       slab(`Head-glasses-lens-${S}`, 'z', gz + 0.0004, gz + 0.0018, [s * 0.036 * hs, gy], [0.0225, 0.0155], 'lens', { rad: 0.005 });
       slab(`Head-glasses-temple-${S}`, 'z', hz - 0.01 * hs, gz + 0.001, [s * 0.0815 * hs, gy + 0.004], [0.0018, 0.0024], 'plastic', { c1: [s * 0.07 * hs, gy + 0.004] });
     }
@@ -424,13 +431,7 @@ function personRecipe(id, o) {
     // short dark hair at the sides and nape
     loft('Head-hair', 'y', [[hc + 0.05 * hs, 0, hz - 0.018 * hs, 0.082 * hs, 0.103 * hs], [hc + 0.02 * hs, 0, hz - 0.032 * hs, 0.082 * hs, 0.102 * hs], [hc - 0.01 * hs, 0, hz - 0.042 * hs, 0.078 * hs, 0.097 * hs], [hc - 0.04 * hs, 0, hz - 0.044 * hs, 0.06 * hs, 0.082 * hs], [hc - 0.06 * hs, 0, hz - 0.042 * hs, 0.03 * hs, 0.05 * hs]], 'hairBlack');
     // a short beard along the jaw, a goatee shadow
-    loft('Head-beard-chin', 'y', [
-      [hy(-0.072), 0, hz + 0.012 * hs + 0.009, 0.066 * hs, 0.07 * hs], [hy(-0.092), 0, hz + 0.02 * hs + 0.007, 0.056 * hs, 0.068 * hs], [hy(-0.112), 0, hz + 0.033 * hs + 0.005, 0.04 * hs, 0.055 * hs],
-      [hy(-0.128), 0, hz + 0.04 * hs + 0.003, 0.02 * hs, 0.034 * hs], [hy(-0.136), 0, hz + 0.042 * hs + 0.001, 0.006 * hs, 0.01 * hs],
-    ], 'beardDark');
-    for (const [S, s] of /** @type {const} */ ([['Left', 1], ['Right', -1]])) {
-      loft(`Head-beard-cheek-${S}`, 'y', [[hy(-0.01), s * 0.075 * hs, hz - 0.004 * hs, 0.004 * hs, 0.03 * hs], [hy(-0.04), s * 0.069 * hs, hz + 0.012 * hs, 0.007 * hs, 0.05 * hs], [hy(-0.065), s * 0.054 * hs, hz + 0.022 * hs, 0.007 * hs, 0.045 * hs], [hy(-0.085), s * 0.034 * hs, hz + 0.028 * hs, 0.004 * hs, 0.026 * hs]], 'beardDark', { kind: 'p12' });
-    }
+    beard('beardDark', 0.55);
     loft('Head-moustache', 'x', [-0.024, -0.012, 0, 0.012, 0.024].map((x) => [x * hs, hy(-0.045), faceZ(x * hs, -0.045 * hs) + 0.003, 0.006 * hs * (1 - (Math.abs(x) / 0.028) ** 2 * 0.6), 0.0065 * hs]), 'beardDark', { kind: 'p10' });
   }
 

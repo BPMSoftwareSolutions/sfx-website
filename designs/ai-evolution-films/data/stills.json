@@ -13,9 +13,24 @@
  },
  "comparisons": [
   {
+   "id": "sample",
+   "title": "The sample: what the films will look like",
+   "lead": "Eight frames at full quality, rendered before the rest so you can say what to change first: the light, the lens and focus, the colour, the sets, how real it looks. The rest of the stills are rendered to your answer.",
+   "stills": [
+    "size-epic",
+    "size-wide",
+    "size-medium",
+    "size-close",
+    "focus-shallow",
+    "room-wide",
+    "turn-winter",
+    "grade-phosphor"
+   ]
+  },
+  {
    "id": "today-and-target",
-   "title": "What the films looked like, and what they will look like",
-   "lead": "The same kind of subject, filmed by the current producer and by a camera with a lens, an aperture, physical light and air.",
+   "title": "Today and the target",
+   "lead": "The renders so far were diagrams in 3D: flat colour, one light, no lens, no air. The films need to look filmed. Below, the same kind of subject both ways.",
    "stills": [
     "engine-today",
     "size-wide"
@@ -60,13 +75,13 @@
     },
     "camera": {
      "at": [
-      0.0,
+      0,
       -9.7,
       3.4
      ],
      "look": [
-      0.0,
-      5.0,
+      0,
+      5,
       0.4
      ],
      "lens": 14
@@ -86,7 +101,7 @@
       1.5
      ],
      "look": [
-      3.0,
+      3,
       -2.4,
       0.95
      ],
@@ -163,12 +178,12 @@
     "camera": {
      "at": [
       2.8,
-      -7.0,
+      -7,
       1.6
      ],
      "look": [
       2.8,
-      3.0,
+      3,
       1.6
      ],
      "lens": 35,
@@ -190,12 +205,12 @@
     "camera": {
      "at": [
       2.35,
-      -5.0,
+      -5,
       0.18
      ],
      "look": [
       3.2,
-      -1.0,
+      -1,
       2.4
      ],
      "lens": 18
@@ -210,7 +225,7 @@
     "variant": {},
     "camera": {
      "at": [
-      2.0,
+      2,
       -6.4,
       3.3
      ],
@@ -244,7 +259,7 @@
      "look": [
       2.8,
       -2.59,
-      0.0
+      0
      ],
      "lens": 16
     }
@@ -398,8 +413,8 @@
       3.6
      ],
      "look": [
-      2.0,
-      1.0,
+      2,
+      1,
       0.9
      ],
      "lens": 20
@@ -442,7 +457,7 @@
     "camera": {
      "at": [
       3.6,
-      -4.0,
+      -4,
       1.4
      ],
      "look": [
@@ -469,7 +484,7 @@
     "camera": {
      "at": [
       3.55,
-      -1.0,
+      -1,
       1.5
      ],
      "look": [
@@ -501,7 +516,7 @@
      ],
      "look": [
       2.8,
-      6.0,
+      6,
       1.2
      ],
      "lens": 24
@@ -522,7 +537,7 @@
      ],
      "look": [
       2.8,
-      6.0,
+      6,
       0.9
      ],
      "lens": 24
@@ -543,7 +558,7 @@
      ],
      "look": [
       2.8,
-      4.0,
+      4,
       0.2
      ],
      "lens": 24
@@ -660,34 +675,34 @@
   },
   {
    "id": "lens-long",
-   "caption": "Long lens, 135 mm down the aisle: racks pile up, the far fault looms.",
+   "caption": "Long lens, 135 mm down the aisle from the far door: the racks pile up into one wall, and the cart twelve metres off is isolated in it.",
    "render": {
     "set": "compute-hall",
     "variant": {},
     "camera": {
      "at": [
-      2.3,
-      -9.6,
-      1.7
+      2.6,
+      9.6,
+      1.45
      ],
      "look": [
-      3.6,
-      3.0,
-      1.3
+      2.8,
+      -2.6,
+      1
      ],
      "lens": 135,
      "fstop": 4,
      "focus": [
-      3.7,
-      3.3,
-      1.2
+      2.8,
+      -2.6,
+      0.95
      ]
     }
    }
   },
   {
    "id": "focus-shallow",
-   "caption": "Shallow focus, 85 mm at f/1.4: one GPU's fins sharp, the hall's LEDs melt into discs.",
+   "caption": "Shallow focus, 85 mm at f/2.8: one band of fins and heat pipes sharp, the rest of the server and the hall melting away.",
    "render": {
     "set": "compute-hall",
     "variant": {},
@@ -703,38 +718,38 @@
       0.93
      ],
      "lens": 85,
-     "fstop": 1.4,
+     "fstop": 2.8,
      "focus": [
-      2.635,
-      -2.72,
-      0.93
+      2.67,
+      -2.75,
+      0.953
      ]
     }
    }
   },
   {
    "id": "focus-deep",
-   "caption": "Deep focus, the same frame at f/16: everything sharp, nothing chosen for the eye.",
+   "caption": "Deep focus, 24 mm at f/11 focused at its hyperfocal distance: the server and the hall behind it both sharp, nothing chosen for the eye.",
    "render": {
     "set": "compute-hall",
     "variant": {},
     "camera": {
      "at": [
-      2.4,
-      -3.3,
-      1.02
+      2.45,
+      -3.85,
+      1.35
      ],
      "look": [
       2.75,
       -2.6,
       0.93
      ],
-     "lens": 85,
-     "fstop": 16,
+     "lens": 24,
+     "fstop": 11,
      "focus": [
-      2.635,
-      -2.72,
-      0.93
+      2.85,
+      -2.18,
+      0.79
      ]
     }
    }
@@ -753,8 +768,8 @@
      ],
      "look": [
       2.95,
-      -1.0,
-      1.0
+      -1,
+      1
      ],
      "lens": 50,
      "fstop": 1.8,
@@ -780,8 +795,8 @@
      ],
      "look": [
       2.95,
-      -1.0,
-      1.0
+      -1,
+      1
      ],
      "lens": 50,
      "fstop": 1.8,
@@ -881,7 +896,7 @@
       0.95
      ],
      "lens": 35,
-     "fstop": 2.0,
+     "fstop": 2,
      "focus": [
       2.66,
       -3.2,
@@ -901,14 +916,14 @@
     },
     "camera": {
      "at": [
-      -1.0,
+      -1,
       -3.2,
       1.5
      ],
      "look": [
       -1.5,
       3.5,
-      2.0
+      2
      ],
      "lens": 24
     }
@@ -922,18 +937,18 @@
     "variant": {
      "overhead": 1.6,
      "rows": 0,
-     "door": 1.0,
+     "door": 1,
      "haze": 0.02
     },
     "camera": {
      "at": [
-      0.0,
+      0,
       -9.7,
       3.4
      ],
      "look": [
-      0.0,
-      5.0,
+      0,
+      5,
       0.4
      ],
      "lens": 14
@@ -948,18 +963,18 @@
     "variant": {
      "overhead": 1.6,
      "rows": 3,
-     "door": 1.0,
+     "door": 1,
      "haze": 0.02
     },
     "camera": {
      "at": [
-      0.0,
+      0,
       -9.7,
       3.4
      ],
      "look": [
-      0.0,
-      5.0,
+      0,
+      5,
       0.4
      ],
      "lens": 14
@@ -974,18 +989,18 @@
     "variant": {
      "overhead": 1.6,
      "rows": 6,
-     "door": 1.0,
+     "door": 1,
      "haze": 0.02
     },
     "camera": {
      "at": [
-      0.0,
+      0,
       -9.7,
       3.4
      ],
      "look": [
-      0.0,
-      5.0,
+      0,
+      5,
       0.4
      ],
      "lens": 14
@@ -1035,7 +1050,7 @@
      ],
      "look": [
       -0.3,
-      0.0,
+      0,
       0.78
      ],
      "lens": 50,
@@ -1102,7 +1117,7 @@
      "look": [
       1.5,
       1.2,
-      1.0
+      1
      ],
      "lens": 24,
      "fstop": 4,
@@ -1179,7 +1194,7 @@
      "look": [
       1.5,
       1.2,
-      1.0
+      1
      ],
      "lens": 24,
      "fstop": 4,
@@ -1206,7 +1221,7 @@
      ],
      "look": [
       2.8,
-      6.0,
+      6,
       1.6
      ],
      "lens": 20,

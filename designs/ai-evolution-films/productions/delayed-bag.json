@@ -7,6 +7,11 @@
       "id": "full-film",
       "profile": "youtube-1440p",
       "captions": "srt",
+      "thumbnail": {
+        "at": 42,
+        "title": "The Delayed Bag",
+        "subtitle": "Six AI techniques on the transfer line"
+      },
       "narration": {
         "mode": "spoken"
       },

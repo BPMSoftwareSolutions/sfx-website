@@ -7,6 +7,19 @@
       "id": "full-film",
       "profile": "youtube-1440p",
       "captions": "srt",
+      "youtube": {
+        "title": "The Delayed Bag | Six AI Techniques on the Transfer Line",
+        "description": [
+          "A yellow suitcase is delayed. Where was it last seen, and what can the airline tell its passenger?",
+          "Follow the bag through an airport transfer hall. Search finds a route, logic checks the routing rules, and probability updates the likely location after a scan. Classification flags the delay, a neural network detects the suitcase in a camera frame, and a language model turns the tracking record into a passenger update."
+        ],
+        "tags": ["SideFX", "AI techniques", "artificial intelligence", "baggage handling", "machine learning", "computer vision", "language models"],
+        "category": "28",
+        "language": "en",
+        "privacy": "private",
+        "madeForKids": false,
+        "captionTrack": "Narration"
+      },
       "narration": {
         "mode": "spoken",
         "lines": [

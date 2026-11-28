@@ -3,7 +3,8 @@
   "title": "The Evolution of AI · film design",
   "kicker": "Design · how each film is directed, shot, timed and narrated, before it is made",
   "nav": [
-    { "id": "today", "label": "Today and the target" },
+    { "id": "sample", "label": "The sample" },
+    { "id": "today-and-target", "label": "Today and the target" },
     { "id": "films", "label": "The nine films" },
     { "id": "language", "label": "The film language" },
     { "id": "grades", "label": "Era grades" },
@@ -87,13 +88,9 @@
       "title": "What it costs",
       "items": [
         "The treatments: 9 files, about 600 KB of JSON; the check runs in under a second.",
-        "The stills: 51 JPEGs at 1280 by 720, kept by digest in stills/; about 1 minute 20 seconds each to render on this Mac's CPU (Cycles, 40 samples, denoised); made again only when a still's inputs change.",
+        "The stills: 51 JPEGs at 1280 by 720, kept by digest in stills/; about 2 minutes each to render on this Mac's CPU (Cycles, 28 samples, denoised; the shots of one set are rendered in one Blender session), so the whole set takes about an hour and a half; made again only when a still's inputs change.",
         "No estate reads or runs. Blender 4.5 LTS and FFmpeg run on this machine."
       ]
     }
-  },
-  "today": {
-    "title": "Today and the target",
-    "lead": "The renders so far were diagrams in 3D: flat colour, one light, no lens, no air. The films need to look filmed. Below, the same kind of subject both ways."
   }
 }

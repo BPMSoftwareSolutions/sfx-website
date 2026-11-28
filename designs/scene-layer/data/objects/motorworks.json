@@ -29775,18 +29775,1160 @@
         "mesh": "solid",
         "solid": "solidcraft-mw-stator-windings",
         "bodies": [
-         "Windings-front",
-         "Windings-back",
-         "Sleeves-front",
-         "Sleeves-back",
-         "Lacing-front",
-         "Lacing-back",
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         0.1308996938995747,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         0.2617993877991494,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         0.39269908169872414,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         0.5235987755982988,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         0.6544984694978736,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         0.7853981633974483,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         0.916297857297023,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         1.0471975511965976,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         1.1780972450961724,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         1.3089969389957472,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         1.4398966328953218,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         1.5707963267948966,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         1.7016960206944713,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         1.832595714594046,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         1.9634954084936205,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         2.0943951023931953,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         2.2252947962927703,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         2.356194490192345,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         2.4870941840919194,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         2.6179938779914944,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         2.748893571891069,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         2.8797932657906435,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         3.010692959690218,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         3.141592653589793,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         3.272492347489368,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         3.4033920413889427,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         3.5342917352885173,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         3.665191429188092,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         3.796091123087667,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         3.926990816987241,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         4.057890510886816,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         4.1887902047863905,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         4.319689898685966,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         4.4505895925855405,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         4.581489286485115,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         4.71238898038469,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         4.843288674284264,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         4.974188368183839,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         5.105088062083413,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         5.235987755982989,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         5.3668874498825625,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         5.497787143782138,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         5.6286868376817125,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         5.759586531581287,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         5.8904862254808625,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         6.021385919380436,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Coil-front",
+         "Coil-back",
+         "Sleeve"
+        ],
+        "at": [
+         0,
+         1.12,
+         0
+        ],
+        "size": [
+         0.001,
+         0.001,
+         0.001
+        ],
+        "rotate": [
+         6.152285613280012,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "solid",
+        "solid": "solidcraft-mw-stator-windings",
+        "bodies": [
+         "Lacing",
          "Leads",
          "Lugs"
         ],
         "at": [
          0,
-         0,
+         1.12,
          0
         ],
         "size": [
@@ -29807,21 +30949,107 @@
       "home": 0,
       "parts": [
        {
-        "mesh": "solid",
-        "solid": "solidcraft-mw-stator-windings",
-        "bodies": [
-         "Warm-front",
-         "Warm-back"
-        ],
+        "mesh": "ring",
         "at": [
-         0,
-         0,
+         -0.722,
+         1.12,
          0
         ],
         "size": [
-         0.001,
-         0.001,
-         0.001
+         0.428,
+         0.014,
+         0.428
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.35
+         ]
+        },
+        "glow": 0.55,
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         -0.846,
+         1.12,
+         0
+        ],
+        "size": [
+         0.492,
+         0.014,
+         0.492
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.35
+         ]
+        },
+        "glow": 0.55,
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0.722,
+         1.12,
+         0
+        ],
+        "size": [
+         0.428,
+         0.014,
+         0.428
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.35
+         ]
+        },
+        "glow": 0.55,
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0.846,
+         1.12,
+         0
+        ],
+        "size": [
+         0.492,
+         0.014,
+         0.492
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "stop",
+          0.35
+         ]
+        },
+        "glow": 0.55,
+        "rotate": [
+         0,
+         0,
+         1.5708
         ]
        }
       ]
@@ -37947,25 +39175,20 @@
         "bodies": [
          "Head-skull",
          "Head-nose",
-         "Head-nostril-wing-Left",
-         "Head-nostril-wing-Right",
          "Head-brow-Left",
          "Head-eyelid-Left",
          "Head-eye-Left",
          "Head-iris-Left",
          "Head-pupil-Left",
          "Head-ear-Left",
-         "Head-cheek-Left",
          "Head-brow-Right",
          "Head-eyelid-Right",
          "Head-eye-Right",
          "Head-iris-Right",
          "Head-pupil-Right",
          "Head-ear-Right",
-         "Head-cheek-Right",
          "Head-lip-upper",
          "Head-mouth-cavity",
-         "Head-teeth",
          "Head-glasses-lens-Left",
          "Head-glasses-rim-Left",
          "Head-glasses-temple-Left",
@@ -38717,25 +39940,20 @@
         "bodies": [
          "Head-skull",
          "Head-nose",
-         "Head-nostril-wing-Left",
-         "Head-nostril-wing-Right",
          "Head-brow-Left",
          "Head-eyelid-Left",
          "Head-eye-Left",
          "Head-iris-Left",
          "Head-pupil-Left",
          "Head-ear-Left",
-         "Head-cheek-Left",
          "Head-brow-Right",
          "Head-eyelid-Right",
          "Head-eye-Right",
          "Head-iris-Right",
          "Head-pupil-Right",
          "Head-ear-Right",
-         "Head-cheek-Right",
          "Head-lip-upper",
          "Head-mouth-cavity",
-         "Head-teeth",
          "Head-glasses-rim-Left",
          "Head-glasses-lens-Left",
          "Head-glasses-temple-Left",
@@ -38748,8 +39966,6 @@
          "Head-cap-button",
          "Head-hair",
          "Head-beard-chin",
-         "Head-beard-cheek-Left",
-         "Head-beard-cheek-Right",
          "Head-moustache"
         ],
         "at": [
@@ -39457,25 +40673,20 @@
         "bodies": [
          "Head-skull",
          "Head-nose",
-         "Head-nostril-wing-Left",
-         "Head-nostril-wing-Right",
          "Head-brow-Left",
          "Head-eyelid-Left",
          "Head-eye-Left",
          "Head-iris-Left",
          "Head-pupil-Left",
          "Head-ear-Left",
-         "Head-cheek-Left",
          "Head-brow-Right",
          "Head-eyelid-Right",
          "Head-eye-Right",
          "Head-iris-Right",
          "Head-pupil-Right",
          "Head-ear-Right",
-         "Head-cheek-Right",
          "Head-lip-upper",
          "Head-mouth-cavity",
-         "Head-teeth",
          "Head-glasses-rim-Left",
          "Head-glasses-lens-Left",
          "Head-glasses-temple-Left",
@@ -39490,8 +40701,6 @@
          "Head-cap-button",
          "Head-hair",
          "Head-beard-chin",
-         "Head-beard-cheek-Left",
-         "Head-beard-cheek-Right",
          "Head-moustache"
         ],
         "at": [
@@ -39731,7 +40940,6 @@
          "Imager-lens-glass",
          "Imager-sight",
          "Imager-bezel",
-         "Imager-screen",
          "Imager-dial",
          "Imager-key-1",
          "Imager-key-2",
@@ -39747,6 +40955,21 @@
          0.001,
          0.001
         ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.235,
+         0.8605,
+         -0.107
+        ],
+        "size": [
+         0.082,
+         0.064,
+         0.004
+        ],
+        "color": "dark",
+        "finish": "gloss"
        }
       ]
      },

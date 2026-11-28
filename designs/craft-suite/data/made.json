@@ -932,13 +932,46 @@
         }
       }
     },
+    "solidcraft-mw-rotor-rigger": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "36ca34435afcd2bf471c6db6c0277d2fa78f55b087d70a7ada2e52ba263c1181",
+          "bytes": 5841456,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-mw-stator-windings": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "45f04e927989dad6eec246b519b9c1e9c2a458b2491ac97d66a81e985fe2b642",
+          "bytes": 781900,
+          "kept": true
+        }
+      }
+    },
+    "solidcraft-mw-thermal-technician": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "40ac82e8c538f40d401cdaa65a866a8618a6d83b5ca9b1e6c01db27017026caf",
+          "bytes": 6073520,
+          "kept": true
+        }
+      }
+    },
     "solidcraft-mw-winding-technician": {
       "producer": "solidcraft-cli 0.50.0",
       "outputs": {
         "model": {
           "file": "model.glb",
-          "sha256": "0558d3123a5a28e9a3f5a65b7504a26c29e0906144a4a6ea7da1b3f05ea7c531",
-          "bytes": 8851472,
+          "sha256": "04dfe03769c9d5608d1c9a6ba107d74f32b0f0f5e04362e3502d59cb080db7c5",
+          "bytes": 5738408,
           "kept": true
         }
       }

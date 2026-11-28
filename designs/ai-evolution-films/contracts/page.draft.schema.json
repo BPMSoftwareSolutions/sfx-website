@@ -5,7 +5,7 @@
   "description": "Every word the review page draws that is not a film's, the language's, the series' or a still's: its title, navigation, labels, the shot vocabulary's display names, and the production section.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "title", "kicker", "nav", "labels", "shot", "production", "today"],
+  "required": ["$schema", "title", "kicker", "nav", "labels", "shot", "production"],
   "properties": {
     "$schema": { "const": "../contracts/page.draft.schema.json" },
     "title": { "type": "string", "minLength": 1 },
@@ -39,8 +39,7 @@
         "decision": { "$ref": "#/$defs/block" },
         "cost": { "type": "object", "additionalProperties": false, "required": ["title", "items"], "properties": { "title": { "type": "string" }, "items": { "type": "array", "items": { "type": "string" } } } }
       }
-    },
-    "today": { "type": "object", "additionalProperties": false, "required": ["title", "lead"], "properties": { "title": { "type": "string" }, "lead": { "type": "string" } } }
+    }
   },
   "$defs": {
     "names": { "type": "object", "additionalProperties": { "type": "string" } },

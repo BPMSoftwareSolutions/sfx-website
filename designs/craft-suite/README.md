@@ -19,6 +19,8 @@ The owner, 2026-11-26: “We need to experiment and learn how to use the craft t
 - CADCraft draws in 2D plan view only; TextureCraft writes textured GLBs, but our Spatial engine draws primitive parts and has no mesh loader. A mesh part kind would be a new member of the one part grammar, for the owner to decide.
 - Apps whose commands act on a selection (AniCraft, DeckCraft, FigCraft) take the ids their earlier commands made; recipes hold those ids as the app numbers them, which repeats exactly but reads poorly. Named step references in the recipe contract would fix that for every app at once.
 - DeckCraft draws an SVG picture as a grey placeholder (place PNG); GridCraft has no chart image export (a PdfCraft crop of its PDF does it); AniCraft 0.2.1 takes only eight eases.
+- SolidCraft stores every copy a pattern makes. The motor shop's stator end windings, 48 coils a crown patterned round the bore, came to a 12.7 MB GLB. Modelled once, about the axis through the model's origin, and drawn 48 times by the type (a solid part turned about its origin), they are 764 KB (`scripts/stator-windings-recipe.mjs`, `solidcraft-mw-stator-windings`). So a body that repeats is made once and placed many times by the type that draws it.
+- SolidCraft is z-up and its GLB is y-up: it exports (x, y, z) as (x, z, -y), so a model drawn in a type's frame draws its heights on the XY plane and its front toward -y. A loft is tessellated at about a thousand vertices a section whatever the export's chord, so lofted figures are heavy (`scripts/people-recipes.mjs`); `mesh.reduce` thins a body after.
 
 ## What drives it
 

@@ -22,7 +22,7 @@
 
 import bpy, bmesh, json, math, random, sys
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 JOB = json.load(open(sys.argv[sys.argv.index('--') + 1]))
 V = JOB.get('variant', {})
@@ -174,6 +174,8 @@ def join(objs, name):
     bpy.ops.object.join()
     o = ctx.view_layer.objects.active
     o.name = name
+    # the parts keep the places they were built at about the world origin, so a duplicate placed at (x, y, 0) stands on the floor
+    o.data.transform(o.matrix_basis.copy()); o.matrix_basis = Matrix.Identity(4)
     return o
 
 
@@ -382,6 +384,16 @@ def compute_hall():
                 is_amber = (ax == 2.8 and side > 0 and j == 15)
                 fc.data.materials[0] = amber_front if is_amber else fronts[rng.randrange(len(fronts))]
     bpy.data.objects.remove(proto); bpy.data.objects.remove(face)
+    # end-of-row panels with their row labels, so the end of a row reads as a made thing, not a void
+    end_paint = material('end-panel', (0.1, 0.1, 0.105), 0.38, 0.3, bump=0.1, bump_scale=300)
+    row_label = material('row-label', (0.75, 0.75, 0.72), 0.5)
+    y_end = RACKS_Y[-1] + RACK_W / 2
+    for ax in AISLES:
+        for side in (-1, 1):
+            cx = ax + side * (0.9 + RACK_D / 2)
+            for sy in (-1, 1):
+                box('row-end', (RACK_D + 0.02, 0.02, RACK_H + 0.01), (cx, sy * (y_end + 0.012), (RACK_H + 0.01) / 2), end_paint, 0.004)
+                box('row-label', (0.36, 0.006, 0.12), (cx, sy * (y_end + 0.025), 1.85), row_label, 0.002)
 
     # overhead: fibre trays over each row, ladder racks, linear fixtures over each aisle (lit from the near end)
     tray = box('tray', (0.3, 12.6, 0.1), (0, 0, 0), yellow, 0.01)
@@ -396,6 +408,15 @@ def compute_hall():
             dup(fixture if on else fixture_off, (ax, y, 3.6))
             if on:
                 area('aisle-light', 1.4, (ax, y, 3.55), 120 * overhead, (0.88, 0.93, 1.0), size_y=0.15, spread=math.radians(110))
+    # the cross aisles at both ends of the rows: the south one lights with the first row, the north one with the last
+    for sy in (-1, 1):
+        on = overhead > 0 and (rows_lit > 0 if sy < 0 else rows_lit >= 6)
+        for ax in AISLES:
+            for side in (-1, 1):
+                cx = ax + side * (0.9 + RACK_D / 2)
+                box('cross-fixture', (1.5, 0.12, 0.05), (cx, sy * 7.8, 3.6), lamp if on else lamp_off, 0.004)
+                if on:
+                    area('cross-light', 1.4, (cx, sy * 7.8, 3.55), 120 * overhead, (0.88, 0.93, 1.0), size_y=0.15, spread=math.radians(110))
     for o in (tray, ladder, fixture, fixture_off):
         bpy.data.objects.remove(o)
 

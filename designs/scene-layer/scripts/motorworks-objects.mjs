@@ -1153,11 +1153,13 @@ T['mw-tool-cart'] = mwToolCart();
         sp.push(P('box', [s * 0.618, AX + 0.355 * Math.cos(t), 0.355 * Math.sin(t)], [0.012, 0.05, 0.02], 'dark', 'gasket', { rotate: [t, 0, 0] }));
       }
     }
-    // End windings: 48 diamond lap coils a side swept along 3D splines in SolidCraft (solidcraft-mw-stator-windings, in the stator's own frame, millimetres),
-    // with the slot cuffs, the lacing cord and three leads to the terminal box; they index with the stator. The warm light glows rings of heat round the crowns.
-    /** @param {string[]} bodies */
-    const winding = (bodies) => ({ mesh: 'solid', solid: 'solidcraft-mw-stator-windings', bodies, at: [0, 0, 0], size: [0.001, 0.001, 0.001] });
-    sp.push(winding(['Windings-front', 'Windings-back', 'Sleeves', 'Lacing', 'Leads', 'Lugs']));
+    // End windings (SolidCraft, solidcraft-mw-stator-windings): one diamond lap coil for each end and one slot cuff, kept once in a model whose axis is
+    // x through its origin, drawn 48 times round the bore, each copy turned one slot; the lacing cord and the three leads to the terminal box stand once.
+    // They ride the index joint, so they turn with the stator. The warm light glows rings of heat round the crowns.
+    /** @param {string[]} bodies @param {number} [k] */
+    const winding = (bodies, k = 0) => ({ mesh: 'solid', solid: 'solidcraft-mw-stator-windings', bodies, at: [0, AX, 0], size: [0.001, 0.001, 0.001], ...(k ? { rotate: [k * 2 * Math.PI / 48, 0, 0] } : {}) });
+    for (let k = 0; k < 48; k++) sp.push(winding(['Coil-front', 'Coil-back', 'Sleeve'], k));
+    sp.push(winding(['Lacing', 'Leads', 'Lugs']));
 
     // The warming copper: a few strands glow as the winding heats.
     const index = J('index', 'The stator indexes round on its rollers', 'revolute', { axis: 'x', at: [0, AX, 0], min: 0, max: 720, home: 0, parts: sp });
