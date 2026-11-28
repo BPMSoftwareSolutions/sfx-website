@@ -1,0 +1,158 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-neon-layers",
+ "description": "A neon line icon of three stacked plates: a managed estate of capabilities (the poster glyph app-layers), in cyan light, each tone at the same spot.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-neon-layers",
+    "width": 120,
+    "height": 120,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "cyan-top",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 26 28 42l32 16 32 -16z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "cyan-stack",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M28 60l32 16 32 -16"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M28 78l32 16 32 -16"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-neon-layers-cyan-top": {
+   "layer": "cyan-top",
+   "description": "The top plate, in cyan neon light."
+  },
+  "prop-neon-layers-cyan-stack": {
+   "layer": "cyan-stack",
+   "description": "The two plates under it, in cyan neon light."
+  }
+ }
+}

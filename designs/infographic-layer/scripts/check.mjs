@@ -19,6 +19,7 @@
  *     figure by the scene layer's stylesheet, which the page loads for it).
  *
  *   - every card picture's storyboard (scripts/storyboard.mjs): held to its contract, and its picture's run, start, artwork and props as it writes them.
+ *   - every source text (scripts/sections.mjs): its source.json held to its contract, and its section documents as it writes them.
  *
  *   node designs/infographic-layer/scripts/check.mjs [<infographic> ...]
  *
@@ -35,6 +36,7 @@ import { sceneOf } from './spatial.mjs';
 import { sheetOf, sheetProblems } from './sheet.mjs';
 import { withLayouts } from './layouts.mjs';
 import { storyboards } from './storyboard.mjs';
+import { sources, sections } from './sections.mjs';
 
 const { scriptHooks, selectorParts, renderedHookTargets, renderedClasses } = await import(pathToFileURL(path.join(ROOT, 'test/helpers/markup.js')).href);
 const scenes = await import(pathToFileURL(path.join(ROOT, 'designs/scene-layer/scripts/layer.mjs')).href);
@@ -44,6 +46,8 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 for (const id of only) if (!L.infographics[id]) { console.error(`${id}: none of the layer's infographics`); process.exit(2); }
 const named = (/** @type {string} */ id) => !only.length || only.includes(id);
 const read = (/** @type {string} */ p) => fs.readFileSync(p, 'utf8');
+/** The Finder's folder settings, which macOS leaves in any folder it opens and the repository ignores (.gitignore): never the design's. */
+const finder = (/** @type {string} */ name) => name === '.DS_Store';
 let found = 0;
 const report = (/** @type {string} */ what, /** @type {string[]} */ list, /** @type {string} */ held) => { found += list.length; console.log(list.length ? `${what}: ${list.length} found\n  ${list.join('\n  ')}` : `${what}: holds (${held})`); };
 
@@ -152,6 +156,30 @@ for (const b of boards) {
   for (const [file, text] of b.writes ?? []) if (!fs.existsSync(file) || read(file) !== text) boardFindings.push(`${path.relative(DESIGN, file)}: not what data/storyboards/${b.name}.json makes (node designs/infographic-layer/scripts/storyboard.mjs ${b.name})`);
 }
 report('storyboards', boardFindings, `${boards.length} card pictures, each its storyboard's: one beat a step, as the dot reaches it`);
+// Every source text: its source.json held to its contract, and its section documents as scripts/sections.mjs writes them, beside nothing else.
+if (!only.length) {
+  const sourceFindings = [];
+  let documents = 0;
+  for (const topic of sources()) {
+    const s = sections(topic);
+    sourceFindings.push(...s.found);
+    for (const [file, text] of s.writes) {
+      documents++;
+      if (!fs.existsSync(file) || read(file) !== text) sourceFindings.push(`${path.relative(DESIGN, file)}: not what data/${topic}/source.json makes (node designs/infographic-layer/scripts/sections.mjs ${topic})`);
+    }
+    // Beside them, only what was supplied for the subject as it was given: folders of images and the text that indexes them (a crop recipe cuts
+    // its objects out of one, crop.from).
+    const own = new Set(['source.json', s.text, ...s.writes.map(([file]) => path.basename(file))]);
+    const supplied = (/** @type {string} */ dir) => fs.readdirSync(dir, { withFileTypes: true }).filter((e) => !finder(e.name))
+      .flatMap((e) => (e.isDirectory() ? supplied(path.join(dir, e.name)) : /\.(png|jpe?g|txt)$/i.test(e.name) ? [] : [path.relative(DESIGN, path.join(dir, e.name))]));
+    if (s.writes.length) for (const e of fs.readdirSync(path.join(DESIGN, 'data', topic), { withFileTypes: true })) {
+      if (finder(e.name) || own.has(e.name)) continue;
+      if (!e.isDirectory()) sourceFindings.push(`data/${topic}/${e.name}: not its text, its source.json or a document they make`);
+      else for (const f of supplied(path.join(DESIGN, 'data', topic, e.name))) sourceFindings.push(`${f}: not an image or text supplied for the subject`);
+    }
+  }
+  report('sources', sourceFindings, `${sources().length} source texts, ${documents} section documents, each as its source.json makes it`);
+}
 if (only.length) {
   console.log(`${found ? `${found} found` : 'everything holds'} in ${((Date.now() - started) / 1000).toFixed(1)} s for ${only.join(', ')}`);
   process.exit(found ? 1 : 0);
@@ -225,8 +253,8 @@ for (const name of fs.readdirSync(path.join(DESIGN, 'scripts'))) if (!/\.(mjs|js
 for (const name of fs.readdirSync(path.join(DESIGN, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
 // Every PhotoCraft set's recipes folder and catalog are kept by its declaration (data/layer.json photocraft sets), so a new set is data only.
 const setKept = [...L.layer.photocraft.sets, ...(L.layer.vectorcraft ? [L.layer.vectorcraft] : [])].flatMap((/** @type {any} */ s) => [path.basename(s.recipes), path.basename(s.catalog)]);
-const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'motifs', 'artwork', 'originals', 'metrics', 'marks', 'landscapes', 'storyboards', 'layer.json', 'effects.json', 'hooks.json', ...setKept]);
-for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
+const dataKept = new Set(['infographics', 'sheets', 'types', 'looks', 'motifs', 'artwork', 'originals', 'metrics', 'marks', 'landscapes', 'storyboards', 'layer.json', 'effects.json', 'hooks.json', ...setKept, ...sources()]);
+for (const name of fs.readdirSync(path.join(DESIGN, 'data'))) if (!dataKept.has(name) && !finder(name)) fileFindings.push(`data/${name}: no contract holds it`);
 for (const dir of ['infographics', 'sheets', 'types', 'looks', 'motifs', 'metrics', 'marks', 'landscapes', 'storyboards', ...setKept.filter((n) => !n.endsWith('.json'))]) for (const name of fs.readdirSync(path.join(DESIGN, 'data', dir))) if (!name.endsWith('.json')) fileFindings.push(`data/${dir}/${name}: not a JSON document under its contract`);
 report('files', fileFindings, 'nothing for an infographic but its data');
 

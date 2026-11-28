@@ -1,0 +1,158 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-neon-plug",
+ "description": "A neon line icon of a plug reaching up and right on its cord: an API connection (the poster glyph plug), in orange light, each tone at the same spot.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-neon-plug",
+    "width": 120,
+    "height": 120,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "orange-plug",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M80.36 26.04L69.04 37.36M93.96 39.64L82.64 50.96"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFC98F"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FB8A1E",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M61.12 29.44L90.56 58.88L80.92 68.48A20.8 20.8 45 0 1 51.52 39.08Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFC98F"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FB8A1E",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "orange-cord",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M51.52 68.48L33.4 86.6"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFC98F"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FB8A1E",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-neon-plug-orange-plug": {
+   "layer": "orange-plug",
+   "description": "The plug and its prongs, in orange neon light."
+  },
+  "prop-neon-plug-orange-cord": {
+   "layer": "orange-cord",
+   "description": "The cord trailing down and left, in orange neon light."
+  }
+ }
+}

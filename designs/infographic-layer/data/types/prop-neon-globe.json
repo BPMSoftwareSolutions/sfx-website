@@ -1,0 +1,18 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-globe",
+ "kind": "mark",
+ "label": "Prop: a neon globe",
+ "meaning": "A neon line globe with its equator and a meridian: anywhere. Its run lights the globe and swings its meridian, execution projected round the world. Art: data/crafted/prop-neon-globe.json, from the app's globe icon.",
+ "layer": "things",
+ "faces": [{"id": "rim", "holds": "artwork", "required": true}, {"id": "meridian", "holds": "artwork", "required": true}],
+ "parts": [{"id": "rim", "joint": "glow", "image": {"face": "rim", "fit": "fill"}}, {"id": "meridian", "joint": "swing", "image": {"face": "meridian", "fit": "fill"}}],
+ "rig": {
+  "joints": [
+   {"id": "glow", "label": "The globe lights", "type": "light", "min": 0.5, "max": 1, "home": 1},
+   {"id": "swing", "label": "The meridian swings", "type": "revolute", "at": ["w * 0.5", "h * 0.5"], "min": -30, "max": 30, "home": 0}
+  ],
+  "actions": {"run": {"label": "Projects: the globe lights and its meridian swings", "seconds": 1.4, "keys": [
+   {"at": 0, "joints": {"glow": 0.5, "swing": 0}}, {"at": 0.3, "joints": {"glow": 1, "swing": 24}}, {"at": 0.6, "joints": {"swing": -16}}, {"at": 0.82, "joints": {"swing": 5}}, {"at": 1, "joints": {"glow": 1, "swing": 0}}]}}
+ }
+}

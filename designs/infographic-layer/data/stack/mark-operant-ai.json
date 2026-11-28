@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-operant-ai",
+  "description": "Operant AI: its mark, for Operant AI, drawn from its vector (cdn.prod.website-files.com).",
+  "original": "591493764f8e5763a0285c18f821c3dab71d6e298a42081779bc7cd8897c7b12.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

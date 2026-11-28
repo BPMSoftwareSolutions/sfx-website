@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "cutout",
+  "kind": "mark",
+  "label": "Cut-out",
+  "meaning": "An object cut out of a supplied illustration (a PhotoCraft crop with a cut, its ground transparent), shown whole in its box at its own proportions. Its run lifts it and sets it down, as a thing taken from the inventory; what it does where it stands is the placing poster's or world's.",
+  "layer": "things",
+  "faces": [{"id": "picture", "holds": "artwork", "required": true}],
+  "parts": [
+    {"id": "picture", "joint": "lift", "image": {"face": "picture", "fit": "contain"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "lift", "label": "Lifts and settles", "type": "prismatic", "axis": "-y", "min": 0, "max": 14, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Taken up and set down",
+        "seconds": 1.2,
+        "keys": [
+          {"at": 0, "joints": {"lift": 0}},
+          {"at": 0.35, "joints": {"lift": 12}},
+          {"at": 0.6, "joints": {"lift": 12}},
+          {"at": 1, "joints": {"lift": 0}}
+        ]
+      }
+    }
+  }
+}

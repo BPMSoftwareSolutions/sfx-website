@@ -1,0 +1,828 @@
+{
+ "$schema": "../../contracts/infographic.draft.schema.json",
+ "id": "enterprise-bottleneck-objects",
+ "title": "AI is creating a new enterprise bottleneck: its objects",
+ "about": "Every object enterprise-bottleneck places, each standing alone as the prop it is, with the art the poster binds to it, playing its own run in turn.",
+ "source": {
+  "description": "Written by scripts/kit.mjs from enterprise-bottleneck: its props, each in its own cell at its document's proportions.",
+  "from": "designs/infographic-layer/data/infographics/enterprise-bottleneck.json"
+ },
+ "look": "bottleneck-poster",
+ "canvas": {
+  "size": [
+   2228,
+   1660
+  ]
+ },
+ "opening": false,
+ "things": [
+  {
+   "id": "kit-title",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    40,
+    2100,
+    130
+   ],
+   "label": "AI is creating a new enterprise bottleneck: its objects",
+   "vars": {
+    "style": "heading",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "kit-about",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    168,
+    2100,
+    60
+   ],
+   "label": "Each object is a VectorCraft prop of its own, placed on any poster by a box. 13 objects; pick one to watch it act.",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-robot",
+   "role": "node",
+   "object": "prop-neon-robot",
+   "box": [
+    178,
+    354,
+    192,
+    192
+   ],
+   "label": "a neon robot head",
+   "artwork": {
+    "head": {
+     "asset": "prop-neon-robot-cyan-head"
+    },
+    "eyes": {
+     "asset": "prop-neon-robot-cyan-eyes"
+    }
+   }
+  },
+  {
+   "id": "neon-robot-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    590,
+    400,
+    50
+   ],
+   "label": "Neon robot",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-robot-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    640,
+    400,
+    46
+   ],
+   "label": "prop-neon-robot",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-code",
+   "role": "node",
+   "object": "prop-neon-code",
+   "box": [
+    598,
+    354,
+    192,
+    192
+   ],
+   "label": "neon code brackets",
+   "artwork": {
+    "brackets": {
+     "asset": "prop-neon-code-violet-brackets"
+    },
+    "slash": {
+     "asset": "prop-neon-code-violet-slash"
+    }
+   }
+  },
+  {
+   "id": "neon-code-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    590,
+    400,
+    50
+   ],
+   "label": "Neon code",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-code-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    636,
+    400,
+    94
+   ],
+   "label": "prop-neon-code · 3 tones",
+   "lines": [
+    "prop-neon-code",
+    "3 tones"
+   ],
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-workflow",
+   "role": "node",
+   "object": "prop-neon-workflow",
+   "box": [
+    1018,
+    354,
+    192,
+    192
+   ],
+   "label": "a neon workflow tree",
+   "artwork": {
+    "tree": {
+     "asset": "prop-neon-workflow-violet-tree"
+    },
+    "nodes": {
+     "asset": "prop-neon-workflow-violet-nodes"
+    }
+   }
+  },
+  {
+   "id": "neon-workflow-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    590,
+    400,
+    50
+   ],
+   "label": "Neon workflow",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-workflow-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    640,
+    400,
+    46
+   ],
+   "label": "prop-neon-workflow",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-plug",
+   "role": "node",
+   "object": "prop-neon-plug",
+   "box": [
+    1438,
+    354,
+    192,
+    192
+   ],
+   "label": "a neon plug",
+   "artwork": {
+    "plug": {
+     "asset": "prop-neon-plug-orange-plug"
+    },
+    "cord": {
+     "asset": "prop-neon-plug-orange-cord"
+    }
+   }
+  },
+  {
+   "id": "neon-plug-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    590,
+    400,
+    50
+   ],
+   "label": "Neon plug",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-plug-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    640,
+    400,
+    46
+   ],
+   "label": "prop-neon-plug",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-database",
+   "role": "node",
+   "object": "prop-neon-database",
+   "box": [
+    1858,
+    354,
+    192,
+    192
+   ],
+   "label": "a neon database drum",
+   "artwork": {
+    "drum": {
+     "asset": "prop-neon-database-pink-drum"
+    },
+    "band": {
+     "asset": "prop-neon-database-pink-band"
+    }
+   }
+  },
+  {
+   "id": "neon-database-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    590,
+    400,
+    50
+   ],
+   "label": "Neon database",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-database-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    636,
+    400,
+    94
+   ],
+   "label": "prop-neon-database · 2 tones",
+   "lines": [
+    "prop-neon-database",
+    "2 tones"
+   ],
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-wrench",
+   "role": "node",
+   "object": "prop-neon-wrench",
+   "box": [
+    178,
+    794,
+    192,
+    192
+   ],
+   "label": "a neon wrench",
+   "artwork": {
+    "wrench": {
+     "asset": "prop-neon-wrench-teal-wrench"
+    }
+   }
+  },
+  {
+   "id": "neon-wrench-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1030,
+    400,
+    50
+   ],
+   "label": "Neon wrench",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-wrench-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1076,
+    400,
+    94
+   ],
+   "label": "prop-neon-wrench · 2 tones",
+   "lines": [
+    "prop-neon-wrench",
+    "2 tones"
+   ],
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-crosshair",
+   "role": "node",
+   "object": "prop-neon-crosshair",
+   "box": [
+    598,
+    794,
+    192,
+    192
+   ],
+   "label": "a neon crosshair",
+   "artwork": {
+    "ring": {
+     "asset": "prop-neon-crosshair-white-ring"
+    },
+    "ticks": {
+     "asset": "prop-neon-crosshair-white-ticks"
+    }
+   }
+  },
+  {
+   "id": "neon-crosshair-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1030,
+    400,
+    50
+   ],
+   "label": "Neon crosshair",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-crosshair-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1080,
+    400,
+    46
+   ],
+   "label": "prop-neon-crosshair",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "funnel",
+   "role": "node",
+   "object": "prop-funnel",
+   "box": [
+    964,
+    848.3,
+    300,
+    83.3
+   ],
+   "label": "a funnel squeezing many dots into a single file",
+   "artwork": {
+    "glass": {
+     "asset": "prop-funnel-glass"
+    },
+    "swarm": {
+     "asset": "prop-funnel-swarm"
+    },
+    "crowd": {
+     "asset": "prop-funnel-crowd"
+    },
+    "stream": {
+     "asset": "prop-funnel-stream"
+    }
+   }
+  },
+  {
+   "id": "funnel-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1030,
+    400,
+    50
+   ],
+   "label": "Funnel",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "funnel-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1080,
+    400,
+    46
+   ],
+   "label": "prop-funnel",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-bars",
+   "role": "node",
+   "object": "prop-neon-bars",
+   "box": [
+    1438,
+    794,
+    192,
+    192
+   ],
+   "label": "neon rising bars",
+   "artwork": {
+    "bars": {
+     "asset": "prop-neon-bars-cyan-bars"
+    },
+    "trend": {
+     "asset": "prop-neon-bars-cyan-trend"
+    }
+   }
+  },
+  {
+   "id": "neon-bars-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1030,
+    400,
+    50
+   ],
+   "label": "Neon bars",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-bars-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1080,
+    400,
+    46
+   ],
+   "label": "prop-neon-bars",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-people",
+   "role": "node",
+   "object": "prop-neon-people",
+   "box": [
+    1858,
+    794,
+    192,
+    192
+   ],
+   "label": "a neon workforce",
+   "artwork": {
+    "lead": {
+     "asset": "prop-neon-people-violet-lead"
+    },
+    "team": {
+     "asset": "prop-neon-people-violet-team"
+    }
+   }
+  },
+  {
+   "id": "neon-people-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1030,
+    400,
+    50
+   ],
+   "label": "Neon people",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-people-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1080,
+    400,
+    46
+   ],
+   "label": "prop-neon-people",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-shield-lock",
+   "role": "node",
+   "object": "prop-neon-shield-lock",
+   "box": [
+    178,
+    1234,
+    192,
+    192
+   ],
+   "label": "a neon shield and padlock",
+   "artwork": {
+    "shield": {
+     "asset": "prop-neon-shield-lock-teal-shield"
+    },
+    "lock": {
+     "asset": "prop-neon-shield-lock-teal-lock"
+    }
+   }
+  },
+  {
+   "id": "neon-shield-lock-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1470,
+    400,
+    50
+   ],
+   "label": "Neon shield lock",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-shield-lock-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1520,
+    400,
+    46
+   ],
+   "label": "prop-neon-shield-lock",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-layers",
+   "role": "node",
+   "object": "prop-neon-layers",
+   "box": [
+    598,
+    1234,
+    192,
+    192
+   ],
+   "label": "neon stacked plates",
+   "artwork": {
+    "top": {
+     "asset": "prop-neon-layers-cyan-top"
+    },
+    "stack": {
+     "asset": "prop-neon-layers-cyan-stack"
+    }
+   }
+  },
+  {
+   "id": "neon-layers-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1470,
+    400,
+    50
+   ],
+   "label": "Neon layers",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-layers-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1520,
+    400,
+    46
+   ],
+   "label": "prop-neon-layers",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "neon-globe",
+   "role": "node",
+   "object": "prop-neon-globe",
+   "box": [
+    1018,
+    1234,
+    192,
+    192
+   ],
+   "label": "a neon globe",
+   "artwork": {
+    "rim": {
+     "asset": "prop-neon-globe-cyan-rim"
+    },
+    "meridian": {
+     "asset": "prop-neon-globe-cyan-meridian"
+    }
+   }
+  },
+  {
+   "id": "neon-globe-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1470,
+    400,
+    50
+   ],
+   "label": "Neon globe",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "neon-globe-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1520,
+    400,
+    46
+   ],
+   "label": "prop-neon-globe",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  }
+ ],
+ "tracks": [
+  {
+   "act": "neon-robot",
+   "action": "run",
+   "start": 0,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-code",
+   "action": "run",
+   "start": 0.9,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-workflow",
+   "action": "run",
+   "start": 1.8,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-plug",
+   "action": "run",
+   "start": 2.7,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-database",
+   "action": "run",
+   "start": 3.6,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-wrench",
+   "action": "run",
+   "start": 4.5,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-crosshair",
+   "action": "run",
+   "start": 5.4,
+   "repeat": "once"
+  },
+  {
+   "act": "funnel",
+   "action": "run",
+   "start": 6.3,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-bars",
+   "action": "run",
+   "start": 7.2,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-people",
+   "action": "run",
+   "start": 8.1,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-shield-lock",
+   "action": "run",
+   "start": 9,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-layers",
+   "action": "run",
+   "start": 9.9,
+   "repeat": "once"
+  },
+  {
+   "act": "neon-globe",
+   "action": "run",
+   "start": 10.8,
+   "repeat": "once"
+  }
+ ],
+ "time": {
+  "autoplay": true,
+  "loop": true,
+  "captions": false
+ }
+}

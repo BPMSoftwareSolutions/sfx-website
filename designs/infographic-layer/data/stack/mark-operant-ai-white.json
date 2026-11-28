@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-operant-ai-white",
+  "description": "Operant AI: its mark drawn white, for a dark ground.",
+  "original": "f6f74bc8d954de2cddf36618ceea08363aebb279f1b4b301011938b45d5aedd0.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

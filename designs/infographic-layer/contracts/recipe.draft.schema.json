@@ -11,14 +11,36 @@
   ],
   "properties": {
     "crop": {
-      "description": "A crop of an image supplied at the design root. The top left is in source pixels. The rectangle defaults to the document size. Give size to sample a larger source region into the document. An optional outline uses source-region pixels.",
+      "description": "A crop of an image supplied to the design, at its root or where it was given (a path inside the design). The top left is in source pixels. The rectangle defaults to the document size. Give size to sample a larger source region into the document. An optional outline uses source-region pixels; a cut finds the object instead.",
       "type": "object", "additionalProperties": false, "required": ["from", "sha256", "at"],
+      "not": { "required": ["outline", "cut"] },
       "properties": {
-        "from": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]*\\.(png|jpg|jpeg)$" },
+        "from": { "type": "string", "pattern": "^(?!.*\\.\\./)([A-Za-z0-9][A-Za-z0-9 _.-]*/)*[A-Za-z0-9][A-Za-z0-9 _.-]*\\.(png|jpg|jpeg)$" },
         "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "at": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "minItems": 2, "maxItems": 2 },
         "size": { "type": "array", "items": { "type": "integer", "minimum": 1 }, "minItems": 2, "maxItems": 2 },
-        "outline": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/pair" } }
+        "outline": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/pair" } },
+        "cut": {
+          "description": "The object cut out of the crop by PhotoCraft, every other pixel transparent: Object Selection inside object (or Select Subject over the whole crop), then Refine Edge with the polygons added (holes the finder left: a label's dark print, a glass screen) and subtracted (a thing in front of the object), its edge refined and its colours cleaned of the ground. In document pixels, after any resample. The same crop and cut make the same bytes.",
+          "type": "object", "additionalProperties": false,
+          "oneOf": [{ "required": ["object"] }, { "required": ["subject"] }],
+          "properties": {
+            "object": { "$ref": "#/$defs/rect", "description": "Object Selection's rectangle: the object, and as little else as can be helped." },
+            "subject": { "const": true, "description": "Select Subject over the whole crop, for a crop that is the object." },
+            "add": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/polygon" } },
+            "subtract": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/polygon" } },
+            "edge": {
+              "type": "object", "additionalProperties": false,
+              "properties": {
+                "radius": { "type": "number", "minimum": 0, "maximum": 64, "description": "Refine Edge's smart radius, px (0, the default, refines nothing)." },
+                "smooth": { "type": "integer", "minimum": 0, "maximum": 100 },
+                "contrast": { "type": "integer", "minimum": 0, "maximum": 100 },
+                "shift": { "type": "integer", "minimum": -100, "maximum": 100, "description": "Shift Edge, %: negative pulls the edge in from a glow around the object." },
+                "decontaminate": { "type": "boolean", "description": "Clean the ground's colour from the edge (default true)." }
+              }
+            }
+          }
+        }
       }
     },
     "$schema": { "const": "../../contracts/recipe.draft.schema.json" },
@@ -60,6 +82,7 @@
     "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
     "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
     "pair": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "minItems": 2, "maxItems": 2 },
+    "polygon": { "type": "array", "minItems": 3, "maxItems": 64, "items": { "$ref": "#/$defs/pair" } },
     "rect": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }, { "type": "number" }], "minItems": 4, "maxItems": 4 },
     "blend": { "type": "string", "pattern": "^[A-Za-z ]{3,24}$" },
     "fill": {

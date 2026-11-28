@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-harness-white",
+  "description": "Harness: its mark drawn white, for a dark ground.",
+  "original": "ef51c435e011621bccc80d36ddad3ee73536dc25b921b26f5fb58bafda7cf5de.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

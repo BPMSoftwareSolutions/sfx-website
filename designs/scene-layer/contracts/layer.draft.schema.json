@@ -108,6 +108,24 @@
             "path": { "type": "string", "pattern": "^/designs/[a-z0-9/-]+/$", "description": "Where a page asks for a model, by digest (<path><sha256>.glb)." }
           }
         },
+        "imports": {
+          "type": "object", "additionalProperties": false, "required": ["dir", "assets"],
+          "properties": {
+            "dir": { "type": "string", "pattern": "^designs/[a-z0-9/-]+$" },
+            "assets": {
+              "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]{1,47}$" },
+              "additionalProperties": {
+                "type": "object", "additionalProperties": false, "required": ["sha256", "source", "credit"],
+                "properties": {
+                  "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                  "source": { "type": "string", "minLength": 1 },
+                  "credit": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          },
+          "description": "Licensed models retained locally by digest, served through the same verified GLB route as Craft output."
+        },
         "light": {
           "type": "object",
           "additionalProperties": false,

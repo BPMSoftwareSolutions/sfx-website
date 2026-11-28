@@ -1,0 +1,248 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-neon-workflow",
+ "description": "A neon line icon of a box branching down to three boxes: a workflow (the poster glyph workflow-tree), in violet light, each tone at the same spot.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-neon-workflow",
+    "width": 120,
+    "height": 120,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "violet-tree",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 49,
+    "y": 22,
+    "width": 22,
+    "height": 20,
+    "radius": 5.2
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 42v32M30 74v-16h60v16"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "violet-nodes",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 20,
+    "y": 74,
+    "width": 20,
+    "height": 20,
+    "radius": 5.2
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 50,
+    "y": 74,
+    "width": 20,
+    "height": 20,
+    "radius": 5.2
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 80,
+    "y": 74,
+    "width": 20,
+    "height": 20,
+    "radius": 5.2
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-neon-workflow-violet-tree": {
+   "layer": "violet-tree",
+   "description": "The first box and the branches, in violet neon light."
+  },
+  "prop-neon-workflow-violet-nodes": {
+   "layer": "violet-nodes",
+   "description": "The three boxes the work fans out to, in violet neon light."
+  }
+ }
+}

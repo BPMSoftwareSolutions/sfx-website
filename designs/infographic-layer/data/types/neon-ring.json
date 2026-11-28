@@ -1,0 +1,23 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-ring",
+  "kind": "mark",
+  "label": "Neon ring",
+  "meaning": "A terminal on a neon poster where a line of light ends: a ring of its tone's light round a disc of dark glass, glowing. It swells and flares as a flow reaches it, an outcome landing.",
+  "layer": "things",
+  "vars": {"tone": "neon.tones"},
+  "defaults": {"tone": "cyan"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "swell", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 4"}, "fill": "none", "stroke": "$neon.tones.{tone}.glow", "width": 9, "opacity": 0.5, "filter": "soft-glow"},
+    {"id": "disc", "joint": "swell", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 4"}, "fill": "@neon-glass", "stroke": "$neon.tones.{tone}.light", "width": 5},
+    {"id": "light", "joint": "flare", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 4"}, "fill": "none", "stroke": "$neon.tones.{tone}.light", "width": 7, "filter": "soft-glow"}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "swell", "label": "It swells", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.8, "max": 1.3, "home": 1},
+      {"id": "flare", "label": "It flares", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "swell"}
+    ],
+    "actions": {"run": {"label": "An outcome lands: it swells and flares", "seconds": 1.1, "keys": [{"at": 0, "joints": {"swell": 1, "flare": 0}}, {"at": 0.25, "joints": {"swell": 1.18, "flare": 1}}, {"at": 0.5, "joints": {"swell": 0.96}}, {"at": 1, "joints": {"swell": 1, "flare": 0}}]}}
+  }
+}

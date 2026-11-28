@@ -1,0 +1,278 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-neon-people",
+ "description": "A neon line icon of a person with two more beside: a workforce (the poster glyph people), in violet light, each tone at the same spot.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-neon-people",
+    "width": 120,
+    "height": 120,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "violet-lead",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 47.6,
+    "y": 26,
+    "width": 24.8,
+    "height": 24.8
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M38.4 96v-10.4a21.6 21.6 0 0 1 43.2 0V96z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "violet-team",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 22.4,
+    "y": 38.4,
+    "width": 18.4,
+    "height": 18.4
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M33.6 65.2a14.4 14.4 0 0 0 -15.6 14.4V92h13.2"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 79.2,
+    "y": 38.4,
+    "width": 18.4,
+    "height": 18.4
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M86.4 65.2a14.4 14.4 0 0 1 15.6 14.4V92h-13.2"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-neon-people-violet-lead": {
+   "layer": "violet-lead",
+   "description": "The person in front, in violet neon light."
+  },
+  "prop-neon-people-violet-team": {
+   "layer": "violet-team",
+   "description": "The two beside, in violet neon light."
+  }
+ }
+}

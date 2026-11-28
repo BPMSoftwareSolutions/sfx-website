@@ -1,0 +1,19 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-dot",
+  "kind": "mark",
+  "label": "Neon dot",
+  "meaning": "A dot of its tone's light with a soft glow round it, on a neon poster: a key's marker for what that tone means. It pulses as a flow reaches it.",
+  "layer": "things",
+  "vars": {"tone": "neon.tones"},
+  "defaults": {"tone": "cyan"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "pulse", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2"}, "fill": "$neon.tones.{tone}.glow", "opacity": 0.45, "filter": "soft-glow"},
+    {"id": "dot", "joint": "pulse", "circle": {"at": ["w / 2", "h / 2"], "r": "w / 2 - 2"}, "fill": "$neon.tones.{tone}.light"}
+  ],
+  "rig": {
+    "joints": [{"id": "pulse", "label": "It pulses", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.8, "max": 1.4, "home": 1}],
+    "actions": {"run": {"label": "Pulses", "seconds": 1, "keys": [{"at": 0, "joints": {"pulse": 1}}, {"at": 0.3, "joints": {"pulse": 1.3}}, {"at": 0.6, "joints": {"pulse": 0.95}}, {"at": 1, "joints": {"pulse": 1}}]}}
+  }
+}

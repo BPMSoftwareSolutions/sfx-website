@@ -50,7 +50,7 @@ const finishOf = (m) => {
 };
 /* A binary glTF's primitives, each with the body (its node's name) it belongs to, its positions in the model's millimetres (the glTF's metres times
  * 1000, its node transforms applied, y up), its normals, its indices and its finish. */
-const parseGlb = (buf) => {
+const parseGlb = async (buf) => {
 	const dv = new DataView(buf);
 	if (dv.getUint32(0, true) !== 0x46546c67) throw new Error('not binary glTF');
 	const jlen = dv.getUint32(12, true), doc = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, jlen))), bin = 20 + jlen + 8;
@@ -62,7 +62,30 @@ const parseGlb = (buf) => {
 		else for (let i = 0; i < a.count; i++) out.set(new T(buf.slice(start + i * stride, start + i * stride + n * size)), i * n);
 		return out;
 	};
-	const finishes = (doc.materials || []).map(finishOf), plain = finishOf(null), prims = [];
+	// Image bytes and sampler state belong to the GLB. No network request escapes its verified digest.
+	const images = new Map(), textures = new Map();
+	const texture = async (info) => {
+		if (!info) return null;
+		if (!textures.has(info.index)) {
+			const t = doc.textures[info.index], image = doc.images[t.source], v = doc.bufferViews[image.bufferView];
+			if (!v) throw new Error('a model texture must be embedded in its GLB');
+			if (!images.has(t.source)) {
+				const start = bin + (v.byteOffset || 0);
+				const blob = new Blob([new Uint8Array(buf, start, v.byteLength)], { type: image.mimeType });
+				images.set(t.source, createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+			}
+			textures.set(info.index, { image: await images.get(t.source), sampler: (doc.samplers || [])[t.sampler] || {} });
+		}
+		return { texture: textures.get(info.index), uv: 'TEXCOORD_' + (info.texCoord || 0) };
+	};
+	const finishes = [];
+	for (const m of doc.materials || []) {
+		const f = finishOf(m), p = m.pbrMetallicRoughness || {};
+		f.maps = [await texture(p.baseColorTexture), await texture(m.normalTexture), await texture(p.metallicRoughnessTexture)];
+		f.normalScale = m.normalTexture?.scale ?? 1;
+		finishes.push(f);
+	}
+	const plain = finishOf(null), prims = [];
 	const visit = (k, parent) => {
 		const node = doc.nodes[k], m = mul(parent, localOf(node)), nm = normal3(m);
 		if (node.mesh !== undefined) for (const p of doc.meshes[node.mesh].primitives) {
@@ -75,7 +98,16 @@ const parseGlb = (buf) => {
 				if (nor) { const r = norm(turn3(nm, [nor[i], nor[i + 1], nor[i + 2]])); normals[i] = r[0]; normals[i + 1] = r[1]; normals[i + 2] = r[2]; }
 			}
 			const indices = p.indices !== undefined ? Uint32Array.from(read(p.indices)) : null;
-			prims.push({ body: node.name || 'node-' + k, positions, normals, indices, finish: p.material !== undefined ? finishes[p.material] : plain });
+			const finish = finishes[p.material] || plain, coords = {};
+			for (const map of finish.maps || []) {
+				if (!map || coords[map.uv]) continue;
+				const accessor = doc.accessors[p.attributes[map.uv]];
+				if (!accessor) throw new Error('missing texture coordinates ' + map.uv);
+				const values = read(p.attributes[map.uv]);
+				const unit = accessor.normalized ? (accessor.componentType === 5121 ? 255 : 65535) : 1;
+				coords[map.uv] = Float32Array.from(values, (n) => n / unit);
+			}
+			prims.push({ body: node.name || 'node-' + k, positions, normals, indices, coords, finish });
 		}
 		for (const c of node.children || []) visit(c, m);
 	};
@@ -91,11 +123,13 @@ const loadModel = (src) => {
 };
 
 /* ---------------------------------------------------------------- shaders */
-const VS = 'attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;uniform mat3 uNormalMat;uniform mat4 uLightVP;'
+const mapUV = 'varying vec2 vBaseUV;varying vec2 vNormalUV;varying vec2 vFinishUV;';
+const VS = mapUV + 'attribute vec2 aBaseUV;attribute vec2 aNormalUV;attribute vec2 aFinishUV;attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;uniform mat3 uNormalMat;uniform mat4 uLightVP;'
 	+ 'varying vec3 vNormal;varying vec3 vWorld;varying vec4 vLight;'
-	+ 'void main(){vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;vNormal=uNormalMat*aNormal;vLight=uLightVP*w;gl_Position=uMVP*vec4(aPosition,1.0);}';
+	+ 'void main(){vBaseUV=aBaseUV;vNormalUV=aNormalUV;vFinishUV=aFinishUV;vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;vNormal=uNormalMat*aNormal;vLight=uLightVP*w;gl_Position=uMVP*vec4(aPosition,1.0);}';
 /* What every lit surface shares: the light (key, fill, sky, softboxes, rim), the shadow, tone mapping. */
-const LIGHT = 'precision highp float;'
+const LIGHT = 'precision highp float;' + mapUV
+	+ 'uniform sampler2D uBaseMap,uNormalMap,uFinishMap;uniform vec3 uHasMap;uniform float uNormalScale;'
 	+ 'varying vec3 vNormal;varying vec3 vWorld;varying vec4 vLight;'
 	+ 'uniform vec3 uEye;uniform vec3 uKeyDir;uniform vec3 uKeyColor;uniform float uKeySpec;uniform vec3 uFillDir;uniform vec3 uFillColor;'
 	+ 'uniform vec3 uSkyTop;uniform vec3 uSkyHorizon;uniform vec3 uSkyGround;uniform vec4 uBox[4];uniform vec3 uBoxColor[4];'
@@ -111,7 +145,26 @@ const LIGHT = 'precision highp float;'
 	+ 'float bias=uShadowParams.z*(1.0+3.0*(1.0-ndl));float s=0.0;vec2 r=vec2(uShadowParams.x*uShadowParams.y);'
 	+ 'for(int i=0;i<6;i++)for(int j=0;j<6;j++){vec2 o=(vec2(float(i),float(j))-2.5)/2.5*r;vec4 t=texture2D(uShadow,p.xy+o);s+=p.z-bias>unpack(t.rg)?0.0:(p.z-bias>unpack(t.ba)?uGlassLight:1.0);}'
 	+ 'return mix(1.0-uShadowParams.w,1.0,s/36.0);}'
-	+ 'vec3 shade(vec3 albedo,float metal,float rough,float glow,out float NdV){vec3 N=normalize(vNormal);vec3 V=normalize(uEye-vWorld);if(dot(N,V)<0.0)N=-N;'
+	+ `vec3 mappedNormal(){
+		vec3 n=normalize(vNormal);
+		#ifdef MAP_DERIVATIVES
+		if(uHasMap.y>0.5){
+			vec3 dx=dFdx(vWorld),dy=dFdy(vWorld);vec2 sx=dFdx(vNormalUV),sy=dFdy(vNormalUV);
+			float det=sx.x*sy.y-sx.y*sy.x;
+			if(abs(det)>1e-12){
+				vec3 t=(dx*sy.y-dy*sx.y)*sign(det),b=(dy*sx.x-dx*sy.x)*sign(det);
+				t=normalize(t-n*dot(n,t));b=normalize(cross(n,t))*sign(dot(cross(n,t),b));
+				vec3 sampleN=texture2D(uNormalMap,vNormalUV).xyz*2.0-1.0;
+				n=normalize(mat3(t,b,n)*vec3(sampleN.xy*uNormalScale,sampleN.z));
+			}
+		}
+		#endif
+		return n;
+	}
+	vec4 baseSample(){return uHasMap.x>0.5?texture2D(uBaseMap,vBaseUV):vec4(1.0);}
+	vec2 finishSample(){return uHasMap.z>0.5?texture2D(uFinishMap,vFinishUV).gb:vec2(1.0);}
+	`
+	+ 'vec3 shade(vec3 albedo,float metal,float rough,float glow,out float NdV){vec3 N=mappedNormal();vec3 V=normalize(uEye-vWorld);if(dot(N,V)<0.0)N=-N;'
 	+ 'rough=clamp(rough,0.045,1.0);float a=rough*rough;vec3 F0=mix(vec3(0.04),albedo,metal);NdV=max(dot(N,V),0.001);'
 	+ 'vec3 L=normalize(uKeyDir);vec3 H=normalize(L+V);float NdL=max(dot(N,L),0.0);float NdH=max(dot(N,H),0.0);float VdH=max(dot(V,H),0.0);'
 	+ 'float D=a*a/(3.14159*pow(NdH*NdH*(a*a-1.0)+1.0,2.0));float k=(rough+1.0)*(rough+1.0)/8.0;float G=NdL/(NdL*(1.0-k)+k)*NdV/(NdV*(1.0-k)+k);'
@@ -122,15 +175,15 @@ const LIGHT = 'precision highp float;'
 	+ 'c+=kd*albedo*irr*(0.55+0.45*sh)+Fr*sky(R,rough)*(0.65+0.35*sh);'
 	+ 'c+=uRimColor*uRim*pow(1.0-NdV,3.0)+albedo*glow*1.6+uHotColor*uHot*1.8*pow(1.0-NdV,2.0);return c;}';
 const FS = LIGHT + 'uniform vec3 uColor;uniform vec3 uBase;uniform float uMetal;uniform float uRough;uniform float uEmission;uniform float uAlpha;uniform float uUnlit;'
-	+ 'void main(){if(uUnlit>0.5){gl_FragColor=vec4(uColor,uAlpha);return;}float ndv;vec3 c=shade(lin(uColor)*uBase,uMetal,uRough,uEmission,ndv);gl_FragColor=vec4(mix(uFadeTo,screen(c),uFade),uAlpha);}';
+	+ 'void main(){if(uUnlit>0.5){gl_FragColor=vec4(uColor,uAlpha);return;}vec4 base=baseSample();vec2 mr=finishSample();float ndv;vec3 c=shade(lin(uColor*base.rgb)*uBase,uMetal*mr.y,uRough*mr.x,uEmission,ndv);gl_FragColor=vec4(mix(uFadeTo,screen(c),uFade),uAlpha);}';
 /* Glass: what is behind it (the frame drawn so far), bent along its surface, frosted by its roughness, tinted by its colour; then the sky and the key
  * light it reflects, as much as its angle reflects (Fresnel). */
 const FS_GLASS = LIGHT + 'uniform vec3 uColor;uniform vec3 uBase;uniform float uRough;uniform float uEmission;uniform float uIor;'
 	+ 'uniform sampler2D uScene;uniform vec2 uScreen;uniform mat4 uView;uniform float uBend;uniform float uBlur;uniform float uTint;'
-	+ 'void main(){vec3 N=normalize(vNormal);vec3 V=normalize(uEye-vWorld);if(dot(N,V)<0.0)N=-N;vec3 nv=normalize((uView*vec4(N,0.0)).xyz);'
-	+ 'vec2 uv=gl_FragCoord.xy/uScreen-nv.xy*uBend*(1.0-1.0/uIor);float r=uBlur*clamp(uRough,0.0,1.0);vec3 behind=texture2D(uScene,uv).rgb*0.2;'
+	+ 'void main(){vec3 N=mappedNormal();vec3 V=normalize(uEye-vWorld);if(dot(N,V)<0.0)N=-N;vec3 nv=normalize((uView*vec4(N,0.0)).xyz);'
+	+ 'vec2 uv=gl_FragCoord.xy/uScreen-nv.xy*uBend*(1.0-1.0/uIor);float r=uBlur*clamp(uRough*finishSample().x,0.0,1.0);vec3 behind=texture2D(uScene,uv).rgb*0.2;'
 	+ 'for(int i=0;i<8;i++){float t=float(i)*0.785398;behind+=texture2D(uScene,uv+vec2(cos(t),sin(t))*r/uScreen).rgb*0.1;}'
-	+ 'vec3 tint=mix(vec3(1.0),screen(lin(uColor)*uBase*1.6),uTint);float ndv;vec3 refl=screen(shade(vec3(0.0),0.0,uRough,0.0,ndv));'
+	+ 'vec3 tint=mix(vec3(1.0),screen(lin(uColor*baseSample().rgb)*uBase*1.6),uTint);float ndv;vec3 refl=screen(shade(vec3(0.0),0.0,uRough*finishSample().x,0.0,ndv));'
 	+ 'float f0=pow((uIor-1.0)/(uIor+1.0),2.0);float F=f0+(1.0-f0)*pow(1.0-ndv,5.0);'
 	+ 'vec3 g=mix(behind*tint,refl,clamp(F*1.6,0.0,1.0))+refl*0.08+lin(uColor)*uEmission;gl_FragColor=vec4(mix(uFadeTo,g,uFade),1.0);}';
 /* The shadow map: each surface's depth from the key light, packed in a colour. */
@@ -178,20 +231,23 @@ class SolidSpatialEngine extends Base {
 	setup() {
 		const gl = this.gl, S = this.solidLight;
 		try {
+			this.modelTextures = new WeakMap();
 			this.uintIndex = gl.getExtension('OES_element_index_uint');
 			const compile = (kind, source) => { const s = gl.createShader(kind); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
 			const program = (vs, fs, names, second = 'aNormal') => {
 				const p = gl.createProgram();
 				gl.attachShader(p, compile(gl.VERTEX_SHADER, vs)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+				for (const [i, name] of ['aBaseUV', 'aNormalUV', 'aFinishUV'].entries()) gl.bindAttribLocation(p, 2 + i, name);
 				gl.bindAttribLocation(p, 0, 'aPosition'); gl.bindAttribLocation(p, 1, second); gl.linkProgram(p);
 				if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
 				const u = { prog: p, aPosition: 0, aNormal: 1 };
 				for (const n of names) u[n] = gl.getUniformLocation(p, n);
 				return u;
 			};
-			const lightNames = ['uGlassLight', 'uEye', 'uKeyDir', 'uKeyColor', 'uKeySpec', 'uFillDir', 'uFillColor', 'uSkyTop', 'uSkyHorizon', 'uSkyGround', 'uBox', 'uBoxColor', 'uRimColor', 'uRim', 'uExposure', 'uTone', 'uFadeTo', 'uFade', 'uHotColor', 'uHot', 'uShadow', 'uShadowParams', 'uShadowOn', 'uMVP', 'uModel', 'uNormalMat', 'uLightVP'];
-			this.lit = program(VS, FS, [...lightNames, 'uColor', 'uBase', 'uMetal', 'uRough', 'uEmission', 'uAlpha', 'uUnlit']);
-			this.glass = program(VS, FS_GLASS, [...lightNames, 'uColor', 'uBase', 'uRough', 'uEmission', 'uIor', 'uScene', 'uScreen', 'uView', 'uBend', 'uBlur', 'uTint']);
+			const derivatives = gl.getExtension('OES_standard_derivatives') ? '#extension GL_OES_standard_derivatives : enable\n#define MAP_DERIVATIVES\n' : '';
+			const lightNames = ['uBaseMap', 'uNormalMap', 'uFinishMap', 'uHasMap', 'uNormalScale', 'uGlassLight', 'uEye', 'uKeyDir', 'uKeyColor', 'uKeySpec', 'uFillDir', 'uFillColor', 'uSkyTop', 'uSkyHorizon', 'uSkyGround', 'uBox', 'uBoxColor', 'uRimColor', 'uRim', 'uExposure', 'uTone', 'uFadeTo', 'uFade', 'uHotColor', 'uHot', 'uShadow', 'uShadowParams', 'uShadowOn', 'uMVP', 'uModel', 'uNormalMat', 'uLightVP'];
+			this.lit = program(VS, derivatives + FS, [...lightNames, 'uColor', 'uBase', 'uMetal', 'uRough', 'uEmission', 'uAlpha', 'uUnlit']);
+			this.glass = program(VS, derivatives + FS_GLASS, [...lightNames, 'uColor', 'uBase', 'uRough', 'uEmission', 'uIor', 'uScene', 'uScreen', 'uView', 'uBend', 'uBlur', 'uTint']);
 			this.depth = program(VS_DEPTH, FS_DEPTH, ['uMVP', 'uGlass']);
 			this.relief = program(VS_DRAW, FS_DRAW, [...lightNames, 'uImage', 'uAlpha', 'uCut', 'uShade', 'uDark', 'uSoft', 'uGap', 'uDrawn', 'uRoute', 'uRouteN', 'uReach', 'uCrop', 'uBox'], 'aUV');
 			this.reliefDepth = program(VS_DRAW_DEPTH, FS_DRAW_DEPTH, ['uMVP', 'uImage'], 'aUV');
@@ -228,6 +284,7 @@ class SolidSpatialEngine extends Base {
 	/* The light every lit surface of a frame shares, set on a program. */
 	frameLight(u) {
 		const gl = this.gl, S = this.solidLight, lin = (c) => c.map((v) => Math.pow(v, 2.2)), I = (c, k) => lin(c).map((v) => v * k);
+		for (const [i, loc] of [u.uBaseMap, u.uNormalMap, u.uFinishMap].entries()) gl.uniform1i(loc, 3 + i);
 		gl.uniform3fv(u.uEye, this.eye);
 		gl.uniform3fv(u.uKeyDir, norm(S.key.direction)); gl.uniform3fv(u.uKeyColor, I(hex(S.key.color), S.key.intensity)); gl.uniform1f(u.uKeySpec, S.key.specular);
 		gl.uniform3fv(u.uFillDir, norm(S.fill.direction)); gl.uniform3fv(u.uFillColor, I(hex(S.fill.color), S.fill.intensity));
@@ -264,6 +321,22 @@ class SolidSpatialEngine extends Base {
 		}).catch((err) => { entry.failed = String(err); console.error('solid engine:', err); });
 		return key;
 	}
+	/* Embedded model maps use glTF's top-left UV origin. The sampler belongs to the texture, not its image. */
+	modelTexture(map) {
+		if (this.modelTextures.has(map)) return this.modelTextures.get(map);
+		const gl = this.gl, tex = gl.createTexture(), s = map.sampler, image = map.image;
+		gl.bindTexture(gl.TEXTURE_2D, tex);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+		const powerOfTwo = (n) => (n & (n - 1)) === 0;
+		const mip = powerOfTwo(image.width) && powerOfTwo(image.height);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, mip ? s.wrapS ?? gl.REPEAT : gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, mip ? s.wrapT ?? gl.REPEAT : gl.CLAMP_TO_EDGE);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, s.magFilter ?? gl.LINEAR);
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? s.minFilter ?? gl.LINEAR_MIPMAP_LINEAR : s.minFilter === gl.NEAREST ? gl.NEAREST : gl.LINEAR);
+		if (mip) gl.generateMipmap(gl.TEXTURE_2D);
+		this.modelTextures.set(map, tex);
+		return tex;
+	}
 	/* A primitive's buffers on this canvas, made once: positions, normals and indices on WebGL, triangles for the software painter. */
 	solidBuffer(p) {
 		if (this.solidBuffers.has(p)) return this.solidBuffers.get(p);
@@ -277,6 +350,14 @@ class SolidSpatialEngine extends Base {
 			gl.bindBuffer(gl.ARRAY_BUFFER, position); gl.bufferData(gl.ARRAY_BUFFER, p.positions, gl.STATIC_DRAW);
 			gl.bindBuffer(gl.ARRAY_BUFFER, normal); gl.bufferData(gl.ARRAY_BUFFER, p.normals, gl.STATIC_DRAW);
 			out = { position, normal, count: p.positions.length / 3, finish: p.finish };
+			const coords = {};
+			for (const [key, values] of Object.entries(p.coords)) {
+				coords[key] = gl.createBuffer();
+				gl.bindBuffer(gl.ARRAY_BUFFER, coords[key]); gl.bufferData(gl.ARRAY_BUFFER, values, gl.STATIC_DRAW);
+			}
+			gl.activeTexture(gl.TEXTURE3);
+			out.maps = (p.finish.maps || []).map((map) => map && { tex: this.modelTexture(map.texture), uv: coords[map.uv] });
+			gl.activeTexture(gl.TEXTURE0);
 			if (p.indices) {
 				const wide = p.positions.length / 3 > 65535, index = gl.createBuffer();
 				if (wide && !this.uintIndex) throw new Error('a model this WebGL cannot index');
@@ -344,8 +425,20 @@ class SolidSpatialEngine extends Base {
 		gl.uniform1f(u.uRough, finish ? finish.roughness : P.roughness); gl.uniform1f(u.uEmission, emission || 0);
 		if (u.uMetal) gl.uniform1f(u.uMetal, finish ? finish.metallic : P.metallic);
 		if (u.uAlpha) gl.uniform1f(u.uAlpha, alpha);
+		const maps = buf.maps || [];
+		gl.uniform3f(u.uHasMap, +!!maps[0], +!!maps[1], +!!maps[2]);
+		if (maps.some(Boolean)) {
+			gl.uniform1f(u.uNormalScale, finish.normalScale);
+			maps.forEach((map, i) => {
+				if (!map) return;
+				gl.activeTexture(gl.TEXTURE3 + i); gl.bindTexture(gl.TEXTURE_2D, map.tex);
+				gl.bindBuffer(gl.ARRAY_BUFFER, map.uv); gl.enableVertexAttribArray(2 + i); gl.vertexAttribPointer(2 + i, 2, gl.FLOAT, false, 0, 0);
+			});
+			gl.activeTexture(gl.TEXTURE0);
+		}
 		if (u.uIor) gl.uniform1f(u.uIor, finish ? finish.ior : 1.5);
 		this.triangles(buf, true);
+		maps.forEach((map, i) => { if (map) gl.disableVertexAttribArray(2 + i); });
 	}
 	triangles(buf, normals) {
 		const gl = this.gl;
@@ -530,6 +623,13 @@ class SolidSpatialEngine extends Base {
 const parameterOf = (p) => (p.mesh === 'solid' ? [p.src, (p.bodies || []).join(','), p.model.lo.join(','), p.model.hi.join(',')].join('|') : p.mesh === 'drawing' ? p.drawing : meshParameter(p));
 for (const k of Object.getOwnPropertyNames(Base)) if (!['length', 'name', 'prototype'].includes(k)) SolidSpatialEngine[k] = Base[k];
 SolidSpatialEngine.parts = { ...Base.parts, meshParameter: parameterOf };
+SolidSpatialEngine.preload = (types) => {
+	const sources = new Set();
+	for (const type of Object.values(types)) {
+		for (const p of [...type.parts, ...type.rig.joints.flatMap((joint) => joint.parts)]) if (p.mesh === 'solid') sources.add(p.src);
+	}
+	return Promise.all([...sources].map(loadModel));
+};
 SolidSpatialEngine.solids = true;
 root.SFXSpatialEngine = SolidSpatialEngine;
 })(typeof window === 'undefined' ? globalThis : window);

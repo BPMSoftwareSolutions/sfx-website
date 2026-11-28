@@ -1,0 +1,18 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-code",
+ "kind": "mark",
+ "label": "Prop: neon code brackets",
+ "meaning": "Neon line angle brackets and a slash: source code. Its run springs the brackets as the slash flashes, code being written. Art: data/crafted/prop-neon-code.json (violet, white, cyan), from the poster glyph code.",
+ "layer": "things",
+ "faces": [{"id": "brackets", "holds": "artwork", "required": true}, {"id": "slash", "holds": "artwork", "required": true}],
+ "parts": [{"id": "brackets", "joint": "spring", "image": {"face": "brackets", "fit": "fill"}}, {"id": "slash", "joint": "flash", "image": {"face": "slash", "fit": "fill"}}],
+ "rig": {
+  "joints": [
+   {"id": "spring", "label": "The brackets spring", "type": "scale", "at": ["w * 0.5", "h * 0.5"], "min": 0.85, "max": 1.2, "home": 1},
+   {"id": "flash", "label": "The slash flashes", "type": "light", "min": 0.2, "max": 1, "home": 1}
+  ],
+  "actions": {"run": {"label": "Writes: the brackets spring and the slash flashes", "seconds": 1.2, "keys": [
+   {"at": 0, "joints": {"spring": 1, "flash": 1}}, {"at": 0.2, "joints": {"flash": 0.25}}, {"at": 0.35, "joints": {"spring": 1.15, "flash": 1}}, {"at": 0.65, "joints": {"spring": 0.96}}, {"at": 1, "joints": {"spring": 1, "flash": 1}}]}}
+ }
+}

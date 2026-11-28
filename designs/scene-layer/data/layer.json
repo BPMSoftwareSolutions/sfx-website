@@ -1,10 +1,30 @@
 {
   "$schema": "../contracts/layer.draft.schema.json",
-  "artwork": ["designs/scene-layer/data/artwork.json", "designs/infographic-layer/data/artwork.json", "designs/infographic-layer/data/emblems.json"],
+  "artwork": ["designs/scene-layer/data/artwork.json", "designs/infographic-layer/data/artwork.json", "designs/infographic-layer/data/emblems.json", "designs/infographic-layer/data/ecosystem.json"],
   "kits": "designs/scene-layer/data/kits",
   "solid": {
     "engine": "scripts/solid-engine.js",
     "models": { "catalog": "designs/craft-suite/data/made.json", "dir": "designs/craft-suite/data/made", "path": "/designs/craft-suite/made/" },
+    "imports": {
+      "dir": "designs/scene-layer/data/models",
+      "assets": {
+        "viking-mars": {
+          "sha256": "a25f25d276e37a4c25685bdc19a88f53b4fdf3446abc1c784c69138a58e3ade5",
+          "credit": "NASA Viking Orbiter / USGS. Viking merged color mosaic, distributed by ASU.",
+          "source": "https://www.mars.asu.edu/data/mdim_color/"
+        },
+        "ur5e-inspection": {
+          "sha256": "b7f72752b7b9c4b4468de857fab2e089b796d061d20c2f870e9ef9a5b6c8eefb",
+          "credit": "ROS Industrial Consortium, BSD-3-Clause. Meshes adapted from MuJoCo Menagerie with an inspection tool.",
+          "source": "https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e"
+        },
+        "orbital-service-hardware": {
+          "sha256": "797369d8312f3af2bf8f2dcae2ef310608bc7d8c01ec445fe46a13dadeab7cff",
+          "credit": "Original station pressure shells, thermal blankets, photovoltaic strings and inspection fixture.",
+          "source": "Scene layer design asset"
+        }
+      }
+    },
     "light": {
       "exposure": 1.0,
       "tone": "neutral",

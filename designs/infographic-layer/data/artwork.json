@@ -2380,6 +2380,346 @@
         680,
         400
       ]
+    },
+    "prop-funnel-glass": {
+      "sha256": "6a4f67bb0ee37fd6f00d451be74c0359a1ce2fb1d89b60367d8e97d2351c246f",
+      "description": "The funnel: glass fill, flared outline, mouth rim, cross-section rings, lengthwise lines, tube and end cap.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-funnel",
+      "size": [
+        1800,
+        500
+      ]
+    },
+    "prop-funnel-swarm": {
+      "sha256": "4f43c444a1728b3af92e6ee6fca1cf21479460f57bcac376fd3d39b5f763e697",
+      "description": "The many dots in the mouth and body, denser and smaller toward the neck.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-funnel",
+      "size": [
+        1800,
+        500
+      ]
+    },
+    "prop-funnel-crowd": {
+      "sha256": "39fe37504930354243d29a3dd3016d5b9b81a1999436f90b0b9b43479a67de97",
+      "description": "The tight cluster of small dots jammed at the neck.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-funnel",
+      "size": [
+        1800,
+        500
+      ]
+    },
+    "prop-funnel-stream": {
+      "sha256": "20dbabd73c0d8e05bf6a2ea2589dcd3b2ce48cb67707a5ad30daa4667c1e5482",
+      "description": "The single-file dots in the tube, evenly spaced.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-funnel",
+      "size": [
+        1800,
+        500
+      ]
+    },
+    "prop-neon-robot-cyan-head": {
+      "sha256": "5a5656b7c182f6a3094de1f45bbbf6fa7f36cdb4f813e93cfce857a3723aa184",
+      "description": "The head, antenna, ears and smile, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-robot",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-robot-cyan-eyes": {
+      "sha256": "8f6fbc687fa9f6b5e6fb659e02ead9587c1f2aa9e1a0bbc85674cc3e127b713a",
+      "description": "The two round eyes, so they can blink, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-robot",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-code-violet-brackets": {
+      "sha256": "c74bbfeaffa2327ec65331a79379e2774096bd1973f5cdf1831488d07694d1a8",
+      "description": "The two angle brackets, in violet neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-code",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-code-violet-slash": {
+      "sha256": "35096f352e1519fedb0f353e151e0c7d51a5b505650985a7ae24d6c54c740a04",
+      "description": "The slash between them, in violet neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-code",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-code-white-brackets": {
+      "sha256": "00a87770aa49967a1a683a2ad6ddb757ef4be67317bc471b8b2abc0a2d2fc53a",
+      "description": "The two angle brackets, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-code",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-code-white-slash": {
+      "sha256": "f3a971df34831768355706f7c05c4b50ebce33e4b818952fb7d10eec967bde08",
+      "description": "The slash between them, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-code",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-code-cyan-brackets": {
+      "sha256": "36e6bd69fef9d5648ab5d870b25fd7fbfc449fc20137b7c1f9fb455692debcd7",
+      "description": "The two angle brackets, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-code",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-code-cyan-slash": {
+      "sha256": "8f1a4d16dce73fb2ba982dd75815686222c6d1b849457dee7543d64bdf60c8e9",
+      "description": "The slash between them, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-code",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-workflow-violet-tree": {
+      "sha256": "90879c192522f4d8b98b6267aac7931af7678ac6cfead23d2cf35716d4e20c81",
+      "description": "The first box and the branches, in violet neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-workflow",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-workflow-violet-nodes": {
+      "sha256": "90502c184cc1278a9e3e1b8fc679a47087e4145d231d363c54dd7291c90122e2",
+      "description": "The three boxes the work fans out to, in violet neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-workflow",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-plug-orange-plug": {
+      "sha256": "899bc8a00a4330cf597e8168984bbf238262769546cf90abfe8039687266dea2",
+      "description": "The plug and its prongs, in orange neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-plug",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-plug-orange-cord": {
+      "sha256": "fcc3d3461ab247f55f9060a0e4f1233e6113464495e0703e2e4f52c47b5468f6",
+      "description": "The cord trailing down and left, in orange neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-plug",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-database-pink-drum": {
+      "sha256": "6bfb42551b7996090000e61fb145bae78b7adde2ed970d25df8c83de16efc702",
+      "description": "The drum: its top and sides, in pink neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-database",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-database-pink-band": {
+      "sha256": "60da518e8da099a35a65188da02f0cb4a88d4665ed7e76fa8c31cac5efd1b111",
+      "description": "The band round its middle, in pink neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-database",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-database-white-drum": {
+      "sha256": "963c5ed7ec94d75a926634e6c435a33286112c9be9d5795f7e2cfe9892252704",
+      "description": "The drum: its top and sides, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-database",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-database-white-band": {
+      "sha256": "62d38158ba60d38081ce5bf43d7d1b451acac87f9fb68c21e710f4594fafc310",
+      "description": "The band round its middle, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-database",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-wrench-teal-wrench": {
+      "sha256": "5de74a37450f2cdda1ba8af5ac4e6202c752197ec9f1f6a0f4cda306f262de5d",
+      "description": "The wrench, in teal neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-wrench",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-wrench-white-wrench": {
+      "sha256": "252e88fcea67a3d6ed5d5e43a8e65e84cdbcc66486121121756be8235d8f6062",
+      "description": "The wrench, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-wrench",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-crosshair-white-ring": {
+      "sha256": "088185e18318d1d3b14427d1bc501e05346965511624df65fd2d10eac90c14eb",
+      "description": "The ring, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-crosshair",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-crosshair-white-ticks": {
+      "sha256": "b865a28f4e9c0e5ad1058084408c58c348cb10863ff8d2faea74f77f8c66f761",
+      "description": "The four ticks crossing it, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-crosshair",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-bars-cyan-bars": {
+      "sha256": "66eb3bf91d821f3f8eb312d74e1a74b2c7824d03cfe039eb2fb59faed0b9d0df",
+      "description": "The four bars, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-bars",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-bars-cyan-trend": {
+      "sha256": "9d9e0a2fd4d37afcb8072232b2c39166888106aa0112a1d2b05809617833fe2a",
+      "description": "The rising arrow over them, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-bars",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-people-violet-lead": {
+      "sha256": "698500542d19fcdc82c9b1c529a60ed5865a03a48e2b4e00f5f2a1f227d03dee",
+      "description": "The person in front, in violet neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-people",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-people-violet-team": {
+      "sha256": "304fab449b661685cf5b2b74cea1ebd4d5492f0e7651522ad43a319702491f13",
+      "description": "The two beside, in violet neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-people",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-shield-lock-teal-shield": {
+      "sha256": "b0c93a68fb48b93fce6fffc0c2a9c30ef3b5353491766478469caca166970d07",
+      "description": "The shield, in teal neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-shield-lock",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-shield-lock-teal-lock": {
+      "sha256": "d41d51a90ecdcb4aefe277a6de257c9de57cc45aab236a16aa34e194a61e126d",
+      "description": "The padlock: its body and shackle, in teal neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-shield-lock",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-layers-cyan-top": {
+      "sha256": "4154d80a7229acd310ec0a0b4c8d9dd35394f00ed577971e5d06f5ddde9e8d36",
+      "description": "The top plate, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-layers",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-layers-cyan-stack": {
+      "sha256": "b5e24677754db69d068217cd59a4ff0143969150052b070b7cb71f889e73a194",
+      "description": "The two plates under it, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-layers",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-globe-cyan-rim": {
+      "sha256": "986b124f4042f8669518c956bbb29f27093bb505fa48eeb4a7f8f45703b9132d",
+      "description": "The globe and its equator, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-globe",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-globe-cyan-meridian": {
+      "sha256": "33270133d514f0c02ed068398016e8c87e3f953bac1514d5e1a96386f7d2ee10",
+      "description": "The meridian, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-globe",
+      "size": [
+        240,
+        240
+      ]
     }
   }
 }

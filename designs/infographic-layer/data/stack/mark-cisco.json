@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-cisco",
+  "description": "Cisco: its mark, for Cisco, drawn from its vector (jsDelivr).",
+  "original": "583ea469e8b72d60e2f2a110565fcac243ae23d10ac5d2e06238fb134d87bc29.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

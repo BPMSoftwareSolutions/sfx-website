@@ -1,0 +1,14 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-ribbon-cyan",
+  "kind": "link",
+  "label": "Neon ribbon, cyan",
+  "meaning": "Three fine strands of cyan light side by side, one ribbon sweeping in a long S between what it joins, no arrowhead: work flowing from where it is made into what governs it, or on to its outcome.",
+  "layer": "links",
+  "parts": [
+    {"id": "glow", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.tones.cyan.glow", "width": 18, "opacity": 0.3, "cap": "round", "join": "round", "filter": "edge-glow"},
+    {"id": "outer", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.tones.cyan.light", "width": 12, "cap": "butt", "join": "round"},
+    {"id": "gap", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.glass.bottom", "width": 7.2, "cap": "butt", "join": "round"},
+    {"id": "core", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.tones.cyan.light", "width": 2.4, "cap": "butt", "join": "round"}
+  ]
+}

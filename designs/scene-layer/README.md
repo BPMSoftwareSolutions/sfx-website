@@ -140,7 +140,7 @@ A `fade` track declares the thing, face, start, duration, endpoint opacities and
 
 The five PhotoCraft exports total 97,060 bytes in the shared catalog. Each scene adds one short binding per placement and one URL per referenced identity. The browser requests one PNG per unique digest, and the preview requires zero estate reads or runs.
 
-**The catalogs scenes bind from** are the ones `data/layer.json` lists in `artwork`: this layer's, the infographic layer's (`designs/infographic-layer/data/artwork.json`) and its emblems (`designs/infographic-layer/data/emblems.json`), which the provider figures wear.
+**The catalogs scenes bind from** are the ones `data/layer.json` lists in `artwork`: this layer's, the infographic layer's (`designs/infographic-layer/data/artwork.json`), its emblems (`designs/infographic-layer/data/emblems.json`), which the provider figures wear, and its product marks (`designs/infographic-layer/data/ecosystem.json`), so a scene can stand a product by its own mark.
 - Each catalog is held to the contract its `$schema` names. The infographic layer's also keeps the recipe each asset is made from.
 - Each asset's PNG sits in the artwork folder beside its catalog, and an asset is named once across them all.
 - So art made for an infographic stands in its Spatial view by its id, served and checked by digest like this layer's own.
@@ -381,6 +381,60 @@ An infographic can stand in Spatial as its own Flat drawing (the infographic lay
 - **A drawing's words** (a drawing part's `words`, and a print track's `words`): the faces of the drawing whose words a print track changes; the runtime draws the piece again with the words printed there, set where the drawing sets them (the attribute the drawing's source names marks them), once for each set of words.
 - **A drawing stays sharp at any size:** its pieces are mipmapped (drawn to the nearest power of two first) and filtered along a slant; a dimmed drawing shows less of itself, as a Flat drawing dims a part.
 - **The rig rules of a drawing:** a type every part of which is a drawing moves a picture on a page, not a mechanism. Its joints are its 2D type's, held to that type's rules where the 2D type is checked, so the rules of contact (a pivot touching what it turns, a slide staying on what it slides on) are not its own; it holds what makes a rig a rig (the actions a pick and an arrival play, each joint after its parent with its home in its range, every action's keys in order and in range). Every other type holds the shipped rules (`src/lib/spatial-rig.js`) as before.
+
+## Architectural sovereignty, as a world
+
+The owner, 2026-11-28, on the infographic layer's *Architectural sovereignty* poster (`designs/infographic-layer/infographics/architectural-sovereignty`): “Okay, now let's create a 3D spatial world simulation out of this poster.”
+
+[Open the world](http://127.0.0.1:4180/designs/scene-layer/scenes/sovereignty-world) (this layer's server, design data). `data/scenes/sovereignty-world.json` is the poster as a world on a station deck in space, data only, played by this layer's runtime. Beyond the deck's west edge a red planet turns, its relay satellite on its orbit; behind everything the poster's star field (`prop-starfield-space`, tiled on a scenery panel far below and behind the deck).
+
+| The poster's | In the world |
+|---|---|
+| The four sources | four stations in the west: an AI coding workstation, an agent robot, an industrial arm, a churn ring, each wearing its poster tile's icon |
+| The durable thing | the core at the centre: a hex plinth, a cage of glowing rings round the capability's meaning (the brain art), rings that turn, the shield crest |
+| Replaceable providers | provider modules docked round the core, and a fourth standing by |
+| Governed execution | a gate the work passes: its gear turns and its curtain flashes to admit; its bar drops and its lamp turns red to refuse |
+| Portable projection | a globe that turns and sends its wave to six sites |
+| Signal 1 | OpenAI's mark and the coding environment's cube on two pillars, the chain of their relationship between them |
+| Signal 2 | a lab bench, the agent's model as a glowing chip, an industrial arm and a production line |
+| Signal 3 | a coding agent's terminal, a warning beacon, a real system's rack, an intruder, and the evidence archive by the gate |
+
+**Six chapters and two choices**, 116 seconds laid out and 92 on any path. The four sources' work joins at the core, and the providers serve it through the gate to the globe and its sites. Then the signals:
+- **The model's owner ends the coding environment's access. What is the coding capability bound to?** To today's implementation: the chain breaks, provider 1 goes dark, the coding environment fades, and work continuing falls to 64 %. To its meaning: provider 1 goes dark and leaves, provider 4 docks in its place and lights, the work goes on through it, and the coding environment is served again from the core: 100 %.
+- **Signal 2** sends the chip's physical effect through the same gate before the arm picks and the line runs.
+- **A coding agent's output tries to act on a real system. How does it run?** Ungoverned: the rack's lamps turn red and the intruder's eyes ignite. Governed: the gate refuses it, and the refusal goes to the evidence archive.
+- **The implication**: own the meaning, swap providers, project anywhere, with the poster's closing line.
+
+The readout (*The capability · simulated*) shows work continuing, effects admitted under policy, unsafe effects refused and systems an intruder reached. The scene's rules hold the three counts rising on every path. The camera holds each chapter's part of the deck; the Top, Tilted, Zoom and Fit controls, Previous and Next, and picking a thing for its card are the layer's own.
+
+**The objects are data**: 20 types in three files (`data/objects/sovereignty-hub.json`, `-sources.json` and `-signals.json`) in the one part and rig grammar, each with a `run` that acts out what it means and, where the story needs one, a second action:
+- a provider's `off` and `on`;
+- the gate's `refuse`;
+- the rack's `breach`;
+- the arm's `pick`;
+- the chain's `hold` and `break`.
+
+`scripts/sovereignty-objects.mjs` writes them; the edge strips, key rows, gear teeth and the planet's lands are computed there. Four more come from the catalog: the business world's conveyor, the retail evidence archive, and this layer's sign and scenery panel. Every screen, sign and emblem wears the poster's own prop artwork by id from the infographic layer's catalogs.
+
+**Two pieces it added, for every scene:**
+- **A light joint on any object.** The relief's `light` joint (a lamp turning on, a mark popping in) now serves any type. The shipped rig rules know only joints that turn or slide, so the layer's checker (`scripts/layer.mjs` `rigProblems`) holds a light as a joint that stays where it is: its parts touch what they ride on, and its range, home and keys sit within 0 to 1. Before this the checker threw on any type with one.
+- **Product marks.** The infographic layer's ecosystem catalog (`designs/infographic-layer/data/ecosystem.json`) is among the catalogs scenes bind from, so a scene stands a product by its own mark, as the world stands OpenAI's.
+
+**What this design draws, and what the build needs.** The readout's values are drawn for this design. A world of a situation stands the run of a model ([the rule](../../docs/contract-driven-spatial.md#a-scene-of-a-situation-stands-the-situations-counts)), and the simulation engine (`public/js/simulation-model.js`) cannot yet move an item to another member of a population when its own stops answering. “Swap providers without losing continuity” is that move. When the owner approves this world, the build will:
+1. add it to the engine and its model contract: a call whose callee fails over to the next live member;
+2. write the model of this situation: sources, providers, the gate and sites, with the churn and the intrusion as its scenarios;
+3. play the run in the world, as the retail closing world does.
+
+**What it costs.**
+
+| Piece | Size |
+|---|---|
+| The scene | 23.7 KB of JSON |
+| The three object files | 181 KB |
+| The world's page | 200 KB |
+| The page's artwork, cached once by digest | 549 KB in 13 PNGs: the star field 248 KB, and 6.7 to 72 KB for each prop or mark it wears |
+
+There are no estate reads or runs.
 
 ## What promotion moves
 

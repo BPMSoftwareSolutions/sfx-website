@@ -144,7 +144,12 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   // A scene whose types hold a solid is lit by the engine's next members (data/layer.json solid): physically based, with shadows and glass; every
   // other scene keeps the shared engine's light as it is (two pages first).
   const solids = Boolean(L.layer.solid) && usesSolids(types);
-  const spatial = { ...L.spatial, lighting: { ...L.spatial.lighting, ...scene.lighting, ...(solids ? { solid: L.layer.solid.light } : {}) } };
+  const light = L.layer.solid?.light;
+  const palette = scene.background ? { ...L.spatial.palette, bg: [1, 3, 5].map((i) => parseInt(scene.background.slice(i, i + 2), 16) / 255) } : L.spatial.palette;
+  const spatial = { ...L.spatial, palette, lighting: { ...L.spatial.lighting, ...scene.lighting, ...(solids ? {
+    solid: scene.lighting ? { ...light, key: { ...light.key, direction: scene.lighting.direction },
+      exposure: scene.lighting.exposure ?? light.exposure, fill: scene.lighting.fill ?? light.fill } : light
+  } : {}) } };
   const data = { scene, types, spatial, voice, artwork, sound, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);

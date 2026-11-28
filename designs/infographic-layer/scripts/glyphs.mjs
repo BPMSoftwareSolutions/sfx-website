@@ -207,6 +207,53 @@ const inkOf = (shapes) => {
 };
 G['deploy-tools'].ink = inkOf(G['deploy-tools'].shapes);
 
+// The enterprise-bottleneck poster's icons (Enterprise Bottleneck.png): what creates (agents, code, workflows, APIs, data, tools), what governance
+// reads (scope, intents) and the signals' marks (rising bars, a workforce). Each is drawn once here; scripts/neon-glyphs.mjs makes its neon prop from it.
+
+/** A path turned by deg about (cx, cy), every command made absolute (H and V become L; an arc keeps its radii and turns its axis). @param {string} d @param {number} deg @param {number} cx @param {number} cy */
+const turned = (d, deg, cx, cy) => {
+  const c = Math.cos(deg * Math.PI / 180), s = Math.sin(deg * Math.PI / 180);
+  const t = (/** @type {number} */ x, /** @type {number} */ y) => f([cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]);
+  let x = 0, y = 0, sx = 0, sy = 0, out = '';
+  for (const [, cmd, nums] of d.matchAll(/([MmLlHhVvCcQqAaZz])([^MmLlHhVvCcQqAaZz]*)/g)) {
+    const n = (nums.match(/-?\d*\.?\d+(?:e[-+]?\d+)?/g) ?? []).map(Number), rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+    if (C === 'Z') { out += 'Z'; x = sx; y = sy; continue; }
+    const size = /** @type {Record<string, number>} */ ({ M: 2, L: 2, H: 1, V: 1, C: 6, Q: 4, A: 7 })[C];
+    for (let i = 0; i + size <= n.length; i += size) {
+      const g = n.slice(i, i + size);
+      if (C === 'H' || C === 'V') { if (C === 'H') x = rel ? x + g[0] : g[0]; else y = rel ? y + g[0] : g[0]; out += `L${t(x, y)}`; continue; }
+      if (C === 'A') { x = rel ? x + g[5] : g[5]; y = rel ? y + g[6] : g[6]; out += `A${g[0]} ${g[1]} ${r2(g[2] + deg)} ${g[3]} ${g[4]} ${t(x, y)}`; continue; }
+      const pts = [];
+      for (let k = 0; k < size; k += 2) pts.push(t(rel ? x + g[k] : g[k], rel ? y + g[k + 1] : g[k + 1]));
+      x = rel ? x + g[size - 2] : g[size - 2]; y = rel ? y + g[size - 1] : g[size - 1];
+      out += `${C === 'M' && i > 0 ? 'L' : C}${pts.join(' ')}`;
+      if (C === 'M' && i === 0) { sx = x; sy = y; }
+    }
+  }
+  return out;
+};
+G.robot = { ink: [0, 0], shapes: [{ circle: [12, 2.9, 1.3] }, { path: 'M12 4.2v2.3' }, rect(4.5, 6.5, 15, 12, 3.6), { path: 'M2.4 10.6v3.8M21.6 10.6v3.8' }, { path: 'M9.6 15.1q2.4 1.5 4.8 0' },
+  { circle: [9, 11.5, 1.25], paint: 'fill' }, { circle: [15, 11.5, 1.25], paint: 'fill' }] };
+G.code = { ink: [0, 0], shapes: [{ path: 'M8 6.5 2.5 12 8 17.5' }, { path: 'M16 6.5l5.5 5.5-5.5 5.5' }, { path: 'M13.7 4.5l-3.4 15' }] };
+G['workflow-tree'] = { ink: [0, 0], shapes: [rect(9.25, 2.5, 5.5, 5, 1.3), { path: 'M12 7.5v8M4.5 15.5v-4h15v4' }, rect(2, 15.5, 5, 5, 1.3), rect(9.5, 15.5, 5, 5, 1.3), rect(17, 15.5, 5, 5, 1.3)] };
+// A plug drawn upright (its prongs up, its cord down), then turned 45 degrees so its prongs reach up and right and its cord trails down and left.
+G.plug = { ink: [0, 0], shapes: [{ path: turned('M9.6 2.4v4M14.4 2.4v4', 45, 12, 12) }, { path: turned('M6.8 6.4h10.4v3.4a5.2 5.2 0 0 1-10.4 0z', 45, 12, 12) }, { path: turned('M12 15v6.4', 45, 12, 12) }] };
+{ // An open-ended wrench: a round head with its jaw cut toward the upper right, its handle running down and left to a rounded end.
+  const C = [15.2, 8.8], R = 5.4, w = 2, b = 0.7, h = 1.8, L = 13.4, q = Math.SQRT1_2;
+  const at = (/** @type {number} */ a, /** @type {number} */ k) => [C[0] + q * (a + k), C[1] + q * (k - a)]; // a along the jaw (up-right), k across it (down-right)
+  const along = (/** @type {number} */ s, /** @type {number} */ k) => [C[0] + q * (k - s), C[1] + q * (k + s)]; // s along the handle (down-left)
+  const sj = Math.sqrt(R * R - w * w), sh = Math.sqrt(R * R - h * h);
+  const d = `M${f(along(sh, h))}A${R} ${R} 0 0 0 ${f(at(sj, w))}L${f(at(b, w))}L${f(at(b, -w))}L${f(at(sj, -w))}A${R} ${R} 0 0 0 ${f(along(sh, -h))}`
+    + `L${f(along(L, -h))}A${h} ${h} 0 0 0 ${f(along(L, h))}Z`;
+  G.wrench = { ink: [0, 0], shapes: [{ path: d }] };
+}
+G.crosshair = { ink: [0, 0], shapes: [{ circle: [12, 12, 6.8] }, { path: 'M12 2.5v5.2M12 16.3v5.2M2.5 12h5.2M16.3 12h5.2' }] };
+G['bars-rise'] = { ink: [0, 0], shapes: [rect(3, 15.5, 2.6, 6, 0.7), rect(8.2, 12.5, 2.6, 9, 0.7), rect(13.4, 14.5, 2.6, 7, 0.7), rect(18.6, 11, 2.6, 10.5, 0.7),
+  { path: 'M3 10.5l5-4.2 4 2.8L20.5 2.5' }, { path: 'M16.6 2.5h3.9v3.9' }] };
+G.people = { ink: [0, 0], shapes: [{ circle: [12, 6.6, 3.1] }, { path: 'M6.6 21v-2.6a5.4 5.4 0 0 1 10.8 0V21z' },
+  { circle: [4.9, 8.9, 2.3] }, { path: 'M5.4 13.3a3.6 3.6 0 0 0-3.9 3.6V20h3.3' }, { circle: [19.1, 8.9, 2.3] }, { path: 'M18.6 13.3a3.6 3.6 0 0 1 3.9 3.6V20h-3.3' }] };
+for (const n of ['robot', 'code', 'workflow-tree', 'plug', 'wrench', 'crosshair', 'bars-rise', 'people']) G[n].ink = inkOf(G[n].shapes);
+
 const before = JSON.parse(fs.readFileSync(F, 'utf8')).tokens[0].set.icons.glyphs;
 if (args[0] === '--add') {
   /** @type {Record<string, { shapes: any[] }>} */

@@ -1,0 +1,16 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-redact-pink",
+  "kind": "link",
+  "label": "Neon constrained ribbon, pink",
+  "meaning": "A ribbon of three pink strands that leaves what governs it and, a little way on (170 canvas units), breaks into a dashed line of pink light to its outcome: work let through constrained, redacted or blocked. It has no arrowhead.",
+  "layer": "links",
+  "parts": [
+    {"id": "dash-glow", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.tones.pink.glow", "width": 9, "opacity": 0.4, "cap": "round", "join": "round", "dash": [20, 14], "filter": "edge-glow"},
+    {"id": "dash", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.tones.pink.light", "width": 4, "cap": "round", "join": "round", "dash": [20, 14]},
+    {"id": "glow", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.tones.pink.glow", "width": 18, "opacity": 0.3, "cap": "butt", "join": "round", "dash": [170, 4000], "filter": "edge-glow"},
+    {"id": "outer", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.tones.pink.light", "width": 12, "cap": "butt", "join": "round", "dash": [170, 4000]},
+    {"id": "gap", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.glass.bottom", "width": 7.2, "cap": "butt", "join": "round", "dash": [170, 4000]},
+    {"id": "core", "route": {"r": 120, "back": 0}, "fill": "none", "stroke": "$neon.tones.pink.light", "width": 2.4, "cap": "butt", "join": "round", "dash": [170, 4000]}
+  ]
+}

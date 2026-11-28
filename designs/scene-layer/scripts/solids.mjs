@@ -77,12 +77,14 @@ const cache = new Map();
  * @param {any} settings data/layer.json solid @param {string} recipe
  */
 export function modelOf(settings, recipe) {
-  const catalogFile = path.join(ROOT, settings.models.catalog);
-  if (!fs.existsSync(catalogFile)) return { found: [`no catalog ${settings.models.catalog}`] };
-  const made = JSON.parse(fs.readFileSync(catalogFile, 'utf8')).recipes?.[recipe];
-  const out = made?.outputs?.model;
-  if (!out) return { found: [`${recipe} has no model made (${settings.models.catalog}: make it with designs/craft-suite/scripts/craft.mjs ${recipe})`] };
-  const file = path.join(ROOT, settings.models.dir, `${out.sha256}.glb`);
+  const modelCatalog = settings.models;
+  const imported = settings.imports?.assets[recipe];
+  const catalogFile = path.join(ROOT, modelCatalog.catalog);
+  const made = fs.existsSync(catalogFile) ? JSON.parse(fs.readFileSync(catalogFile, 'utf8')).recipes?.[recipe]?.outputs?.model : null;
+  if (made && imported) return { found: [`${recipe}: two catalogs declare this model`] };
+  const out = imported ?? made;
+  if (!out) return { found: [`${recipe}: no retained model in the scene or Craft catalog`] };
+  const file = path.join(ROOT, imported ? settings.imports.dir : modelCatalog.dir, `${out.sha256}.glb`);
   const key = `${recipe}:${out.sha256}`;
   if (cache.has(key)) return cache.get(key);
   if (!fs.existsSync(file)) return { found: [`${recipe}: no retained model ${path.relative(ROOT, file)}`] };
@@ -100,10 +102,12 @@ export function modelOf(settings, recipe) {
 export function modelBytes(settings, digest) {
   if (!settings || !/^[a-f0-9]{64}$/.test(digest)) return null;
   const catalogFile = path.join(ROOT, settings.models.catalog);
-  if (!fs.existsSync(catalogFile)) return null;
-  const recipes = JSON.parse(fs.readFileSync(catalogFile, 'utf8')).recipes ?? {};
-  if (!Object.values(recipes).some((/** @type {any} */ r) => r.outputs?.model?.sha256 === digest)) return null;
-  const file = path.join(ROOT, settings.models.dir, `${digest}.glb`);
+  const imported = Object.values(settings.imports?.assets ?? {}).some((/** @type {any} */ a) => a.sha256 === digest);
+  if (!imported) {
+    const recipes = fs.existsSync(catalogFile) ? JSON.parse(fs.readFileSync(catalogFile, 'utf8')).recipes ?? {} : {};
+    if (!Object.values(recipes).some((/** @type {any} */ r) => r.outputs?.model?.sha256 === digest)) return null;
+  }
+  const file = path.join(ROOT, imported ? settings.imports.dir : settings.models.dir, `${digest}.glb`);
   if (!fs.existsSync(file)) return null;
   const bytes = fs.readFileSync(file);
   return bytes.readUInt32LE(0) === 0x46546c67 && createHash('sha256').update(bytes).digest('hex') === digest ? bytes : null;

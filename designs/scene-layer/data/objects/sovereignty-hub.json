@@ -1,0 +1,3442 @@
+{
+ "$schema": "../../contracts/objects.draft.schema.json",
+ "types": {
+  "sv-core": {
+   "label": "The durable thing",
+   "meaning": "The capability core at the centre of the world: a glass column holding its meaning, ringed and crested, on a hex plinth.",
+   "labelHeight": 4.4,
+   "parts": [
+    {
+     "mesh": "hex",
+     "at": [
+      0,
+      0.1,
+      0
+     ],
+     "size": [
+      1.9,
+      0.2,
+      1.9
+     ],
+     "color": "shadow"
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0,
+      0.6,
+      0
+     ],
+     "size": [
+      1.6,
+      0.8,
+      1.6
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "size": [
+      1.7,
+      0.04,
+      1.7
+     ],
+     "color": "dot",
+     "glow": 0.9
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      1.03,
+      0
+     ],
+     "size": [
+      1.5,
+      0.05,
+      1.5
+     ],
+     "color": "dot",
+     "glow": 0.9
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0,
+      1.05,
+      0
+     ],
+     "size": [
+      1.2,
+      0.1,
+      1.2
+     ],
+     "color": "slate"
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0,
+      1.14,
+      0
+     ],
+     "size": [
+      1,
+      0.06,
+      1
+     ],
+     "color": "violet",
+     "glow": 0.8
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.62,
+      1.46
+     ],
+     "size": [
+      1.2,
+      1.15,
+      0.14
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.2,
+      1.54
+     ],
+     "size": [
+      1.1,
+      0.04,
+      0.02
+     ],
+     "color": "dot",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.04,
+      1.54
+     ],
+     "size": [
+      1.1,
+      0.04,
+      0.02
+     ],
+     "color": "dot",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.55,
+      0.62,
+      1.54
+     ],
+     "size": [
+      0.04,
+      1.1,
+      0.02
+     ],
+     "color": "dot",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.55,
+      0.62,
+      1.54
+     ],
+     "size": [
+      0.04,
+      1.1,
+      0.02
+     ],
+     "color": "dot",
+     "glow": 1
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.8,
+      2.25,
+      0
+     ],
+     "size": [
+      0.045,
+      2.2,
+      0.045
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.4,
+      2.25,
+      0.693
+     ],
+     "size": [
+      0.045,
+      2.2,
+      0.045
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.4,
+      2.25,
+      0.693
+     ],
+     "size": [
+      0.045,
+      2.2,
+      0.045
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.8,
+      2.25,
+      0
+     ],
+     "size": [
+      0.045,
+      2.2,
+      0.045
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.4,
+      2.25,
+      -0.693
+     ],
+     "size": [
+      0.045,
+      2.2,
+      0.045
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.4,
+      2.25,
+      -0.693
+     ],
+     "size": [
+      0.045,
+      2.2,
+      0.045
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      1.3,
+      0
+     ],
+     "size": [
+      0.82,
+      0.05,
+      0.82
+     ],
+     "color": "ice",
+     "glow": 0.5
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      2.25,
+      0
+     ],
+     "size": [
+      0.82,
+      0.04,
+      0.82
+     ],
+     "color": "ice",
+     "glow": 0.4
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      3.25,
+      0
+     ],
+     "size": [
+      0.82,
+      0.05,
+      0.82
+     ],
+     "color": "ice",
+     "glow": 0.5
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0,
+      3.4,
+      0
+     ],
+     "size": [
+      0.95,
+      0.2,
+      0.95
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      3.52,
+      0
+     ],
+     "size": [
+      0.9,
+      0.04,
+      0.9
+     ],
+     "color": "dot",
+     "glow": 0.9
+    },
+    {
+     "mesh": "cone",
+     "at": [
+      0,
+      3.8,
+      0
+     ],
+     "size": [
+      0.3,
+      0.55,
+      0.3
+     ],
+     "color": "metal",
+     "taper": 0.1
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      0,
+      4.1,
+      0
+     ],
+     "size": [
+      0.08,
+      0.08,
+      0.08
+     ],
+     "color": "white",
+     "glow": 1
+    }
+   ],
+   "faces": [
+    {
+     "id": "crest",
+     "at": [
+      0,
+      0.62,
+      1.56
+     ],
+     "size": [
+      0.9,
+      1
+     ]
+    },
+    {
+     "id": "meaning",
+     "at": [
+      0,
+      2.2,
+      0.8
+     ],
+     "size": [
+      1,
+      1
+     ]
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "meaning",
+      "label": "Meaning cluster",
+      "type": "scale",
+      "axis": "y",
+      "at": [
+       0,
+       2.2,
+       0
+      ],
+      "min": 0.7,
+      "max": 1.4,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         2.2,
+         0
+        ],
+        "size": [
+         0.3,
+         0.3,
+         0.3
+        ],
+        "color": "dot",
+        "glow": 0.9
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         2.2,
+         0
+        ],
+        "size": [
+         0.5,
+         0.04,
+         0.5
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         2.2,
+         0
+        ],
+        "size": [
+         0.5,
+         0.04,
+         0.5
+        ],
+        "color": "violet",
+        "glow": 0.9,
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         2.2,
+         0
+        ],
+        "size": [
+         0.5,
+         0.04,
+         0.5
+        ],
+        "color": "dot",
+        "glow": 0.9,
+        "rotate": [
+         0,
+         0,
+         1.5708
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         2.75,
+         0
+        ],
+        "size": [
+         0.1,
+         0.1,
+         0.1
+        ],
+        "color": "white",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.65,
+         0
+        ],
+        "size": [
+         0.1,
+         0.1,
+         0.1
+        ],
+        "color": "white",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.5,
+         2.2,
+         0
+        ],
+        "size": [
+         0.09,
+         0.09,
+         0.09
+        ],
+        "color": "violet",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.5,
+         2.2,
+         0
+        ],
+        "size": [
+         0.09,
+         0.09,
+         0.09
+        ],
+        "color": "violet",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "ring-a",
+      "label": "Inner ring",
+      "type": "revolute",
+      "axis": "y",
+      "at": [
+       0,
+       2.2,
+       0
+      ],
+      "min": -720,
+      "max": 720,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         2.2,
+         0
+        ],
+        "size": [
+         1.15,
+         0.05,
+         1.15
+        ],
+        "color": "dot",
+        "glow": 0.85,
+        "rotate": [
+         0.35,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         1.15,
+         2.2,
+         0
+        ],
+        "size": [
+         0.11,
+         0.11,
+         0.11
+        ],
+        "color": "dot",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.581,
+         2.54,
+         0.933
+        ],
+        "size": [
+         0.11,
+         0.11,
+         0.11
+        ],
+        "color": "dot",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.564,
+         1.856,
+         -0.942
+        ],
+        "size": [
+         0.11,
+         0.11,
+         0.11
+        ],
+        "color": "dot",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "ring-b",
+      "label": "Outer ring",
+      "type": "revolute",
+      "axis": "y",
+      "at": [
+       0,
+       2.2,
+       0
+      ],
+      "min": -720,
+      "max": 720,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         2.2,
+         0
+        ],
+        "size": [
+         1.4,
+         0.05,
+         1.4
+        ],
+        "color": "violet",
+        "glow": 0.85,
+        "rotate": [
+         -0.45,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.756,
+         1.688,
+         1.061
+        ],
+        "size": [
+         0.11,
+         0.11,
+         0.11
+        ],
+        "color": "violet",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         -1.399,
+         2.175,
+         0.052
+        ],
+        "size": [
+         0.11,
+         0.11,
+         0.11
+        ],
+        "color": "violet",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.656,
+         2.738,
+         -1.114
+        ],
+        "size": [
+         0.11,
+         0.11,
+         0.11
+        ],
+        "color": "violet",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "column-glow",
+      "label": "Column glow",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0.4,
+      "parts": [
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.8,
+         2.25,
+         0
+        ],
+        "size": [
+         0.06,
+         2.22,
+         0.06
+        ],
+        "color": "ice",
+        "glow": 1
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.4,
+         2.25,
+         0.693
+        ],
+        "size": [
+         0.06,
+         2.22,
+         0.06
+        ],
+        "color": "ice",
+        "glow": 1
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.4,
+         2.25,
+         0.693
+        ],
+        "size": [
+         0.06,
+         2.22,
+         0.06
+        ],
+        "color": "ice",
+        "glow": 1
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.8,
+         2.25,
+         0
+        ],
+        "size": [
+         0.06,
+         2.22,
+         0.06
+        ],
+        "color": "ice",
+        "glow": 1
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         -0.4,
+         2.25,
+         -0.693
+        ],
+        "size": [
+         0.06,
+         2.22,
+         0.06
+        ],
+        "color": "ice",
+        "glow": 1
+       },
+       {
+        "mesh": "cylinder",
+        "at": [
+         0.4,
+         2.25,
+         -0.693
+        ],
+        "size": [
+         0.06,
+         2.22,
+         0.06
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Rings turn, the meaning pulses",
+      "seconds": 4,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "meaning": 1,
+         "ring-a": 0,
+         "ring-b": 0,
+         "column-glow": 0.4
+        }
+       },
+       {
+        "at": 0.25,
+        "joints": {
+         "meaning": 1.3,
+         "ring-a": 120,
+         "ring-b": -90,
+         "column-glow": 1
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "meaning": 0.85,
+         "ring-a": 240,
+         "ring-b": -180,
+         "column-glow": 0.5
+        }
+       },
+       {
+        "at": 0.75,
+        "joints": {
+         "meaning": 1.3,
+         "ring-a": 330,
+         "ring-b": -270,
+         "column-glow": 1
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "meaning": 1,
+         "ring-a": 360,
+         "ring-b": -360,
+         "column-glow": 0.4
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "sv-provider": {
+   "label": "Replaceable provider",
+   "meaning": "A stacked provider module that docks to the core: three plates in violet neon, a status lamp, a badge.",
+   "labelHeight": 2.2,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.1,
+      0
+     ],
+     "size": [
+      1.5,
+      0.2,
+      1.1
+     ],
+     "color": "shadow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.2,
+      0
+     ],
+     "size": [
+      1.44,
+      0.03,
+      1.04
+     ],
+     "color": "slate"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.43,
+      0
+     ],
+     "size": [
+      1.4,
+      0.38,
+      1
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.89,
+      0
+     ],
+     "size": [
+      1.4,
+      0.38,
+      1
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.35,
+      0
+     ],
+     "size": [
+      1.4,
+      0.38,
+      1
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.9,
+      0.53
+     ],
+     "size": [
+      0.72,
+      0.72,
+      0.05
+     ],
+     "color": "shadow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.62,
+      0
+     ],
+     "size": [
+      1.44,
+      0.05,
+      1.04
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.55,
+      1.5,
+      0.35
+     ],
+     "size": [
+      0.06,
+      0.22,
+      0.06
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.55,
+      1.68,
+      0.35
+     ],
+     "size": [
+      0.08,
+      0.1,
+      0.08
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.5,
+      0.9,
+      -0.5
+     ],
+     "size": [
+      0.12,
+      1.4,
+      0.04
+     ],
+     "color": "slate"
+    }
+   ],
+   "faces": [
+    {
+     "id": "badge",
+     "at": [
+      0,
+      0.9,
+      0.57
+     ],
+     "size": [
+      0.6,
+      0.6
+     ]
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "lit",
+      "label": "Neon edges",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.62,
+         0.5
+        ],
+        "size": [
+         1.42,
+         0.035,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.24,
+         0.5
+        ],
+        "size": [
+         1.42,
+         0.035,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.71,
+         0.43,
+         0.5
+        ],
+        "size": [
+         0.035,
+         0.4,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.71,
+         0.43,
+         0.5
+        ],
+        "size": [
+         0.035,
+         0.4,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.71,
+         0.62,
+         0
+        ],
+        "size": [
+         0.035,
+         0.035,
+         1
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.71,
+         0.62,
+         0
+        ],
+        "size": [
+         0.035,
+         0.035,
+         1
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.08,
+         0.5
+        ],
+        "size": [
+         1.42,
+         0.035,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.7,
+         0.5
+        ],
+        "size": [
+         1.42,
+         0.035,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.71,
+         0.89,
+         0.5
+        ],
+        "size": [
+         0.035,
+         0.4,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.71,
+         0.89,
+         0.5
+        ],
+        "size": [
+         0.035,
+         0.4,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.71,
+         1.08,
+         0
+        ],
+        "size": [
+         0.035,
+         0.035,
+         1
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.71,
+         1.08,
+         0
+        ],
+        "size": [
+         0.035,
+         0.035,
+         1
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.54,
+         0.5
+        ],
+        "size": [
+         1.42,
+         0.035,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.16,
+         0.5
+        ],
+        "size": [
+         1.42,
+         0.035,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.71,
+         1.35,
+         0.5
+        ],
+        "size": [
+         0.035,
+         0.4,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.71,
+         1.35,
+         0.5
+        ],
+        "size": [
+         0.035,
+         0.4,
+         0.035
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.71,
+         1.54,
+         0
+        ],
+        "size": [
+         0.035,
+         0.035,
+         1
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.71,
+         1.54,
+         0
+        ],
+        "size": [
+         0.035,
+         0.035,
+         1
+        ],
+        "color": "violet",
+        "glow": 0.9
+       }
+      ]
+     },
+     {
+      "id": "pulse",
+      "label": "Plate pulse",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0.3,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.89,
+         0.505
+        ],
+        "size": [
+         0.8,
+         0.03,
+         0.01
+        ],
+        "color": "ice",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.35,
+         0.505
+        ],
+        "size": [
+         0.8,
+         0.03,
+         0.01
+        ],
+        "color": "ice",
+        "glow": 1
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         0.43,
+         0.505
+        ],
+        "size": [
+         0.8,
+         0.03,
+         0.01
+        ],
+        "color": "ice",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "lamp",
+      "label": "Serving lamp",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0.55,
+         1.8,
+         0.35
+        ],
+        "size": [
+         0.12,
+         0.12,
+         0.12
+        ],
+        "color": "ok",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "stop",
+      "label": "Stop lamp",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0.55,
+         1.8,
+         0.35
+        ],
+        "size": [
+         0.14,
+         0.14,
+         0.14
+        ],
+        "color": "stop",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The provider serves",
+      "seconds": 3,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "lit": 1,
+         "pulse": 0.3,
+         "lamp": 1,
+         "stop": 0
+        }
+       },
+       {
+        "at": 0.2,
+        "joints": {
+         "lit": 0.7,
+         "pulse": 1,
+         "lamp": 0,
+         "stop": 0
+        }
+       },
+       {
+        "at": 0.4,
+        "joints": {
+         "lit": 1,
+         "pulse": 0.3,
+         "lamp": 1,
+         "stop": 0
+        }
+       },
+       {
+        "at": 0.6,
+        "joints": {
+         "lit": 0.7,
+         "pulse": 1,
+         "lamp": 0,
+         "stop": 0
+        }
+       },
+       {
+        "at": 0.8,
+        "joints": {
+         "lit": 1,
+         "pulse": 0.3,
+         "lamp": 1,
+         "stop": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "lit": 1,
+         "pulse": 0.3,
+         "lamp": 1,
+         "stop": 0
+        }
+       }
+      ]
+     },
+     "off": {
+      "label": "The provider powers down",
+      "seconds": 2.5,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "lit": 1,
+         "pulse": 0.3,
+         "lamp": 1,
+         "stop": 0
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "lit": 0.3,
+         "pulse": 0,
+         "lamp": 0.4,
+         "stop": 0
+        }
+       },
+       {
+        "at": 0.7,
+        "joints": {
+         "lit": 0,
+         "pulse": 0,
+         "lamp": 0,
+         "stop": 1
+        }
+       },
+       {
+        "at": 0.8,
+        "joints": {
+         "lit": 0,
+         "pulse": 0,
+         "lamp": 0,
+         "stop": 0.3
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "lit": 0,
+         "pulse": 0,
+         "lamp": 0,
+         "stop": 1
+        }
+       }
+      ]
+     },
+     "on": {
+      "label": "The provider powers up",
+      "seconds": 2.5,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "lit": 0,
+         "pulse": 0,
+         "lamp": 0,
+         "stop": 1
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "lit": 0,
+         "pulse": 0,
+         "lamp": 0,
+         "stop": 0
+        }
+       },
+       {
+        "at": 0.6,
+        "joints": {
+         "lit": 0.6,
+         "pulse": 1,
+         "lamp": 0.3,
+         "stop": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "lit": 1,
+         "pulse": 0.3,
+         "lamp": 1,
+         "stop": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "sv-gate": {
+   "label": "Governed execution gate",
+   "meaning": "An arch the work passes through: gear-crowned, with a light curtain, an ok lamp, and a barrier that drops to refuse.",
+   "labelHeight": 4.3,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      -1.2,
+      1.15,
+      0
+     ],
+     "size": [
+      0.6,
+      2.3,
+      1
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      1.2,
+      1.15,
+      0
+     ],
+     "size": [
+      0.6,
+      2.3,
+      1
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.75,
+      0
+     ],
+     "size": [
+      3,
+      0.9,
+      1
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.2,
+      0.08,
+      0
+     ],
+     "size": [
+      0.8,
+      0.16,
+      1.2
+     ],
+     "color": "shadow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      1.2,
+      0.08,
+      0
+     ],
+     "size": [
+      0.8,
+      0.16,
+      1.2
+     ],
+     "color": "shadow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.9,
+      1.15,
+      0.4
+     ],
+     "size": [
+      0.035,
+      2.3,
+      0.035
+     ],
+     "color": "teal",
+     "glow": 0.9
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.9,
+      1.15,
+      0.4
+     ],
+     "size": [
+      0.035,
+      2.3,
+      0.035
+     ],
+     "color": "teal",
+     "glow": 0.9
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -1.5,
+      1.15,
+      0.4
+     ],
+     "size": [
+      0.035,
+      2.3,
+      0.035
+     ],
+     "color": "teal",
+     "glow": 0.9
+    },
+    {
+     "mesh": "box",
+     "at": [
+      1.5,
+      1.15,
+      0.4
+     ],
+     "size": [
+      0.035,
+      2.3,
+      0.035
+     ],
+     "color": "teal",
+     "glow": 0.9
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      3.22,
+      0.5
+     ],
+     "size": [
+      3.02,
+      0.035,
+      0.035
+     ],
+     "color": "teal",
+     "glow": 0.9
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.3,
+      0.5
+     ],
+     "size": [
+      3.02,
+      0.035,
+      0.035
+     ],
+     "color": "teal",
+     "glow": 0.9
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      3.22,
+      -0.5
+     ],
+     "size": [
+      3.02,
+      0.035,
+      0.035
+     ],
+     "color": "teal",
+     "glow": 0.5
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      2.75,
+      0.54
+     ],
+     "size": [
+      1,
+      0.84,
+      0.08
+     ],
+     "color": "shadow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.03,
+      0
+     ],
+     "size": [
+      1.8,
+      0.05,
+      1
+     ],
+     "color": "slate"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.06,
+      0
+     ],
+     "size": [
+      1.8,
+      0.02,
+      0.04
+     ],
+     "color": "teal",
+     "glow": 0.8
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      3.3,
+      0
+     ],
+     "size": [
+      0.35,
+      0.2,
+      0.35
+     ],
+     "color": "metal",
+     "rotate": [
+      1.5708,
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.9,
+      1.4,
+      0.55
+     ],
+     "size": [
+      0.1,
+      0.1,
+      0.1
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      -1.2,
+      2.75,
+      0.56
+     ],
+     "size": [
+      0.12,
+      0.12,
+      0.12
+     ],
+     "color": "shadow"
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      1.2,
+      2.75,
+      0.56
+     ],
+     "size": [
+      0.12,
+      0.12,
+      0.12
+     ],
+     "color": "shadow"
+    }
+   ],
+   "faces": [
+    {
+     "id": "crest",
+     "at": [
+      0,
+      2.75,
+      0.6
+     ],
+     "size": [
+      0.8,
+      0.8
+     ]
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "gear",
+      "label": "Gear",
+      "type": "revolute",
+      "axis": "z",
+      "at": [
+       0,
+       3.65,
+       0
+      ],
+      "min": -720,
+      "max": 720,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         3.65,
+         0
+        ],
+        "size": [
+         0.42,
+         0.14,
+         0.42
+        ],
+        "color": "metal",
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         3.65,
+         0
+        ],
+        "size": [
+         0.3,
+         0.16,
+         0.3
+        ],
+        "color": "teal",
+        "glow": 0.8,
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.5,
+         3.95,
+         0
+        ],
+        "size": [
+         0.14,
+         0.18,
+         0.2
+        ],
+        "color": "metal",
+        "rotate": [
+         0,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.354,
+         4.304,
+         0
+        ],
+        "size": [
+         0.14,
+         0.18,
+         0.2
+        ],
+        "color": "metal",
+        "rotate": [
+         0,
+         0,
+         0.7853981633974483
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         4.449999999999999,
+         0
+        ],
+        "size": [
+         0.14,
+         0.18,
+         0.2
+        ],
+        "color": "metal",
+        "rotate": [
+         0,
+         0,
+         1.5707963267948966
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.354,
+         4.304,
+         0
+        ],
+        "size": [
+         0.14,
+         0.18,
+         0.2
+        ],
+        "color": "metal",
+        "rotate": [
+         0,
+         0,
+         2.356194490192345
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.5,
+         3.95,
+         0
+        ],
+        "size": [
+         0.14,
+         0.18,
+         0.2
+        ],
+        "color": "metal",
+        "rotate": [
+         0,
+         0,
+         3.141592653589793
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.354,
+         3.596,
+         0
+        ],
+        "size": [
+         0.14,
+         0.18,
+         0.2
+        ],
+        "color": "metal",
+        "rotate": [
+         0,
+         0,
+         3.9269908169872414
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         3.45,
+         0
+        ],
+        "size": [
+         0.14,
+         0.18,
+         0.2
+        ],
+        "color": "metal",
+        "rotate": [
+         0,
+         0,
+         4.71238898038469
+        ]
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.354,
+         3.596,
+         0
+        ],
+        "size": [
+         0.14,
+         0.18,
+         0.2
+        ],
+        "color": "metal",
+        "rotate": [
+         0,
+         0,
+         5.497787143782138
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         3.65,
+         0
+        ],
+        "size": [
+         0.14,
+         0.14,
+         0.14
+        ],
+        "color": "dot",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "curtain",
+      "label": "Light curtain",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0.35,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.15,
+         0
+        ],
+        "size": [
+         1.8,
+         2.3,
+         0.03
+        ],
+        "color": "teal",
+        "glow": 0.8
+       }
+      ]
+     },
+     {
+      "id": "curtain-red",
+      "label": "Refusal curtain",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.15,
+         0.03
+        ],
+        "size": [
+         1.8,
+         2.3,
+         0.03
+        ],
+        "color": "stop",
+        "glow": 0.9
+       }
+      ]
+     },
+     {
+      "id": "ok",
+      "label": "Admit lamp",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         1.2,
+         2.75,
+         0.56
+        ],
+        "size": [
+         0.14,
+         0.14,
+         0.14
+        ],
+        "color": "ok",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "alarm",
+      "label": "Refusal lamp",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         -1.2,
+         2.75,
+         0.56
+        ],
+        "size": [
+         0.14,
+         0.14,
+         0.14
+        ],
+        "color": "stop",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "bar",
+      "label": "Barrier bar",
+      "type": "revolute",
+      "axis": "z",
+      "at": [
+       -0.9,
+       1.4,
+       0.62
+      ],
+      "min": -90,
+      "max": 0,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.9,
+         2.25,
+         0.62
+        ],
+        "size": [
+         0.12,
+         1.7,
+         0.1
+        ],
+        "color": "metal"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.85,
+         1.6,
+         0.62
+        ],
+        "size": [
+         0.14,
+         0.2,
+         0.12
+        ],
+        "color": "stop"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.85,
+         2,
+         0.62
+        ],
+        "size": [
+         0.14,
+         0.2,
+         0.12
+        ],
+        "color": "white"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.85,
+         2.4,
+         0.62
+        ],
+        "size": [
+         0.14,
+         0.2,
+         0.12
+        ],
+        "color": "stop"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.85,
+         2.8,
+         0.62
+        ],
+        "size": [
+         0.14,
+         0.2,
+         0.12
+        ],
+        "color": "white"
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.9,
+         1.4,
+         0.62
+        ],
+        "size": [
+         0.1,
+         0.1,
+         0.1
+        ],
+        "color": "stop",
+        "glow": 0.5
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Work is admitted",
+      "seconds": 3,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "gear": 0,
+         "curtain": 0.35,
+         "curtain-red": 0,
+         "ok": 0,
+         "alarm": 0,
+         "bar": 0
+        }
+       },
+       {
+        "at": 0.4,
+        "joints": {
+         "gear": 180,
+         "curtain": 1,
+         "curtain-red": 0,
+         "ok": 1,
+         "alarm": 0,
+         "bar": 0
+        }
+       },
+       {
+        "at": 0.8,
+        "joints": {
+         "gear": 360,
+         "curtain": 0.5,
+         "curtain-red": 0,
+         "ok": 1,
+         "alarm": 0,
+         "bar": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "gear": 360,
+         "curtain": 0.35,
+         "curtain-red": 0,
+         "ok": 0,
+         "alarm": 0,
+         "bar": 0
+        }
+       }
+      ]
+     },
+     "refuse": {
+      "label": "Work is refused",
+      "seconds": 3,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "gear": 0,
+         "curtain": 0.35,
+         "curtain-red": 0,
+         "ok": 0,
+         "alarm": 0,
+         "bar": 0
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "gear": 0,
+         "curtain": 0,
+         "curtain-red": 1,
+         "ok": 0,
+         "alarm": 1,
+         "bar": -90
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "gear": 0,
+         "curtain": 0,
+         "curtain-red": 0.6,
+         "ok": 0,
+         "alarm": 0.3,
+         "bar": -90
+        }
+       },
+       {
+        "at": 0.7,
+        "joints": {
+         "gear": 0,
+         "curtain": 0,
+         "curtain-red": 1,
+         "ok": 0,
+         "alarm": 1,
+         "bar": -90
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "gear": 0,
+         "curtain": 0,
+         "curtain-red": 1,
+         "ok": 0,
+         "alarm": 1,
+         "bar": -90
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "sv-globe": {
+   "label": "Portable projection globe",
+   "meaning": "A globe on a stand ringed in orange meridians: the capability projected to where it is needed.",
+   "labelHeight": 3.4,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.1,
+      0
+     ],
+     "size": [
+      0.9,
+      0.2,
+      0.9
+     ],
+     "color": "shadow"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.24,
+      0
+     ],
+     "size": [
+      0.7,
+      0.08,
+      0.7
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      0.3,
+      0
+     ],
+     "size": [
+      0.72,
+      0.04,
+      0.72
+     ],
+     "color": "gold",
+     "glow": 0.8
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.62,
+      0
+     ],
+     "size": [
+      0.14,
+      0.8,
+      0.14
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      1.9,
+      0
+     ],
+     "size": [
+      0.05,
+      2.6,
+      0.05
+     ],
+     "color": "gold",
+     "glow": 0.7
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.95,
+      0
+     ],
+     "size": [
+      0.35,
+      0.1,
+      0.35
+     ],
+     "color": "slate"
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      0.37,
+      0.03,
+      0.37
+     ],
+     "color": "gold",
+     "glow": 0.8
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "turn",
+      "label": "Globe turn",
+      "type": "revolute",
+      "axis": "y",
+      "at": [
+       0,
+       1.9,
+       0
+      ],
+      "min": -720,
+      "max": 720,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.9,
+         0
+        ],
+        "size": [
+         1.12,
+         1.12,
+         1.12
+        ],
+        "color": "dark",
+        "glow": 0.08
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         1.9,
+         0
+        ],
+        "size": [
+         1.13,
+         0.03,
+         1.13
+        ],
+        "color": "gold",
+        "glow": 0.9
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         2.45,
+         0
+        ],
+        "size": [
+         0.986,
+         0.03,
+         0.986
+        ],
+        "color": "gold",
+        "glow": 0.9
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         1.35,
+         0
+        ],
+        "size": [
+         0.986,
+         0.03,
+         0.986
+        ],
+        "color": "gold",
+        "glow": 0.9
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         2.8,
+         0
+        ],
+        "size": [
+         0.677,
+         0.03,
+         0.677
+        ],
+        "color": "gold",
+        "glow": 0.9
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         1,
+         0
+        ],
+        "size": [
+         0.677,
+         0.03,
+         0.677
+        ],
+        "color": "gold",
+        "glow": 0.9
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         1.9,
+         0
+        ],
+        "size": [
+         1.13,
+         0.03,
+         1.13
+        ],
+        "color": "gold",
+        "glow": 0.9,
+        "rotate": [
+         1.5708,
+         0,
+         0
+        ]
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         1.9,
+         0
+        ],
+        "size": [
+         1.13,
+         0.03,
+         1.13
+        ],
+        "color": "gold",
+        "glow": 0.9,
+        "rotate": [
+         1.5708,
+         1.0471975511965976,
+         0
+        ]
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         1.9,
+         0
+        ],
+        "size": [
+         1.13,
+         0.03,
+         1.13
+        ],
+        "color": "gold",
+        "glow": 0.9,
+        "rotate": [
+         1.5708,
+         2.0943951023931953,
+         0
+        ]
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0.5,
+         2.5,
+         0.8
+        ],
+        "size": [
+         0.08,
+         0.08,
+         0.08
+        ],
+        "color": "white",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.7,
+         1.8,
+         0.85
+        ],
+        "size": [
+         0.08,
+         0.08,
+         0.08
+        ],
+        "color": "white",
+        "glow": 1
+       }
+      ]
+     },
+     {
+      "id": "wave",
+      "label": "Wave ring",
+      "type": "scale",
+      "axis": "y",
+      "at": [
+       0,
+       0.05,
+       0
+      ],
+      "min": 1,
+      "max": 3.5,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         0.06,
+         0
+        ],
+        "size": [
+         0.95,
+         0.03,
+         0.95
+        ],
+        "color": "gold",
+        "glow": 0.35
+       }
+      ]
+     },
+     {
+      "id": "wave-fade",
+      "label": "Wave fade",
+      "type": "light",
+      "parent": "wave",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         0.06,
+         0
+        ],
+        "size": [
+         0.95,
+         0.04,
+         0.95
+        ],
+        "color": "gold",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The globe turns and sends a wave",
+      "seconds": 4,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "turn": 0,
+         "wave": 1,
+         "wave-fade": 0
+        }
+       },
+       {
+        "at": 0.1,
+        "joints": {
+         "turn": 36,
+         "wave": 1,
+         "wave-fade": 1
+        }
+       },
+       {
+        "at": 0.9,
+        "joints": {
+         "turn": 324,
+         "wave": 3.4,
+         "wave-fade": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "turn": 360,
+         "wave": 1,
+         "wave-fade": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "sv-site": {
+   "label": "Projection site",
+   "meaning": "A slim beacon pylon with a small dish; its gold lamp lights when the projection reaches it.",
+   "labelHeight": 2.2,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.1,
+      0
+     ],
+     "size": [
+      0.6,
+      0.2,
+      0.6
+     ],
+     "color": "shadow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.22,
+      0
+     ],
+     "size": [
+      0.5,
+      0.04,
+      0.5
+     ],
+     "color": "gold",
+     "glow": 0.5
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.8,
+      0
+     ],
+     "size": [
+      0.1,
+      1.2,
+      0.1
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      0.5,
+      0
+     ],
+     "size": [
+      0.13,
+      0.04,
+      0.13
+     ],
+     "color": "gold",
+     "glow": 0.7
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "size": [
+      0.13,
+      0.04,
+      0.13
+     ],
+     "color": "gold",
+     "glow": 0.7
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      1.45,
+      0
+     ],
+     "size": [
+      0.16,
+      0.1,
+      0.16
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cone",
+     "at": [
+      0.18,
+      1.15,
+      0
+     ],
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "color": "metal",
+     "rotate": [
+      0,
+      0,
+      -1.1
+     ],
+     "taper": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.1,
+      1.1,
+      0
+     ],
+     "size": [
+      0.2,
+      0.03,
+      0.03
+     ],
+     "color": "metal"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "lamp",
+      "label": "Beacon lamp",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0.2,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.65,
+         0
+        ],
+        "size": [
+         0.17,
+         0.17,
+         0.17
+        ],
+        "color": "gold",
+        "glow": 1
+       },
+       {
+        "mesh": "ring",
+        "at": [
+         0,
+         1.65,
+         0
+        ],
+        "size": [
+         0.26,
+         0.02,
+         0.26
+        ],
+        "color": "gold",
+        "glow": 0.8
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The beacon lights and stays lit",
+      "seconds": 1.5,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "lamp": 0.2
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "lamp": 1
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "lamp": 1
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "sv-satellite": {
+   "label": "Satellite",
+   "meaning": "A small satellite on a stand: metal body, blue solar wings with grid lines, a dish and a blinking lamp.",
+   "labelHeight": 2.1,
+   "parts": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.05,
+      0
+     ],
+     "size": [
+      0.3,
+      0.1,
+      0.3
+     ],
+     "color": "dark"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.55,
+      0
+     ],
+     "size": [
+      0.05,
+      1,
+      0.05
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cone",
+     "at": [
+      0,
+      0.9,
+      0
+     ],
+     "size": [
+      0.2,
+      0.4,
+      0.2
+     ],
+     "color": "slate",
+     "taper": 0.3
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.2,
+      0
+     ],
+     "size": [
+      0.5,
+      0.45,
+      0.5
+     ],
+     "color": "white"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.2,
+      0.255
+     ],
+     "size": [
+      0.46,
+      0.4,
+      0.01
+     ],
+     "color": "slate"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.43,
+      0
+     ],
+     "size": [
+      0.52,
+      0.03,
+      0.52
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.98,
+      0
+     ],
+     "size": [
+      0.52,
+      0.03,
+      0.52
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      1.5,
+      0
+     ],
+     "size": [
+      0.04,
+      0.1,
+      0.04
+     ],
+     "color": "metal"
+    },
+    {
+     "mesh": "cone",
+     "at": [
+      0,
+      1.65,
+      0.05
+     ],
+     "size": [
+      0.22,
+      0.1,
+      0.22
+     ],
+     "color": "metal",
+     "rotate": [
+      -0.6,
+      0,
+      0
+     ],
+     "taper": 1
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      0,
+      1.7,
+      0.1
+     ],
+     "size": [
+      0.04,
+      0.04,
+      0.04
+     ],
+     "color": "dot",
+     "glow": 0.9
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.1,
+      1.2,
+      0.262
+     ],
+     "size": [
+      0.12,
+      0.03,
+      0.01
+     ],
+     "color": "violet",
+     "glow": 0.8
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "wing-l",
+      "label": "Left wing",
+      "type": "revolute",
+      "axis": "x",
+      "at": [
+       -0.3,
+       1.2,
+       0
+      ],
+      "min": -30,
+      "max": 30,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         -0.275,
+         1.2,
+         0
+        ],
+        "size": [
+         0.05,
+         0.06,
+         0.1
+        ],
+        "color": "metal"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.55,
+         1.2,
+         0
+        ],
+        "size": [
+         0.5,
+         0.04,
+         0.45
+        ],
+        "color": "blue"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.55,
+         1.226,
+         -0.15
+        ],
+        "size": [
+         0.5,
+         0.012,
+         0.012
+        ],
+        "color": "dot",
+        "glow": 0.5,
+        "repeat": {
+         "count": 4,
+         "step": [
+          0,
+          0,
+          0.1
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         -0.4,
+         1.226,
+         0
+        ],
+        "size": [
+         0.012,
+         0.012,
+         0.45
+        ],
+        "color": "dot",
+        "glow": 0.5,
+        "repeat": {
+         "count": 3,
+         "step": [
+          -0.15,
+          0,
+          0
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "wing-r",
+      "label": "Right wing",
+      "type": "revolute",
+      "axis": "x",
+      "at": [
+       0.3,
+       1.2,
+       0
+      ],
+      "min": -30,
+      "max": 30,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0.275,
+         1.2,
+         0
+        ],
+        "size": [
+         0.05,
+         0.06,
+         0.1
+        ],
+        "color": "metal"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.55,
+         1.2,
+         0
+        ],
+        "size": [
+         0.5,
+         0.04,
+         0.45
+        ],
+        "color": "blue"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.55,
+         1.226,
+         -0.15
+        ],
+        "size": [
+         0.5,
+         0.012,
+         0.012
+        ],
+        "color": "dot",
+        "glow": 0.5,
+        "repeat": {
+         "count": 4,
+         "step": [
+          0,
+          0,
+          0.1
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0.4,
+         1.226,
+         0
+        ],
+        "size": [
+         0.012,
+         0.012,
+         0.45
+        ],
+        "color": "dot",
+        "glow": 0.5,
+        "repeat": {
+         "count": 3,
+         "step": [
+          0.15,
+          0,
+          0
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "lamp",
+      "label": "Beacon lamp",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         -0.12,
+         1.2,
+         0.262
+        ],
+        "size": [
+         0.05,
+         0.05,
+         0.05
+        ],
+        "color": "ok",
+        "glow": 1
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         1.76,
+         0.1
+        ],
+        "size": [
+         0.035,
+         0.035,
+         0.035
+        ],
+        "color": "stop",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Wings tilt, lamp blinks",
+      "seconds": 3,
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "wing-l": 0,
+         "wing-r": 0,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.25,
+        "joints": {
+         "wing-l": 20,
+         "wing-r": -20,
+         "lamp": 0
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "wing-l": -15,
+         "wing-r": 15,
+         "lamp": 1
+        }
+       },
+       {
+        "at": 0.75,
+        "joints": {
+         "wing-l": 10,
+         "wing-r": -10,
+         "lamp": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "wing-l": 0,
+         "wing-r": 0,
+         "lamp": 1
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

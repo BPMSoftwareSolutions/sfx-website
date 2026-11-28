@@ -954,6 +954,8 @@ node designs/infographic-layer/scripts/neon-props.mjs [<dir>]            the 25 
 
 The stars, the planet and the satellite play under every trace. Spatial stands the poster in relief (`"spatial": {"stand": "relief"}`), made from its own Flat drawing.
 
+**As a world.** The poster also stands as a 3D world of the scene layer, `sovereignty-world`. Its sources, core, providers, gate, globe and three signals are 3D objects on a deck in space, wearing these props' art. Its chapters and two choices play out what binding to the meaning, and governing the effect, change ([the scene layer](../scene-layer/README.md#architectural-sovereignty-as-a-world)).
+
 **How the objects were made.** Five makers worked at once from one brief: the anchor recipe, the tones, crops of their part of the example, and the rules above. Each previewed its recipe on the poster's ground with `crafted.mjs --preview <dir> --ground <color>`, looked, and fixed it. Their generators are one repository tool now, `scripts/neon-props.mjs`, which writes the 25 recipes as kept. A gradient stop's opacity of 1 or less is a fraction to VectorCraft and above 1 a percent, so a haze written in percents (16, 9.6, 3.5, 0.96) drew its 0.96 nearly opaque, a hard ring: the star field's haze is written in fractions.
 
 **Where it departs from the example, and why.**
@@ -975,3 +977,80 @@ The stars, the planet and the satellite play under every trace. Spatial stands t
 | The objects page | 183 KB |
 
 Making all 25 recipes takes about 28 seconds. There are no estate reads or runs.
+
+## Enterprise bottleneck: the neon kit again, and icons that exist once
+
+The owner, 2026-11-28, with the poster *AI is creating a new enterprise bottleneck* (`Enterprise Bottleneck.png` at the design's root): “Let's create an infographic poster out of this. Also, generate individual visual objects (if not already in inventory) that we can leverage to create world simulations and other posters out of them.”
+
+[Open the poster](http://127.0.0.1:4181/designs/infographic-layer/infographics/enterprise-bottleneck) and [its objects](http://127.0.0.1:4181/designs/infographic-layer/infographics/enterprise-bottleneck-objects) (the design server, design data). `enterprise-bottleneck` is the example as data at twice its size (2228 × 2800, every box the example's position doubled, every type size fitted to the example's words with `measure.mjs --fit`), its words the poster's own.
+
+**What it reuses.** The sovereignty poster's kit: `neon-text`, `-center`, `neon-headline`, `neon-panel`, `neon-card`, `neon-badge`, `neon-rule`, `neon-arrow`, `stack-logo` and `flow-path`. Its look, `bottleneck-poster`, is drawn over `sovereignty-poster` and adds only what this example has: pink (data, blocked), amber (redacted), a dim `frost` for glass that holds without glowing (governance's intent tiles, the key), four radii and its own type scale.
+
+**Icons exist once.** Every icon on the poster is a glyph of the poster glyph library (`data/looks/poster-icons.json`, 24-unit outlines). Eight were missing and are drawn in `scripts/glyphs.mjs`: `robot`, `code`, `workflow-tree`, `plug` (drawn upright, then turned 45°), `wrench` (its outline computed from a head, a jaw and a handle), `crosshair`, `bars-rise` and `people`; database, layers, globe and shield-lock were there already. So any poster can draw them as 2D icons. `scripts/neon-glyphs.mjs` then makes each one a VectorCraft prop from the library's shapes: every stroke in its tone's light with its tone's glow, the shapes grouped into faces (the parts the rig moves), each face drawn once per tone at the same spot as a layer `<tone>-<face>`. A new glyph prop is a row of its table, and a new tone is a word in that row.
+
+| Prop | Glyph | Tones | What its run acts out |
+|---|---|---|---|
+| `prop-neon-robot` | robot | cyan | the head nods, the eyes blink: an agent looks up to act |
+| `prop-neon-code` | code | violet, white, cyan | the brackets spring, the slash flashes: code is written |
+| `prop-neon-workflow` | workflow-tree | violet | the branches light, the three boxes pop: work fans out |
+| `prop-neon-plug` | plug | orange | it draws back and pushes home along its diagonal: a connection made |
+| `prop-neon-database` | app-database | pink, white | the band fills with light, the drum brightens: data written |
+| `prop-neon-wrench` | wrench | teal, white | it turns about its jaw: a tool used |
+| `prop-neon-crosshair` | crosshair | white | the ticks turn into line, the ring closes in: a scope takes aim |
+| `prop-neon-bars` | bars-rise | cyan | the bars grow, the arrow lights: growth |
+| `prop-neon-people` | people | violet | the person steps forward, the two beside swell: agency multiplies |
+| `prop-neon-shield-lock` | shield-lock | teal | the lock lifts and drops home, the shield lights: a control holds |
+| `prop-neon-layers` | app-layers | cyan | the top plate lifts and settles: a capability joins the estate |
+| `prop-neon-globe` | app-globe | cyan | the globe lights, its meridian swings: projected anywhere |
+
+**The bottleneck is a prop too.** `prop-funnel` (`scripts/neon-funnel.mjs`, seeded) is a wireframe glass funnel on its side. Its `glass` holds the flare, the mouth's rim, nine rings, the lengthwise lines and the tube. The `swarm` is 125 dots in five tones, denser and smaller toward the neck. The `crowd` is 24 dots jammed at the neck, and the `stream` is 9 dots in single file 48 apart. Its run drifts the swarm in, presses the crowd and marches the stream one dot along. It loops under every trace.
+
+**The kit gains five types and eight wires.**
+- `neon-ring` is an outcome's terminal: a ring of light round dark glass, which swells and flares as a flow lands.
+- `neon-dot` is a key's marker.
+- `neon-caps` is the closing line in tracked capitals with no streak under it. The tracking and gap come from the look's `caps` style.
+- `neon-ribbon-cyan`, `-violet`, `-orange`, `-pink` and `-teal` are three fine strands as one ribbon: an outer line, a dark gap and a core, stroked over each other, with no arrowhead.
+- `neon-redact-orange`, `-pink` and `-teal` are the same ribbon for its first 170 units, then a dashed line: work let through constrained or blocked.
+
+**The cards carry each company's own mark.** Harness's, Cisco's and Operant AI's are made white for the dark ground and kept with the company stacks' marks (`data/marks/company-stacks.json`, set `data/stack`): the layer allows four PhotoCraft sets, and a fifth would pass that bound. The example draws Harness as an “h” and Operant AI as a shield, but neither is that company's mark, so the poster shows the real ones: Harness's four-petalled diamond (SVG Logos, CC0) and Operant AI's brush-stroke circle (its own site's icon file). Cisco's comes from Simple Icons 16.37.0.
+
+**Six traces, 25.8 seconds**, each holding its part of the poster in frame:
+- **Governance**: six dots set out at once from the six kinds of creation and land in governance. Its intent icons act in turn (scope, code, tool, data), then six dots go on to the six outcomes, whose rings flare, and the key's markers pulse.
+- **The bottleneck**: a dot rides the funnel from its mouth through the tube to *Legacy code management and governance constraints*.
+- **Harness**, **Cisco** and **Operant AI**: each card's dot goes from the company's mark to its sign (rising bars, a workforce, a lock in a shield), and the card's takeaway glows.
+- **The SideFX opportunity**: preserve the meaning, then the managed estate, then project anywhere, and the closing line glows.
+
+Spatial stands the poster in relief, made from its own Flat drawing.
+
+**Three things the renderer holds, learned here.**
+- A route's corners are quarter circles, so a wire's S is drawn with square corners: out, across and on, rounded by the link's radius. A diagonal middle bulges into a loop.
+- Tracking spaces letters only when a face's words stand one after another (`separator`), so a tracked line gives its words as a list, as the sovereignty banner does.
+- A joint's slide is in canvas units. The funnel's march of 96 is one dot where it stands at twice its document's size (1800 × 500). A poster that places it at another size moves the dot part of the way, as the conveyor's ride does.
+
+**The objects page** is written by `scripts/kit.mjs enterprise-bottleneck`. When an object's id and tone count are wider than its cell, measured in the poster's own face, the tones go on a line of their own. The sovereignty page comes out the same as before.
+
+**What it costs.**
+
+| Piece | Size |
+|---|---|
+| The poster's JSON | 27.6 KB |
+| The objects page's JSON | 12.7 KB |
+| The 13 recipes | 90.3 KB (the 12 glyph props 44 KB, the funnel 46 KB) |
+| The 13 prop types | 18 KB |
+| The 5 kit types, 8 wires and the look | 16.1 KB |
+| The 34 layer PNGs, by digest, cached once | 1.18 MB (the funnel 594 KB, a glyph layer 6 to 36 KB) |
+| The 3 marks: 6 tiles and their vectors | 104 KB of tiles; 264 KB of vectors, 242 KB of it Operant AI's brush stroke, kept black and white |
+
+Making the 13 props takes about 6 seconds, and the poster's check about 2. There are no estate reads or runs.
+
+## Source texts: an article split into one document per section
+
+The articles, infographics, posters and Spatial worlds on a subject are drawn from a source: a published article kept in `data/<topic>/` as the text it was copied as. Copying an article as text loses its structure, so `data/<topic>/source.json` (held to `contracts/source.draft.schema.json`) declares what was lost: the revision and licence, every heading and its level, every figure (its caption, its image file and alt text), every list, the hatnotes ("Main article: …"), and the notes whose line breaks the copy dropped. `scripts/sections.mjs` writes one Markdown document per top-level section from the text and that alone: every line of the article in its document as copied, each figure linked to its image at the publisher, and each citation a footnote the document resolves itself (a lettered note's own citations too), so each section stands alone. The front matter names the article, revision and licence; the attribution stands under each title.
+
+The first is `data/artificial-intelligence/`: Wikipedia's *Artificial intelligence*, revision 1388322894 (27 November 2026, CC BY-SA 4.0), split into an introduction, its eight sections (goals, techniques, applications, ethics, history, philosophy, future, in fiction), its reading list and its bibliography. The outline was read from the revision's own section list, and the figures from its wikitext.
+
+```
+node designs/infographic-layer/scripts/sections.mjs [<topic> ...]   write each topic's documents from its text and source.json
+```
+
+`check.mjs` holds every document to being what this writes, and the topic's folder to holding nothing else. Splitting the article takes about a second (197 KB of text into 11 documents, 214 KB together); there are no estate reads or runs.

@@ -1,0 +1,159 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-funnel",
+  "kind": "mark",
+  "label": "Prop: a funnel squeezing many dots into a single file",
+  "meaning": "The bottleneck: many glowing dots (machine-scale creation) crowd a glass funnel into one tube, single file (human-scale management). Its run marches the stream one dot (96 at 1800 by 500, twice its size). Art: data/crafted/prop-funnel.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "glass",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "swarm",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "crowd",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "stream",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "glass",
+      "joint": "light",
+      "image": {
+        "face": "glass",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "swarm",
+      "joint": "drift",
+      "image": {
+        "face": "swarm",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "crowd",
+      "joint": "press",
+      "image": {
+        "face": "crowd",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "stream",
+      "joint": "march",
+      "image": {
+        "face": "stream",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The glass lights",
+        "type": "light",
+        "min": 0.75,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "drift",
+        "label": "The swarm drifts toward the neck",
+        "type": "prismatic",
+        "axis": "x",
+        "min": 0,
+        "max": 14,
+        "home": 0
+      },
+      {
+        "id": "press",
+        "label": "The crowd presses at the neck",
+        "type": "scale",
+        "at": [
+          "w * 0.52",
+          "h * 0.5"
+        ],
+        "min": 1,
+        "max": 1.18,
+        "home": 1
+      },
+      {
+        "id": "march",
+        "label": "The stream marches one dot spacing",
+        "type": "prismatic",
+        "axis": "x",
+        "min": 0,
+        "max": 96,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Many things squeeze through one narrow pipe, single file",
+        "seconds": 2.6,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0.85,
+              "drift": 0,
+              "press": 1,
+              "march": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1,
+              "drift": 10,
+              "press": 1.1,
+              "march": 0
+            }
+          },
+          {
+            "at": 0.5,
+            "joints": {
+              "light": 1,
+              "drift": 14,
+              "press": 1.18,
+              "march": 0
+            }
+          },
+          {
+            "at": 0.85,
+            "joints": {
+              "light": 1,
+              "drift": 4,
+              "press": 1.05,
+              "march": 96
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0.85,
+              "drift": 0,
+              "press": 1,
+              "march": 96
+            }
+          }
+        ]
+      }
+    }
+  }
+}

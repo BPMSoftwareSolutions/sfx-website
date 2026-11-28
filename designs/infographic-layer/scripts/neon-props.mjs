@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DESIGN } from './layer.mjs';
 
 /** The tones: edge, glow, light and core of each neon colour. */
@@ -22,6 +23,9 @@ const T = {
   orange: { e: '#FF9F43', g: '#FB8A1E', l: '#FFC98F', c: '#FFE4C7' },
   red: { e: '#FF4D5E', g: '#F43F5E', l: '#FF9AA5', c: '#FFD3D8' },
   blue: { e: '#6C8CFF', g: '#4F6BFF', l: '#A9BBFF', c: '#DCE3FF' },
+  pink: { e: '#EE64AE', g: '#E04595', l: '#F7A3CF', c: '#FFDCEE' },
+  amber: { e: '#F2C14E', g: '#E8A92A', l: '#F8DC8E', c: '#FFF2CC' },
+  white: { e: '#DCE6F5', g: '#A9C2E6', l: '#EEF3FB', c: '#FFFFFF' },
 };
 const GLASS = { gradient: { kind: 'linear', angle: -60, stops: [{ offset: 0, color: '#0A1A33' }, { offset: 1, color: '#060C1C' }] } };
 const STEEL = { l: '#C9D1E2', m: '#7482A0', d: '#2A3350', k: '#141A2E' };
@@ -632,7 +636,16 @@ const MAKERS = {
   'prop-terminal': terminal, 'prop-warning': warning, 'prop-server': server, 'prop-hacker': hacker, 'prop-world-map': worldMap,
 };
 
-const outDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(DESIGN, 'data', 'crafted');
-fs.mkdirSync(outDir, { recursive: true });
-for (const [id, make] of Object.entries(MAKERS)) fs.writeFileSync(path.join(outDir, `${id}.json`), JSON.stringify(make(), null, 1) + '\n');
-console.log(`wrote ${Object.keys(MAKERS).length} neon prop recipes into ${outDir}`);
+/** The tones and the step helpers, for the other neon prop makers (scripts/bottleneck-props.mjs), so every neon prop draws from one table. */
+export { T, GLASS, STEEL, S, layerNew, fileNew, glowFx, blurFx, opacity, recipe, layerMap, pyRound, Rng, radial, linear, fillG, fillC, noFill, noStroke, strokeC, ell, pathD, rad,
+  tline, tdot, frame, tile, cline, cfill, ccirc, concept, lin, circPath, f2, mapPath, Draw, tpath, tcirc };
+
+/** Writes recipes into data/crafted, or into the folder given as a draft. @param {Record<string, () => any>} makers @param {string} what */
+export function writeRecipes(makers, what) {
+  const outDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(DESIGN, 'data', 'crafted');
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const [id, make] of Object.entries(makers)) fs.writeFileSync(path.join(outDir, `${id}.json`), JSON.stringify(make(), null, 1) + '\n');
+  console.log(`wrote ${Object.keys(makers).length} ${what} into ${outDir}`);
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) writeRecipes(MAKERS, 'neon prop recipes');

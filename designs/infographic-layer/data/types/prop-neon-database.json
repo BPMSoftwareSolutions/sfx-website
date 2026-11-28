@@ -1,0 +1,18 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-database",
+ "kind": "mark",
+ "label": "Prop: a neon database drum",
+ "meaning": "A neon line database drum with a band round its middle: data. Its run fills the band with light and brightens the drum, data being written. Art: data/crafted/prop-neon-database.json (pink, white), from the app's database icon.",
+ "layer": "things",
+ "faces": [{"id": "drum", "holds": "artwork", "required": true}, {"id": "band", "holds": "artwork", "required": true}],
+ "parts": [{"id": "drum", "joint": "glow", "image": {"face": "drum", "fit": "fill"}}, {"id": "band", "joint": "fill", "image": {"face": "band", "fit": "fill"}}],
+ "rig": {
+  "joints": [
+   {"id": "glow", "label": "The drum brightens", "type": "light", "min": 0.55, "max": 1, "home": 1},
+   {"id": "fill", "label": "The band fills with light", "type": "light", "min": 0, "max": 1, "home": 1}
+  ],
+  "actions": {"run": {"label": "Stores: the band fills and the drum brightens", "seconds": 1.2, "keys": [
+   {"at": 0, "joints": {"glow": 0.55, "fill": 0}}, {"at": 0.35, "joints": {"fill": 1}}, {"at": 0.6, "joints": {"glow": 1}}, {"at": 1, "joints": {"glow": 1, "fill": 1}}]}}
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-harness",
+  "description": "Harness: its mark, for Harness, drawn from its vector (jsDelivr).",
+  "original": "ffdab293ea6d764536ad1db02fd6ae4939a2c6d4c683f2d207810b16ee0ef22e.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

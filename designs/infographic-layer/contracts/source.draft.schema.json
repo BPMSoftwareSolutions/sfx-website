@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A source text and its section documents (designs/infographic-layer, draft)",
+  "description": "A published article kept as the text it was copied as, with what that copy lost declared as data: its outline (every heading and its level), its figures (each caption, the file it captions and its alt text), its lists, its hatnotes and its notes. scripts/sections.mjs splits the text into one Markdown document per top-level section from this, every line of the article's text in its document as it was copied, each citation a footnote the document resolves itself. The documents are what the layer's articles, infographics, posters and Spatial worlds on the subject are drawn from.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "text", "title", "publisher", "revision", "license", "lead", "outline", "figures", "lists", "hatnotes", "notes"],
+  "properties": {
+    "$schema": {"const": "../../contracts/source.draft.schema.json"},
+    "text": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*\\.txt$",
+      "description": "The copied text, a file beside this one."
+    },
+    "title": {"$ref": "#/$defs/line", "description": "The article's title as its publisher gives it."},
+    "publisher": {"$ref": "#/$defs/line"},
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "edited", "url"],
+      "description": "The revision the text was copied from, so every document names exactly what it says.",
+      "properties": {
+        "id": {"type": "integer", "minimum": 1},
+        "edited": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"},
+        "url": {"type": "string", "pattern": "^https://"}
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "url"],
+      "description": "The licence the text is published under; every document carries it with its attribution.",
+      "properties": {
+        "name": {"$ref": "#/$defs/line"},
+        "url": {"type": "string", "pattern": "^https://"}
+      }
+    },
+    "lead": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["starts", "title"],
+      "description": "The article's opening, before its first heading: the line it starts with (everything before it is the page around the article) and the title its document takes.",
+      "properties": {
+        "starts": {"$ref": "#/$defs/line"},
+        "title": {"$ref": "#/$defs/line"}
+      }
+    },
+    "outline": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/heading"},
+      "description": "Every heading of the article in the order it stands, each matched to the first line after the one before that is exactly its text. Each level-1 heading is a document, unless it holds the notes or is omitted."
+    },
+    "figures": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/figure"},
+      "description": "Every figure in the article: its caption is a line of the text, drawn as the figure where it stands."
+    },
+    "lists": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["starts", "items"],
+        "description": "A list in the article's body: the line its first item starts with, and how many lines are its items.",
+        "properties": {
+          "starts": {"$ref": "#/$defs/line"},
+          "items": {"type": "integer", "minimum": 2}
+        }
+      }
+    },
+    "hatnotes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["starts"],
+        "description": "A line that points to another article rather than saying anything itself (\"Main article: …\"), told by how it starts; drop is a word the copy ran onto its end from the page around it.",
+        "properties": {
+          "starts": {"$ref": "#/$defs/line"},
+          "drop": {"$ref": "#/$defs/line"}
+        }
+      }
+    },
+    "notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["continued"],
+      "description": "The numbered notes are one a line, except the lines named here, each the next line of the note before it (the copy lost the line breaks inside a note).",
+      "properties": {
+        "continued": {"type": "array", "items": {"$ref": "#/$defs/line"}}
+      }
+    }
+  },
+  "$defs": {
+    "line": {"type": "string", "minLength": 1, "pattern": "^\\S(.*\\S)?$"},
+    "heading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["heading", "level"],
+      "properties": {
+        "heading": {"$ref": "#/$defs/line"},
+        "level": {"type": "integer", "minimum": 1, "maximum": 4},
+        "holds": {
+          "enum": ["list", "lettered notes", "numbered notes", "nothing"],
+          "description": "On a level-1 heading: list, when every line of its section is an item (a reading list, a bibliography); lettered or numbered notes, when its lines are the notes the documents resolve their citations from; nothing, when the section is left out (links to the page around the article)."
+        }
+      }
+    },
+    "figure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["caption", "file"],
+      "properties": {
+        "caption": {"$ref": "#/$defs/line", "description": "The caption, exactly the line of the text it is."},
+        "file": {"$ref": "#/$defs/line", "description": "The image's file name at its publisher, so the figure can be fetched or redrawn."},
+        "alt": {"$ref": "#/$defs/line", "description": "The image's alt text, when the copy kept it as the line before the caption."}
+      }
+    }
+  }
+}

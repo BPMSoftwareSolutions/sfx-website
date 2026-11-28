@@ -1,0 +1,18 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-crosshair",
+ "kind": "mark",
+ "label": "Prop: a neon crosshair",
+ "meaning": "A neon line ring crossed by four ticks: a scope taking aim. Its run turns the ticks into line as the ring closes in on its mark. Art: data/crafted/prop-neon-crosshair.json, from the poster glyph crosshair.",
+ "layer": "things",
+ "faces": [{"id": "ring", "holds": "artwork", "required": true}, {"id": "ticks", "holds": "artwork", "required": true}],
+ "parts": [{"id": "ring", "joint": "close", "image": {"face": "ring", "fit": "fill"}}, {"id": "ticks", "joint": "aim", "image": {"face": "ticks", "fit": "fill"}}],
+ "rig": {
+  "joints": [
+   {"id": "close", "label": "The ring closes in", "type": "scale", "at": ["w * 0.5", "h * 0.5"], "min": 0.8, "max": 1.3, "home": 1},
+   {"id": "aim", "label": "The ticks turn into line", "type": "revolute", "at": ["w * 0.5", "h * 0.5"], "min": -45, "max": 45, "home": 0}
+  ],
+  "actions": {"run": {"label": "Takes aim: the ticks align and the ring closes in", "seconds": 1.3, "keys": [
+   {"at": 0, "joints": {"close": 1, "aim": 0}}, {"at": 0.15, "joints": {"close": 1.25, "aim": 35}}, {"at": 0.6, "joints": {"close": 0.92, "aim": 0}}, {"at": 0.8, "joints": {"close": 1.03}}, {"at": 1, "joints": {"close": 1, "aim": 0}}]}}
+ }
+}

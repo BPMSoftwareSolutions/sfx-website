@@ -1,0 +1,18 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-shield-lock",
+ "kind": "mark",
+ "label": "Prop: a neon shield and padlock",
+ "meaning": "A neon line padlock in a shield: a control that holds. Its run lifts the lock and drops it home as the shield lights, clicking shut. Art: data/crafted/prop-neon-shield-lock.json, from the poster glyph shield-lock.",
+ "layer": "things",
+ "faces": [{"id": "shield", "holds": "artwork", "required": true}, {"id": "lock", "holds": "artwork", "required": true}],
+ "parts": [{"id": "shield", "joint": "glow", "image": {"face": "shield", "fit": "fill"}}, {"id": "lock", "joint": "snap", "image": {"face": "lock", "fit": "fill"}}],
+ "rig": {
+  "joints": [
+   {"id": "glow", "label": "The shield lights", "type": "light", "min": 0.5, "max": 1, "home": 1},
+   {"id": "snap", "label": "The lock drops home", "type": "prismatic", "axis": "y", "min": -8, "max": 3, "home": 0}
+  ],
+  "actions": {"run": {"label": "Holds: the lock clicks shut and the shield lights", "seconds": 1.2, "keys": [
+   {"at": 0, "joints": {"glow": 0.5, "snap": 0}}, {"at": 0.3, "joints": {"snap": -6}}, {"at": 0.5, "joints": {"snap": 2, "glow": 1}}, {"at": 0.65, "joints": {"snap": 0}}, {"at": 1, "joints": {"glow": 1, "snap": 0}}]}}
+ }
+}

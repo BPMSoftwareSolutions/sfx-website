@@ -38,12 +38,29 @@ const { rigProblems: shippedRigProblems } = await app('src/lib/spatial-rig.js');
  * moves a picture on a page, not a mechanism: its joints are its 2D type's, held to that type's rules where the 2D type is checked, so the rules of
  * contact (a pivot touching what it turns, a slide staying on what it slides on) are not its own; it holds what makes a rig a rig: the actions a pick and
  * an arrival play, each joint after its parent with its home in its range, and every action's keys from at 0 to at 1 in order, each joint they name one
- * of its own and within its range. Every other type holds the shipped rules (src/lib/spatial-rig.js) as it always has.
+ * of its own and within its range. Every other type holds the shipped rules (src/lib/spatial-rig.js) as it always has. A light joint (a lamp that turns
+ * on, a mark that pops in) moves nothing, so the shipped rules, which know only joints that turn or slide, hold it as a joint that stays where it is:
+ * its parts touch what they ride on. Its own rules are a light's: its range within 0 to 1, its home and every key within its range.
  * @param {string} name @param {any[]} fixed @param {any} rig @param {{ wanted: string[] }} options
  */
 const rigProblems = (name, fixed, rig, options) => {
   const parts = [...fixed, ...(rig?.joints ?? []).flatMap((/** @type {any} */ j) => j.parts)];
-  if (!rig || !parts.length || parts.some((/** @type {any} */ p) => p.mesh !== 'drawing')) return shippedRigProblems(name, fixed, rig, options);
+  if (!rig || !parts.length || parts.some((/** @type {any} */ p) => p.mesh !== 'drawing')) {
+    const lights = new Map((rig?.joints ?? []).filter((/** @type {any} */ j) => j.type === 'light').map((/** @type {any} */ j) => [j.id, j]));
+    if (!lights.size) return shippedRigProblems(name, fixed, rig, options);
+    const still = {
+      ...rig,
+      joints: rig.joints.map((/** @type {any} */ j) => (lights.has(j.id) ? { ...j, type: 'prismatic', axis: 'y', min: 0, max: 1e-9, home: 0 } : j)),
+      actions: Object.fromEntries(Object.entries(rig.actions ?? {}).map(([id, a]) => [id, { ...a, keys: /** @type {any[]} */ (a.keys).map((k) => ({ ...k, joints: Object.fromEntries(Object.entries(k.joints).filter(([j]) => !lights.has(j))) })) }])),
+    };
+    const out = shippedRigProblems(name, fixed, still, options);
+    for (const j of lights.values()) if (!(j.min >= 0 && j.max <= 1 && j.min < j.max && j.home >= j.min && j.home <= j.max)) out.push(`${name} ${j.id}: a light runs within 0 to 1, its home in its range`);
+    for (const [action, a] of Object.entries(rig.actions ?? {})) for (const key of a.keys) for (const [id, v] of Object.entries(key.joints)) {
+      const j = lights.get(id);
+      if (j && !(/** @type {number} */ (v) >= j.min && /** @type {number} */ (v) <= j.max)) out.push(`${name} action ${action}: ${id} ${v} is outside ${j.min} to ${j.max}`);
+    }
+    return out;
+  }
   const out = [], missing = options.wanted.filter((a) => !rig.actions?.[a]), joints = new Map();
   if (missing.length) out.push(`${name} declares no ${missing.join(', ')} action`);
   for (const j of rig.joints) {
@@ -128,9 +145,10 @@ const contracts = () => {
   /** @type {Record<string, any>} */
   const SCHEMAS = Object.fromEntries(DRAFTS.map((name, i) => [name, json(CONTRACT_FILES[i])]));
   ajv.addSchema(SCHEMAS.objects, 'objects-draft');
+  ajv.addSchema(SCHEMAS.layer, 'layer-draft');
   const validators = {
     scene: ajv.compile(SCHEMAS.scene),
-    layer: ajv.compile(SCHEMAS.layer),
+    layer: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('layer-draft')),
     hooks: ajv.compile(SCHEMAS.hooks),
     carry: ajv.compile(SCHEMAS.carry),
     voice: ajv.compile(SCHEMAS.voice),

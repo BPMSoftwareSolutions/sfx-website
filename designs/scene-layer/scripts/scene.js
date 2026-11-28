@@ -1310,7 +1310,7 @@ const soundFrame = () => {
 	});
 };
 try {
-	const artwork = await loadImages(D.artwork);
+	const [artwork] = await Promise.all([loadImages(D.artwork), GL.preload?.(TY)]);
 	if (SC.drawing) PIECES = await loadDrawing(SC.drawing.src, SP.lighting.solid.drawing.together);
 	// beside: where the open card ends over the canvas, so what a run's card frames stands clear of it.
 	scene = new Scene(canvas, host, artwork, { onLost: () => { playing = false; soundFrame(); }, onManual: () => { keep('follow', false); press(); showFollow(); }, onPick: (id) => pickThing(id), onOpen: (opens) => {

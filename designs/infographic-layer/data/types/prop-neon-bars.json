@@ -1,0 +1,18 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-bars",
+ "kind": "mark",
+ "label": "Prop: neon rising bars",
+ "meaning": "Four neon line bars under a rising arrow: growth. Its run grows the bars from their base as the arrow lights over them. Art: data/crafted/prop-neon-bars.json, from the poster glyph bars-rise.",
+ "layer": "things",
+ "faces": [{"id": "bars", "holds": "artwork", "required": true}, {"id": "trend", "holds": "artwork", "required": true}],
+ "parts": [{"id": "bars", "joint": "grow", "image": {"face": "bars", "fit": "fill"}}, {"id": "trend", "joint": "rise", "image": {"face": "trend", "fit": "fill"}}],
+ "rig": {
+  "joints": [
+   {"id": "grow", "label": "The bars grow", "type": "scale", "at": ["w * 0.5", "h * 0.82"], "min": 0.6, "max": 1.1, "home": 1},
+   {"id": "rise", "label": "The arrow lights", "type": "light", "min": 0, "max": 1, "home": 1}
+  ],
+  "actions": {"run": {"label": "Grows: the bars rise and the arrow lights", "seconds": 1.3, "keys": [
+   {"at": 0, "joints": {"grow": 0.7, "rise": 0}}, {"at": 0.45, "joints": {"grow": 1.06}}, {"at": 0.65, "joints": {"grow": 0.99, "rise": 1}}, {"at": 1, "joints": {"grow": 1, "rise": 1}}]}}
+ }
+}

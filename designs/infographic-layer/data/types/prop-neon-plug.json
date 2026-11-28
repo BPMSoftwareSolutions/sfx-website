@@ -1,0 +1,20 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-plug",
+ "kind": "mark",
+ "label": "Prop: a neon plug",
+ "meaning": "A neon line plug on its cord, prongs up and right: an API connection. Its run draws it back and pushes it home along its diagonal, lighting as it connects. Art: data/crafted/prop-neon-plug.json, from the poster glyph plug.",
+ "layer": "things",
+ "faces": [{"id": "plug", "holds": "artwork", "required": true}, {"id": "cord", "holds": "artwork", "required": true}],
+ "parts": [{"id": "cord", "image": {"face": "cord", "fit": "fill"}}, {"id": "plug", "joint": "spark", "image": {"face": "plug", "fit": "fill"}}],
+ "rig": {
+  "joints": [
+   {"id": "rise", "label": "It moves up its diagonal", "type": "prismatic", "axis": "-y", "min": -6, "max": 6, "home": 0},
+   {"id": "reach", "label": "It moves right along its diagonal", "type": "prismatic", "axis": "x", "min": -6, "max": 6, "home": 0, "parent": "rise"},
+   {"id": "spark", "label": "It lights as it connects", "type": "light", "min": 0.5, "max": 1, "home": 1, "parent": "reach"}
+  ],
+  "actions": {"run": {"label": "Connects: the plug draws back and pushes home", "seconds": 1.2, "keys": [
+   {"at": 0, "joints": {"rise": 0, "reach": 0, "spark": 1}}, {"at": 0.3, "joints": {"rise": -4, "reach": -4, "spark": 0.5}}, {"at": 0.55, "joints": {"rise": 3, "reach": 3, "spark": 1}},
+   {"at": 0.75, "joints": {"rise": 0, "reach": 0}}, {"at": 1, "joints": {"rise": 0, "reach": 0, "spark": 1}}]}}
+ }
+}

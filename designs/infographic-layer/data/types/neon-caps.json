@@ -1,0 +1,19 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-caps",
+  "kind": "mark",
+  "label": "Neon tracked capitals",
+  "meaning": "A neon poster's closing line: its words one after another in widely tracked capitals, no streak under it; size, weight, tracking and gap from the look's caps style, ink from its tone. It glows as a flow reaches it.",
+  "layer": "labels",
+  "vars": {"tone": "neon.ink"},
+  "defaults": {"tone": "muted"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "glow", "joint": "light", "text": {"face": "label", "at": [0, "h / 2 + $neon.type.caps.size * 0.35"], "size": "$neon.type.caps.size", "weight": "$neon.type.caps.weight", "color": "$neon.ink.{tone}", "separator": " ", "gap": "$neon.type.caps.gap", "tracking": "$neon.type.caps.tracking", "upper": true}, "filter": "soft-glow"},
+    {"id": "words", "text": {"face": "label", "at": [0, "h / 2 + $neon.type.caps.size * 0.35"], "size": "$neon.type.caps.size", "weight": "$neon.type.caps.weight", "color": "$neon.ink.{tone}", "separator": " ", "gap": "$neon.type.caps.gap", "tracking": "$neon.type.caps.tracking", "upper": true}}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "The line glows", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Glows as the flow reaches it", "seconds": 1.4, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.35, "joints": {"light": 0.9}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

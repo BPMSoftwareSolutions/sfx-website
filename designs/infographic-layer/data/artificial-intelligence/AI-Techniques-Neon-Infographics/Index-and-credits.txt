@@ -1,0 +1,69 @@
+AI Techniques | Neon Field Guide
+
+ILLUSTRATED POSTERS
+01  Six ways to reason about a delayed bag
+02  Forward and backward chaining
+03  Fuzzy logic and probability
+
+CARDS
+
+01  Search and optimization / State-space search
+02  Search and optimization / Breadth-first search
+03  Search and optimization / Depth-first search
+04  Search and optimization / Means–ends analysis
+05  Search and optimization / Greedy best-first search
+06  Search and optimization / A* search
+07  Search and optimization / Adversarial search with minimax
+08  Search and optimization / Local search
+09  Search and optimization / Gradient descent
+10  Search and optimization / Evolutionary computation
+11  Search and optimization / Swarm intelligence
+12  Search and optimization / Particle swarm optimization
+13  Search and optimization / Ant colony optimization
+14  Logic and inference / Propositional logic
+15  Logic and inference / Predicate logic
+16  Logic and inference / Deductive proof trees
+17  Logic and inference / Forward chaining
+18  Logic and inference / Backward chaining
+19  Logic and inference / Resolution
+20  Logic and inference / Fuzzy logic
+21  Logic and inference / Non-monotonic reasoning
+22  Probability and decisions / Bayesian networks
+23  Probability and decisions / Expectation–maximization
+24  Probability and decisions / Hidden Markov models
+25  Probability and decisions / Kalman filtering
+26  Probability and decisions / Dynamic Bayesian networks
+27  Probability and decisions / Expected utility
+28  Probability and decisions / Value of information
+29  Probability and decisions / Markov decision processes
+30  Probability and decisions / Decision networks
+31  Probability and decisions / Dynamic decision networks
+32  Probability and decisions / Game theory
+33  Probability and decisions / Mechanism design
+34  Statistical classification / Supervised classification
+35  Statistical classification / Decision trees
+36  Statistical classification / k-nearest neighbors
+37  Statistical classification / Support vector machines
+38  Statistical classification / Kernel methods
+39  Statistical classification / Naive Bayes
+40  Neural networks / Perceptron
+41  Neural networks / Feedforward neural network
+42  Neural networks / Backpropagation
+43  Neural networks / Deep learning
+44  Neural networks / Recurrent neural network
+45  Neural networks / Long short-term memory
+46  Neural networks / Convolutional neural network
+47  Language and multimodal models / GPT language models
+48  Language and multimodal models / Causal self-attention
+49  Language and multimodal models / Next-token pretraining
+50  Language and multimodal models / Autoregressive generation
+51  Language and multimodal models / Human feedback (RLHF)
+52  Language and multimodal models / Multimodal models
+53  Hardware and software / CPU and GPU execution
+54  Hardware and software / Software for AI
+
+Wikipedia contributors, “Artificial intelligence,” Techniques, revision 1388322894 (27 November 2026).
+https://en.wikipedia.org/w/index.php?title=Artificial_intelligence&oldid=1388322894
+Adaptation under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
+The explanations are rewritten. Worked examples and diagrams were created for this collection.

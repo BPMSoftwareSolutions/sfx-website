@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-cisco-white",
+  "description": "Cisco: its mark drawn white, for a dark ground.",
+  "original": "3372bd2a98228d235a3a069cad6785ba600a14fdbeb13258e8b488d9e80423d2.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

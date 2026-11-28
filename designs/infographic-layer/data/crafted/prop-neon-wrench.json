@@ -1,0 +1,121 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-neon-wrench",
+ "description": "A neon line icon of an open-ended wrench: a tool (the poster glyph wrench), in teal, white light, each tone at the same spot.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-neon-wrench",
+    "width": 120,
+    "height": 120,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "teal-wrench",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M63.48 66.68A21.6 21.6 0 0 0 92.64 38.68L80.44 50.88L69.12 39.56L81.32 27.36A21.6 21.6 0 0 0 53.32 56.52L29.8 80A7.2 7.2 0 0 0 40 90.2Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "white-wrench",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M63.48 66.68A21.6 21.6 0 0 0 92.64 38.68L80.44 50.88L69.12 39.56L81.32 27.36A21.6 21.6 0 0 0 53.32 56.52L29.8 80A7.2 7.2 0 0 0 40 90.2Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#EEF3FB"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#A9C2E6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-neon-wrench-teal-wrench": {
+   "layer": "teal-wrench",
+   "description": "The wrench, in teal neon light."
+  },
+  "prop-neon-wrench-white-wrench": {
+   "layer": "white-wrench",
+   "description": "The wrench, in white neon light."
+  }
+ }
+}

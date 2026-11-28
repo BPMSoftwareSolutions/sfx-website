@@ -1,0 +1,47 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "bottleneck-poster",
+  "label": "Neon bottleneck poster",
+  "theme": "dark",
+  "about": "The neon space poster's kit (sovereignty-poster) on a plain dark ground, with what Enterprise Bottleneck.png adds: pink for data and what is blocked, amber for what is redacted, a dim frost for glass that holds without glowing, and its own type scale, each size fitted to the example's words at twice its size. Its neon tokens are its own, so it stays its own dark page in either theme.",
+  "over": "sovereignty-poster",
+  "font": "neon.font",
+  "metrics": "designs/infographic-layer/data/metrics/inter.json",
+  "dim": 1,
+  "tokens": [
+    {
+      "set": {
+        "canvas": {"background": ["#04060C", "#060912", "#070A14"]},
+        "neon": {
+          "ink": {"pink": "#F07CB8", "amber": "#F2C55A"},
+          "tones": {
+            "pink": {"edge": "#EE64AE", "glow": "#E04595", "light": "#F7A3CF", "ink": "#F07CB8", "wash": "#3A1029"},
+            "amber": {"edge": "#F2C14E", "glow": "#E8A92A", "light": "#F8DC8E", "ink": "#F2C55A", "wash": "#33280C"},
+            "frost": {"edge": "#4A5A75", "glow": "#26344F", "light": "#9FB0CC", "ink": "#C9D6EA", "wash": "#0E1526"}
+          },
+          "radius": {"govern": 44, "tile": 22, "key": 24, "button": 28},
+          "type": {
+            "title": {"size": 95, "weight": 700, "leading": 110},
+            "deck": {"size": 96, "weight": 700, "leading": 104},
+            "source": {"size": 40, "weight": 500, "leading": 48},
+            "govern": {"size": 40, "weight": 500, "leading": 52},
+            "intent": {"size": 32, "weight": 500, "leading": 40},
+            "outcome": {"size": 36, "weight": 500, "leading": 44},
+            "verdict": {"size": 30, "weight": 400, "leading": 38},
+            "legend": {"size": 32, "weight": 400, "leading": 40},
+            "machine": {"size": 45, "weight": 500, "leading": 56},
+            "aside": {"size": 34, "weight": 400, "leading": 54},
+            "card": {"size": 43, "weight": 600, "leading": 52},
+            "body": {"size": 42, "weight": 400, "leading": 62},
+            "dense": {"size": 42, "weight": 400, "leading": 51},
+            "detail": {"size": 34, "weight": 400, "leading": 50},
+            "heading": {"size": 70, "weight": 700, "leading": 80},
+            "step": {"size": 40, "weight": 400, "leading": 54},
+            "number": {"size": 42, "weight": 600, "leading": 48},
+            "caps": {"size": 30, "weight": 500, "leading": 36, "tracking": 8.3, "gap": 14}
+          }
+        }
+      }
+    }
+  ]
+}

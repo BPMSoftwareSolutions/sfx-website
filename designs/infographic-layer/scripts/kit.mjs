@@ -3,7 +3,8 @@
  * A poster's objects, each standing alone: reads an infographic and every prop it places (a thing whose type is a VectorCraft prop: data/types/prop-*.json
  * with its recipe in data/crafted), in the order the poster first places them, and writes an object kit infographic, data/infographics/<id>-objects.json,
  * that stands each one by itself in a grid cell at its own document's proportions, with the art the poster binds to it, a short name from its id and
- * its id under it, with how many tones its recipe draws it in (its type's label is its accessible name). The kit plays every object's run in turn and
+ * its id under it, with how many tones its recipe draws it in (on a line of their own where the id line, measured in the poster's face, is wider than
+ * its cell; its type's label is its accessible name). The kit plays every object's run in turn and
  * loops, and picking one plays it again, so each prop is seen to work on its own before another poster places it by a box. The kit is data like any
  * infographic: check.mjs holds it, and nothing about a prop is copied into it but the asset ids the poster already binds.
  *
@@ -13,12 +14,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadLayer, lookOf } from './layer.mjs';
+import { textWidth } from '../../../src/lib/learning-diagram.js';
 
 const DESIGN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [id, dir] = process.argv.slice(2);
 if (!id) { console.error('usage: kit.mjs <infographic-id> [<dir>]'); process.exit(2); }
 const read = (/** @type {string} */ f) => JSON.parse(fs.readFileSync(path.join(DESIGN, f), 'utf8'));
 const poster = read(`data/infographics/${id}.json`);
+// The poster's own face and detail style, to measure an object's id line: a line wider than its cell sets its tones on a line of their own.
+const look = lookOf(loadLayer(), poster.look), detail = look.tokens.neon.type.detail;
+const fits = (/** @type {string} */ words, /** @type {number} */ width) => textWidth(look.metrics, words, detail.size, detail.weight) <= width;
 
 // The grid: five to a row, each cell an area the object is fitted into at its own proportions, no larger than `grow` times its document.
 const K = { width: poster.canvas.size[0], margin: 64, columns: 5, top: 300, cell: [420, 440], area: [300, 240], grow: 1.6, step: 0.9 };
@@ -45,7 +51,9 @@ things.push(
   things.push(
     { id: key, role: 'node', object, box: [n(cx - w / 2), n(cy - h / 2), n(w), n(h)], label: type.label.replace(/^Prop: */, ''), artwork: placed.artwork },
     { id: `${key}-name`, role: 'note', object: 'neon-text-center', box: [x0 + 10, y0 + 290, K.cell[0] - 20, 50], label: key.split('-').map((w) => (w === 'ai' ? 'AI' : w)).join(' ').replace(/^./, (c) => c.toUpperCase()), vars: { style: 'step', tone: 'white' } },
-    { id: `${key}-id`, role: 'note', object: 'neon-text-center', box: [x0 + 10, y0 + 340, K.cell[0] - 20, 46], label: tones > 1 ? `${object} · ${tones} tones` : object, vars: { style: 'detail', tone: 'muted' } },
+    ...[tones > 1 ? `${object} · ${tones} tones` : object].map((label) => (fits(label, K.cell[0] - 20)
+      ? { id: `${key}-id`, role: 'note', object: 'neon-text-center', box: [x0 + 10, y0 + 340, K.cell[0] - 20, 46], label, vars: { style: 'detail', tone: 'muted' } }
+      : { id: `${key}-id`, role: 'note', object: 'neon-text-center', box: [x0 + 10, y0 + 336, K.cell[0] - 20, 2 * detail.leading - 6], label, lines: [object, `${tones} tones`], vars: { style: 'detail', tone: 'muted' } })),
   );
   tracks.push({ act: key, action: 'run', start: n(i * K.step), repeat: 'once' });
 });

@@ -1,0 +1,15 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-wrench",
+ "kind": "mark",
+ "label": "Prop: a neon wrench",
+ "meaning": "A neon line open-ended wrench: a tool. Its run turns it about its jaw, back and through, a tool in use. Art: data/crafted/prop-neon-wrench.json (teal, white), from the poster glyph wrench.",
+ "layer": "things",
+ "faces": [{"id": "wrench", "holds": "artwork", "required": true}],
+ "parts": [{"id": "wrench", "joint": "turn", "image": {"face": "wrench", "fit": "fill"}}],
+ "rig": {
+  "joints": [{"id": "turn", "label": "It turns about its jaw", "type": "revolute", "at": ["w * 0.607", "h * 0.393"], "min": -30, "max": 30, "home": 0}],
+  "actions": {"run": {"label": "Works: the wrench turns", "seconds": 1.2, "keys": [
+   {"at": 0, "joints": {"turn": 0}}, {"at": 0.3, "joints": {"turn": -22}}, {"at": 0.6, "joints": {"turn": 16}}, {"at": 0.8, "joints": {"turn": -4}}, {"at": 1, "joints": {"turn": 0}}]}}
+ }
+}

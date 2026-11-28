@@ -1210,6 +1210,66 @@
         512,
         512
       ]
+    },
+    "mark-harness": {
+      "sha256": "4fc1ca842b10b01782dc5ff7da6bc39c7ad9ad7907c5486da3d5db9f30643507",
+      "description": "Harness: its mark, for Harness, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-harness",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-cisco": {
+      "sha256": "ed1f94fd3a35e172f3269bf795ed03d2eeef40855210bd1ceba11b19af028c22",
+      "description": "Cisco: its mark, for Cisco, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-cisco",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-operant-ai": {
+      "sha256": "26277ff3d2a7a567b8cf68b9be809770ca6bf8b60dabf5969ca259b855a50313",
+      "description": "Operant AI: its mark, for Operant AI, drawn from its vector (cdn.prod.website-files.com).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-operant-ai",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-harness-white": {
+      "sha256": "d322060bd6b060b59439777333e63d47b492ed98a64dd86d8f890aa983f677a6",
+      "description": "Harness: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-harness-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-cisco-white": {
+      "sha256": "b6e4c30eaf75e862240a24341d5f5ec8d064c4574abe1004ed26b407eb9ae99f",
+      "description": "Cisco: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-cisco-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-operant-ai-white": {
+      "sha256": "49d5eff5ad71f568d0ee714162b81561d0d918eca0ad44cb064d8765516632f8",
+      "description": "Operant AI: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-operant-ai-white",
+      "size": [
+        512,
+        512
+      ]
     }
   }
 }
