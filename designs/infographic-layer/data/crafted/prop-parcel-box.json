@@ -1,0 +1,892 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-parcel-box",
+ "description": "A taped corrugated cardboard box in three-quarter view, as in the poster: the box with its open top, two top flaps that fold shut about their hinges, and the tape strip across them.",
+ "after": [
+  "cardboard-box"
+ ],
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-parcel-box",
+    "width": 300,
+    "height": 230,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "box",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M20 214L240 214L292 190L80 190Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#000000"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 50
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 100L220 100L275 66L85 62Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#1A0F08"
+      },
+      {
+       "offset": 1,
+       "color": "#3A2414"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 100L220 100L220 205L30 205Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B07C4E"
+      },
+      {
+       "offset": 0.5,
+       "color": "#946238"
+      },
+      {
+       "offset": 1,
+       "color": "#7A4F2C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M220 100L275 66L275 166L220 205Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 0,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#6E4527"
+      },
+      {
+       "offset": 1,
+       "color": "#4A2D17"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 112L220 112"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#D9A774"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 196L220 196"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#4A2D17"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 40
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M40 108L150 108L140 150L40 160Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFD9A8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 14
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 100L30 205"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F7A3CF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 80
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E04595",
+     "opacity": 0.8,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M275 66L275 166"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#22C7F0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 80
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 0.7,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 205L220 205L275 166"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#22C7F0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 55
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 0.6,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 100L220 100"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#E8C79A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "flap-left",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 100L125 100L180 64L85 62Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 45,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#D6A877"
+      },
+      {
+       "offset": 0.5,
+       "color": "#BE8D5B"
+      },
+      {
+       "offset": 1,
+       "color": "#A87846"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#E8C79A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M36 98L120 98L172 66L92 64Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 14
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M44 92L100 90"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8A5A35"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 50
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 100L85 62"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F7A3CF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E04595",
+     "opacity": 0.9,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "flap-right",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M125 100L220 100L275 66L180 64Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 45,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#C79A68"
+      },
+      {
+       "offset": 0.5,
+       "color": "#B2824F"
+      },
+      {
+       "offset": 1,
+       "color": "#966A3B"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#E8C79A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M140 98L216 98L262 70L190 67Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 10
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M180 90L240 86"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8A5A35"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 50
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M220 100L275 66"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F7A3CF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E04595",
+     "opacity": 0.8,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "tape",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M116 100L136 100L191 64L172 64Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 0,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#D9B36E"
+      },
+      {
+       "offset": 1,
+       "color": "#B8924F"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F0D9A8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.dropShadow",
+    "params": {
+     "opacity": 40,
+     "x": 0,
+     "y": 2,
+     "blur": 2,
+     "color": "#000000"
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M116 100L136 100L136 138L116 138Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 0,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#CDA55F"
+      },
+      {
+       "offset": 1,
+       "color": "#A98440"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F0D9A8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.dropShadow",
+    "params": {
+     "opacity": 40,
+     "x": 0,
+     "y": 2,
+     "blur": 2,
+     "color": "#000000"
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M118 102L124 102L180 64"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF0C8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 50
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-parcel-box-box": {
+   "layer": "box",
+   "description": "The cardboard box body, front and side faces and its dark open top."
+  },
+  "prop-parcel-box-flap-left": {
+   "layer": "flap-left",
+   "description": "The left top flap, hinged along the left top edge, closed at rest."
+  },
+  "prop-parcel-box-flap-right": {
+   "layer": "flap-right",
+   "description": "The right top flap, hinged along the right top edge, closed at rest."
+  },
+  "prop-parcel-box-tape": {
+   "layer": "tape",
+   "description": "The brown packing tape across the seam of the closed flaps and down the front."
+  }
+ }
+}

@@ -3030,6 +3030,596 @@
         720,
         504
       ]
+    },
+    "prop-baggage-scanner-back": {
+      "sha256": "05e23f6aa12a748a4dfeb91f260826153cb6fbfb8d8654c0d10d734e502f66b8",
+      "description": "The scanner arch's back: dark tunnel interior with its left wall, and the roller belt running through and out to the left.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-baggage-scanner",
+      "size": [
+        540,
+        480
+      ]
+    },
+    "prop-baggage-scanner-suitcase": {
+      "sha256": "95b10a15e1cab5af1b2e18576ba63b09cf2818634cedaa82b340d4ef49542b4d",
+      "description": "A yellow ribbed hard-shell suitcase with navy strap, top and side handles, wheels, gloss, a magenta rim and a white pink-banded tag, standing on the rollers under the arch.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-baggage-scanner",
+      "size": [
+        540,
+        480
+      ]
+    },
+    "prop-baggage-scanner-front": {
+      "sha256": "d9f08de393f70b96820fb3c5f2420d84b3de07a595dcf62f8fd6df6d378177f3",
+      "description": "The arch's steel front pillars, right side, top and lintel with its housing, lamp socket and vents; the suitcase passes behind them.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-baggage-scanner",
+      "size": [
+        540,
+        480
+      ]
+    },
+    "prop-baggage-scanner-beam": {
+      "sha256": "0fa479b67710ac02984bcd2129ab64334a0caaab85cd7a10a7ab885cb857df18",
+      "description": "The magenta scan beam: a soft fan of light dropping from the top of the opening to the belt, with a bright core line.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-baggage-scanner",
+      "size": [
+        540,
+        480
+      ]
+    },
+    "prop-baggage-scanner-lamp": {
+      "sha256": "6c41e55f7b482545526888290954e686a83e889671e0cfafbd8eaccfc63f062f",
+      "description": "The amber lamp glowing on top of the arch.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-baggage-scanner",
+      "size": [
+        540,
+        480
+      ]
+    },
+    "prop-security-camera-bracket": {
+      "sha256": "74b83d8708a4ae418b600c681756c0817cbe4aec8772ee386c7ee487c7500851",
+      "description": "A short steel wall bracket: a wall plate with bolts, a horizontal arm and a ball pivot the camera head sits on.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-security-camera",
+      "size": [
+        680,
+        460
+      ]
+    },
+    "prop-security-camera-head": {
+      "sha256": "8db47fb3ab6bb3714e54adb0d2d07a2ccf484113f93c7394f31a3b2baea321a1",
+      "description": "The CCTV camera head: a white housing in three-quarter view with a sun visor, screws and a dark lens in a pink ring.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-security-camera",
+      "size": [
+        680,
+        460
+      ]
+    },
+    "prop-security-camera-cone": {
+      "sha256": "b68093ec2f607d2c4a8ef9056e5f60fb60df9759e13c70fed00c06fb5e9d1671",
+      "description": "The camera's magenta view cone: a soft fan of light from the lens with a bright rim and core.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-security-camera",
+      "size": [
+        680,
+        460
+      ]
+    },
+    "prop-security-camera-lamp": {
+      "sha256": "919f258ee13111cd4d03ccfbfb79b2757591335f4334b1c044a67d95cf2e7a8c",
+      "description": "A small red recording lamp on the housing, glowing.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-security-camera",
+      "size": [
+        680,
+        460
+      ]
+    },
+    "prop-electric-motor-windings": {
+      "sha256": "9c44e5c00d677d671f0051024bbd7d6d3544f11a39118d41c5d67a1b52a725b8",
+      "description": "The copper windings glowing orange behind the cooling fins.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-electric-motor",
+      "size": [
+        620,
+        560
+      ]
+    },
+    "prop-electric-motor-housing": {
+      "sha256": "d33753422d8b8ce6bcec7f6854cf740e3b6ed4238d76a4b1e8b6a9a9dd963b4c",
+      "description": "The cast-iron housing: left fan cowl, deep fins, terminal box, eyebolt, spoked end bell, shaft and feet.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-electric-motor",
+      "size": [
+        620,
+        560
+      ]
+    },
+    "prop-electric-motor-coupling": {
+      "sha256": "c8bdc5ad88e41658225d434013933fe48f973897ac13c622ddf87dc00146a842",
+      "description": "A coupling disc with four keys on the shaft end, turning about the shaft axis.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-electric-motor",
+      "size": [
+        620,
+        560
+      ]
+    },
+    "prop-electric-motor-heat": {
+      "sha256": "a4a57856c4992889683559ca22b17cf966907d3625cf65dc659888f19e7bc648",
+      "description": "A soft orange heat haze over the fins and windings.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-electric-motor",
+      "size": [
+        620,
+        560
+      ]
+    },
+    "prop-thermal-camera-body": {
+      "sha256": "12e6152001af088ddda503833f0dcf5bf4862c17ce53a9ab25876753c309d4a2",
+      "description": "The dark rubberised body with its grip, bezel, dark glass and three buttons.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-thermal-camera",
+      "size": [
+        540,
+        600
+      ]
+    },
+    "prop-thermal-camera-heat": {
+      "sha256": "d1af1993df88996d0597a74d5ca8a0ccd30af9aaa302e2f015b9a672a9d74722",
+      "description": "The screen: a motor in thermal colours, purple at the cool edges to orange at the hot windings and end cap.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-thermal-camera",
+      "size": [
+        540,
+        600
+      ]
+    },
+    "prop-thermal-camera-reticle": {
+      "sha256": "1c14ded296c01c11c16c208f87762ef54e55996e0b491392e5175e273f622ed9",
+      "description": "A crosshair and a locked spot over the hottest point of the screen.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-thermal-camera",
+      "size": [
+        540,
+        600
+      ]
+    },
+    "prop-diagnostic-tablet-tablet": {
+      "sha256": "b6ac8e99f24675e52970f6351ec0ca9f94dcc52e3351d98d7bdd3765f9c0815b",
+      "description": "The rugged tablet: rubber case, glass, and the four tiles with their icons dim.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-diagnostic-tablet",
+      "size": [
+        700,
+        640
+      ]
+    },
+    "prop-diagnostic-tablet-tile-check": {
+      "sha256": "278cc85a9dd614058912e59bc77268422acb490c659f16ed17e1f72c938f4e4d",
+      "description": "The check tile lit: its icon bright with a glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-diagnostic-tablet",
+      "size": [
+        700,
+        640
+      ]
+    },
+    "prop-diagnostic-tablet-tile-warning": {
+      "sha256": "6b7633f97e54f14646bc5c1ac85fabf15f0005cb38dfbbd30acff10781772b3e",
+      "description": "The warning tile lit: its icon bright with a glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-diagnostic-tablet",
+      "size": [
+        700,
+        640
+      ]
+    },
+    "prop-diagnostic-tablet-tile-gear": {
+      "sha256": "d469dec6ad5c8b6347e43f847af2ccbe70c2bee56bc5046dc7cca2ee091b9075",
+      "description": "The gear tile lit: its icon bright with a glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-diagnostic-tablet",
+      "size": [
+        700,
+        640
+      ]
+    },
+    "prop-diagnostic-tablet-tile-thermo": {
+      "sha256": "7b1ef9165673a1c5145bc0e81b0bfbb84f3fca7fb5fa587aaba899440a6a7acc",
+      "description": "The thermo tile lit: its icon bright with a glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-diagnostic-tablet",
+      "size": [
+        700,
+        640
+      ]
+    },
+    "prop-diagnostic-tablet-finger": {
+      "sha256": "abc42cb05f08cf2d9ef021246015033b980111a6648a067c1f0491e415a87e24",
+      "description": "An index finger and the back of the hand coming in from the lower right to press the thermometer tile.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-diagnostic-tablet",
+      "size": [
+        700,
+        640
+      ]
+    },
+    "prop-barcode-scanner-cradle": {
+      "sha256": "1c55f793fa90962aeeaef45fa7db40c8ce8366ec9ec0e32e0cd6b233c834f909",
+      "description": "The steel-and-black charging cradle with its cyan edge light and status lamp.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-barcode-scanner",
+      "size": [
+        600,
+        560
+      ]
+    },
+    "prop-barcode-scanner-scanner": {
+      "sha256": "3e51c6952e81c45a62a8030c08ab429fb3b0fb6a75ed90a4afb3f98e83cfb477",
+      "description": "The glossy black scanner: curved grip, domed head and its green-lit window, standing in the cradle.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-barcode-scanner",
+      "size": [
+        600,
+        560
+      ]
+    },
+    "prop-barcode-scanner-beam": {
+      "sha256": "d988522251927508c3b6f57c314f5f40a09f2c451d2fea752cdb98628156c85f",
+      "description": "The green scan fan that leaves the scanner window as it reads.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-barcode-scanner",
+      "size": [
+        600,
+        560
+      ]
+    },
+    "prop-parcel-box-box": {
+      "sha256": "216bacde864da2828b08c445d80e24e7143a9c697fbbf2029b09ee6c4cd1e292",
+      "description": "The cardboard box body, front and side faces and its dark open top.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-parcel-box",
+      "size": [
+        600,
+        460
+      ]
+    },
+    "prop-parcel-box-flap-left": {
+      "sha256": "0529b34291491db2b0f0b6aef1b3f3f947e59c0aef4b88d1f5e289457f71a557",
+      "description": "The left top flap, hinged along the left top edge, closed at rest.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-parcel-box",
+      "size": [
+        600,
+        460
+      ]
+    },
+    "prop-parcel-box-flap-right": {
+      "sha256": "20b51292603f7b6a4b415771b8c666aaf8ea4b6563ded7e14434646dccd4131b",
+      "description": "The right top flap, hinged along the right top edge, closed at rest.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-parcel-box",
+      "size": [
+        600,
+        460
+      ]
+    },
+    "prop-parcel-box-tape": {
+      "sha256": "e82daee02095cb92353b4681bf1b6db4168c0c00f54bacca1070eaa477807653",
+      "description": "The brown packing tape across the seam of the closed flaps and down the front.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-parcel-box",
+      "size": [
+        600,
+        460
+      ]
+    },
+    "prop-gold-mailer-mailer": {
+      "sha256": "864713bbd83cc6cfe8134b77bf112080c6c8acfe0f792eeb9c53a37dab9c52bb",
+      "description": "The puffy gold foil pouch with crimped seams, thin front edge and its white label and barcode on the top face.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-gold-mailer",
+      "size": [
+        680,
+        380
+      ]
+    },
+    "prop-gold-mailer-scanline": {
+      "sha256": "cd28321dae00dcc68a9843f69333f8e89568f7ebe404d7bd5e4c9da7a3810c45",
+      "description": "A red laser line across the barcode, at its left end at rest.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-gold-mailer",
+      "size": [
+        680,
+        380
+      ]
+    },
+    "prop-gold-mailer-check": {
+      "sha256": "ccb00dc5062fb43625fa163ccc5d37cfdadcbcafd9adf2937163cf417c4015b9",
+      "description": "A small green check badge on the label, shown when the scan succeeds.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-gold-mailer",
+      "size": [
+        680,
+        380
+      ]
+    },
+    "prop-route-screen-screen": {
+      "sha256": "67a8e49fce03c12e061c9cfddbdfbae5408aecab7da69756650124eb3a0b55a5",
+      "description": "The steel-framed dark monitor in three-quarter view with the maze of track drawn dim across the glass and the plane in its box at the end, unlit.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-route-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-route-screen-route-1": {
+      "sha256": "abbbe9187f8ef3dd9e4316741e4bee210dd610019dc3f410bb6ffb5adcd90116",
+      "description": "The first stretch of the found route in cyan light, ending in a bright node.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-route-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-route-screen-route-2": {
+      "sha256": "a1971301f56f327a2d9eab8f41cfcc1042dae2be0018f5299dbb439f15ae9c0d",
+      "description": "The second stretch of the route, lit, ending in a bright node.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-route-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-route-screen-route-3": {
+      "sha256": "f1d08cb9040fe850c6fea2b42be843b79b90320dd225ef1fbfe6b3754deb487e",
+      "description": "The last stretch of the route up to the plane box, lit, ending in a bright node.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-route-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-route-screen-plane": {
+      "sha256": "1d0880db769bdca1970cdc7c941053286e05d17b306734161845ef9c0fe452b4",
+      "description": "The plane box lit: a cyan border and glow with the white plane icon.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-route-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-rules-screen-screen": {
+      "sha256": "126c990451480875a66b5181c65586da78765a0c932be909138c6c60b437c1d5",
+      "description": "The steel-framed dark monitor in three-quarter view with three rows, each a bag icon, an arrow and a belt shape, ending in an empty result box.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-rules-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-rules-screen-result-1": {
+      "sha256": "33cfd7d7bdc29192ef9eb16d19970877c9a7c25055fb62dd53a847f26b5d3375",
+      "description": "The first result box lit green with a check.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-rules-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-rules-screen-result-2": {
+      "sha256": "8a41aaf870062f044bc1e346c2595224a1468cef7610b1bb174b20f9d0003ef7",
+      "description": "The second result box lit green with a check.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-rules-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-rules-screen-result-3": {
+      "sha256": "b99e9896b7880846c22e9cbc3839dda5f1dde84e1bf844fdc931df249b78393b",
+      "description": "The third result box lit pink with a cross.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-rules-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-probability-screen-screen": {
+      "sha256": "6a24bb00823d4ae3104bbfb192a2bce3f67782c5aead9ae854661e69038315ca",
+      "description": "The steel-framed dark monitor in three-quarter view with the dim route and the empty axes of the small chart.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-probability-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-probability-screen-heat": {
+      "sha256": "c014263d8ca7cd5ab38f5f7fec15c490455bd8390dcdda01eeaa0db53fb7a15c",
+      "description": "The soft magenta heat spots over the route where the object may be.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-probability-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-probability-screen-spot": {
+      "sha256": "8a3b46a5bd22a12e0d96c931184480d912614e0ce7cfe8055c34bf15db73bbff",
+      "description": "The bright most-likely spot on the route, at its updated place.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-probability-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-probability-screen-bars": {
+      "sha256": "8434f07ae6fb593ecee110aed7869aff227cc14e016665895b2085f6512196f2",
+      "description": "The magenta bar chart, four bars rising.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-probability-screen",
+      "size": [
+        600,
+        400
+      ]
+    },
+    "prop-xray-scan-panel": {
+      "sha256": "aede81115f36d1fdb44357f6eeeabc354aabb0c36f751fe5cb59ef9c33fb51e7",
+      "description": "Dark panel with the suitcase's faint outline.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-xray-scan",
+      "size": [
+        520,
+        380
+      ]
+    },
+    "prop-xray-scan-contents": {
+      "sha256": "e35b1a1d67e09e5c18de650fe69f0e4e7a3fe5a0c642d8c03a5222551ae156a9",
+      "description": "Bright x-ray outlines of two shirts and a shoe.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-xray-scan",
+      "size": [
+        520,
+        380
+      ]
+    },
+    "prop-xray-scan-scanline": {
+      "sha256": "882391039c138696b2a1ed8a7245c9f997e8a49a900385b478adcf94940d16d7",
+      "description": "Cyan scan line with a soft glow, drawn at the bottom edge.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-xray-scan",
+      "size": [
+        520,
+        380
+      ]
+    },
+    "prop-detection-screen-panel": {
+      "sha256": "117d64428548a562e5b6518ee3e113712c5c3019ae53ed7b3be127481bca6fc6",
+      "description": "Dark glass panel with the yellow suitcase and its tag.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-detection-screen",
+      "size": [
+        520,
+        380
+      ]
+    },
+    "prop-detection-screen-brackets": {
+      "sha256": "2b63327aa0638dc0c5dd6d309e365f73f2f16a18df21bee29caaa98d7c7ff109",
+      "description": "Four pink corner brackets round the suitcase.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-detection-screen",
+      "size": [
+        520,
+        380
+      ]
+    },
+    "prop-detection-screen-lock": {
+      "sha256": "9e0cc82567455a923f2f67e90900dfca6057c112323c8c742d0658ff4a9588fd",
+      "description": "Pink glow round the brackets when the detection locks.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-detection-screen",
+      "size": [
+        520,
+        380
+      ]
+    },
+    "prop-tracking-screen-screen": {
+      "sha256": "be963cbc48784c3cf04b8b7424f082ae334a29c7a9def174139e1d46f766eacf",
+      "description": "Monitor frame, glass, timeline, dim nodes and the empty speech bubble.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tracking-screen",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-tracking-screen-node-1": {
+      "sha256": "cd03872d01d0fc3e838a66b8cfa2df7a95d8d4a9112361a2013d47df4d0569f2",
+      "description": "First timeline node lit, with its record line.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tracking-screen",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-tracking-screen-node-2": {
+      "sha256": "3c9d0052a1e4d30d9ec911445e7a6285618c4aed9248c69b5e1480d76203cba6",
+      "description": "Second timeline node lit, with its record line.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tracking-screen",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-tracking-screen-node-3": {
+      "sha256": "f8ebf5dd10b8820d9887bffd15dc0ac9948d4adcaa8f9c70a7e18d91bbed6451",
+      "description": "Third timeline node lit, with its record line.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tracking-screen",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-tracking-screen-reply-1": {
+      "sha256": "37e4ff9c4af800d06057cfe14e462f6c9f8d6e83d6524f8d3952de0d962ec1e0",
+      "description": "Reply line 1.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tracking-screen",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-tracking-screen-reply-2": {
+      "sha256": "2a2a3686b009f55c360f8431ce205ac0299ca16a04a314d4c71ca2bdbcb8572d",
+      "description": "Reply line 2.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tracking-screen",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-tracking-screen-reply-3": {
+      "sha256": "51e7dab39ec11ebc4c322870365212fd3d3033bb70d35b6a4ed7a4cff8f8bc87",
+      "description": "Reply line 3.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tracking-screen",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-tracking-screen-reply-4": {
+      "sha256": "baac715cd84797cbb93e80ebb28c8ba3cf671b2926fc8993add8d2d3d8928e05",
+      "description": "Reply line 4, shorter.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-tracking-screen",
+      "size": [
+        680,
+        400
+      ]
     }
   }
 }

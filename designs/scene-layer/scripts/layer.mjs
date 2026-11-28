@@ -789,6 +789,14 @@ export function problems(L, id) {
       if (Object.hasOwn(t.faces ?? {}, face)) out.push(`${file} /things/${t.id}: ${face} has both text and artwork`);
     }
     if (t.on && moving.has(t.id)) out.push(`${file} /things/${t.id}: it moves on the scene's own points, so it stands on nothing`);
+    // What it wears here is one of the layer's finishes, by a colour its type paints a part (data/layer.json solid.finishes).
+    if (t.wears) {
+      const type = L.catalog[t.object], painted = new Set([...(type?.parts ?? []), ...(type?.rig?.joints ?? []).flatMap((/** @type {any} */ j) => j.parts ?? [])].map((/** @type {any} */ p) => p.color).filter((c) => typeof c === 'string'));
+      for (const [colour, finish] of Object.entries(t.wears)) {
+        if (!L.layer.solid?.finishes?.list?.[finish]) out.push(`${file} /things/${t.id}: it wears ${finish}, none of the finishes (data/layer.json solid.finishes)`);
+        if (!painted.has(colour)) out.push(`${file} /things/${t.id}: it wears ${finish} on ${colour}, a colour ${t.object} paints no part`);
+      }
+    }
   }
   // Every track, chapter and value is on the scene's time; every option's span is, and no two spans overlap.
   scene.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {

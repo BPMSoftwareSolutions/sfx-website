@@ -61,6 +61,8 @@ const along = (l, t) => {
 	return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 };
 const sizeOf = (s) => (Array.isArray(s) ? s : [s || 1, s || 1, s || 1]);
+/* The finish a part wears: its own, else the one its thing wears here on the colour it is painted, where it gives no light (scene thing wears). */
+const wornOf = (part, t) => part.finish || (t.wears && part.glow == null && typeof part.color === 'string' ? t.wears[part.color] : undefined);
 
 /* ---------------------------------------------------------------- colors, parts and a type's box */
 const colorOf = (ref, tint) => (typeof ref === 'string' ? (ref === 'tint' ? tint : P[ref]) : ref.rgb ? [1, 3, 5].map((i) => parseInt(ref.rgb.slice(i, i + 2), 16) / 255) : blend(colorOf(ref.mix[0], tint), colorOf(ref.mix[1], tint), ref.mix[2]));
@@ -539,12 +541,12 @@ class Scene extends GL {
 				const show = clamp(st.opacity[t.id + '|show'] ?? 1, 0, 1), drawn = clamp(st.opacity[t.id + '|draw'] ?? 1, 0, 1);
 				if (show <= 0.001) continue;
 				const type = TY[t.object], m = this.worldOf(t.id, st, cache), kit = this.kitOf(t.object, t.tint, this.dimOf(t), this.onHot(t.id) ? LY.flow.hot : 0), values = this.poseOf(t);
-				for (const p of kit.parts) this.draw(this.meshNow(p, t.id), mul(m, p.m), p.color, p.glow, show < 1 ? show : undefined, p.dim, p.hot, p.part.reveal || p.part.finish ? { drawn, reveal: p.part.reveal, finish: p.part.finish } : undefined);
+				for (const p of kit.parts) { const fin = wornOf(p.part, t); this.draw(this.meshNow(p, t.id), mul(m, p.m), p.color, p.glow, show < 1 ? show : undefined, p.dim, p.hot, p.part.reveal || fin ? { drawn, reveal: p.part.reveal, finish: fin } : undefined); }
 				for (const j of type.rig.joints) {
 					const a = show * (j.type === 'light' ? clamp(values && values[j.id] != null ? values[j.id] : j.home, 0, 1) : 1);
 					if (a <= 0.001) continue;
 					const jm = mul(m, this.chainOf(type.rig, values, j.id));
-					for (const p of kit.joints.get(j.id)) this.draw(this.meshNow(p, t.id), mul(jm, p.m), p.color, p.glow, a < 1 ? a : undefined, p.dim, p.hot, p.part.reveal || p.part.finish ? { drawn, reveal: p.part.reveal, finish: p.part.finish } : undefined);
+					for (const p of kit.joints.get(j.id)) { const fin = wornOf(p.part, t); this.draw(this.meshNow(p, t.id), mul(jm, p.m), p.color, p.glow, a < 1 ? a : undefined, p.dim, p.hot, p.part.reveal || fin ? { drawn, reveal: p.part.reveal, finish: fin } : undefined); }
 				}
 				for (const f of type.faces || []) {
 					const key = t.id + '|' + f.id, timed = st.printing[key];

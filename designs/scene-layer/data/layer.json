@@ -44,7 +44,10 @@
         "anodized-amber": { "label": "Anodized amber", "color": "#B17730", "metallic": 0.52, "roughness": 0.42, "grain": "brushed", "tile": 0.25 },
         "anodized": { "label": "Anodized, in the part's tone", "metallic": 0.5, "roughness": 0.4, "grain": "brushed", "tile": 0.25 },
         "enamel": { "label": "Enamel, in the part's tone", "metallic": 0.08, "roughness": 0.52, "grain": "paint", "tile": 0.6 },
-        "bezel": { "label": "Gloss black bezel", "color": "#15181B", "metallic": 0.1, "roughness": 0.28, "grain": "paint", "tile": 0.6 }
+        "bezel": { "label": "Gloss black bezel", "color": "#15181B", "metallic": 0.1, "roughness": 0.28, "grain": "paint", "tile": 0.6 },
+        "gloss": { "label": "Gloss, in the part's tone", "metallic": 0.1, "roughness": 0.25, "grain": "paint", "tile": 0.6 },
+        "matte": { "label": "Matte, in the part's tone", "metallic": 0, "roughness": 0.92, "grain": "rubber", "tile": 0.15 },
+        "solar-glass": { "label": "Solar cells under glass", "color": "#1B2A45", "metallic": 0.3, "roughness": 0.22, "grain": "paint", "tile": 0.3 }
       }
     },
     "light": {

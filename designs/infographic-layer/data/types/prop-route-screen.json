@@ -1,0 +1,239 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-route-screen",
+  "kind": "mark",
+  "label": "Prop: a monitor searching a route",
+  "meaning": "A monitor showing a maze of track; its run is a search lighting the route stretch by stretch up to the plane box, which flares. Its art is data/crafted/prop-route-screen.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "screen",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "route-1",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "route-2",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "route-3",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "plane",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "screen",
+      "joint": "still",
+      "image": {
+        "face": "screen",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "route-1",
+      "joint": "r1",
+      "image": {
+        "face": "route-1",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "route-2",
+      "joint": "r2",
+      "image": {
+        "face": "route-2",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "route-3",
+      "joint": "r3",
+      "image": {
+        "face": "route-3",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "plane",
+      "joint": "arrive",
+      "image": {
+        "face": "plane",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The monitor stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "r1",
+        "label": "First stretch lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "r2",
+        "label": "Second stretch lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "r3",
+        "label": "Third stretch lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "arrive",
+        "label": "The plane box lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "The route lights to the plane",
+        "seconds": 3.6,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "r1": 0,
+              "r2": 0,
+              "r3": 0,
+              "arrive": 0
+            }
+          },
+          {
+            "at": 0.08,
+            "joints": {
+              "still": 1,
+              "r1": 0.3,
+              "r2": 0,
+              "r3": 0,
+              "arrive": 0
+            }
+          },
+          {
+            "at": 0.22,
+            "joints": {
+              "still": 1,
+              "r1": 1,
+              "r2": 0,
+              "r3": 0,
+              "arrive": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "still": 1,
+              "r1": 1,
+              "r2": 0.3,
+              "r3": 0,
+              "arrive": 0
+            }
+          },
+          {
+            "at": 0.44,
+            "joints": {
+              "still": 1,
+              "r1": 1,
+              "r2": 1,
+              "r3": 0,
+              "arrive": 0
+            }
+          },
+          {
+            "at": 0.52,
+            "joints": {
+              "still": 1,
+              "r1": 1,
+              "r2": 1,
+              "r3": 0.3,
+              "arrive": 0
+            }
+          },
+          {
+            "at": 0.68,
+            "joints": {
+              "still": 1,
+              "r1": 1,
+              "r2": 1,
+              "r3": 1,
+              "arrive": 0.1
+            }
+          },
+          {
+            "at": 0.76,
+            "joints": {
+              "still": 1,
+              "r1": 1,
+              "r2": 1,
+              "r3": 1,
+              "arrive": 1
+            }
+          },
+          {
+            "at": 0.82,
+            "joints": {
+              "still": 1,
+              "r1": 1,
+              "r2": 1,
+              "r3": 1,
+              "arrive": 0.55
+            }
+          },
+          {
+            "at": 0.9,
+            "joints": {
+              "still": 1,
+              "r1": 1,
+              "r2": 1,
+              "r3": 1,
+              "arrive": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "r1": 1,
+              "r2": 1,
+              "r3": 1,
+              "arrive": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1630,7 +1630,8 @@
       0.12,
       1
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "box",
@@ -1644,7 +1645,8 @@
       0.1,
       0.9
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -1659,7 +1661,7 @@
       0.025
      ],
      "color": "gold",
-     "glow": 0.95
+     "finish": "anodized-amber"
     },
     {
      "mesh": "box",
@@ -1673,7 +1675,8 @@
       0.7,
       0.5
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -1687,7 +1690,8 @@
       0.66,
       0.04
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -1701,7 +1705,8 @@
       0.56,
       0.02
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "box",
@@ -1716,7 +1721,7 @@
       0.025
      ],
      "color": "gold",
-     "glow": 0.95
+     "finish": "anodized-amber"
     },
     {
      "mesh": "box",
@@ -1731,7 +1736,7 @@
       0.025
      ],
      "color": "gold",
-     "glow": 0.9
+     "finish": "anodized-amber"
     },
     {
      "mesh": "box",
@@ -1746,7 +1751,7 @@
       0.025
      ],
      "color": "gold",
-     "glow": 0.9
+     "finish": "anodized-amber"
     },
     {
      "mesh": "box",
@@ -1760,7 +1765,8 @@
       0.4,
       0.25
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "cylinder",
@@ -1779,7 +1785,8 @@
       1.5708,
       0,
       0
-     ]
+     ],
+     "finish": "gasket"
     },
     {
      "mesh": "cylinder",
@@ -1798,7 +1805,8 @@
       1.5708,
       0,
       0
-     ]
+     ],
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "sphere",
@@ -1885,12 +1893,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          0.2617993877991494
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -1905,12 +1913,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          0.2617993877991494
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -1925,12 +1933,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          0.5983986006837702
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -1945,12 +1953,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          0.5983986006837702
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -1965,12 +1973,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          0.9349978135683907
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -1985,12 +1993,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          0.9349978135683907
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2005,12 +2013,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          1.2715970264530116
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2025,12 +2033,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          1.2715970264530116
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2045,12 +2053,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          1.6081962393376321
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2065,12 +2073,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          1.6081962393376321
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2085,12 +2093,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          1.944795452222253
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2105,12 +2113,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          1.944795452222253
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2125,12 +2133,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          2.2813946651068737
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2145,12 +2153,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          2.2813946651068737
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2165,12 +2173,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          2.6179938779914944
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2185,12 +2193,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          2.6179938779914944
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "cone",
@@ -2205,13 +2213,13 @@
          0.07
         ],
         "color": "gold",
-        "glow": 1,
         "rotate": [
          0,
          0,
          2.3879938779914944
         ],
-        "taper": 0
+        "taper": 0,
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2226,12 +2234,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          3.4033920413889422
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2246,12 +2254,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          3.4033920413889422
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2266,12 +2274,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          3.739991254273563
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2286,12 +2294,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          3.739991254273563
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2306,12 +2314,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          4.076590467158184
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2326,12 +2334,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          4.076590467158184
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2346,12 +2354,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          4.413189680042805
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2366,12 +2374,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          4.413189680042805
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2386,12 +2394,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          4.749788892927425
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2406,12 +2414,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          4.749788892927425
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2426,12 +2434,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          5.086388105812047
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2446,12 +2454,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          5.086388105812047
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2466,12 +2474,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          5.422987318696666
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2486,12 +2494,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          5.422987318696666
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -2506,12 +2514,12 @@
          0.1
         ],
         "color": "gold",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          5.759586531581287
-        ]
+        ],
+        "finish": "anodized-amber"
        },
        {
         "mesh": "box",
@@ -2526,12 +2534,12 @@
          0.03
         ],
         "color": "white",
-        "glow": 0.9,
         "rotate": [
          0,
          0,
          5.759586531581287
-        ]
+        ],
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "cone",
@@ -2546,13 +2554,13 @@
          0.07
         ],
         "color": "gold",
-        "glow": 1,
         "rotate": [
          0,
          0,
          5.5295865315812875
         ],
-        "taper": 0
+        "taper": 0,
+        "finish": "anodized-amber"
        }
       ]
      }
@@ -2616,7 +2624,8 @@
       0.12,
       0.5
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "cylinder",
@@ -2630,7 +2639,8 @@
       0.08,
       0.4
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "cylinder",
@@ -2645,7 +2655,7 @@
       0.41
      ],
      "color": "tint",
-     "glow": 0.9
+     "finish": "anodized"
     },
     {
      "mesh": "cylinder",
@@ -2659,7 +2669,8 @@
       1,
       0.3
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "cylinder",
@@ -2673,7 +2684,8 @@
       0.06,
       0.32
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -2688,7 +2700,7 @@
       0.02
      ],
      "color": "tint",
-     "glow": 0.9
+     "finish": "anodized"
     },
     {
      "mesh": "cylinder",
@@ -2702,7 +2714,8 @@
       0.1,
       0.34
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "cylinder",
@@ -2717,7 +2730,7 @@
       0.35
      ],
      "color": "tint",
-     "glow": 0.9
+     "finish": "anodized"
     },
     {
      "mesh": "cylinder",
@@ -2731,7 +2744,8 @@
       0.45,
       0.22
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     }
    ],
    "rig": {
@@ -2763,12 +2777,12 @@
          0.68
         ],
         "color": "tint",
-        "glow": 0.8,
         "rotate": [
          1.5708,
          0,
          0
-        ]
+        ],
+        "finish": "anodized"
        },
        {
         "mesh": "cylinder",
@@ -2787,7 +2801,8 @@
          1.5708,
          0,
          0
-        ]
+        ],
+        "finish": "powder-coat"
        },
        {
         "mesh": "cylinder",
@@ -2812,7 +2827,8 @@
          1.5708,
          0,
          0
-        ]
+        ],
+        "finish": "gloss"
        },
        {
         "mesh": "cylinder",
@@ -2827,12 +2843,12 @@
          0.5
         ],
         "color": "tint",
-        "glow": 0.8,
         "rotate": [
          1.5708,
          0,
          0
-        ]
+        ],
+        "finish": "anodized"
        },
        {
         "mesh": "cylinder",
@@ -2857,7 +2873,8 @@
          1.5708,
          0,
          0
-        ]
+        ],
+        "finish": "gloss"
        },
        {
         "mesh": "cylinder",
@@ -2876,7 +2893,8 @@
          1.5708,
          0,
          0
-        ]
+        ],
+        "finish": "graphite-alloy"
        }
       ]
      },
@@ -2982,7 +3000,8 @@
       0.14,
       0.7
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "box",
@@ -2996,7 +3015,8 @@
       0.07,
       0.6
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -3011,7 +3031,7 @@
       0.02
      ],
      "color": "dot",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -3025,7 +3045,8 @@
       0.4,
       0.3
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -3039,7 +3060,8 @@
       0.3,
       0.02
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -3053,7 +3075,8 @@
       0.5,
       0.18
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -3067,7 +3090,8 @@
       0.5,
       0.18
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -3081,7 +3105,8 @@
       0.07,
       0.28
      ],
-     "color": "metal"
+     "color": "metal",
+     "finish": "machined-aluminium"
     }
    ],
    "rig": {
@@ -3112,7 +3137,8 @@
          0.8,
          0.12
         ],
-        "color": "metal"
+        "color": "metal",
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "cylinder",
@@ -3131,7 +3157,8 @@
          0,
          0,
          1.5708
-        ]
+        ],
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "cylinder",
@@ -3150,7 +3177,8 @@
          0,
          0,
          1.5708
-        ]
+        ],
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "sphere",
@@ -3164,7 +3192,8 @@
          0.1,
          0.1
         ],
-        "color": "metal"
+        "color": "metal",
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "sphere",
@@ -3178,7 +3207,8 @@
          0.1,
          0.1
         ],
-        "color": "metal"
+        "color": "metal",
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "box",
@@ -3193,7 +3223,7 @@
          0.015
         ],
         "color": "dot",
-        "glow": 0.95
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -3208,7 +3238,7 @@
          0.015
         ],
         "color": "dot",
-        "glow": 0.95
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -3223,7 +3253,7 @@
          0.015
         ],
         "color": "dot",
-        "glow": 0.95
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "cylinder",
@@ -3242,7 +3272,8 @@
          0,
          0,
          1.5708
-        ]
+        ],
+        "finish": "graphite-alloy"
        },
        {
         "mesh": "cylinder",
@@ -3261,7 +3292,8 @@
          0,
          0,
          1.5708
-        ]
+        ],
+        "finish": "graphite-alloy"
        }
       ]
      },
@@ -3291,7 +3323,8 @@
          0.8,
          0.12
         ],
-        "color": "metal"
+        "color": "metal",
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "cylinder",
@@ -3310,7 +3343,8 @@
          0,
          0,
          1.5708
-        ]
+        ],
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "cylinder",
@@ -3329,7 +3363,8 @@
          0,
          0,
          1.5708
-        ]
+        ],
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "sphere",
@@ -3343,7 +3378,8 @@
          0.1,
          0.1
         ],
-        "color": "metal"
+        "color": "metal",
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "sphere",
@@ -3357,7 +3393,8 @@
          0.1,
          0.1
         ],
-        "color": "metal"
+        "color": "metal",
+        "finish": "machined-aluminium"
        },
        {
         "mesh": "box",
@@ -3372,7 +3409,7 @@
          0.015
         ],
         "color": "dot",
-        "glow": 0.95
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -3387,7 +3424,7 @@
          0.015
         ],
         "color": "dot",
-        "glow": 0.95
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "box",
@@ -3402,7 +3439,7 @@
          0.015
         ],
         "color": "dot",
-        "glow": 0.95
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "cylinder",
@@ -3421,7 +3458,8 @@
          0,
          0,
          1.5708
-        ]
+        ],
+        "finish": "graphite-alloy"
        },
        {
         "mesh": "cylinder",
@@ -3440,7 +3478,8 @@
          0,
          0,
          1.5708
-        ]
+        ],
+        "finish": "graphite-alloy"
        }
       ]
      },

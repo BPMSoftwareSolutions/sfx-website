@@ -1,0 +1,40 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-thermal-camera",
+  "kind": "mark",
+  "label": "Prop: a handheld thermal camera",
+  "meaning": "A handheld thermal imager showing a motor in heat colours; its run acts out the heat image coming up and the reticle closing in on the hottest spot and locking. Its art is data/crafted/prop-thermal-camera.json.",
+  "layer": "things",
+  "faces": [
+    {"id": "body", "holds": "artwork", "required": true},
+    {"id": "heat", "holds": "artwork", "required": true},
+    {"id": "reticle", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "body", "joint": "still", "image": {"face": "body", "fit": "fill"}},
+    {"id": "heat", "joint": "glow", "image": {"face": "heat", "fit": "fill"}},
+    {"id": "reticle", "joint": "lock", "image": {"face": "reticle", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "still", "label": "The body stays", "type": "light", "min": 0.9, "max": 1, "home": 1},
+      {"id": "glow", "label": "The screen's heat intensifies", "type": "light", "min": 0.1, "max": 1, "home": 0.8},
+      {"id": "lock", "label": "The reticle closes in on the hot spot", "type": "scale", "at": ["w * 0.637", "h * 0.3133"], "min": 0.9, "max": 3, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "Heat comes up, the reticle closes in and locks with a pulse",
+        "seconds": 3,
+        "keys": [
+          {"at": 0, "joints": {"still": 1, "glow": 0.1, "lock": 3}},
+          {"at": 0.3, "joints": {"still": 1, "glow": 0.6, "lock": 2.6}},
+          {"at": 0.6, "joints": {"still": 1, "glow": 0.95, "lock": 1.1}},
+          {"at": 0.7, "joints": {"still": 1, "glow": 1, "lock": 0.92}},
+          {"at": 0.8, "joints": {"still": 1, "glow": 1, "lock": 1.22}},
+          {"at": 0.9, "joints": {"still": 1, "glow": 0.9, "lock": 1}},
+          {"at": 1, "joints": {"still": 1, "glow": 0.8, "lock": 1}}
+        ]
+      }
+    }
+  }
+}

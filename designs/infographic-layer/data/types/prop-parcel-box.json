@@ -1,0 +1,46 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-parcel-box",
+  "kind": "mark",
+  "label": "Prop: a cardboard parcel box",
+  "meaning": "A taped corrugated cardboard box; its run starts with both top flaps stood open, folds them shut one after the other with a small bounce, then seals the tape across. Its art is data/crafted/prop-parcel-box.json.",
+  "layer": "things",
+  "faces": [
+    {"id": "box", "holds": "artwork", "required": true},
+    {"id": "flap-left", "holds": "artwork", "required": true},
+    {"id": "flap-right", "holds": "artwork", "required": true},
+    {"id": "tape", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "box", "joint": "still", "image": {"face": "box", "fit": "fill"}},
+    {"id": "flap-left", "joint": "fold-left", "image": {"face": "flap-left", "fit": "fill"}},
+    {"id": "flap-right", "joint": "fold-right", "image": {"face": "flap-right", "fit": "fill"}},
+    {"id": "tape", "joint": "seal", "image": {"face": "tape", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "still", "label": "The box stays", "type": "light", "min": 0.9, "max": 1, "home": 1},
+      {"id": "fold-left", "label": "The left flap folds about its hinge", "type": "revolute", "at": ["w * 0.19", "h * 0.353"], "min": -58, "max": 6, "home": 0},
+      {"id": "fold-right", "label": "The right flap folds about its hinge", "type": "revolute", "at": ["w * 0.823", "h * 0.361"], "min": -6, "max": 58, "home": 0},
+      {"id": "seal", "label": "The tape seals across the flaps", "type": "light", "min": 0, "max": 1, "home": 1}
+    ],
+    "actions": {
+      "run": {
+        "label": "Flaps fold shut one after the other, then the tape seals",
+        "seconds": 3.2,
+        "keys": [
+          {"at": 0, "joints": {"still": 1, "fold-left": -55, "fold-right": 55, "seal": 0}},
+          {"at": 0.12, "joints": {"still": 1, "fold-left": -58, "fold-right": 55, "seal": 0}},
+          {"at": 0.3, "joints": {"still": 1, "fold-left": 5, "fold-right": 55, "seal": 0}},
+          {"at": 0.38, "joints": {"still": 1, "fold-left": -3, "fold-right": 58, "seal": 0}},
+          {"at": 0.45, "joints": {"still": 1, "fold-left": 0, "fold-right": 58, "seal": 0}},
+          {"at": 0.62, "joints": {"still": 1, "fold-left": 0, "fold-right": -5, "seal": 0}},
+          {"at": 0.7, "joints": {"still": 1, "fold-left": 0, "fold-right": 3, "seal": 0}},
+          {"at": 0.76, "joints": {"still": 1, "fold-left": 0, "fold-right": 0, "seal": 0}},
+          {"at": 0.92, "joints": {"still": 1, "fold-left": 0, "fold-right": 0, "seal": 1}},
+          {"at": 1, "joints": {"still": 1, "fold-left": 0, "fold-right": 0, "seal": 1}}
+        ]
+      }
+    }
+  }
+}

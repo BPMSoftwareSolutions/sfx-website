@@ -1,0 +1,43 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-barcode-scanner",
+  "kind": "mark",
+  "label": "Prop: a barcode scanner in its cradle",
+  "meaning": "A black handheld barcode scanner in its charging cradle; its run tips it out, flashes the green beam as it reads, and settles it back. Its art is data/crafted/prop-barcode-scanner.json.",
+  "layer": "things",
+  "faces": [
+    {"id": "cradle", "holds": "artwork", "required": true},
+    {"id": "scanner", "holds": "artwork", "required": true},
+    {"id": "beam", "holds": "artwork", "required": true}
+  ],
+  "parts": [
+    {"id": "cradle", "joint": "still", "image": {"face": "cradle", "fit": "fill"}},
+    {"id": "scanner", "joint": "tilt", "image": {"face": "scanner", "fit": "fill"}},
+    {"id": "beam", "joint": "read", "image": {"face": "beam", "fit": "fill"}}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "still", "label": "The cradle stays", "type": "light", "min": 0.9, "max": 1, "home": 1},
+      {"id": "tilt", "label": "The scanner tips out of the cradle", "type": "revolute", "at": ["w * 0.293", "h * 0.843"], "min": -5, "max": 16, "home": 0},
+      {"id": "read", "label": "The green beam flashes as it reads", "type": "light", "parent": "tilt", "min": 0, "max": 1, "home": 0}
+    ],
+    "actions": {
+      "run": {
+        "label": "Tips out, the beam flashes across as it reads, settles back",
+        "seconds": 3,
+        "keys": [
+          {"at": 0, "joints": {"still": 1, "tilt": 0, "read": 0}},
+          {"at": 0.12, "joints": {"still": 1, "tilt": -4, "read": 0}},
+          {"at": 0.3, "joints": {"still": 1, "tilt": 16, "read": 0}},
+          {"at": 0.38, "joints": {"still": 1, "tilt": 12, "read": 0.3}},
+          {"at": 0.46, "joints": {"still": 1, "tilt": 13, "read": 1}},
+          {"at": 0.54, "joints": {"still": 1, "tilt": 12, "read": 0.2}},
+          {"at": 0.62, "joints": {"still": 1, "tilt": 13, "read": 1}},
+          {"at": 0.72, "joints": {"still": 1, "tilt": 12, "read": 0}},
+          {"at": 0.88, "joints": {"still": 1, "tilt": -2, "read": 0}},
+          {"at": 1, "joints": {"still": 1, "tilt": 0, "read": 0}}
+        ]
+      }
+    }
+  }
+}

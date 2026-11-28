@@ -11,7 +11,7 @@
  "canvas": {
   "size": [
    2228,
-   3656
+   4556
   ]
  },
  "opening": false,
@@ -42,7 +42,7 @@
     2100,
     60
    ],
-   "label": "Cut out by PhotoCraft, 22 objects; 2 redrawn in VectorCraft to move. For any poster, infographic or world. Pick one to play it.",
+   "label": "Cut out by PhotoCraft, 22 objects; 16 redrawn in VectorCraft to move. For any poster, infographic or world. Pick one to play it.",
    "vars": {
     "style": "detail",
     "tone": "muted"
@@ -822,12 +822,488 @@
    }
   },
   {
+   "id": "prop-baggage-scanner",
+   "role": "node",
+   "object": "prop-baggage-scanner",
+   "box": [
+    553.4,
+    1686,
+    281.3,
+    250
+   ],
+   "label": "a baggage scanner scanning a suitcase",
+   "artwork": {
+    "back": {
+     "asset": "prop-baggage-scanner-back"
+    },
+    "suitcase": {
+     "asset": "prop-baggage-scanner-suitcase"
+    },
+    "front": {
+     "asset": "prop-baggage-scanner-front"
+    },
+    "beam": {
+     "asset": "prop-baggage-scanner-beam"
+    },
+    "lamp": {
+     "asset": "prop-baggage-scanner-lamp"
+    }
+   }
+  },
+  {
+   "id": "prop-baggage-scanner-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1948,
+    400,
+    50
+   ],
+   "label": "Baggage scanner",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-baggage-scanner-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1998,
+    400,
+    46
+   ],
+   "label": "prop-baggage-scanner",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-detection-screen",
+   "role": "node",
+   "object": "prop-detection-screen",
+   "box": [
+    954,
+    1694.1,
+    320,
+    233.8
+   ],
+   "label": "a camera detection screen",
+   "artwork": {
+    "panel": {
+     "asset": "prop-detection-screen-panel"
+    },
+    "brackets": {
+     "asset": "prop-detection-screen-brackets"
+    },
+    "lock": {
+     "asset": "prop-detection-screen-lock"
+    }
+   }
+  },
+  {
+   "id": "prop-detection-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1948,
+    400,
+    50
+   ],
+   "label": "Detection screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-detection-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1998,
+    400,
+    46
+   ],
+   "label": "prop-detection-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-probability-screen",
+   "role": "node",
+   "object": "prop-probability-screen",
+   "box": [
+    1374,
+    1704.3,
+    320,
+    213.3
+   ],
+   "label": "a monitor updating a likely place",
+   "artwork": {
+    "screen": {
+     "asset": "prop-probability-screen-screen"
+    },
+    "heat": {
+     "asset": "prop-probability-screen-heat"
+    },
+    "spot": {
+     "asset": "prop-probability-screen-spot"
+    },
+    "bars": {
+     "asset": "prop-probability-screen-bars"
+    }
+   }
+  },
+  {
+   "id": "prop-probability-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1948,
+    400,
+    50
+   ],
+   "label": "Probability screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-probability-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1998,
+    400,
+    46
+   ],
+   "label": "prop-probability-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-route-screen",
+   "role": "node",
+   "object": "prop-route-screen",
+   "box": [
+    1794,
+    1704.3,
+    320,
+    213.3
+   ],
+   "label": "a monitor searching a route",
+   "artwork": {
+    "screen": {
+     "asset": "prop-route-screen-screen"
+    },
+    "route-1": {
+     "asset": "prop-route-screen-route-1"
+    },
+    "route-2": {
+     "asset": "prop-route-screen-route-2"
+    },
+    "route-3": {
+     "asset": "prop-route-screen-route-3"
+    },
+    "plane": {
+     "asset": "prop-route-screen-plane"
+    }
+   }
+  },
+  {
+   "id": "prop-route-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1948,
+    400,
+    50
+   ],
+   "label": "Route screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-route-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1998,
+    400,
+    46
+   ],
+   "label": "prop-route-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-rules-screen",
+   "role": "node",
+   "object": "prop-rules-screen",
+   "box": [
+    114,
+    2104.3,
+    320,
+    213.3
+   ],
+   "label": "a monitor checking routing rules",
+   "artwork": {
+    "screen": {
+     "asset": "prop-rules-screen-screen"
+    },
+    "result-1": {
+     "asset": "prop-rules-screen-result-1"
+    },
+    "result-2": {
+     "asset": "prop-rules-screen-result-2"
+    },
+    "result-3": {
+     "asset": "prop-rules-screen-result-3"
+    }
+   }
+  },
+  {
+   "id": "prop-rules-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    2348,
+    400,
+    50
+   ],
+   "label": "Rules screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-rules-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    2398,
+    400,
+    46
+   ],
+   "label": "prop-rules-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-security-camera",
+   "role": "node",
+   "object": "prop-security-camera",
+   "box": [
+    534,
+    2102.8,
+    320,
+    216.5
+   ],
+   "label": "a CCTV camera watching the belt",
+   "artwork": {
+    "bracket": {
+     "asset": "prop-security-camera-bracket"
+    },
+    "head": {
+     "asset": "prop-security-camera-head"
+    },
+    "cone": {
+     "asset": "prop-security-camera-cone"
+    },
+    "lamp": {
+     "asset": "prop-security-camera-lamp"
+    }
+   }
+  },
+  {
+   "id": "prop-security-camera-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    2348,
+    400,
+    50
+   ],
+   "label": "Security camera",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-security-camera-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    2398,
+    400,
+    46
+   ],
+   "label": "prop-security-camera",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-tracking-screen",
+   "role": "node",
+   "object": "prop-tracking-screen",
+   "box": [
+    954,
+    2116.9,
+    320,
+    188.2
+   ],
+   "label": "a tracking monitor drafting a reply",
+   "artwork": {
+    "screen": {
+     "asset": "prop-tracking-screen-screen"
+    },
+    "node-1": {
+     "asset": "prop-tracking-screen-node-1"
+    },
+    "node-2": {
+     "asset": "prop-tracking-screen-node-2"
+    },
+    "node-3": {
+     "asset": "prop-tracking-screen-node-3"
+    },
+    "reply-1": {
+     "asset": "prop-tracking-screen-reply-1"
+    },
+    "reply-2": {
+     "asset": "prop-tracking-screen-reply-2"
+    },
+    "reply-3": {
+     "asset": "prop-tracking-screen-reply-3"
+    },
+    "reply-4": {
+     "asset": "prop-tracking-screen-reply-4"
+    }
+   }
+  },
+  {
+   "id": "prop-tracking-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    2348,
+    400,
+    50
+   ],
+   "label": "Tracking screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-tracking-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    2398,
+    400,
+    46
+   ],
+   "label": "prop-tracking-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-xray-scan",
+   "role": "node",
+   "object": "prop-xray-scan",
+   "box": [
+    1374,
+    2094.1,
+    320,
+    233.8
+   ],
+   "label": "an x-ray scan of a suitcase",
+   "artwork": {
+    "panel": {
+     "asset": "prop-xray-scan-panel"
+    },
+    "contents": {
+     "asset": "prop-xray-scan-contents"
+    },
+    "scanline": {
+     "asset": "prop-xray-scan-scanline"
+    }
+   }
+  },
+  {
+   "id": "prop-xray-scan-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    2348,
+    400,
+    50
+   ],
+   "label": "Xray scan",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-xray-scan-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    2398,
+    400,
+    46
+   ],
+   "label": "prop-xray-scan",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
    "id": "image-2",
    "role": "header",
    "object": "neon-text",
    "box": [
     64,
-    2100,
+    2500,
     2100,
     70
    ],
@@ -843,7 +1319,7 @@
    "object": "cutout",
    "box": [
     222.6,
-    2206,
+    2606,
     102.9,
     250
    ],
@@ -860,7 +1336,7 @@
    "object": "neon-text-center",
    "box": [
     74,
-    2468,
+    2868,
     400,
     50
    ],
@@ -876,7 +1352,7 @@
    "object": "neon-text-center",
    "box": [
     74,
-    2518,
+    2918,
     400,
     46
    ],
@@ -892,7 +1368,7 @@
    "object": "cutout",
    "box": [
     534,
-    2212.5,
+    2612.5,
     320,
     237.1
    ],
@@ -909,7 +1385,7 @@
    "object": "neon-text-center",
    "box": [
     494,
-    2468,
+    2868,
     400,
     50
    ],
@@ -925,7 +1401,7 @@
    "object": "neon-text-center",
    "box": [
     494,
-    2518,
+    2918,
     400,
     46
    ],
@@ -941,7 +1417,7 @@
    "object": "cutout",
    "box": [
     1001.6,
-    2206,
+    2606,
     224.7,
     250
    ],
@@ -958,7 +1434,7 @@
    "object": "neon-text-center",
    "box": [
     914,
-    2468,
+    2868,
     400,
     50
    ],
@@ -974,7 +1450,7 @@
    "object": "neon-text-center",
    "box": [
     914,
-    2518,
+    2918,
     400,
     46
    ],
@@ -990,7 +1466,7 @@
    "object": "cutout",
    "box": [
     1374,
-    2217.9,
+    2617.9,
     320,
     226.1
    ],
@@ -1007,7 +1483,7 @@
    "object": "neon-text-center",
    "box": [
     1334,
-    2468,
+    2868,
     400,
     50
    ],
@@ -1023,7 +1499,7 @@
    "object": "neon-text-center",
    "box": [
     1334,
-    2518,
+    2918,
     400,
     46
    ],
@@ -1039,7 +1515,7 @@
    "object": "cutout",
    "box": [
     1794,
-    2262.7,
+    2662.7,
     320,
     136.7
    ],
@@ -1056,7 +1532,7 @@
    "object": "neon-text-center",
    "box": [
     1754,
-    2468,
+    2868,
     400,
     50
    ],
@@ -1072,7 +1548,7 @@
    "object": "neon-text-center",
    "box": [
     1754,
-    2518,
+    2918,
     400,
     46
    ],
@@ -1088,7 +1564,7 @@
    "object": "neon-text",
    "box": [
     64,
-    2620,
+    3020,
     2100,
     60
    ],
@@ -1099,12 +1575,180 @@
    }
   },
   {
+   "id": "prop-barcode-scanner",
+   "role": "node",
+   "object": "prop-barcode-scanner",
+   "box": [
+    140.1,
+    3106,
+    267.9,
+    250
+   ],
+   "label": "a barcode scanner in its cradle",
+   "artwork": {
+    "cradle": {
+     "asset": "prop-barcode-scanner-cradle"
+    },
+    "scanner": {
+     "asset": "prop-barcode-scanner-scanner"
+    },
+    "beam": {
+     "asset": "prop-barcode-scanner-beam"
+    }
+   }
+  },
+  {
+   "id": "prop-barcode-scanner-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    3368,
+    400,
+    50
+   ],
+   "label": "Barcode scanner",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-barcode-scanner-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    3418,
+    400,
+    46
+   ],
+   "label": "prop-barcode-scanner",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-gold-mailer",
+   "role": "node",
+   "object": "prop-gold-mailer",
+   "box": [
+    534,
+    3141.6,
+    320,
+    178.8
+   ],
+   "label": "a gold foil mailer being scanned",
+   "artwork": {
+    "mailer": {
+     "asset": "prop-gold-mailer-mailer"
+    },
+    "scanline": {
+     "asset": "prop-gold-mailer-scanline"
+    },
+    "check": {
+     "asset": "prop-gold-mailer-check"
+    }
+   }
+  },
+  {
+   "id": "prop-gold-mailer-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    3368,
+    400,
+    50
+   ],
+   "label": "Gold mailer",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-gold-mailer-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    3418,
+    400,
+    46
+   ],
+   "label": "prop-gold-mailer",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-parcel-box",
+   "role": "node",
+   "object": "prop-parcel-box",
+   "box": [
+    954,
+    3108.3,
+    320,
+    245.3
+   ],
+   "label": "a cardboard parcel box",
+   "artwork": {
+    "box": {
+     "asset": "prop-parcel-box-box"
+    },
+    "flap-left": {
+     "asset": "prop-parcel-box-flap-left"
+    },
+    "flap-right": {
+     "asset": "prop-parcel-box-flap-right"
+    },
+    "tape": {
+     "asset": "prop-parcel-box-tape"
+    }
+   }
+  },
+  {
+   "id": "prop-parcel-box-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    3368,
+    400,
+    50
+   ],
+   "label": "Parcel box",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-parcel-box-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    3418,
+    400,
+    46
+   ],
+   "label": "prop-parcel-box",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
    "id": "prop-ready-gate",
    "role": "node",
    "object": "prop-ready-gate",
    "box": [
-    114,
-    2719,
+    1374,
+    3119,
     320,
     224
    ],
@@ -1135,8 +1779,8 @@
    "role": "note",
    "object": "neon-text-center",
    "box": [
-    74,
-    2968,
+    1334,
+    3368,
     400,
     50
    ],
@@ -1151,8 +1795,8 @@
    "role": "note",
    "object": "neon-text-center",
    "box": [
-    74,
-    3018,
+    1334,
+    3418,
     400,
     46
    ],
@@ -1168,7 +1812,7 @@
    "object": "neon-text",
    "box": [
     64,
-    3120,
+    3520,
     2100,
     70
    ],
@@ -1184,7 +1828,7 @@
    "object": "cutout",
    "box": [
     155.5,
-    3226,
+    3626,
     236.9,
     250
    ],
@@ -1201,7 +1845,7 @@
    "object": "neon-text-center",
    "box": [
     74,
-    3488,
+    3888,
     400,
     50
    ],
@@ -1217,7 +1861,7 @@
    "object": "neon-text-center",
    "box": [
     74,
-    3538,
+    3938,
     400,
     46
    ],
@@ -1233,7 +1877,7 @@
    "object": "cutout",
    "box": [
     584.8,
-    3226,
+    3626,
     218.3,
     250
    ],
@@ -1250,7 +1894,7 @@
    "object": "neon-text-center",
    "box": [
     494,
-    3488,
+    3888,
     400,
     50
    ],
@@ -1266,7 +1910,7 @@
    "object": "neon-text-center",
    "box": [
     494,
-    3538,
+    3938,
     400,
     46
    ],
@@ -1282,7 +1926,7 @@
    "object": "cutout",
    "box": [
     1028.6,
-    3226,
+    3626,
     170.8,
     250
    ],
@@ -1299,7 +1943,7 @@
    "object": "neon-text-center",
    "box": [
     914,
-    3488,
+    3888,
     400,
     50
    ],
@@ -1315,11 +1959,204 @@
    "object": "neon-text-center",
    "box": [
     914,
-    3538,
+    3938,
     400,
     46
    ],
    "label": "thermal-camera",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "image-3-moving",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    4040,
+    2100,
+    60
+   ],
+   "label": "In motion",
+   "vars": {
+    "style": "kicker",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-diagnostic-tablet",
+   "role": "node",
+   "object": "prop-diagnostic-tablet",
+   "box": [
+    137.3,
+    4126,
+    273.4,
+    250
+   ],
+   "label": "a rugged diagnostic tablet",
+   "artwork": {
+    "tablet": {
+     "asset": "prop-diagnostic-tablet-tablet"
+    },
+    "tile-check": {
+     "asset": "prop-diagnostic-tablet-tile-check"
+    },
+    "tile-warning": {
+     "asset": "prop-diagnostic-tablet-tile-warning"
+    },
+    "tile-gear": {
+     "asset": "prop-diagnostic-tablet-tile-gear"
+    },
+    "tile-thermo": {
+     "asset": "prop-diagnostic-tablet-tile-thermo"
+    },
+    "finger": {
+     "asset": "prop-diagnostic-tablet-finger"
+    }
+   }
+  },
+  {
+   "id": "prop-diagnostic-tablet-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    4388,
+    400,
+    50
+   ],
+   "label": "Diagnostic tablet",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-diagnostic-tablet-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    4438,
+    400,
+    46
+   ],
+   "label": "prop-diagnostic-tablet",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-electric-motor",
+   "role": "node",
+   "object": "prop-electric-motor",
+   "box": [
+    555.6,
+    4126,
+    276.8,
+    250
+   ],
+   "label": "an industrial electric motor",
+   "artwork": {
+    "windings": {
+     "asset": "prop-electric-motor-windings"
+    },
+    "housing": {
+     "asset": "prop-electric-motor-housing"
+    },
+    "coupling": {
+     "asset": "prop-electric-motor-coupling"
+    },
+    "heat": {
+     "asset": "prop-electric-motor-heat"
+    }
+   }
+  },
+  {
+   "id": "prop-electric-motor-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    4388,
+    400,
+    50
+   ],
+   "label": "Electric motor",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-electric-motor-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    4438,
+    400,
+    46
+   ],
+   "label": "prop-electric-motor",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "prop-thermal-camera",
+   "role": "node",
+   "object": "prop-thermal-camera",
+   "box": [
+    1001.5,
+    4126,
+    225,
+    250
+   ],
+   "label": "a handheld thermal camera",
+   "artwork": {
+    "body": {
+     "asset": "prop-thermal-camera-body"
+    },
+    "heat": {
+     "asset": "prop-thermal-camera-heat"
+    },
+    "reticle": {
+     "asset": "prop-thermal-camera-reticle"
+    }
+   }
+  },
+  {
+   "id": "prop-thermal-camera-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    4388,
+    400,
+    50
+   ],
+   "label": "Thermal camera",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "prop-thermal-camera-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    4438,
+    400,
+    46
+   ],
+   "label": "prop-thermal-camera",
    "vars": {
     "style": "detail",
     "tone": "muted"
@@ -1418,57 +2255,147 @@
    "repeat": "once"
   },
   {
-   "act": "warehouse-worker",
+   "act": "prop-baggage-scanner",
    "action": "run",
    "start": 10.5,
    "repeat": "once"
   },
   {
-   "act": "ready-gate",
+   "act": "prop-detection-screen",
    "action": "run",
    "start": 11.2,
    "repeat": "once"
   },
   {
-   "act": "barcode-scanner",
+   "act": "prop-probability-screen",
    "action": "run",
    "start": 11.9,
    "repeat": "once"
   },
   {
-   "act": "cardboard-box",
+   "act": "prop-route-screen",
    "action": "run",
    "start": 12.6,
    "repeat": "once"
   },
   {
-   "act": "gold-mailer",
+   "act": "prop-rules-screen",
    "action": "run",
    "start": 13.3,
    "repeat": "once"
   },
   {
-   "act": "prop-ready-gate",
+   "act": "prop-security-camera",
    "action": "run",
    "start": 14,
    "repeat": "once"
   },
   {
-   "act": "electric-motor",
+   "act": "prop-tracking-screen",
    "action": "run",
    "start": 14.7,
    "repeat": "once"
   },
   {
-   "act": "diagnostic-tablet",
+   "act": "prop-xray-scan",
    "action": "run",
    "start": 15.4,
    "repeat": "once"
   },
   {
-   "act": "thermal-camera",
+   "act": "warehouse-worker",
    "action": "run",
    "start": 16.1,
+   "repeat": "once"
+  },
+  {
+   "act": "ready-gate",
+   "action": "run",
+   "start": 16.8,
+   "repeat": "once"
+  },
+  {
+   "act": "barcode-scanner",
+   "action": "run",
+   "start": 17.5,
+   "repeat": "once"
+  },
+  {
+   "act": "cardboard-box",
+   "action": "run",
+   "start": 18.2,
+   "repeat": "once"
+  },
+  {
+   "act": "gold-mailer",
+   "action": "run",
+   "start": 18.9,
+   "repeat": "once"
+  },
+  {
+   "act": "prop-barcode-scanner",
+   "action": "run",
+   "start": 19.6,
+   "repeat": "once"
+  },
+  {
+   "act": "prop-gold-mailer",
+   "action": "run",
+   "start": 20.3,
+   "repeat": "once"
+  },
+  {
+   "act": "prop-parcel-box",
+   "action": "run",
+   "start": 21,
+   "repeat": "once"
+  },
+  {
+   "act": "prop-ready-gate",
+   "action": "run",
+   "start": 21.7,
+   "repeat": "once"
+  },
+  {
+   "act": "electric-motor",
+   "action": "run",
+   "start": 22.4,
+   "repeat": "once"
+  },
+  {
+   "act": "diagnostic-tablet",
+   "action": "run",
+   "start": 23.1,
+   "repeat": "once"
+  },
+  {
+   "act": "thermal-camera",
+   "action": "run",
+   "start": 23.8,
+   "repeat": "once"
+  },
+  {
+   "act": "prop-diagnostic-tablet",
+   "action": "run",
+   "start": 24.5,
+   "repeat": "once"
+  },
+  {
+   "act": "prop-electric-motor",
+   "action": "run",
+   "start": 25.2,
+   "repeat": "once"
+  },
+  {
+   "act": "prop-thermal-camera",
+   "action": "run",
+   "start": 25.9,
+   "repeat": "once"
+  },
+  {
+   "act": "page-title",
+   "action": "run",
+   "start": 28.9,
    "repeat": "once"
   }
  ],

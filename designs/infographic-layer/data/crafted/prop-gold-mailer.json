@@ -1,0 +1,7942 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-gold-mailer",
+ "description": "A puffy crinkled gold foil mailer lying on a counter in three-quarter view with its white shipping label and barcode, as in the poster: the mailer, a red scan line over the barcode and a green check badge.",
+ "after": [
+  "gold-mailer"
+ ],
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-gold-mailer",
+    "width": 340,
+    "height": 190,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "mailer",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M22 150Q172 178 326 136L330 146Q176 188 20 160Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#000000"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 40
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 9
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M24 118Q172 152 322 116L326 132Q172 170 20 136Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#C47A12"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFD27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M34 131.7L37 137.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M48 134.1L51 140.1"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M62 136.4L65 142.4"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M76 138.5L79 144.5"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M90 140.5L93 146.5"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M104 142.2L107 148.2"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M118 143.7L121 149.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M132 144.8L135 150.8"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M146 145.7L149 151.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M160 146.2L163 152.2"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M174 146.3L177 152.3"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M188 146.1L191 152.1"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M202 145.6L205 151.6"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M216 144.7L219 150.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M230 143.5L233 149.5"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M244 142.0L247 148.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M258 140.2L261 146.2"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M272 138.2L275 144.2"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M286 136.0L289 142.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M300 133.8L303 139.8"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M314 131.4L317 137.4"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE27A"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M52 38Q176 14 296 32Q326 40 330 70L322 116Q172 152 24 118Q14 76 52 38Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 70,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 0.3333333333333333,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 0.6666666666666666,
+       "color": "#B47410"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFE9A0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M36.0 52.0L46.0 56.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M318.0 48.0L308.0 53.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M37.5 59.0L47.5 63.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF0B0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M316.8 55.0L306.8 60.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF0B0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M39.0 66.0L49.0 70.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M315.6 62.0L305.6 67.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M40.5 73.0L50.5 77.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF0B0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M314.4 69.0L304.4 74.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF0B0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M42.0 80.0L52.0 84.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M313.2 76.0L303.2 81.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M43.5 87.0L53.5 91.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF0B0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M312.0 83.0L302.0 88.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF0B0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M45.0 94.0L55.0 98.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M310.8 90.0L300.8 95.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M46.5 101.0L56.5 105.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF0B0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M309.6 97.0L299.6 102.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF0B0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M48.0 108.0L58.0 112.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M308.4 104.0L298.4 109.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M164.5 26.5L205.3 41.6L166.4 36.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 236,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M224.1 28.2L222.1 41.8L205.3 41.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 101,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M80.0 38.3L85.6 51.5L74.2 52.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 225,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M87.2 41.4L110.9 41.0L85.6 51.5Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 280,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M110.9 41.0L101.9 53.1L85.6 51.5Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 166,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M110.9 41.0L128.5 41.4L101.9 53.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 46,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M128.5 41.4L124.2 56.0L101.9 53.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 175,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M128.5 41.4L141.7 38.1L124.2 56.0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 168,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M141.7 38.1L136.8 56.5L124.2 56.0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 266,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M141.7 38.1L166.4 36.7L136.8 56.5Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 116,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M166.4 36.7L172.1 54.8L136.8 56.5Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 84,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M166.4 36.7L205.3 41.6L201.7 51.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 309,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M166.4 36.7L201.7 51.4L172.1 54.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 285,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M205.3 41.6L222.1 41.8L228.6 53.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 235,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M205.3 41.6L228.6 53.7L201.7 51.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 334,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M222.1 41.8L237.5 40.6L242.5 50.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 123,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M222.1 41.8L242.5 50.8L228.6 53.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 23,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M237.5 40.6L264.1 39.9L242.5 50.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 151,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M264.1 39.9L260.1 50.4L242.5 50.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 306,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M277.3 39.7L281.3 53.0L260.1 50.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 281,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M49.9 50.7L59.8 52.7L57.4 69.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 34,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M49.9 50.7L57.4 69.6L47.4 66.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 241,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M59.8 52.7L74.2 52.3L57.4 69.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 228,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M74.2 52.3L79.6 66.4L57.4 69.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 355,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M74.2 52.3L85.6 51.5L93.8 66.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 279,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M74.2 52.3L93.8 66.7L79.6 66.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 289,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M85.6 51.5L101.9 53.1L111.6 67.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 326,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M85.6 51.5L111.6 67.4L93.8 66.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 26,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M101.9 53.1L124.2 56.0L115.6 63.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 16,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M101.9 53.1L115.6 63.3L111.6 67.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 316,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M124.2 56.0L136.8 56.5L115.6 63.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 220,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M136.8 56.5L134.2 68.5L115.6 63.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 288,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M136.8 56.5L172.1 54.8L161.5 71.2Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 253,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M136.8 56.5L161.5 71.2L134.2 68.5Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 354,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M172.1 54.8L201.7 51.4L197.5 69.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 87,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M172.1 54.8L197.5 69.4L161.5 71.2Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 89,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M201.7 51.4L228.6 53.7L197.5 69.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 29,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M228.6 53.7L232.2 67.8L197.5 69.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 32,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M228.6 53.7L242.5 50.8L232.2 67.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 37,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M242.5 50.8L246.6 64.8L232.2 67.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 263,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M242.5 50.8L260.1 50.4L246.6 64.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 218,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M260.1 50.4L261.8 67.9L246.6 64.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 274,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M260.1 50.4L281.3 53.0L261.8 67.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 200,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M281.3 53.0L272.3 66.1L261.8 67.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 10,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M281.3 53.0L295.0 50.1L272.3 66.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 235,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M295.0 50.1L290.5 68.7L272.3 66.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 61,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M295.0 50.1L301.7 55.0L290.5 68.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 177,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M301.7 55.0L304.5 66.8L290.5 68.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 227,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M36.3 67.9L47.4 66.7L47.8 90.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 116,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M36.3 67.9L47.8 90.8L35.9 92.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 139,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M47.4 66.7L57.4 69.6L63.7 91.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 170,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M47.4 66.7L63.7 91.4L47.8 90.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 140,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M57.4 69.6L79.6 66.4L71.2 92.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 25,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M57.4 69.6L71.2 92.6L63.7 91.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 271,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M79.6 66.4L93.8 66.7L71.2 92.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 29,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M93.8 66.7L89.1 89.8L71.2 92.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 333,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M93.8 66.7L111.6 67.4L106.6 95.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 305,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M93.8 66.7L106.6 95.7L89.1 89.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 240,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M111.6 67.4L115.6 63.3L106.6 95.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 248,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M115.6 63.3L121.8 88.9L106.6 95.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 231,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M115.6 63.3L134.2 68.5L121.8 88.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 115,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M134.2 68.5L148.4 95.6L121.8 88.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 109,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M134.2 68.5L161.5 71.2L169.3 89.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 24,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M134.2 68.5L169.3 89.3L148.4 95.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 213,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M161.5 71.2L197.5 69.4L169.3 89.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 202,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M197.5 69.4L196.9 89.2L169.3 89.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 71,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M197.5 69.4L232.2 67.8L220.3 96.5Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 117,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M197.5 69.4L220.3 96.5L196.9 89.2Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 157,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M232.2 67.8L246.6 64.8L245.5 92.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 270,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M232.2 67.8L245.5 92.7L220.3 96.5Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 165,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M246.6 64.8L261.8 67.9L258.5 92.2Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 140,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M246.6 64.8L258.5 92.2L245.5 92.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 116,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M261.8 67.9L272.3 66.1L274.8 93.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 157,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M261.8 67.9L274.8 93.9L258.5 92.2Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 64,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M272.3 66.1L290.5 68.7L274.8 93.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 170,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M290.5 68.7L285.2 93.9L274.8 93.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 65,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M290.5 68.7L304.5 66.8L285.2 93.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 272,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M304.5 66.8L307.5 89.4L285.2 93.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 101,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M304.5 66.8L320.8 92.0L307.5 89.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 117,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M47.8 90.8L63.7 91.4L58.1 106.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 338,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M63.7 91.4L71.2 92.6L75.2 110.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 308,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M63.7 91.4L75.2 110.8L58.1 106.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 176,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M71.2 92.6L89.1 89.8L75.2 110.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 269,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M89.1 89.8L93.7 107.3L75.2 110.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 223,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M89.1 89.8L106.6 95.7L93.7 107.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 93,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M106.6 95.7L102.0 108.1L93.7 107.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 35,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M106.6 95.7L121.8 88.9L125.0 111.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 289,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M106.6 95.7L125.0 111.7L102.0 108.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 130,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M121.8 88.9L148.4 95.6L125.0 111.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 250,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M148.4 95.6L139.8 104.1L125.0 111.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 92,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M148.4 95.6L169.3 89.3L164.7 111.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 215,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M148.4 95.6L164.7 111.4L139.8 104.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 124,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M169.3 89.3L196.9 89.2L164.7 111.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 72,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M196.9 89.2L205.5 103.9L164.7 111.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 100,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M196.9 89.2L220.3 96.5L224.7 109.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 353,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M196.9 89.2L224.7 109.4L205.5 103.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 2,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M220.3 96.5L245.5 92.7L247.5 107.5Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 329,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M220.3 96.5L247.5 107.5L224.7 109.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 70,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M245.5 92.7L258.5 92.2L257.7 104.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 136,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M245.5 92.7L257.7 104.9L247.5 107.5Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 288,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M258.5 92.2L274.8 93.9L280.7 108.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 245,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M258.5 92.2L280.7 108.7L257.7 104.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 324,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8A5A0C"
+      },
+      {
+       "offset": 1,
+       "color": "#6A3C04"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M274.8 93.9L285.2 93.9L286.5 107.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 20,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M274.8 93.9L286.5 107.9L280.7 108.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 269,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M285.2 93.9L307.5 89.4L303.4 108.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 333,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#FFE27A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M285.2 93.9L303.4 108.3L286.5 107.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 243,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M93.7 107.3L102.0 108.1L94.0 119.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 296,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M102.0 108.1L104.9 120.4L94.0 119.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 218,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M102.0 108.1L125.0 111.7L120.4 117.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 356,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M102.0 108.1L120.4 117.9L104.9 120.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 296,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M125.0 111.7L139.8 104.1L120.4 117.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 164,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M139.8 104.1L142.7 122.1L120.4 117.9Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 157,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M139.8 104.1L164.7 111.4L142.7 122.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 79,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M164.7 111.4L170.0 120.6L142.7 122.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M164.7 111.4L205.5 103.9L170.0 120.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 277,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M205.5 103.9L205.3 122.7L170.0 120.6Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 316,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M205.5 103.9L224.7 109.4L205.3 122.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 74,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M224.7 109.4L222.3 122.8L205.3 122.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 286,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M224.7 109.4L247.5 107.5L242.2 121.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 269,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M224.7 109.4L242.2 121.4L222.3 122.8Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 135,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFF1B0"
+      },
+      {
+       "offset": 1,
+       "color": "#E8A92A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M247.5 107.5L257.7 104.9L242.2 121.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 102,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M257.7 104.9L261.6 122.4L242.2 121.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 18,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M257.7 104.9L280.7 108.7L261.6 122.4Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 324,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#B8740E"
+      },
+      {
+       "offset": 1,
+       "color": "#8A5A0C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M142.7 122.1L170.0 120.6L167.6 131.2Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 349,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFE27A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M170.0 120.6L205.3 122.7L167.6 131.2Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 270,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#E8A92A"
+      },
+      {
+       "offset": 1,
+       "color": "#B8740E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6A3C04"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 88
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M242.5 50.8L260.1 50.4"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M89.1 89.8L106.6 95.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M257.7 104.9L280.7 108.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M57.4 69.6L79.6 66.4"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M79.6 66.4L93.8 66.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M290.5 68.7L304.5 66.8"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M228.6 53.7L242.5 50.8"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M164.7 111.4L205.5 103.9"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M205.5 103.9L224.7 109.4"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M121.8 88.9L148.4 95.6"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M257.7 104.9L280.7 108.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M247.5 107.5L257.7 104.9"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M136.8 56.5L172.1 54.8"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M172.1 54.8L201.7 51.4"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M247.5 107.5L257.7 104.9"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 44Q130 30 200 34"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 50
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M230 118Q280 110 312 92"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFF3C8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 45
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M104.0 44.0L246.0 44.0L262.0 98.0L88.0 98.0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#000000"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 3
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M104.0 44.0L246.0 44.0L262.0 98.0L88.0 98.0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#FFFFFF"
+      },
+      {
+       "offset": 1,
+       "color": "#DDE3EE"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9D1E2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M110.8 50.5L175.0 50.5L175.0 53.2L110.1 53.2ZM109.1 57.0L157.0 57.0L156.8 59.7L108.4 59.7ZM107.5 63.4L187.3 63.4L187.4 66.1L106.7 66.1Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#2A3350"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M195.4 50.5L239.2 50.5L239.9 53.2L195.6 53.2ZM196.0 57.0L228.9 57.0L229.5 59.7L196.2 59.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#7482A0"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M100.7 71.0L249.3 71.0"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9D1E2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M107.6 75.3L109.9 75.3L105.4 93.7L103.0 93.7ZM112.0 75.3L115.5 75.3L111.5 93.7L107.8 93.7ZM117.7 75.3L120.0 75.3L116.2 93.7L113.8 93.7ZM123.3 75.3L124.4 75.3L121.0 93.7L119.8 93.7ZM128.9 75.3L131.2 75.3L128.3 93.7L125.8 93.7ZM133.4 75.3L134.6 75.3L131.8 93.7L130.6 93.7ZM139.0 75.3L140.2 75.3L137.8 93.7L136.6 93.7ZM143.5 75.3L147.0 75.3L145.1 93.7L141.4 93.7ZM149.2 75.3L151.4 75.3L149.8 93.7L147.4 93.7ZM153.6 75.3L155.9 75.3L154.6 93.7L152.2 93.7ZM160.4 75.3L161.6 75.3L160.6 93.7L159.4 93.7ZM163.7 75.3L166.0 75.3L165.4 93.7L163.0 93.7ZM170.5 75.3L171.7 75.3L171.4 93.7L170.2 93.7ZM175.0 75.3L176.1 75.3L176.2 93.7L175.0 93.7ZM179.5 75.3L182.9 75.3L183.5 93.7L179.8 93.7ZM185.1 75.3L187.4 75.3L188.2 93.7L185.8 93.7ZM189.6 75.3L193.0 75.3L194.3 93.7L190.6 93.7ZM196.4 75.3L197.5 75.3L199.0 93.7L197.8 93.7ZM200.8 75.3L202.0 75.3L203.8 93.7L202.6 93.7ZM206.5 75.3L207.6 75.3L209.8 93.7L208.6 93.7ZM211.0 75.3L213.3 75.3L215.8 93.7L213.4 93.7ZM215.4 75.3L218.9 75.3L221.9 93.7L218.2 93.7ZM221.1 75.3L223.4 75.3L226.6 93.7L224.2 93.7ZM225.6 75.3L229.0 75.3L232.6 93.7L229.0 93.7ZM232.3 75.3L233.5 75.3L237.4 93.7L236.2 93.7ZM236.8 75.3L238.0 75.3L242.2 93.7L241.0 93.7Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0A0F1E"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M104.0 44.0L246.0 44.0L236.9 65.6L96.8 68.3Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 28
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 3
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "scanline",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M111.5 72.1L105.7 96.9"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FF4040"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FF2020",
+     "opacity": 0.95,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M111.0 74.2L106.2 94.8"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFD0D0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "check",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 222,
+    "y": 46,
+    "width": 20,
+    "height": 20
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#7DF5B4"
+      },
+      {
+       "offset": 1,
+       "color": "#1FD17A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9FFE2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD17A",
+     "opacity": 0.9,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M227 56L231 60L238 51"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#05301C"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-gold-mailer-mailer": {
+   "layer": "mailer",
+   "description": "The puffy gold foil pouch with crimped seams, thin front edge and its white label and barcode on the top face."
+  },
+  "prop-gold-mailer-scanline": {
+   "layer": "scanline",
+   "description": "A red laser line across the barcode, at its left end at rest."
+  },
+  "prop-gold-mailer-check": {
+   "layer": "check",
+   "description": "A small green check badge on the label, shown when the scan succeeds."
+  }
+ }
+}

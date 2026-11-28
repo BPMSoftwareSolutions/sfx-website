@@ -58,12 +58,42 @@ const key = (/** @type {number} */ at, /** @type {Record<string,number>} */ join
 /** A rig joint: its identity, then whatever else the type needs (axis, at, parent, limits, parts). */
 const J = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ type, o) => ({ id, label, type, ...o });
 
+/**
+ * The station's finishes on a type's parts (data/layer.json solid.finishes), so every object of the world is built as the station and the arm are.
+ * A part that names its own finish keeps it. A small lamp or bead that gives light (a sphere, cylinder or cone no larger than 0.2 that glows at 0.5 or
+ * more) keeps its glow, and so does every part of a light joint (its value is how much light it gives) and of the joints named in `lit`. Any other
+ * glowing part was the neon edge recipe: it becomes a physical trim, bright metal for a pale tone and anodizing in its own tone for the others. Every
+ * other part wears the finish of its colour: powder coat for dark, graphite for slate, machined aluminium for metal, ceramic for white, gasket for a
+ * shadow, amber anodizing for gold, solar glass for blue, gloss in its own mix for a mix, enamel in its own tone for a tone. `own` gives a part a
+ * finish of the type's own choosing first (a globe's glass, a console's keys).
+ * @param {any} type @param {{ lit?: string[], own?: (p: any) => string | undefined }} [o]
+ */
+const BODY = /** @type {Record<string, string>} */ ({ dark: 'powder-coat', slate: 'graphite-alloy', metal: 'machined-aluminium', white: 'ceramic-white', shadow: 'gasket', gold: 'anodized-amber', blue: 'solar-glass', bg: 'matte' });
+const TRIM = /** @type {Record<string, string>} */ ({ dot: 'aluminium-alloy', ice: 'aluminium-alloy', white: 'aluminium-alloy', edge: 'aluminium-alloy', slate: 'graphite-alloy', metal: 'aluminium-alloy', gold: 'anodized-amber' });
+function dress(type, o = {}) {
+  const lit = new Set([...(type.rig?.joints ?? []).filter((/** @type {any} */ j) => j.type === 'light').map((/** @type {any} */ j) => j.id), ...(o.lit ?? [])]);
+  const one = (/** @type {any} */ p) => {
+    if (p.finish || p.mesh === 'solid' || p.mesh === 'drawing') return p;
+    const own = o.own?.(p);
+    const lamp = p.glow >= 0.5 && ['sphere', 'cylinder', 'cone'].includes(p.mesh) && Math.max(...p.size) <= 0.2;
+    if (!own && lamp) return p;
+    const { glow, ...q } = p, tone = typeof p.color === 'string' ? p.color : null;
+    q.finish = own ?? (glow !== undefined && glow > 0.25 ? (tone && TRIM[tone]) || 'anodized' : (tone ? BODY[tone] ?? 'enamel' : 'gloss'));
+    return q;
+  };
+  type.parts = type.parts.map(one);
+  for (const j of type.rig?.joints ?? []) if (!lit.has(j.id)) j.parts = j.parts.map(one);
+  return type;
+}
+
 // ============================== the hub: deck, core, provider, gate, globe, site, planet, satellite ==============================
 function hub() {
   const { P, box: B } = makers(3);
   /** @type {Record<string, any>} */
   const T = {};
-  const e = (/** @type {string} */ id, /** @type {any} */ t) => { T[id] = t; };
+  /** Each type, dressed in the station's finishes: the core's meaning cluster and the globe's wave are light, the globe itself is glass. */
+  const OWN = /** @type {Record<string, any>} */ ({ 'sv-core': { lit: ['meaning'] }, 'sv-globe': { lit: ['wave'], own: (/** @type {any} */ p) => (p.mesh === 'sphere' && p.size[0] > 1 ? 'gloss' : undefined) } });
+  const e = (/** @type {string} */ id, /** @type {any} */ t) => { T[id] = dress(t, OWN[id]); };
 
   // the core: a glass column on a hex plinth, two rings turning, a meaning cluster that swells
   {
@@ -102,23 +132,25 @@ function hub() {
 
   // the provider: three stacked plates in violet neon, a status lamp, a badge; it serves, powers down and powers up
   {
+    // each plate's edges are violet anodized trims; what lights as it serves is a thin LED bar along each plate's front
     const neon = [], plates = [];
     [0.43, 0.89, 1.35].forEach((y) => {
       plates.push(B([0, y, 0], [1.4, 0.38, 1.0], 'dark'));
-      neon.push(B([0, y + 0.19, 0.5], [1.42, 0.035, 0.035], 'violet', { glow: 0.9 }), B([0, y - 0.19, 0.5], [1.42, 0.035, 0.035], 'violet', { glow: 0.9 }),
-        B([0.71, y, 0.5], [0.035, 0.4, 0.035], 'violet', { glow: 0.9 }), B([-0.71, y, 0.5], [0.035, 0.4, 0.035], 'violet', { glow: 0.9 }),
-        B([0.71, y + 0.19, 0], [0.035, 0.035, 1.0], 'violet', { glow: 0.9 }), B([-0.71, y + 0.19, 0], [0.035, 0.035, 1.0], 'violet', { glow: 0.9 }));
+      plates.push(B([0, y + 0.19, 0.5], [1.42, 0.035, 0.035], 'violet', { finish: 'anodized' }), B([0, y - 0.19, 0.5], [1.42, 0.035, 0.035], 'violet', { finish: 'anodized' }),
+        B([0.71, y, 0.5], [0.035, 0.4, 0.035], 'violet', { finish: 'anodized' }), B([-0.71, y, 0.5], [0.035, 0.4, 0.035], 'violet', { finish: 'anodized' }),
+        B([0.71, y + 0.19, 0], [0.035, 0.035, 1.0], 'violet', { finish: 'anodized' }), B([-0.71, y + 0.19, 0], [0.035, 0.035, 1.0], 'violet', { finish: 'anodized' }));
+      neon.push(B([0, y + 0.15, 0.506], [1.2, 0.014, 0.01], 'violet', { glow: 0.9 }));
     });
     const st = (lit, pulse, lamp, stop) => ({ lit, pulse, lamp, stop });
     e('sv-provider', {
-      label: 'Replaceable provider', meaning: 'A stacked provider module that docks to the core: three plates in violet neon, a status lamp, a badge.', labelHeight: 2.2,
+      label: 'Replaceable provider', meaning: 'A stacked provider module that docks to the core: three plates trimmed in violet, an LED bar on each that lights as it serves, a status lamp, a badge.', labelHeight: 2.2,
       parts: [B([0, 0.1, 0], [1.5, 0.2, 1.1], 'shadow'), B([0, 0.2, 0], [1.44, 0.03, 1.04], 'slate'), ...plates,
         B([0, 0.9, 0.53], [0.72, 0.72, 0.05], 'shadow'), B([0, 1.62, 0], [1.44, 0.05, 1.04], 'metal'),
         B([0.55, 1.5, 0.35], [0.06, 0.22, 0.06], 'metal'), P('cylinder', [0.55, 1.68, 0.35], [0.08, 0.1, 0.08], 'dark'),
         B([-0.5, 0.9, -0.5], [0.12, 1.4, 0.04], 'slate')],
       faces: [{ id: 'badge', at: [0, 0.9, 0.57], size: [0.6, 0.6] }],
       rig: { joints: [
-        J('lit', 'Neon edges', 'light', { min: 0, max: 1, home: 1, parts: neon }),
+        J('lit', 'Serving lights', 'light', { min: 0, max: 1, home: 1, parts: neon }),
         J('pulse', 'Plate pulse', 'light', { min: 0, max: 1, home: 0.3, parts: [B([0, 0.89, 0.505], [0.8, 0.03, 0.01], 'ice', { glow: 1 }), B([0, 1.35, 0.505], [0.8, 0.03, 0.01], 'ice', { glow: 1 }), B([0, 0.43, 0.505], [0.8, 0.03, 0.01], 'ice', { glow: 1 })] }),
         J('lamp', 'Serving lamp', 'light', { min: 0, max: 1, home: 1, parts: [P('sphere', [0.55, 1.8, 0.35], [0.12, 0.12, 0.12], 'ok', { glow: 1 })] }),
         J('stop', 'Stop lamp', 'light', { min: 0, max: 1, home: 0, parts: [P('sphere', [0.55, 1.8, 0.35], [0.14, 0.14, 0.14], 'stop', { glow: 1 })] })],
@@ -421,6 +453,7 @@ function sources() {
         break: { label: 'Together to apart, with the X', seconds: 1.6, keys: [key(0, c(0.2, 0.2, 0, 0)), key(0.5, c(0, 0, 1, 1)), key(1, c(0, 0, 1, 1))] } } },
     };
   }
+  for (const id of ['sv-churn', 'sv-pillar', 'sv-chain']) dress(types[id]);
   return { $schema: SCHEMA, types };
 }
 
@@ -667,6 +700,11 @@ function signals() {
       actions: { run: act('Eyes ignite and it leans in', 2.6, [[0, i(0.03, 0)], [0.2, i(1, 0)], [0.3, i(0.03, 2)], [0.4, i(0.4, 6)], [0.5, i(1, 12)], [0.75, i(1, 12)], [1, i(0.03, 0)]]) } },
     };
   }
+  const cloak = (/** @type {any} */ p) => (typeof p.color === 'object' || p.color === 'dark' ? 'matte' : undefined);
+  dress(types['sv-chip']); dress(types['sv-lab-bench']); dress(types['sv-server']);
+  dress(types['sv-terminal'], { own: (p) => (p.size[1] === 0.012 && p.size[2] === 0.07 ? 'insulating-collar' : undefined) });
+  dress(types['sv-beacon'], { lit: ['spin'] });
+  dress(types['sv-intruder'], { own: (p) => (p.mesh !== 'ring' && !p.glow ? cloak(p) : undefined) });
   return { $schema: SCHEMA, types };
 }
 

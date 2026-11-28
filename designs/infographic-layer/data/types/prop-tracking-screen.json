@@ -1,0 +1,322 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-tracking-screen",
+ "kind": "mark",
+ "label": "Prop: a tracking monitor drafting a reply",
+ "meaning": "A monitor with a tracking timeline beside a speech bubble; its run lights the record nodes top to bottom, then types the reply lines in one by one. Its art is data/crafted/prop-tracking-screen.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "screen",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "node-1",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "node-2",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "node-3",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "reply-1",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "reply-2",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "reply-3",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "reply-4",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "screen",
+   "joint": "still",
+   "image": {
+    "face": "screen",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "node-1",
+   "joint": "n1",
+   "image": {
+    "face": "node-1",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "node-2",
+   "joint": "n2",
+   "image": {
+    "face": "node-2",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "node-3",
+   "joint": "n3",
+   "image": {
+    "face": "node-3",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "reply-1",
+   "joint": "r1",
+   "image": {
+    "face": "reply-1",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "reply-2",
+   "joint": "r2",
+   "image": {
+    "face": "reply-2",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "reply-3",
+   "joint": "r3",
+   "image": {
+    "face": "reply-3",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "reply-4",
+   "joint": "r4",
+   "image": {
+    "face": "reply-4",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "still",
+    "label": "The panel stays",
+    "type": "light",
+    "min": 0.9,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "n1",
+    "label": "Record node 1 lights",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "n2",
+    "label": "Record node 2 lights",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "n3",
+    "label": "Record node 3 lights",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "r1",
+    "label": "Reply line 1 types in",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "r2",
+    "label": "Reply line 2 types in",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "r3",
+    "label": "Reply line 3 types in",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "r4",
+    "label": "Reply line 4 types in",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Record nodes light top to bottom, then the reply types in",
+    "seconds": 3.6,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "still": 1,
+       "n1": 0,
+       "n2": 0,
+       "n3": 0,
+       "r1": 0,
+       "r2": 0,
+       "r3": 0,
+       "r4": 0
+      }
+     },
+     {
+      "at": 0.08,
+      "joints": {
+       "still": 1,
+       "n1": 0,
+       "n2": 0,
+       "n3": 0,
+       "r1": 0,
+       "r2": 0,
+       "r3": 0,
+       "r4": 0
+      }
+     },
+     {
+      "at": 0.18,
+      "joints": {
+       "still": 1,
+       "n1": 1,
+       "n2": 0,
+       "n3": 0,
+       "r1": 0,
+       "r2": 0,
+       "r3": 0,
+       "r4": 0
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "still": 1,
+       "n1": 1,
+       "n2": 1,
+       "n3": 0,
+       "r1": 0,
+       "r2": 0,
+       "r3": 0,
+       "r4": 0
+      }
+     },
+     {
+      "at": 0.42,
+      "joints": {
+       "still": 1,
+       "n1": 1,
+       "n2": 1,
+       "n3": 1,
+       "r1": 0,
+       "r2": 0,
+       "r3": 0,
+       "r4": 0
+      }
+     },
+     {
+      "at": 0.52,
+      "joints": {
+       "still": 1,
+       "n1": 1,
+       "n2": 1,
+       "n3": 1,
+       "r1": 1,
+       "r2": 0,
+       "r3": 0,
+       "r4": 0
+      }
+     },
+     {
+      "at": 0.64,
+      "joints": {
+       "still": 1,
+       "n1": 1,
+       "n2": 1,
+       "n3": 1,
+       "r1": 1,
+       "r2": 1,
+       "r3": 0,
+       "r4": 0
+      }
+     },
+     {
+      "at": 0.76,
+      "joints": {
+       "still": 1,
+       "n1": 1,
+       "n2": 1,
+       "n3": 1,
+       "r1": 1,
+       "r2": 1,
+       "r3": 1,
+       "r4": 0
+      }
+     },
+     {
+      "at": 0.88,
+      "joints": {
+       "still": 1,
+       "n1": 1,
+       "n2": 1,
+       "n3": 1,
+       "r1": 1,
+       "r2": 1,
+       "r3": 1,
+       "r4": 1
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "still": 1,
+       "n1": 1,
+       "n2": 1,
+       "n3": 1,
+       "r1": 1,
+       "r2": 1,
+       "r3": 1,
+       "r4": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

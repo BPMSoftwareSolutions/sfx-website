@@ -143,11 +143,12 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   const sound = { ...L.layer.effects, clips: clipsOfEffects };
   // A scene whose types hold a solid is lit by the engine's next members (data/layer.json solid): physically based, with shadows and glass; every
   // other scene keeps the shared engine's light as it is (two pages first).
-  const solids = Boolean(L.layer.solid) && usesSolids(types);
+  const solids = Boolean(L.layer.solid) && (usesSolids(types) || scene.things.some((/** @type {any} */ t) => t.wears));
   const light = L.layer.solid?.light;
   // The finishes its parts wear (data/layer.json solid.finishes), each grain's maps by the address its digest is served at: only those its types wear.
   const F = L.layer.solid?.finishes;
-  const worn = new Set(Object.values(types).flatMap((/** @type {any} */ t) => [...(t.parts ?? []), ...(t.rig?.joints ?? []).flatMap((/** @type {any} */ j) => j.parts ?? [])]).map((/** @type {any} */ p) => p.finish).filter(Boolean));
+  const worn = new Set([...Object.values(types).flatMap((/** @type {any} */ t) => [...(t.parts ?? []), ...(t.rig?.joints ?? []).flatMap((/** @type {any} */ j) => j.parts ?? [])]).map((/** @type {any} */ p) => p.finish),
+    ...scene.things.flatMap((/** @type {any} */ t) => Object.values(t.wears ?? {}))].filter(Boolean));
   const mapOf = (/** @type {string} */ id) => `${ARTWORK_PATH}${L.artwork[id].sha256}.png`;
   const finishes = F && worn.size ? {
     list: Object.fromEntries([...worn].map((n) => [n, F.list[n]])),

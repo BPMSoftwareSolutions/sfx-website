@@ -1,0 +1,169 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-gold-mailer",
+  "kind": "mark",
+  "label": "Prop: a gold foil mailer being scanned",
+  "meaning": "A crinkled gold foil mailer with its shipping label and barcode; its run sweeps a red scan line across the barcode and back, then lights a green check. Its art is data/crafted/prop-gold-mailer.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "mailer",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "scanline",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "check",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "mailer",
+      "joint": "still",
+      "image": {
+        "face": "mailer",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "scanline",
+      "joint": "laser",
+      "image": {
+        "face": "scanline",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "check",
+      "joint": "verified",
+      "image": {
+        "face": "check",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The mailer stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "sweep",
+        "label": "The scan line sweeps the barcode",
+        "type": "prismatic",
+        "axis": "x",
+        "min": 0,
+        "max": 112,
+        "home": 0
+      },
+      {
+        "id": "laser",
+        "label": "The scan line shows while it reads",
+        "type": "light",
+        "parent": "sweep",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      },
+      {
+        "id": "verified",
+        "label": "The green check lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "The barcode is scanned and checked",
+        "seconds": 3,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "sweep": 0,
+              "laser": 0,
+              "verified": 0
+            }
+          },
+          {
+            "at": 0.08,
+            "joints": {
+              "still": 1,
+              "sweep": 0,
+              "laser": 1,
+              "verified": 0
+            }
+          },
+          {
+            "at": 0.38,
+            "joints": {
+              "still": 1,
+              "sweep": 112,
+              "laser": 1,
+              "verified": 0
+            }
+          },
+          {
+            "at": 0.62,
+            "joints": {
+              "still": 1,
+              "sweep": 0,
+              "laser": 1,
+              "verified": 0
+            }
+          },
+          {
+            "at": 0.68,
+            "joints": {
+              "still": 1,
+              "sweep": 0,
+              "laser": 0,
+              "verified": 0
+            }
+          },
+          {
+            "at": 0.8,
+            "joints": {
+              "still": 1,
+              "sweep": 0,
+              "laser": 0,
+              "verified": 1
+            }
+          },
+          {
+            "at": 0.9,
+            "joints": {
+              "still": 1,
+              "sweep": 0,
+              "laser": 0,
+              "verified": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "sweep": 0,
+              "laser": 0,
+              "verified": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

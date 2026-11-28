@@ -1,0 +1,219 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-rules-screen",
+  "kind": "mark",
+  "label": "Prop: a monitor checking routing rules",
+  "meaning": "A monitor with three rule rows, each a bag, an arrow and a belt shape; its run checks the rows top to bottom, each result popping in: two checks then a cross. Its art is data/crafted/prop-rules-screen.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "screen",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "result-1",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "result-2",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "result-3",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "screen",
+      "joint": "still",
+      "image": {
+        "face": "screen",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "result-1",
+      "joint": "pop1",
+      "image": {
+        "face": "result-1",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "result-2",
+      "joint": "pop2",
+      "image": {
+        "face": "result-2",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "result-3",
+      "joint": "pop3",
+      "image": {
+        "face": "result-3",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The monitor stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "pop1",
+        "label": "Result 1 pops in",
+        "type": "scale",
+        "at": [
+          "w * 0.8166",
+          "h * 0.3454"
+        ],
+        "min": 0.05,
+        "max": 1.35,
+        "home": 1
+      },
+      {
+        "id": "pop2",
+        "label": "Result 2 pops in",
+        "type": "scale",
+        "at": [
+          "w * 0.8166",
+          "h * 0.5064"
+        ],
+        "min": 0.05,
+        "max": 1.35,
+        "home": 1
+      },
+      {
+        "id": "pop3",
+        "label": "Result 3 pops in",
+        "type": "scale",
+        "at": [
+          "w * 0.8166",
+          "h * 0.6673"
+        ],
+        "min": 0.05,
+        "max": 1.35,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "The rows are checked top to bottom, each result popping in",
+        "seconds": 3,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "pop1": 0.05,
+              "pop2": 0.05,
+              "pop3": 0.05
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "still": 1,
+              "pop1": 0.05,
+              "pop2": 0.05,
+              "pop3": 0.05
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "still": 1,
+              "pop1": 1.35,
+              "pop2": 0.05,
+              "pop3": 0.05
+            }
+          },
+          {
+            "at": 0.36,
+            "joints": {
+              "still": 1,
+              "pop1": 1,
+              "pop2": 0.05,
+              "pop3": 0.05
+            }
+          },
+          {
+            "at": 0.5,
+            "joints": {
+              "still": 1,
+              "pop1": 1,
+              "pop2": 0.05,
+              "pop3": 0.05
+            }
+          },
+          {
+            "at": 0.58,
+            "joints": {
+              "still": 1,
+              "pop1": 1,
+              "pop2": 1.35,
+              "pop3": 0.05
+            }
+          },
+          {
+            "at": 0.64,
+            "joints": {
+              "still": 1,
+              "pop1": 1,
+              "pop2": 1,
+              "pop3": 0.05
+            }
+          },
+          {
+            "at": 0.76,
+            "joints": {
+              "still": 1,
+              "pop1": 1,
+              "pop2": 1,
+              "pop3": 0.05
+            }
+          },
+          {
+            "at": 0.84,
+            "joints": {
+              "still": 1,
+              "pop1": 1,
+              "pop2": 1,
+              "pop3": 1.35
+            }
+          },
+          {
+            "at": 0.92,
+            "joints": {
+              "still": 1,
+              "pop1": 1,
+              "pop2": 1,
+              "pop3": 0.95
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "pop1": 1,
+              "pop2": 1,
+              "pop3": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

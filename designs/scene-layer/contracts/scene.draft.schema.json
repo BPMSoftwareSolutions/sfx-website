@@ -668,6 +668,14 @@
           "$ref": "objects#/$defs/partColor",
           "description": "The color its parts painted 'tint' take. Absent: the first of the spatial policy's tints."
         },
+        "wears": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 16,
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,23}$" },
+          "additionalProperties": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,47}$" },
+          "description": "The finishes its parts wear here, by the colour they are painted (DRAFT, the solid layer: data/layer.json solid.finishes): a part painted that colour, giving no light and naming no finish of its own, wears it. So a scene dresses a type it shares with others (a conveyor, an archive) without changing it. Absent: its parts as their type paints them."
+        },
         "dim": {
           "type": "number",
           "minimum": 0,

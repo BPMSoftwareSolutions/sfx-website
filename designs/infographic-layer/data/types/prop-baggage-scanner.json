@@ -1,0 +1,221 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-baggage-scanner",
+  "kind": "mark",
+  "label": "Prop: a baggage scanner scanning a suitcase",
+  "meaning": "A steel baggage-scanner arch with a magenta scan beam and a lamp; its run slides a yellow suitcase in from the left under the beam, which flares twice as it scans. Its art is data/crafted/prop-baggage-scanner.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "back",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "suitcase",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "front",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "beam",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "lamp",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "back",
+      "joint": "still",
+      "image": {
+        "face": "back",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "suitcase",
+      "joint": "ride",
+      "image": {
+        "face": "suitcase",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "front",
+      "joint": "still",
+      "image": {
+        "face": "front",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "beam",
+      "joint": "beam",
+      "image": {
+        "face": "beam",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "lamp",
+      "joint": "lamp",
+      "image": {
+        "face": "lamp",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The arch stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "ride",
+        "label": "The suitcase rides the rollers",
+        "type": "prismatic",
+        "axis": "x",
+        "min": -100,
+        "max": 0,
+        "home": 0
+      },
+      {
+        "id": "beam",
+        "label": "The scan beam lighting",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0.35
+      },
+      {
+        "id": "lamp",
+        "label": "The lamp lighting",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0.3
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "The suitcase rides in; the beam flares twice as it scans",
+        "seconds": 4,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "ride": -100,
+              "beam": 0.35,
+              "lamp": 0.3
+            }
+          },
+          {
+            "at": 0.08,
+            "joints": {
+              "still": 1,
+              "ride": -98,
+              "beam": 0.2,
+              "lamp": 0.3
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "still": 1,
+              "ride": -50,
+              "beam": 0.2,
+              "lamp": 0.5
+            }
+          },
+          {
+            "at": 0.46,
+            "joints": {
+              "still": 1,
+              "ride": -6,
+              "beam": 0.25,
+              "lamp": 0.9
+            }
+          },
+          {
+            "at": 0.52,
+            "joints": {
+              "still": 1,
+              "ride": 0,
+              "beam": 0.55,
+              "lamp": 1
+            }
+          },
+          {
+            "at": 0.58,
+            "joints": {
+              "still": 1,
+              "ride": 0,
+              "beam": 1,
+              "lamp": 1
+            }
+          },
+          {
+            "at": 0.66,
+            "joints": {
+              "still": 1,
+              "ride": 0,
+              "beam": 0.45,
+              "lamp": 1
+            }
+          },
+          {
+            "at": 0.74,
+            "joints": {
+              "still": 1,
+              "ride": 0,
+              "beam": 1,
+              "lamp": 1
+            }
+          },
+          {
+            "at": 0.84,
+            "joints": {
+              "still": 1,
+              "ride": 0,
+              "beam": 0.4,
+              "lamp": 0.8
+            }
+          },
+          {
+            "at": 0.92,
+            "joints": {
+              "still": 1,
+              "ride": 0,
+              "beam": 0.38,
+              "lamp": 0.5
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "ride": 0,
+              "beam": 0.35,
+              "lamp": 0.3
+            }
+          }
+        ]
+      }
+    }
+  }
+}

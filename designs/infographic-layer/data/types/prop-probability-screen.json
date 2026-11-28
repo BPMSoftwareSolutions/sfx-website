@@ -1,0 +1,203 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-probability-screen",
+  "kind": "mark",
+  "label": "Prop: a monitor updating a likely place",
+  "meaning": "A monitor showing a route with magenta heat spots and a bar chart; its run pulses the heat, slides the bright likely spot along the route to its new place and updates the bars. Its art is data/crafted/prop-probability-screen.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "screen",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "heat",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "spot",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "bars",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "screen",
+      "joint": "still",
+      "image": {
+        "face": "screen",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "heat",
+      "joint": "pulse",
+      "image": {
+        "face": "heat",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "spot",
+      "joint": "slide",
+      "image": {
+        "face": "spot",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "bars",
+      "joint": "grow",
+      "image": {
+        "face": "bars",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The monitor stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "pulse",
+        "label": "The heat spots glow",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "slide",
+        "label": "The most-likely spot slides along the route",
+        "type": "prismatic",
+        "axis": "y",
+        "min": -18.5,
+        "max": 1,
+        "home": 0
+      },
+      {
+        "id": "grow",
+        "label": "The bars update",
+        "type": "scale",
+        "at": [
+          "w * 0.7823",
+          "h * 0.6915"
+        ],
+        "min": 0.6,
+        "max": 1.2,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "The likely spot moves after the scan",
+        "seconds": 3.6,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "pulse": 1,
+              "slide": -18.5,
+              "grow": 1
+            }
+          },
+          {
+            "at": 0.12,
+            "joints": {
+              "still": 1,
+              "pulse": 0.3,
+              "slide": -18.5,
+              "grow": 1
+            }
+          },
+          {
+            "at": 0.24,
+            "joints": {
+              "still": 1,
+              "pulse": 1,
+              "slide": -18.5,
+              "grow": 1
+            }
+          },
+          {
+            "at": 0.36,
+            "joints": {
+              "still": 1,
+              "pulse": 0.4,
+              "slide": -18.5,
+              "grow": 1
+            }
+          },
+          {
+            "at": 0.48,
+            "joints": {
+              "still": 1,
+              "pulse": 1,
+              "slide": -18.5,
+              "grow": 0.8
+            }
+          },
+          {
+            "at": 0.6,
+            "joints": {
+              "still": 1,
+              "pulse": 0.7,
+              "slide": -6.475,
+              "grow": 0.65
+            }
+          },
+          {
+            "at": 0.74,
+            "joints": {
+              "still": 1,
+              "pulse": 0.9,
+              "slide": 0.74,
+              "grow": 0.85
+            }
+          },
+          {
+            "at": 0.84,
+            "joints": {
+              "still": 1,
+              "pulse": 1,
+              "slide": 0,
+              "grow": 1.15
+            }
+          },
+          {
+            "at": 0.93,
+            "joints": {
+              "still": 1,
+              "pulse": 1,
+              "slide": 0,
+              "grow": 0.97
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "pulse": 1,
+              "slide": 0,
+              "grow": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

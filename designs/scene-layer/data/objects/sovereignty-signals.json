@@ -18,7 +18,8 @@
       0.12,
       1.6
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -33,7 +34,7 @@
       0.012
      ],
      "color": "violet",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -48,7 +49,7 @@
       0.012
      ],
      "color": "violet",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -63,7 +64,7 @@
       1.5
      ],
      "color": "violet",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -78,7 +79,7 @@
       1.5
      ],
      "color": "violet",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -98,7 +99,8 @@
        "metal",
        0.25
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -118,7 +120,8 @@
        "violet",
        0.8
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -133,7 +136,7 @@
       0.012
      ],
      "color": "violet",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -148,7 +151,7 @@
       0.012
      ],
      "color": "violet",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -163,7 +166,7 @@
       1
      ],
      "color": "violet",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -178,7 +181,7 @@
       1
      ],
      "color": "violet",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -193,7 +196,7 @@
       0.04
      ],
      "color": "violet",
-     "glow": 0.35
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -208,7 +211,7 @@
       0.04
      ],
      "color": "violet",
-     "glow": 0.35
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -223,7 +226,7 @@
       0.04
      ],
      "color": "violet",
-     "glow": 0.35
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -238,7 +241,7 @@
       0.04
      ],
      "color": "violet",
-     "glow": 0.35
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -253,7 +256,7 @@
       0.012
      ],
      "color": "violet",
-     "glow": 0.9
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -268,7 +271,7 @@
       0.012
      ],
      "color": "violet",
-     "glow": 0.9
+     "finish": "anodized"
     }
    ],
    "faces": [
@@ -855,7 +858,8 @@
           "violet",
           0.82
          ]
-        }
+        },
+        "finish": "gloss"
        },
        {
         "mesh": "box",
@@ -870,7 +874,7 @@
          0.05
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -885,7 +889,7 @@
          0.05
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -900,7 +904,7 @@
          0.05
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -915,7 +919,7 @@
          0.05
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -930,7 +934,7 @@
          0.05
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -945,7 +949,7 @@
          0.05
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -960,7 +964,7 @@
          0.05
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -975,7 +979,7 @@
          0.05
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -990,7 +994,7 @@
          1.34
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1005,7 +1009,7 @@
          1.34
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1020,7 +1024,7 @@
          1.34
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1035,7 +1039,7 @@
          1.34
         ],
         "color": "violet",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1049,7 +1053,8 @@
          0.01,
          1.2
         ],
-        "color": "dark"
+        "color": "dark",
+        "finish": "powder-coat"
        },
        {
         "mesh": "box",
@@ -1064,7 +1069,7 @@
          1.14
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1079,7 +1084,7 @@
          0.01
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1094,7 +1099,7 @@
          1.14
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1109,7 +1114,7 @@
          0.01
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1124,7 +1129,7 @@
          1.14
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1139,7 +1144,7 @@
          0.01
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1154,7 +1159,7 @@
          1.14
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1169,7 +1174,7 @@
          0.01
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1184,7 +1189,7 @@
          1.14
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1199,7 +1204,7 @@
          0.01
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1214,7 +1219,7 @@
          1.14
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1229,7 +1234,7 @@
          0.01
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1244,7 +1249,7 @@
          1.14
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1259,7 +1264,7 @@
          0.01
         ],
         "color": "violet",
-        "glow": 0.7
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -1273,7 +1278,8 @@
          1.1,
          0.02
         ],
-        "color": "dark"
+        "color": "dark",
+        "finish": "powder-coat"
        },
        {
         "mesh": "box",
@@ -1293,7 +1299,8 @@
           "violet",
           0.5
          ]
-        }
+        },
+        "finish": "gloss"
        }
       ]
      },
@@ -1646,7 +1653,8 @@
       0.88,
       0.8
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -1666,7 +1674,8 @@
        "slate",
        0.3
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -1681,7 +1690,7 @@
       0.03
      ],
      "color": "edge",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -1696,7 +1705,7 @@
       0.03
      ],
      "color": "edge",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -1711,7 +1720,7 @@
       0.9
      ],
      "color": "edge",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -1726,7 +1735,7 @@
       0.9
      ],
      "color": "edge",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -1741,7 +1750,7 @@
       0.012
      ],
      "color": "edge",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -1756,7 +1765,7 @@
       0.012
      ],
      "color": "edge",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -1776,7 +1785,8 @@
        "bg",
        0.4
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -1791,7 +1801,7 @@
       0.01
      ],
      "color": "slate",
-     "glow": 0.3
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -1806,7 +1816,7 @@
       0.01
      ],
      "color": "slate",
-     "glow": 0.3
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -1821,7 +1831,7 @@
       0.01
      ],
      "color": "slate",
-     "glow": 0.3
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -1836,7 +1846,7 @@
       0.01
      ],
      "color": "slate",
-     "glow": 0.3
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -1856,7 +1866,8 @@
        "edge",
        0.9
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -1871,7 +1882,7 @@
       0.01
      ],
      "color": "edge",
-     "glow": 0
+     "finish": "enamel"
     },
     {
      "mesh": "cone",
@@ -1892,8 +1903,8 @@
        0.35
       ]
      },
-     "glow": 0.12,
-     "taper": 0.25
+     "taper": 0.25,
+     "finish": "gloss"
     },
     {
      "mesh": "cylinder",
@@ -1914,7 +1925,7 @@
        0.35
       ]
      },
-     "glow": 0.12
+     "finish": "gloss"
     },
     {
      "mesh": "ring",
@@ -1929,7 +1940,7 @@
       0.05
      ],
      "color": "ice",
-     "glow": 0.5
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "cylinder",
@@ -1965,8 +1976,8 @@
        0.35
       ]
      },
-     "glow": 0.12,
-     "taper": 0.25
+     "taper": 0.25,
+     "finish": "gloss"
     },
     {
      "mesh": "cylinder",
@@ -1987,7 +1998,7 @@
        0.35
       ]
      },
-     "glow": 0.12
+     "finish": "gloss"
     },
     {
      "mesh": "ring",
@@ -2002,7 +2013,7 @@
       0.05
      ],
      "color": "ice",
-     "glow": 0.5
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "cylinder",
@@ -2038,8 +2049,8 @@
        0.35
       ]
      },
-     "glow": 0.12,
-     "taper": 0.25
+     "taper": 0.25,
+     "finish": "gloss"
     },
     {
      "mesh": "cylinder",
@@ -2060,7 +2071,7 @@
        0.35
       ]
      },
-     "glow": 0.12
+     "finish": "gloss"
     },
     {
      "mesh": "ring",
@@ -2075,7 +2086,7 @@
       0.05
      ],
      "color": "ice",
-     "glow": 0.5
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "cylinder",
@@ -2104,7 +2115,8 @@
       0.03,
       0.16
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -2118,7 +2130,8 @@
       0.03,
       0.16
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -2132,7 +2145,8 @@
       0.15,
       0.14
      ],
-     "color": "metal"
+     "color": "metal",
+     "finish": "machined-aluminium"
     },
     {
      "mesh": "box",
@@ -2146,7 +2160,8 @@
       0.15,
       0.14
      ],
-     "color": "metal"
+     "color": "metal",
+     "finish": "machined-aluminium"
     },
     {
      "mesh": "cylinder",
@@ -2167,7 +2182,7 @@
        0.35
       ]
      },
-     "glow": 0.15
+     "finish": "gloss"
     },
     {
      "mesh": "cylinder",
@@ -2203,7 +2218,7 @@
        0.35
       ]
      },
-     "glow": 0.15
+     "finish": "gloss"
     },
     {
      "mesh": "cylinder",
@@ -2239,7 +2254,7 @@
        0.35
       ]
      },
-     "glow": 0.15
+     "finish": "gloss"
     },
     {
      "mesh": "cylinder",
@@ -2275,7 +2290,7 @@
        0.35
       ]
      },
-     "glow": 0.15
+     "finish": "gloss"
     },
     {
      "mesh": "cylinder",
@@ -2304,7 +2319,8 @@
       0.1,
       0.2
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -2318,7 +2334,8 @@
       0.3,
       0.05
      ],
-     "color": "metal"
+     "color": "metal",
+     "finish": "machined-aluminium"
     },
     {
      "mesh": "box",
@@ -2332,7 +2349,8 @@
       0.42,
       0.05
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -2347,7 +2365,7 @@
       0.052
      ],
      "color": "edge",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2362,7 +2380,7 @@
       0.052
      ],
      "color": "edge",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2377,7 +2395,7 @@
       0.052
      ],
      "color": "edge",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2392,7 +2410,7 @@
       0.052
      ],
      "color": "edge",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2406,7 +2424,8 @@
       0.05,
       0.2
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "cylinder",
@@ -2420,7 +2439,8 @@
       1,
       0.025
      ],
-     "color": "metal"
+     "color": "metal",
+     "finish": "machined-aluminium"
     },
     {
      "mesh": "box",
@@ -2434,7 +2454,8 @@
       0.05,
       0.4
      ],
-     "color": "metal"
+     "color": "metal",
+     "finish": "machined-aluminium"
     },
     {
      "mesh": "box",
@@ -2448,7 +2469,8 @@
       0.07,
       0.07
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     }
    ],
    "faces": [
@@ -2584,7 +2606,7 @@
          0.012
         ],
         "color": "white",
-        "glow": 0.35
+        "finish": "aluminium-alloy"
        },
        {
         "mesh": "sphere",
@@ -2701,7 +2723,8 @@
       0.1,
       0.7
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -2716,7 +2739,7 @@
       0.012
      ],
      "color": "dot",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2731,7 +2754,7 @@
       0.012
      ],
      "color": "dot",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2746,7 +2769,7 @@
       0.66
      ],
      "color": "dot",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2761,7 +2784,7 @@
       0.66
      ],
      "color": "dot",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2781,7 +2804,8 @@
        "slate",
        0.2
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -2796,7 +2820,7 @@
       0.012
      ],
      "color": "dot",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2811,7 +2835,7 @@
       0.012
      ],
      "color": "dot",
-     "glow": 1
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -2831,7 +2855,8 @@
        "slate",
        0.2
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -2845,7 +2870,8 @@
       0.008,
       0.32
      ],
-     "color": "bg"
+     "color": "bg",
+     "finish": "matte"
     },
     {
      "mesh": "box",
@@ -2864,7 +2890,8 @@
       -0.35,
       0,
       0
-     ]
+     ],
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -2883,7 +2910,8 @@
       -0.35,
       0,
       0
-     ]
+     ],
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -2898,7 +2926,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -2913,7 +2941,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -2928,7 +2956,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -2943,7 +2971,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -2958,7 +2986,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -2973,7 +3001,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -2988,7 +3016,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -3003,7 +3031,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -3018,7 +3046,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -3033,7 +3061,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     },
     {
      "mesh": "box",
@@ -3048,7 +3076,7 @@
       0.07
      ],
      "color": "dot",
-     "glow": 0.3
+     "finish": "insulating-collar"
     }
    ],
    "faces": [
@@ -3269,7 +3297,8 @@
       0.08,
       0.5
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -3284,7 +3313,7 @@
       0.012
      ],
      "color": "stop",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -3299,7 +3328,7 @@
       0.012
      ],
      "color": "stop",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -3314,7 +3343,7 @@
       0.4
      ],
      "color": "stop",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "box",
@@ -3329,7 +3358,7 @@
       0.4
      ],
      "color": "stop",
-     "glow": 1
+     "finish": "anodized"
     },
     {
      "mesh": "cylinder",
@@ -3343,7 +3372,8 @@
       0.1,
       0.14
      ],
-     "color": "metal"
+     "color": "metal",
+     "finish": "machined-aluminium"
     },
     {
      "mesh": "cylinder",
@@ -3363,7 +3393,8 @@
        "dark",
        0.5
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "cylinder",
@@ -3422,7 +3453,8 @@
       0.1,
       0.09
      ],
-     "color": "metal"
+     "color": "metal",
+     "finish": "machined-aluminium"
     },
     {
      "mesh": "cylinder",
@@ -3436,7 +3468,8 @@
       0.06,
       0.13
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "cylinder",
@@ -3450,7 +3483,8 @@
       0.04,
       0.03
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "cylinder",
@@ -3464,7 +3498,8 @@
       0.04,
       0.03
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "cylinder",
@@ -3478,7 +3513,8 @@
       0.04,
       0.03
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "cylinder",
@@ -3492,7 +3528,8 @@
       0.04,
       0.03
      ],
-     "color": "slate"
+     "color": "slate",
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -3507,7 +3544,7 @@
       0.012
      ],
      "color": "gold",
-     "glow": 0.8
+     "finish": "anodized-amber"
     },
     {
      "mesh": "box",
@@ -3522,7 +3559,7 @@
       0.012
      ],
      "color": "gold",
-     "glow": 0.8
+     "finish": "anodized-amber"
     },
     {
      "mesh": "box",
@@ -3537,7 +3574,7 @@
       0.012
      ],
      "color": "gold",
-     "glow": 0.8
+     "finish": "anodized-amber"
     },
     {
      "mesh": "box",
@@ -3552,7 +3589,7 @@
       0.012
      ],
      "color": "gold",
-     "glow": 0.8
+     "finish": "anodized-amber"
     },
     {
      "mesh": "cylinder",
@@ -3620,8 +3657,8 @@
          0.05
         ],
         "color": "stop",
-        "glow": 1,
-        "apex": 0.5
+        "apex": 0.5,
+        "finish": "anodized"
        },
        {
         "mesh": "wedge",
@@ -3642,8 +3679,8 @@
           0.5
          ]
         },
-        "glow": 0.3,
-        "apex": 0.5
+        "apex": 0.5,
+        "finish": "anodized"
        },
        {
         "mesh": "wedge",
@@ -3658,7 +3695,8 @@
          0.04
         ],
         "color": "dark",
-        "apex": 0.5
+        "apex": 0.5,
+        "finish": "powder-coat"
        },
        {
         "mesh": "box",
@@ -3673,7 +3711,7 @@
          0.01
         ],
         "color": "stop",
-        "glow": 1
+        "finish": "anodized"
        },
        {
         "mesh": "cylinder",
@@ -3867,7 +3905,8 @@
       0.1,
       0.84
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -3882,7 +3921,7 @@
       0.012
      ],
      "color": "ice",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -3897,7 +3936,7 @@
       0.012
      ],
      "color": "ice",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -3912,7 +3951,7 @@
       0.8
      ],
      "color": "ice",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -3927,7 +3966,7 @@
       0.8
      ],
      "color": "ice",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -3941,7 +3980,8 @@
       1.8,
       0.78
      ],
-     "color": "dark"
+     "color": "dark",
+     "finish": "powder-coat"
     },
     {
      "mesh": "box",
@@ -3961,7 +4001,8 @@
        "slate",
        0.6
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -3976,7 +4017,7 @@
       0.012
      ],
      "color": "ice",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -3991,7 +4032,7 @@
       0.012
      ],
      "color": "ice",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4006,7 +4047,7 @@
       0.8
      ],
      "color": "ice",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4021,7 +4062,7 @@
       0.8
      ],
      "color": "ice",
-     "glow": 0.9
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4036,7 +4077,7 @@
       0.025
      ],
      "color": "ice",
-     "glow": 0.8
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4051,7 +4092,7 @@
       0.025
      ],
      "color": "ice",
-     "glow": 0.8
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4066,7 +4107,7 @@
       0.025
      ],
      "color": "ice",
-     "glow": 0.8
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4081,7 +4122,7 @@
       0.025
      ],
      "color": "ice",
-     "glow": 0.8
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4101,7 +4142,8 @@
        "slate",
        0.35
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -4116,7 +4158,7 @@
       0.035
      ],
      "color": "white",
-     "glow": 0.85
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4131,7 +4173,7 @@
       0.035
      ],
      "color": "ice",
-     "glow": 0.6
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4145,7 +4187,8 @@
       0.018,
       0.01
      ],
-     "color": "bg"
+     "color": "bg",
+     "finish": "matte"
     },
     {
      "mesh": "box",
@@ -4159,7 +4202,8 @@
       0.018,
       0.01
      ],
-     "color": "bg"
+     "color": "bg",
+     "finish": "matte"
     },
     {
      "mesh": "sphere",
@@ -4173,7 +4217,8 @@
       0.026,
       0.012
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "sphere",
@@ -4187,7 +4232,8 @@
       0.026,
       0.012
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "box",
@@ -4202,7 +4248,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4217,7 +4263,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4232,7 +4278,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4247,7 +4293,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4267,7 +4313,8 @@
        "slate",
        0.35
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -4282,7 +4329,7 @@
       0.035
      ],
      "color": "white",
-     "glow": 0.85
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4297,7 +4344,7 @@
       0.035
      ],
      "color": "ice",
-     "glow": 0.6
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4311,7 +4358,8 @@
       0.018,
       0.01
      ],
-     "color": "bg"
+     "color": "bg",
+     "finish": "matte"
     },
     {
      "mesh": "box",
@@ -4325,7 +4373,8 @@
       0.018,
       0.01
      ],
-     "color": "bg"
+     "color": "bg",
+     "finish": "matte"
     },
     {
      "mesh": "sphere",
@@ -4339,7 +4388,8 @@
       0.026,
       0.012
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "sphere",
@@ -4353,7 +4403,8 @@
       0.026,
       0.012
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "box",
@@ -4368,7 +4419,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4383,7 +4434,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4398,7 +4449,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4413,7 +4464,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4433,7 +4484,8 @@
        "slate",
        0.35
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -4448,7 +4500,7 @@
       0.035
      ],
      "color": "white",
-     "glow": 0.85
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4463,7 +4515,7 @@
       0.035
      ],
      "color": "ice",
-     "glow": 0.6
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4477,7 +4529,8 @@
       0.018,
       0.01
      ],
-     "color": "bg"
+     "color": "bg",
+     "finish": "matte"
     },
     {
      "mesh": "box",
@@ -4491,7 +4544,8 @@
       0.018,
       0.01
      ],
-     "color": "bg"
+     "color": "bg",
+     "finish": "matte"
     },
     {
      "mesh": "sphere",
@@ -4505,7 +4559,8 @@
       0.026,
       0.012
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "sphere",
@@ -4519,7 +4574,8 @@
       0.026,
       0.012
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "box",
@@ -4534,7 +4590,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4549,7 +4605,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4564,7 +4620,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4579,7 +4635,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4599,7 +4655,8 @@
        "slate",
        0.35
       ]
-     }
+     },
+     "finish": "gloss"
     },
     {
      "mesh": "box",
@@ -4614,7 +4671,7 @@
       0.035
      ],
      "color": "white",
-     "glow": 0.85
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4629,7 +4686,7 @@
       0.035
      ],
      "color": "ice",
-     "glow": 0.6
+     "finish": "aluminium-alloy"
     },
     {
      "mesh": "box",
@@ -4643,7 +4700,8 @@
       0.018,
       0.01
      ],
-     "color": "bg"
+     "color": "bg",
+     "finish": "matte"
     },
     {
      "mesh": "box",
@@ -4657,7 +4715,8 @@
       0.018,
       0.01
      ],
-     "color": "bg"
+     "color": "bg",
+     "finish": "matte"
     },
     {
      "mesh": "sphere",
@@ -4671,7 +4730,8 @@
       0.026,
       0.012
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "sphere",
@@ -4685,7 +4745,8 @@
       0.026,
       0.012
      ],
-     "color": "shadow"
+     "color": "shadow",
+     "finish": "gasket"
     },
     {
      "mesh": "box",
@@ -4700,7 +4761,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4715,7 +4776,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4730,7 +4791,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4745,7 +4806,7 @@
       0.008
      ],
      "color": "slate",
-     "glow": 0.2
+     "finish": "graphite-alloy"
     },
     {
      "mesh": "box",
@@ -4765,7 +4826,8 @@
        "slate",
        0.25
       ]
-     }
+     },
+     "finish": "gloss"
     }
    ],
    "faces": [
@@ -5220,7 +5282,7 @@
        0.15
       ]
      },
-     "glow": 0.15
+     "finish": "gloss"
     },
     {
      "mesh": "ring",
@@ -5235,7 +5297,7 @@
       0.4
      ],
      "color": "stop",
-     "glow": 0.7
+     "finish": "anodized"
     }
    ],
    "rig": {
@@ -5273,7 +5335,8 @@
           0.55
          ]
         },
-        "taper": 0.34
+        "taper": 0.34,
+        "finish": "matte"
        },
        {
         "mesh": "cone",
@@ -5288,7 +5351,8 @@
          0.34
         ],
         "color": "dark",
-        "taper": 0.9
+        "taper": 0.9,
+        "finish": "matte"
        },
        {
         "mesh": "sphere",
@@ -5308,7 +5372,8 @@
           "slate",
           0.55
          ]
-        }
+        },
+        "finish": "matte"
        },
        {
         "mesh": "sphere",
@@ -5328,7 +5393,8 @@
           "slate",
           0.55
          ]
-        }
+        },
+        "finish": "matte"
        },
        {
         "mesh": "cone",
@@ -5354,7 +5420,8 @@
          0,
          0
         ],
-        "taper": 0.12
+        "taper": 0.12,
+        "finish": "matte"
        },
        {
         "mesh": "sphere",
@@ -5368,7 +5435,8 @@
          0.2,
          0.14
         ],
-        "color": "bg"
+        "color": "bg",
+        "finish": "matte"
        },
        {
         "mesh": "ring",
@@ -5383,12 +5451,12 @@
          0.22
         ],
         "color": "stop",
-        "glow": 1,
         "rotate": [
          1.5708,
          0,
          0
-        ]
+        ],
+        "finish": "anodized"
        },
        {
         "mesh": "box",
@@ -5413,7 +5481,8 @@
          0,
          0,
          0.15
-        ]
+        ],
+        "finish": "matte"
        },
        {
         "mesh": "box",
@@ -5438,7 +5507,8 @@
          0,
          0,
          -0.15
-        ]
+        ],
+        "finish": "matte"
        },
        {
         "mesh": "box",
@@ -5453,12 +5523,12 @@
          0.012
         ],
         "color": "stop",
-        "glow": 0.6,
         "rotate": [
          0,
          0,
          0
-        ]
+        ],
+        "finish": "anodized"
        }
       ]
      },

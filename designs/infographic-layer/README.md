@@ -1080,3 +1080,42 @@ node designs/infographic-layer/scripts/cutouts.mjs <page-id> <folder> "<title>" 
 On this Mac the CLI is `~/.local/artcraft/photocraft-cli-0.23.1/cli/photocraft-cli-0.23.1-macos-universal/photocraft-cli`. `art.mjs` rewrites every catalog it reads and removes PNGs none names, so a run that keeps art is made under a lock on the catalog when more than one maker works at once: `lockf -k designs/infographic-layer/data/artwork.json node …`.
 
 **What it costs.** The 22 PNGs are 2,468,005 bytes, at the size each stands in its poster (12 KB for the camera head to 580 KB for the motor), each loaded once by its digest by any page that places it. The 22 recipes are 22.6 KB, the inventory page 19.9 KB and the `cutout` type 1 KB. Making all 22 takes about 13 seconds. There are no estate reads or runs.
+
+### In motion: the main objects redrawn in VectorCraft
+
+The owner, 2026-11-28: “make layered VectorCraft versions of the main objects (objects that move (the gate doors opening, a suitcase riding the belt)”.
+
+A cut-out is one picture; it can be placed, not acted. So the main objects are also props, as the sovereignty poster's are: a VectorCraft recipe (`data/crafted/prop-<id>.json`) whose named layers are its moving parts, and a type (`data/types/prop-<id>.json`) whose `run` acts out what the object does. Each recipe names the cut-outs it redraws (`after`, held to name artwork a catalog keeps), and the inventory page stands it under its poster, “In motion”, after its cut-outs.
+
+| Prop | Drawn after | Its run |
+|---|---|---|
+| `prop-baggage-belt` | `suitcase-yellow`, `suitcase-yellow-angled` | the suitcase rides the roller belt in to its stop, its tag swinging back as it sets off and forward as it stops |
+| `prop-baggage-scanner` | `baggage-scanner` | the suitcase rides in under the arch, the magenta beam flares twice, the lamp lights |
+| `prop-security-camera` | `security-camera` | the head pans across and back, its cone brightens as it settles, the red lamp blinks |
+| `prop-route-screen` | `route-screen` | search: the route lights stretch by stretch to the plane, which flares |
+| `prop-rules-screen` | `rules-screen` | logic: each row's result pops in, check, check, cross |
+| `prop-probability-screen` | `probability-screen` | probability: the heat pulses, the likely spot moves to its new place, the bars update |
+| `prop-xray-scan` | `xray-suitcase` | classification: the scan line sweeps down and the contents light behind it |
+| `prop-detection-screen` | `detection-screen` | recognition: the corner brackets close in on the bag, overshoot, settle and lock |
+| `prop-tracking-screen` | `tracking-screen` | the language model: the record's nodes light, then the reply's lines type in |
+| `prop-ready-gate` | `ready-gate` | the sign turns from red to green and the two barred leaves slide open on their track (a part moves in the page's plane, so the poster's swing doors are sliding gates here) |
+| `prop-barcode-scanner` | `barcode-scanner` | it tips out of its cradle, its green beam flashes as it reads, it settles back |
+| `prop-parcel-box` | `cardboard-box` | the flaps fold shut one after the other, then the tape seals across |
+| `prop-gold-mailer` | `gold-mailer` | the red scan line sweeps the barcode and back, and the green check lights |
+| `prop-electric-motor` | `electric-motor` | the windings warm from dull to bright, the heat haze rises, the coupling spins up four turns |
+| `prop-thermal-camera` | `thermal-camera` | the screen's heat comes up and the reticle closes in on the hot spot and locks |
+| `prop-diagnostic-tablet` | `diagnostic-tablet` | the tiles light in turn and a fingertip presses the thermometer tile |
+
+At rest each stands as its poster shows it, so a run ends where it would stand still.
+
+**How they were made.** The suitcase on its belt was drawn first, by hand, to set the bar (shaded faces, a specular highlight, the neon rim of the light around it, the posters' palette), and the gate after it. Five makers then drew the other fourteen at once from one brief, each looking at the cut-out beside its preview (`crafted.mjs --preview <dir> --ground '#0A0F1E'`) and at composites of its layers moved as the run moves them; six were drawn again where the first try fell short (the scanner's bag, the motor's fan cover, the tablet's hand, the barcode scanner's head, the mailer's foil, the detection screen's bag). Their generators stand whole in one tool, `scripts/field-guide-props.mjs`, which writes the fourteen recipes exactly as kept; the belt and gate recipes are data kept by hand, as all sixteen types are. Each recipe makes the same bytes every time (`crafted.mjs --check`); the mailer's foil facets come from a fixed seed.
+
+```
+node designs/infographic-layer/scripts/field-guide-props.mjs [<dir>]                                         the fourteen generated recipes, into data/crafted (or <dir>)
+VECTORCRAFT_CLI=<vectorcraft-cli> node designs/infographic-layer/scripts/crafted.mjs <id> ...                make and keep their layers (under the lock on data/artwork.json)
+node designs/infographic-layer/scripts/cutouts.mjs ai-techniques-objects data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters "AI Techniques: the illustrated posters' objects"
+```
+
+**The page plays every run to its end.** A page with no flows lasts until its last track starts (an action names no length), so the last object's run was cut when the page looped. `cutouts.mjs` now ends the page on one more beat, the title lit, as every run has ended: 28.9 seconds for the 38 objects.
+
+**What it costs.** The sixteen props' 68 layers are 1,778,545 bytes, each the prop's document at twice its size, loaded once by digest. Their recipes are 541 KB (the mailer's foil mesh is the largest), their types 56 KB, the tool 68 KB and the inventory page 38 KB. Each takes a few seconds to make. There are no estate reads or runs.

@@ -1,0 +1,272 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-diagnostic-tablet",
+  "kind": "mark",
+  "label": "Prop: a rugged diagnostic tablet",
+  "meaning": "A rugged tablet with four status tiles, a check, a warning, a gear and a thermometer; its run lights the tiles in turn, then a fingertip presses the thermometer tile. Its art is data/crafted/prop-diagnostic-tablet.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "tablet",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "tile-check",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "tile-warning",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "tile-gear",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "tile-thermo",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "finger",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "tablet",
+      "joint": "still",
+      "image": {
+        "face": "tablet",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "tile-check",
+      "joint": "check",
+      "image": {
+        "face": "tile-check",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "tile-warning",
+      "joint": "warning",
+      "image": {
+        "face": "tile-warning",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "tile-gear",
+      "joint": "gear",
+      "image": {
+        "face": "tile-gear",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "tile-thermo",
+      "joint": "thermo",
+      "image": {
+        "face": "tile-thermo",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "finger",
+      "joint": "press",
+      "image": {
+        "face": "finger",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The tablet stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "check",
+        "label": "The check tile lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "warning",
+        "label": "The warning tile lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "gear",
+        "label": "The gear tile lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "thermo",
+        "label": "The thermometer tile lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "press",
+        "label": "The fingertip slides in to press the tile",
+        "type": "prismatic",
+        "axis": "-x",
+        "min": -30,
+        "max": 40,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Tiles light; a finger presses the thermometer",
+        "seconds": 4,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "check": 0,
+              "warning": 0,
+              "gear": 0,
+              "thermo": 0,
+              "press": 0
+            }
+          },
+          {
+            "at": 0.12,
+            "joints": {
+              "still": 1,
+              "check": 0,
+              "warning": 0,
+              "gear": 0,
+              "thermo": 0,
+              "press": -14
+            }
+          },
+          {
+            "at": 0.2,
+            "joints": {
+              "still": 1,
+              "check": 1,
+              "warning": 0,
+              "gear": 0,
+              "thermo": 0,
+              "press": -24
+            }
+          },
+          {
+            "at": 0.32,
+            "joints": {
+              "still": 1,
+              "check": 1,
+              "warning": 1,
+              "gear": 0,
+              "thermo": 0,
+              "press": -26
+            }
+          },
+          {
+            "at": 0.44,
+            "joints": {
+              "still": 1,
+              "check": 1,
+              "warning": 1,
+              "gear": 1,
+              "thermo": 0,
+              "press": -26
+            }
+          },
+          {
+            "at": 0.58,
+            "joints": {
+              "still": 1,
+              "check": 1,
+              "warning": 1,
+              "gear": 1,
+              "thermo": 0,
+              "press": -12
+            }
+          },
+          {
+            "at": 0.7,
+            "joints": {
+              "still": 1,
+              "check": 1,
+              "warning": 1,
+              "gear": 1,
+              "thermo": 0,
+              "press": 34
+            }
+          },
+          {
+            "at": 0.76,
+            "joints": {
+              "still": 1,
+              "check": 1,
+              "warning": 1,
+              "gear": 1,
+              "thermo": 0.6,
+              "press": 38
+            }
+          },
+          {
+            "at": 0.82,
+            "joints": {
+              "still": 1,
+              "check": 1,
+              "warning": 1,
+              "gear": 1,
+              "thermo": 1,
+              "press": 34
+            }
+          },
+          {
+            "at": 0.92,
+            "joints": {
+              "still": 1,
+              "check": 1,
+              "warning": 1,
+              "gear": 1,
+              "thermo": 1,
+              "press": 8
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "check": 1,
+              "warning": 1,
+              "gear": 1,
+              "thermo": 1,
+              "press": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

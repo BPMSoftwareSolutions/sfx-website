@@ -1,0 +1,144 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-xray-scan",
+ "kind": "mark",
+ "label": "Prop: an x-ray scan of a suitcase",
+ "meaning": "An x-ray panel showing a suitcase's contents; its run sweeps a scan line down the panel and the contents light up behind it, labelling the scan. Its art is data/crafted/prop-xray-scan.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "panel",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "contents",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "scanline",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "panel",
+   "joint": "still",
+   "image": {
+    "face": "panel",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "contents",
+   "joint": "lit",
+   "image": {
+    "face": "contents",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "scanline",
+   "joint": "sweep",
+   "image": {
+    "face": "scanline",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "still",
+    "label": "The panel stays",
+    "type": "light",
+    "min": 0.9,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "lit",
+    "label": "The x-ray contents light",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "sweep",
+    "label": "The scan line sweeps down",
+    "type": "prismatic",
+    "axis": "y",
+    "min": -136,
+    "max": 4,
+    "home": 0
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "The scan line sweeps down and the contents light behind it",
+    "seconds": 3,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "still": 1,
+       "lit": 0.05,
+       "sweep": -136
+      }
+     },
+     {
+      "at": 0.1,
+      "joints": {
+       "still": 1,
+       "lit": 0.1,
+       "sweep": -130
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "still": 1,
+       "lit": 0.35,
+       "sweep": -90
+      }
+     },
+     {
+      "at": 0.5,
+      "joints": {
+       "still": 1,
+       "lit": 0.65,
+       "sweep": -50
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "still": 1,
+       "lit": 0.9,
+       "sweep": -14
+      }
+     },
+     {
+      "at": 0.85,
+      "joints": {
+       "still": 1,
+       "lit": 1,
+       "sweep": 2
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "still": 1,
+       "lit": 1,
+       "sweep": 0
+      }
+     }
+    ]
+   }
+  }
+ }
+}

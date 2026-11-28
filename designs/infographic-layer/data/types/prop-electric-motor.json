@@ -1,0 +1,175 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-electric-motor",
+  "kind": "mark",
+  "label": "Prop: an industrial electric motor",
+  "meaning": "A cast-iron electric motor, the machine that does the work; its run acts out starting up: windings warm, heat rises, the coupling spins up and settles. Its art is data/crafted/prop-electric-motor.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "windings",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "housing",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "coupling",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "heat",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "windings",
+      "joint": "warm",
+      "image": {
+        "face": "windings",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "housing",
+      "joint": "still",
+      "image": {
+        "face": "housing",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "coupling",
+      "joint": "spin",
+      "image": {
+        "face": "coupling",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "heat",
+      "joint": "haze",
+      "image": {
+        "face": "heat",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "warm",
+        "label": "The windings glow from dull to bright",
+        "type": "light",
+        "min": 0.35,
+        "max": 1,
+        "home": 0.6
+      },
+      {
+        "id": "still",
+        "label": "The housing stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "spin",
+        "label": "The coupling turns about the shaft",
+        "type": "revolute",
+        "at": [
+          "w * 0.9226",
+          "h * 0.5714"
+        ],
+        "min": 0,
+        "max": 1440,
+        "home": 1440
+      },
+      {
+        "id": "haze",
+        "label": "The heat haze rises over the fins",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0.15
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Starts: windings warm and the coupling spins",
+        "seconds": 3.4,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "warm": 0.6,
+              "still": 1,
+              "spin": 0,
+              "haze": 0.15
+            }
+          },
+          {
+            "at": 0.1,
+            "joints": {
+              "warm": 0.4,
+              "still": 1,
+              "spin": 20,
+              "haze": 0.1
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "warm": 0.7,
+              "still": 1,
+              "spin": 330,
+              "haze": 0.4
+            }
+          },
+          {
+            "at": 0.55,
+            "joints": {
+              "warm": 1,
+              "still": 1,
+              "spin": 900,
+              "haze": 0.9
+            }
+          },
+          {
+            "at": 0.75,
+            "joints": {
+              "warm": 1,
+              "still": 1,
+              "spin": 1300,
+              "haze": 1
+            }
+          },
+          {
+            "at": 0.9,
+            "joints": {
+              "warm": 0.8,
+              "still": 1,
+              "spin": 1440,
+              "haze": 0.5
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "warm": 0.6,
+              "still": 1,
+              "spin": 1440,
+              "haze": 0.15
+            }
+          }
+        ]
+      }
+    }
+  }
+}

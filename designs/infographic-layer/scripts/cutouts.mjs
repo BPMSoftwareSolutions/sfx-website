@@ -84,6 +84,11 @@ let y = K.top, i = 0;
     y += Math.ceil(moving.length / K.columns) * K.cell[1] + 24;
   }
 });
+// A page with no flows lasts until its last track starts (the engine's timeOf: an action names no length), so the page ends on one more beat, the title
+// lit, as every object's run has ended: no run is cut off when the page loops.
+const runOf = (/** @type {string} */ type) => JSON.parse(fs.readFileSync(path.join(DESIGN, `data/types/${type}.json`), 'utf8')).rig.actions.run.seconds;
+const objectOf = new Map(things.map((t) => [t.id, t.object]));
+tracks.push({ act: 'page-title', action: 'run', start: n(Math.max(...tracks.map((x) => x.start + runOf(/** @type {string} */ (objectOf.get(x.act)))))), repeat: 'once' });
 const page = {
   $schema: '../../contracts/infographic.draft.schema.json',
   id,
