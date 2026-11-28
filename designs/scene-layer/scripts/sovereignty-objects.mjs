@@ -2,9 +2,8 @@
 /**
  * The sovereignty world's three object files (data/objects/sovereignty-hub.json, sovereignty-sources.json, sovereignty-signals.json), written from
  * their generators. Each file is `{ "$schema", "types" }`: one type per object, with its parts, faces, rig joints and actions. Anything computed stays
- * computed here: repeated edges and glowing edge strips (`strip`, `rim`), the deck's grid (a repeat), a key row, gear teeth, the churn arrows' arcs,
- * the globe's parallels and meridians, the satellite's solar-wing grids, the planet's surface patches (placed from latitude and longitude on the
- * body that turns, its dust storms on a light joint), and the terminal's tilted parts (rotated about the screen's centre). One table holds the colour
+ * computed here: repeated edge strips, key rows, gear teeth, the churn arrows, the globe's meridians,
+ * the satellite's solar wings and the terminal's tilted parts. One table holds the colour
  * mixes the types share, and one helper draws the neon edge recipe (a thin glowing strip) so every type frames its glass the same way. Types are
  * written one after another so each stays readable; the scene that stands them (data/scenes/sovereignty-world.json) is data kept by hand and is
  * not written here.

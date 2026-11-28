@@ -1,0 +1,27 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "security-camera",
+  "description": "A white CCTV security camera head with its dark lens, seen from the front left, cut out of the Six ways to reason about a delayed bag poster; its bracket and pink light cone are left out.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/01-Six-ways-to-reason-about-a-delayed-bag.png",
+    "sha256": "6576f6378c7fbf8eded998deb1fdfa3fd08e27dfc9282575c74bf6ed46da4150",
+    "at": [68, 941],
+    "cut": {
+      "object": [6, 6, 108, 70],
+      "subtract": [
+        [[95, 68], [132, 63], [132, 109], [111, 109], [90, 75]],
+        [[0, 0], [8, 0], [8, 88], [0, 88]]
+      ],
+      "edge": {
+        "radius": 2,
+        "shift": -10
+      }
+    }
+  },
+  "document": {
+    "width": 120,
+    "height": 88,
+    "background": "transparent"
+  },
+  "ops": []
+}

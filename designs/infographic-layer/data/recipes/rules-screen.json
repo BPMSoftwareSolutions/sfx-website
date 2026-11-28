@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "rules-screen",
+  "description": "A glass monitor showing three rows of bag, belt and a check, a second check and a cross, cut out of the delayed bag poster. Nothing is missing.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/01-Six-ways-to-reason-about-a-delayed-bag.png",
+    "sha256": "6576f6378c7fbf8eded998deb1fdfa3fd08e27dfc9282575c74bf6ed46da4150",
+    "at": [729, 232],
+    "cut": {
+      "object": [4, 4, 304, 208],
+      "add": [
+        [[26, 23], [295, 43], [296, 201], [27, 178]]
+      ],
+      "edge": {
+        "radius": 3
+      }
+    }
+  },
+  "document": {
+    "width": 312,
+    "height": 220,
+    "background": "transparent"
+  },
+  "ops": []
+}

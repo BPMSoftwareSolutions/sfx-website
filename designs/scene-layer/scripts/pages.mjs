@@ -147,7 +147,7 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
   const light = L.layer.solid?.light;
   const palette = scene.background ? { ...L.spatial.palette, bg: [1, 3, 5].map((i) => parseInt(scene.background.slice(i, i + 2), 16) / 255) } : L.spatial.palette;
   const spatial = { ...L.spatial, palette, lighting: { ...L.spatial.lighting, ...scene.lighting, ...(solids ? {
-    solid: scene.lighting ? { ...light, key: { ...light.key, direction: scene.lighting.direction },
+    solid: scene.lighting ? { ...light, key: { ...light.key, direction: scene.lighting.direction, shadow: scene.lighting.shadow ?? light.key.shadow },
       exposure: scene.lighting.exposure ?? light.exposure, fill: scene.lighting.fill ?? light.fill } : light
   } : {}) } };
   const data = { scene, types, spatial, voice, artwork, sound, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };

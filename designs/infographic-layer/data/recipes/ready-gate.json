@@ -1,0 +1,31 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "ready-gate",
+  "description": "A steel packing-station gate with two green-lit doors and a roller belt running through it, cut from the Forward and backward chaining poster. The Ready sign, the see-through opening and the box at the near end are left out.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/02-Forward-and-backward-chaining.png",
+    "sha256": "c7f6b103f6747c252cf4403903d43a3c4cadb962862a74b5a74699a738acc3d3",
+    "at": [380, 690],
+    "cut": {
+      "object": [4, 14, 428, 308],
+      "subtract": [
+        [[96, 15], [330, 15], [330, 85], [96, 85]],
+        [[129, 83], [328, 83], [356, 86], [356, 91], [295, 111], [295, 220], [274, 220], [260, 191], [165, 191], [153, 203], [129, 228], [129, 113]],
+        [[0, 0], [31, 0], [31, 135], [0, 135]],
+        [[391, 0], [440, 0], [440, 135], [391, 135]],
+        [[308, 311], [440, 309], [440, 340], [308, 340]],
+        [[78, 0], [102, 0], [102, 29], [78, 29]],
+        [[322, 0], [348, 0], [348, 29], [322, 29]]
+      ],
+      "edge": {
+        "radius": 3
+      }
+    }
+  },
+  "document": {
+    "width": 440,
+    "height": 326,
+    "background": "transparent"
+  },
+  "ops": []
+}

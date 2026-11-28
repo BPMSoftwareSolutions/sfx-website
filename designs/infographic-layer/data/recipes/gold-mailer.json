@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "gold-mailer",
+  "description": "A gold foil mailer with a white shipping label and barcode, lying flat, cut out of the Forward and backward chaining poster.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/02-Forward-and-backward-chaining.png",
+    "sha256": "c7f6b103f6747c252cf4403903d43a3c4cadb962862a74b5a74699a738acc3d3",
+    "at": [210, 1010],
+    "cut": {
+      "object": [8, 8, 465, 195],
+      "add": [
+        [[70, 45], [430, 35], [435, 150], [70, 160]]
+      ],
+      "edge": {
+        "radius": 3
+      }
+    }
+  },
+  "document": {
+    "width": 480,
+    "height": 205,
+    "background": "transparent"
+  },
+  "ops": []
+}

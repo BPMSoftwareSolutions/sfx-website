@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "suitcase-yellow",
+  "description": "A large yellow hard-shell suitcase with a white bag tag draped over its side, cut out of the Six ways to reason about a delayed bag poster.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/01-Six-ways-to-reason-about-a-delayed-bag.png",
+    "sha256": "6576f6378c7fbf8eded998deb1fdfa3fd08e27dfc9282575c74bf6ed46da4150",
+    "at": [266, 995],
+    "cut": {
+      "object": [8, 8, 158, 100],
+      "edge": {
+        "radius": 3,
+        "shift": -15
+      },
+      "add": [
+        [[42, 98], [58, 97], [59, 107], [44, 108]]
+      ]
+    }
+  },
+  "document": {
+    "width": 175,
+    "height": 115,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "tracking-screen",
+  "description": "A wall monitor in a steel frame showing a tracking timeline beside a chat bubble, cut out of the delayed bag poster; the yellow suitcase in front of its lower left edge is left out.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/01-Six-ways-to-reason-about-a-delayed-bag.png",
+    "sha256": "6576f6378c7fbf8eded998deb1fdfa3fd08e27dfc9282575c74bf6ed46da4150",
+    "at": [706, 926],
+    "cut": {
+      "object": [4, 4, 404, 242],
+      "add": [
+        [[9, 38], [392, 10], [400, 17], [400, 231], [389, 237], [128, 211], [16, 205]]
+      ],
+      "subtract": [
+        [[11, 206], [24, 201], [69, 198], [119, 201], [126, 211], [128, 249], [11, 249]]
+      ],
+      "edge": {
+        "radius": 3
+      }
+    }
+  },
+  "document": {
+    "width": 412,
+    "height": 250,
+    "background": "transparent"
+  },
+  "ops": []
+}

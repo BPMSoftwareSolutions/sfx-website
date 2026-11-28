@@ -81,7 +81,7 @@
     },
     "sv-arm": {
       "label": "Service manipulator",
-      "meaning": "A rail-mounted UR5e lowers its inspection probe onto a flanged test piece. Independent rotary bearings carry the tool back to clearance.",
+      "meaning": "A UR5e bolts to the service port on a pressure bulkhead. Its rotary bearings bring the probe to the fitting and retract it after inspection.",
       "labelHeight": 2.48,
       "parts": [
         {
@@ -105,6 +105,11 @@
             0.001,
             0.001,
             0.001
+          ],
+          "rotate": [
+            0,
+            0,
+            1.5707963267948966
           ]
         },
         {
@@ -115,14 +120,19 @@
             "base_1"
           ],
           "at": [
+            -0.293,
             0,
-            0.293,
             0
           ],
           "size": [
             0.0025,
             0.0025,
             0.0025
+          ],
+          "rotate": [
+            0,
+            0,
+            1.5707963267948966
           ]
         }
       ],
@@ -132,10 +142,10 @@
             "id": "base",
             "label": "Base swivel",
             "type": "revolute",
-            "axis": "y",
+            "axis": "-x",
             "at": [
+              -0.7005,
               0.0,
-              0.7005,
               0.0
             ],
             "min": -30,
@@ -151,14 +161,19 @@
                   "shoulder_2"
                 ],
                 "at": [
+                  -0.293,
                   0,
-                  0.293,
                   0
                 ],
                 "size": [
                   0.0025,
                   0.0025,
                   0.0025
+                ],
+                "rotate": [
+                  0,
+                  0,
+                  1.5707963267948966
                 ]
               }
             ]
@@ -169,8 +184,8 @@
             "type": "revolute",
             "axis": "z",
             "at": [
+              -0.7005,
               0.0,
-              0.7005,
               -0.345
             ],
             "min": -30,
@@ -187,14 +202,19 @@
                   "upperarm_3"
                 ],
                 "at": [
+                  -0.293,
                   0,
-                  0.293,
                   0
                 ],
                 "size": [
                   0.0025,
                   0.0025,
                   0.0025
+                ],
+                "rotate": [
+                  0,
+                  0,
+                  1.5707963267948966
                 ]
               }
             ],
@@ -206,8 +226,8 @@
             "type": "revolute",
             "axis": "z",
             "at": [
+              -1.73483,
               0.24305,
-              1.73483,
               -0.0175
             ],
             "min": -40,
@@ -224,14 +244,19 @@
                   "forearm_3"
                 ],
                 "at": [
+                  -0.293,
                   0,
-                  0.293,
                   0
                 ],
                 "size": [
                   0.0025,
                   0.0025,
                   0.0025
+                ],
+                "rotate": [
+                  0,
+                  0,
+                  1.5707963267948966
                 ]
               }
             ],
@@ -243,8 +268,8 @@
             "type": "revolute",
             "axis": "z",
             "at": [
+              -1.73483,
               1.22305,
-              1.73483,
               -0.0175
             ],
             "min": -40,
@@ -271,14 +296,19 @@
                   "flange-bolt-3"
                 ],
                 "at": [
+                  -0.293,
                   0,
-                  0.293,
                   0
                 ],
                 "size": [
                   0.0025,
                   0.0025,
                   0.0025
+                ],
+                "rotate": [
+                  0,
+                  0,
+                  1.5707963267948966
                 ]
               }
             ],
@@ -424,7 +454,8 @@
             "vessel-Aluminium-alloy",
             "vessel-Graphite-alloy",
             "vessel-Gasket",
-            "vessel-Ceramic-white"
+            "vessel-Ceramic-white",
+            "vessel-Anodized-amber"
           ],
           "at": [
             0,

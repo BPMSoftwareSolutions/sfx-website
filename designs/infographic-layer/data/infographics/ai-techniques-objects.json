@@ -1,0 +1,1317 @@
+{
+ "$schema": "../../contracts/infographic.draft.schema.json",
+ "id": "ai-techniques-objects",
+ "title": "AI Techniques: the illustrated posters' objects",
+ "about": "Every object cut out of the illustrations in data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters, each standing alone as the artwork it is kept as, taken up in turn.",
+ "source": {
+  "description": "Written by scripts/cutouts.mjs from the PhotoCraft recipes that cut objects out of the images in data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters.",
+  "from": "designs/infographic-layer/data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters"
+ },
+ "look": "sovereignty-poster",
+ "canvas": {
+  "size": [
+   2228,
+   2656
+  ]
+ },
+ "opening": false,
+ "things": [
+  {
+   "id": "page-title",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    40,
+    2100,
+    130
+   ],
+   "label": "AI Techniques: the illustrated posters' objects",
+   "vars": {
+    "style": "heading",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "page-about",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    160,
+    2100,
+    60
+   ],
+   "label": "Cut out by PhotoCraft and kept by digest, for any poster, infographic or world: 22 objects. Pick one to take it up.",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "image-1",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    280,
+    2100,
+    70
+   ],
+   "label": "Six ways to reason about a delayed bag",
+   "vars": {
+    "style": "source",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "route-screen",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    114,
+    409.2,
+    320,
+    203.6
+   ],
+   "label": "Route screen",
+   "artwork": {
+    "picture": {
+     "asset": "route-screen"
+    }
+   }
+  },
+  {
+   "id": "route-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    648,
+    400,
+    50
+   ],
+   "label": "Route screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "route-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    698,
+    400,
+    46
+   ],
+   "label": "route-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "rules-screen",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    534,
+    398.2,
+    320,
+    225.6
+   ],
+   "label": "Rules screen",
+   "artwork": {
+    "picture": {
+     "asset": "rules-screen"
+    }
+   }
+  },
+  {
+   "id": "rules-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    648,
+    400,
+    50
+   ],
+   "label": "Rules screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "rules-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    698,
+    400,
+    46
+   ],
+   "label": "rules-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "suitcase-steel",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1038,
+    431,
+    152,
+    160
+   ],
+   "label": "Suitcase steel",
+   "artwork": {
+    "picture": {
+     "asset": "suitcase-steel"
+    }
+   }
+  },
+  {
+   "id": "suitcase-steel-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    648,
+    400,
+    50
+   ],
+   "label": "Suitcase steel",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "suitcase-steel-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    698,
+    400,
+    46
+   ],
+   "label": "suitcase-steel",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "probability-screen",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1374,
+    406,
+    320,
+    210
+   ],
+   "label": "Probability screen",
+   "artwork": {
+    "picture": {
+     "asset": "probability-screen"
+    }
+   }
+  },
+  {
+   "id": "probability-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    648,
+    400,
+    50
+   ],
+   "label": "Probability screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "probability-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    698,
+    400,
+    46
+   ],
+   "label": "probability-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "baggage-scanner",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1822.9,
+    386,
+    262.2,
+    250
+   ],
+   "label": "Baggage scanner",
+   "artwork": {
+    "picture": {
+     "asset": "baggage-scanner"
+    }
+   }
+  },
+  {
+   "id": "baggage-scanner-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    648,
+    400,
+    50
+   ],
+   "label": "Baggage scanner",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "baggage-scanner-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    698,
+    400,
+    46
+   ],
+   "label": "baggage-scanner",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "xray-suitcase",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    122,
+    791,
+    304,
+    240
+   ],
+   "label": "Xray suitcase",
+   "artwork": {
+    "picture": {
+     "asset": "xray-suitcase"
+    }
+   }
+  },
+  {
+   "id": "xray-suitcase-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1048,
+    400,
+    50
+   ],
+   "label": "Xray suitcase",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "xray-suitcase-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1098,
+    400,
+    46
+   ],
+   "label": "xray-suitcase",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "suitcase-olive",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    606,
+    832.6,
+    176,
+    156.8
+   ],
+   "label": "Suitcase olive",
+   "artwork": {
+    "picture": {
+     "asset": "suitcase-olive"
+    }
+   }
+  },
+  {
+   "id": "suitcase-olive-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1048,
+    400,
+    50
+   ],
+   "label": "Suitcase olive",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "suitcase-olive-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1098,
+    400,
+    46
+   ],
+   "label": "suitcase-olive",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "suitcase-graphite",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1018,
+    827,
+    192,
+    168
+   ],
+   "label": "Suitcase graphite",
+   "artwork": {
+    "picture": {
+     "asset": "suitcase-graphite"
+    }
+   }
+  },
+  {
+   "id": "suitcase-graphite-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1048,
+    400,
+    50
+   ],
+   "label": "Suitcase graphite",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "suitcase-graphite-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1098,
+    400,
+    46
+   ],
+   "label": "suitcase-graphite",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "tracking-screen",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1374,
+    813.9,
+    320,
+    194.2
+   ],
+   "label": "Tracking screen",
+   "artwork": {
+    "picture": {
+     "asset": "tracking-screen"
+    }
+   }
+  },
+  {
+   "id": "tracking-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1048,
+    400,
+    50
+   ],
+   "label": "Tracking screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "tracking-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1098,
+    400,
+    46
+   ],
+   "label": "tracking-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "security-camera",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1858,
+    840.6,
+    192,
+    140.8
+   ],
+   "label": "Security camera",
+   "artwork": {
+    "picture": {
+     "asset": "security-camera"
+    }
+   }
+  },
+  {
+   "id": "security-camera-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1048,
+    400,
+    50
+   ],
+   "label": "Security camera",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "security-camera-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1098,
+    400,
+    46
+   ],
+   "label": "security-camera",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "detection-screen",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    114,
+    1192,
+    320,
+    238.1
+   ],
+   "label": "Detection screen",
+   "artwork": {
+    "picture": {
+     "asset": "detection-screen"
+    }
+   }
+  },
+  {
+   "id": "detection-screen-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1448,
+    400,
+    50
+   ],
+   "label": "Detection screen",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "detection-screen-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1498,
+    400,
+    46
+   ],
+   "label": "detection-screen",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "suitcase-yellow",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    554,
+    1219,
+    280,
+    184
+   ],
+   "label": "Suitcase yellow",
+   "artwork": {
+    "picture": {
+     "asset": "suitcase-yellow"
+    }
+   }
+  },
+  {
+   "id": "suitcase-yellow-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1448,
+    400,
+    50
+   ],
+   "label": "Suitcase yellow",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "suitcase-yellow-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1498,
+    400,
+    46
+   ],
+   "label": "suitcase-yellow",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "suitcase-yellow-angled",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1010,
+    1247,
+    208,
+    128
+   ],
+   "label": "Suitcase yellow angled",
+   "artwork": {
+    "picture": {
+     "asset": "suitcase-yellow-angled"
+    }
+   }
+  },
+  {
+   "id": "suitcase-yellow-angled-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1448,
+    400,
+    50
+   ],
+   "label": "Suitcase yellow angled",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "suitcase-yellow-angled-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1498,
+    400,
+    46
+   ],
+   "label": "suitcase-yellow-angled",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "lit-post",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1455.4,
+    1186,
+    157.2,
+    250
+   ],
+   "label": "Lit post",
+   "artwork": {
+    "picture": {
+     "asset": "lit-post"
+    }
+   }
+  },
+  {
+   "id": "lit-post-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1448,
+    400,
+    50
+   ],
+   "label": "Lit post",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "lit-post-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1498,
+    400,
+    46
+   ],
+   "label": "lit-post",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "image-2",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    1600,
+    2100,
+    70
+   ],
+   "label": "Forward and backward chaining",
+   "vars": {
+    "style": "source",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "warehouse-worker",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    222.6,
+    1706,
+    102.9,
+    250
+   ],
+   "label": "Warehouse worker",
+   "artwork": {
+    "picture": {
+     "asset": "warehouse-worker"
+    }
+   }
+  },
+  {
+   "id": "warehouse-worker-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1968,
+    400,
+    50
+   ],
+   "label": "Warehouse worker",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "warehouse-worker-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    2018,
+    400,
+    46
+   ],
+   "label": "warehouse-worker",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "ready-gate",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    534,
+    1712.5,
+    320,
+    237.1
+   ],
+   "label": "Ready gate",
+   "artwork": {
+    "picture": {
+     "asset": "ready-gate"
+    }
+   }
+  },
+  {
+   "id": "ready-gate-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1968,
+    400,
+    50
+   ],
+   "label": "Ready gate",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "ready-gate-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    2018,
+    400,
+    46
+   ],
+   "label": "ready-gate",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "barcode-scanner",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1001.6,
+    1706,
+    224.7,
+    250
+   ],
+   "label": "Barcode scanner",
+   "artwork": {
+    "picture": {
+     "asset": "barcode-scanner"
+    }
+   }
+  },
+  {
+   "id": "barcode-scanner-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1968,
+    400,
+    50
+   ],
+   "label": "Barcode scanner",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "barcode-scanner-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    2018,
+    400,
+    46
+   ],
+   "label": "barcode-scanner",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "cardboard-box",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1374,
+    1717.9,
+    320,
+    226.1
+   ],
+   "label": "Cardboard box",
+   "artwork": {
+    "picture": {
+     "asset": "cardboard-box"
+    }
+   }
+  },
+  {
+   "id": "cardboard-box-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1968,
+    400,
+    50
+   ],
+   "label": "Cardboard box",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "cardboard-box-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    2018,
+    400,
+    46
+   ],
+   "label": "cardboard-box",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "gold-mailer",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1794,
+    1762.7,
+    320,
+    136.7
+   ],
+   "label": "Gold mailer",
+   "artwork": {
+    "picture": {
+     "asset": "gold-mailer"
+    }
+   }
+  },
+  {
+   "id": "gold-mailer-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1968,
+    400,
+    50
+   ],
+   "label": "Gold mailer",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "gold-mailer-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    2018,
+    400,
+    46
+   ],
+   "label": "gold-mailer",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "image-3",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    2120,
+    2100,
+    70
+   ],
+   "label": "Fuzzy logic and probability",
+   "vars": {
+    "style": "source",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "electric-motor",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    155.5,
+    2226,
+    236.9,
+    250
+   ],
+   "label": "Electric motor",
+   "artwork": {
+    "picture": {
+     "asset": "electric-motor"
+    }
+   }
+  },
+  {
+   "id": "electric-motor-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    2488,
+    400,
+    50
+   ],
+   "label": "Electric motor",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "electric-motor-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    2538,
+    400,
+    46
+   ],
+   "label": "electric-motor",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "diagnostic-tablet",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    584.8,
+    2226,
+    218.3,
+    250
+   ],
+   "label": "Diagnostic tablet",
+   "artwork": {
+    "picture": {
+     "asset": "diagnostic-tablet"
+    }
+   }
+  },
+  {
+   "id": "diagnostic-tablet-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    2488,
+    400,
+    50
+   ],
+   "label": "Diagnostic tablet",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "diagnostic-tablet-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    2538,
+    400,
+    46
+   ],
+   "label": "diagnostic-tablet",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "thermal-camera",
+   "role": "node",
+   "object": "cutout",
+   "box": [
+    1028.6,
+    2226,
+    170.8,
+    250
+   ],
+   "label": "Thermal camera",
+   "artwork": {
+    "picture": {
+     "asset": "thermal-camera"
+    }
+   }
+  },
+  {
+   "id": "thermal-camera-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    2488,
+    400,
+    50
+   ],
+   "label": "Thermal camera",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "thermal-camera-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    2538,
+    400,
+    46
+   ],
+   "label": "thermal-camera",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  }
+ ],
+ "tracks": [
+  {
+   "act": "route-screen",
+   "action": "run",
+   "start": 0,
+   "repeat": "once"
+  },
+  {
+   "act": "rules-screen",
+   "action": "run",
+   "start": 0.7,
+   "repeat": "once"
+  },
+  {
+   "act": "suitcase-steel",
+   "action": "run",
+   "start": 1.4,
+   "repeat": "once"
+  },
+  {
+   "act": "probability-screen",
+   "action": "run",
+   "start": 2.1,
+   "repeat": "once"
+  },
+  {
+   "act": "baggage-scanner",
+   "action": "run",
+   "start": 2.8,
+   "repeat": "once"
+  },
+  {
+   "act": "xray-suitcase",
+   "action": "run",
+   "start": 3.5,
+   "repeat": "once"
+  },
+  {
+   "act": "suitcase-olive",
+   "action": "run",
+   "start": 4.2,
+   "repeat": "once"
+  },
+  {
+   "act": "suitcase-graphite",
+   "action": "run",
+   "start": 4.9,
+   "repeat": "once"
+  },
+  {
+   "act": "tracking-screen",
+   "action": "run",
+   "start": 5.6,
+   "repeat": "once"
+  },
+  {
+   "act": "security-camera",
+   "action": "run",
+   "start": 6.3,
+   "repeat": "once"
+  },
+  {
+   "act": "detection-screen",
+   "action": "run",
+   "start": 7,
+   "repeat": "once"
+  },
+  {
+   "act": "suitcase-yellow",
+   "action": "run",
+   "start": 7.7,
+   "repeat": "once"
+  },
+  {
+   "act": "suitcase-yellow-angled",
+   "action": "run",
+   "start": 8.4,
+   "repeat": "once"
+  },
+  {
+   "act": "lit-post",
+   "action": "run",
+   "start": 9.1,
+   "repeat": "once"
+  },
+  {
+   "act": "warehouse-worker",
+   "action": "run",
+   "start": 9.8,
+   "repeat": "once"
+  },
+  {
+   "act": "ready-gate",
+   "action": "run",
+   "start": 10.5,
+   "repeat": "once"
+  },
+  {
+   "act": "barcode-scanner",
+   "action": "run",
+   "start": 11.2,
+   "repeat": "once"
+  },
+  {
+   "act": "cardboard-box",
+   "action": "run",
+   "start": 11.9,
+   "repeat": "once"
+  },
+  {
+   "act": "gold-mailer",
+   "action": "run",
+   "start": 12.6,
+   "repeat": "once"
+  },
+  {
+   "act": "electric-motor",
+   "action": "run",
+   "start": 13.3,
+   "repeat": "once"
+  },
+  {
+   "act": "diagnostic-tablet",
+   "action": "run",
+   "start": 14,
+   "repeat": "once"
+  },
+  {
+   "act": "thermal-camera",
+   "action": "run",
+   "start": 14.7,
+   "repeat": "once"
+  }
+ ],
+ "time": {
+  "autoplay": true,
+  "loop": true,
+  "captions": false
+ }
+}

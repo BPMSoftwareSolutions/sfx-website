@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "thermal-camera",
+  "description": "A handheld thermal imager showing the motor's heat image, held in a hand with the sleeve cuff visible, cut from the Fuzzy logic poster. Cut by the poster's left edge; caption words below are left out.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/03-Fuzzy-logic-and-probability.png",
+    "sha256": "8237136c12d85d8fb7612d278883be598725aae45018880ace047d8430d569ec",
+    "at": [0, 580],
+    "cut": {
+      "object": [0, 6, 380, 552],
+      "subtract": [
+        [[0, -20], [143, -20], [141, 12], [87, 23], [63, 50], [45, 113], [30, 200], [25, 247], [37, 293], [80, 350], [50, 363], [20, 400], [0, 417]],
+        [[143, -20], [400, -20], [400, 580], [248, 580], [248, 570], [257, 533], [263, 487], [267, 457], [283, 440], [283, 387], [270, 373], [267, 357], [293, 330], [327, 300], [350, 273], [359, 247], [363, 200], [371, 153], [375, 113], [372, 87], [360, 67], [320, 43], [267, 21], [200, 12], [141, 12]]
+      ],
+      "edge": {
+        "radius": 3
+      },
+      "add": [
+        [[0, 425], [23, 401], [53, 369], [83, 359], [140, 372], [200, 373], [267, 380], [279, 407], [276, 437], [257, 457], [261, 487], [255, 520], [244, 547], [233, 562], [0, 562]]
+      ]
+    }
+  },
+  "document": {
+    "width": 384,
+    "height": 562,
+    "background": "transparent"
+  },
+  "ops": []
+}

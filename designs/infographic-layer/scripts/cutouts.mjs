@@ -2,10 +2,10 @@
 /**
  * The cut-outs of supplied illustrations, on one page: reads every PhotoCraft recipe (data/recipes) whose crop cuts an object out of an image in the
  * given folder (crop.from under it, with a cut), and writes an inventory infographic, data/infographics/<page-id>.json, that stands each object alone in
- * a grid cell at its own proportions with the `cutout` type, its name from its id and its asset id under it, grouped under the image it was cut from
+ * a grid cell at its own proportions with the `cutout` type, its name from its id and its asset id under it (the id a poster or world binds), grouped under the image it was cut from
  * (named from the image's file name), in the order the image shows them, top to bottom. The page plays every object's run in turn and loops, and
- * picking one plays it again. It is data like any infographic: check.mjs holds it, and nothing of an object is copied into it but its asset id; the
- * recipe's description is its accessible name.
+ * picking one plays it again. It is data like any infographic: check.mjs holds it, and nothing of an object is copied into it but its asset id (its
+ * description stays in the catalog).
  *
  *   node designs/infographic-layer/scripts/cutouts.mjs <page-id> <folder> "<title>"          write data/infographics/<page-id>.json
  *   node designs/infographic-layer/scripts/cutouts.mjs <page-id> <folder> "<title>" <dir>    write it into <dir> instead, as a draft
@@ -39,7 +39,7 @@ for (const r of recipes.sort((a, b) => a.crop.from.localeCompare(b.crop.from) ||
 const things = [], tracks = [];
 things.push(
   { id: 'page-title', role: 'header', object: 'neon-text', box: [K.margin, 40, K.width - 2 * K.margin, 130], label: title, vars: { style: 'heading', tone: 'white' } },
-  { id: 'page-about', role: 'header', object: 'neon-text', box: [K.margin, 160, K.width - 2 * K.margin, 60], label: `Each object is cut out of its illustration by PhotoCraft and kept by digest, to stand on any poster, infographic or world by its id. ${recipes.length} objects from ${groups.size} illustrations; pick one to take it up.`, vars: { style: 'detail', tone: 'muted' } },
+  { id: 'page-about', role: 'header', object: 'neon-text', box: [K.margin, 160, K.width - 2 * K.margin, 60], label: `Cut out by PhotoCraft and kept by digest, for any poster, infographic or world: ${recipes.length} objects. Pick one to take it up.`, vars: { style: 'detail', tone: 'muted' } },
 );
 let y = K.top, i = 0;
 [...groups.entries()].forEach(([from, list], g) => {
@@ -50,9 +50,9 @@ let y = K.top, i = 0;
     const { width: W, height: H } = r.document, s = Math.min(K.area[0] / W, K.area[1] / H, K.grow), w = W * s, h = H * s;
     const x0 = K.margin + (k % K.columns) * K.cell[0], y0 = y + Math.floor(k / K.columns) * K.cell[1], cx = x0 + K.cell[0] / 2, cy = y0 + 10 + K.area[1] / 2;
     things.push(
-      { id: r.id, role: 'node', object: 'cutout', box: [n(cx - w / 2), n(cy - h / 2), n(w), n(h)], label: r.description, artwork: { picture: { asset: r.id } } },
+      { id: r.id, role: 'node', object: 'cutout', box: [n(cx - w / 2), n(cy - h / 2), n(w), n(h)], label: nameOf(r.id), artwork: { picture: { asset: r.id } } },
       { id: `${r.id}-name`, role: 'note', object: 'neon-text-center', box: [x0 + 10, y0 + 272, K.cell[0] - 20, 50], label: nameOf(r.id), vars: { style: 'step', tone: 'white' } },
-      { id: `${r.id}-id`, role: 'note', object: 'neon-text-center', box: [x0 + 10, y0 + 322, K.cell[0] - 20, 46], label: `${r.id} · ${W} × ${H}`, vars: { style: 'detail', tone: 'muted' } },
+      { id: `${r.id}-id`, role: 'note', object: 'neon-text-center', box: [x0 + 10, y0 + 322, K.cell[0] - 20, 46], label: r.id, vars: { style: 'detail', tone: 'muted' } },
     );
     tracks.push({ act: r.id, action: 'run', start: n(i++ * K.step), repeat: 'once' });
   });

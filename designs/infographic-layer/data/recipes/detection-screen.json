@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "detection-screen",
+  "description": "A glass detection panel showing a yellow suitcase with a luggage tag framed by pink corner brackets, cut out of the delayed bag poster. Nothing is missing.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/01-Six-ways-to-reason-about-a-delayed-bag.png",
+    "sha256": "6576f6378c7fbf8eded998deb1fdfa3fd08e27dfc9282575c74bf6ed46da4150",
+    "at": [231, 954],
+    "cut": {
+      "object": [4, 4, 242, 172],
+      "add": [
+        [[19, 12], [231, 11], [237, 18], [237, 164], [230, 170], [15, 166], [10, 159], [10, 20]]
+      ],
+      "edge": {
+        "radius": 3
+      }
+    }
+  },
+  "document": {
+    "width": 250,
+    "height": 186,
+    "background": "transparent"
+  },
+  "ops": []
+}

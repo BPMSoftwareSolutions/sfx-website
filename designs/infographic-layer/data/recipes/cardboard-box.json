@@ -1,0 +1,22 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "cardboard-box",
+  "description": "A taped brown cardboard shipping box with a strip of packing tape across its top, cut out of the Forward and backward chaining poster.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/02-Forward-and-backward-chaining.png",
+    "sha256": "c7f6b103f6747c252cf4403903d43a3c4cadb962862a74b5a74699a738acc3d3",
+    "at": [676, 992],
+    "cut": {
+      "object": [12, 10, 276, 192],
+      "edge": {
+        "radius": 3
+      }
+    }
+  },
+  "document": {
+    "width": 300,
+    "height": 212,
+    "background": "transparent"
+  },
+  "ops": []
+}

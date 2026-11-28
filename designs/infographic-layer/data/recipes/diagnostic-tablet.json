@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "diagnostic-tablet",
+  "description": "A rugged tablet showing four status tiles (check, warning, gear, thermometer) with a fingertip touching the thermometer tile, cut from the Fuzzy logic poster. Cut by the poster's right edge; the hand below the tablet is left out.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/03-Fuzzy-logic-and-probability.png",
+    "sha256": "8237136c12d85d8fb7612d278883be598725aae45018880ace047d8430d569ec",
+    "at": [806, 536],
+    "cut": {
+      "object": [4, 4, 385, 444],
+      "subtract": [
+        [[-6, -16], [21, -16], [14, 37], [14, 54], [19, 117], [31, 251], [41, 304], [51, 364], [59, 401], [69, 424], [77, 451], [-6, 484]],
+        [[77, 451], [181, 444], [261, 432], [314, 421], [393, 411], [393, 484], [77, 484]]
+      ],
+      "edge": {
+        "radius": 3
+      },
+      "add": [
+        [[21, 57], [29, 28], [47, 16], [94, 17], [194, 20], [307, 16], [351, 20], [363, 40], [367, 67], [379, 204], [389, 304], [392, 357], [392, 405], [314, 416], [261, 427], [181, 439], [84, 439], [74, 423], [62, 397], [53, 364], [42, 304], [35, 251], [30, 184], [25, 117]]
+      ]
+    }
+  },
+  "document": {
+    "width": 393,
+    "height": 450,
+    "background": "transparent"
+  },
+  "ops": []
+}

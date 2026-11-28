@@ -1,0 +1,30 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "electric-motor",
+  "description": "An industrial electric motor with glowing copper windings, eyebolt, fins and shaft, cut from the Fuzzy logic poster. Its lower left is hidden by the thermal camera and its shaft tip by the tablet; both are left out.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/03-Fuzzy-logic-and-probability.png",
+    "sha256": "8237136c12d85d8fb7612d278883be598725aae45018880ace047d8430d569ec",
+    "at": [214, 270],
+    "cut": {
+      "object": [6, 6, 602, 636],
+      "edge": {
+        "radius": 3
+      },
+      "subtract": [
+        [[-34, 316], [59, 319], [112, 336], [141, 366], [157, 401], [160, 466], [153, 530], [141, 587], [136, 659], [-34, 659]],
+        [[615, 266], [665, 266], [665, 659], [634, 659], [625, 573], [617, 501], [612, 437], [610, 380], [605, 330], [603, 294], [609, 273]],
+        [[437, 595], [560, 583], [560, 633], [437, 633]]
+      ],
+      "add": [
+        [[130, 590], [200, 583], [293, 587], [373, 593], [420, 593], [422, 627], [373, 635], [293, 621], [220, 617], [137, 612]]
+      ]
+    }
+  },
+  "document": {
+    "width": 616,
+    "height": 650,
+    "background": "transparent"
+  },
+  "ops": []
+}

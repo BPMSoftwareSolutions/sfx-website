@@ -386,11 +386,13 @@ An infographic can stand in Spatial as its own Flat drawing (the infographic lay
 
 The owner, 2026-11-28, on the infographic layer's *Architectural sovereignty* poster (`designs/infographic-layer/infographics/architectural-sovereignty`): “Okay, now let's create a 3D spatial world simulation out of this poster.”
 
-[Open the world](http://127.0.0.1:4180/designs/scene-layer/scenes/sovereignty-world) (this layer's server, design data). `data/scenes/sovereignty-world.json` is the poster as a world on a station deck in space, data only, played by this layer's runtime. Beyond the deck's west edge a red planet turns, its relay satellite on its orbit; behind everything the poster's star field (`prop-starfield-space`, tiled on a scenery panel far below and behind the deck).
+The camera opens outside a Mars station. A service manipulator bolts to the circular end of a pressure vessel. Its probe reaches a plumbed inspection fitting on the same bulkhead. Docked modules, their connecting passages, coolant pipes and hinged photovoltaic wings establish the rest of the station. Drag to orbit the fitting or press Play to follow the work. [Open the world](http://127.0.0.1:4180/designs/scene-layer/scenes/sovereignty-world)
+
+The first two subjects for visual review are Mars and the arm. The globe uses the Viking global color mosaic. The arm uses UR5e link geometry, with an inspection tool on its wrist. Both are rigged models. The other poster subjects still use the earlier object designs. [Viking mosaic](https://www.mars.asu.edu/data/mdim_color/) · [UR5e model and license](https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e)
 
 | The poster's | In the world |
 |---|---|
-| The four sources | four stations in the west: an AI coding workstation, an agent robot, an industrial arm, a churn ring, each wearing its poster tile's icon |
+| The four sources | a coding workstation, agent robot, service manipulator and churn indicator along the service modules |
 | The durable thing | the core at the centre: a hex plinth, a cage of glowing rings round the capability's meaning (the brain art), rings that turn, the shield crest |
 | Replaceable providers | provider modules docked round the core, and a fourth standing by |
 | Governed execution | a gate the work passes: its gear turns and its curtain flashes to admit; its bar drops and its lamp turns red to refuse |
@@ -401,22 +403,20 @@ The owner, 2026-11-28, on the infographic layer's *Architectural sovereignty* po
 
 **Six chapters and two choices**, 116 seconds laid out and 92 on any path. The four sources' work joins at the core, and the providers serve it through the gate to the globe and its sites. Then the signals:
 - **The model's owner ends the coding environment's access. What is the coding capability bound to?** To today's implementation: the chain breaks, provider 1 goes dark, the coding environment fades, and work continuing falls to 64 %. To its meaning: provider 1 goes dark and leaves, provider 4 docks in its place and lights, the work goes on through it, and the coding environment is served again from the core: 100 %.
-- **Signal 2** sends the chip's physical effect through the same gate before the arm picks and the line runs.
+- **Signal 2** sends the chip's physical effect through the same gate before the probe inspects the fitting and the line runs.
 - **A coding agent's output tries to act on a real system. How does it run?** Ungoverned: the rack's lamps turn red and the intruder's eyes ignite. Governed: the gate refuses it, and the refusal goes to the evidence archive.
 - **The implication**: own the meaning, swap providers, project anywhere, with the poster's closing line.
 
-The readout (*The capability · simulated*) shows work continuing, effects admitted under policy, unsafe effects refused and systems an intruder reached. The scene's rules hold the three counts rising on every path. The camera holds each chapter's part of the deck; the Top, Tilted, Zoom and Fit controls, Previous and Next, and picking a thing for its card are the layer's own.
+The readout (*The capability · simulated*) shows work continuing, effects admitted under policy, unsafe effects refused and systems an intruder reached. The scene's rules hold the three counts rising on every path. The camera holds each chapter's part of the station; the Top, Tilted, Zoom and Fit controls, Previous and Next, and picking a thing for its card are the layer's own.
 
-**The objects are data**: 20 types in three files (`data/objects/sovereignty-hub.json`, `-sources.json` and `-signals.json`) in the one part and rig grammar, each with a `run` that acts out what it means and, where the story needs one, a second action:
-- a provider's `off` and `on`;
-- the gate's `refuse`;
-- the rack's `breach`;
-- the arm's `pick`;
-- the chain's `hold` and `break`.
+The placements, timeline and two choices live in `data/scenes/sovereignty-world.json`. The mounted instruments reference their host modules. The arm, planet, vessel and wing use the part and rig grammar in `data/objects/orbital-hardware.json`. The earlier poster objects come from `data/objects/sovereignty-{hub,sources,signals}.json`, the conveyor and the evidence archive.
 
-`scripts/sovereignty-objects.mjs` writes them; the edge strips, key rows, gear teeth and the planet's lands are computed there. Four more come from the catalog: the business world's conveyor, the retail evidence archive, and this layer's sign and scenery panel. Every screen, sign and emblem wears the poster's own prop artwork by id from the infographic layer's catalogs.
+**Model surfaces and lighting**
 
-**Two pieces it added, for every scene:**
+The design player resolves a solid from the Craft catalog or from `solid.imports` in `data/layer.json`. An imported model declares its source, credit and SHA-256. Each GLB is served locally by digest and shared across placements. The player loads its geometry and decodes embedded textures before playback. The WebGL material reads base color in sRGB, tangent-space normals from the normal map, roughness from green and metalness from blue in the glTF packed material texture. The software fallback draws the solid geometry in its base color.
+
+A scene can declare its background, key direction, fill light exposure and shadow properties. Mars and the station share the key light. The thermal blankets, service fitting and solar wings have their own surface materials. The station geometry, color mosaic and robot geometry total about 5.0 MB across three cached models.
+
 - **A light joint on any object.** The relief's `light` joint (a lamp turning on, a mark popping in) now serves any type. The shipped rig rules know only joints that turn or slide, so the layer's checker (`scripts/layer.mjs` `rigProblems`) holds a light as a joint that stays where it is: its parts touch what they ride on, and its range, home and keys sit within 0 to 1. Before this the checker threw on any type with one.
 - **Product marks.** The infographic layer's ecosystem catalog (`designs/infographic-layer/data/ecosystem.json`) is among the catalogs scenes bind from, so a scene stands a product by its own mark, as the world stands OpenAI's.
 
@@ -425,16 +425,7 @@ The readout (*The capability · simulated*) shows work continuing, effects admit
 2. write the model of this situation: sources, providers, the gate and sites, with the churn and the intrusion as its scenarios;
 3. play the run in the world, as the retail closing world does.
 
-**What it costs.**
-
-| Piece | Size |
-|---|---|
-| The scene | 23.7 KB of JSON |
-| The three object files | 181 KB |
-| The world's page | 200 KB |
-| The page's artwork, cached once by digest | 549 KB in 13 PNGs: the star field 248 KB, and 6.7 to 72 KB for each prop or mark it wears |
-
-There are no estate reads or runs.
+The design plays locally from its scene data.
 
 ## What promotion moves
 

@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "xray-suitcase",
+  "description": "The blue x-ray view of an open suitcase with shirts and a shoe on its dark glass panel, cut from the middle right monitor of the delayed bag poster; the Normal and Delayed labels are left out.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/01-Six-ways-to-reason-about-a-delayed-bag.png",
+    "sha256": "6576f6378c7fbf8eded998deb1fdfa3fd08e27dfc9282575c74bf6ed46da4150",
+    "at": [764, 606],
+    "cut": {
+      "object": [4, 4, 182, 142],
+      "add": [
+        [[11, 9], [178, 9], [178, 141], [11, 141]]
+      ],
+      "edge": {
+        "radius": 3
+      }
+    }
+  },
+  "document": {
+    "width": 190,
+    "height": 150,
+    "background": "transparent"
+  },
+  "ops": []
+}

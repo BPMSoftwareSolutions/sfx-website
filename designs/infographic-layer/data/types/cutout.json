@@ -3,7 +3,7 @@
   "id": "cutout",
   "kind": "mark",
   "label": "Cut-out",
-  "meaning": "An object cut out of a supplied illustration (a PhotoCraft crop with a cut, its ground transparent), shown whole in its box at its own proportions. Its run lifts it and sets it down, as a thing taken from the inventory; what it does where it stands is the placing poster's or world's.",
+  "meaning": "An object cut out of a supplied illustration (a PhotoCraft crop with a cut), shown whole at its own proportions. Its run takes it up and sets it down; what it does where it stands is the placing poster's or world's.",
   "layer": "things",
   "faces": [{"id": "picture", "holds": "artwork", "required": true}],
   "parts": [

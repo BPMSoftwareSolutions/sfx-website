@@ -143,6 +143,7 @@ const LIGHT = 'precision highp float;' + mapUV
 	+ 'float unpack(vec2 c){return dot(c,vec2(1.0,1.0/255.0));}'
 	+ 'float lit(float ndl){if(uShadowOn<0.5)return 1.0;vec3 p=vLight.xyz/vLight.w*0.5+0.5;if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0||p.z>1.0)return 1.0;'
 	+ 'float bias=uShadowParams.z*(1.0+3.0*(1.0-ndl));float s=0.0;vec2 r=vec2(uShadowParams.x*uShadowParams.y);'
+	+ 'if(uShadowParams.y==0.0){vec4 t=texture2D(uShadow,p.xy);float v=p.z-bias>unpack(t.rg)?0.0:(p.z-bias>unpack(t.ba)?uGlassLight:1.0);return mix(1.0-uShadowParams.w,1.0,v);}'
 	+ 'for(int i=0;i<6;i++)for(int j=0;j<6;j++){vec2 o=(vec2(float(i),float(j))-2.5)/2.5*r;vec4 t=texture2D(uShadow,p.xy+o);s+=p.z-bias>unpack(t.rg)?0.0:(p.z-bias>unpack(t.ba)?uGlassLight:1.0);}'
 	+ 'return mix(1.0-uShadowParams.w,1.0,s/36.0);}'
 	+ `vec3 mappedNormal(){
@@ -219,6 +220,20 @@ const SQUARE_AT = [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, 0.5,
 const ONE = [1, 1, 1];
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const ortho = (l, r, b, t, n, f) => [2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, -2 / (f - n), 0, -(r + l) / (r - l), -(t + b) / (t - b), -(f + n) / (f - n), 1];
+
+/* The eight corners of a solid's fitted unit box lie outside one clip plane when the
+ * distance from its center exceeds the sum of the three projected half-extents. */
+function outsideClip(projection, world) {
+	const m = mul(projection, world);
+	for (let axis = 0; axis < 3; axis++) {
+		for (const sign of [-1, 1]) {
+			const center = m[15] + sign * m[12 + axis];
+			const reach = (Math.abs(m[3] + sign * m[axis]) + Math.abs(m[7] + sign * m[4 + axis]) + Math.abs(m[11] + sign * m[8 + axis])) / 2;
+			if (center < -reach) return true;
+		}
+	}
+	return false;
+}
 
 class SolidSpatialEngine extends Base {
 	constructor(canvas, host, settings, hooks) {
@@ -389,6 +404,7 @@ class SolidSpatialEngine extends Base {
 		}
 		if (b.solid) {
 			if (!b.ready) return;
+			if (this.pbr && this.lightVP && outsideClip(this.vp, m) && outsideClip(this.lightVP, m)) return;
 			const fm = mul(m, b.fit);
 			if (this.soft) { for (const p of b.prims) this.softMesh(p, fm, color.map((v, i) => v * Math.pow(p.finish.base[i], 1 / 2.2)), emission || 0, (alpha == null ? 1 : alpha) * p.finish.alpha); return; }
 			if (!this.pbr) { for (const p of b.prims) this.plain(p, fm, color.map((v, i) => v * Math.pow(p.finish.base[i], 1 / 2.2)), emission, alpha); return; }
@@ -542,7 +558,7 @@ class SolidSpatialEngine extends Base {
 	}
 	/* The key light's view of what the frame before drew, fitted round what the camera frames, into the shadow map. */
 	shadowPass() {
-		const gl = this.gl, list = this.casters, pts = this.framing && this.framing.points;
+		const gl = this.gl, list = this.casters, pts = this.shadowPoints || (this.framing && this.framing.points);
 		this.shadowReady = false;
 		if (!((list && list.length) || (this.reliefCasters && this.reliefCasters.length)) || !pts || !pts.length) return;
 		const lo = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])));

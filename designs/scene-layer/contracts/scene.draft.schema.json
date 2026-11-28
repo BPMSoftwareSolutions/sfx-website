@@ -91,6 +91,7 @@
         },
         "ambient": { "$ref": "#/$defs/opacity" },
         "diffuse": { "$ref": "#/$defs/opacity" },
+        "shadow": { "$ref": "layer-draft#/properties/solid/properties/light/properties/key/properties/shadow" },
         "fill": { "$ref": "layer-draft#/properties/solid/properties/light/properties/fill" },
         "exposure": { "$ref": "layer-draft#/properties/solid/properties/light/properties/exposure" }
       },

@@ -2720,6 +2720,226 @@
         240,
         240
       ]
+    },
+    "baggage-scanner": {
+      "sha256": "1d1d8ba8ee342a8aee1188df0cd928a34951ce3f7a184b47ca62f80e6cd0f7a2",
+      "description": "A steel baggage-scanning arch with its pink scanning beam and a yellow suitcase inside, cut from the Six ways to reason about a delayed bag poster; its left pillar is partly hidden by a monitor and left out; no rollers.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "baggage-scanner",
+      "size": [
+        215,
+        205
+      ]
+    },
+    "barcode-scanner": {
+      "sha256": "f46af696249822fa7f94bc5a76460e56d4c459b5e22cc27bf1aba95915cd3acf",
+      "description": "A black handheld barcode scanner with a glowing green scan window, standing in its black charging cradle, cut out of the Forward and backward chaining poster.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "barcode-scanner",
+      "size": [
+        240,
+        267
+      ]
+    },
+    "cardboard-box": {
+      "sha256": "f3a383fcba1b4b33f86310eb015a5dd9070e273b3688446796ef0a11cc4e7575",
+      "description": "A taped brown cardboard shipping box with a strip of packing tape across its top, cut out of the Forward and backward chaining poster.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "cardboard-box",
+      "size": [
+        300,
+        212
+      ]
+    },
+    "detection-screen": {
+      "sha256": "f353c17f0fa1611435805651ecc82ffa408d985b64637ab18a1a13b0ba9f5b3c",
+      "description": "A glass detection panel showing a yellow suitcase with a luggage tag framed by pink corner brackets, cut out of the delayed bag poster. Nothing is missing.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "detection-screen",
+      "size": [
+        250,
+        186
+      ]
+    },
+    "diagnostic-tablet": {
+      "sha256": "2224f06f9f73fe5a00b082ee7db64b4f2129793e63ae800080f072ea2c88854c",
+      "description": "A rugged tablet showing four status tiles (check, warning, gear, thermometer) with a fingertip touching the thermometer tile, cut from the Fuzzy logic poster. Cut by the poster's right edge; the hand below the tablet is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "diagnostic-tablet",
+      "size": [
+        393,
+        450
+      ]
+    },
+    "electric-motor": {
+      "sha256": "06612ffbb792322c22afdfc70ebd8973c2dd1523b8c31a483c4d40ed8f827e56",
+      "description": "An industrial electric motor with glowing copper windings, eyebolt, fins and shaft, cut from the Fuzzy logic poster. Its lower left is hidden by the thermal camera and its shaft tip by the tablet; both are left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "electric-motor",
+      "size": [
+        616,
+        650
+      ]
+    },
+    "gold-mailer": {
+      "sha256": "3dcaed34c470a5ea4e7983eec5b85ad5adc165e0015adc826af61b36fe4e305d",
+      "description": "A gold foil mailer with a white shipping label and barcode, lying flat, cut out of the Forward and backward chaining poster.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "gold-mailer",
+      "size": [
+        480,
+        205
+      ]
+    },
+    "lit-post": {
+      "sha256": "bc4fa62b048f1eac3173ee229b04eac76900f9c451db288fee61fc086754deca",
+      "description": "A brushed steel equipment post with a glowing amber light strip, cut out of the Six ways to reason about a delayed bag poster; the yellow safety rail on its top is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "lit-post",
+      "size": [
+        100,
+        159
+      ]
+    },
+    "probability-screen": {
+      "sha256": "0f3ef75d97479450d2a9c0f9ae4e63a97119a136d0c287b3fa24b1dd084e10dd",
+      "description": "A wall monitor in a steel frame showing a route with pink heat spots and a small pink bar chart, cut out of the delayed bag poster. Nothing is missing.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "probability-screen",
+      "size": [
+        320,
+        210
+      ]
+    },
+    "ready-gate": {
+      "sha256": "52a0408f7946f2f665e62c5d87c7a60cbfbe3d0eb9aa8b65a24934b7b867acb5",
+      "description": "A steel packing-station gate with two green-lit doors and a roller belt running through it, cut from the Forward and backward chaining poster. The Ready sign, the see-through opening and the box at the near end are left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "ready-gate",
+      "size": [
+        440,
+        326
+      ]
+    },
+    "route-screen": {
+      "sha256": "cc322e0d37cd2b4389d949bdcaa2196355b0cdad44070df536d2dc1306e70e83",
+      "description": "A wall monitor in a steel frame showing a glowing route map whose path runs to a plane icon, cut out of the delayed bag poster; the suitcase in front of its lower edge is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "route-screen",
+      "size": [
+        330,
+        210
+      ]
+    },
+    "rules-screen": {
+      "sha256": "e52d0515a065bf30df746e988c02fec4e10dc12ae8ee58f6856d239d658a6345",
+      "description": "A glass monitor showing three rows of bag, belt and a check, a second check and a cross, cut out of the delayed bag poster. Nothing is missing.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "rules-screen",
+      "size": [
+        312,
+        220
+      ]
+    },
+    "security-camera": {
+      "sha256": "9d84230a339616f919774977b5f2912d28ef2b24423a72e327343843d7fceeeb",
+      "description": "A white CCTV security camera head with its dark lens, seen from the front left, cut out of the Six ways to reason about a delayed bag poster; its bracket and pink light cone are left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "security-camera",
+      "size": [
+        120,
+        88
+      ]
+    },
+    "suitcase-graphite": {
+      "sha256": "b4c801cb26fce2838b774c0441fc10d60e25aa76a03cca59e6e5701617cbe9f9",
+      "description": "A dark graphite-grey hard-shell suitcase with copper trim and a top handle, riding a conveyor belt, cut out of the Six ways to reason about a delayed bag poster; the belt is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "suitcase-graphite",
+      "size": [
+        120,
+        105
+      ]
+    },
+    "suitcase-olive": {
+      "sha256": "01dd45f6d2ae19e754390c7b2df1f6c7f4db3ac285af4413c53ad87adedeb8f2",
+      "description": "A brushed olive-khaki hard-shell suitcase with a top handle, riding a conveyor belt, cut out of the Six ways to reason about a delayed bag poster; the belt is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "suitcase-olive",
+      "size": [
+        110,
+        98
+      ]
+    },
+    "suitcase-steel": {
+      "sha256": "23a597c9b5bd1ad319b52629d2cd3bd0de241e4ec47139cb9a61e7b94979e96c",
+      "description": "A brushed steel-blue hard-shell suitcase with copper trim and a strap on top, riding a conveyor belt, cut out of the Six ways to reason about a delayed bag poster; the belt is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "suitcase-steel",
+      "size": [
+        95,
+        100
+      ]
+    },
+    "suitcase-yellow-angled": {
+      "sha256": "b8a604451a14c24006b71bec1be2dea93657a4779b468c2f8cca4f6f31f27208",
+      "description": "A yellow hard-shell suitcase with a white bag tag, seen from the front at a slight angle, cut out of the Six ways to reason about a delayed bag poster.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "suitcase-yellow-angled",
+      "size": [
+        130,
+        80
+      ]
+    },
+    "suitcase-yellow": {
+      "sha256": "036f7662492d3dac1d730da6695064038b30f4be855e56760415c2330fdf2b41",
+      "description": "A large yellow hard-shell suitcase with a white bag tag draped over its side, cut out of the Six ways to reason about a delayed bag poster.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "suitcase-yellow",
+      "size": [
+        175,
+        115
+      ]
+    },
+    "thermal-camera": {
+      "sha256": "3a256279766a3f9ce1827a2313493e6c93daff5cea4dac6c68dabe87a45e3ef2",
+      "description": "A handheld thermal imager showing the motor's heat image, held in a hand with the sleeve cuff visible, cut from the Fuzzy logic poster. Cut by the poster's left edge; caption words below are left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "thermal-camera",
+      "size": [
+        384,
+        562
+      ]
+    },
+    "tracking-screen": {
+      "sha256": "6e25f115e03cdaa0fa94256878bc4cb2570529b20cabc008584d40636e2892f0",
+      "description": "A wall monitor in a steel frame showing a tracking timeline beside a chat bubble, cut out of the delayed bag poster; the yellow suitcase in front of its lower left edge is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "tracking-screen",
+      "size": [
+        412,
+        250
+      ]
+    },
+    "warehouse-worker": {
+      "sha256": "d8d97bcf709c1679b2e0ba28573fac68b338b9d3e3a162107b22dd6d9a854ce2",
+      "description": "A warehouse worker in a cap and hi-vis vest, seen from behind, pointing up with one hand, cut from the Forward and backward chaining poster. The poster's right edge cuts the figure; the counter below the arm is left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "warehouse-worker",
+      "size": [
+        307,
+        746
+      ]
+    },
+    "xray-suitcase": {
+      "sha256": "b7658e527b627377dfe150f64d459f3ba62373e4192c16b68d278b36b5bba50c",
+      "description": "The blue x-ray view of an open suitcase with shirts and a shoe on its dark glass panel, cut from the middle right monitor of the delayed bag poster; the Normal and Delayed labels are left out.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "xray-suitcase",
+      "size": [
+        190,
+        150
+      ]
     }
   }
 }

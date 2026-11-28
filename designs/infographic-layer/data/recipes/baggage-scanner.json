@@ -1,0 +1,32 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "baggage-scanner",
+  "description": "A steel baggage-scanning arch with its pink scanning beam and a yellow suitcase inside, cut from the Six ways to reason about a delayed bag poster; its left pillar is partly hidden by a monitor and left out; no rollers.",
+  "crop": {
+    "from": "data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/01-Six-ways-to-reason-about-a-delayed-bag.png",
+    "sha256": "6576f6378c7fbf8eded998deb1fdfa3fd08e27dfc9282575c74bf6ed46da4150",
+    "at": [300, 575],
+    "cut": {
+      "object": [8, 8, 194, 190],
+      "add": [
+        [[43, 52], [150, 52], [152, 177], [43, 177]]
+      ],
+      "subtract": [
+        [[0, 20], [27, 23], [29, 37], [29, 160], [25, 165], [0, 165]],
+        [[0, 183], [148, 185], [148, 215], [0, 215]],
+        [[0, 165], [42, 165], [42, 187], [0, 187]],
+        [[201, 120], [225, 120], [225, 215], [201, 215]]
+      ],
+      "edge": {
+        "radius": 3,
+        "shift": -12
+      }
+    }
+  },
+  "document": {
+    "width": 215,
+    "height": 205,
+    "background": "transparent"
+  },
+  "ops": []
+}

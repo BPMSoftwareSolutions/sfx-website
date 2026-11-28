@@ -1054,3 +1054,29 @@ node designs/infographic-layer/scripts/sections.mjs [<topic> ...]   write each t
 ```
 
 `check.mjs` holds every document to being what this writes, and the topic's folder to holding nothing else. Splitting the article takes about a second (197 KB of text into 11 documents, 214 KB together); there are no estate reads or runs.
+
+## Cut-outs: the objects of supplied illustrations, kept as artwork
+
+The owner, 2026-11-28, on the three illustrated posters of the *AI Techniques* field guide (`data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters`): “Let's extract the artwork from these images and use craft suite to build up our inventory to contain the artwork for world scenes, posters, and infographics.”
+
+[Open the inventory](http://127.0.0.1:4181/designs/infographic-layer/infographics/ai-techniques-objects) (the design server, design data). Each object is a PhotoCraft recipe in `data/recipes` that crops its poster where the owner gave it and cuts the object out, its ground transparent, kept by digest in `data/artwork.json`. So a poster or an infographic places one by its id (`"artwork": {"picture": {"asset": "electric-motor"}}` on a `cutout`, an `image-plate` or any face that holds artwork), and a world wears it on a face by the same id, since the scene layer binds from this catalog.
+
+| Poster | Objects |
+|---|---|
+| Six ways to reason about a delayed bag | `suitcase-yellow`, `suitcase-yellow-angled`, `suitcase-olive`, `suitcase-steel`, `suitcase-graphite`, `baggage-scanner`, `security-camera`, `lit-post`; the six monitors `route-screen`, `rules-screen`, `probability-screen`, `xray-suitcase`, `detection-screen`, `tracking-screen` |
+| Forward and backward chaining | `gold-mailer`, `cardboard-box`, `barcode-scanner`, `ready-gate`, `warehouse-worker` |
+| Fuzzy logic and probability | `electric-motor`, `thermal-camera`, `diagnostic-tablet` |
+
+**How an object is cut.** A crop names its source by its path in the design and its digest (`crop.from`, `crop.sha256`), and a `cut` lets PhotoCraft find the object: Object Selection in a rectangle (or Select Subject over the crop), then Refine Edge with polygons added (holes the finder leaves: a label's barcode, a glass screen) and subtracted (what stands in front: a suitcase before a monitor, the thermal camera before the motor), its edge refined and cleaned of the ground (`contracts/recipe.draft.schema.json` `crop.cut`). The same crop and cut make the same bytes. No words are cut out: a sign or label with words is left out (the gate's “Ready” sign, the classification monitor's labels), so the words stay the renderer's.
+
+**What each leaves out, as its description says.** The motor's lower left end is hidden by the thermal camera in the poster; the route and tracking monitors lose a notch and a corner where a suitcase stood in front; the worker, the tablet and the thermal camera are cut where the poster's edge cuts them; the post's safety rail is left off, since the hall shows through its bars. Three objects were not kept: the airliner (the terminal's window mullions split it in five), the winding baggage belt (machines stand in front of it and its dark trusses have no edge against the dark hall) and the tote at the poster's left edge (cut by the edge, a box in front of it).
+
+```
+PHOTOCRAFT_CLI=<photocraft-cli> node designs/infographic-layer/scripts/art.mjs <id> ...                                  make and keep these
+PHOTOCRAFT_CLI=<photocraft-cli> node designs/infographic-layer/scripts/art.mjs <draft.json> --preview <dir> --ground '#FF00FF'   a draft over a solid ground, to see its edge
+node designs/infographic-layer/scripts/cutouts.mjs <page-id> <folder> "<title>"                                            the inventory page of a folder's cut-outs
+```
+
+On this Mac the CLI is `~/.local/artcraft/photocraft-cli-0.23.1/cli/photocraft-cli-0.23.1-macos-universal/photocraft-cli`. `art.mjs` rewrites every catalog it reads and removes PNGs none names, so a run that keeps art is made under a lock on the catalog when more than one maker works at once: `lockf -k designs/infographic-layer/data/artwork.json node …`.
+
+**What it costs.** The 22 PNGs are 2,468,005 bytes, at the size each stands in its poster (12 KB for the camera head to 580 KB for the motor), each loaded once by its digest by any page that places it. The 22 recipes are 22.6 KB, the inventory page 19.9 KB and the `cutout` type 1 KB. Making all 22 takes about 13 seconds. There are no estate reads or runs.

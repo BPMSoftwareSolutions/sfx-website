@@ -713,6 +713,7 @@ class Scene extends GL {
 		const followed = this.followId && this.followId[0] === '@' ? this.runPoints(this.followId) : null;
 		const pts = followed && followed.length ? followed : this.pointsOf(followed ? SC.camera.frame : ids, this.state);
 		if (RUNNING && (!this.followId || (followed && !followed.length)) && !f) pts.push(...this.runExtent());
+		this.shadowPoints = pts;
 		const c = this.fitOn(pts, K.tilt, az + 360 * Math.round((this.cam.az - az) / 360));
 		if (f && f.zoom !== 1) c.dist /= f.zoom;
 		this.inRoom(c);

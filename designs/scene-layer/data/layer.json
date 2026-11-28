@@ -19,7 +19,7 @@
           "source": "https://github.com/google-deepmind/mujoco_menagerie/tree/79a68d43c43bf2a2b281495be4c0fe7759506db2/universal_robots_ur5e"
         },
         "orbital-service-hardware": {
-          "sha256": "797369d8312f3af2bf8f2dcae2ef310608bc7d8c01ec445fe46a13dadeab7cff",
+          "sha256": "9cecd28e75d3fc9855c6aab850727cc90fe211749b5760ebffb2e199fa4067a5",
           "credit": "Original station pressure shells, thermal blankets, photovoltaic strings and inspection fixture.",
           "source": "Scene layer design asset"
         }
