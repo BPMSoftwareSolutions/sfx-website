@@ -19,11 +19,11 @@ This design proves the invariant those places are missing: **one scene contract,
 | A scene: the object types it uses; the things placed in it (on a holder, turned, sized, named, with what its card says and words printed on its faces); the links between things; the paths things move along; its time and the tracks on it (a move along a path, a go to a point, an action, a flow along links, a line said, a shot) and the opening camera. And the layers a scene may add: chapters, choices that branch its time, series with a readout and the rules they keep, camera views of its own | `data/scenes/<id>.json` | `contracts/scene.draft.schema.json` |
 | An ordered collection of scenes with a pinned teaching source | `data/collections.json` | `contracts/collections.draft.schema.json` |
 | An object type: its parts, its rig (joints and actions) and the faces a scene can print on | `data/objects/<id>.json`, or a catalog read where it is | `contracts/objects.draft.schema.json` |
+| An object type written as its recipe: what its parts compute (copies, pieces with parameters, moves, bars, paths, finishes by rule), put together when the layer loads | `data/objects/<name>.json` whose `$schema` names the recipes contract | `contracts/recipes.draft.schema.json` |
 | Retained artwork shared by scenes, with one PNG export per digest | `data/artwork.json` and `data/artwork/<sha256>.png` | `contracts/artwork.draft.schema.json` |
 | Retained sound effects shared by scenes, with one mono PCM WAV per digest | `data/sound.json` and `data/sound/<sha256>.wav` | `contracts/sound.draft.schema.json` |
 | What every scene's page shares: where the catalog is, the controls with their glyphs and which show a pressed state or need a layer, what a pick and an arrival play, how things turn and the camera follows, how the time is stepped and written, how dots shine, how many labels show, the sizes of what sits over the canvas, how faces print, how values are written, every word | `data/layer.json` | `contracts/layer.draft.schema.json` |
 | Every selector, class, attribute and custom property the runtime uses | `data/hooks.json` | `contracts/hooks.draft.schema.json` (the app's hooks definitions) |
-| How an episode of the business world is carried over: where it is read and every choice of how it is written as a scene | `data/carry/business-world.json` | `contracts/carry.draft.schema.json` |
 | The clips the scenes' lines are spoken in, and their list: made again from the data by `scripts/voice.mjs`, never committed | `voice/clips.json` and `voice/<name>.wav` | `contracts/voice.draft.schema.json` |
 | The brief a person wrote for a collection, when it is longer than a scene's source can carry (each scene keeps its own section verbatim) | `briefs/<name>.md` | prose; the check holds that only briefs sit there |
 
@@ -33,7 +33,7 @@ The catalog is read by reference: the layer's own types (`data/objects`), the Le
 
 ## Building a scene
 
-1. Write the object types the scene needs that the catalog lacks: one file each in `data/objects/`, parts and rig in the one grammar every Spatial object uses, and `run`, the action a pick and an arrival play.
+1. Write the object types the scene needs that the catalog lacks: one file each in `data/objects/`, parts and rig in the one grammar every Spatial object uses, and `run`, the action a pick and an arrival play. Where its parts are computed (a row of bolts, fins round a frame, a belt along a curve), write its recipe instead ([below](#objects-are-their-recipes)); no object is drawn by a script.
 2. Write the scene: `data/scenes/<id>.json`. That is all: the server shows it on the next request.
 3. Check it and look at it:
 
@@ -293,18 +293,12 @@ The business world's warehouse episode plays here as a scene of the same contrac
 
 On the story's own path it plays in 303.5 seconds, as the business world's does.
 
-It is carried over by `scripts/carry-business-world.mjs <episode-id>`. That moves an episode written under the business world's contracts onto this one, reading the business world's resolved page data where it lives, and its output is held to every check a scene is.
+It was carried over once from the business world's episode, and the scene is its data from then on (`data/scenes/warehouse-that-thinks.json`). It has grown as data since: ribbed steel walls, four window bays, its arrows and 13 sound effects. The carry tool and its profile were retired on 2026-11-28 (the owner: “We need to create foundational invariants that can replace these bespoke scripts”):
+- run again, it wrote the scene from the episode and erased everything the scene had gained;
+- the business world's other episode has no floor to carry;
+- the [consolidation plan](../learning-studio/Learning-Experience-Consolidation-and-Retirement-Plan.md) removes the business world and names the tool among what goes.
 
-Every choice of how the episode is written as a scene lives in its profile (`data/carry/business-world.json`), not in code:
-- the objects for the floor, places, signs and pedestals
-- how a sign prints
-- the words that label cards, links and the readout
-- what a whole-floor shot frames
-- the rules, the repair and the time
-
-The code only reads the business world's own format: where its plates and terraces stand, where its marks are, when its beats, lines, steps and moves start, and how fast people and machines go. The profile-driven tool writes the warehouse byte for byte as the first version did.
-
-It leaves the lesson's layers (conditions, the story's elements, the record a request is judged by, the debrief cards) and the editions (simulation, training, tabletop, film), each a layer to add the same way.
+A scene from another layer is written as scene data under this contract, by the agent loop or by hand.
 
 **What the layer's rules found.** The warehouse's counts fall after the decision, on every path the decision can take. Fulfilled orders, for one, go from 80 to 72 after “Assign another robot”, and packed goes from 92 to 90 whichever option is chosen. The beats after the branch carry tallies lower than every option leaves. The business world's checks and the Scene Builder's plan rules (`src/lib/learning-scene-world-plan.js`, `designs/learning-studio-scene-builder/world.mjs`) test each beat's tally alone. None follows a count along a path, though the composer's prompt says a count never goes down. Here the rule is data (`{"rising": "<series>"}`), checked on every path. The carry tool raises the three counts to the most an option left them, and prints each repair. The episode's own data is still wrong at its source.
 
@@ -447,12 +441,12 @@ The station and the arm are models whose bodies carry physical materials (base c
   - The grain keeps its size on any part, and moves with a part that turns or slides.
   - Its maps load once for the page, and only for the grains its parts wear.
 
-**Two objects first** (AGENTS.md rule 7): the coding station and the agent robot (`scripts/sovereignty-objects.mjs`).
+**Two objects first** (AGENTS.md rule 7): the coding station and the agent robot (`data/objects/sovereignty-sources.json`, a recipe since the generator that first wrote them was retired: [objects are their recipes](#objects-are-their-recipes)).
 - The neon edge strips became physical trims: machined aluminium, a gloss bezel, violet anodizing.
 - The desk is powder-coated, with a ceramic worktop and rubber keys. The robot has a ceramic shell, aluminium limbs, graphite joints and a gloss visor.
 - Only what really gives light still glows. The monitor is a dark editor screen that brightens as the typing runs; the robot's eyes are small lenses in dark rims; its badge, mouth and antenna tip are dimmed indicators.
 
-**Then the other seventeen.** The owner, 2026-11-28: “yes, do the other seventeen.” One rule dresses them (`dress()` in `scripts/sovereignty-objects.mjs`):
+**Then the other seventeen.** The owner, 2026-11-28: “yes, do the other seventeen.” One rule dresses them (the `station` dress in `data/objects/sovereignty-hub.json`, rules as data that each type names):
 - A part that names a finish keeps it.
 - A small lamp or bead that gives light keeps its glow, and so does every part of a light joint, since its value is how much light it gives.
 - Any other glowing part was the neon edge recipe, so it becomes a physical trim: bright aluminium for a pale tone, and anodizing in its own tone for the others.
@@ -478,7 +472,7 @@ The library gained gloss and matte in a part's own tone, and solar glass.
 
 The owner, 2026-11-28, on the sixteen moving props of the field guide's illustrated posters (the infographic layer's [In motion](../infographic-layer/README.md#in-motion-the-main-objects-redrawn-in-vectorcraft)): “make the props into 3D objects for the world scenes”.
 
-[Open them](http://127.0.0.1:4180/designs/scene-layer/scenes/field-guide-objects) (this layer's server, design data). Each prop becomes a type of this layer's catalog (`data/objects/field-guide.json`, written by `scripts/field-guide-objects.mjs`), in the one part and rig grammar, every part wearing one of the finishes and only what gives light glowing, its `run` acting out what its 2D prop's run does. The scene (`data/scenes/field-guide-objects.json`) stands each poster's objects on one side of the floor, facing out, and the camera holds each side in turn from outside it, eight seconds apiece, so nothing stands between the camera and what it holds.
+[Open them](http://127.0.0.1:4180/designs/scene-layer/scenes/field-guide-objects) (this layer's server, design data). Each prop becomes a type of this layer's catalog (`data/objects/field-guide.json` and its `-airport`, `-packing` and `-workshop` files, recipes: [objects are their recipes](#objects-are-their-recipes)), in the one part and rig grammar, every part wearing one of the finishes and only what gives light glowing, its `run` acting out what its 2D prop's run does. The scene (`data/scenes/field-guide-objects.json`) stands each poster's objects on one side of the floor, facing out, and the camera holds each side in turn from outside it, eight seconds apiece, so nothing stands between the camera and what it holds.
 
 | Side | Objects and their runs |
 |---|---|
@@ -491,7 +485,7 @@ The owner, 2026-11-28, on the sixteen moving props of the field guide's illustra
 
 **One piece for every scene: a face lights with its light joint.** A light joint showed only its parts; a face it carried stayed whole. Now a face on a light joint shows as much as the joint's value, art or print (`scripts/scene.js`; the contract's `joint.type` and `face.joint` say so), which is what lets a screen's layers light one by one.
 
-**How they were made.** The belt and the gate first, by hand, for the owner to try (AGENTS.md rule 7); the owner, 2026-11-28: “yes, do the other fourteen.” Three makers then modelled the scanner and camera, the packing station and the workshop at once from one brief, each in a draft file of its own and looking at its objects from several sides, while the six monitors were written here; the screens' pictures were drawn by the makers of their 2D props. Their generators stand whole in `scripts/field-guide-objects.mjs`, each in a function of its own, and the drafts are gone.
+**How they were made.** The belt and the gate first, by hand, for the owner to try (AGENTS.md rule 7); the owner, 2026-11-28: “yes, do the other fourteen.” Three makers then modelled the scanner and camera, the packing station and the workshop at once from one brief, each in a draft file of its own and looking at its objects from several sides, while the six monitors were written here; the screens' pictures were drawn by the makers of their 2D props. Their generators stood whole in one script until 2026-11-28, when each moved onto recipes type for type (the monitors one piece with parameters, the bags one rider) and the script was retired. The drafts are gone.
 
 **What it costs:** 177 KB of object types for the sixteen and 6.7 KB of scene. The screens' 35 picture layers are 873 KB in the infographic layer's catalog, loaded once by digest. No models. There are no estate reads or runs.
 
@@ -499,27 +493,19 @@ The owner, 2026-11-28, on the sixteen moving props of the field guide's illustra
 
 The owner, 2026-11-28, with the field guide's poster *AI Techniques: six ways to reason about a delayed bag*: “Now, let's build out the realistic 3D world scene”.
 
-[Open the world](http://127.0.0.1:4180/designs/scene-layer/scenes/delayed-bag-world) (this layer's server, design data). `data/scenes/delayed-bag-world.json` is the poster as a night-time baggage hall, data only, standing the field guide's objects where the poster has them:
+[Open the baggage hall](http://127.0.0.1:4180/designs/scene-layer/scenes/delayed-bag-world) on the local scene design server. The interactive scene and the revised film read the same shots, case movements, captions and equipment states from `data/scenes/delayed-bag-world.json`.
 
-| The poster's | In the world |
-|---|---|
-| The terminal behind the title, the airliner on the apron | `fg-window-wall` across the back, open to `fg-apron` (its taxiway, edge lights and floodlight masts) and `fg-airliner` parked on it, its beacon flashing; `fg-hall-columns` down both sides; `fg-hall-floor`, dark concrete with yellow walkway lines and guide lights |
-| The winding cyan belt with its bags | `fg-winding-belt`, an S from the back wall to the front, lit along its rails; the delayed bag (`fg-delayed-bag`) and five others (`fg-bag-olive`, `-steel`, `-graphite`) riding it |
-| Search and Logic, at the back | the route monitor over its roller belt; the rules monitor beside a scanner arch |
-| Probability and Classification, in the middle | the probability monitor beside the scanner whose magenta beam reads the bag; the x-ray monitor beside another |
-| Neural networks and Language models, at the front | the security camera and the detection monitor over a belt; the tracking monitor over a belt, and the lit post |
+The yellow case carries tag 417. It leaves induction, passes the routing photo-eye and the automatic tag reader, enters the inspection camera’s field and rolls onto the accumulation conveyor. The other cases enter behind it or queue ahead of it. Each travels the named ways of the same conveyor at the line speed. The tag read lands at 21:42 against a 21:39 cutoff in this staged incident. The final tracking display tells the passenger where the bag was seen and that loading is pending.
 
-**Eight chapters, 80 seconds.** The hall, then one chapter for each technique, in the poster's own words, and the hall again. The delayed bag rides the belt and stops between each pair of stations; while it waits, the camera holds each station in turn and the technique acts on it (the route lights to the plane, the rules are checked, the scanner's beam flares and the likely spot moves, the x-ray sweeps, the camera pans and the brackets lock on the bag, the reply is drafted from the record). Then it rides to the front.
+The six techniques act on different evidence. Search compares routes, logic removes the closed gate, probability updates the likely lane after the read, classification marks the missed cutoff, the camera detects a suitcase and the language model drafts the update from the record. The camera frames fixed equipment at each step, with the entry and exit of each working area in view. A moving bag cannot change the shot’s magnification.
 
-**The belt carries the bags by name.** The belt's centreline is an S computed in `scripts/field-guide-objects.mjs`, its parts laid along it, and its type declares the line as ways: `whole`, and `leg-1` to `leg-4` between the places the bag stops. The scene moves each bag along a leg by its name, never by coordinates. Bags do not overtake on a belt, so the others wait a stop ahead of the delayed bag (or behind it) and move a leg when it does; one ahead reaches the front and is taken off (it fades), and two come in behind.
+The shell combines structural bays, trusses, worklights, conduit, textured concrete and a blue-hour terminal beyond the modeled apron. The conveyor, readers, camera, cases and staging dollies are modeled objects. The monitors use the field guide’s VectorCraft artwork. PhotoCraft crossing markings and the two original ImageGen surfaces are retained in the scene artwork catalog.
 
-**The hall** was modelled alongside by one maker and stands whole in the same generator. Its side columns are a type of their own, one row a side, so the wall's box is the wall's and nothing in the hall stands inside it (the check holds every pair of things apart).
+Render the eight-chapter design edition from the repository root. FilmCraft speaks the scene’s narration. The producer delivers the movie, timed subtitles, shot sheet and receipt together.
 
-**What this design draws.** The world plays the poster's story; no readout counts anything, so it stands no situation's run. A world of a situation would stand the run of its model ([the rule](../../docs/contract-driven-spatial.md#a-scene-of-a-situation-stands-the-situations-counts)): many bags and their real routes, scans and delays.
-
-**What it costs:** the hall and belt add 80 KB of types (the belt 63 KB, its segments computed); the scene is 14 KB; the screens' pictures are already cached by digest. No models. There are no estate reads or runs.
-
-**Its film.** The owner, 2026-11-28: “Let's use our video production capabilities and create a video out of this”. `scripts/video/productions/delayed-bag.json` films it (`full-film`: 2560 × 1440, spoken, with captions), its narration the poster's own words, each technique named before its line. The direction follows [a film shows its world wide as well as close](../../scripts/video/README.md#a-film-shows-its-world-wide-as-well-as-close): it opens high and wide with a slow orbit, each chapter pushes in from wide to its station's machine, holds on the monitor face-on while it acts, and pulls back, the transits follow the bag between the pairs, and it closes wide. Three views were added for it: `high`, and `face-left` and `face-right`, which look at each side's monitors square on from 28° above (a lower view put the scanner arch in front of the probability monitor; the scout showed it).
+```sh
+node scripts/video/produce.mjs render designs/ai-evolution-films/productions/delayed-bag.json --edition full-film
+```
 
 ## Great Lakes Motorworks' objects, in 3D
 
@@ -539,15 +525,54 @@ The three people stand on the walking engineer's body plan (`data/objects/approv
 
 **The craft is the finishes.** Eighteen finishes join the library as data (`data/layer.json` `solid.finishes`): the motor's teal enamel, safety yellow, machined steel, electrical steel, enamelled copper, rough-sawn timber, violet sling webbing, navy workwear, reflective tape, work gloves, boot leather, skin, raw cast iron, the press's grey-green enamel, the lathe's light-grey cabinet, shop-cart blue, tinted glass and orange test-lead insulation. Timber needed a grain of its own, so `scripts/finishes.mjs` makes a fifth one, `timber` (coarse fibres one way with open checks between them), from its seed like the other four, which come out byte for byte as before. MaterialCraft holds only atomic nodes (noise, warp, blur, normal), so a timber graph would be assembled from scratch; the grain table is the mechanism this layer already has.
 
-**Glass is drawn at its edge.** The engine draws no see-through surface, so a window whose inside must show (the test cell's front, the lathe's door windows) is open, its tinted glass drawn as a thin edge round it; glass with nothing to show behind it (the cell's back and sides) is a tinted pane.
+**A finish can be glass.** The owner, 2026-11-28: “address these gaps … Glass isn't see-through”. The engine already drew a model's own glass (a glTF material's transmission): after everything opaque, over a copy of the frame so far, bending what shows through by its index, frosting it by its roughness, tinting it, reflecting the sky and the key light at a glance, its shadow lighter. A finish could not say it was glass, so a window had to be left open. Now a finish carries `transmission` and `ior` (`contracts/layer.draft.schema.json`, read by `scripts/solid-engine.js`), and any part of the grammar wearing it is glass, drawn the same way. Two join the library as data: `tinted-glass` (grey-blue) and `clear-glass`. The test cell is glazed all round, with a glass front door; the lathe's door windows show the chuck; the lantern's clear globe shows its bulb lighting inside.
 
-**What stands in the crane bay stands on the crane.** The stator stand, the winding technician and the rigger stand `on` the crane, within its box, so the room each thing keeps (`scripts/layer.mjs` `spaceOf`) does not count them as standing in the bay's columns. The stator stands clear of the spot where the hook lowers the rotor, so the run never passes one through the other.
+**People walk the floor to their work.** The owner, 2026-11-28: “make the people walk across the floor”. A person's `walk` swings its legs and arms in place; the scene moves them with `go` tracks (to a point, at a speed, playing `walk`, then turning to face their work) and plays their `run` once when they arrive. Each speed is the stride's: a 1.2 s cycle of two 0.64 m steps, about 1.05 m a second, so the feet do not slide. The thermal technician crosses the shop from the test cell to the crated motor, reads its heat while it runs on test and walks back; the rigger walks in under the rotor as the crane brings it over, steadies it while it is lowered and walks out; the winding technician comes over from the parts cart, laces the stator and returns. Each walk falls in the shot that shows that person, and every route ends where it began, so the loop closes. The stator stand stands `on` the crane, within its box, so the room each thing keeps (`scripts/layer.mjs` `spaceOf`) does not count it as standing in the bay's columns; the people's homes stand clear of the crane's footprint.
 
 **What a rope does when the hook lowers.** A part cannot stretch along one axis alone (a scale joint grows across a plane), so each rope fall is as long as the hook's whole drop. At home its top runs up inside the hoist's drum and the girder, and as the hook lowers, the falls slide down with it.
 
 **How they were made.** The crated motor and the crane first, for the owner to try (AGENTS.md rule 7); the owner, 2026-11-28: “yes, do the rest of the 3D objects”. Four makers then drew the winding bay, the test bay, the machines and the people at once from one brief, each in a draft of its own, importing the generator's part helpers (it exports `P`, `J`, `mix`, `rod` and `link`) and looking at its objects rendered. Their generators stand whole in `scripts/motorworks-objects.mjs`, each object in a function of its own and each maker's helpers in a block of its own, and the drafts are gone.
 
 **What it costs:** 794 KB of object types for the seventeen (56 to 530 parts; the stator stand's laced windings are the most) and 7 KB of scene; a scene loads only the types it names. The timber grain is 79 KB (its normal and finish maps), loaded once by digest and only by a page whose parts wear it. No models. There are no estate reads or runs.
+
+## Objects are their recipes
+
+The owner, 2026-11-28, on the scripts that wrote the motor shop's, the sovereignty world's and the field guide's objects: “We need to create foundational invariants that can replace these bespoke scripts.” And: “The foundational invariants need to be driven by JSON contract/schemas so that new objects, scenes, videos, and content doesn't require bespoke code implementation.”
+
+Each of those worlds had a generator: JavaScript that computed what an object's parts are and wrote the types out as a file. Examples are the motor's 26 cooling fins, a shield's ribs, a gate leaf turned on its hinge, a chain's links, a belt laid along a curve and the finish each part wears by its colour. Every new object meant more code, and a model, which writes JSON and never code, could not make one. Now an object whose parts are computed is written as its **recipe**: a file of `data/objects` whose `$schema` names `contracts/recipes.draft.schema.json`. `scripts/recipes.mjs` puts it together when the layer loads (`scripts/layer.mjs`, the same loader every catalog source goes through). The type is held to the type contract and the rig rules like every type, and nothing is written for it.
+
+**What a recipe says, as data** (the contract owns every member; the expander's header says it in a page):
+
+| | What it is | Where a generator had code |
+|---|---|---|
+| Values | a number; `"=<formula>"` (the workspace layer's arithmetic, `src/lib/workspace/math.js`, with `{pi}`); `"@name"`; `"~words {name}"`; named in `let`, in order | constants and arithmetic |
+| `each` | a copy for each value of a list, a count, a range, or a seeded random scatter; `when` keeps some | `for` loops, `map`, a seeded `rnd()` |
+| `piece` | parts, joints or a whole type written once with parameters (`takes`), used by name from any recipe file | helper functions (a roller belt, a suitcase, a monitor, a person's figure) |
+| moves | parts written from a point (`offset`), turned about an axis (`turn`, about a point or the point they are written from, in order), two axes swapped (`swap`), repeats laid out (`expand`); `orient: false` keeps a part's own turn | `turnedY`, `tiltX`, a head's or a console's frame, bolts set round a flange |
+| `rod`, `rods`, `arc` | a bar between two points; bars through points; points along an arc | `rod()`, `link()`, a gooseneck |
+| `paths`, `along`, `way` | a Catmull-Rom curve sampled along its length, parts laid along each stretch in its frame, ways along it between the points it passes | the winding belt's line and legs |
+| key tables | `{ "joints": [...], "rows": [[at, ...], ...] }` | `keys()` |
+| `dress` | finish rules by a part's mesh, colour, glow and size; a dress set is used by name; light joints keep their light | `dress()` |
+| `precision` | the places each kind of a part's numbers keeps | each maker's `round()` |
+
+There is no trigonometry in a formula. Angles are moves: a part written at a radius and turned stands at the angle. Where a recipe needs a cosine or sine as a number, a named `point` turned about an axis gives it exactly.
+
+**Moved number for number.** A generator's output moved onto recipes only when every type came out the same: every part in its place and order, every number to a billionth. The tool `node designs/scene-layer/scripts/recipes.mjs --against <types.json>` compares them; a ball with three equal radii may differ in its turn, which shows nothing. The generators were then deleted:
+
+| Generator | Recipe files | Types |
+|---|---|---|
+| `scripts/sovereignty-objects.mjs` | `sovereignty-hub.json` (with the `station` dress), `sovereignty-sources.json`, `sovereignty-signals.json` | 17 |
+| `scripts/field-guide-objects.mjs` | `field-guide.json` (the shared roller belt, rail lights, suitcase and its halves, bag tag, gate pieces and the monitor), `field-guide-airport.json`, `-packing`, `-workshop`, `-hall`, `-belt` | 27 |
+
+Where a maker needed a construct the grammar lacked, it was added once, for every object:
+- `orient`: parts set round a circle that keep their own turn;
+- seeded `random` copies: a tool cart's loose screws;
+- `running` totals: a barcode's bars laid side by side;
+- a part's own `precision`: a view cone's tilt kept as computed.
+
+An object counts as a node only when every member it has is one of that node's, so an action called `point` stays an action.
+
+**What it costs.** The expander has no dependency beyond the workspace layer's formula evaluator, already the layer's. Putting the 44 types together takes 240 to 420 ms when the layer loads (`scripts/layer.mjs`, the same 257 KB of types as before). The recipe files are 254 KB, against 572 KB of the generators' output. A scene page carries only the types it stands, as it did. There are no estate reads or runs.
 
 ## What promotion moves
 

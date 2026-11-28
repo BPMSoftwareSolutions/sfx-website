@@ -301,11 +301,12 @@ class SolidSpatialEngine extends Base {
 			}).catch((err) => console.error('solid engine: grain', name, err));
 		}
 	}
-	/* A finish as the light reads it, by its name: its colour (null: the part's), metal, roughness, its grain and the scale it lays it at. */
+	/* A finish as the light reads it, by its name: its colour (null: the part's), metal, roughness, glass (its transmission and index), its grain and
+	 * the scale it lays it at. */
 	finishOf(name) {
 		if (this.finishes.has(name)) return this.finishes.get(name);
 		const f = this.solidLight && this.solidLight.finishes && this.solidLight.finishes.list[name];
-		const out = f ? { base: ONE, alpha: 1, metallic: f.metallic, roughness: f.roughness, transmission: 0, ior: 1.5, tint: null, color: f.color ? hex(f.color) : null, grain: f.grain, tile: f.tile, normalScale: f.relief == null ? 1 : f.relief } : null;
+		const out = f ? { base: ONE, alpha: 1, metallic: f.metallic, roughness: f.roughness, transmission: f.transmission || 0, ior: f.ior || 1.5, tint: null, color: f.color ? hex(f.color) : null, grain: f.grain, tile: f.tile, normalScale: f.relief == null ? 1 : f.relief } : null;
 		this.finishes.set(name, out);
 		return out;
 	}

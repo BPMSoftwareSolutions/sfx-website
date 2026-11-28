@@ -14,7 +14,7 @@ The owner, 2026-11-28, with the nine chapters of the infographic layer's *Artifi
 | The example stills: each rendered on a look-development set through a camera with a lens, an aperture and a focus point, or scouted from a production, or derived from another still; with an era grade or the scope matte | `data/stills.json` | `contracts/stills.draft.schema.json` |
 | What was made: each still's JPEG by SHA-256, its size, and the digest of everything it was made from | `data/made.json`, `stills/<sha256>.jpg` | `contracts/made.draft.schema.json` |
 | The review pages' own words | `data/page.json` | `contracts/page.draft.schema.json` |
-| The one production kept: today's engine filming the delayed-bag world, for the comparison | `productions/engine-today.json` | `contracts/video/production.schema.json` |
+| The camera comparison and the narrated transfer-line film, each reading the delayed-bag scene | `productions/engine-today.json`, `productions/delayed-bag.json` | `contracts/video/production.schema.json` |
 
 ## The nine films
 

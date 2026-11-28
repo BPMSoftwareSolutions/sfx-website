@@ -52,6 +52,7 @@
         "anodized": { "label": "Anodized, in the part's tone", "metallic": 0.5, "roughness": 0.4, "grain": "brushed", "tile": 0.25 },
         "enamel": { "label": "Enamel, in the part's tone", "metallic": 0.08, "roughness": 0.52, "grain": "paint", "tile": 0.6 },
         "bezel": { "label": "Gloss black bezel", "color": "#15181B", "metallic": 0.1, "roughness": 0.28, "grain": "paint", "tile": 0.6 },
+        "molded-polycarbonate": { "label": "Molded suitcase shell", "metallic": 0.04, "roughness": 0.38, "grain": "paint", "tile": 0.16, "relief": 0.024 },
         "gloss": { "label": "Gloss, in the part's tone", "metallic": 0.1, "roughness": 0.25, "grain": "paint", "tile": 0.6 },
         "matte": { "label": "Matte, in the part's tone", "metallic": 0, "roughness": 0.92, "grain": "rubber", "tile": 0.15 },
         "solar-glass": { "label": "Solar cells under glass", "color": "#1B2A45", "metallic": 0.3, "roughness": 0.22, "grain": "paint", "tile": 0.3 },
@@ -71,7 +72,8 @@
         "press-enamel": { "label": "Machine enamel, grey-green", "color": "#5F6E66", "metallic": 0.12, "roughness": 0.45, "grain": "paint", "tile": 0.6 },
         "machine-cabinet": { "label": "Machine cabinet, light grey", "color": "#BFC3C0", "metallic": 0.15, "roughness": 0.45, "grain": "paint", "tile": 0.6 },
         "shop-blue": { "label": "Shop cart blue powder coat", "color": "#253B66", "metallic": 0.15, "roughness": 0.55, "grain": "paint", "tile": 0.6 },
-        "tinted-glass": { "label": "Tinted glass", "color": "#1A2430", "metallic": 0.4, "roughness": 0.08, "grain": "paint", "tile": 0.6 },
+        "tinted-glass": { "label": "Tinted glass", "color": "#9DB2C0", "metallic": 0, "roughness": 0.04, "grain": "paint", "tile": 0.6, "relief": 0.15, "transmission": 1, "ior": 1.5 },
+        "clear-glass": { "label": "Clear glass", "color": "#E4EEF2", "metallic": 0, "roughness": 0.02, "grain": "paint", "tile": 0.6, "relief": 0.1, "transmission": 1, "ior": 1.5 },
         "cable-orange": { "label": "Orange test-lead insulation", "color": "#D2601F", "metallic": 0.05, "roughness": 0.55, "grain": "rubber", "tile": 0.15 }
       }
     },

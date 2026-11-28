@@ -1,0 +1,152 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "lighting": {
+  "direction": [
+   -2,
+   1.6,
+   1.6
+  ],
+  "ambient": 0.36,
+  "diffuse": 0.72,
+  "exposure": 1.22,
+  "shadow": {
+   "size": 2048,
+   "softness": 0,
+   "bias": 0.0008,
+   "strength": 0.7
+  },
+  "fill": {
+   "direction": [
+    0.4,
+    0.45,
+    1
+   ],
+   "color": "#e2e9f1",
+   "intensity": 1.15
+  }
+ },
+ "background": "#030409",
+ "id": "mw-draft-people",
+ "title": "Draft: the night shift's people in solids",
+ "about": "The three people of the motor shop alone on the studio floor, in SolidCraft solids, each acting out its run, walk, talk and point, seen from several sides and close up.",
+ "source": {
+  "description": "The cut-outs winding-technician, rotor-rigger and thermal-technician of the infographic layer, and the illustration Night Shift at Great Lakes Motorworks."
+ },
+ "objects": [
+  "studio-floor",
+  "mw-winding-technician"
+ ],
+ "views": [
+  {
+   "id": "front",
+   "tilt": 88,
+   "azimuth": 0
+  },
+  {
+   "id": "left",
+   "tilt": 84,
+   "azimuth": -55
+  },
+  {
+   "id": "right",
+   "tilt": 84,
+   "azimuth": 55
+  },
+  {
+   "id": "back",
+   "tilt": 86,
+   "azimuth": 180
+  },
+  {
+   "id": "high",
+   "tilt": 60,
+   "azimuth": 20
+  }
+ ],
+ "things": [
+  {
+   "id": "floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true
+  },
+  {
+   "id": "winder",
+   "object": "mw-winding-technician",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "label": "mw-winding-technician",
+   "facing": 0
+  }
+ ],
+ "time": {
+  "seconds": 20,
+  "loop": true,
+  "autoplay": true
+ },
+ "tracks": [
+  {
+   "shot": [
+    "winder"
+   ],
+   "view": "front",
+   "start": 0,
+   "fixed": true,
+   "seconds": 5,
+   "glide": 1,
+   "orbit": 2
+  },
+  {
+   "shot": [
+    "winder"
+   ],
+   "view": "left",
+   "start": 5,
+   "fixed": true,
+   "seconds": 5,
+   "glide": 1,
+   "orbit": 2
+  },
+  {
+   "shot": [
+    "winder"
+   ],
+   "view": "right",
+   "start": 10,
+   "fixed": true,
+   "seconds": 5,
+   "glide": 1,
+   "orbit": 2
+  },
+  {
+   "shot": [
+    "winder"
+   ],
+   "view": "back",
+   "start": 15,
+   "fixed": true,
+   "seconds": 5,
+   "glide": 1,
+   "orbit": 2
+  },
+  {
+   "act": "winder",
+   "action": "run",
+   "start": 0.4,
+   "repeat": "loop"
+  }
+ ],
+ "camera": {
+  "view": "front",
+  "frame": [
+   "winder"
+  ]
+ }
+}

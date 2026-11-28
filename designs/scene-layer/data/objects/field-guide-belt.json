@@ -1,0 +1,875 @@
+{
+ "$schema": "../../contracts/recipes.draft.schema.json",
+ "about": "The delayed-bag world's belt and what rides it (data/scenes/delayed-bag-world.json): the winding slat belt from the back wall to the front through every station, the delayed bag and the other bags, and the lit post by the reply station.",
+ "precision": {
+  "at": 4,
+  "size": 4,
+  "rotate": 4,
+  "step": 4
+ },
+ "types": {
+  "fg-winding-belt": {
+   "let": {
+    "top": 0.76
+   },
+   "paths": {
+    "belt": {
+     "through": [
+      [
+       0.6,
+       -12
+      ],
+      [
+       1.2,
+       -9.4
+      ],
+      [
+       0.2,
+       -6.6
+      ],
+      [
+       -1.6,
+       -4
+      ],
+      [
+       -1.8,
+       -1.5
+      ],
+      [
+       -0.3,
+       0.6
+      ],
+      [
+       1.6,
+       2.6
+      ],
+      [
+       1.4,
+       4.8
+      ],
+      [
+       -0.2,
+       6.6
+      ],
+      [
+       -0.9,
+       9.2
+      ],
+      [
+       0,
+       12.4
+      ]
+     ],
+     "curve": "catmull-rom",
+     "samples": 40,
+     "step": 0.4
+    }
+   },
+   "label": "Winding baggage belt",
+   "meaning": "A slat conveyor on bolted trestles with rubber treads, stainless guides and photo-eye indicators. Its four connected ways carry bags through the hall.",
+   "labelHeight": 1.2,
+   "parts": [
+    {
+     "along": "belt",
+     "skip": "={len} < 0.05",
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        0.58,
+        0
+       ],
+       "size": [
+        "={len} + 0.15",
+        0.29,
+        1.1
+       ],
+       "color": "slate",
+       "finish": "brushed-housing"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "={top} - 0.025",
+        0
+       ],
+       "size": [
+        "={len} + 0.08",
+        0.05,
+        1.04
+       ],
+       "color": "dark",
+       "finish": "gasket"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "={top} + 0.001",
+        0
+       ],
+       "size": [
+        0.014,
+        0.005,
+        1.02
+       ],
+       "color": "slate",
+       "finish": "powder-coat"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "@top",
+        0.58
+       ],
+       "size": [
+        "={len} + 0.2",
+        0.16,
+        0.06
+       ],
+       "color": "metal",
+       "finish": "machined-aluminium"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "@top",
+        -0.58
+       ],
+       "size": [
+        "={len} + 0.2",
+        0.16,
+        0.06
+       ],
+       "color": "metal",
+       "finish": "machined-aluminium"
+      },
+      {
+       "when": "={i} % 5 == 0",
+       "do": [
+        {
+         "each": {
+          "side": [
+           -0.44,
+           0.44
+          ]
+         },
+         "do": [
+          {
+           "mesh": "box",
+           "at": [
+            0,
+            0.03,
+            "@side"
+           ],
+           "size": [
+            0.22,
+            0.06,
+            0.17
+           ],
+           "color": "shadow",
+           "finish": "gasket"
+          },
+          {
+           "mesh": "box",
+           "at": [
+            0,
+            0.25,
+            "@side"
+           ],
+           "size": [
+            0.09,
+            0.44,
+            0.09
+           ],
+           "color": "metal",
+           "finish": "machined-aluminium"
+          }
+         ]
+        },
+        {
+         "mesh": "box",
+         "at": [
+          0,
+          0.21,
+          0
+         ],
+         "size": [
+          0.06,
+          0.055,
+          0.9
+         ],
+         "color": "slate",
+         "finish": "graphite-alloy"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ways": [
+    {
+     "way": {
+      "path": "belt",
+      "from": "start",
+      "to": "end",
+      "every": 3,
+      "y": "@top"
+     },
+     "id": "whole",
+     "label": "The whole belt"
+    },
+    {
+     "way": {
+      "path": "belt",
+      "from": "start",
+      "to": 2,
+      "every": 3,
+      "y": "@top"
+     },
+     "id": "leg-1",
+     "label": "Leg 1"
+    },
+    {
+     "way": {
+      "path": "belt",
+      "from": 2,
+      "to": 5,
+      "every": 3,
+      "y": "@top"
+     },
+     "id": "leg-2",
+     "label": "Leg 2"
+    },
+    {
+     "way": {
+      "path": "belt",
+      "from": 5,
+      "to": 8,
+      "every": 3,
+      "y": "@top"
+     },
+     "id": "leg-3",
+     "label": "Leg 3"
+    },
+    {
+     "way": {
+      "path": "belt",
+      "from": 8,
+      "to": "end",
+      "every": 3,
+      "y": "@top"
+     },
+     "id": "leg-4",
+     "label": "Leg 4"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "lit",
+      "label": "Photo-eye indicators",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "along": "belt",
+        "skip": "={len} < 0.05",
+        "do": [
+         {
+          "when": "={i} % 12 == 0",
+          "do": [
+           {
+            "mesh": "box",
+            "at": [
+             0,
+             0.81,
+             -0.586
+            ],
+            "size": [
+             0.085,
+             0.028,
+             0.066
+            ],
+            "color": "ok",
+            "glow": 0.55
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The photo eyes report belt motion",
+      "seconds": 2,
+      "keys": {
+       "joints": [
+        "lit"
+       ],
+       "rows": [
+        [
+         0,
+         1
+        ],
+        [
+         0.25,
+         0.65
+        ],
+        [
+         0.45,
+         1
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "surface": true
+  },
+  "fg-delayed-bag": {
+   "piece": "field-guide-belt-rider",
+   "with": {
+    "label": "The delayed bag",
+    "meaning": "The yellow hard-shell suitcase the poster follows, its bag tag on the handle: the delayed bag every technique reasons about.",
+    "tagged": 1,
+    "keys": {
+     "joints": [
+      "rock",
+      "swing"
+     ],
+     "rows": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0.2,
+       1.5,
+       6
+      ],
+      [
+       0.4,
+       -1,
+       -4
+      ],
+      [
+       0.65,
+       1.2,
+       5
+      ],
+      [
+       0.85,
+       -0.5,
+       -2
+      ],
+      [
+       1,
+       0,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "fg-bag-olive": {
+   "piece": "field-guide-belt-rider",
+   "with": {
+    "label": "Olive suitcase",
+    "meaning": "An olive hard-shell suitcase riding the belt with the others.",
+    "body": {
+     "mix": [
+      "gold",
+      "slate",
+      0.55
+     ]
+    },
+    "finish": "enamel",
+    "rib": {
+     "mix": [
+      "gold",
+      "dark",
+      0.55
+     ]
+    },
+    "keys": {
+     "joints": [
+      "rock"
+     ],
+     "rows": [
+      [
+       0,
+       0
+      ],
+      [
+       0.2,
+       1.5
+      ],
+      [
+       0.4,
+       -1
+      ],
+      [
+       0.65,
+       1.2
+      ],
+      [
+       0.85,
+       -0.5
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "fg-bag-steel": {
+   "piece": "field-guide-belt-rider",
+   "with": {
+    "label": "Steel suitcase",
+    "meaning": "A brushed-steel hard-shell suitcase riding the belt with the others.",
+    "body": "metal",
+    "finish": "machined-aluminium",
+    "rib": {
+     "mix": [
+      "metal",
+      "dark",
+      0.3
+     ]
+    },
+    "keys": {
+     "joints": [
+      "rock"
+     ],
+     "rows": [
+      [
+       0,
+       0
+      ],
+      [
+       0.2,
+       1.5
+      ],
+      [
+       0.4,
+       -1
+      ],
+      [
+       0.65,
+       1.2
+      ],
+      [
+       0.85,
+       -0.5
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "fg-bag-graphite": {
+   "piece": "field-guide-belt-rider",
+   "with": {
+    "label": "Graphite suitcase",
+    "meaning": "A graphite hard-shell suitcase riding the belt with the others.",
+    "body": "slate",
+    "finish": "graphite-alloy",
+    "rib": {
+     "mix": [
+      "slate",
+      "dark",
+      0.4
+     ]
+    },
+    "keys": {
+     "joints": [
+      "rock"
+     ],
+     "rows": [
+      [
+       0,
+       0
+      ],
+      [
+       0.2,
+       1.5
+      ],
+      [
+       0.4,
+       -1
+      ],
+      [
+       0.65,
+       1.2
+      ],
+      [
+       0.85,
+       -0.5
+      ],
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "fg-lit-post": {
+   "label": "Lit equipment post",
+   "meaning": "A brushed steel equipment post by the belt, its amber light strip lit and a yellow safety rail on its top.",
+   "labelHeight": 1.9,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.03,
+      0
+     ],
+     "size": [
+      0.62,
+      0.06,
+      0.5
+     ],
+     "color": "shadow",
+     "finish": "gasket"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.72,
+      0
+     ],
+     "size": [
+      0.56,
+      1.32,
+      0.44
+     ],
+     "color": "metal",
+     "finish": "brushed-housing"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.4,
+      0
+     ],
+     "size": [
+      0.6,
+      0.05,
+      0.48
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.28,
+      0.72,
+      0
+     ],
+     "size": [
+      0.012,
+      1.3,
+      0.44
+     ],
+     "color": "dark",
+     "finish": "gasket"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.26,
+      1.62,
+      -0.2
+     ],
+     "size": [
+      0.025,
+      0.4,
+      0.025
+     ],
+     "color": "gold",
+     "finish": "enamel",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.52,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.26,
+      1.62,
+      0.2
+     ],
+     "size": [
+      0.025,
+      0.4,
+      0.025
+     ],
+     "color": "gold",
+     "finish": "enamel",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0.52,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.82,
+      -0.2
+     ],
+     "size": [
+      0.58,
+      0.05,
+      0.05
+     ],
+     "color": "gold",
+     "finish": "enamel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.82,
+      0.2
+     ],
+     "size": [
+      0.58,
+      0.05,
+      0.05
+     ],
+     "color": "gold",
+     "finish": "enamel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.26,
+      1.82,
+      0
+     ],
+     "size": [
+      0.05,
+      0.05,
+      0.4
+     ],
+     "color": "gold",
+     "finish": "enamel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.26,
+      1.82,
+      0
+     ],
+     "size": [
+      0.05,
+      0.05,
+      0.4
+     ],
+     "color": "gold",
+     "finish": "enamel"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "lamp",
+      "label": "The amber strip",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         1.12,
+         0.225
+        ],
+        "size": [
+         0.34,
+         0.06,
+         0.012
+        ],
+        "color": "warn",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Its amber strip pulses",
+      "seconds": 1.6,
+      "keys": {
+       "joints": [
+        "lamp"
+       ],
+       "rows": [
+        [
+         0,
+         1
+        ],
+        [
+         0.3,
+         0.35
+        ],
+        [
+         0.6,
+         1
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "pieces": {
+  "field-guide-belt-rider": {
+   "says": "A bag that rides the belt, a whole type: it rocks on its wheels as it goes over the rollers (its run plays while it moves), its tag swinging when it has one.",
+   "takes": {
+    "label": "",
+    "meaning": "",
+    "body": "gold",
+    "rib": {
+     "mix": [
+      "gold",
+      "dark",
+      0.22
+     ]
+    },
+    "finish": "gloss",
+    "tagged": 0,
+    "keys": null
+   },
+   "is": {
+    "label": "@label",
+    "meaning": "@meaning",
+    "labelHeight": 1.05,
+    "parts": [
+     {
+      "piece": "suitcase-wheels"
+     },
+     {
+      "mesh": "box",
+      "at": [
+       0,
+       0.05,
+       0
+      ],
+      "size": [
+       0.6,
+       0.04,
+       0.22
+      ],
+      "color": "dark",
+      "finish": "gasket"
+     }
+    ],
+    "rig": {
+     "joints": [
+      {
+       "id": "rock",
+       "label": "It rocks over the rollers",
+       "type": "revolute",
+       "axis": "z",
+       "at": [
+        0,
+        0.07,
+        0
+       ],
+       "min": -3,
+       "max": 3,
+       "home": 0,
+       "parts": [
+        {
+         "piece": "suitcase-shell",
+         "with": {
+          "body": "@body",
+          "rib": "@rib",
+          "finish": "@finish"
+         }
+        }
+       ]
+      },
+      {
+       "when": "@tagged",
+       "do": [
+        {
+         "id": "swing",
+         "label": "The tag swings from the handle",
+         "type": "revolute",
+         "parent": "rock",
+         "axis": "z",
+         "at": [
+          0.15,
+          0.71,
+          0.19
+         ],
+         "min": -20,
+         "max": 20,
+         "home": 0,
+         "parts": [
+          {
+           "piece": "bag-tag",
+           "with": {
+            "y0": 0
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "actions": {
+      "run": {
+       "label": "Rocks over the rollers",
+       "seconds": 1.2,
+       "keys": "@keys"
+      }
+     }
+    }
+   }
+  }
+ }
+}

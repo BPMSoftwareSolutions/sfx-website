@@ -11,7 +11,8 @@
  *     a value named in scope; "~text {name}", words with values set in. A member of a named value is named after it: {run-top}, {ball-y} (x, y and z
  *     for a list's first three), {rows-2}. A member whose value is null is left out.
  *   - let: named values, in order, each able to name those before it (a file's, a type's, a piece's, a copy's).
- *   - in any list: { each, let?, when?, do } a copy of `do` for each value (a list, { in, index }, { count }, { from, to, step }; several names: every
+ *   - in any list: { each, let?, when?, do } a copy of `do` for each value (a list, { in, index }, { count }, { from, to, step }, or { random, skip?,
+ *     count, draws }: for each of count copies, draws numbers from 0 up to 1 of the seeded sequence random, after skip draws; several names: every
  *     combination, the first outermost; a list of objects: one copy each); { when, do, else? }; { piece, with? } a piece's parts, its parameters given;
  *     { expand?, swap?, offset?, turn?, orient?, do } the parts of `do` moved: each repeat laid out as parts, two axes swapped, written from a point,
  *     turned about an axis (about a point it names, else about the point they are written from; a list of turns, in order), turning with it unless
@@ -23,14 +24,17 @@
  *   - pieces: parts, joints or a whole type written once with parameters (takes), used by name from any recipe file.
  *   - dresses: rules that give parts the finish of their colour, used by name; a type's own rules first, then the set's; the parts of a light joint,
  *     and of the joints the type names lit, keep their light.
- *   - precision: the places each kind of number a part is written with keeps (at, size, rotate, the step of a repeat); absent: as computed.
+ *   - precision: the places each kind of number a part is written with keeps (at, size, rotate, the step of a repeat); absent: as computed. A part
+ *     may keep its own (`"precision": { "rotate": "exact" }`), through every move.
+ *   - an each may carry running totals ({ running: { x: { from, add } } }): each copy sees the total before it, then adds its own.
+ * An object is a node only when every member it has is one of that node's, so data whose names match a node's (an action called point) stays data.
  * A turn adds its angle to a part's own turn about that axis, which is exact for a turn about z, for one about y where the part has no turn about z,
  * and for one about x where it turns about nothing else.
  *
  *   import { expandRecipes, RECIPE_SCHEMA } from './recipes.mjs';
  *   expandRecipes([{ doc, file }, ...])   -> { types, sourceOf, found }: every recipe's types, put together, and what could not be
  *
- *   node designs/scene-layer/scripts/recipes.mjs [--dir <folder>] [--only <id,...>] [--against <types.json> ...]
+ *   node designs/scene-layer/scripts/recipes.mjs [--dir <folder>] [--only <id,...>] [--file <name.json,...>] [--against <types.json> ...]
  *     put together every recipe in data/objects (or the folder named), say what each type is and what was found; with --against, compare each type
  *     with the same type as a file of types has it (moving a generator's output onto a recipe: every part in its place and order, each number to a
  *     billionth; a ball's turn, which shows nothing, is not compared); exits 1 when anything is found or differs
@@ -98,27 +102,60 @@ function text(v, S, where) {
   return v;
 }
 
-const LISTED = ['each', 'piece', 'do', 'rod', 'rods', 'arc', 'along'];
-/** Whether an item of a list stands for items of its own (copies, a piece, a move, bars, points, parts along a path). @param {any} v */
-const listed = (v) => v && typeof v === 'object' && !Array.isArray(v) && LISTED.some((k) => k in v);
-
-/** A value, every formula, name and node in it worked out. @param {any} v @param {Scope} S @param {Context} C @param {string} where @returns {any} */
-function resolve(v, S, C, where) {
-  if (typeof v === 'string') return text(v, S, where);
-  if (Array.isArray(v)) return list(v, S, C, where);
-  if (!v || typeof v !== 'object') return v;
-  if ('piece' in v) return piece(v, S, C, where);
-  if ('point' in v) return point(v, S, C, where);
-  if ('way' in v) return way(v, S, C, where);
-  if (listed(v)) throw new Error(`${where}: ${LISTED.find((k) => k in v)} stands in a list`);
+/**
+ * The nodes a recipe writes, each known by the member that names it and the members it may have: an object is a node only when every member is one
+ * of that node's, so data whose names happen to match (an action called point, a bar's mesh) stays data.
+ */
+const PART_MEMBERS = ['color', 'finish', 'glow', 'taper', 'apex', 'repeat', 'solid', 'bodies', 'precision'];
+/** @type {Record<string, { has: (v: any) => boolean, may: string[] }>} */
+const NODES = {
+  each: { has: (v) => Array.isArray(v.do), may: ['each', 'let', 'when', 'running', 'do'] },
+  piece: { has: (v) => typeof v.piece === 'string', may: ['piece', 'with'] },
+  rod: { has: (v) => v.rod && typeof v.rod === 'object' && !Array.isArray(v.rod), may: ['rod', ...PART_MEMBERS] },
+  rods: { has: (v) => v.rods && typeof v.rods === 'object' && !Array.isArray(v.rods), may: ['rods', ...PART_MEMBERS] },
+  arc: { has: (v) => v.arc && typeof v.arc === 'object' && !Array.isArray(v.arc), may: ['arc'] },
+  along: { has: (v) => typeof v.along === 'string' && Array.isArray(v.do), may: ['along', 'skip', 'do'] },
+  when: { has: (v) => typeof v.when === 'string' && Array.isArray(v.do), may: ['when', 'do', 'else'] },
+  move: { has: (v) => v.do !== undefined && ['expand', 'swap', 'offset', 'turn'].some((k) => k in v), may: ['expand', 'swap', 'offset', 'turn', 'orient', 'do'] },
+  point: { has: (v) => Array.isArray(v.point) || typeof v.point === 'string', may: ['point', 'offset', 'turn', 'round'] },
+  way: { has: (v) => v.way && typeof v.way === 'object' && !Array.isArray(v.way), may: ['way', 'id', 'label'] },
+  table: { has: (v) => (Array.isArray(v.joints) || typeof v.joints === 'string') && (Array.isArray(v.rows) || typeof v.rows === 'string'), may: ['joints', 'rows'] },
+};
+/** The node an object is, by the member that names it (each first, then a move's members), or null for data. @param {any} v @returns {string | null} */
+function kindOf(v) {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const keys = Object.keys(v);
-  if (keys.length === 2 && 'joints' in v && 'rows' in v) return table(v, S, C, where);
+  for (const [kind, n] of Object.entries(NODES)) {
+    const named = kind === 'move' ? n.has(v) : kind in v || (kind === 'table' && 'joints' in v && 'rows' in v);
+    if (named && n.has(v) && keys.every((k) => n.may.includes(k))) return kind;
+  }
+  return null;
+}
+const LISTED = new Set(['each', 'rod', 'rods', 'arc', 'along', 'when', 'move']);
+
+/** Each member of an object worked out, as data, never as a part (the size of a bar, the members of a node). @param {any} v @param {Scope} S @param {Context} C @param {string} where */
+function members(v, S, C, where) {
   /** @type {Record<string, any>} */
   const out = {};
   for (const [k, x] of Object.entries(v)) {
     const r = resolve(x, S, C, `${where}/${k}`);
     if (r !== null && r !== undefined) out[k] = r;
   }
+  return out;
+}
+
+/** A value, every formula, name and node in it worked out. @param {any} v @param {Scope} S @param {Context} C @param {string} where @returns {any} */
+function resolve(v, S, C, where) {
+  if (typeof v === 'string') return text(v, S, where);
+  if (Array.isArray(v)) return list(v, S, C, where);
+  if (!v || typeof v !== 'object') return v;
+  const kind = kindOf(v);
+  if (kind === 'piece') return piece(v, S, C, where);
+  if (kind === 'point') return point(v, S, C, where);
+  if (kind === 'way') return way(v, S, C, where);
+  if (kind === 'table') return table(v, S, C, where);
+  if (kind) throw new Error(`${where}: ${kind} stands in a list`);
+  const out = members(v, S, C, where);
   return 'mesh' in out ? held(out, C, where) : out;
 }
 
@@ -129,14 +166,15 @@ function list(arr, S, C, where) {
   arr.forEach((item, i) => {
     const at = `${where}/${i}`;
     if (typeof item === 'string' && item.startsWith('@')) { const v = resolve(item, S, C, at); if (Array.isArray(v)) out.push(...v); else out.push(v); return; }
-    if (!listed(item)) { out.push(resolve(item, S, C, at)); return; }
-    if ('each' in item) out.push(...each(item, S, C, at));
-    else if ('piece' in item) { const r = piece(item, S, C, at); if (Array.isArray(r)) out.push(...r); else out.push(r); }
-    else if ('rod' in item) out.push(rod(item, S, C, at));
-    else if ('rods' in item) out.push(...rods(item, S, C, at));
-    else if ('arc' in item) out.push(...arc(item.arc, S, C, at));
-    else if ('along' in item) out.push(...along(item, S, C, at));
-    else if ('when' in item) out.push(...list(truthy(resolve(item.when, S, C, `${at}/when`)) ? item.do : item.else ?? [], S, C, at));
+    const kind = kindOf(item);
+    if (kind === 'piece') { const r = piece(item, S, C, at); if (Array.isArray(r)) out.push(...r); else out.push(r); return; }
+    if (!kind || !LISTED.has(kind)) { out.push(resolve(item, S, C, at)); return; }
+    if (kind === 'each') out.push(...each(item, S, C, at));
+    else if (kind === 'rod') out.push(rod(item, S, C, at));
+    else if (kind === 'rods') out.push(...rods(item, S, C, at));
+    else if (kind === 'arc') out.push(...arc(item.arc, S, C, at));
+    else if (kind === 'along') out.push(...along(item, S, C, at));
+    else if (kind === 'when') out.push(...list(truthy(resolve(item.when, S, C, `${at}/when`)) ? item.do : item.else ?? [], S, C, at));
     else out.push(...move(item, S, C, at));
   });
   return out;
@@ -161,7 +199,13 @@ function copies(spec, S, C, where) {
     let index = null;
     if (Array.isArray(d)) values = d;
     else if (d && Array.isArray(d.in)) { values = d.in; index = d.index ?? null; }
-    else if (d && typeof d.count === 'number') values = Array.from({ length: d.count }, (_, i) => i);
+    else if (d && typeof d.random === 'number') {
+      // A seeded sequence, the same on every run: `draws` numbers from 0 up to 1 for each of `count` copies, after `skip` draws.
+      let seed = d.random;
+      const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+      for (let k = 0; k < (d.skip ?? 0); k++) next();
+      values = Array.from({ length: d.count }, () => Array.from({ length: d.draws }, next));
+    } else if (d && typeof d.count === 'number') values = Array.from({ length: d.count }, (_, i) => i);
     else if (d && typeof d.from === 'number' && typeof d.to === 'number') {
       const step = d.step ?? 1;
       if (!(step !== 0)) throw new Error(`${where}: each ${name} steps by nothing`);
@@ -177,11 +221,16 @@ function copies(spec, S, C, where) {
 function each(node, S, C, where) {
   /** @type {any[]} */
   const out = [];
+  // Running values: each copy sees the total so far, then adds its own to it, whether or not it is kept (bars laid side by side).
+  const running = Object.entries(node.running ?? {});
+  /** @type {Record<string, any>} */
+  const sums = Object.fromEntries(running.map(([k, r]) => [k, resolve(/** @type {any} */ (r).from, S, C, `${where}/running/${k}/from`)]));
   for (const vars of copies(node.each, S, C, where)) {
-    let T = child(S, vars);
+    let T = child(S, { ...vars, ...sums });
     if (node.let) T = named(node.let, T, C, where);
-    if (node.when !== undefined && !truthy(resolve(node.when, T, C, `${where}/when`))) continue;
-    out.push(...list(node.do, T, C, `${where}/do`));
+    const kept = node.when === undefined || truthy(resolve(node.when, T, C, `${where}/when`));
+    if (kept) out.push(...list(node.do, T, C, `${where}/do`));
+    for (const [k, r] of running) sums[k] = sums[k] + resolve(/** @type {any} */ (r).add, T, C, `${where}/running/${k}/add`);
   }
   return out;
 }
@@ -210,9 +259,13 @@ const vec = (/** @type {any} */ v, /** @type {string} */ where, n = 3) => {
   if (!Array.isArray(v) || v.length !== n || v.some((x) => typeof x !== 'number' || !Number.isFinite(x))) throw new Error(`${where}: ${JSON.stringify(v)} is not ${n} numbers`);
   return /** @type {number[]} */ (v);
 };
-/** A part, each number it is written with kept to the file's places. @param {any} p @param {Context} C @param {string} where */
+/**
+ * A part, each number it is written with kept to the file's places, or to its own (a part's `precision`, "exact" for every place it computes), which
+ * it keeps through every move until the type is put together. @param {any} p @param {Context} C @param {string} where
+ */
 function held(p, C, where) {
-  const P = C.precision;
+  const own = p.precision && typeof p.precision === 'object' ? Object.fromEntries(Object.entries(p.precision).map(([k, v]) => [k, v === 'exact' ? undefined : v])) : {};
+  const P = { ...C.precision, ...own };
   p.at = vec(p.at, `${where}/at`).map((v) => fix(v, P.at));
   p.size = vec(p.size, `${where}/size`).map((v) => fix(v, P.size));
   if (p.rotate) p.rotate = vec(p.rotate, `${where}/rotate`).map((v) => fix(v, P.rotate));
@@ -309,18 +362,18 @@ function bar(a, b, bar, rest, C, where) {
 }
 /** @param {any} node @param {Scope} S @param {Context} C @param {string} where */
 function rod(node, S, C, where) {
-  const r = resolve(node.rod, S, C, `${where}/rod`);
+  const r = members(node.rod, S, C, `${where}/rod`);
   return bar(vec(r.from, `${where}/rod/from`), vec(r.to, `${where}/rod/to`), r, dressOf(node, ['rod'], S, C, where), C, where);
 }
 /** Bars through points in turn, back to the first when closed. @param {any} node @param {Scope} S @param {Context} C @param {string} where */
 function rods(node, S, C, where) {
-  const r = resolve(node.rods, S, C, `${where}/rods`), pts = /** @type {any[]} */ (r.through).map((p, i) => vec(p, `${where}/rods/through/${i}`));
+  const r = members(node.rods, S, C, `${where}/rods`), pts = /** @type {any[]} */ (r.through).map((p, i) => vec(p, `${where}/rods/through/${i}`));
   const rest = dressOf(node, ['rods'], S, C, where), n = r.closed ? pts.length : pts.length - 1;
   return Array.from({ length: n }, (_, i) => bar(pts[i], pts[(i + 1) % pts.length], r, rest, C, `${where}/${i}`));
 }
 /** Points along an arc in a plane (its first axis the cosine's, its second the sine's), from one angle to another in degrees. @param {any} spec @param {Scope} S @param {Context} C @param {string} where */
 function arc(spec, S, C, where) {
-  const a = resolve(spec, S, C, `${where}/arc`), at = vec(a.at, `${where}/arc/at`), [u, v] = [...String(a.plane)].map((k) => AXIS[k]);
+  const a = members(spec, S, C, `${where}/arc`), at = vec(a.at, `${where}/arc/at`), [u, v] = [...String(a.plane)].map((k) => AXIS[k]);
   if (u === undefined || v === undefined || u === v) throw new Error(`${where}: an arc's plane names two axes, as xy`);
   return Array.from({ length: a.segments + 1 }, (_, i) => {
     const t = ((a.from + ((a.to - a.from) * i) / a.segments) * Math.PI) / 180, p = at.slice();
@@ -445,7 +498,10 @@ function typeOf(t, S, C, where) {
     const r = resolve(v, T, K, `${where}/${k}`);
     if (r !== null && r !== undefined) out[k] = r;
   }
-  if (t.dress !== undefined) dress(out, resolve(t.dress, T, K, `${where}/dress`), K, where);
+  // A dress's rules read each part, so they are worked out part by part, never here.
+  if (t.dress !== undefined) dress(out, t.dress, K, where);
+  // A part's own precision served its putting together; the type is the objects contract's, which has none.
+  for (const p of [...(out.parts ?? []), ...(out.rig?.joints ?? []).flatMap((/** @type {any} */ j) => j.parts ?? [])]) delete p.precision;
   return out;
 }
 
@@ -525,15 +581,32 @@ async function main() {
   const take = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i < 0 ? null : args.splice(i, 2)[1]; };
   const dir = path.resolve(take('--dir') ?? path.join(HERE, '../data/objects'));
   const only = take('--only')?.split(',');
+  const mine = take('--file')?.split(',');
   /** @type {string[]} */
   const against = [];
   for (let f = take('--against'); f; f = take('--against')) against.push(path.resolve(f));
   const { holdRecipes, holdType } = await import('./layer.mjs');
-  const docs = fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => ({ doc: JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')), file: path.relative(ROOT, path.join(dir, n)) })).filter(({ doc }) => doc.$schema === RECIPE_SCHEMA);
-  const found = docs.flatMap(({ doc, file }) => holdRecipes(doc, file));
+  /** @type {string[]} */
+  let found = [];
+  /** @type {{ doc: any, file: string }[]} */
+  const docs = [];
+  for (const n of fs.readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
+    const file = path.relative(ROOT, path.join(dir, n));
+    try {
+      const doc = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
+      if (doc.$schema !== RECIPE_SCHEMA) continue;
+      const held = holdRecipes(doc, file);
+      found.push(...held);
+      if (!held.length) docs.push({ doc, file });
+    } catch (e) {
+      found.push(`${file}: not JSON: ${/** @type {Error} */ (e).message}`);
+    }
+  }
   const { types, sourceOf, found: put } = expandRecipes(docs);
   found.push(...put);
   for (const [id, t] of Object.entries(types)) found.push(...holdType(t, `${sourceOf[id]} ${id}`));
+  // With --file, only what is found in the files named (by name) is said, so makers writing other files at once do not hear each other's.
+  if (mine) found = found.filter((f) => mine.some((m) => f.includes(`/${m}`) || f.startsWith(m)));
   /** @type {Record<string, any>} */
   const was = {};
   for (const f of against) Object.assign(was, JSON.parse(fs.readFileSync(f, 'utf8')).types);

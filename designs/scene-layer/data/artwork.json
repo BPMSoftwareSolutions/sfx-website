@@ -90,6 +90,16 @@
       "sha256": "5786889e75545de3390f827a4c6098919d22071f5db2f1e9bbb5b8680a58dd55",
       "description": "The timber grain's finish map (green roughness, blue metal, each a share of its finish's), tileable.",
       "producer": "scripts/finishes.mjs"
+    },
+    "blue-hour-apron": {
+      "sha256": "31299b7a844bab3eed716fb89a3ac07c7683c8d1b4417402cfb8931467a0fce8",
+      "description": "Airport terminal at blue hour across a wet apron, with service lights and distant aircraft behind the modeled handling hall.",
+      "producer": "OpenAI ImageGen"
+    },
+    "transfer-hall-concrete": {
+      "sha256": "960d6d33801f9fe49c0564d6454aa96496b73a1d8df4fa9ff827299fa00528bf",
+      "description": "Troweled concrete with exposed fines, rubber wheel marks and patches of abrasion, tiled at the scale of a floor slab.",
+      "producer": "OpenAI ImageGen"
     }
   }
 }

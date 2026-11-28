@@ -152,7 +152,9 @@
                   "roughness": { "type": "number", "minimum": 0, "maximum": 1 },
                   "grain": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,23}$", "description": "One of grains." },
                   "tile": { "type": "number", "exclusiveMinimum": 0, "maximum": 10, "description": "How much of the world one tile of its grain covers, in world units, laid over the part's own surface so it moves with the part." },
-                  "relief": { "type": "number", "minimum": 0, "maximum": 4, "description": "How strongly its grain tilts the surface, a share of the grain's own. Absent: 1." }
+                  "relief": { "type": "number", "minimum": 0, "maximum": 4, "description": "How strongly its grain tilts the surface, a share of the grain's own. Absent: 1." },
+                  "transmission": { "type": "number", "minimum": 0, "maximum": 1, "description": "How much light passes through it: above 0, it is glass, drawn after what is opaque, showing what stands behind it bent by its index, frosted by its roughness and tinted by its colour (the finish's or the part's), its edges reflecting the sky and the key light, its shadow lighter. Absent: 0, opaque." },
+                  "ior": { "type": "number", "minimum": 1, "maximum": 2.5, "description": "Glass only: its index of refraction, how far it bends what shows through it and how strongly it reflects at a glance. Absent: 1.5." }
                 }
               },
               "description": "Each finish by its name, as a part names it."

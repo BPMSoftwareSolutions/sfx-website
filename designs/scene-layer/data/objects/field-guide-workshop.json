@@ -1,0 +1,264 @@
+{
+ "$schema": "../../contracts/recipes.draft.schema.json",
+ "about": "The fuzzy-logic poster's workshop as 3D types: an electric motor (its windings warm, its coupling spins up), a handheld thermal imager on its dock (its heat comes up, its reticle locks) and a rugged diagnostic tablet on its kickstand (its tiles light, a finger presses one). The displays wear their screens' pictures, each face the layer of its name.",
+ "precision": { "at": 4, "size": 4, "rotate": 4, "step": 4 },
+ "pieces": {
+  "field-guide-workshop-tablet-led": {
+   "says": "One status light on the tablet's face, written on the upright tablet and tilted with it about its centre: x along the face, color. Takes the tablet's centre t0 and its tilt in radians.",
+   "takes": { "x": 0, "color": "ok", "t0": [0, 0.66, 0], "tilt": "=-12 * {pi} / 180" },
+   "is": [
+    { "expand": true, "offset": "@t0", "turn": [{ "axis": "x", "rad": "@tilt", "about": "@t0" }], "do": [
+      { "mesh": "box", "at": ["@x", -0.545, 0.067], "size": [0.05, 0.016, 0.012], "color": "@color", "glow": 1 }
+    ] }
+   ]
+  }
+ },
+ "types": {
+  "fg-electric-motor": {
+   "let": {
+    "quarter": "={pi} / 2",
+    "yc": 0.62, "fins": 9, "fin0": -0.46, "finstep": 0.115,
+    "iron": { "mix": ["slate", "metal", 0.2] },
+    "fin": { "mix": ["slate", "metal", 0.1] },
+    "navy": { "mix": ["dark", "blue", 0.4] },
+    "copper": { "mix": ["warn", "stop", 0.5] },
+    "spokes": [
+      { "each": { "i": { "count": 16 } }, "do": [
+        { "offset": ["=0.705", "@yc", 0], "turn": { "axis": "x", "rad": "={i} / 16 * 2 * {pi}" }, "do": [
+          { "mesh": "box", "at": [0, 0.27, 0], "size": [0.03, 0.27, 0.045], "color": "metal", "finish": "machined-aluminium" }
+        ] }
+      ] }
+    ],
+    "bell-bolts": [
+      { "each": { "d": [45, 135, 225, 315] }, "do": [
+        { "offset": [0.72, "@yc", 0], "turn": { "axis": "x", "deg": "@d" }, "orient": false, "do": [
+          { "mesh": "hex", "at": [0, 0.4, 0], "size": [0.035, 0.03, 0.035], "color": "metal", "finish": "machined-aluminium", "rotate": [0, 0, "@quarter"] }
+        ] }
+      ] }
+    ],
+    "key-lugs": [
+      { "each": { "d": [0, 90, 180, 270] }, "do": [
+        { "offset": [0.97, "@yc", 0], "turn": { "axis": "x", "deg": "@d" }, "do": [
+          { "mesh": "box", "at": [0, 0.215, 0], "size": [0.08, 0.05, 0.05], "color": "metal", "finish": "machined-aluminium" }
+        ] }
+      ] }
+    ],
+    "coupling-bolts": [
+      { "each": { "d": [45, 135, 225, 315] }, "do": [
+        { "offset": [1.015, "@yc", 0], "turn": { "axis": "x", "deg": "@d" }, "orient": false, "do": [
+          { "mesh": "hex", "at": [0, 0.14, 0], "size": [0.03, 0.025, 0.03], "color": "dark", "finish": "powder-coat", "rotate": [0, 0, "@quarter"] }
+        ] }
+      ] }
+    ]
+   },
+   "label": "Industrial electric motor",
+   "meaning": "A finned cast-iron electric motor on its feet: its copper windings warm and glow as it starts and its shaft coupling spins up.",
+   "labelHeight": 1.75,
+   "parts": [
+    { "mesh": "box", "at": [0.4, 0.035, 0], "size": [0.34, 0.07, 0.86], "color": "slate", "finish": "graphite-alloy", "repeat": { "count": 2, "step": [-0.8, 0, 0] } },
+    { "mesh": "box", "at": [0.4, 0.17, 0], "size": [0.3, 0.2, 0.7], "color": "@iron", "finish": "graphite-alloy", "repeat": { "count": 2, "step": [-0.8, 0, 0] } },
+    { "mesh": "box", "at": [0, 0.09, 0], "size": [1.1, 0.04, 0.5], "color": "@iron", "finish": "graphite-alloy" },
+    { "mesh": "hex", "at": [0.4, 0.09, 0.32], "size": [0.04, 0.04, 0.04], "color": "metal", "finish": "machined-aluminium", "repeat": { "count": 2, "step": [-0.8, 0, 0] } },
+    { "mesh": "hex", "at": [0.4, 0.09, -0.32], "size": [0.04, 0.04, 0.04], "color": "metal", "finish": "machined-aluminium", "repeat": { "count": 2, "step": [-0.8, 0, 0] } },
+    { "mesh": "cylinder", "at": [0, "@yc", 0], "size": [0.38, 1.1, 0.38], "color": "@iron", "finish": "graphite-alloy", "rotate": [0, 0, "@quarter"] },
+    { "mesh": "cylinder", "at": ["@fin0", "@yc", 0], "size": [0.47, 0.035, 0.47], "color": "@fin", "finish": "graphite-alloy", "rotate": [0, 0, "@quarter"], "repeat": { "count": "@fins", "step": ["@finstep", 0, 0] } },
+    { "mesh": "cylinder", "at": [-0.52, "@yc", 0], "size": [0.42, 0.04, 0.42], "color": "@fin", "finish": "graphite-alloy", "rotate": [0, 0, "@quarter"] },
+    { "mesh": "cylinder", "at": [-0.43, "@yc", 0], "size": [0.43, 0.025, 0.43], "color": { "mix": ["warn", "dark", 0.55] }, "finish": "enamel", "rotate": [0, 0, "@quarter"], "repeat": { "count": 21, "step": [0.043, 0, 0] } },
+    { "mesh": "cylinder", "at": [-0.7, "@yc", 0], "size": [0.41, 0.3, 0.41], "color": "@navy", "finish": "enamel", "rotate": [0, 0, "@quarter"] },
+    { "mesh": "sphere", "at": [-0.85, "@yc", 0], "size": [0.14, 0.4, 0.4], "color": "@navy", "finish": "enamel" },
+    { "mesh": "cylinder", "at": [-0.64, "@yc", 0], "size": [0.425, 0.022, 0.425], "color": { "mix": ["dark", "blue", 0.3] }, "finish": "enamel", "rotate": [0, 0, "@quarter"], "repeat": { "count": 6, "step": [-0.045, 0, 0] } },
+    { "mesh": "box", "at": [-0.72, "={yc} + 0.12", 0.42], "size": [0.22, 0.02, 0.012], "color": "dark", "finish": "gasket", "repeat": { "count": 5, "step": [0, -0.06, 0] } },
+    { "mesh": "box", "at": [-0.72, "={yc} + 0.12", -0.42], "size": [0.22, 0.02, 0.012], "color": "dark", "finish": "gasket", "repeat": { "count": 5, "step": [0, -0.06, 0] } },
+    { "mesh": "cylinder", "at": [-0.55, "@yc", 0], "size": [0.44, 0.03, 0.44], "color": { "mix": ["dark", "blue", 0.3] }, "finish": "enamel", "rotate": [0, 0, "@quarter"] },
+    { "mesh": "cylinder", "at": [0.62, "@yc", 0], "size": [0.47, 0.12, 0.47], "color": "@navy", "finish": "enamel", "rotate": [0, 0, "@quarter"] },
+    { "mesh": "cylinder", "at": [0.695, "@yc", 0], "size": [0.47, 0.03, 0.47], "color": "slate", "finish": "graphite-alloy", "rotate": [0, 0, "@quarter"] },
+    { "mesh": "cylinder", "at": [0.692, "@yc", 0], "size": [0.42, 0.02, 0.42], "color": "dark", "finish": "gasket", "rotate": [0, 0, "@quarter"] },
+    "@spokes", "@bell-bolts",
+    { "mesh": "cylinder", "at": [0.73, "@yc", 0], "size": [0.15, 0.09, 0.15], "color": "metal", "finish": "machined-aluminium", "rotate": [0, 0, "@quarter"] },
+    { "mesh": "cylinder", "at": [0.775, "@yc", 0], "size": [0.1, 0.05, 0.1], "color": "metal", "finish": "brushed-housing", "rotate": [0, 0, "@quarter"] },
+    { "mesh": "box", "at": [-0.05, 1.065, 0], "size": [0.4, 0.06, 0.42], "color": "@iron", "finish": "graphite-alloy" },
+    { "mesh": "box", "at": [-0.05, 1.2, 0], "size": [0.34, 0.22, 0.36], "color": "@iron", "finish": "graphite-alloy" },
+    { "mesh": "box", "at": [-0.05, 1.335, 0], "size": [0.4, 0.05, 0.42], "color": "slate", "finish": "graphite-alloy" },
+    { "mesh": "hex", "at": [-0.18, 1.365, 0.17], "size": [0.025, 0.02, 0.025], "color": "metal", "finish": "machined-aluminium", "repeat": { "count": 2, "step": [0.26, 0, 0] } },
+    { "mesh": "hex", "at": [-0.18, 1.365, -0.17], "size": [0.025, 0.02, 0.025], "color": "metal", "finish": "machined-aluminium", "repeat": { "count": 2, "step": [0.26, 0, 0] } },
+    { "mesh": "cylinder", "at": [-0.05, 1.2, 0.2], "size": [0.055, 0.1, 0.055], "color": "metal", "finish": "brushed-housing", "rotate": ["@quarter", 0, 0] },
+    { "mesh": "cylinder", "at": [-0.05, 1.395, 0], "size": [0.025, 0.06, 0.025], "color": "metal", "finish": "machined-aluminium" },
+    { "mesh": "ring", "at": [-0.05, 1.5, 0], "size": [0.085, 0.03, 0.085], "color": "metal", "finish": "machined-aluminium", "rotate": ["@quarter", 0, 0] }
+   ],
+   "rig": {
+    "joints": [
+     { "id": "warm", "label": "The copper windings warm up", "type": "light", "min": 0, "max": 1, "home": 1, "parts": [
+      { "mesh": "cylinder", "at": [-0.43, "@yc", 0], "size": [0.436, 0.025, 0.436], "color": "@copper", "glow": 1, "rotate": [0, 0, "@quarter"], "repeat": { "count": 21, "step": [0.043, 0, 0] } },
+      { "mesh": "cylinder", "at": [0, "@yc", 0], "size": [0.4, 0.9, 0.4], "color": { "mix": ["warn", "stop", 0.3] }, "glow": 0.8, "rotate": [0, 0, "@quarter"] }
+     ] },
+     { "id": "heat", "label": "Heat glow rising over the fins", "type": "light", "min": 0, "max": 1, "home": 0.5, "parts": [
+      { "mesh": "cylinder", "at": ["@fin0", "@yc", 0], "size": [0.478, 0.037, 0.478], "color": "warn", "glow": 0.18, "rotate": [0, 0, "@quarter"], "repeat": { "count": "@fins", "step": ["@finstep", 0, 0] } }
+     ] },
+     { "id": "spin", "label": "The coupling spins on the shaft", "type": "revolute", "axis": "x", "at": [0.97, "@yc", 0], "min": 0, "max": 1080, "home": 0, "parts": [
+      { "mesh": "cylinder", "at": [1.0, "@yc", 0], "size": [0.055, 0.45, 0.055], "color": "metal", "finish": "machined-aluminium", "rotate": [0, 0, "@quarter"] },
+      { "mesh": "box", "at": [0.88, "={yc} + 0.058", 0], "size": [0.12, 0.02, 0.04], "color": "metal", "finish": "brushed-housing" },
+      { "mesh": "cylinder", "at": [0.97, "@yc", 0], "size": [0.2, 0.08, 0.2], "color": "slate", "finish": "brushed-housing", "rotate": [0, 0, "@quarter"] },
+      "@key-lugs", "@coupling-bolts",
+      { "mesh": "box", "at": [1.014, "={yc} + 0.1", 0], "size": [0.01, 0.1, 0.03], "color": "white", "finish": "ceramic-white" }
+     ] }
+    ],
+    "actions": {
+     "run": {
+      "label": "Starts, warms up and spools up",
+      "seconds": 4.5,
+      "keys": { "joints": ["warm", "heat", "spin"], "rows": [
+       [0, 0, 0, 0], [0.12, 0.05, 0, 3], [0.3, 0.45, 0.2, 180], [0.5, 0.9, 0.7, 560], [0.68, 1, 0.85, 880], [0.78, 1, 0.6, 940], [0.9, 1, 0.5, 990], [1, 1, 0.5, 1080]
+      ] }
+     }
+    }
+   }
+  },
+  "fg-thermal-camera": {
+   "let": {
+    "rub": { "mix": ["slate", "dark", 0.5] },
+    "bz": { "mix": ["slate", "dark", 0.75] },
+    "dw": 0.48, "dh": 0.36, "dy": 1.1, "dz": 0.12,
+    "quarter": "={pi} / 2"
+   },
+   "label": "Handheld thermal imager on its dock",
+   "meaning": "A rugged handheld thermal camera standing on its charging dock: its display fills with heat and its reticle closes in and locks.",
+   "labelHeight": 1.6,
+   "parts": [
+    { "mesh": "box", "at": [0, 0.03, 0], "size": [0.74, 0.06, 0.6], "color": "@bz", "finish": "enamel" },
+    { "mesh": "box", "at": [0, 0.075, 0], "size": [0.64, 0.03, 0.5], "color": "slate", "finish": "graphite-alloy" },
+    { "mesh": "box", "at": [0, 0.17, -0.1], "size": [0.46, 0.16, 0.18], "color": "@bz", "finish": "matte" },
+    { "mesh": "box", "at": [0, 0.17, 0.13], "size": [0.46, 0.16, 0.08], "color": "@bz", "finish": "matte" },
+    { "mesh": "box", "at": [-0.17, 0.17, 0.03], "size": [0.1, 0.16, 0.14], "color": "@bz", "finish": "matte", "repeat": { "count": 2, "step": [0.34, 0, 0] } },
+    { "mesh": "box", "at": [0, 0.252, 0.03], "size": [0.34, 0.012, 0.14], "color": "dark", "finish": "gasket" },
+    { "mesh": "box", "at": [0, 0.032, 0.305], "size": [0.1, 0.02, 0.012], "color": "ok", "glow": 1 },
+    { "mesh": "box", "at": [0, 0.49, -0.01], "size": [0.23, 0.5, 0.26], "color": "@rub", "finish": "matte" },
+    { "mesh": "box", "at": [0.118, 0.5, -0.01], "size": [0.012, 0.4, 0.2], "color": "@bz", "finish": "matte", "repeat": { "count": 2, "step": [-0.236, 0, 0] } },
+    { "mesh": "box", "at": [0, 0.38, 0.125], "size": [0.2, 0.012, 0.012], "color": "@bz", "finish": "matte", "repeat": { "count": 4, "step": [0, 0.07, 0] } },
+    { "mesh": "box", "at": [0, 0.62, 0.15], "size": [0.07, 0.11, 0.06], "color": { "mix": ["slate", "dark", 0.3] }, "finish": "matte" },
+    { "mesh": "box", "at": [0, 1.02, 0], "size": [0.66, 0.72, 0.24], "color": "@bz", "finish": "matte" },
+    { "mesh": "box", "at": [0, 1.02, 0], "size": [0.7, 0.62, 0.2], "color": "@rub", "finish": "matte" },
+    { "mesh": "box", "at": [-0.33, 1.38, 0.0], "size": [0.06, 0.06, 0.26], "color": { "mix": ["slate", "dark", 0.3] }, "finish": "matte", "repeat": { "count": 2, "step": [0.66, 0, 0] } },
+    { "mesh": "box", "at": [-0.33, 0.67, 0.0], "size": [0.06, 0.06, 0.26], "color": { "mix": ["slate", "dark", 0.3] }, "finish": "matte", "repeat": { "count": 2, "step": [0.66, 0, 0] } },
+    { "mesh": "box", "at": [0, "={dy} + {dh} / 2 + 0.03", "@dz"], "size": ["={dw} + 0.12", 0.05, 0.03], "color": "@bz", "finish": "matte" },
+    { "mesh": "box", "at": [0, "={dy} - {dh} / 2 - 0.03", "@dz"], "size": ["={dw} + 0.12", 0.05, 0.03], "color": "@bz", "finish": "matte" },
+    { "mesh": "box", "at": ["=-({dw} / 2 + 0.03)", "@dy", "@dz"], "size": [0.05, "={dh} + 0.06", 0.03], "color": "@bz", "finish": "matte", "repeat": { "count": 2, "step": ["={dw} + 0.06", 0, 0] } },
+    { "mesh": "box", "at": [0, "@dy", 0.122], "size": ["@dw", "@dh", 0.008], "color": "dark", "finish": "gloss" },
+    { "mesh": "box", "at": [-0.17, 0.81, 0.128], "size": [0.12, 0.07, 0.03], "color": { "mix": ["slate", "dark", 0.3] }, "finish": "matte", "rotate": [0, 0, 0.18] },
+    { "mesh": "box", "at": [0.17, 0.81, 0.128], "size": [0.12, 0.07, 0.03], "color": { "mix": ["slate", "dark", 0.3] }, "finish": "matte", "rotate": [0, 0, -0.18] },
+    { "mesh": "box", "at": [0, 0.81, 0.124], "size": [0.15, 0.115, 0.022], "color": "@bz", "finish": "matte" },
+    { "mesh": "box", "at": [0, 0.81, 0.14], "size": [0.115, 0.08, 0.025], "color": { "mix": ["slate", "dark", 0.3] }, "finish": "matte" },
+    { "mesh": "cylinder", "at": [0.14, 1.2, -0.17], "size": [0.11, 0.12, 0.11], "color": "@bz", "finish": "enamel", "rotate": ["@quarter", 0, 0] },
+    { "mesh": "cylinder", "at": [0.14, 1.2, -0.235], "size": [0.075, 0.02, 0.075], "color": "metal", "finish": "machined-aluminium", "rotate": ["@quarter", 0, 0] },
+    { "mesh": "cylinder", "at": [0.14, 1.2, -0.248], "size": [0.055, 0.012, 0.055], "color": "dark", "finish": "gloss", "rotate": ["@quarter", 0, 0] },
+    { "mesh": "box", "at": [-0.12, 1.3, -0.14], "size": [0.08, 0.04, 0.04], "color": "dark", "finish": "gasket" }
+   ],
+   "rig": {
+    "joints": [
+     { "id": "heat", "label": "The display fills with heat", "type": "light", "min": 0, "max": 1, "home": 1, "parts": [
+      { "mesh": "box", "at": [-0.2, 1.405, 0.1], "size": [0.07, 0.012, 0.03], "color": "warn", "glow": 1 }
+     ] },
+     { "id": "lock", "label": "The reticle closes in and locks", "type": "scale", "axis": "z", "at": [0, "@dy", 0.1325], "min": 0.95, "max": 1.4, "home": 1, "parts": [
+      { "mesh": "box", "at": [0, "@dy", 0.1325], "size": [0.014, 0.014, 0.004], "color": "ok", "glow": 1 }
+     ] }
+    ],
+    "actions": {
+     "run": {
+      "label": "Heat comes up, the reticle locks",
+      "seconds": 4,
+      "keys": { "joints": ["heat", "lock"], "rows": [[0, 0, 1.4], [0.1, 0, 1.4], [0.45, 1, 1.35], [0.62, 1, 1.05], [0.72, 1, 1.0], [0.8, 1, 1.12], [0.88, 1, 1.0], [0.94, 1, 1.05], [1, 1, 1]] }
+     }
+    }
+   },
+   "faces": [
+    { "id": "screen", "at": [0, "@dy", 0.131], "size": ["@dw", "@dh"], "artwork": "screen-thermal-screen" },
+    { "id": "heat", "at": [0, "@dy", 0.1325], "size": ["@dw", "@dh"], "joint": "heat", "artwork": "screen-thermal-heat" },
+    { "id": "reticle", "at": [0, "@dy", 0.134], "size": ["@dw", "@dh"], "joint": "lock", "artwork": "screen-thermal-reticle" }
+   ]
+  },
+  "fg-diagnostic-tablet": {
+   "let": {
+    "quarter": "={pi} / 2",
+    "tilt": "=-12 * {pi} / 180",
+    "tw": 0.96, "th": 1.2, "td": 0.13, "gw": 0.8, "gh": 1.0,
+    "t0": [0, 0.66, 0],
+    "tilt-turn": [{ "axis": "x", "rad": "@tilt", "about": "@t0" }],
+    "rubr": { "mix": ["slate", "dark", 0.45] },
+    "tilt-r": { "point": ["@tilt", 0, 0], "round": 4 },
+    "h": { "point": [0, 0.2, -0.075], "offset": "@t0", "turn": { "axis": "x", "rad": "@tilt" } },
+    "f": [0, 0, -0.5],
+    "tip": { "point": [0.2, -0.22, 0.0815], "offset": "@t0", "turn": { "axis": "x", "rad": "@tilt" } },
+    "fa": "=-30 * {pi} / 180",
+    "ft": "=62 * {pi} / 180",
+    "frame": [{ "axis": "x", "rad": "@fa" }, { "axis": "z", "rad": "@ft" }],
+    "r": 0.048,
+    "skin": { "mix": ["gold", "white", 0.68] },
+    "nail": { "mix": ["white", "orchid", 0.12] },
+    "finger": [
+      { "offset": "@tip", "turn": "@frame", "do": [
+        { "mesh": "sphere", "at": [0, 0, 0], "size": ["@r", "={r} * 1.05", "@r"], "color": "@skin", "finish": "matte" },
+        { "mesh": "cylinder", "at": [0, "=-0.8 * 0.09", 0], "size": ["@r", 0.144, "@r"], "color": "@skin", "finish": "matte" },
+        { "mesh": "sphere", "at": [0, "=-0.8 * 0.18", 0], "size": ["={r} * 1.04", "={r} * 1.04", "={r} * 1.04"], "color": "@skin", "finish": "matte" },
+        { "mesh": "cylinder", "at": [0, "=-0.8 * 0.3", 0], "size": ["={r} * 1.05", 0.16, "={r} * 1.05"], "color": "@skin", "finish": "matte" },
+        { "mesh": "sphere", "at": [0, "=-0.8 * 0.4", 0], "size": ["={r} * 1.1", "={r} * 1.1", "={r} * 1.1"], "color": "@skin", "finish": "matte" },
+        { "mesh": "cylinder", "at": [0, "=-0.8 * 0.56", 0], "size": ["={r} * 1.12", 0.24, "={r} * 1.12"], "color": "@skin", "finish": "matte" },
+        { "mesh": "sphere", "at": [0, "=-0.8 * 0.72", 0], "size": [0.1, 0.1, 0.1], "color": "@skin", "finish": "matte" },
+        { "mesh": "sphere", "at": [0, "=-0.8 * 0.9", 0.02], "size": [0.11, 0.17, 0.05], "color": "@skin", "finish": "matte" },
+        { "mesh": "cylinder", "at": [0, "=-0.8 * 1.12", 0], "size": [0.065, 0.24, 0.065], "color": "@skin", "finish": "matte" },
+        { "mesh": "box", "at": [0, "=-0.8 * 0.045", "={r} * 0.8"], "size": [0.05, 0.07, 0.012], "color": "@nail", "finish": "gloss" }
+      ] }
+    ]
+   },
+   "label": "Rugged diagnostic tablet and a finger",
+   "meaning": "A rugged tablet on its kickstand: its status tiles light in turn, then a finger presses the thermometer tile and that tile lights.",
+   "labelHeight": 1.6,
+   "parts": [
+    { "expand": true, "offset": "@t0", "turn": "@tilt-turn", "do": [
+     { "mesh": "box", "at": [0, 0, 0], "size": ["@tw", "@th", "@td"], "color": { "mix": ["slate", "dark", 0.6] }, "finish": "matte" },
+     { "mesh": "box", "at": [0, 0, -0.07], "size": ["={tw} - 0.1", "={th} - 0.1", 0.02], "color": "dark", "finish": "gasket" },
+     { "mesh": "box", "at": [0, 0, 0.0], "size": ["={tw} + 0.02", "={th} - 0.2", 0.1], "color": "@rubr", "finish": "matte" },
+     { "mesh": "box", "at": [0, 0, 0.0], "size": ["={tw} - 0.2", "={th} + 0.02", 0.1], "color": "@rubr", "finish": "matte" },
+     { "mesh": "box", "at": ["=-({tw} / 2 - 0.06)", "={th} / 2 - 0.06", 0.0], "size": [0.17, 0.17, 0.15], "color": "@rubr", "finish": "matte", "repeat": { "count": 2, "step": ["={tw} - 0.12", 0, 0] } },
+     { "mesh": "box", "at": ["=-({tw} / 2 - 0.06)", "=-({th} / 2 - 0.06)", 0.0], "size": [0.17, 0.17, 0.15], "color": "@rubr", "finish": "matte", "repeat": { "count": 2, "step": ["={tw} - 0.12", 0, 0] } },
+     { "mesh": "box", "at": [0, 0, 0.0655], "size": ["={gw} + 0.02", "={gh} + 0.02", 0.004], "color": "dark", "finish": "bezel" },
+     { "mesh": "box", "at": [0, 0, 0.069], "size": ["@gw", "@gh", 0.008], "color": { "mix": ["dark", "violet", 0.25] }, "finish": "gloss" },
+     { "mesh": "box", "at": [0, "={th} / 2 + 0.002", 0.03], "size": ["={tw} - 0.2", 0.012, 0.012], "color": "orchid", "glow": 1, "repeat": { "count": 2, "step": [0, "=-{th} - 0.004", 0] } },
+     { "mesh": "box", "at": ["=-({tw} / 2 + 0.002)", 0, 0.03], "size": [0.012, "={th} - 0.2", 0.012], "color": "orchid", "glow": 1, "repeat": { "count": 2, "step": ["={tw} + 0.004", 0, 0] } },
+     { "mesh": "cylinder", "at": [0, "={th} / 2 - 0.045", 0.067], "size": [0.012, 0.006, 0.012], "color": "dark", "finish": "gloss", "rotate": ["@quarter", 0, 0] }
+    ] },
+    { "rod": { "from": "@f", "to": "@h", "mesh": "box", "width": 0.6, "depth": 0.03 }, "color": "slate", "finish": "graphite-alloy" },
+    { "mesh": "box", "at": [0, 0.02, "@f-z"], "size": [0.62, 0.04, 0.08], "color": "dark", "finish": "gasket" },
+    { "mesh": "cylinder", "at": [-0.3, "@h-y", "={h-z} - 0.02"], "size": [0.03, 0.62, 0.03], "color": "metal", "finish": "machined-aluminium", "rotate": [0, 0, "@quarter"] }
+   ],
+   "rig": {
+    "joints": [
+     { "id": "check", "label": "The check tile lights", "type": "light", "min": 0, "max": 1, "home": 1, "parts": [{ "piece": "field-guide-workshop-tablet-led", "with": { "x": -0.12, "color": "ok", "t0": "@t0", "tilt": "@tilt" } }] },
+     { "id": "warning", "label": "The warning tile lights", "type": "light", "min": 0, "max": 1, "home": 1, "parts": [{ "piece": "field-guide-workshop-tablet-led", "with": { "x": -0.04, "color": "warn", "t0": "@t0", "tilt": "@tilt" } }] },
+     { "id": "gear", "label": "The gear tile lights", "type": "light", "min": 0, "max": 1, "home": 1, "parts": [{ "piece": "field-guide-workshop-tablet-led", "with": { "x": 0.04, "color": "stop", "t0": "@t0", "tilt": "@tilt" } }] },
+     { "id": "thermo", "label": "The thermometer tile lights", "type": "light", "min": 0, "max": 1, "home": 1, "parts": [{ "piece": "field-guide-workshop-tablet-led", "with": { "x": 0.12, "color": "orchid", "t0": "@t0", "tilt": "@tilt" } }] },
+     { "id": "press", "label": "The finger presses the lower right tile", "type": "prismatic", "axis": "z", "at": "@tip", "min": -0.02, "max": 0.5, "home": 0, "parts": "@finger" }
+    ],
+    "actions": {
+     "run": {
+      "label": "Tiles light, the finger presses a tile",
+      "seconds": 5.5,
+      "keys": { "joints": ["check", "warning", "gear", "thermo", "press"], "rows": [
+       [0, 0, 0, 0, 0, 0.5], [0.06, 0, 0, 0, 0, 0.5], [0.12, 1, 0, 0, 0, 0.5], [0.22, 1, 1, 0, 0, 0.5], [0.32, 1, 1, 1, 0, 0.5],
+       [0.55, 1, 1, 1, 0, 0.22], [0.68, 1, 1, 1, 0, 0.05], [0.74, 1, 1, 1, 0, -0.015], [0.78, 1, 1, 1, 1, -0.015], [0.88, 1, 1, 1, 1, 0.0], [1, 1, 1, 1, 1, 0]
+      ] }
+     }
+    }
+   },
+   "faces": [
+    { "id": "screen", "at": { "point": [0, 0, 0.0755], "offset": "@t0", "turn": { "axis": "x", "rad": "@tilt" }, "round": 4 }, "size": ["@gw", "@gh"], "rotate": "@tilt-r", "artwork": "screen-tablet-screen" },
+    { "each": [
+      { "id": "tile-check", "joint": "check", "z": 0.077 },
+      { "id": "tile-warning", "joint": "warning", "z": 0.0785 },
+      { "id": "tile-gear", "joint": "gear", "z": 0.08 },
+      { "id": "tile-thermo", "joint": "thermo", "z": 0.0815 }
+     ], "do": [
+      { "id": "@id", "at": { "point": [0, 0, "@z"], "offset": "@t0", "turn": { "axis": "x", "rad": "@tilt" }, "round": 4 }, "size": ["@gw", "@gh"], "rotate": "@tilt-r", "joint": "@joint", "artwork": "~screen-tablet-{id}" }
+     ] }
+   ]
+  }
+ }
+}

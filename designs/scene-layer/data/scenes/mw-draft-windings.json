@@ -1,0 +1,146 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "mw-draft-windings",
+ "title": "Stator windings draft",
+ "about": "The motor repair shop's seventeen objects in 3D, laid out as the picture has them, each acting out what it does. The people walk the floor to their work: the thermal technician crosses the shop to read the crated motor's heat, the rigger walks in to steady the rotor the crane lowers, the winding technician comes over to lace the stator.",
+ "source": {
+  "description": "draft"
+ },
+ "objects": [
+  "studio-floor",
+  "mw-stator-stand"
+ ],
+ "lighting": {
+  "direction": [
+   -2,
+   1.6,
+   1.6
+  ],
+  "ambient": 0.36,
+  "diffuse": 0.72,
+  "exposure": 1.22,
+  "shadow": {
+   "size": 2048,
+   "softness": 0,
+   "bias": 0.0008,
+   "strength": 0.7
+  },
+  "fill": {
+   "direction": [
+    0.4,
+    0.45,
+    1
+   ],
+   "color": "#e2e9f1",
+   "intensity": 1.15
+  }
+ },
+ "background": "#030409",
+ "views": [
+  {
+   "id": "side",
+   "tilt": 30,
+   "azimuth": 0
+  },
+  {
+   "id": "endon",
+   "tilt": 25,
+   "azimuth": 75
+  },
+  {
+   "id": "top",
+   "tilt": 75,
+   "azimuth": -20
+  },
+  {
+   "id": "back",
+   "tilt": 35,
+   "azimuth": -110
+  }
+ ],
+ "things": [
+  {
+   "id": "floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true
+  },
+  {
+   "id": "stator",
+   "object": "mw-stator-stand",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "label": "Stator on its rewinding stand"
+  }
+ ],
+ "time": {
+  "seconds": 40,
+  "loop": true,
+  "autoplay": false
+ },
+ "tracks": [
+  {
+   "shot": [
+    "stator"
+   ],
+   "view": "side",
+   "start": 0,
+   "fixed": true,
+   "seconds": 10,
+   "glide": 0.5,
+   "zoom": 1.8
+  },
+  {
+   "shot": [
+    "stator"
+   ],
+   "view": "endon",
+   "start": 10,
+   "fixed": true,
+   "seconds": 10,
+   "glide": 0.5,
+   "zoom": 1.8
+  },
+  {
+   "shot": [
+    "stator"
+   ],
+   "view": "top",
+   "start": 20,
+   "fixed": true,
+   "seconds": 10,
+   "glide": 0.5,
+   "zoom": 1.8
+  },
+  {
+   "shot": [
+    "stator"
+   ],
+   "view": "back",
+   "start": 30,
+   "fixed": true,
+   "seconds": 10,
+   "glide": 0.5,
+   "zoom": 1.8
+  },
+  {
+   "act": "stator",
+   "action": "run",
+   "start": 0,
+   "repeat": "loop"
+  }
+ ],
+ "camera": {
+  "view": "side",
+  "frame": [
+   "stator"
+  ]
+ }
+}

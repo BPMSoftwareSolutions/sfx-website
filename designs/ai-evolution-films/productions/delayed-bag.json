@@ -9,6 +9,14 @@
       "captions": "srt",
       "narration": {
         "mode": "spoken"
+      },
+      "titleCard": {
+        "title": "The delayed bag",
+        "subtitle": "Six AI techniques on the transfer line",
+        "start": 0,
+        "fadeIn": 0.5,
+        "hold": 2.2,
+        "fadeOut": 0.65
       }
     }
   ]

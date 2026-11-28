@@ -120,9 +120,22 @@
           "additionalProperties": false,
           "required": ["count", "step"],
           "properties": { "count": { "$ref": "#/$defs/num" }, "step": { "$ref": "#/$defs/vec3" } }
-        }
+        },
+        "precision": { "$ref": "#/$defs/partPrecision" }
       },
       "description": "A part of the objects grammar (contracts/objects.draft.schema.json part), any value of it a formula or a named value."
+    },
+    "partPrecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "at": { "oneOf": [{ "$ref": "#/$defs/places" }, { "const": "exact" }] },
+        "size": { "oneOf": [{ "$ref": "#/$defs/places" }, { "const": "exact" }] },
+        "rotate": { "oneOf": [{ "$ref": "#/$defs/places" }, { "const": "exact" }] },
+        "step": { "oneOf": [{ "$ref": "#/$defs/places" }, { "const": "exact" }] }
+      },
+      "description": "The places this part's numbers keep instead of its file's, through every move (\"exact\": every place it computes; a view cone whose tilt is written as computed). It is not a member of the type put together. Absent: the file's."
     },
     "partItem": {
       "description": "An item of a list of parts: a part, or a node that stands for parts of its own.",
@@ -140,7 +153,7 @@
     },
     "parts": { "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/partItem" } }, { "$ref": "#/$defs/ref" }] },
     "copiesOf": {
-      "description": "The values a copy is made for: a list (or a named one), { in, index } (a list, and the name each copy's index is given), { count } (0 up to it), or { from, to, step } (from, stepping on while it has not passed to; step absent: 1). Several names: a copy for every combination, the first named outermost. A list of objects: one copy each, its members named.",
+      "description": "The values a copy is made for: a list (or a named one), { in, index } (a list, and the name each copy's index is given), { count } (0 up to it), { from, to, step } (from, stepping on while it has not passed to; step absent: 1), or { random, skip, count, draws } (each copy's draws of a seeded sequence). Several names: a copy for every combination, the first named outermost. A list of objects: one copy each, its members named.",
       "oneOf": [
         {
           "type": "object",
@@ -151,7 +164,19 @@
               { "type": "array" },
               { "$ref": "#/$defs/ref" },
               { "type": "object", "additionalProperties": false, "required": ["in"], "properties": { "in": { "oneOf": [{ "type": "array" }, { "$ref": "#/$defs/ref" }] }, "index": { "$ref": "#/$defs/name" } } },
-              { "type": "object", "additionalProperties": false, "required": ["count"], "properties": { "count": { "$ref": "#/$defs/num" } } },
+              { "type": "object", "additionalProperties": false, "required": ["count"], "not": { "required": ["random"] }, "properties": { "count": { "$ref": "#/$defs/num" } } },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["random", "count", "draws"],
+                "properties": {
+                  "random": { "type": "integer", "minimum": 0, "description": "The seed of the layer's own sequence (the same numbers on every run)." },
+                  "skip": { "$ref": "#/$defs/num", "description": "Draws of it passed over first. Absent: none." },
+                  "count": { "$ref": "#/$defs/num", "description": "How many copies." },
+                  "draws": { "$ref": "#/$defs/num", "description": "How many numbers, each from 0 up to 1, a copy draws, in turn: its value is their list." }
+                },
+                "description": "Copies scattered by chance that is the same on every run (loose screws in a bin)."
+              },
               { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "from": { "$ref": "#/$defs/num" }, "to": { "$ref": "#/$defs/num" }, "step": { "$ref": "#/$defs/num" } } }
             ]
           }
@@ -166,6 +191,12 @@
       "properties": {
         "each": { "$ref": "#/$defs/copiesOf" },
         "let": { "$ref": "#/$defs/lets", "description": "Values each copy works out, from its own." },
+        "running": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["from", "add"], "properties": { "from": { "$ref": "#/$defs/num", "description": "Its value for the first copy." }, "add": { "$ref": "#/$defs/num", "description": "What each copy adds to it for the next, worked out in the copy (kept or not)." } } },
+          "description": "Running totals each copy sees as they stand before it (bars laid side by side, each as wide as its own). Absent: none."
+        },
         "when": { "$ref": "#/$defs/formula", "description": "Only the copies it holds for. Absent: every copy." },
         "do": { "type": "array", "description": "What each copy is: items of the list it stands in." }
       },
@@ -197,7 +228,7 @@
       "additionalProperties": false,
       "required": ["says", "is"],
       "properties": {
-        "says": { "type": "string", "minLength": 3, "maxLength": 200, "description": "What it is, in plain words, and what its parameters mean." },
+        "says": { "type": "string", "minLength": 3, "maxLength": 600, "description": "What it is, in plain words, and what its parameters mean." },
         "takes": { "$ref": "#/$defs/lets", "description": "The parameters it takes, each with its default (which may name the ones before it). Absent: none." },
         "let": { "$ref": "#/$defs/lets", "description": "Values it works out from its parameters. Absent: none." },
         "is": { "description": "What it is: a list of parts, joints or faces, or a whole type, named by its parameters and values alone." }
@@ -242,7 +273,8 @@
         },
         "color": { "$ref": "#/$defs/color" },
         "finish": { "$ref": "#/$defs/part/properties/finish" },
-        "glow": { "$ref": "#/$defs/num" }
+        "glow": { "$ref": "#/$defs/num" },
+        "precision": { "$ref": "#/$defs/partPrecision" }
       },
       "description": "A bar from one point to another, turned so it runs along them (a sling, a rope fall, a kickstand's leg)."
     },
@@ -264,7 +296,8 @@
         },
         "color": { "$ref": "#/$defs/color" },
         "finish": { "$ref": "#/$defs/part/properties/finish" },
-        "glow": { "$ref": "#/$defs/num" }
+        "glow": { "$ref": "#/$defs/num" },
+        "precision": { "$ref": "#/$defs/partPrecision" }
       },
       "description": "Bars through points in turn (a chain's link, a bent rail)."
     },

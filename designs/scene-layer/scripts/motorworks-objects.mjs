@@ -322,7 +322,7 @@ const T = {};
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // The test bay (after the cut-outs test-cell-motor, test-console and motor-frame-castings): the test cell, its console, the raw frame castings, the caged wall lantern.
-/** The motor test cell (after the cut-out test-cell-motor): a yellow-posted steel enclosure open at the front, a test motor bolted on its bed, run up on test. */
+/** The motor test cell (after the cut-out test-cell-motor): a yellow-posted steel enclosure glazed all round, a test motor bolted on its bed, run up on test. */
 function testbayCell() {
   const W = 2.6, D = 2.2, H = 2.4, YEL = 'gold', MX = -0.3;
   const TEAL = mix('blue', 'teal', 0.35), ORANGE = mix('warn', 'stop', 0.35);
@@ -347,6 +347,13 @@ function testbayCell() {
   }
   parts.push(P('box', [0, 1.68, -(D / 2 - 0.06)], [W - 0.2, 1.28, 0.02], 'ice', 'tinted-glass'));
   parts.push(P('box', [-(W / 2 - 0.06), 1.68, -0.05], [0.02, 1.28, D - 0.3], 'ice', 'tinted-glass', { repeat: { count: 2, step: [W - 0.12, 0, 0] } }));
+  // The front: a glazed door between the front posts, its glass in two lights either side of a yellow mid rail, on two hinges, with a handle.
+  parts.push(P('box', [0, 0.53, D / 2 - 0.06], [W - 0.2, 0.86, 0.016], 'ice', 'tinted-glass'));
+  parts.push(P('box', [0, 1.68, D / 2 - 0.06], [W - 0.2, 1.28, 0.016], 'ice', 'tinted-glass'));
+  parts.push(P('box', [0, 1.0, D / 2 - 0.05], [W - 0.2, 0.06, 0.08], YEL, 'safety-yellow'));
+  parts.push(P('box', [0, 0.1, D / 2 - 0.05], [W - 0.2, 0.05, 0.07], YEL, 'safety-yellow'));
+  parts.push(P('box', [-(W / 2 - 0.12), 0.6, D / 2 - 0.02], [0.03, 0.12, 0.03], 'metal', 'machined-steel', { repeat: { count: 2, step: [0, 1.2, 0] } }));
+  parts.push(P('box', [W / 2 - 0.22, 1.12, D / 2 - 0.0], [0.025, 0.3, 0.025], 'metal', 'machined-steel'));
   // The bed: its base, its top plate with T-slots, its four feet and the bearing block for the load shaft.
   parts.push(P('box', [0, 0.26, 0], [1.9, 0.36, 0.8], 'metal', 'machined-steel'));
   parts.push(P('box', [0, 0.465, 0], [2.0, 0.05, 0.9], 'metal', 'machined-steel'));
@@ -415,7 +422,7 @@ function testbayCell() {
   ];
   return {
     label: 'Motor test cell', labelHeight: 2.75,
-    meaning: 'A motor test cell: yellow posts, perforated panels, tinted glass, open front, a blue test motor on its bed; violet lights come up and the shaft runs (after the cut-out test-cell-motor).',
+    meaning: 'A motor test cell: yellow posts, perforated panels, glazed all round, a blue test motor on its bed; violet lights come up and the shaft runs (after the cut-out test-cell-motor).',
     parts,
     rig: {
       joints: [
@@ -640,10 +647,10 @@ function testbayLantern() {
     for (let i = 0; i < prof.length - 1; i++) parts.push(rod([prof[i][1] * c, prof[i][0], GZ + prof[i][1] * s], [prof[i + 1][1] * c, prof[i + 1][0], GZ + prof[i + 1][1] * s], 0.0034, 'metal', 'machined-steel'));
   }
   for (const [y, r] of [[0.22, 0.087], [0.18, 0.088], [0.14, 0.074]]) parts.push(P('ring', [0, y, GZ], [r, 0.04, r], 'metal', 'machined-steel', { rotate: [0, 0, 0] }));
-  // The globe off, glass, and the warm lit globe and bulb.
-  parts.push(P('sphere', [0, GY, GZ], [0.064, 0.07, 0.064], 'dark', 'tinted-glass'));
+  // The clear glass globe, and inside it the bulb and its warm glow, seen through the glass as they light.
+  parts.push(P('sphere', [0, GY, GZ], [0.07, 0.074, 0.07], 'white', 'clear-glass'));
   const bulb = [
-    P('sphere', [0, GY, GZ], [0.07, 0.074, 0.07], mix('gold', 'warn', 0.3), null, { glow: 0.55 }),
+    P('sphere', [0, GY, GZ], [0.05, 0.055, 0.05], mix('gold', 'warn', 0.3), null, { glow: 0.55 }),
     P('sphere', [0, GY, GZ], [0.03, 0.04, 0.03], 'white', null, { glow: 1 }),
   ];
   return {
@@ -864,14 +871,12 @@ function mwCncLathe() {
   for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) parts.push(D('box', [1.64 + c * 0.05, 1.19 - r * 0.045, 0.673], [0.036, 0.03, 0.012]));
   parts.push(P('cylinder', [1.84, 1.0, 0.675], [0.03, 0.02, 0.03], 'stop', 'gloss', { rotate: [QUARTER, 0, 0] }));
 
-  // A door leaf: frame, a solid lower band, its window's tinted glass seen at its edge (the engine draws no see-through glass, so the window is open
-  // and the chuck shows as it runs), a vertical handle.
+  // A door leaf: frame, a solid lower band, a tinted glass window the chuck shows through, a vertical handle.
   /** @param {number} cx @param {number} z */
   const leaf = (cx, z) => [
     C('box', [cx, 0.65, z], [0.95, 0.2, 0.04]), C('box', [cx, 1.5, z], [0.95, 0.1, 0.04]),
     C('box', [cx - 0.46, 1.1, z], [0.04, 0.7, 0.04], {}), C('box', [cx + 0.46, 1.1, z], [0.04, 0.7, 0.04]),
-    P('box', [cx, 1.43, z], [0.88, 0.03, 0.014], 'blue', 'tinted-glass', { repeat: { count: 2, step: [0, -0.66, 0] } }),
-    P('box', [cx - 0.425, 1.1, z], [0.03, 0.63, 0.014], 'blue', 'tinted-glass', { repeat: { count: 2, step: [0.85, 0, 0] } }),
+    P('box', [cx, 1.1, z], [0.88, 0.7, 0.012], 'blue', 'tinted-glass'),
     S('box', [cx + 0.38, 1.1, z + 0.035], [0.025, 0.4, 0.025]),
   ];
   const doorA = J('door-a', 'The inner door leaf slides shut', 'prismatic', { axis: '-x', at: [0.475, 1.05, 0.83], min: 0, max: 1, home: 0, parts: leaf(0.475, 0.83) });
@@ -1148,36 +1153,15 @@ T['mw-tool-cart'] = mwToolCart();
         sp.push(P('box', [s * 0.618, AX + 0.355 * Math.cos(t), 0.355 * Math.sin(t)], [0.012, 0.05, 0.02], 'dark', 'gasket', { rotate: [t, 0, 0] }));
       }
     }
-    // End windings: leaning copper bundles flaring out of the slots, closed at a ring, each tied with white cord.
-    /** @type {Record<string, any>[]} */
-    const hot = [];
-    const N = 48;
-    for (const s of [-1, 1]) {
-      const rr = (/** @type {number} */ d) => 0.39 + (d / 0.27) * 0.13;
-      for (let k = 0; k < N; k++) {
-        const t = (k / N) * 2 * Math.PI, dt = (2 * Math.PI / N) * 1.4;
-        for (const lean of [1, -1]) {
-          const a = [s * 0.6, AX + 0.39 * Math.cos(t), 0.39 * Math.sin(t)];
-          const t2 = t + lean * dt;
-          const b = [s * 0.87, AX + 0.52 * Math.cos(t2), 0.52 * Math.sin(t2)];
-          sp.push(rod(a, b, 0.017, COPPER, 'copper-winding'));
-          if (lean === 1 && k % 6 === 0) hot.push(rod(a, b, 0.021, COPPER_HOT, null));
-        }
-      }
-      sp.push(P('ring', [s * 0.885, AX, 0], [0.52, 0.5, 0.52], COPPER, 'copper-winding', { rotate: [0, 0, QUARTER] }));
-      for (const d of [0.1, 0.2]) {
-        for (let k = 0; k < 24; k++) {
-          const t = (k / 24) * 2 * Math.PI + (d > 0.15 ? 0.06 : 0);
-          sp.push(P('box', [s * (0.6 + d), AX + (rr(d) + 0.02) * Math.cos(t), (rr(d) + 0.02) * Math.sin(t)], [0.012, 0.012, 0.075], 'white', 'ceramic-white', { rotate: [t, 0, 0] }));
-        }
-      }
-      // Leads: copper cable tails from the ring to the terminal box side.
-      sp.push(rod([s * 0.62, AX + 0.02, 0.45], [0.05 + s * 0.12, AX + 0.02, R + 0.05], 0.012, COPPER, 'copper-winding'));
-    }
+    // End windings: 48 diamond lap coils a side swept along 3D splines in SolidCraft (solidcraft-mw-stator-windings, in the stator's own frame, millimetres),
+    // with the slot cuffs, the lacing cord and three leads to the terminal box; they index with the stator. The warm light glows rings of heat round the crowns.
+    /** @param {string[]} bodies */
+    const winding = (bodies) => ({ mesh: 'solid', solid: 'solidcraft-mw-stator-windings', bodies, at: [0, 0, 0], size: [0.001, 0.001, 0.001] });
+    sp.push(winding(['Windings-front', 'Windings-back', 'Sleeves', 'Lacing', 'Leads', 'Lugs']));
 
     // The warming copper: a few strands glow as the winding heats.
     const index = J('index', 'The stator indexes round on its rollers', 'revolute', { axis: 'x', at: [0, AX, 0], min: 0, max: 720, home: 0, parts: sp });
-    const warm = J('warm', 'The copper windings warm', 'light', { parent: 'index', min: 0, max: 1, home: 0, parts: hot.map((h) => ({ ...h, glow: 0.55 })) });
+    const warm = J('warm', 'The copper windings warm', 'light', { parent: 'index', min: 0, max: 1, home: 0, parts: [-1, 1].flatMap((e) => [0.428, 0.492].map((r, i) => P('ring', [e * (i ? 0.846 : 0.722), AX, 0], [r, 0.014, r], COPPER_HOT, null, { glow: 0.55, rotate: [0, 0, QUARTER] }))) });
     const rollL = J('roll-l', 'The left rollers turn', 'revolute', { axis: 'x', at: [0, RY, -RZ], min: -4000, max: 4000, home: 0, parts: rollerSet(-RZ) });
     const rollR = J('roll-r', 'The right rollers turn', 'revolute', { axis: 'x', at: [0, RY, RZ], min: -4000, max: 4000, home: 0, parts: rollerSet(RZ) });
     const k = (/** @type {number} */ at, /** @type {number} */ a, /** @type {number | undefined} */ w) => ({ at, joints: { index: a, 'roll-l': -a * 5.45, 'roll-r': -a * 5.45, ...(w === undefined ? {} : { warm: w }) } });
@@ -1496,200 +1480,69 @@ T['mw-tool-cart'] = mwToolCart();
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // The night shift's people (after the cut-outs winding-technician, rotor-rigger and thermal-technician), on the walking engineer's body plan (data/objects/approval-studio.json), each with run, walk, talk and point.
+// Each is sculpted in SolidCraft (designs/craft-suite/scripts/people-recipes.mjs writes solidcraft-mw-<person>): a body for every segment, named by the joint that carries it, drawn here as solid parts on that joint.
 {
   const PI = Math.PI;
   const NAVY = mix('blue', 'dark', 0.78), TAPE = mix('gold', 'white', 0.55), SKIN = mix('gold', 'slate', 0.35), BOOT = mix('dark', 'slate', 0.2);
-  const GLOVE = mix('white', 'ice', 0.15);
+  void [NAVY, TAPE, SKIN, BOOT];
+  const PEOPLE_RECIPES = path.join(HERE, '../../craft-suite/data/recipes');
 
   /**
-   * Where the front of an ellipsoid stands (z) at an offset dx, dy from its centre: the place to set a pocket, a button or a badge on a torso.
-   * @param {number[]} c centre @param {number[]} r radii @param {number} dx @param {number} dy
+   * The solid part of a joint: the bodies of the person's model that its name says that joint carries, where each stands at home (a millimetre of the model is a thousandth of a metre).
+   * @param {string} recipe the SolidCraft recipe id @param {string} jointId the joint, or 'root' @param {boolean} wrist whether the right hand and what it holds ride a wrist joint
    */
-  const peopleSurf = (c, r, dx, dy) => c[2] + r[2] * Math.sqrt(Math.max(0.02, 1 - (dx / r[0]) ** 2 - (dy / r[1]) ** 2));
-
-  /**
-   * A gloved hand at a wrist hanging down: cuff, palm, four fingers and a thumb, or a fist closed round a grip that runs up and down through it.
-   * @param {number} x @param {number} wy wrist height @param {number} s side (+1 left, -1 right) @param {any} glove colour @param {string} finish
-   * @param {boolean} fist @param {number} [scale]
-   */
-  function peopleHand(x, wy, s, glove, finish, fist, scale = 1) {
-    const parts = [];
-    const u = scale;
-    parts.push(P('cylinder', [x, wy + 0.012, 0], [0.047 * u, 0.04, 0.047 * u], NAVY, 'workwear-navy'));
-    parts.push(P('cylinder', [x, wy - 0.012, 0], [0.043 * u, 0.03, 0.043 * u], glove, finish));
-    parts.push(P('box', [x, wy - 0.058 * u, 0], [0.082 * u, 0.075 * u, 0.04 * u], glove, finish));
-    parts.push(P('sphere', [x, wy - 0.095 * u, 0.002], [0.044 * u, 0.034 * u, 0.024 * u], glove, finish));
-    if (fist) {
-      for (let i = 0; i < 4; i++) {
-        parts.push(P('cylinder', [x, wy - 0.075 * u - i * 0.0185 * u, 0.043 * u], [0.0165 * u, 0.078 * u, 0.0165 * u], glove, finish, { rotate: [0, 0, QUARTER] }));
-      }
-      parts.push(P('cylinder', [x, wy - 0.055 * u, 0.02], [0.019 * u, 0.045 * u, 0.019 * u], glove, finish, { rotate: [0, 0, QUARTER] }));
-    } else {
-      parts.push(P('box', [x - 0.0263 * u, wy - 0.158 * u, 0.007 * u], [0.0165 * u, 0.078 * u, 0.026 * u], glove, finish, { rotate: [-0.14, 0, 0], repeat: { count: 4, step: [0.0175 * u, 0, 0] } }));
-      parts.push(rod([x - s * 0.04 * u, wy - 0.045 * u, 0.012], [x - s * 0.05 * u, wy - 0.105 * u, 0.034 * u], 0.0125 * u, glove, finish));
-    }
-    return parts;
+  function peopleSolid(recipe, jointId, wrist) {
+    const steps = JSON.parse(fs.readFileSync(path.join(PEOPLE_RECIPES, `${recipe}.json`), 'utf8')).steps;
+    /** @type {string[]} */
+    const names = steps.filter((/** @type {any} */ s) => s.command === 'solid.loft').map((/** @type {any} */ s) => s.params.body_name);
+    const carries = (/** @type {string} */ n) => {
+      const m = /^(Left|Right)-(leg|arm|forearm|hand)-/.exec(n), side = m ? m[1].toLowerCase() : '';
+      if (/^Pelvis-/.test(n)) return 'root';
+      if (/^Torso-/.test(n)) return 'body';
+      if (/^Head-/.test(n)) return 'head';
+      if (/^Mouth-/.test(n)) return 'mouth';
+      if (/^Imager-/.test(n)) return 'right-wrist';
+      if (/^Tool-/.test(n)) return 'right-forearm';
+      if (m && m[2] === 'hand') return wrist && side === 'right' ? 'right-wrist' : `${side}-forearm`;
+      if (m) return `${side}-${m[2]}`;
+      throw new Error(`${n}: no joint carries it`);
+    };
+    return { mesh: 'solid', solid: recipe, bodies: names.filter((n) => carries(n) === jointId), at: [0, 0, 0], size: [0.001, 0.001, 0.001] };
   }
 
   /**
-   * The common body plan: two legs, a body, a head with a mouth and two arms with forearms, every part in navy workwear, skin and boots; `o` carries the
-   * build (height, widths), the walk of the details and what each wears; returns the joints with their part lists open for the maker to add to.
-   * @param {{H:number, hw:number, sw:number, thR:number, shR:number, hipRx:number, hipRz:number, waistRx:number, waistRz:number, chestRx:number, chestRz:number,
-   *   headFwd:number, headScale:number, legBands?:boolean, sleeveBands?:boolean, kneePads?:boolean, cargo?:boolean, fistRight?:boolean, gloves:string, glove:any,
-   *   bootShade?:number}} o
+   * The common body plan: two legs, a body, a head with a mouth and two arms with forearms; `o` carries the build the joints stand at (height, widths); returns the
+   * joints with their parts (the person's solid bodies, which `peopleBody` hangs on them).
+   * @param {{H:number, hw:number, sw:number, headFwd:number, headScale:number, recipe:string, wrist?:boolean}} o
    */
   function peopleFigure(o) {
     const k = o.H / 1.65, Y = (/** @type {number} */ v) => v * k;
-    const hipY = Y(0.865), kneeY = Y(0.47), ankleY = Y(0.12), shY = Y(1.267), neckY = Y(1.4);
+    const hipY = Y(0.865), shY = Y(1.267), neckY = Y(1.4);
     const hc = neckY + 0.112 * o.headScale + 0.004, hs = o.headScale;
     const ua = Y(0.29), fa = Y(0.26), elbowY = shY - ua, wristY = elbowY - fa;
     /** @type {Record<string, any>} */
     const f = { k, Y, hipY, shY, neckY, hc, hs, ua, fa, elbowY, wristY, o };
-    const interp = (/** @type {number} */ y, /** @type {number} */ y0, /** @type {number} */ r0, /** @type {number} */ y1, /** @type {number} */ r1) => r0 + ((y - y0) / (y1 - y0)) * (r1 - r0);
-
+    const solid = (/** @type {string} */ id) => { const p = peopleSolid(o.recipe, id, !!o.wrist); return p.bodies.length ? [p] : []; };
+    f.solid = solid;
     for (const [id, label, s] of /** @type {const} */ ([['left-leg', 'Left leg', 1], ['right-leg', 'Right leg', -1]])) {
-      const x = s * o.hw, parts = [];
-      const thTop = o.thR, thLow = o.thR * 0.74, shTop = o.shR * 1.1, shLow = o.shR * 0.82;
-      parts.push(P('cone', [x, (hipY + kneeY) / 2, 0], [thTop, hipY - kneeY, thTop * 0.94], NAVY, 'workwear-navy', { rotate: [PI, 0, 0], taper: thLow / thTop }));
-      parts.push(P('sphere', [x, kneeY, 0.004], [thLow * 1.04, thLow * 1.02, thLow * 1.0], NAVY, 'workwear-navy'));
-      parts.push(P('cone', [x, (kneeY + ankleY) / 2, 0], [shTop, kneeY - ankleY, shTop * 0.95], NAVY, 'workwear-navy', { rotate: [PI, 0, 0], taper: shLow / shTop }));
-      parts.push(P('cylinder', [x, ankleY + 0.02, 0.002], [shLow + 0.012, 0.05, shLow + 0.014], NAVY, 'workwear-navy'));
-      // seams down the outside and inside of the leg
-      parts.push(P('box', [x + s * (thTop * 0.93), (hipY + kneeY) / 2, 0], [0.004, hipY - kneeY, 0.01], mix('blue', 'dark', 0.9), 'matte'));
-      // boots: shaft, foot, toe cap, sole, heel, laces
-      parts.push(P('cylinder', [x, 0.075, 0], [shLow + 0.003, 0.12, shLow + 0.009], BOOT, 'boot-leather'));
-      parts.push(P('box', [x, 0.036, 0.05], [0.094, 0.06, 0.2], BOOT, 'boot-leather'));
-      parts.push(P('sphere', [x, 0.034, 0.145], [0.05, 0.032, 0.056], BOOT, 'boot-leather'));
-      parts.push(P('box', [x, 0.012, 0.04], [0.1, 0.026, 0.285], 'dark', 'gasket'));
-      parts.push(P('box', [x, 0.018, -0.07], [0.098, 0.036, 0.04], 'dark', 'gasket'));
-      parts.push(P('box', [x, 0.07, 0.095], [0.05, 0.006, 0.012], 'metal', 'machined-steel', { repeat: { count: 3, step: [0, 0.018, -0.02] } }));
-      if (o.legBands) {
-        parts.push(P('cylinder', [x, Y(0.64), 0], [interp(Y(0.64), hipY, thTop, kneeY, thLow) + 0.004, 0.05, (interp(Y(0.64), hipY, thTop, kneeY, thLow) + 0.004) * 0.94], TAPE, 'reflective-tape'));
-        parts.push(P('cylinder', [x, Y(0.27), 0], [interp(Y(0.27), kneeY, shTop, ankleY, shLow) + 0.004, 0.05, (interp(Y(0.27), kneeY, shTop, ankleY, shLow) + 0.004) * 0.95], TAPE, 'reflective-tape'));
-      }
-      if (o.kneePads) {
-        parts.push(P('box', [x, kneeY + 0.01, thLow * 0.98], [0.1, 0.13, 0.04], mix('dark', 'slate', 0.2), 'matte'));
-        parts.push(P('box', [x, kneeY + 0.01, thLow * 0.98 + 0.021], [0.075, 0.1, 0.006], mix('dark', 'slate', 0.5), 'matte'));
-        parts.push(P('box', [x, kneeY + 0.075, thLow * 0.96], [0.1, 0.012, 0.03], 'dark', 'matte'));
-      }
-      if (o.cargo && s === 1) {
-        parts.push(P('box', [x + s * (thTop * 0.78), Y(0.68), 0.01], [0.03, 0.15, 0.13], NAVY, 'workwear-navy'));
-        parts.push(P('box', [x + s * (thTop * 0.78 + 0.018), Y(0.745), 0.01], [0.01, 0.045, 0.135], mix('blue', 'dark', 0.85), 'workwear-navy'));
-        parts.push(P('cylinder', [x + s * (thTop * 0.78 + 0.02), Y(0.725), 0.01], [0.009, 0.006, 0.009], 'metal', 'machined-steel', { rotate: [0, 0, QUARTER] }));
-      }
-      f[id] = J(id, label, 'revolute', { axis: '-x', at: [x, hipY, 0], min: -30, max: 30, home: 0, parts });
+      f[id] = J(id, label, 'revolute', { axis: '-x', at: [s * o.hw, hipY, 0], min: -30, max: 30, home: 0, parts: solid(id) });
     }
-
-    // body
-    {
-      const parts = [], c = [0, Y(1.12), 0], r = [o.chestRx, Y(0.25), o.chestRz];
-      f.chestC = c; f.chestR = r;
-      parts.push(P('sphere', [0, Y(0.955), 0], [o.hipRx, Y(0.105), o.hipRz], NAVY, 'workwear-navy'));
-      parts.push(P('cylinder', [0, Y(1.02), 0], [o.waistRx, Y(0.12), o.waistRz], NAVY, 'workwear-navy'));
-      parts.push(P('sphere', c, r, NAVY, 'workwear-navy'));
-      parts.push(P('sphere', [0, Y(1.275), -0.004], [o.sw + 0.04, Y(0.1), o.chestRz - 0.012], NAVY, 'workwear-navy'));
-      parts.push(P('cylinder', [0, Y(0.985), 0], [o.hipRx * 0.99, 0.036, o.hipRz * 0.99], BOOT, 'boot-leather'));
-      parts.push(P('cylinder', [0, neckY - 0.015, 0], [0.052, Y(0.125), 0.052], SKIN, 'skin'));
-      parts.push(P('cylinder', [0, Y(1.345), 0], [0.075, 0.05, 0.07], NAVY, 'workwear-navy'));
-      // zip down the front: segments that follow the surface
-      for (let i = 0; i < 9; i++) {
-        const dy = -0.2 * k + i * 0.045 * k;
-        parts.push(P('box', [0, c[1] + dy, peopleSurf(c, r, 0, dy) + 0.002], [0.009, 0.034, 0.008], 'metal', 'machined-steel'));
-      }
-      f.body = J('body', 'Torso', 'revolute', { axis: '-x', at: [0, Y(0.9), 0], min: -30, max: 30, home: 0, parts });
-    }
-    // head and mouth
-    f.head = J('head', 'Head', 'revolute', { axis: 'x', at: [0, neckY, o.headFwd], min: -35, max: 40, parent: 'body', home: 0, parts: [] });
-    f.mouth = J('mouth', 'Mouth', 'prismatic', { axis: '-y', at: [0, hc - 0.062 * hs, 0.1 * hs + 0.003], min: 0, max: 0.015, parent: 'head', home: 0, parts: [
-      P('box', [0, hc - 0.062 * hs, 0.1 * hs + 0.005], [0.04 * hs, 0.01, 0.012], mix('stop', 'dark', 0.6), 'matte'),
-    ] });
-    // arms
+    f.body = J('body', 'Torso', 'revolute', { axis: '-x', at: [0, Y(0.9), 0], min: -30, max: 30, home: 0, parts: solid('body') });
+    f.head = J('head', 'Head', 'revolute', { axis: 'x', at: [0, neckY, o.headFwd], min: -35, max: 40, parent: 'body', home: 0, parts: solid('head') });
+    f.mouth = J('mouth', 'Mouth', 'prismatic', { axis: '-y', at: [0, hc - 0.062 * hs, 0.1 * hs + 0.003], min: 0, max: 0.015, parent: 'head', home: 0, parts: solid('mouth') });
     for (const [id, label, fid, flabel, s] of /** @type {const} */ ([['left-arm', 'Left arm', 'left-forearm', 'Left forearm', 1], ['right-arm', 'Right arm', 'right-forearm', 'Right forearm', -1]])) {
-      const x = s * o.sw, arm = [], fore = [];
-      arm.push(P('sphere', [x, shY, 0], [0.066, 0.07, 0.066], NAVY, 'workwear-navy'));
-      arm.push(P('cylinder', [x, shY - ua / 2 - 0.01, 0], [0.056, ua, 0.056], NAVY, 'workwear-navy'));
-      arm.push(P('sphere', [x, elbowY, 0], [0.054, 0.05, 0.054], NAVY, 'workwear-navy'));
-      arm.push(P('box', [x - s * 0.056, shY - 0.03, 0], [0.006, 0.07, 0.03], mix('blue', 'dark', 0.9), 'matte'));
-      if (o.sleeveBands) {
-        arm.push(P('cylinder', [x, shY - ua * 0.52, 0], [0.059, 0.05, 0.059], TAPE, 'reflective-tape'));
-      }
-      fore.push(P('cone', [x, (elbowY + wristY) / 2 + 0.015, 0], [0.052, fa - 0.03, 0.052], NAVY, 'workwear-navy', { rotate: [PI, 0, 0], taper: 0.8 }));
-      if (o.sleeveBands) fore.push(P('cylinder', [x, wristY + 0.1 * k, 0], [0.047, 0.04, 0.047], TAPE, 'reflective-tape'));
-      f[id] = J(id, label, 'revolute', { axis: '-x', at: [x, shY, 0], min: -20, max: 180, parent: 'body', home: 0, parts: arm });
-      f[fid] = J(fid, flabel, 'revolute', { axis: '-x', at: [x, elbowY, 0], min: -5, max: 150, parent: id, home: 0, parts: fore });
+      f[id] = J(id, label, 'revolute', { axis: '-x', at: [s * o.sw, shY, 0], min: -20, max: 180, parent: 'body', home: 0, parts: solid(id) });
+      f[fid] = J(fid, flabel, 'revolute', { axis: '-x', at: [s * o.sw, elbowY, 0], min: -5, max: 150, parent: id, home: 0, parts: solid(fid) });
     }
-    const hand = (/** @type {number} */ s, /** @type {boolean} */ fist) => peopleHand(s * o.sw, wristY, s, o.glove, o.gloves, fist);
-    f['left-forearm'].parts.push(...hand(1, false));
-    if (!o.fistRight) f['right-forearm'].parts.push(...hand(-1, false));
     return f;
   }
 
   /**
-   * The head of a figure: skull, jaw, ears, nose, eyes, brows and then what it wears: hair, a cap, glasses, a beard.
-   * @param {Record<string, any>} f @param {{glasses:'safety'|'rect'|'round', cap?:'ball'|'flat', hair?:'bun', beard?:number, brow?:any, cove?:any}} w
+   * The joints of a figure in the order the contract needs (each after its parent), plus any extras.
+   * @param {Record<string, any>} f @param {any[]} [extra]
    */
-  function peopleHead(f, w) {
-    const hc = f.hc, s = f.hs, parts = f.head.parts, C = [0, hc, 0.005], R = [0.092 * s, 0.112 * s, 0.1 * s];
-    const zf = (/** @type {number} */ x, /** @type {number} */ y) => peopleSurf(C, R, x, y);
-    parts.push(P('sphere', C, R, SKIN, 'skin'));
-    parts.push(P('sphere', [0, hc - 0.07 * s, 0.02], [0.075 * s, 0.066 * s, 0.082 * s], SKIN, 'skin'));
-    parts.push(P('sphere', [0.092 * s, hc - 0.005, 0], [0.012, 0.026, 0.018], SKIN, 'skin', { repeat: { count: 2, step: [-0.184 * s, 0, 0] } }));
-    parts.push(P('sphere', [0, hc - 0.016 * s, zf(0, -0.016 * s) + 0.008], [0.014, 0.024, 0.02], SKIN, 'skin'));
-    parts.push(P('sphere', [0, hc - 0.032 * s, zf(0, -0.03 * s) + 0.014], [0.013, 0.01, 0.012], SKIN, 'skin'));
-    parts.push(P('sphere', [-0.036 * s, hc + 0.018 * s, zf(0.036 * s, 0.018 * s) - 0.004], [0.011, 0.009, 0.006], 'dark', 'gloss', { repeat: { count: 2, step: [0.072 * s, 0, 0] } }));
-    const brow = w.brow || mix('dark', 'gold', 0.2);
-    parts.push(P('box', [-0.036 * s, hc + 0.05 * s, zf(0.036 * s, 0.05 * s) + 0.003], [0.042 * s, 0.008, 0.01], brow, 'matte', { repeat: { count: 2, step: [0.072 * s, 0, 0] } }));
-    // glasses
-    const gz = zf(0.036 * s, 0.018 * s) + 0.004, gy = hc + 0.018 * s;
-    if (w.glasses === 'safety') {
-      parts.push(P('box', [0, gy, gz + 0.002], [0.15, 0.04, 0.008], mix('ice', 'dark', 0.7), 'tinted-glass'));
-      parts.push(P('box', [0.085, gy, gz - 0.026], [0.006, 0.038, 0.05], mix('ice', 'dark', 0.7), 'tinted-glass', { rotate: [0, 1.2, 0], repeat: { count: 2, step: [-0.17, 0, 0] } }));
-      parts.push(P('box', [0, gy + 0.023, gz + 0.004], [0.158, 0.008, 0.011], mix('dark', 'slate', 0.3), 'bezel'));
-      parts.push(P('box', [0, gy - 0.022, gz + 0.004], [0.14, 0.005, 0.01], mix('dark', 'slate', 0.3), 'bezel'));
-      parts.push(P('box', [0, gy + 0.004, gz + 0.004], [0.012, 0.03, 0.01], mix('dark', 'slate', 0.3), 'bezel'));
-      parts.push(P('box', [0.091 * s, gy + 0.008, 0.04], [0.007, 0.012, 0.1], mix('dark', 'slate', 0.3), 'bezel', { repeat: { count: 2, step: [-0.182 * s, 0, 0] } }));
-    } else if (w.glasses === 'rect') {
-      parts.push(P('box', [-0.036 * s, gy, gz + 0.003], [0.05, 0.036, 0.008], mix('ice', 'dark', 0.75), 'tinted-glass', { repeat: { count: 2, step: [0.072 * s, 0, 0] } }));
-      for (const [dx, dy, sx, sy] of [[0, 0.021, 0.06, 0.006], [0, -0.021, 0.06, 0.006], [-0.027, 0, 0.006, 0.042], [0.027, 0, 0.006, 0.042]]) {
-        parts.push(P('box', [-0.036 * s + dx, gy + dy, gz + 0.004], [sx, sy, 0.01], 'dark', 'bezel', { repeat: { count: 2, step: [0.072 * s, 0, 0] } }));
-      }
-      parts.push(P('box', [0, gy + 0.008, gz + 0.004], [0.022, 0.006, 0.01], 'dark', 'bezel'));
-      parts.push(P('box', [0.091 * s, gy + 0.008, 0.04], [0.006, 0.006, 0.1], 'dark', 'bezel', { repeat: { count: 2, step: [-0.182 * s, 0, 0] } }));
-    } else {
-      parts.push(P('cylinder', [-0.036 * s, gy, gz + 0.001], [0.03, 0.006, 0.03], mix('gold', 'dark', 0.5), 'bezel', { rotate: [QUARTER, 0, 0], repeat: { count: 2, step: [0.072 * s, 0, 0] } }));
-      parts.push(P('cylinder', [-0.036 * s, gy, gz + 0.005], [0.025, 0.008, 0.025], mix('ice', 'dark', 0.75), 'tinted-glass', { rotate: [QUARTER, 0, 0], repeat: { count: 2, step: [0.072 * s, 0, 0] } }));
-      parts.push(P('box', [0, gy + 0.008, gz + 0.003], [0.024, 0.005, 0.008], mix('gold', 'dark', 0.5), 'bezel'));
-      parts.push(P('box', [0.091 * s, gy + 0.008, 0.04], [0.005, 0.005, 0.1], mix('gold', 'dark', 0.5), 'bezel', { repeat: { count: 2, step: [-0.182 * s, 0, 0] } }));
-    }
-    // beard
-    if (w.beard) {
-      const b = w.beard, bc = mix('dark', 'slate', 0.15);
-      parts.push(P('sphere', [0, hc - 0.07 * s - 0.004 * b, 0.03], [0.082 * s, 0.05 * s + 0.018 * b, 0.07 * s], bc, 'matte'));
-      parts.push(P('box', [0.085 * s, hc - 0.03 * s, 0.01], [0.012, 0.06 * s, 0.045], bc, 'matte', { repeat: { count: 2, step: [-0.17 * s, 0, 0] } }));
-      parts.push(P('box', [0, hc - 0.045 * s, 0.1 * s + 0.002], [0.062 * s, 0.014, 0.022], bc, 'matte'));
-    }
-    // hair or cap
-    if (w.hair === 'bun') {
-      const hr = mix('dark', 'gold', 0.18);
-      parts.push(P('sphere', [0, hc + 0.012, -0.026], [0.097, 0.11, 0.096], hr, 'matte'));
-      parts.push(P('sphere', [0, hc + 0.085, 0.03], [0.09, 0.045, 0.07], hr, 'matte'));
-      parts.push(P('sphere', [0, hc + 0.078, -0.118], [0.05, 0.046, 0.05], hr, 'matte'));
-      parts.push(P('cylinder', [0, hc + 0.058, -0.1], [0.032, 0.012, 0.032], 'accent', 'gloss', { rotate: [1.0, 0, 0] }));
-    } else if (w.cap === 'ball') {
-      const cc = mix('dark', 'blue', 0.28);
-      parts.push(P('sphere', [0, hc + 0.05, -0.005], [0.099, 0.084, 0.109], cc, 'matte'));
-      parts.push(P('sphere', [0, hc + 0.132, -0.005], [0.011, 0.007, 0.011], cc, 'matte'));
-      parts.push(P('box', [0.045, hc + 0.045, 0.118], [0.09, 0.009, 0.09], cc, 'matte', { rotate: [0.13, -0.32, 0], repeat: { count: 2, step: [-0.09, 0, 0] } }));
-      parts.push(P('box', [0, hc + 0.025, -0.1], [0.06, 0.024, 0.012], mix('dark', 'slate', 0.4), 'matte'));
-      parts.push(P('box', [0, hc + 0.075, 0.092], [0.05, 0.034, 0.006], mix('slate', 'dark', 0.5), 'matte', { rotate: [-0.5, 0, 0] }));
-      parts.push(P('box', [0, hc + 0.085, 0.0], [0.003, 0.002, 0.2], mix('dark', 'slate', 0.5), 'matte', { rotate: [0, 0, 0] }));
-    } else if (w.cap === 'flat') {
-      const cc = mix('dark', 'slate', 0.2);
-      parts.push(P('sphere', [0, hc + 0.07, 0.004], [0.108, 0.05, 0.118], cc, 'matte'));
-      parts.push(P('cylinder', [0, hc + 0.04, 0.0], [0.097, 0.03, 0.105], cc, 'matte'));
-      parts.push(P('box', [0, hc + 0.056, 0.112], [0.112, 0.008, 0.052], cc, 'matte', { rotate: [0.12, 0, 0] }));
-      parts.push(P('sphere', [0, hc + 0.12, 0.004], [0.011, 0.007, 0.011], cc, 'matte'));
-    }
+  function jointsOf(f, extra = []) {
+    return ['left-leg', 'right-leg', 'body', 'head', 'mouth', 'left-arm', 'right-arm', 'left-forearm', 'right-forearm'].map((id) => f[id]).concat(extra);
   }
 
   /**
@@ -1723,38 +1576,9 @@ T['mw-tool-cart'] = mwToolCart();
     };
   }
 
-  /** The winding technician: a woman in navy coveralls with a reflective chest band, safety glasses and a bun, white gloves, a lacing tool in her hand. */
+  /** The winding technician: a woman in navy coveralls with a reflective chest band, safety glasses and a bun, white gloves, a lacing tool in her hand (SolidCraft, solidcraft-mw-winding-technician). */
   function peopleWindingTechnician() {
-    const f = peopleFigure({ H: 1.68, hw: 0.082, sw: 0.185, thR: 0.07, shR: 0.05, hipRx: 0.152, hipRz: 0.098, waistRx: 0.128, waistRz: 0.088, chestRx: 0.165, chestRz: 0.1,
-      headFwd: 0.012, headScale: 0.95, gloves: 'work-glove', glove: GLOVE, fistRight: true });
-    const { Y, chestC, chestR, wristY, o } = f, hs = f.hs;
-    peopleHead(f, { glasses: 'safety', hair: 'bun' });
-    const body = f.body.parts;
-    // reflective band round the chest, and a second thin one at the waist
-    body.push(P('cylinder', [0, chestC[1] + 0.02, 0], [chestR[0] + 0.006, 0.045, chestR[2] + 0.006], TAPE, 'reflective-tape'));
-    body.push(P('cylinder', [0, Y(1.02) + 0.0, 0], [o.waistRx + 0.004, 0.022, o.waistRz + 0.004], TAPE, 'reflective-tape'));
-    // chest pocket with a pen, a badge on a clip, a tool pouch on the belt, a sleeve cuff roll
-    const pk = (/** @type {number} */ dx, /** @type {number} */ dy) => peopleSurf(chestC, chestR, dx, dy);
-    body.push(P('box', [0.075, chestC[1] + 0.1, pk(0.075, 0.1) + 0.003], [0.075, 0.07, 0.012], NAVY, 'workwear-navy'));
-    body.push(P('box', [0.075, chestC[1] + 0.128, pk(0.075, 0.12) + 0.006], [0.075, 0.012, 0.012], mix('blue', 'dark', 0.9), 'workwear-navy'));
-    body.push(P('box', [0.09, chestC[1] + 0.12, pk(0.09, 0.12) + 0.012], [0.006, 0.05, 0.006], 'accent', 'gloss'));
-    body.push(P('box', [-0.07, chestC[1] + 0.07, pk(-0.07, 0.07) + 0.004], [0.052, 0.07, 0.006], 'white', 'ceramic-white'));
-    body.push(P('box', [-0.07, chestC[1] + 0.09, pk(-0.07, 0.09) + 0.008], [0.04, 0.024, 0.004], 'blue', 'gloss'));
-    body.push(P('box', [-0.2, Y(0.93), 0.0], [0.07, 0.15, 0.13], BOOT, 'boot-leather'));
-    body.push(P('box', [-0.2, Y(0.995), 0.0], [0.074, 0.02, 0.135], mix('dark', 'slate', 0.3), 'boot-leather'));
-    body.push(P('cylinder', [-0.208, Y(1.03), 0.02], [0.012, 0.09, 0.012], 'metal', 'machined-steel'));
-    body.push(P('cylinder', [-0.19, Y(1.03), 0.045], [0.011, 0.11, 0.011], 'gold', 'gloss'));
-    // the lacing tool in her right hand: a handle through the fist and a long needle with a hook, pointing down at home (forward when she reaches in)
-    const x = -o.sw, ft = f['right-forearm'].parts;
-    ft.push(...peopleHand(x, wristY, -1, GLOVE, 'work-glove', true));
-    ft.push(P('cylinder', [x, wristY - 0.075, 0.0], [0.0215, 0.12, 0.0215], 'gold', 'gloss'));
-    ft.push(P('cylinder', [x, wristY - 0.145, 0.0], [0.024, 0.012, 0.024], 'metal', 'machined-steel'));
-    ft.push(P('cylinder', [x, wristY - 0.265, 0.0], [0.005, 0.24, 0.005], 'metal', 'machined-steel'));
-    ft.push(P('box', [x, wristY - 0.4, 0.007], [0.004, 0.02, 0.012], 'metal', 'machined-steel', { rotate: [0.6, 0, 0] }));
-    ft.push(rod([x, wristY - 0.382, 0.0], [x, wristY - 0.395, 0.016], 0.004, 'metal', 'machined-steel'));
-    // a length of white lacing cord trailing from the tool hand
-    ft.push(P('sphere', [x - 0.03, wristY - 0.2, 0.01], [0.012, 0.012, 0.012], 'white', 'gasket', { repeat: { count: 6, step: [-0.0, -0.045, 0.0] } }));
-
+    const f = peopleFigure({ H: 1.68, hw: 0.082, sw: 0.185, headFwd: 0.012, headScale: 0.95, recipe: 'solidcraft-mw-winding-technician' });
     // her run: reaches in with both hands and laces a coil, head following, then stands back
     /** @type {any[]} */
     const keys = [{ at: 0, joints: { body: 0, head: 0, 'left-arm': 0, 'right-arm': 0, 'left-forearm': 0, 'right-forearm': 0, 'left-leg': 0, 'right-leg': 0 } },
@@ -1771,62 +1595,14 @@ T['mw-tool-cart'] = mwToolCart();
       label: 'Winding technician',
       meaning: 'A woman in navy coveralls with a reflective chest band, safety glasses and a bun, in white gloves, lacing a coil with a hand tool (after the cut-out winding-technician).',
       labelHeight: 1.68 + 0.14,
-      parts: peopleRoot(f),
+      parts: f.solid('root'),
       rig: { joints: jointsOf(f), actions: { run: { label: 'Laces a coil, then stands back', seconds: 6, ease: 'smooth', keys }, ...peopleActions(false) } },
     };
   }
 
-  /**
-   * What stands at the foot: the hips, which the legs and the body pivot on.
-   * @param {Record<string, any>} f
-   */
-  function peopleRoot(f) {
-    return [P('sphere', [0, f.hipY + 0.01, 0], [f.o.hipRx * 0.95, 0.07, f.o.hipRz * 0.95], NAVY, 'workwear-navy')];
-  }
-
-  /**
-   * The joints of a figure in the order the contract needs (each after its parent), plus any extras.
-   * @param {Record<string, any>} f @param {any[]} [extra]
-   */
-  function jointsOf(f, extra = []) {
-    return ['left-leg', 'right-leg', 'body', 'head', 'mouth', 'left-arm', 'right-arm', 'left-forearm', 'right-forearm'].map((id) => f[id]).concat(extra);
-  }
-
-  /** The rotor rigger: a stooped, broad man in a dark flat cap, round glasses, a full beard, a navy work shirt and trousers, kneepads, a tag line on his belt, white gloves. */
+  /** The rotor rigger: a stooped, broad man in a dark flat cap, round glasses, a full beard, a navy work shirt and trousers, kneepads, a tag line on his belt, white gloves (SolidCraft, solidcraft-mw-rotor-rigger). */
   function peopleRotorRigger() {
-    const f = peopleFigure({ H: 1.8, hw: 0.108, sw: 0.245, thR: 0.088, shR: 0.062, hipRx: 0.2, hipRz: 0.125, waistRx: 0.195, waistRz: 0.13, chestRx: 0.232, chestRz: 0.135,
-      headFwd: 0.04, headScale: 1.02, gloves: 'work-glove', glove: GLOVE, kneePads: true });
-    const { Y, chestC, chestR } = f;
-    peopleHead(f, { glasses: 'round', cap: 'flat', beard: 1.3 });
-    const body = f.body.parts, pk = (/** @type {number} */ dx, /** @type {number} */ dy) => peopleSurf(chestC, chestR, dx, dy);
-    const SHIRT = mix('blue', 'dark', 0.7);
-    // shirt: open collar, a button placket, two flap pockets, a yoke seam and a heavy belt with a buckle
-    body.push(P('box', [0.04, Y(1.345) + 0.03, 0.06], [0.07, 0.03, 0.012], SHIRT, 'workwear-navy', { rotate: [-0.4, 0.5, 0.2], repeat: { count: 2, step: [-0.08, 0, 0] } }));
-    for (let i = 0; i < 6; i++) {
-      const dy = 0.17 * f.k - i * 0.065 * f.k;
-      body.push(P('cylinder', [0, chestC[1] + dy, pk(0, dy) + 0.003], [0.009, 0.005, 0.009], 'white', 'ceramic-white', { rotate: [QUARTER, 0, 0] }));
-    }
-    body.push(P('box', [0, chestC[1] + 0.0, pk(0, 0) + 0.0015], [0.034, 0.4, 0.004], mix('blue', 'dark', 0.9), 'workwear-navy', { rotate: [0, 0, 0] }));
-    for (const sx of [0.1, -0.1]) {
-      body.push(P('box', [sx, chestC[1] + 0.09, pk(sx, 0.09) + 0.004], [0.085, 0.09, 0.012], SHIRT, 'workwear-navy'));
-      body.push(P('box', [sx, chestC[1] + 0.125, pk(sx, 0.125) + 0.009], [0.088, 0.03, 0.012], mix('blue', 'dark', 0.85), 'workwear-navy'));
-    }
-    body.push(P('box', [0.1, chestC[1] + 0.155, pk(0.1, 0.15) + 0.015], [0.006, 0.05, 0.006], 'gold', 'gloss'));
-    body.push(P('box', [0, Y(1.19), -0.1], [0.34, 0.012, 0.03], mix('blue', 'dark', 0.9), 'matte'));
-    body.push(P('box', [0, Y(0.985), 0.125], [0.052, 0.04, 0.01], 'metal', 'machined-steel'));
-    body.push(P('box', [0, Y(0.985), 0.131], [0.03, 0.024, 0.006], 'dark', 'gasket'));
-    // on the belt: a coil of tag line, a tape measure, a radio
-    body.push(P('ring', [0.215, Y(0.9), 0.0], [0.07, 0.03, 0.07], mix('gold', 'dark', 0.4), 'rough-timber', { repeat: { count: 4, step: [0, 0.012, 0] } }));
-    body.push(P('box', [-0.205, Y(0.935), 0.03], [0.05, 0.1, 0.07], 'dark', 'matte'));
-    body.push(P('box', [-0.205, Y(0.9), 0.07], [0.04, 0.05, 0.012], 'gold', 'gloss'));
-    body.push(P('cylinder', [-0.205, Y(1.0) + 0.04, 0.03], [0.006, 0.07, 0.006], 'dark', 'matte'));
-    body.push(P('box', [-0.12, Y(0.9), 0.1], [0.09, 0.075, 0.05], mix('gold', 'dark', 0.2), 'gloss'));
-    body.push(P('box', [-0.12, Y(0.9), 0.127], [0.07, 0.03, 0.006], 'metal', 'machined-steel'));
-    // hands: broader, bare knuckles under the gloves; a cuff band on each sleeve
-    for (const id of ['left-forearm', 'right-forearm']) {
-      const s = id.startsWith('left') ? 1 : -1;
-      f[id].parts.push(P('cylinder', [s * f.o.sw, f.wristY + 0.035, 0], [0.05, 0.016, 0.05], mix('blue', 'dark', 0.9), 'workwear-navy'));
-    }
+    const f = peopleFigure({ H: 1.8, hw: 0.108, sw: 0.245, headFwd: 0.04, headScale: 1.02, recipe: 'solidcraft-mw-rotor-rigger' });
     // run: both arms up to steady a hanging load, hold while it settles, lower and step back
     const A = (/** @type {number} */ l, /** @type {number} */ r, /** @type {number} */ fl, /** @type {number} */ fr) => ({ 'left-arm': l, 'right-arm': r, 'left-forearm': fl, 'right-forearm': fr });
     const keys = [
@@ -1846,52 +1622,19 @@ T['mw-tool-cart'] = mwToolCart();
       label: 'Rotor rigger',
       meaning: 'A broad, bearded rigger in a dark cap, glasses, a navy work shirt and trousers and white gloves, reaching up to steady a rotor hanging from the crane (after the cut-out rotor-rigger).',
       labelHeight: 1.8 + 0.14,
-      parts: peopleRoot(f),
+      parts: f.solid('root'),
       rig: { joints: jointsOf(f), actions: { run: { label: 'Steadies a load, then steps back', seconds: 6.5, ease: 'smooth', keys }, ...peopleActions(false) } },
     };
   }
 
-  /** The thermal technician: a tall man in navy coveralls with reflective bands on sleeves and legs, a ball cap, glasses, black boots, a handheld thermal imager in his right hand. */
+  /** The thermal technician: a tall man in navy coveralls with reflective bands on sleeves and legs, a ball cap, glasses, black boots, a handheld thermal imager in his right hand (SolidCraft, solidcraft-mw-thermal-technician). */
   function peopleThermalTechnician() {
-    const f = peopleFigure({ H: 1.78, hw: 0.1, sw: 0.235, thR: 0.088, shR: 0.064, hipRx: 0.19, hipRz: 0.125, waistRx: 0.185, waistRz: 0.125, chestRx: 0.222, chestRz: 0.13,
-      headFwd: 0.005, headScale: 1.0, gloves: 'work-glove', glove: GLOVE, legBands: true, sleeveBands: true, cargo: true, fistRight: true });
-    const { Y, chestC, chestR, wristY, o } = f;
-    peopleHead(f, { glasses: 'rect', cap: 'ball', beard: 0.6 });
-    const body = f.body.parts, pk = (/** @type {number} */ dx, /** @type {number} */ dy) => peopleSurf(chestC, chestR, dx, dy);
-    // coverall: yoke and chest pocket, a cinched waist with a belt, a standing collar
-    body.push(P('cylinder', [0, Y(1.0), 0], [o.waistRx + 0.01, 0.06, o.waistRz + 0.01], mix('blue', 'dark', 0.85), 'workwear-navy'));
-    body.push(P('box', [0, Y(1.0), o.waistRz + 0.012], [0.07, 0.04, 0.01], 'metal', 'machined-steel'));
-    body.push(P('box', [0.105, chestC[1] + 0.07, pk(0.105, 0.07) + 0.004], [0.095, 0.1, 0.012], NAVY, 'workwear-navy'));
-    body.push(P('box', [0.105, chestC[1] + 0.12, pk(0.105, 0.115) + 0.008], [0.1, 0.03, 0.012], mix('blue', 'dark', 0.85), 'workwear-navy'));
-    body.push(P('box', [-0.1, chestC[1] + 0.07, pk(-0.1, 0.07) + 0.002], [0.003, 0.12, 0.006], mix('blue', 'dark', 0.95), 'matte'));
-    body.push(P('box', [0, Y(1.345) + 0.01, 0.045], [0.05, 0.035, 0.012], NAVY, 'workwear-navy', { rotate: [-0.3, 0.55, 0.15] }));
-    body.push(P('box', [0, chestC[1] - 0.1, -chestR[2] - 0.003], [0.34, 0.08, 0.006], TAPE, 'reflective-tape'));
-    body.push(P('box', [0, chestC[1] + 0.12, -chestR[2] * 0.9], [0.18, 0.012, 0.01], mix('blue', 'dark', 0.9), 'matte'));
-
-    // the imager on the right wrist: held by the pistol grip; its screen faces him (-z), its lens faces out (+z)
+    const f = peopleFigure({ H: 1.78, hw: 0.1, sw: 0.235, headFwd: 0.005, headScale: 1.0, recipe: 'solidcraft-mw-thermal-technician', wrist: true });
+    const { wristY, o } = f;
+    // the imager on the right wrist: held by the pistol grip; its screen faces him (-z), its lens faces out (+z); the screen's heat picture glows on the light joint
     const x = -o.sw, wy = wristY;
-    const rf = f['right-forearm'].parts;
-    /** @type {any[]} */
-    const hand = [];
-    hand.push(...peopleHand(x, wy, -1, GLOVE, 'work-glove', true));
-    const body0 = [x, wy - 0.065 + 0.14, 0.03], YEL = mix('gold', 'warn', 0.25), IMG = mix('dark', 'slate', 0.45);
-    hand.push(P('cylinder', [x, wy - 0.075, 0.0], [0.027, 0.13, 0.03], IMG, 'matte'));
-    hand.push(P('box', [x, wy - 0.03, 0.036], [0.012, 0.05, 0.02], 'dark', 'matte'));
-    hand.push(P('box', [x, wy + 0.0, 0.058], [0.016, 0.016, 0.026], YEL, 'gloss'));
-    // main body, rubber bumpers, yellow shell, lens barrel and its glass, the screen's bezel, glass and ports
-    hand.push(P('box', body0, [0.1, 0.11, 0.25], IMG, 'matte'));
-    hand.push(P('box', [x, body0[1] + 0.03, body0[2] + 0.02], [0.104, 0.06, 0.15], YEL, 'gloss'));
-    hand.push(P('box', [x, body0[1] - 0.056, body0[2]], [0.106, 0.012, 0.254], 'dark', 'gasket'));
-    hand.push(P('box', [x + 0.053, body0[1], body0[2]], [0.006, 0.09, 0.2], 'dark', 'gasket', { repeat: { count: 2, step: [-0.106, 0, 0] } }));
-    hand.push(P('cylinder', [x, body0[1] + 0.005, body0[2] + 0.175], [0.04, 0.1, 0.04], IMG, 'bezel', { rotate: [QUARTER, 0, 0] }));
-    hand.push(P('cylinder', [x, body0[1] + 0.005, body0[2] + 0.232], [0.043, 0.016, 0.043], 'metal', 'machined-aluminium', { rotate: [QUARTER, 0, 0] }));
-    hand.push(P('cylinder', [x, body0[1] + 0.005, body0[2] + 0.242], [0.03, 0.006, 0.03], mix('dark', 'violet', 0.35), 'gloss', { rotate: [QUARTER, 0, 0] }));
-    hand.push(P('box', [x, body0[1] + 0.065, body0[2] + 0.12], [0.014, 0.016, 0.02], 'dark', 'matte'));
+    const body0 = [x, wy - 0.065 + 0.14, 0.03];
     const sz = body0[2] - 0.125 - 0.001; // the screen on the rear face, toward him
-    hand.push(P('box', [x, body0[1] + 0.004, sz - 0.004], [0.094, 0.1, 0.012], mix('dark', 'slate', 0.7), 'bezel'));
-    hand.push(P('box', [x, body0[1] + 0.012, sz - 0.011], [0.082, 0.064, 0.004], 'dark', 'gloss'));
-    hand.push(P('box', [x, body0[1] - 0.038, sz - 0.011], [0.016, 0.01, 0.004], 'metal', 'machined-steel'));
-    hand.push(P('box', [x - 0.03, body0[1] - 0.04, sz - 0.01], [0.014, 0.01, 0.004], 'dark', 'gloss', { repeat: { count: 3, step: [0.03, 0, 0] } }));
     // light joint: the heat picture on the screen (cold ground, warm blob, hot core)
     const sy = body0[1] + 0.012, szz = sz - 0.0145;
     const heatParts = [
@@ -1902,9 +1645,8 @@ T['mw-tool-cart'] = mwToolCart();
       P('sphere', [x - 0.004, sy, szz - 0.0065], [0.007, 0.006, 0.002], 'gold', null, { glow: 1 }),
       P('box', [x + 0.03, sy + 0.02, szz - 0.002], [0.006, 0.006, 0.002], 'ok', null, { glow: 1 }),
     ];
-    const wrist = J('right-wrist', 'Right wrist', 'revolute', { axis: '-x', at: [x, wy, 0], min: -160, max: 30, parent: 'right-forearm', home: 0, parts: hand });
+    const wrist = J('right-wrist', 'Right wrist', 'revolute', { axis: '-x', at: [x, wy, 0], min: -160, max: 30, parent: 'right-forearm', home: 0, parts: [peopleSolid('solidcraft-mw-thermal-technician', 'right-wrist', true), P('box', [x, body0[1] + 0.012, sz - 0.011], [0.082, 0.064, 0.004], 'dark', 'gloss')] });
     const heat = J('heat', 'The screen lights up hot', 'light', { min: 0, max: 1, parent: 'right-wrist', home: 0, parts: heatParts });
-    void rf;
     // run: raises the imager to aim, its screen lights up hot, he holds, and lowers it
     const keys = [
       { at: 0, joints: { 'right-arm': 0, 'right-forearm': 0, 'right-wrist': 0, heat: 0, body: 0, head: 0, 'left-arm': 0, 'left-leg': 0, 'right-leg': 0 } },
@@ -1920,7 +1662,7 @@ T['mw-tool-cart'] = mwToolCart();
       label: 'Thermal technician',
       meaning: 'A technician in navy coveralls with reflective sleeve and leg bands, a dark cap and glasses, aiming a handheld thermal imager whose screen shows heat (after the cut-out thermal-technician).',
       labelHeight: 1.78 + 0.14,
-      parts: peopleRoot(f),
+      parts: f.solid('root'),
       rig: { joints: jointsOf(f, [wrist, heat]), actions: { run: { label: 'Aims the imager, reads the heat', seconds: 5.5, ease: 'smooth', keys }, ...peopleActions(true) } },
     };
   }

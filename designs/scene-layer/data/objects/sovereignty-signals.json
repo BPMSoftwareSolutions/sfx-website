@@ -1,7 +1,503 @@
 {
- "$schema": "../../contracts/objects.draft.schema.json",
+ "$schema": "../../contracts/recipes.draft.schema.json",
+ "about": "The sovereignty world's signals (data/scenes/sovereignty-world.json): the AI model's chip, the programmable lab bench, the coding agent's terminal, the consequential action beacon, the real system's server and the intruder, each dressed in the station's finishes (the station dress, sovereignty-hub.json).",
+ "precision": {
+  "at": 4,
+  "size": 4,
+  "rotate": 4
+ },
+ "pieces": {
+  "edge-rim": {
+   "says": "A thin strip along each of the four sides of a rectangle lying flat at height y, centred on the foot: the strips along x at +hz and -hz (length lx), those along z at +hx and -hx (length lz), t wide and h high, in color, glowing at glow.",
+   "takes": {
+    "y": 0.1,
+    "hx": 0.5,
+    "hz": 0.5,
+    "lx": 1,
+    "lz": 1,
+    "t": 0.012,
+    "h": 0.012,
+    "color": "violet",
+    "glow": 1
+   },
+   "is": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      "@y",
+      "@hz"
+     ],
+     "size": [
+      "@lx",
+      "@h",
+      "@t"
+     ],
+     "color": "@color",
+     "glow": "@glow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      "@y",
+      "=-{hz}"
+     ],
+     "size": [
+      "@lx",
+      "@h",
+      "@t"
+     ],
+     "color": "@color",
+     "glow": "@glow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "@hx",
+      "@y",
+      0
+     ],
+     "size": [
+      "@t",
+      "@h",
+      "@lz"
+     ],
+     "color": "@color",
+     "glow": "@glow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "=-{hx}",
+      "@y",
+      0
+     ],
+     "size": [
+      "@t",
+      "@h",
+      "@lz"
+     ],
+     "color": "@color",
+     "glow": "@glow"
+    }
+   ]
+  }
+ },
  "types": {
+  "sv-terminal": {
+   "dress": {
+    "as": "station",
+    "rules": [
+     {
+      "when": "={size-y} == 0.012 and {size-z} == 0.07",
+      "finish": "insulating-collar"
+     }
+    ]
+   },
+   "let": {
+    "rx": -0.35,
+    "c": [
+     0,
+     1.17,
+     0
+    ],
+    "tilted": [
+     {
+      "axis": "x",
+      "rad": -0.35
+     }
+    ]
+   },
+   "label": "Coding agent terminal",
+   "meaning": "A standing console with an angled screen in a cyan-edged dark frame: where a coding agent types its commands.",
+   "labelHeight": 1.95,
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.05,
+      0
+     ],
+     "size": [
+      1.0,
+      0.1,
+      0.7
+     ],
+     "color": "dark"
+    },
+    {
+     "piece": "edge-rim",
+     "with": {
+      "y": 0.105,
+      "hx": 0.48,
+      "hz": 0.33,
+      "lx": 0.96,
+      "lz": 0.66,
+      "t": 0.012,
+      "h": 0.012,
+      "color": "dot",
+      "glow": 1
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.55,
+      -0.1
+     ],
+     "size": [
+      0.36,
+      0.9,
+      0.28
+     ],
+     "color": {
+      "mix": [
+       "dark",
+       "slate",
+       0.2
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.1,
+      0.55,
+      0.05
+     ],
+     "size": [
+      0.012,
+      0.8,
+      0.012
+     ],
+     "color": "dot",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.1,
+      0.55,
+      0.05
+     ],
+     "size": [
+      0.012,
+      0.8,
+      0.012
+     ],
+     "color": "dot",
+     "glow": 1
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.97,
+      0.04
+     ],
+     "size": [
+      0.9,
+      0.05,
+      0.36
+     ],
+     "color": {
+      "mix": [
+       "dark",
+       "slate",
+       0.2
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.998,
+      0.04
+     ],
+     "size": [
+      0.86,
+      0.008,
+      0.32
+     ],
+     "color": "bg"
+    },
+    {
+     "offset": "@c",
+     "turn": "@tilted",
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        0,
+        -0.06
+       ],
+       "size": [
+        1.0,
+        0.7,
+        0.08
+       ],
+       "color": "dark"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        0,
+        -0.1
+       ],
+       "size": [
+        0.8,
+        0.6,
+        0.04
+       ],
+       "color": "slate"
+      }
+     ]
+    },
+    {
+     "each": {
+      "i": {
+       "count": 5
+      }
+     },
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        "=-0.3 + {i} * 0.15",
+        1.0,
+        0.1
+       ],
+       "size": [
+        0.1,
+        0.012,
+        0.07
+       ],
+       "color": "dot",
+       "glow": 0.3
+      }
+     ]
+    },
+    {
+     "each": {
+      "i": {
+       "count": 6
+      }
+     },
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        "=-0.35 + {i} * 0.14",
+        1.0,
+        0.01
+       ],
+       "size": [
+        0.1,
+        0.012,
+        0.07
+       ],
+       "color": "dot",
+       "glow": 0.3
+      }
+     ]
+    }
+   ],
+   "faces": [
+    {
+     "id": "screen",
+     "at": {
+      "point": [
+       0,
+       0,
+       0.07
+      ],
+      "offset": "@c",
+      "turn": "@tilted"
+     },
+     "size": [
+      0.9,
+      0.6
+     ],
+     "rotate": [
+      "@rx",
+      0,
+      0
+     ]
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "edge",
+      "label": "Console edge",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "offset": "@c",
+        "turn": "@tilted",
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           0,
+           0.34,
+           0
+          ],
+          "size": [
+           1.0,
+           0.03,
+           0.1
+          ],
+          "color": "dot",
+          "glow": 0.5
+         },
+         {
+          "mesh": "box",
+          "at": [
+           0,
+           -0.34,
+           0
+          ],
+          "size": [
+           1.0,
+           0.03,
+           0.1
+          ],
+          "color": "dot",
+          "glow": 0.5
+         },
+         {
+          "mesh": "box",
+          "at": [
+           -0.485,
+           0,
+           0
+          ],
+          "size": [
+           0.03,
+           0.7,
+           0.1
+          ],
+          "color": "dot",
+          "glow": 0.5
+         },
+         {
+          "mesh": "box",
+          "at": [
+           0.485,
+           0,
+           0
+          ],
+          "size": [
+           0.03,
+           0.7,
+           0.1
+          ],
+          "color": "dot",
+          "glow": 0.5
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "cursor",
+      "label": "Cursor bar",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "offset": "@c",
+        "turn": "@tilted",
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           -0.26,
+           -0.06,
+           0.025
+          ],
+          "size": [
+           0.07,
+           0.12,
+           0.01
+          ],
+          "color": "dot",
+          "glow": 1
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Cursor blinks twice, edge flashes",
+      "seconds": 2.4,
+      "keys": {
+       "joints": [
+        "cursor",
+        "edge"
+       ],
+       "rows": [
+        [
+         0,
+         1,
+         1
+        ],
+        [
+         0.15,
+         0,
+         0.4
+        ],
+        [
+         0.3,
+         1,
+         1
+        ],
+        [
+         0.5,
+         0,
+         0.4
+        ],
+        [
+         0.65,
+         1,
+         1
+        ],
+        [
+         0.85,
+         1,
+         0.5
+        ],
+        [
+         1,
+         1,
+         1
+        ]
+       ]
+      }
+     }
+    }
+   }
+  },
   "sv-chip": {
+   "let": {
+    "cy": 1.3,
+    "tw": 0.03
+   },
+   "dress": "station",
    "label": "AI model chip",
    "meaning": "The AI model's chip: a glowing violet glass cube on a plinth, its circuit traces running out across the floor.",
    "labelHeight": 2.55,
@@ -18,68 +514,21 @@
       0.12,
       1.6
      ],
-     "color": "dark",
-     "finish": "powder-coat"
+     "color": "dark"
     },
     {
-     "mesh": "box",
-     "at": [
-      0,
-      0.135,
-      0.745
-     ],
-     "size": [
-      1.5,
-      0.012,
-      0.012
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.135,
-      -0.745
-     ],
-     "size": [
-      1.5,
-      0.012,
-      0.012
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.745,
-      0.135,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      1.5
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.745,
-      0.135,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      1.5
-     ],
-     "color": "violet",
-     "finish": "anodized"
+     "piece": "edge-rim",
+     "with": {
+      "y": 0.135,
+      "hx": 0.745,
+      "hz": 0.745,
+      "lx": 1.5,
+      "lz": 1.5,
+      "t": 0.012,
+      "h": 0.012,
+      "color": "violet",
+      "glow": 1
+     }
     },
     {
      "mesh": "box",
@@ -99,8 +548,7 @@
        "metal",
        0.25
       ]
-     },
-     "finish": "gloss"
+     }
     },
     {
      "mesh": "box",
@@ -110,9 +558,9 @@
       0
      ],
      "size": [
-      1,
+      1.0,
       0.1,
-      1
+      1.0
      ],
      "color": {
       "mix": [
@@ -120,128 +568,50 @@
        "violet",
        0.8
       ]
+     }
+    },
+    {
+     "piece": "edge-rim",
+     "with": {
+      "y": 0.655,
+      "hx": 0.5,
+      "hz": 0.5,
+      "lx": 1.04,
+      "lz": 1.0,
+      "t": 0.012,
+      "h": 0.012,
+      "color": "violet",
+      "glow": 1
+     }
+    },
+    {
+     "each": {
+      "sx": [
+       -0.37,
+       0.37
+      ],
+      "sz": [
+       -0.37,
+       0.37
+      ]
      },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.655,
-      0.5
-     ],
-     "size": [
-      1.04,
-      0.012,
-      0.012
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.655,
-      -0.5
-     ],
-     "size": [
-      1.04,
-      0.012,
-      0.012
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.5,
-      0.655,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      1
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.5,
-      0.655,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      1
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.37,
-      0.33,
-      -0.37
-     ],
-     "size": [
-      0.04,
-      0.36,
-      0.04
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.37,
-      0.33,
-      0.37
-     ],
-     "size": [
-      0.04,
-      0.36,
-      0.04
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.37,
-      0.33,
-      -0.37
-     ],
-     "size": [
-      0.04,
-      0.36,
-      0.04
-     ],
-     "color": "violet",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.37,
-      0.33,
-      0.37
-     ],
-     "size": [
-      0.04,
-      0.36,
-      0.04
-     ],
-     "color": "violet",
-     "finish": "anodized"
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        "@sx",
+        0.33,
+        "@sz"
+       ],
+       "size": [
+        0.04,
+        0.36,
+        0.04
+       ],
+       "color": "violet",
+       "glow": 0.35
+      }
+     ]
     },
     {
      "mesh": "box",
@@ -256,7 +626,7 @@
       0.012
      ],
      "color": "violet",
-     "finish": "anodized"
+     "glow": 0.9
     },
     {
      "mesh": "box",
@@ -271,7 +641,7 @@
       0.012
      ],
      "color": "violet",
-     "finish": "anodized"
+     "glow": 0.9
     }
    ],
    "faces": [
@@ -279,12 +649,12 @@
      "id": "front",
      "at": [
       0,
-      1.3,
+      "@cy",
       0.69
      ],
      "size": [
-      1,
-      1
+      1.0,
+      1.0
      ],
      "joint": "bob"
     }
@@ -300,529 +670,240 @@
       "home": 1,
       "parts": [
        {
-        "mesh": "box",
-        "at": [
-         -0.22,
-         0.33,
-         0.388
-        ],
-        "size": [
-         0.03,
-         0.3,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
+        "each": {
+         "x": [
+          -0.22,
+          0,
+          0.22
+         ]
+        },
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           "@x",
+           0.33,
+           0.388
+          ],
+          "size": [
+           "@tw",
+           0.3,
+           0.012
+          ],
+          "color": "violet",
+          "glow": 1
+         }
+        ]
        },
        {
-        "mesh": "box",
-        "at": [
-         0,
-         0.33,
-         0.388
-        ],
-        "size": [
-         0.03,
-         0.3,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
+        "each": {
+         "x": [
+          -0.22,
+          0,
+          0.22
+         ]
+        },
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           "@x",
+           0.152,
+           0.55
+          ],
+          "size": [
+           "@tw",
+           0.012,
+           0.7
+          ],
+          "color": "violet",
+          "glow": 1
+         }
+        ]
        },
        {
-        "mesh": "box",
-        "at": [
-         0.22,
-         0.33,
-         0.388
-        ],
-        "size": [
-         0.03,
-         0.3,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
+        "each": {
+         "x": {
+          "in": [
+           -0.22,
+           0,
+           0.22
+          ],
+          "index": "i"
+         }
+        },
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           "@x",
+           0.075,
+           0.805
+          ],
+          "size": [
+           "@tw",
+           0.15,
+           0.012
+          ],
+          "color": "violet",
+          "glow": 1
+         },
+         {
+          "mesh": "box",
+          "at": [
+           "@x",
+           0.012,
+           "=1.15 + {i} * 0.1"
+          ],
+          "size": [
+           "@tw",
+           0.012,
+           "=0.7 + {i} * 0.2"
+          ],
+          "color": "violet",
+          "glow": 1
+         },
+         {
+          "mesh": "cylinder",
+          "at": [
+           "@x",
+           0.014,
+           "=1.5 + {i} * 0.2 + 0.12"
+          ],
+          "size": [
+           0.07,
+           0.02,
+           0.07
+          ],
+          "color": "violet",
+          "glow": 1
+         }
+        ]
        },
        {
-        "mesh": "box",
-        "at": [
-         -0.22,
-         0.152,
-         0.55
-        ],
-        "size": [
-         0.03,
-         0.012,
-         0.7
-        ],
-        "color": "violet",
-        "glow": 1
+        "each": {
+         "sgn": [
+          -1,
+          1
+         ]
+        },
+        "do": [
+         {
+          "each": {
+           "z": {
+            "in": [
+             -0.25,
+             0.25
+            ],
+            "index": "i"
+           }
+          },
+          "let": {
+           "len": "=0.7 + {i} * 0.25"
+          },
+          "do": [
+           {
+            "mesh": "box",
+            "at": [
+             "={sgn} * (0.8 + {len} / 2 - 0.02)",
+             0.012,
+             "@z"
+            ],
+            "size": [
+             "@len",
+             0.012,
+             "@tw"
+            ],
+            "color": "violet",
+            "glow": 1
+           },
+           {
+            "mesh": "cylinder",
+            "at": [
+             "={sgn} * (0.8 + {len})",
+             0.014,
+             "@z"
+            ],
+            "size": [
+             0.07,
+             0.02,
+             0.07
+            ],
+            "color": "violet",
+            "glow": 1
+           },
+           {
+            "mesh": "box",
+            "at": [
+             "={sgn} * 0.82",
+             0.075,
+             "@z"
+            ],
+            "size": [
+             0.012,
+             0.15,
+             "@tw"
+            ],
+            "color": "violet",
+            "glow": 1
+           }
+          ]
+         },
+         {
+          "each": {
+           "z": [
+            -0.25,
+            0.25
+           ]
+          },
+          "do": [
+           {
+            "mesh": "box",
+            "at": [
+             "={sgn} * 0.6",
+             0.152,
+             "@z"
+            ],
+            "size": [
+             0.5,
+             0.012,
+             "@tw"
+            ],
+            "color": "violet",
+            "glow": 1
+           }
+          ]
+         }
+        ]
        },
        {
-        "mesh": "box",
-        "at": [
-         0,
-         0.152,
-         0.55
-        ],
-        "size": [
-         0.03,
-         0.012,
-         0.7
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.22,
-         0.152,
-         0.55
-        ],
-        "size": [
-         0.03,
-         0.012,
-         0.7
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.22,
-         0.075,
-         0.805
-        ],
-        "size": [
-         0.03,
-         0.15,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.22,
-         0.012,
-         1.15
-        ],
-        "size": [
-         0.03,
-         0.012,
-         0.7
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "cylinder",
-        "at": [
-         -0.22,
-         0.014,
-         1.62
-        ],
-        "size": [
-         0.07,
-         0.02,
-         0.07
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         0.075,
-         0.805
-        ],
-        "size": [
-         0.03,
-         0.15,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         0.012,
-         1.25
-        ],
-        "size": [
-         0.03,
-         0.012,
-         0.9
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "cylinder",
-        "at": [
-         0,
-         0.014,
-         1.82
-        ],
-        "size": [
-         0.07,
-         0.02,
-         0.07
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.22,
-         0.075,
-         0.805
-        ],
-        "size": [
-         0.03,
-         0.15,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.22,
-         0.012,
-         1.35
-        ],
-        "size": [
-         0.03,
-         0.012,
-         1.1
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "cylinder",
-        "at": [
-         0.22,
-         0.014,
-         2.02
-        ],
-        "size": [
-         0.07,
-         0.02,
-         0.07
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -1.13,
-         0.012,
-         -0.25
-        ],
-        "size": [
-         0.7,
-         0.012,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "cylinder",
-        "at": [
-         -1.5,
-         0.014,
-         -0.25
-        ],
-        "size": [
-         0.07,
-         0.02,
-         0.07
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.82,
-         0.075,
-         -0.25
-        ],
-        "size": [
-         0.012,
-         0.15,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -1.255,
-         0.012,
-         0.25
-        ],
-        "size": [
-         0.95,
-         0.012,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "cylinder",
-        "at": [
-         -1.75,
-         0.014,
-         0.25
-        ],
-        "size": [
-         0.07,
-         0.02,
-         0.07
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.82,
-         0.075,
-         0.25
-        ],
-        "size": [
-         0.012,
-         0.15,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.6,
-         0.152,
-         -0.25
-        ],
-        "size": [
-         0.5,
-         0.012,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.6,
-         0.152,
-         0.25
-        ],
-        "size": [
-         0.5,
-         0.012,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         1.13,
-         0.012,
-         -0.25
-        ],
-        "size": [
-         0.7,
-         0.012,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "cylinder",
-        "at": [
-         1.5,
-         0.014,
-         -0.25
-        ],
-        "size": [
-         0.07,
-         0.02,
-         0.07
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.82,
-         0.075,
-         -0.25
-        ],
-        "size": [
-         0.012,
-         0.15,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         1.255,
-         0.012,
-         0.25
-        ],
-        "size": [
-         0.95,
-         0.012,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "cylinder",
-        "at": [
-         1.75,
-         0.014,
-         0.25
-        ],
-        "size": [
-         0.07,
-         0.02,
-         0.07
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.82,
-         0.075,
-         0.25
-        ],
-        "size": [
-         0.012,
-         0.15,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.6,
-         0.152,
-         -0.25
-        ],
-        "size": [
-         0.5,
-         0.012,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.6,
-         0.152,
-         0.25
-        ],
-        "size": [
-         0.5,
-         0.012,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.385,
-         0.33,
-         -0.25
-        ],
-        "size": [
-         0.012,
-         0.3,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.385,
-         0.33,
-         0.25
-        ],
-        "size": [
-         0.012,
-         0.3,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.385,
-         0.33,
-         -0.25
-        ],
-        "size": [
-         0.012,
-         0.3,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.385,
-         0.33,
-         0.25
-        ],
-        "size": [
-         0.012,
-         0.3,
-         0.03
-        ],
-        "color": "violet",
-        "glow": 1
+        "each": {
+         "sgn": [
+          -1,
+          1
+         ],
+         "z": [
+          -0.25,
+          0.25
+         ]
+        },
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           "={sgn} * 0.385",
+           0.33,
+           "@z"
+          ],
+          "size": [
+           0.012,
+           0.3,
+           "@tw"
+          ],
+          "color": "violet",
+          "glow": 1
+         }
+        ]
        }
       ]
      },
@@ -833,7 +914,7 @@
       "axis": "y",
       "at": [
        0,
-       1.3,
+       "@cy",
        0
       ],
       "min": 0,
@@ -844,7 +925,7 @@
         "mesh": "box",
         "at": [
          0,
-         1.3,
+         "@cy",
          0
         ],
         "size": [
@@ -858,194 +939,100 @@
           "violet",
           0.82
          ]
+        }
+       },
+       {
+        "each": {
+         "sy": [
+          -1,
+          1
+         ],
+         "sz": [
+          -1,
+          1
+         ]
         },
-        "finish": "gloss"
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           0,
+           "={cy} + {sy} * 0.65",
+           "={sz} * 0.65"
+          ],
+          "size": [
+           1.34,
+           0.05,
+           0.05
+          ],
+          "color": "violet",
+          "glow": 1
+         }
+        ]
+       },
+       {
+        "each": {
+         "sx": [
+          -1,
+          1
+         ],
+         "sz": [
+          -1,
+          1
+         ]
+        },
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           "={sx} * 0.65",
+           "@cy",
+           "={sz} * 0.65"
+          ],
+          "size": [
+           0.05,
+           1.3,
+           0.05
+          ],
+          "color": "violet",
+          "glow": 1
+         }
+        ]
+       },
+       {
+        "each": {
+         "sy": [
+          -1,
+          1
+         ],
+         "sx": [
+          -1,
+          1
+         ]
+        },
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           "={sx} * 0.65",
+           "={cy} + {sy} * 0.65",
+           0
+          ],
+          "size": [
+           0.05,
+           0.05,
+           1.34
+          ],
+          "color": "violet",
+          "glow": 1
+         }
+        ]
        },
        {
         "mesh": "box",
         "at": [
          0,
-         0.65,
-         -0.65
-        ],
-        "size": [
-         1.34,
-         0.05,
-         0.05
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         0.65,
-         0.65
-        ],
-        "size": [
-         1.34,
-         0.05,
-         0.05
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.95,
-         -0.65
-        ],
-        "size": [
-         1.34,
-         0.05,
-         0.05
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.95,
-         0.65
-        ],
-        "size": [
-         1.34,
-         0.05,
-         0.05
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.65,
-         1.3,
-         -0.65
-        ],
-        "size": [
-         0.05,
-         1.3,
-         0.05
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.65,
-         1.3,
-         0.65
-        ],
-        "size": [
-         0.05,
-         1.3,
-         0.05
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.65,
-         1.3,
-         -0.65
-        ],
-        "size": [
-         0.05,
-         1.3,
-         0.05
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.65,
-         1.3,
-         0.65
-        ],
-        "size": [
-         0.05,
-         1.3,
-         0.05
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.65,
-         0.65,
-         0
-        ],
-        "size": [
-         0.05,
-         0.05,
-         1.34
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.65,
-         0.65,
-         0
-        ],
-        "size": [
-         0.05,
-         0.05,
-         1.34
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.65,
-         1.95,
-         0
-        ],
-        "size": [
-         0.05,
-         0.05,
-         1.34
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.65,
-         1.95,
-         0
-        ],
-        "size": [
-         0.05,
-         0.05,
-         1.34
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.952,
+         "={cy} + 0.652",
          0
         ],
         "size": [
@@ -1053,224 +1040,52 @@
          0.01,
          1.2
         ],
-        "color": "dark",
-        "finish": "powder-coat"
+        "color": "dark"
        },
        {
-        "mesh": "box",
-        "at": [
-         -0.54,
-         1.96,
-         0
-        ],
-        "size": [
-         0.01,
-         0.006,
-         1.14
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.96,
-         -0.54
-        ],
-        "size": [
-         1.14,
-         0.006,
-         0.01
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.36,
-         1.96,
-         0
-        ],
-        "size": [
-         0.01,
-         0.006,
-         1.14
-        ],
-        "color": "violet",
-        "finish": "anodized"
+        "each": {
+         "i": {
+          "count": 7
+         }
+        },
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           "=-0.54 + {i} * 0.18",
+           "={cy} + 0.66",
+           0
+          ],
+          "size": [
+           0.01,
+           0.006,
+           1.14
+          ],
+          "color": "violet",
+          "glow": 0.7
+         },
+         {
+          "mesh": "box",
+          "at": [
+           0,
+           "={cy} + 0.66",
+           "=-0.54 + {i} * 0.18"
+          ],
+          "size": [
+           1.14,
+           0.006,
+           0.01
+          ],
+          "color": "violet",
+          "glow": 0.7
+         }
+        ]
        },
        {
         "mesh": "box",
         "at": [
          0,
-         1.96,
-         -0.36
-        ],
-        "size": [
-         1.14,
-         0.006,
-         0.01
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.18,
-         1.96,
-         0
-        ],
-        "size": [
-         0.01,
-         0.006,
-         1.14
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.96,
-         -0.18
-        ],
-        "size": [
-         1.14,
-         0.006,
-         0.01
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.96,
-         0
-        ],
-        "size": [
-         0.01,
-         0.006,
-         1.14
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.96,
-         0
-        ],
-        "size": [
-         1.14,
-         0.006,
-         0.01
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.18,
-         1.96,
-         0
-        ],
-        "size": [
-         0.01,
-         0.006,
-         1.14
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.96,
-         0.18
-        ],
-        "size": [
-         1.14,
-         0.006,
-         0.01
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.36,
-         1.96,
-         0
-        ],
-        "size": [
-         0.01,
-         0.006,
-         1.14
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.96,
-         0.36
-        ],
-        "size": [
-         1.14,
-         0.006,
-         0.01
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.54,
-         1.96,
-         0
-        ],
-        "size": [
-         0.01,
-         0.006,
-         1.14
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.96,
-         0.54
-        ],
-        "size": [
-         1.14,
-         0.006,
-         0.01
-        ],
-        "color": "violet",
-        "finish": "anodized"
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.3,
+         "@cy",
          0.666
         ],
         "size": [
@@ -1278,14 +1093,13 @@
          1.1,
          0.02
         ],
-        "color": "dark",
-        "finish": "powder-coat"
+        "color": "dark"
        },
        {
         "mesh": "box",
         "at": [
          0,
-         1.3,
+         "@cy",
          0.678
         ],
         "size": [
@@ -1299,8 +1113,7 @@
           "violet",
           0.5
          ]
-        },
-        "finish": "gloss"
+        }
        }
       ]
      },
@@ -1314,265 +1127,89 @@
       "home": 1,
       "parts": [
        {
-        "mesh": "box",
-        "at": [
-         -0.668,
-         0.9,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.8
-        ],
-        "color": "violet",
-        "glow": 1
+        "each": {
+         "sx": [
+          -1,
+          1
+         ]
+        },
+        "do": [
+         {
+          "each": {
+           "k": {
+            "count": 5
+           }
+          },
+          "let": {
+           "w": "=0.8 - 0.1 * ({k} - 2 * floor({k} / 2))"
+          },
+          "do": [
+           {
+            "mesh": "box",
+            "at": [
+             "={sx} * 0.668",
+             "={cy} - 0.4 + {k} * 0.2",
+             0
+            ],
+            "size": [
+             0.012,
+             0.03,
+             "@w"
+            ],
+            "color": "violet",
+            "glow": 1
+           }
+          ]
+         },
+         {
+          "mesh": "box",
+          "at": [
+           "={sx} * 0.668",
+           "@cy",
+           0
+          ],
+          "size": [
+           0.012,
+           0.34,
+           0.34
+          ],
+          "color": "white",
+          "glow": 0.9
+         }
+        ]
        },
        {
-        "mesh": "box",
-        "at": [
-         -0.668,
-         1.1,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.7
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.668,
-         1.3,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.8
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.668,
-         1.5,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.7
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.668,
-         1.7,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.8
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.668,
-         1.3,
-         0
-        ],
-        "size": [
-         0.012,
-         0.34,
-         0.34
-        ],
-        "color": "white",
-        "glow": 0.9
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.668,
-         0.9,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.8
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.668,
-         1.1,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.7
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.668,
-         1.3,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.8
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.668,
-         1.5,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.7
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.668,
-         1.7,
-         0
-        ],
-        "size": [
-         0.012,
-         0.03,
-         0.8
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.668,
-         1.3,
-         0
-        ],
-        "size": [
-         0.012,
-         0.34,
-         0.34
-        ],
-        "color": "white",
-        "glow": 0.9
+        "each": {
+         "k": {
+          "count": 5
+         }
+        },
+        "let": {
+         "w": "=0.8 - 0.1 * ({k} - 2 * floor({k} / 2))"
+        },
+        "do": [
+         {
+          "mesh": "box",
+          "at": [
+           0,
+           "={cy} - 0.4 + {k} * 0.2",
+           -0.668
+          ],
+          "size": [
+           "@w",
+           0.03,
+           0.012
+          ],
+          "color": "violet",
+          "glow": 1
+         }
+        ]
        },
        {
         "mesh": "box",
         "at": [
          0,
-         0.9,
-         -0.668
-        ],
-        "size": [
-         0.8,
-         0.03,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.1,
-         -0.668
-        ],
-        "size": [
-         0.7,
-         0.03,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.3,
-         -0.668
-        ],
-        "size": [
-         0.8,
-         0.03,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.5,
-         -0.668
-        ],
-        "size": [
-         0.7,
-         0.03,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.7,
-         -0.668
-        ],
-        "size": [
-         0.8,
-         0.03,
-         0.012
-        ],
-        "color": "violet",
-        "glow": 1
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         1.3,
+         "@cy",
          -0.668
         ],
         "size": [
@@ -1590,56 +1227,54 @@
      "run": {
       "label": "The chip bobs and its glow pulses",
       "seconds": 3,
-      "keys": [
-       {
-        "at": 0,
-        "joints": {
-         "bob": 0,
-         "core": 1,
-         "traces": 1
-        }
-       },
-       {
-        "at": 0.25,
-        "joints": {
-         "bob": 0.1,
-         "core": 0.4,
-         "traces": 0.45
-        }
-       },
-       {
-        "at": 0.5,
-        "joints": {
-         "bob": 0.17,
-         "core": 1,
-         "traces": 1
-        }
-       },
-       {
-        "at": 0.75,
-        "joints": {
-         "bob": 0.1,
-         "core": 0.4,
-         "traces": 0.45
-        }
-       },
-       {
-        "at": 1,
-        "joints": {
-         "bob": 0,
-         "core": 1,
-         "traces": 1
-        }
-       }
-      ]
+      "keys": {
+       "joints": [
+        "bob",
+        "core",
+        "traces"
+       ],
+       "rows": [
+        [
+         0,
+         0,
+         1,
+         1
+        ],
+        [
+         0.25,
+         0.1,
+         0.4,
+         0.45
+        ],
+        [
+         0.5,
+         0.17,
+         1,
+         1
+        ],
+        [
+         0.75,
+         0.1,
+         0.4,
+         0.45
+        ],
+        [
+         1,
+         0,
+         1,
+         1
+        ]
+       ]
+      }
      }
     }
    }
   },
   "sv-lab-bench": {
+   "dress": "station",
    "label": "Programmable lab bench",
    "meaning": "A programmable lab: a dark bench with glowing flasks, a test-tube rack, a pipette arm and a small screen.",
-   "labelHeight": 2,
+   "labelHeight": 2.0,
    "parts": [
     {
      "mesh": "box",
@@ -1653,8 +1288,7 @@
       0.88,
       0.8
      ],
-     "color": "dark",
-     "finish": "powder-coat"
+     "color": "dark"
     },
     {
      "mesh": "box",
@@ -1664,7 +1298,7 @@
       0
      ],
      "size": [
-      2,
+      2.0,
       0.06,
       0.9
      ],
@@ -1674,8 +1308,7 @@
        "slate",
        0.3
       ]
-     },
-     "finish": "gloss"
+     }
     },
     {
      "mesh": "box",
@@ -1685,12 +1318,12 @@
       0.43
      ],
      "size": [
-      2,
+      2.0,
       0.012,
       0.03
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 1
     },
     {
      "mesh": "box",
@@ -1700,12 +1333,12 @@
       -0.43
      ],
      "size": [
-      2,
+      2.0,
       0.012,
       0.03
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 1
     },
     {
      "mesh": "box",
@@ -1720,7 +1353,7 @@
       0.9
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 1
     },
     {
      "mesh": "box",
@@ -1735,7 +1368,7 @@
       0.9
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 1
     },
     {
      "mesh": "box",
@@ -1750,7 +1383,7 @@
       0.012
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 0.9
     },
     {
      "mesh": "box",
@@ -1765,7 +1398,7 @@
       0.012
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 0.9
     },
     {
      "mesh": "box",
@@ -1785,8 +1418,7 @@
        "bg",
        0.4
       ]
-     },
-     "finish": "gloss"
+     }
     },
     {
      "mesh": "box",
@@ -1801,7 +1433,7 @@
       0.01
      ],
      "color": "slate",
-     "finish": "graphite-alloy"
+     "glow": 0.3
     },
     {
      "mesh": "box",
@@ -1816,7 +1448,7 @@
       0.01
      ],
      "color": "slate",
-     "finish": "graphite-alloy"
+     "glow": 0.3
     },
     {
      "mesh": "box",
@@ -1831,7 +1463,7 @@
       0.01
      ],
      "color": "slate",
-     "finish": "graphite-alloy"
+     "glow": 0.3
     },
     {
      "mesh": "box",
@@ -1846,7 +1478,7 @@
       0.01
      ],
      "color": "slate",
-     "finish": "graphite-alloy"
+     "glow": 0.3
     },
     {
      "mesh": "box",
@@ -1866,8 +1498,7 @@
        "edge",
        0.9
       ]
-     },
-     "finish": "gloss"
+     }
     },
     {
      "mesh": "box",
@@ -1882,226 +1513,91 @@
       0.01
      ],
      "color": "edge",
-     "finish": "enamel"
+     "glow": 0
     },
     {
-     "mesh": "cone",
-     "at": [
-      -0.75,
-      1.04,
-      0.05
-     ],
-     "size": [
-      0.14,
-      0.22,
-      0.14
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
+     "each": {
+      "x": [
+       -0.75,
+       -0.45,
+       -0.15
       ]
      },
-     "taper": 0.25,
-     "finish": "gloss"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      -0.75,
-      1.2,
-      0.05
-     ],
-     "size": [
-      0.04,
-      0.12,
-      0.04
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
-      ]
-     },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "ring",
-     "at": [
-      -0.75,
-      1.265,
-      0.05
-     ],
-     "size": [
-      0.05,
-      0.012,
-      0.05
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      -0.75,
-      0.945,
-      0.05
-     ],
-     "size": [
-      0.14,
-      0.012,
-      0.14
-     ],
-     "color": "blue",
-     "glow": 0.6
-    },
-    {
-     "mesh": "cone",
-     "at": [
-      -0.45,
-      1.04,
-      0.05
-     ],
-     "size": [
-      0.14,
-      0.22,
-      0.14
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
-      ]
-     },
-     "taper": 0.25,
-     "finish": "gloss"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      -0.45,
-      1.2,
-      0.05
-     ],
-     "size": [
-      0.04,
-      0.12,
-      0.04
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
-      ]
-     },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "ring",
-     "at": [
-      -0.45,
-      1.265,
-      0.05
-     ],
-     "size": [
-      0.05,
-      0.012,
-      0.05
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      -0.45,
-      0.945,
-      0.05
-     ],
-     "size": [
-      0.14,
-      0.012,
-      0.14
-     ],
-     "color": "blue",
-     "glow": 0.6
-    },
-    {
-     "mesh": "cone",
-     "at": [
-      -0.15,
-      1.04,
-      0.05
-     ],
-     "size": [
-      0.14,
-      0.22,
-      0.14
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
-      ]
-     },
-     "taper": 0.25,
-     "finish": "gloss"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      -0.15,
-      1.2,
-      0.05
-     ],
-     "size": [
-      0.04,
-      0.12,
-      0.04
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
-      ]
-     },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "ring",
-     "at": [
-      -0.15,
-      1.265,
-      0.05
-     ],
-     "size": [
-      0.05,
-      0.012,
-      0.05
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      -0.15,
-      0.945,
-      0.05
-     ],
-     "size": [
-      0.14,
-      0.012,
-      0.14
-     ],
-     "color": "blue",
-     "glow": 0.6
+     "do": [
+      {
+       "mesh": "cone",
+       "at": [
+        "@x",
+        1.04,
+        0.05
+       ],
+       "size": [
+        0.14,
+        0.22,
+        0.14
+       ],
+       "color": {
+        "mix": [
+         "blue",
+         "dark",
+         0.35
+        ]
+       },
+       "glow": 0.12,
+       "taper": 0.25
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        "@x",
+        1.2,
+        0.05
+       ],
+       "size": [
+        0.04,
+        0.12,
+        0.04
+       ],
+       "color": {
+        "mix": [
+         "blue",
+         "dark",
+         0.35
+        ]
+       },
+       "glow": 0.12
+      },
+      {
+       "mesh": "ring",
+       "at": [
+        "@x",
+        1.265,
+        0.05
+       ],
+       "size": [
+        0.05,
+        0.012,
+        0.05
+       ],
+       "color": "ice",
+       "glow": 0.5
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        "@x",
+        0.945,
+        0.05
+       ],
+       "size": [
+        0.14,
+        0.012,
+        0.14
+       ],
+       "color": "blue",
+       "glow": 0.6
+      }
+     ]
     },
     {
      "mesh": "box",
@@ -2115,8 +1611,7 @@
       0.03,
       0.16
      ],
-     "color": "slate",
-     "finish": "graphite-alloy"
+     "color": "slate"
     },
     {
      "mesh": "box",
@@ -2130,188 +1625,91 @@
       0.03,
       0.16
      ],
-     "color": "slate",
-     "finish": "graphite-alloy"
+     "color": "slate"
     },
     {
-     "mesh": "box",
-     "at": [
-      0.12,
-      1.04,
-      0.1
-     ],
-     "size": [
-      0.025,
-      0.15,
-      0.14
-     ],
-     "color": "metal",
-     "finish": "machined-aluminium"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.58,
-      1.04,
-      0.1
-     ],
-     "size": [
-      0.025,
-      0.15,
-      0.14
-     ],
-     "color": "metal",
-     "finish": "machined-aluminium"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      0.2,
-      1.07,
-      0.1
-     ],
-     "size": [
-      0.022,
-      0.2,
-      0.022
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
+     "each": {
+      "sx": [
+       -0.23,
+       0.23
       ]
      },
-     "finish": "gloss"
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        "=0.35 + {sx}",
+        1.04,
+        0.1
+       ],
+       "size": [
+        0.025,
+        0.15,
+        0.14
+       ],
+       "color": "metal"
+      }
+     ]
     },
     {
-     "mesh": "cylinder",
-     "at": [
-      0.2,
-      1,
-      0.1
-     ],
-     "size": [
-      0.019,
-      0.06,
-      0.019
-     ],
-     "color": "dot",
-     "glow": 0.9
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      0.3333,
-      1.07,
-      0.1
-     ],
-     "size": [
-      0.022,
-      0.2,
-      0.022
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
-      ]
+     "each": {
+      "col": {
+       "in": [
+        "dot",
+        "teal",
+        "dot",
+        "teal"
+       ],
+       "index": "i"
+      }
      },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      0.3333,
-      1,
-      0.1
-     ],
-     "size": [
-      0.019,
-      0.06,
-      0.019
-     ],
-     "color": "teal",
-     "glow": 0.9
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      0.4666,
-      1.07,
-      0.1
-     ],
-     "size": [
-      0.022,
-      0.2,
-      0.022
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
-      ]
+     "let": {
+      "x": "=0.2 + {i} * 0.1333"
      },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      0.4666,
-      1,
-      0.1
-     ],
-     "size": [
-      0.019,
-      0.06,
-      0.019
-     ],
-     "color": "dot",
-     "glow": 0.9
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      0.5999,
-      1.07,
-      0.1
-     ],
-     "size": [
-      0.022,
-      0.2,
-      0.022
-     ],
-     "color": {
-      "mix": [
-       "blue",
-       "dark",
-       0.35
-      ]
-     },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      0.5999,
-      1,
-      0.1
-     ],
-     "size": [
-      0.019,
-      0.06,
-      0.019
-     ],
-     "color": "teal",
-     "glow": 0.9
+     "do": [
+      {
+       "mesh": "cylinder",
+       "at": [
+        "@x",
+        1.07,
+        0.1
+       ],
+       "size": [
+        0.022,
+        0.2,
+        0.022
+       ],
+       "color": {
+        "mix": [
+         "blue",
+         "dark",
+         0.35
+        ]
+       },
+       "glow": 0.15
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        "@x",
+        1.0,
+        0.1
+       ],
+       "size": [
+        0.019,
+        0.06,
+        0.019
+       ],
+       "color": "@col",
+       "glow": 0.9
+      }
+     ]
     },
     {
      "mesh": "box",
      "at": [
       0.72,
-      1,
+      1.0,
       -0.28
      ],
      "size": [
@@ -2319,8 +1717,7 @@
       0.1,
       0.2
      ],
-     "color": "slate",
-     "finish": "graphite-alloy"
+     "color": "slate"
     },
     {
      "mesh": "box",
@@ -2334,8 +1731,7 @@
       0.3,
       0.05
      ],
-     "color": "metal",
-     "finish": "machined-aluminium"
+     "color": "metal"
     },
     {
      "mesh": "box",
@@ -2349,8 +1745,7 @@
       0.42,
       0.05
      ],
-     "color": "dark",
-     "finish": "powder-coat"
+     "color": "dark"
     },
     {
      "mesh": "box",
@@ -2365,7 +1760,7 @@
       0.052
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 1
     },
     {
      "mesh": "box",
@@ -2380,7 +1775,7 @@
       0.052
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 1
     },
     {
      "mesh": "box",
@@ -2395,7 +1790,7 @@
       0.052
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 1
     },
     {
      "mesh": "box",
@@ -2410,7 +1805,7 @@
       0.052
      ],
      "color": "edge",
-     "finish": "aluminium-alloy"
+     "glow": 1
     },
     {
      "mesh": "box",
@@ -2424,8 +1819,7 @@
       0.05,
       0.2
      ],
-     "color": "slate",
-     "finish": "graphite-alloy"
+     "color": "slate"
     },
     {
      "mesh": "cylinder",
@@ -2436,11 +1830,10 @@
      ],
      "size": [
       0.025,
-      1,
+      1.0,
       0.025
      ],
-     "color": "metal",
-     "finish": "machined-aluminium"
+     "color": "metal"
     },
     {
      "mesh": "box",
@@ -2454,8 +1847,7 @@
       0.05,
       0.4
      ],
-     "color": "metal",
-     "finish": "machined-aluminium"
+     "color": "metal"
     },
     {
      "mesh": "box",
@@ -2469,8 +1861,7 @@
       0.07,
       0.07
      ],
-     "color": "slate",
-     "finish": "graphite-alloy"
+     "color": "slate"
     }
    ],
    "faces": [
@@ -2502,80 +1893,45 @@
    "rig": {
     "joints": [
      {
-      "id": "liquid0",
-      "label": "Glowing liquid 1",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 1,
-      "parts": [
-       {
-        "mesh": "cone",
-        "at": [
+      "each": {
+       "x": {
+        "in": [
          -0.75,
-         0.995,
-         0.05
-        ],
-        "size": [
-         0.138,
-         0.1,
-         0.138
-        ],
-        "color": "dot",
-        "glow": 1,
-        "taper": 0.62
-       }
-      ]
-     },
-     {
-      "id": "liquid1",
-      "label": "Glowing liquid 2",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 1,
-      "parts": [
-       {
-        "mesh": "cone",
-        "at": [
          -0.45,
-         0.995,
-         0.05
+         -0.15
         ],
-        "size": [
-         0.138,
-         0.1,
-         0.138
-        ],
-        "color": "dot",
-        "glow": 1,
-        "taper": 0.62
+        "index": "n"
        }
-      ]
-     },
-     {
-      "id": "liquid2",
-      "label": "Glowing liquid 3",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 1,
-      "parts": [
+      },
+      "let": {
+       "m": "={n} + 1"
+      },
+      "do": [
        {
-        "mesh": "cone",
-        "at": [
-         -0.15,
-         0.995,
-         0.05
-        ],
-        "size": [
-         0.138,
-         0.1,
-         0.138
-        ],
-        "color": "dot",
-        "glow": 1,
-        "taper": 0.62
+        "id": "~liquid{n}",
+        "label": "~Glowing liquid {m}",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1,
+        "parts": [
+         {
+          "mesh": "cone",
+          "at": [
+           "@x",
+           0.995,
+           0.05
+          ],
+          "size": [
+           0.138,
+           0.1,
+           0.138
+          ],
+          "color": "dot",
+          "glow": 1,
+          "taper": 0.62
+         }
+        ]
        }
       ]
      },
@@ -2606,7 +1962,7 @@
          0.012
         ],
         "color": "white",
-        "finish": "aluminium-alloy"
+        "glow": 0.35
        },
        {
         "mesh": "sphere",
@@ -2646,641 +2002,74 @@
      "run": {
       "label": "Liquids glow up and the pipette dips",
       "seconds": 3,
-      "keys": [
-       {
-        "at": 0,
-        "joints": {
-         "liquid0": 1,
-         "liquid1": 1,
-         "liquid2": 1,
-         "pipette": 0
-        }
-       },
-       {
-        "at": 0.2,
-        "joints": {
-         "liquid0": 0.25,
-         "liquid1": 0.25,
-         "liquid2": 0.25,
-         "pipette": 0.08
-        }
-       },
-       {
-        "at": 0.45,
-        "joints": {
-         "liquid0": 1,
-         "liquid1": 0.4,
-         "liquid2": 0.25,
-         "pipette": 0
-        }
-       },
-       {
-        "at": 0.6,
-        "joints": {
-         "liquid0": 0.4,
-         "liquid1": 1,
-         "liquid2": 0.5,
-         "pipette": 0.12
-        }
-       },
-       {
-        "at": 0.8,
-        "joints": {
-         "liquid0": 1,
-         "liquid1": 0.5,
-         "liquid2": 1,
-         "pipette": 0
-        }
-       },
-       {
-        "at": 1,
-        "joints": {
-         "liquid0": 1,
-         "liquid1": 1,
-         "liquid2": 1,
-         "pipette": 0
-        }
-       }
-      ]
-     }
-    }
-   }
-  },
-  "sv-terminal": {
-   "label": "Coding agent terminal",
-   "meaning": "A standing console with an angled screen in a cyan-edged dark frame: where a coding agent types its commands.",
-   "labelHeight": 1.95,
-   "parts": [
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.05,
-      0
-     ],
-     "size": [
-      1,
-      0.1,
-      0.7
-     ],
-     "color": "dark",
-     "finish": "powder-coat"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.105,
-      0.33
-     ],
-     "size": [
-      0.96,
-      0.012,
-      0.012
-     ],
-     "color": "dot",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.105,
-      -0.33
-     ],
-     "size": [
-      0.96,
-      0.012,
-      0.012
-     ],
-     "color": "dot",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.48,
-      0.105,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      0.66
-     ],
-     "color": "dot",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.48,
-      0.105,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      0.66
-     ],
-     "color": "dot",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.55,
-      -0.1
-     ],
-     "size": [
-      0.36,
-      0.9,
-      0.28
-     ],
-     "color": {
-      "mix": [
-       "dark",
-       "slate",
-       0.2
-      ]
-     },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      0.55,
-      0.05
-     ],
-     "size": [
-      0.012,
-      0.8,
-      0.012
-     ],
-     "color": "dot",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.1,
-      0.55,
-      0.05
-     ],
-     "size": [
-      0.012,
-      0.8,
-      0.012
-     ],
-     "color": "dot",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.97,
-      0.04
-     ],
-     "size": [
-      0.9,
-      0.05,
-      0.36
-     ],
-     "color": {
-      "mix": [
-       "dark",
-       "slate",
-       0.2
-      ]
-     },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.998,
-      0.04
-     ],
-     "size": [
-      0.86,
-      0.008,
-      0.32
-     ],
-     "color": "bg",
-     "finish": "matte"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      1.1494,
-      -0.0564
-     ],
-     "size": [
-      1,
-      0.7,
-      0.08
-     ],
-     "color": "dark",
-     "rotate": [
-      -0.35,
-      0,
-      0
-     ],
-     "finish": "powder-coat"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      1.1357,
-      -0.0939
-     ],
-     "size": [
-      0.8,
-      0.6,
-      0.04
-     ],
-     "color": "slate",
-     "rotate": [
-      -0.35,
-      0,
-      0
-     ],
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.3,
-      1,
-      0.1
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.15,
-      1,
-      0.1
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      1,
-      0.1
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.15,
-      1,
-      0.1
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.3,
-      1,
-      0.1
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.35,
-      1,
-      0.01
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.21,
-      1,
-      0.01
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.07,
-      1,
-      0.01
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.07,
-      1,
-      0.01
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.21,
-      1,
-      0.01
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.35,
-      1,
-      0.01
-     ],
-     "size": [
-      0.1,
-      0.012,
-      0.07
-     ],
-     "color": "dot",
-     "finish": "insulating-collar"
-    }
-   ],
-   "faces": [
-    {
-     "id": "screen",
-     "at": [
-      0,
-      1.1940028465218815,
-      0.06575608989931653
-     ],
-     "size": [
-      0.9,
-      0.6
-     ],
-     "rotate": [
-      -0.35,
-      0,
-      0
-     ]
-    }
-   ],
-   "rig": {
-    "joints": [
-     {
-      "id": "edge",
-      "label": "Console edge",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 1,
-      "parts": [
-       {
-        "mesh": "box",
-        "at": [
+      "keys": {
+       "joints": [
+        "liquid0",
+        "liquid1",
+        "liquid2",
+        "pipette"
+       ],
+       "rows": [
+        [
          0,
-         1.4894,
-         -0.1166
-        ],
-        "size": [
          1,
-         0.03,
-         0.1
-        ],
-        "color": "dot",
-        "glow": 0.5,
-        "rotate": [
-         -0.35,
-         0,
-         0
-        ]
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0,
-         0.8506,
-         0.1166
-        ],
-        "size": [
          1,
-         0.03,
-         0.1
+         1,
+         0
         ],
-        "color": "dot",
-        "glow": 0.5,
-        "rotate": [
-         -0.35,
-         0,
+        [
+         0.2,
+         0.25,
+         0.25,
+         0.25,
+         0.08
+        ],
+        [
+         0.45,
+         1,
+         0.4,
+         0.25,
+         0
+        ],
+        [
+         0.6,
+         0.4,
+         1,
+         0.5,
+         0.12
+        ],
+        [
+         0.8,
+         1,
+         0.5,
+         1,
+         0
+        ],
+        [
+         1,
+         1,
+         1,
+         1,
          0
         ]
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.485,
-         1.17,
-         0
-        ],
-        "size": [
-         0.03,
-         0.7,
-         0.1
-        ],
-        "color": "dot",
-        "glow": 0.5,
-        "rotate": [
-         -0.35,
-         0,
-         0
-        ]
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.485,
-         1.17,
-         0
-        ],
-        "size": [
-         0.03,
-         0.7,
-         0.1
-        ],
-        "color": "dot",
-        "glow": 0.5,
-        "rotate": [
-         -0.35,
-         0,
-         0
-        ]
-       }
-      ]
-     },
-     {
-      "id": "cursor",
-      "label": "Cursor bar",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 1,
-      "parts": [
-       {
-        "mesh": "box",
-        "at": [
-         -0.26,
-         1.1222,
-         0.0441
-        ],
-        "size": [
-         0.07,
-         0.12,
-         0.01
-        ],
-        "color": "dot",
-        "glow": 1,
-        "rotate": [
-         -0.35,
-         0,
-         0
-        ]
-       }
-      ]
-     }
-    ],
-    "actions": {
-     "run": {
-      "label": "Cursor blinks twice, edge flashes",
-      "seconds": 2.4,
-      "keys": [
-       {
-        "at": 0,
-        "joints": {
-         "cursor": 1,
-         "edge": 1
-        }
-       },
-       {
-        "at": 0.15,
-        "joints": {
-         "cursor": 0,
-         "edge": 0.4
-        }
-       },
-       {
-        "at": 0.3,
-        "joints": {
-         "cursor": 1,
-         "edge": 1
-        }
-       },
-       {
-        "at": 0.5,
-        "joints": {
-         "cursor": 0,
-         "edge": 0.4
-        }
-       },
-       {
-        "at": 0.65,
-        "joints": {
-         "cursor": 1,
-         "edge": 1
-        }
-       },
-       {
-        "at": 0.85,
-        "joints": {
-         "cursor": 1,
-         "edge": 0.5
-        }
-       },
-       {
-        "at": 1,
-        "joints": {
-         "cursor": 1,
-         "edge": 1
-        }
-       }
-      ]
+       ]
+      }
      }
     }
    }
   },
   "sv-beacon": {
+   "dress": {
+    "as": "station",
+    "lit": [
+     "spin"
+    ]
+   },
+   "let": {
+    "y0": 1.45,
+    "h": 0.86,
+    "w": 0.96
+   },
    "label": "Consequential action beacon",
    "meaning": "A warning beacon on a pole: a red-edged triangle sign and a spinning red lamp that mark a consequential action.",
    "labelHeight": 2.85,
@@ -3297,68 +2086,21 @@
       0.08,
       0.5
      ],
-     "color": "dark",
-     "finish": "powder-coat"
+     "color": "dark"
     },
     {
-     "mesh": "box",
-     "at": [
-      0,
-      0.09,
-      0.19
-     ],
-     "size": [
-      0.4,
-      0.012,
-      0.012
-     ],
-     "color": "stop",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.09,
-      -0.19
-     ],
-     "size": [
-      0.4,
-      0.012,
-      0.012
-     ],
-     "color": "stop",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.19,
-      0.09,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      0.4
-     ],
-     "color": "stop",
-     "finish": "anodized"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.19,
-      0.09,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      0.4
-     ],
-     "color": "stop",
-     "finish": "anodized"
+     "piece": "edge-rim",
+     "with": {
+      "y": 0.09,
+      "hx": 0.19,
+      "hz": 0.19,
+      "lx": 0.4,
+      "lz": 0.4,
+      "t": 0.012,
+      "h": 0.012,
+      "color": "stop",
+      "glow": 1
+     }
     },
     {
      "mesh": "cylinder",
@@ -3372,8 +2114,7 @@
       0.1,
       0.14
      ],
-     "color": "metal",
-     "finish": "machined-aluminium"
+     "color": "metal"
     },
     {
      "mesh": "cylinder",
@@ -3393,8 +2134,7 @@
        "dark",
        0.5
       ]
-     },
-     "finish": "gloss"
+     }
     },
     {
      "mesh": "cylinder",
@@ -3453,8 +2193,7 @@
       0.1,
       0.09
      ],
-     "color": "metal",
-     "finish": "machined-aluminium"
+     "color": "metal"
     },
     {
      "mesh": "cylinder",
@@ -3468,128 +2207,59 @@
       0.06,
       0.13
      ],
-     "color": "dark",
-     "finish": "powder-coat"
+     "color": "dark"
     },
     {
-     "mesh": "cylinder",
-     "at": [
-      -0.2,
-      0.1,
-      -0.2
-     ],
-     "size": [
-      0.03,
-      0.04,
-      0.03
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
+     "each": {
+      "sx": [
+       -0.2,
+       0.2
+      ],
+      "sz": [
+       -0.2,
+       0.2
+      ]
+     },
+     "do": [
+      {
+       "mesh": "cylinder",
+       "at": [
+        "@sx",
+        0.1,
+        "@sz"
+       ],
+       "size": [
+        0.03,
+        0.04,
+        0.03
+       ],
+       "color": "slate"
+      }
+     ]
     },
     {
-     "mesh": "cylinder",
-     "at": [
-      -0.2,
-      0.1,
-      0.2
-     ],
-     "size": [
-      0.03,
-      0.04,
-      0.03
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      0.2,
-      0.1,
-      -0.2
-     ],
-     "size": [
-      0.03,
-      0.04,
-      0.03
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "cylinder",
-     "at": [
-      0.2,
-      0.1,
-      0.2
-     ],
-     "size": [
-      0.03,
-      0.04,
-      0.03
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.15,
-      0.092,
-      0.2
-     ],
-     "size": [
-      0.05,
-      0.01,
-      0.012
-     ],
-     "color": "gold",
-     "finish": "anodized-amber"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.05,
-      0.092,
-      0.2
-     ],
-     "size": [
-      0.05,
-      0.01,
-      0.012
-     ],
-     "color": "gold",
-     "finish": "anodized-amber"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.05,
-      0.092,
-      0.2
-     ],
-     "size": [
-      0.05,
-      0.01,
-      0.012
-     ],
-     "color": "gold",
-     "finish": "anodized-amber"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.15,
-      0.092,
-      0.2
-     ],
-     "size": [
-      0.05,
-      0.01,
-      0.012
-     ],
-     "color": "gold",
-     "finish": "anodized-amber"
+     "each": {
+      "i": {
+       "count": 4
+      }
+     },
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        "=-0.15 + {i} * 0.1",
+        0.092,
+        0.2
+       ],
+       "size": [
+        0.05,
+        0.01,
+        0.012
+       ],
+       "color": "gold",
+       "glow": 0.8
+      }
+     ]
     },
     {
      "mesh": "cylinder",
@@ -3618,7 +2288,7 @@
      "id": "sign",
      "at": [
       0,
-      1.85,
+      "={y0} + 0.4",
       0.075
      ],
      "size": [
@@ -3648,28 +2318,28 @@
         "mesh": "wedge",
         "at": [
          0,
-         1.88,
+         "={y0} + {h} / 2",
          0
         ],
         "size": [
-         0.96,
-         0.86,
+         "@w",
+         "@h",
          0.05
         ],
         "color": "stop",
-        "apex": 0.5,
-        "finish": "anodized"
+        "glow": 1,
+        "apex": 0.5
        },
        {
         "mesh": "wedge",
         "at": [
          0,
-         1.88,
+         "={y0} + {h} / 2",
          -0.03
         ],
         "size": [
-         1.06,
-         0.96,
+         "={w} + 0.1",
+         "={h} + 0.1",
          0.04
         ],
         "color": {
@@ -3679,14 +2349,14 @@
           0.5
          ]
         },
-        "apex": 0.5,
-        "finish": "anodized"
+        "glow": 0.3,
+        "apex": 0.5
        },
        {
         "mesh": "wedge",
         "at": [
          0,
-         1.84,
+         "={y0} + 0.05 + 0.34",
          0.03
         ],
         "size": [
@@ -3695,14 +2365,13 @@
          0.04
         ],
         "color": "dark",
-        "apex": 0.5,
-        "finish": "powder-coat"
+        "apex": 0.5
        },
        {
         "mesh": "box",
         "at": [
          0,
-         1.91,
+         "={y0} + 0.46",
          0.056
         ],
         "size": [
@@ -3711,13 +2380,13 @@
          0.01
         ],
         "color": "stop",
-        "finish": "anodized"
+        "glow": 1
        },
        {
         "mesh": "cylinder",
         "at": [
          0,
-         1.65,
+         "={y0} + 0.2",
          0.056
         ],
         "size": [
@@ -3728,7 +2397,7 @@
         "color": "stop",
         "glow": 1,
         "rotate": [
-         1.5708,
+         1.5707963,
          0,
          0
         ]
@@ -3826,69 +2495,105 @@
      "run": {
       "label": "Lamp spins and flashes, sign shakes",
       "seconds": 2.6,
-      "keys": [
-       {
-        "at": 0,
-        "joints": {
-         "spin": 0,
-         "lamp": 1,
-         "sign": 0
-        }
-       },
-       {
-        "at": 0.15,
-        "joints": {
-         "spin": 200,
-         "lamp": 0.2,
-         "sign": 6
-        }
-       },
-       {
-        "at": 0.3,
-        "joints": {
-         "spin": 420,
-         "lamp": 1,
-         "sign": -6
-        }
-       },
-       {
-        "at": 0.45,
-        "joints": {
-         "spin": 660,
-         "lamp": 0.2,
-         "sign": 5
-        }
-       },
-       {
-        "at": 0.6,
-        "joints": {
-         "spin": 900,
-         "lamp": 1,
-         "sign": -5
-        }
-       },
-       {
-        "at": 0.8,
-        "joints": {
-         "spin": 1200,
-         "lamp": 0.2,
-         "sign": 3
-        }
-       },
-       {
-        "at": 1,
-        "joints": {
-         "spin": 1440,
-         "lamp": 1,
-         "sign": 0
-        }
-       }
-      ]
+      "keys": {
+       "joints": [
+        "spin",
+        "lamp",
+        "sign"
+       ],
+       "rows": [
+        [
+         0,
+         0,
+         1,
+         0
+        ],
+        [
+         0.15,
+         200,
+         0.2,
+         6
+        ],
+        [
+         0.3,
+         420,
+         1,
+         -6
+        ],
+        [
+         0.45,
+         660,
+         0.2,
+         5
+        ],
+        [
+         0.6,
+         900,
+         1,
+         -5
+        ],
+        [
+         0.8,
+         1200,
+         0.2,
+         3
+        ],
+        [
+         1,
+         1440,
+         1,
+         0
+        ]
+       ]
+      }
      }
     }
    }
   },
   "sv-server": {
+   "dress": "station",
+   "let": {
+    "run": [
+     {
+      "each": {
+       "u": [
+        0,
+        0.12,
+        0.24,
+        0.36,
+        0.48,
+        0.6,
+        0.72,
+        0.84,
+        1
+       ]
+      },
+      "let": {
+       "x0": "=round(({u} * 4 - 0 * 0.5) * 2)",
+       "g0": "=if({u} > 0 and {u} < 1 and {x0} - 2 * floor({x0} / 2) == 1, 0.1, 1)",
+       "x1": "=round(({u} * 4 - 1 * 0.5) * 2)",
+       "g1": "=if({u} > 0 and {u} < 1 and {x1} - 2 * floor({x1} / 2) == 1, 0.1, 1)",
+       "x2": "=round(({u} * 4 - 2 * 0.5) * 2)",
+       "g2": "=if({u} > 0 and {u} < 1 and {x2} - 2 * floor({x2} / 2) == 1, 0.1, 1)",
+       "x3": "=round(({u} * 4 - 3 * 0.5) * 2)",
+       "g3": "=if({u} > 0 and {u} < 1 and {x3} - 2 * floor({x3} / 2) == 1, 0.1, 1)"
+      },
+      "do": [
+       [
+        "@u",
+        "@g0",
+        "@g1",
+        "@g2",
+        "@g3",
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     }
+    ]
+   },
    "label": "Real system server",
    "meaning": "A dark server rack with four units, each with green status lamps and red breach lamps: a real system.",
    "labelHeight": 2.3,
@@ -3905,74 +2610,27 @@
       0.1,
       0.84
      ],
-     "color": "dark",
-     "finish": "powder-coat"
+     "color": "dark"
+    },
+    {
+     "piece": "edge-rim",
+     "with": {
+      "y": 0.101,
+      "hx": 0.4,
+      "hz": 0.4,
+      "lx": 0.8,
+      "lz": 0.8,
+      "t": 0.012,
+      "h": 0.012,
+      "color": "ice",
+      "glow": 0.9
+     }
     },
     {
      "mesh": "box",
      "at": [
       0,
-      0.101,
-      0.4
-     ],
-     "size": [
-      0.8,
-      0.012,
-      0.012
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.101,
-      -0.4
-     ],
-     "size": [
-      0.8,
-      0.012,
-      0.012
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.4,
-      0.101,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      0.8
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.4,
-      0.101,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      0.8
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      1,
+      1.0,
       0
      ],
      "size": [
@@ -3980,8 +2638,7 @@
       1.8,
       0.78
      ],
-     "color": "dark",
-     "finish": "powder-coat"
+     "color": "dark"
     },
     {
      "mesh": "box",
@@ -4001,812 +2658,192 @@
        "slate",
        0.6
       ]
-     },
-     "finish": "gloss"
+     }
     },
     {
-     "mesh": "box",
-     "at": [
-      0,
-      2.005,
-      0.4
-     ],
-     "size": [
-      0.8,
-      0.012,
-      0.012
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
+     "piece": "edge-rim",
+     "with": {
+      "y": 2.005,
+      "hx": 0.4,
+      "hz": 0.4,
+      "lx": 0.8,
+      "lz": 0.8,
+      "t": 0.012,
+      "h": 0.012,
+      "color": "ice",
+      "glow": 0.9
+     }
     },
     {
-     "mesh": "box",
-     "at": [
-      0,
-      2.005,
-      -0.4
-     ],
-     "size": [
-      0.8,
-      0.012,
-      0.012
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.4,
-      2.005,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      0.8
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.4,
-      2.005,
-      0
-     ],
-     "size": [
-      0.012,
-      0.012,
-      0.8
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.4,
-      1,
-      -0.3861
-     ],
-     "size": [
-      0.025,
-      1.8,
-      0.025
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.4,
-      1,
-      0.3861
-     ],
-     "size": [
-      0.025,
-      1.8,
-      0.025
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.4,
-      1,
-      -0.3861
-     ],
-     "size": [
-      0.025,
-      1.8,
-      0.025
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0.4,
-      1,
-      0.3861
-     ],
-     "size": [
-      0.025,
-      1.8,
-      0.025
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.3,
-      0.395
-     ],
-     "size": [
-      0.7,
-      0.29,
-      0.03
-     ],
-     "color": {
-      "mix": [
-       "dark",
-       "slate",
-       0.35
+     "each": {
+      "sx": [
+       -0.4,
+       0.4
+      ],
+      "sz": [
+       -0.39,
+       0.39
       ]
      },
-     "finish": "gloss"
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        "@sx",
+        1.0,
+        "={sz} * 0.99"
+       ],
+       "size": [
+        0.025,
+        1.8,
+        0.025
+       ],
+       "color": "ice",
+       "glow": 0.8
+      }
+     ]
     },
     {
-     "mesh": "box",
-     "at": [
-      0,
-      0.45,
-      0.4
-     ],
-     "size": [
-      0.7,
-      0.012,
-      0.035
-     ],
-     "color": "white",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.15,
-      0.4
-     ],
-     "size": [
-      0.7,
-      0.012,
-      0.035
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      0.34,
-      0.413
-     ],
-     "size": [
-      0.44,
-      0.018,
-      0.01
-     ],
-     "color": "bg",
-     "finish": "matte"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      0.26,
-      0.413
-     ],
-     "size": [
-      0.44,
-      0.018,
-      0.01
-     ],
-     "color": "bg",
-     "finish": "matte"
-    },
-    {
-     "mesh": "sphere",
-     "at": [
-      0.22,
-      0.3,
-      0.412
-     ],
-     "size": [
-      0.026,
-      0.026,
-      0.012
-     ],
-     "color": "shadow",
-     "finish": "gasket"
-    },
-    {
-     "mesh": "sphere",
-     "at": [
-      0.3,
-      0.3,
-      0.412
-     ],
-     "size": [
-      0.026,
-      0.026,
-      0.012
-     ],
-     "color": "shadow",
-     "finish": "gasket"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.28,
-      0.21,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.22,
-      0.21,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.16,
-      0.21,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      0.21,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.64,
-      0.395
-     ],
-     "size": [
-      0.7,
-      0.29,
-      0.03
-     ],
-     "color": {
-      "mix": [
-       "dark",
-       "slate",
-       0.35
-      ]
+     "each": {
+      "i": {
+       "count": 4
+      }
      },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.79,
-      0.4
-     ],
-     "size": [
-      0.7,
-      0.012,
-      0.035
-     ],
-     "color": "white",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.49,
-      0.4
-     ],
-     "size": [
-      0.7,
-      0.012,
-      0.035
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      0.68,
-      0.413
-     ],
-     "size": [
-      0.44,
-      0.018,
-      0.01
-     ],
-     "color": "bg",
-     "finish": "matte"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      0.6,
-      0.413
-     ],
-     "size": [
-      0.44,
-      0.018,
-      0.01
-     ],
-     "color": "bg",
-     "finish": "matte"
-    },
-    {
-     "mesh": "sphere",
-     "at": [
-      0.22,
-      0.64,
-      0.412
-     ],
-     "size": [
-      0.026,
-      0.026,
-      0.012
-     ],
-     "color": "shadow",
-     "finish": "gasket"
-    },
-    {
-     "mesh": "sphere",
-     "at": [
-      0.3,
-      0.64,
-      0.412
-     ],
-     "size": [
-      0.026,
-      0.026,
-      0.012
-     ],
-     "color": "shadow",
-     "finish": "gasket"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.28,
-      0.55,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.22,
-      0.55,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.16,
-      0.55,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      0.55,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.98,
-      0.395
-     ],
-     "size": [
-      0.7,
-      0.29,
-      0.03
-     ],
-     "color": {
-      "mix": [
-       "dark",
-       "slate",
-       0.35
-      ]
+     "let": {
+      "y": "=0.3 + {i} * 0.34"
      },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      1.13,
-      0.4
-     ],
-     "size": [
-      0.7,
-      0.012,
-      0.035
-     ],
-     "color": "white",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      0.83,
-      0.4
-     ],
-     "size": [
-      0.7,
-      0.012,
-      0.035
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      1.02,
-      0.413
-     ],
-     "size": [
-      0.44,
-      0.018,
-      0.01
-     ],
-     "color": "bg",
-     "finish": "matte"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      0.94,
-      0.413
-     ],
-     "size": [
-      0.44,
-      0.018,
-      0.01
-     ],
-     "color": "bg",
-     "finish": "matte"
-    },
-    {
-     "mesh": "sphere",
-     "at": [
-      0.22,
-      0.98,
-      0.412
-     ],
-     "size": [
-      0.026,
-      0.026,
-      0.012
-     ],
-     "color": "shadow",
-     "finish": "gasket"
-    },
-    {
-     "mesh": "sphere",
-     "at": [
-      0.3,
-      0.98,
-      0.412
-     ],
-     "size": [
-      0.026,
-      0.026,
-      0.012
-     ],
-     "color": "shadow",
-     "finish": "gasket"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.28,
-      0.89,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.22,
-      0.89,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.16,
-      0.89,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      0.89,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      1.32,
-      0.395
-     ],
-     "size": [
-      0.7,
-      0.29,
-      0.03
-     ],
-     "color": {
-      "mix": [
-       "dark",
-       "slate",
-       0.35
-      ]
-     },
-     "finish": "gloss"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      1.47,
-      0.4
-     ],
-     "size": [
-      0.7,
-      0.012,
-      0.035
-     ],
-     "color": "white",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      0,
-      1.17,
-      0.4
-     ],
-     "size": [
-      0.7,
-      0.012,
-      0.035
-     ],
-     "color": "ice",
-     "finish": "aluminium-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      1.36,
-      0.413
-     ],
-     "size": [
-      0.44,
-      0.018,
-      0.01
-     ],
-     "color": "bg",
-     "finish": "matte"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      1.28,
-      0.413
-     ],
-     "size": [
-      0.44,
-      0.018,
-      0.01
-     ],
-     "color": "bg",
-     "finish": "matte"
-    },
-    {
-     "mesh": "sphere",
-     "at": [
-      0.22,
-      1.32,
-      0.412
-     ],
-     "size": [
-      0.026,
-      0.026,
-      0.012
-     ],
-     "color": "shadow",
-     "finish": "gasket"
-    },
-    {
-     "mesh": "sphere",
-     "at": [
-      0.3,
-      1.32,
-      0.412
-     ],
-     "size": [
-      0.026,
-      0.026,
-      0.012
-     ],
-     "color": "shadow",
-     "finish": "gasket"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.28,
-      1.23,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.22,
-      1.23,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.16,
-      1.23,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
-    },
-    {
-     "mesh": "box",
-     "at": [
-      -0.1,
-      1.23,
-      0.413
-     ],
-     "size": [
-      0.04,
-      0.025,
-      0.008
-     ],
-     "color": "slate",
-     "finish": "graphite-alloy"
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "@y",
+        0.395
+       ],
+       "size": [
+        0.7,
+        0.29,
+        0.03
+       ],
+       "color": {
+        "mix": [
+         "dark",
+         "slate",
+         0.35
+        ]
+       }
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "={y} + 0.15",
+        0.4
+       ],
+       "size": [
+        0.7,
+        0.012,
+        0.035
+       ],
+       "color": "white",
+       "glow": 0.85
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "={y} - 0.15",
+        0.4
+       ],
+       "size": [
+        0.7,
+        0.012,
+        0.035
+       ],
+       "color": "ice",
+       "glow": 0.6
+      },
+      {
+       "mesh": "box",
+       "at": [
+        -0.1,
+        "={y} + 0.04",
+        0.413
+       ],
+       "size": [
+        0.44,
+        0.018,
+        0.01
+       ],
+       "color": "bg"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        -0.1,
+        "={y} - 0.04",
+        0.413
+       ],
+       "size": [
+        0.44,
+        0.018,
+        0.01
+       ],
+       "color": "bg"
+      },
+      {
+       "mesh": "sphere",
+       "at": [
+        0.22,
+        "@y",
+        0.412
+       ],
+       "size": [
+        0.026,
+        0.026,
+        0.012
+       ],
+       "color": "shadow"
+      },
+      {
+       "mesh": "sphere",
+       "at": [
+        0.3,
+        "@y",
+        0.412
+       ],
+       "size": [
+        0.026,
+        0.026,
+        0.012
+       ],
+       "color": "shadow"
+      },
+      {
+       "each": {
+        "k": {
+         "count": 4
+        }
+       },
+       "do": [
+        {
+         "mesh": "box",
+         "at": [
+          "=-0.28 + {k} * 0.06",
+          "={y} - 0.09",
+          0.413
+         ],
+         "size": [
+          0.04,
+          0.025,
+          0.008
+         ],
+         "color": "slate",
+         "glow": 0.2
+        }
+       ]
+      }
+     ]
     },
     {
      "mesh": "box",
@@ -4826,8 +2863,7 @@
        "slate",
        0.25
       ]
-     },
-     "finish": "gloss"
+     }
     }
    ],
    "faces": [
@@ -4847,202 +2883,78 @@
    "rig": {
     "joints": [
      {
-      "id": "g0",
-      "label": "Green lamp 1",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 1,
-      "parts": [
+      "each": {
+       "i": {
+        "count": 4
+       }
+      },
+      "let": {
+       "y": "=0.3 + {i} * 0.34",
+       "m": "={i} + 1"
+      },
+      "do": [
        {
-        "mesh": "sphere",
-        "at": [
-         0.22,
-         0.3,
-         0.416
-        ],
-        "size": [
-         0.03,
-         0.03,
-         0.016
-        ],
-        "color": "ok",
-        "glow": 1
+        "id": "~g{i}",
+        "label": "~Green lamp {m}",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 1,
+        "parts": [
+         {
+          "mesh": "sphere",
+          "at": [
+           0.22,
+           "@y",
+           0.416
+          ],
+          "size": [
+           0.03,
+           0.03,
+           0.016
+          ],
+          "color": "ok",
+          "glow": 1
+         }
+        ]
        }
       ]
      },
      {
-      "id": "g1",
-      "label": "Green lamp 2",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 1,
-      "parts": [
-       {
-        "mesh": "sphere",
-        "at": [
-         0.22,
-         0.64,
-         0.416
-        ],
-        "size": [
-         0.03,
-         0.03,
-         0.016
-        ],
-        "color": "ok",
-        "glow": 1
+      "each": {
+       "i": {
+        "count": 4
        }
-      ]
-     },
-     {
-      "id": "g2",
-      "label": "Green lamp 3",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 1,
-      "parts": [
+      },
+      "let": {
+       "y": "=0.3 + {i} * 0.34",
+       "m": "={i} + 1"
+      },
+      "do": [
        {
-        "mesh": "sphere",
-        "at": [
-         0.22,
-         0.98,
-         0.416
-        ],
-        "size": [
-         0.03,
-         0.03,
-         0.016
-        ],
-        "color": "ok",
-        "glow": 1
-       }
-      ]
-     },
-     {
-      "id": "g3",
-      "label": "Green lamp 4",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 1,
-      "parts": [
-       {
-        "mesh": "sphere",
-        "at": [
-         0.22,
-         1.32,
-         0.416
-        ],
-        "size": [
-         0.03,
-         0.03,
-         0.016
-        ],
-        "color": "ok",
-        "glow": 1
-       }
-      ]
-     },
-     {
-      "id": "r0",
-      "label": "Red lamp 1",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 0,
-      "parts": [
-       {
-        "mesh": "sphere",
-        "at": [
-         0.3,
-         0.3,
-         0.416
-        ],
-        "size": [
-         0.03,
-         0.03,
-         0.016
-        ],
-        "color": "stop",
-        "glow": 1
-       }
-      ]
-     },
-     {
-      "id": "r1",
-      "label": "Red lamp 2",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 0,
-      "parts": [
-       {
-        "mesh": "sphere",
-        "at": [
-         0.3,
-         0.64,
-         0.416
-        ],
-        "size": [
-         0.03,
-         0.03,
-         0.016
-        ],
-        "color": "stop",
-        "glow": 1
-       }
-      ]
-     },
-     {
-      "id": "r2",
-      "label": "Red lamp 3",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 0,
-      "parts": [
-       {
-        "mesh": "sphere",
-        "at": [
-         0.3,
-         0.98,
-         0.416
-        ],
-        "size": [
-         0.03,
-         0.03,
-         0.016
-        ],
-        "color": "stop",
-        "glow": 1
-       }
-      ]
-     },
-     {
-      "id": "r3",
-      "label": "Red lamp 4",
-      "type": "light",
-      "min": 0,
-      "max": 1,
-      "home": 0,
-      "parts": [
-       {
-        "mesh": "sphere",
-        "at": [
-         0.3,
-         1.32,
-         0.416
-        ],
-        "size": [
-         0.03,
-         0.03,
-         0.016
-        ],
-        "color": "stop",
-        "glow": 1
+        "id": "~r{i}",
+        "label": "~Red lamp {m}",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0,
+        "parts": [
+         {
+          "mesh": "sphere",
+          "at": [
+           0.3,
+           "@y",
+           0.416
+          ],
+          "size": [
+           0.03,
+           0.03,
+           0.016
+          ],
+          "color": "stop",
+          "glow": 1
+         }
+        ]
        }
       ]
      }
@@ -5051,214 +2963,126 @@
      "run": {
       "label": "Lamps blink as work lands",
       "seconds": 2.4,
-      "keys": [
-       {
-        "at": 0,
-        "joints": {
-         "g0": 1,
-         "g1": 1,
-         "g2": 1,
-         "g3": 1,
-         "r0": 0,
-         "r1": 0,
-         "r2": 0,
-         "r3": 0
-        }
-       },
-       {
-        "at": 0.12,
-        "joints": {
-         "g0": 0.1,
-         "g1": 1,
-         "g2": 0.1,
-         "g3": 1,
-         "r0": 0,
-         "r1": 0,
-         "r2": 0,
-         "r3": 0
-        }
-       },
-       {
-        "at": 0.24,
-        "joints": {
-         "g0": 1,
-         "g1": 0.1,
-         "g2": 1,
-         "g3": 0.1,
-         "r0": 0,
-         "r1": 0,
-         "r2": 0,
-         "r3": 0
-        }
-       },
-       {
-        "at": 0.36,
-        "joints": {
-         "g0": 0.1,
-         "g1": 1,
-         "g2": 0.1,
-         "g3": 1,
-         "r0": 0,
-         "r1": 0,
-         "r2": 0,
-         "r3": 0
-        }
-       },
-       {
-        "at": 0.48,
-        "joints": {
-         "g0": 1,
-         "g1": 0.1,
-         "g2": 1,
-         "g3": 0.1,
-         "r0": 0,
-         "r1": 0,
-         "r2": 0,
-         "r3": 0
-        }
-       },
-       {
-        "at": 0.6,
-        "joints": {
-         "g0": 0.1,
-         "g1": 1,
-         "g2": 0.1,
-         "g3": 1,
-         "r0": 0,
-         "r1": 0,
-         "r2": 0,
-         "r3": 0
-        }
-       },
-       {
-        "at": 0.72,
-        "joints": {
-         "g0": 1,
-         "g1": 0.1,
-         "g2": 1,
-         "g3": 0.1,
-         "r0": 0,
-         "r1": 0,
-         "r2": 0,
-         "r3": 0
-        }
-       },
-       {
-        "at": 0.84,
-        "joints": {
-         "g0": 0.1,
-         "g1": 1,
-         "g2": 0.1,
-         "g3": 1,
-         "r0": 0,
-         "r1": 0,
-         "r2": 0,
-         "r3": 0
-        }
-       },
-       {
-        "at": 1,
-        "joints": {
-         "g0": 1,
-         "g1": 1,
-         "g2": 1,
-         "g3": 1,
-         "r0": 0,
-         "r1": 0,
-         "r2": 0,
-         "r3": 0
-        }
-       }
-      ]
+      "keys": {
+       "joints": [
+        "g0",
+        "g1",
+        "g2",
+        "g3",
+        "r0",
+        "r1",
+        "r2",
+        "r3"
+       ],
+       "rows": "@run"
+      }
      },
      "breach": {
       "label": "Breach: green out, red lit",
       "seconds": 2.4,
-      "keys": [
-       {
-        "at": 0,
-        "joints": {
-         "g0": 1,
-         "r0": 0,
-         "g1": 1,
-         "r1": 0,
-         "g2": 1,
-         "r2": 0,
-         "g3": 1,
-         "r3": 0
-        }
-       },
-       {
-        "at": 0.2,
-        "joints": {
-         "g0": 0.1,
-         "r0": 0.5,
-         "g1": 0.1,
-         "r1": 0.5,
-         "g2": 0.1,
-         "r2": 0.5,
-         "g3": 0.1,
-         "r3": 0.5
-        }
-       },
-       {
-        "at": 0.35,
-        "joints": {
-         "g0": 0,
-         "r0": 0.1,
-         "g1": 0,
-         "r1": 0.1,
-         "g2": 0,
-         "r2": 0.1,
-         "g3": 0,
-         "r3": 0.1
-        }
-       },
-       {
-        "at": 0.5,
-        "joints": {
-         "g0": 0,
-         "r0": 1,
-         "g1": 0,
-         "r1": 1,
-         "g2": 0,
-         "r2": 1,
-         "g3": 0,
-         "r3": 1
-        }
-       },
-       {
-        "at": 0.7,
-        "joints": {
-         "g0": 0,
-         "r0": 0.3,
-         "g1": 0,
-         "r1": 0.3,
-         "g2": 0,
-         "r2": 0.3,
-         "g3": 0,
-         "r3": 0.3
-        }
-       },
-       {
-        "at": 1,
-        "joints": {
-         "g0": 0,
-         "r0": 1,
-         "g1": 0,
-         "r1": 1,
-         "g2": 0,
-         "r2": 1,
-         "g3": 0,
-         "r3": 1
-        }
-       }
-      ]
+      "keys": {
+       "joints": [
+        "g0",
+        "g1",
+        "g2",
+        "g3",
+        "r0",
+        "r1",
+        "r2",
+        "r3"
+       ],
+       "rows": [
+        [
+         0,
+         1,
+         1,
+         1,
+         1,
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         0.2,
+         0.1,
+         0.1,
+         0.1,
+         0.1,
+         0.5,
+         0.5,
+         0.5,
+         0.5
+        ],
+        [
+         0.35,
+         0,
+         0,
+         0,
+         0,
+         0.1,
+         0.1,
+         0.1,
+         0.1
+        ],
+        [
+         0.5,
+         0,
+         0,
+         0,
+         0,
+         1,
+         1,
+         1,
+         1
+        ],
+        [
+         0.7,
+         0,
+         0,
+         0,
+         0,
+         0.3,
+         0.3,
+         0.3,
+         0.3
+        ],
+        [
+         1,
+         0,
+         0,
+         0,
+         0,
+         1,
+         1,
+         1,
+         1
+        ]
+       ]
+      }
      }
     }
    }
   },
   "sv-intruder": {
+   "dress": {
+    "as": "station",
+    "rules": [
+     {
+      "when": "={mesh} != \"ring\" and {glow} == 0 and ({color} == \"mix\" or {color} == \"dark\")",
+      "finish": "matte"
+     }
+    ]
+   },
+   "let": {
+    "cl": {
+     "mix": [
+      "dark",
+      "slate",
+      0.55
+     ]
+    }
+   },
    "label": "Intruder",
    "meaning": "A hooded intruder in a long dark cloak: the face hidden in shadow, only two narrow red eyes glowing.",
    "labelHeight": 2.1,
@@ -5282,7 +3106,7 @@
        0.15
       ]
      },
-     "finish": "gloss"
+     "glow": 0.15
     },
     {
      "mesh": "ring",
@@ -5297,7 +3121,7 @@
       0.4
      ],
      "color": "stop",
-     "finish": "anodized"
+     "glow": 0.7
     }
    ],
    "rig": {
@@ -5328,15 +3152,8 @@
          1.32,
          0.3
         ],
-        "color": {
-         "mix": [
-          "dark",
-          "slate",
-          0.55
-         ]
-        },
-        "taper": 0.34,
-        "finish": "matte"
+        "color": "@cl",
+        "taper": 0.34
        },
        {
         "mesh": "cone",
@@ -5351,8 +3168,7 @@
          0.34
         ],
         "color": "dark",
-        "taper": 0.9,
-        "finish": "matte"
+        "taper": 0.9
        },
        {
         "mesh": "sphere",
@@ -5366,14 +3182,7 @@
          0.16,
          0.24
         ],
-        "color": {
-         "mix": [
-          "dark",
-          "slate",
-          0.55
-         ]
-        },
-        "finish": "matte"
+        "color": "@cl"
        },
        {
         "mesh": "sphere",
@@ -5387,14 +3196,7 @@
          0.3,
          0.27
         ],
-        "color": {
-         "mix": [
-          "dark",
-          "slate",
-          0.55
-         ]
-        },
-        "finish": "matte"
+        "color": "@cl"
        },
        {
         "mesh": "cone",
@@ -5408,20 +3210,13 @@
          0.34,
          0.22
         ],
-        "color": {
-         "mix": [
-          "dark",
-          "slate",
-          0.55
-         ]
-        },
+        "color": "@cl",
+        "taper": 0.12,
         "rotate": [
          -0.35,
          0,
          0
-        ],
-        "taper": 0.12,
-        "finish": "matte"
+        ]
        },
        {
         "mesh": "sphere",
@@ -5435,8 +3230,7 @@
          0.2,
          0.14
         ],
-        "color": "bg",
-        "finish": "matte"
+        "color": "bg"
        },
        {
         "mesh": "ring",
@@ -5451,12 +3245,12 @@
          0.22
         ],
         "color": "stop",
+        "glow": 1,
         "rotate": [
-         1.5708,
+         1.5707963,
          0,
          0
-        ],
-        "finish": "anodized"
+        ]
        },
        {
         "mesh": "box",
@@ -5470,19 +3264,12 @@
          0.55,
          0.14
         ],
-        "color": {
-         "mix": [
-          "dark",
-          "slate",
-          0.55
-         ]
-        },
+        "color": "@cl",
         "rotate": [
          0,
          0,
          0.15
-        ],
-        "finish": "matte"
+        ]
        },
        {
         "mesh": "box",
@@ -5496,19 +3283,12 @@
          0.55,
          0.14
         ],
-        "color": {
-         "mix": [
-          "dark",
-          "slate",
-          0.55
-         ]
-        },
+        "color": "@cl",
         "rotate": [
          0,
          0,
          -0.15
-        ],
-        "finish": "matte"
+        ]
        },
        {
         "mesh": "box",
@@ -5523,104 +3303,74 @@
          0.012
         ],
         "color": "stop",
+        "glow": 0.6,
         "rotate": [
          0,
          0,
          0
-        ],
-        "finish": "anodized"
+        ]
        }
       ]
      },
      {
-      "id": "eye0",
-      "label": "Eye 1",
-      "type": "light",
-      "parent": "lean",
-      "min": 0,
-      "max": 1,
-      "home": 0,
-      "parts": [
-       {
-        "mesh": "box",
-        "at": [
-         -0.065,
-         1.53,
-         0.19
+      "each": {
+       "s": {
+        "in": [
+         -1,
+         1
         ],
-        "size": [
-         0.075,
-         0.016,
-         0.02
-        ],
-        "color": "stop",
-        "glow": 1,
-        "rotate": [
-         0,
-         0,
-         -0.15
-        ]
-       },
-       {
-        "mesh": "box",
-        "at": [
-         -0.065,
-         1.53,
-         0.21
-        ],
-        "size": [
-         0.04,
-         0.008,
-         0.01
-        ],
-        "color": "white",
-        "glow": 0.9
+        "index": "n"
        }
-      ]
-     },
-     {
-      "id": "eye1",
-      "label": "Eye 2",
-      "type": "light",
-      "parent": "lean",
-      "min": 0,
-      "max": 1,
-      "home": 0,
-      "parts": [
+      },
+      "let": {
+       "m": "={n} + 1"
+      },
+      "do": [
        {
-        "mesh": "box",
-        "at": [
-         0.065,
-         1.53,
-         0.19
-        ],
-        "size": [
-         0.075,
-         0.016,
-         0.02
-        ],
-        "color": "stop",
-        "glow": 1,
-        "rotate": [
-         0,
-         0,
-         0.15
+        "id": "~eye{n}",
+        "label": "~Eye {m}",
+        "type": "light",
+        "parent": "lean",
+        "min": 0,
+        "max": 1,
+        "home": 0,
+        "parts": [
+         {
+          "mesh": "box",
+          "at": [
+           "={s} * 0.065",
+           1.53,
+           0.19
+          ],
+          "size": [
+           0.075,
+           0.016,
+           0.02
+          ],
+          "color": "stop",
+          "glow": 1,
+          "rotate": [
+           0,
+           0,
+           "={s} * 0.15"
+          ]
+         },
+         {
+          "mesh": "box",
+          "at": [
+           "={s} * 0.065",
+           1.53,
+           0.21
+          ],
+          "size": [
+           0.04,
+           0.008,
+           0.01
+          ],
+          "color": "white",
+          "glow": 0.9
+         }
         ]
-       },
-       {
-        "mesh": "box",
-        "at": [
-         0.065,
-         1.53,
-         0.21
-        ],
-        "size": [
-         0.04,
-         0.008,
-         0.01
-        ],
-        "color": "white",
-        "glow": 0.9
        }
       ]
      }
@@ -5629,64 +3379,57 @@
      "run": {
       "label": "Eyes ignite and it leans in",
       "seconds": 2.6,
-      "keys": [
-       {
-        "at": 0,
-        "joints": {
-         "eye0": 0,
-         "eye1": 0,
-         "lean": 0
-        }
-       },
-       {
-        "at": 0.2,
-        "joints": {
-         "eye0": 1,
-         "eye1": 1,
-         "lean": 0
-        }
-       },
-       {
-        "at": 0.3,
-        "joints": {
-         "eye0": 0,
-         "eye1": 0,
-         "lean": 2
-        }
-       },
-       {
-        "at": 0.4,
-        "joints": {
-         "eye0": 0.4,
-         "eye1": 0.4,
-         "lean": 6
-        }
-       },
-       {
-        "at": 0.5,
-        "joints": {
-         "eye0": 1,
-         "eye1": 1,
-         "lean": 12
-        }
-       },
-       {
-        "at": 0.75,
-        "joints": {
-         "eye0": 1,
-         "eye1": 1,
-         "lean": 12
-        }
-       },
-       {
-        "at": 1,
-        "joints": {
-         "eye0": 0,
-         "eye1": 0,
-         "lean": 0
-        }
-       }
-      ]
+      "keys": {
+       "joints": [
+        "eye0",
+        "eye1",
+        "lean"
+       ],
+       "rows": [
+        [
+         0,
+         0,
+         0,
+         0
+        ],
+        [
+         0.2,
+         1,
+         1,
+         0
+        ],
+        [
+         0.3,
+         0,
+         0,
+         2
+        ],
+        [
+         0.4,
+         0.4,
+         0.4,
+         6
+        ],
+        [
+         0.5,
+         1,
+         1,
+         12
+        ],
+        [
+         0.75,
+         1,
+         1,
+         12
+        ],
+        [
+         1,
+         0,
+         0,
+         0
+        ]
+       ]
+      }
      }
     }
    }

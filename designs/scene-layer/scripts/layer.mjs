@@ -130,7 +130,7 @@ function modelProblems(scene, file) {
 }
 
 /** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
-const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound', 'collections', 'kits', 'figures', 'recipes'];
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'voice', 'loop', 'brief', 'artwork', 'sound', 'collections', 'kits', 'figures', 'recipes'];
 const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
   path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
@@ -151,7 +151,6 @@ const contracts = () => {
     scene: ajv.compile(SCHEMAS.scene),
     layer: /** @type {import('ajv').ValidateFunction} */ (ajv.getSchema('layer-draft')),
     hooks: ajv.compile(SCHEMAS.hooks),
-    carry: ajv.compile(SCHEMAS.carry),
     voice: ajv.compile(SCHEMAS.voice),
     loop: ajv.compile(SCHEMAS.loop),
     brief: ajv.compile(SCHEMAS.brief),
@@ -169,12 +168,6 @@ const contracts = () => {
 };
 /** What the layer's hooks file breaks of its contract; [] when it holds. @param {any} hooks @returns {string[]} */
 export const holdHooks = (hooks) => { const { validators: v } = contracts(); return v.hooks(hooks) ? [] : said('data/hooks.json', v.hooks.errors); };
-/** What a carry profile breaks of its contract or of the catalog it names objects from; [] when it holds.
- * @param {any} profile @param {string} file @param {Record<string, any>} catalog @returns {string[]} */
-export const holdCarry = (profile, file, catalog) => {
-  const { validators: v, SCHEMAS } = contracts();
-  return v.carry(profile) ? references(SCHEMAS.carry, profile, { catalog: new Set(Object.keys(catalog)) }, catalog).map((p) => `${file} ${p}`) : said(file, v.carry.errors);
-};
 /** What a list of spoken clips breaks of its contract; [] when it holds. @param {any} list @param {string} file @returns {string[]} */
 export const holdClips = (list, file) => { const { validators: v } = contracts(); return v.voice(list) ? [] : said(file, v.voice.errors); };
 /** What the agent loop's settings break of their contract; [] when they hold. @param {any} loop @returns {string[]} */

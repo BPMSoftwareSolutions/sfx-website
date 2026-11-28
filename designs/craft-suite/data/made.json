@@ -932,6 +932,17 @@
         }
       }
     },
+    "solidcraft-mw-winding-technician": {
+      "producer": "solidcraft-cli 0.50.0",
+      "outputs": {
+        "model": {
+          "file": "model.glb",
+          "sha256": "0558d3123a5a28e9a3f5a65b7504a26c29e0906144a4a6ea7da1b3f05ea7c531",
+          "bytes": 8851472,
+          "kept": true
+        }
+      }
+    },
     "solidcraft-p95-stopwatch": {
       "producer": "solidcraft-cli 0.50.0",
       "outputs": {
