@@ -1,0 +1,90 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-clock",
+ "kind": "mark",
+ "label": "Prop: a neon clock",
+ "meaning": "A neon line clock face and its hands: one clock that every view plays on. Its run sweeps the hands once round as the face lights. Art: data/crafted/prop-neon-clock.json, from the app's clock icon.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "rim",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "hands",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "rim",
+   "joint": "glow",
+   "image": {
+    "face": "rim",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "hands",
+   "joint": "sweep",
+   "image": {
+    "face": "hands",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The face lights",
+    "type": "light",
+    "min": 0.6,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "sweep",
+    "label": "The hands sweep round",
+    "type": "revolute",
+    "at": [
+     "w * 0.5",
+     "h * 0.5"
+    ],
+    "min": 0,
+    "max": 360,
+    "home": 0
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Keeps time: the hands sweep once round",
+    "seconds": 2,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.6,
+       "sweep": 0
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "glow": 1
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "sweep": 360
+      }
+     }
+    ]
+   }
+  }
+ }
+}

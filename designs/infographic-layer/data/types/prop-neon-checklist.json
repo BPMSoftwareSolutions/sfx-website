@@ -1,0 +1,104 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-checklist",
+ "kind": "mark",
+ "label": "Prop: a neon checklist",
+ "meaning": "A neon line list of three lines, each ticked: rules written down once, where every agent reads them. Its run pops the ticks and lights the lines. Art: data/crafted/prop-neon-checklist.json, from the app's checklist icon.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "lines",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "ticks",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "lines",
+   "joint": "glow",
+   "image": {
+    "face": "lines",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "ticks",
+   "joint": "pop",
+   "image": {
+    "face": "ticks",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The lines light",
+    "type": "light",
+    "min": 0.5,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "pop",
+    "label": "The ticks pop",
+    "type": "scale",
+    "at": [
+     "w * 0.3",
+     "h * 0.5"
+    ],
+    "min": 0.6,
+    "max": 1.25,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Written down: the ticks pop and the lines light",
+    "seconds": 1.2,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.5,
+       "pop": 0.6
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "pop": 1.25,
+       "glow": 0.8
+      }
+     },
+     {
+      "at": 0.5,
+      "joints": {
+       "pop": 0.95,
+       "glow": 1
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "pop": 1.04
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "pop": 1,
+       "glow": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

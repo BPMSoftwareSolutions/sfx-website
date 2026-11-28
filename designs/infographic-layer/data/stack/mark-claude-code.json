@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-claude-code",
+  "description": "Claude Code: its mark, for Claude Code, drawn from its vector (jsDelivr).",
+  "original": "05f6a62e364dbc81b81c8843a9de14d4138234e0e481b9b8a06e134e1f57b311.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

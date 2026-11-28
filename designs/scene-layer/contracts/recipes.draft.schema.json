@@ -106,7 +106,19 @@
         "size": { "$ref": "#/$defs/vec3" },
         "color": { "$ref": "#/$defs/color" },
         "solid": { "$ref": "#/$defs/idOrRef" },
-        "bodies": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "bodies": {
+          "oneOf": [
+            { "type": "array", "minItems": 1, "items": { "type": "string" } },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["named"],
+              "properties": { "named": { "oneOf": [{ "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }, { "$ref": "#/$defs/ref" }], "description": "Words a body's name begins with." } },
+              "description": "A solid's bodies named by the words their names begin with: those of its retained model that do, in the model's own order (a person's Torso- bodies on the torso joint); no part when none do."
+            }
+          ],
+          "description": "A solid only: the bodies of its model it draws, by name or by the words their names begin with. Absent: every body."
+        },
         "drawing": { "type": "string" },
         "reveal": { "$ref": "#/$defs/value" },
         "words": { "$ref": "#/$defs/value" },
@@ -491,7 +503,13 @@
           "required": ["joints", "actions"],
           "properties": {
             "joints": { "oneOf": [{ "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/joint" }, { "$ref": "#/$defs/each" }, { "$ref": "#/$defs/when" }, { "$ref": "#/$defs/pieceUse" }, { "$ref": "#/$defs/ref" }] } }, { "$ref": "#/$defs/ref" }] },
-            "actions": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/action" } }
+            "actions": {
+              "oneOf": [
+                { "type": "object", "not": { "required": ["piece"] }, "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/action" } },
+                { "$ref": "#/$defs/pieceUse" }
+              ],
+              "description": "Its actions by name, or a piece that is them (a person's walk, talk and point, with the run given)."
+            }
           }
         },
         "faces": { "oneOf": [{ "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/face" }, { "$ref": "#/$defs/each" }, { "$ref": "#/$defs/when" }, { "$ref": "#/$defs/pieceUse" }, { "$ref": "#/$defs/ref" }] } }, { "$ref": "#/$defs/ref" }] },

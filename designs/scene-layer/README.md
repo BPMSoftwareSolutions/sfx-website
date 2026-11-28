@@ -511,7 +511,7 @@ node scripts/video/produce.mjs render designs/ai-evolution-films/productions/del
 
 The owner, 2026-11-28, with the illustration *Night Shift at Great Lakes Motorworks* (the infographic layer's [real-world workflows](../infographic-layer/README.md#real-world-workflows-the-motor-repair-shops-objects)): “build out the objects in our inventory for creating real world scenes”, and “the craft suite is powerful with its vectoring, lighting, and texture capabilities”.
 
-[Open them](http://127.0.0.1:4180/designs/scene-layer/scenes/motorworks-objects) (this layer's server, design data). The seventeen objects of the shop, each a type of this layer's catalog (`data/objects/motorworks.json`, written by `scripts/motorworks-objects.mjs`) at full size in metres, in the one part and rig grammar, every part wearing a physical finish, its `run` acting out what it does in the shop. The scene (`data/scenes/motorworks-objects.json`) lays them out as the picture has them, the crane bay in the middle, and holds each area in turn while its objects play.
+[Open them](http://127.0.0.1:4180/designs/scene-layer/scenes/motorworks-objects) (this layer's server, design data). The seventeen objects of the shop, each a type of this layer's catalog (`data/objects/motorworks.json` and its `-testbay`, `-machines`, `-winding` and `-people` files, recipes: [objects are their recipes](#objects-are-their-recipes)) at full size in metres, in the one part and rig grammar, every part wearing a physical finish, its `run` acting out what it does in the shop. The scene (`data/scenes/motorworks-objects.json`) lays them out as the picture has them, the crane bay in the middle, and holds each area in turn while its objects play.
 
 | Area | Objects and their runs |
 |---|---|
@@ -521,7 +521,9 @@ The owner, 2026-11-28, with the illustration *Night Shift at Great Lakes Motorwo
 | The machines | `mw-hydraulic-press` (after the picture, behind its fence): the beacon lights, the ram comes down onto the bolster, dwells and rises. `mw-cnc-lathe` (seen through the doorway): the doors slide shut, the work lamp lights, the chuck spins up and runs down, the doors open. |
 | The front of the shop | `mw-crated-motor`: its terminal lid lifts, the shaft runs up on test. `mw-tool-cart` (after `tool-cart` and `cordless-drill`): the drill's chuck spins in a burst and a caster swivels. `mw-frame-castings` (after `motor-frame-castings`): the inspection tag swings and turns from amber to green. `mw-wall-lantern`, on the crane's columns: the bulb flickers on and settles. |
 
-The three people stand on the walking engineer's body plan (`data/objects/approval-studio.json`: legs, body, head, mouth, arms), each with `run`, `walk`, `talk` and `point`, so a world can use them; no two are the same shape (build, headwear, what they hold).
+The three people stand on the walking engineer's body plan (`data/objects/approval-studio.json`: legs, body, head, mouth, arms, with forearms), each with `run`, `walk`, `talk` and `point`, so a world can use them; no two are the same shape (build, headwear, what they hold).
+
+**The people are sculpted.** The owner, 2026-11-28, on people stylised, not photographic: “address these gaps”. Photographic is beyond this engine (it draws no skinned mesh and no photographed skin), so each person is a SolidCraft model (`solidcraft-mw-winding-technician`, `-rotor-rigger`, `-thermal-technician`, written by `designs/craft-suite/scripts/people-recipes.mjs`, which holds their proportions, workwear and details as data): smooth bodies lofted through sections, a skull and jaw with nose, brows, eyes, lips and ears, gloved hands with four fingers and a thumb, and the workwear's collars, pockets, seams, belts, kneepads and reflective bands, each in its own material. Each body's name starts with the joint that carries it, and the recipe hangs it there by that prefix (a body the SolidCraft recipe adds joins its joint with no edit), so every joint, pivot and action is as before. The thermal imager's heat spot is still a glowing part on its light joint. A loft costs about a thousand vertices a section, so sections are spent where a surface curves (faces, hands, torso) and saved under cloth and in hair, caps and boots; SolidCraft's `mesh.reduce` takes only mesh bodies, and turning a lofted body into a mesh makes it larger.
 
 **The craft is the finishes.** Eighteen finishes join the library as data (`data/layer.json` `solid.finishes`): the motor's teal enamel, safety yellow, machined steel, electrical steel, enamelled copper, rough-sawn timber, violet sling webbing, navy workwear, reflective tape, work gloves, boot leather, skin, raw cast iron, the press's grey-green enamel, the lathe's light-grey cabinet, shop-cart blue, tinted glass and orange test-lead insulation. Timber needed a grain of its own, so `scripts/finishes.mjs` makes a fifth one, `timber` (coarse fibres one way with open checks between them), from its seed like the other four, which come out byte for byte as before. MaterialCraft holds only atomic nodes (noise, warp, blur, normal), so a timber graph would be assembled from scratch; the grain table is the mechanism this layer already has.
 
@@ -533,9 +535,9 @@ The three people stand on the walking engineer's body plan (`data/objects/approv
 
 **What a rope does when the hook lowers.** A part cannot stretch along one axis alone (a scale joint grows across a plane), so each rope fall is as long as the hook's whole drop. At home its top runs up inside the hoist's drum and the girder, and as the hook lowers, the falls slide down with it.
 
-**How they were made.** The crated motor and the crane first, for the owner to try (AGENTS.md rule 7); the owner, 2026-11-28: “yes, do the rest of the 3D objects”. Four makers then drew the winding bay, the test bay, the machines and the people at once from one brief, each in a draft of its own, importing the generator's part helpers (it exports `P`, `J`, `mix`, `rod` and `link`) and looking at its objects rendered. Their generators stand whole in `scripts/motorworks-objects.mjs`, each object in a function of its own and each maker's helpers in a block of its own, and the drafts are gone.
+**How they were made.** The crated motor and the crane first, for the owner to try (AGENTS.md rule 7); the owner, 2026-11-28: “yes, do the rest of the 3D objects”. Four makers then drew the winding bay, the test bay, the machines and the people at once from one brief, each in a draft of its own, importing the generator's part helpers and looking at its objects rendered. For the gaps the owner named after, two more modelled the windings and the people in SolidCraft. Their generators stood whole in one script until 2026-11-28, when each object moved onto recipes type for type and the script was retired: the people are three uses of one figure piece, each joint carrying the bodies of the person's SolidCraft model named for it, and the stator's windings are one model turned round the bore 48 times. The drafts are gone.
 
-**What it costs:** 794 KB of object types for the seventeen (56 to 530 parts; the stator stand's laced windings are the most) and 7 KB of scene; a scene loads only the types it names. The timber grain is 79 KB (its normal and finish maps), loaded once by digest and only by a page whose parts wear it. No models. There are no estate reads or runs.
+**What it costs:** 601 KB of object types for the seventeen and 8 KB of scene; a scene loads only the types it names. The SolidCraft models, each loaded once by digest by a page that draws it: the three people 4.45, 4.63 and 4.82 MB, the stator's windings 764 KB. The timber grain is 79 KB (its normal and finish maps), loaded only by a page whose parts wear it. Glass costs a copy of the frame for each frame that draws glass. There are no estate reads or runs.
 
 ## Objects are their recipes
 
@@ -565,16 +567,18 @@ There is no trigonometry in a formula. Angles are moves: a part written at a rad
 |---|---|---|
 | `scripts/sovereignty-objects.mjs` | `sovereignty-hub.json` (with the `station` dress), `sovereignty-sources.json`, `sovereignty-signals.json` | 17 |
 | `scripts/field-guide-objects.mjs` | `field-guide.json` (the shared roller belt, rail lights, suitcase and its halves, bag tag, gate pieces and the monitor), `field-guide-airport.json`, `-packing`, `-workshop`, `-hall`, `-belt` | 27 |
+| `scripts/motorworks-objects.mjs` | `motorworks.json` (the crated motor and the crane), `motorworks-testbay.json`, `-machines`, `-winding`, `-people` (one figure piece for the three people) | 17 |
 
 Where a maker needed a construct the grammar lacked, it was added once, for every object:
 - `orient`: parts set round a circle that keep their own turn;
 - seeded `random` copies: a tool cart's loose screws;
 - `running` totals: a barcode's bars laid side by side;
-- a part's own `precision`: a view cone's tilt kept as computed.
+- a part's own `precision`: a view cone's tilt kept as computed;
+- a solid's bodies named by the words they begin with (`"bodies": { "named": ["Torso-"] }`): a person's joints each carry the bodies of their SolidCraft model named for them, read from the retained model as the layer reads it, so a body the model gains is carried with no change to the recipe.
 
 An object counts as a node only when every member it has is one of that node's, so an action called `point` stays an action.
 
-**What it costs.** The expander has no dependency beyond the workspace layer's formula evaluator, already the layer's. Putting the 44 types together takes 240 to 420 ms when the layer loads (`scripts/layer.mjs`, the same 257 KB of types as before). The recipe files are 254 KB, against 572 KB of the generators' output. A scene page carries only the types it stands, as it did. There are no estate reads or runs.
+**What it costs.** The expander has no dependency beyond the workspace layer's formula evaluator, already the layer's. Putting the 61 types together takes 115 to 350 ms when the layer loads (`scripts/layer.mjs`, the same 531 KB of types as before). The 14 recipe files are 475 KB, against 1,160 KB of the generators' output. A scene page carries only the types it stands, as it did. There are no estate reads or runs.
 
 ## What promotion moves
 

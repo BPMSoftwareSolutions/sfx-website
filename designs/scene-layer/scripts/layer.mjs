@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { standSolids } from './solids.mjs';
+import { standSolids, modelOf as solidModelOf } from './solids.mjs';
 import { expandRecipes, RECIPE_SCHEMA } from './recipes.mjs';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -175,6 +175,15 @@ export const holdLoop = (loop) => { const { validators: v } = contracts(); retur
 /** What a scene's brief breaks of its contract; [] when it holds. @param {any} brief @returns {string[]} */
 /** What the objects contract finds in a type made in memory (an infographic's relief, a picture's object), by where it is said. @param {any} type @param {string} where */
 export const holdType = (type, where) => { const { validators: v } = contracts(); return v.type(type) ? [] : said(where, v.type.errors); };
+/**
+ * The bodies of a retained model, by the recipe that made it, in the model's own order (scripts/solids.mjs), for a recipe that names a solid part's
+ * bodies by the words they begin with. @param {any} [layer] the layer's settings (data/layer.json), else read from disk
+ */
+export const bodiesOfModel = (layer = json(path.join(DESIGN, 'data/layer.json'))) => (/** @type {string} */ solid) => {
+  const m = solidModelOf(layer.solid, solid);
+  if (m.found) throw new Error(`the model ${solid}: ${[m.found].flat().join('; ')}`);
+  return [...m.bodies.keys()];
+};
 /** What a file of object recipes breaks of its contract (contracts/recipes.draft.schema.json); [] when it holds. @param {any} doc @param {string} file */
 export const holdRecipes = (doc, file) => { const { validators: v } = contracts(); return v.recipes(doc) ? [] : said(file, v.recipes.errors); };
 export const holdBrief = (brief) => { const { validators: v } = contracts(); return v.brief(brief) ? [] : said('the brief', v.brief.errors); };
@@ -724,7 +733,7 @@ export function loadLayer() {
         sourceOf[id] = file;
       }
     }
-    const put = expandRecipes(recipes);
+    const put = expandRecipes(recipes, { bodiesOf: bodiesOfModel(layer) });
     found.push(...put.found);
     for (const [id, type] of Object.entries(put.types)) {
       const where = put.sourceOf[id];

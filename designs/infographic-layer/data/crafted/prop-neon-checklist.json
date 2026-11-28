@@ -1,0 +1,217 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-neon-checklist",
+ "description": "A neon line icon of three lines each ticked: rules written down once (the poster glyph app-checklist), in cyan, white light, each tone at the same spot.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-neon-checklist",
+    "width": 120,
+    "height": 120,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "cyan-lines",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M52 38h38M52 60h38M52 82h38"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "cyan-ticks",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M29.2 37.6l5.2 5.2 9.2 -10M29.2 59.6l5.2 5.2 9.2 -10M29.2 81.6l5.2 5.2 9.2 -10"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "white-lines",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M52 38h38M52 60h38M52 82h38"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#EEF3FB"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#A9C2E6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "white-ticks",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M29.2 37.6l5.2 5.2 9.2 -10M29.2 59.6l5.2 5.2 9.2 -10M29.2 81.6l5.2 5.2 9.2 -10"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#EEF3FB"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#A9C2E6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-neon-checklist-cyan-lines": {
+   "layer": "cyan-lines",
+   "description": "The three lines, in cyan neon light."
+  },
+  "prop-neon-checklist-cyan-ticks": {
+   "layer": "cyan-ticks",
+   "description": "The three ticks beside them, in cyan neon light."
+  },
+  "prop-neon-checklist-white-lines": {
+   "layer": "white-lines",
+   "description": "The three lines, in white neon light."
+  },
+  "prop-neon-checklist-white-ticks": {
+   "layer": "white-ticks",
+   "description": "The three ticks beside them, in white neon light."
+  }
+ }
+}

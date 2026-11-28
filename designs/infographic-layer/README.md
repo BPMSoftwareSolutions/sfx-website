@@ -1043,6 +1043,60 @@ Spatial stands the poster in relief, made from its own Flat drawing.
 
 Making the 13 props takes about 6 seconds, and the poster's check about 2. There are no estate reads or runs.
 
+## Model agnostic: any agent, one product
+
+The owner, 2026-11-28: “Let's create an infographic using neo graphics/visualization that illustrates how to use claude (anthropic), codex (openai), qwen (open weight models, opencode), etc., and remain agnostic while building advanced, high fidelity, and stable UI/UX capabilities in your application leveraging foundational invariants. … This is how to build applications and features at scale without degrading the product.” And: “We need advanced animation as well”.
+
+[Open the poster](http://127.0.0.1:4181/designs/infographic-layer/infographics/model-agnostic) (the design server, design data). `model-agnostic` is drawn in the neon kit (the bottleneck poster's look and types) at 2228 × 2800. There is no example to recreate, so every box is its own. Its words say only what the repository says: the working rules are written for any coding agent (AGENTS.md); a model's output is made in an agent loop and held to its contract ([authoring-flight-foundation.md 5.1](../../docs/authoring-flight-foundation.md#51-model-output-that-must-hold-a-contract-is-made-in-an-agent-loop)); and building a scene writes data, never code ([contract-driven-spatial.md](../../docs/contract-driven-spatial.md#a-scene-is-data-building-one-writes-no-code)).
+
+**What it says, top to bottom.**
+- **Any agent, one product.** Six agents ribbon into one panel of foundational invariants: Claude Code, Codex, OpenCode, Qwen, Gemini CLI, and the next one (the kit's robot on a dotted line, since it has no mark yet). The invariants are JSON contracts, one engine, one rig grammar and one clock. Six products ribbon out of the panel: infographics, Spatial scenes, films, workbench views, Learning Studio courses and posters.
+- **The agent loop.** The contract gate: answers of every colour and size drift in, some bounce back as findings, a scan runs down the glass, and identical answers leave in even lanes. Beside it: “Models write data, never code.”
+- **Three cards.** Swap the model, scale by data, and stable by construction.
+- **Scale without degrading.** Write each rule in the repo for every agent, pin what it draws as a contract, and prove it by using it.
+
+**What is new. All of it is data, and all of it is reusable.**
+- **Five marks**, in the company-stacks set (LobeHub Icons 1.102.0, pinned like the set's others): `claude-code`, `codex`, `opencode` (drawn white for the dark ground), `qwen` and `gemini-cli`.
+- **Two glyphs** in the poster glyph library, each looked at on a contact sheet (`glyphs.mjs --sheet … --from`) before `--add`: `braces` (a JSON document's braces round three fields) and `rig-arm` (an arm jointed at its shoulder and elbow).
+- **Six neon glyph props**, rows of `scripts/neon-glyphs.mjs`, each with its own run:
+
+| Prop | Glyph | Tones | What its run acts out |
+|---|---|---|---|
+| `prop-neon-braces` | braces | white, cyan, violet | the braces open, the fields light, the braces snap shut: a document held to its contract |
+| `prop-neon-cog` | cog | white | the cog turns one tooth and its hub lights, so a loop turns it without end: one engine |
+| `prop-neon-rig` | rig-arm | white | the arm swings at the shoulder and the forearm bends on it (a parented joint): one rig grammar |
+| `prop-neon-clock` | app-clock | white | the hands sweep once round: one clock |
+| `prop-neon-checklist` | app-checklist | cyan, white | the ticks pop and the lines light: a rule written down |
+| `prop-neon-eye` | app-eye | cyan | the eye lights and looks across: proving it by using it |
+
+- **The contract gate**, two props in one box, both written by `scripts/neon-gate.mjs` (seeded, beside the funnel's generator) and placed at twice their 820 × 220 document.
+  - **`prop-contract-gate`** has four layers, each a moving part. The `glass` holds the five currents, a slab with depth and a schema etched in it, the lanes and the landing bar. The `returns` are four findings on arcs back off the glass. The `scan` is the line that runs down the glass. The `stream` is identical dots in three lanes, 40 apart. Its run, 2.6 s, moves them together: the scan runs down and goes out, the findings slide back and fade, and the lanes march one dot (80 canvas units), so a loop never shows a seam.
+  - **`prop-answer-wave`** is the answers themselves: four layers (`w1` to `w4`) of 38 dots each, of every colour and size, along the currents. The poster places one thing per layer. The run, 2.8 s, glides a wave 120 canvas units toward the glass, bobbing as it goes, fading in at the start and out at the glass. The owner, 2026-11-28, on the first draft, whose answers only drifted a little: “These objects need to be moving around continuously”. A joint eases between its keys, so a single layer looping its glide would stall at every restart. The four waves start 0.7 s apart instead, a quarter of the run, so some answers are always mid-glide and the stream never stops. A track with no trace starts within the opening (2.21 s here), which is what sets the run's length.
+
+**The motion.**
+- **Its own opening.** The header comes first, then the panels and cards. Then every object rises in reading order, the ribbons draw along their routes, and the labels show.
+- **Under every trace,** the six agents pulse in a roll call down their column. Each mark springs (the robot nods and blinks) and its name glows, 0.4 s after the one above, every 2.4 s, without end. The answers stream in four staggered waves, and the gate and the engine's cog loop. The owner, 2026-11-28: “The most important aspects is that the 5/6 agent model animations needs to continue to cycle.” The roll call is a `pulse` action added to three kit types (`stack-logo`, `prop-neon-robot`, `neon-text`): the type's own motion in the first part of 2.4 s, then rest, so a looped track repeats it with a beat between. Any poster can loop a mark, a robot or a line of neon words this way; `run` is unchanged.
+- **The GIF**, `model-agnostic-flows.gif` (1200 × 1508, 15 fps), is filmed with the camera holding the whole poster: `video.mjs model-agnostic model-agnostic-flows.gif --theme dark --camera still --width 1200 --height 1508 --fps 15`. The owner, 2026-11-28, on a take that followed each trace: “that camera zoom is totally unnecessary.” It is filmed in Dark because a neon look's ground turns light in the Light theme (that holds for every neon look, the sovereignty and bottleneck posters' too).
+- **Six traces, 28 seconds:**
+  - **The agents.** Six dots set out at once and join at the invariants, whose braces, arm and clock act in turn. Six dots then go on to the products, whose rings flare.
+  - **The agent loop.** A dot rides the middle current into the glass and out along the middle lane.
+  - **The three cards.** Each card's dot goes from its title to its sign (the top plate swapped in its slot, the work fanning out, the lock clicking home).
+  - **Scale without degrading.** Rule, contract, then use, and the banner glows.
+- Spatial stands it in relief, made from its own Flat drawing. Every name the Spatial chapters read stays under their bound: the invariants panel is named “Invariants” (its title still says “Foundational invariants”).
+
+**What it costs.**
+
+| Piece | Size |
+|---|---|
+| The poster's JSON | 29.4 KB |
+| The 8 recipes | 85.3 KB (the gate 20.9 KB, the waves 42.1 KB) |
+| The 8 prop types | 15.6 KB |
+| The 30 layer PNGs, by digest, cached once | 1.0 MB (the waves 502 KB, the gate 173 KB) |
+| The 5 marks: 6 tiles | 55 KB |
+| The poster's page | about 470 KB, plus its artwork |
+
+Making the 8 props takes about 10 seconds, the 6 mark tiles a few more, and the poster's own check (`layer.mjs` problems) about 3. There are no estate reads or runs.
+
 ## Source texts: an article split into one document per section
 
 The articles, infographics, posters and Spatial worlds on a subject are drawn from a source: a published article kept in `data/<topic>/` as the text it was copied as. Copying an article as text loses its structure, so `data/<topic>/source.json` (held to `contracts/source.draft.schema.json`) declares what was lost: the revision and licence, every heading and its level, every figure (its caption, its image file and alt text), every list, the hatnotes ("Main article: …"), and the notes whose line breaks the copy dropped. `scripts/sections.mjs` writes one Markdown document per top-level section from the text and that alone: every line of the article in its document as copied, each figure linked to its image at the publisher, and each citation a footnote the document resolves itself (a lettered note's own citations too), so each section stands alone. The front matter names the article, revision and licence; the attribution stands under each title.

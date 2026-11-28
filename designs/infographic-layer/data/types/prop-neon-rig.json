@@ -1,0 +1,134 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-rig",
+ "kind": "mark",
+ "label": "Prop: a neon jointed arm",
+ "meaning": "A neon line arm on a base, jointed at shoulder and elbow: one rig grammar that moves every object. Its run swings the arm and bends the forearm on it. Art: data/crafted/prop-neon-rig.json, from the glyph rig-arm.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "base",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "upper",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "forearm",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "base",
+   "joint": "glow",
+   "image": {
+    "face": "base",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "upper",
+   "joint": "shoulder",
+   "image": {
+    "face": "upper",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "forearm",
+   "joint": "elbow",
+   "image": {
+    "face": "forearm",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The base lights",
+    "type": "light",
+    "min": 0.6,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "shoulder",
+    "label": "The arm swings at the shoulder",
+    "type": "revolute",
+    "at": [
+     "w * 0.4",
+     "h * 0.653"
+    ],
+    "min": -24,
+    "max": 14,
+    "home": 0
+   },
+   {
+    "id": "elbow",
+    "label": "The forearm bends at the elbow",
+    "type": "revolute",
+    "at": [
+     "w * 0.62",
+     "h * 0.36"
+    ],
+    "min": -36,
+    "max": 32,
+    "home": 0,
+    "parent": "shoulder"
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Moves: the arm swings and the forearm bends on it",
+    "seconds": 1.8,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.6,
+       "shoulder": 0,
+       "elbow": 0
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "glow": 1,
+       "shoulder": -20,
+       "elbow": 28
+      }
+     },
+     {
+      "at": 0.6,
+      "joints": {
+       "shoulder": 10,
+       "elbow": -30
+      }
+     },
+     {
+      "at": 0.82,
+      "joints": {
+       "shoulder": -3,
+       "elbow": 6
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "shoulder": 0,
+       "elbow": 0
+      }
+     }
+    ]
+   }
+  }
+ }
+}

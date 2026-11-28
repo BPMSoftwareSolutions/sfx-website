@@ -1270,6 +1270,66 @@
         512,
         512
       ]
+    },
+    "mark-claude-code": {
+      "sha256": "e8c7d3d150809106283fbe4807d86546032dffb1361ea9f1e855739c468de21c",
+      "description": "Claude Code: its mark, for Claude Code, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-claude-code",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-codex": {
+      "sha256": "14222723dee3e30d7ef6a68ca3ddac904924e198e398e12b12bfa1b4ef2200ac",
+      "description": "Codex: its mark, for Codex, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-codex",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-opencode": {
+      "sha256": "fa634fbcad6159ba98d0967251a5e837930d697c3ddf733493a32a73ade260ce",
+      "description": "OpenCode: its mark, for OpenCode, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-opencode",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-opencode-white": {
+      "sha256": "305afb4f3381e3b03c3c677db00ddac36795069db1532a1fd9be275205c54b8d",
+      "description": "OpenCode: its mark drawn white, for a dark ground.",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-opencode-white",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-qwen": {
+      "sha256": "e84065542696ae2a77ecf6a58b2c23e67dea9e8f04f5245d546dd1d6acb1ed90",
+      "description": "Qwen: its mark, for Qwen, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-qwen",
+      "size": [
+        512,
+        512
+      ]
+    },
+    "mark-gemini-cli": {
+      "sha256": "4d22cbd7e39b57f3cc1d0816d186625a2c20cc13ad5cc2dd4f935a971770ba19",
+      "description": "Gemini CLI: its mark, for Gemini CLI, drawn from its vector (jsDelivr).",
+      "producer": "PhotoCraft CLI 0.23.1 (45066c482)",
+      "recipe": "mark-gemini-cli",
+      "size": [
+        512,
+        512
+      ]
     }
   }
 }

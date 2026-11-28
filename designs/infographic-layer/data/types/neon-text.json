@@ -89,6 +89,16 @@
             }
           }
         ]
+      },
+      "pulse": {
+        "label": "Pulses: glows, then rests, again and again",
+        "seconds": 2.4,
+        "keys": [
+          {"at": 0, "joints": {"light": 0}},
+          {"at": 0.15, "joints": {"light": 0.9}},
+          {"at": 0.5, "joints": {"light": 0}},
+          {"at": 1, "joints": {"light": 0}}
+        ]
       }
     }
   }

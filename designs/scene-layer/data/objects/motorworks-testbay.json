@@ -1,0 +1,3292 @@
+{
+ "$schema": "../../contracts/recipes.draft.schema.json",
+ "about": "The motor repair shop's test bay (data/objects/motorworks.json): the motor test cell, its console, the raw frame castings and the caged wall lantern, each part wearing one of the layer's physical finishes and only what gives light glowing.",
+ "precision": {
+  "at": 4,
+  "size": 4,
+  "rotate": 4,
+  "step": 4
+ },
+ "let": {
+  "quarter": "={pi} / 2"
+ },
+ "pieces": {
+  "motorworks-testbay-casting-frame": {
+   "says": "One cast motor frame on its pallet, its front (z zf) and its back 0.54 behind: the barrel and its cooling fins, a foot each side, the bolt flange round its big bore, the bore; the front one (front 1) carries the screw of the inspection tag.",
+   "takes": {
+    "zf": 0.62,
+    "front": 1
+   },
+   "let": {
+    "quarter": "={pi} / 2",
+    "iron": {
+     "mix": [
+      "slate",
+      "metal",
+      0.3
+     ]
+    },
+    "ro": 0.3,
+    "ax": 0.52,
+    "tx": -0.21,
+    "ty": "={ax} + 0.3",
+    "zb": "={zf} - 0.54",
+    "zm": "=({zf} - 0.1 + {zb}) / 2",
+    "len": "={zf} - 0.1 - {zb}",
+    "n": 32
+   },
+   "is": [
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      "@ax",
+      "@zm"
+     ],
+     "size": [
+      "@ro",
+      "@len",
+      "@ro"
+     ],
+     "color": "@iron",
+     "finish": "cast-iron",
+     "rotate": [
+      "@quarter",
+      0,
+      0
+     ]
+    },
+    {
+     "each": {
+      "deg": {
+       "from": -130,
+       "to": 130,
+       "step": 11
+      }
+     },
+     "do": [
+      {
+       "offset": [
+        0,
+        "@ax",
+        "@zm"
+       ],
+       "turn": {
+        "axis": "z",
+        "deg": "=-{deg}"
+       },
+       "do": [
+        {
+         "mesh": "box",
+         "at": [
+          0,
+          "={ro} + 0.02",
+          0
+         ],
+         "size": [
+          0.012,
+          0.045,
+          "={len} - 0.04"
+         ],
+         "color": "@iron",
+         "finish": "cast-iron"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "each": {
+      "s": [
+       -1,
+       1
+      ]
+     },
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        "={s} * 0.26",
+        0.16,
+        "@zm"
+       ],
+       "size": [
+        0.16,
+        0.06,
+        "={len} + 0.02"
+       ],
+       "color": "@iron",
+       "finish": "cast-iron"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        "={s} * 0.24",
+        0.24,
+        "@zm"
+       ],
+       "size": [
+        0.04,
+        0.2,
+        "={len} - 0.06"
+       ],
+       "color": "@iron",
+       "finish": "cast-iron",
+       "rotate": [
+        0,
+        0,
+        "={s} * -0.2"
+       ]
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        "={s} * 0.3",
+        0.195,
+        "={zf} - 0.24"
+       ],
+       "size": [
+        0.016,
+        0.01,
+        0.016
+       ],
+       "color": "dark",
+       "finish": "gasket"
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        "={s} * 0.3",
+        0.195,
+        "={zb} + 0.14"
+       ],
+       "size": [
+        0.016,
+        0.01,
+        0.016
+       ],
+       "color": "dark",
+       "finish": "gasket"
+      }
+     ]
+    },
+    {
+     "each": {
+      "k": {
+       "count": 32
+      }
+     },
+     "let": {
+      "t": "={k} / {n} * 2 * {pi}"
+     },
+     "do": [
+      {
+       "offset": [
+        0,
+        "@ax",
+        "@zf"
+       ],
+       "turn": {
+        "axis": "z",
+        "rad": "@t"
+       },
+       "do": [
+        {
+         "mesh": "box",
+         "at": [
+          0.27,
+          0,
+          -0.05
+         ],
+         "size": [
+          0.07,
+          0.04,
+          0.1
+         ],
+         "color": "@iron",
+         "finish": "cast-iron",
+         "rotate": [
+          0,
+          0,
+          "@quarter"
+         ]
+        },
+        {
+         "mesh": "box",
+         "at": [
+          0.335,
+          0,
+          -0.06
+         ],
+         "size": [
+          0.1,
+          0.045,
+          0.06
+         ],
+         "color": "@iron",
+         "finish": "cast-iron",
+         "rotate": [
+          0,
+          0,
+          "@quarter"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "each": {
+      "k": {
+       "count": 16
+      }
+     },
+     "let": {
+      "t": "=({k} + 0.5) / 16 * 2 * {pi}"
+     },
+     "do": [
+      {
+       "offset": [
+        0,
+        "@ax",
+        "@zf"
+       ],
+       "turn": {
+        "axis": "z",
+        "rad": "@t"
+       },
+       "orient": false,
+       "do": [
+        {
+         "mesh": "cylinder",
+         "at": [
+          0.335,
+          0,
+          "=-0.029"
+         ],
+         "size": [
+          0.014,
+          0.005,
+          0.014
+         ],
+         "color": "dark",
+         "finish": "gasket",
+         "rotate": [
+          "@quarter",
+          0,
+          0
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      "@ax",
+      "={zf} - 0.19"
+     ],
+     "size": [
+      0.235,
+      0.01,
+      0.235
+     ],
+     "color": "dark",
+     "finish": "gasket",
+     "rotate": [
+      "@quarter",
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      "@ax",
+      "={zf} - 0.2"
+     ],
+     "size": [
+      0.18,
+      0.1,
+      0.18
+     ],
+     "color": "slate",
+     "finish": "cast-iron",
+     "rotate": [
+      "@quarter",
+      0,
+      0
+     ]
+    },
+    {
+     "when": "@front",
+     "do": [
+      {
+       "mesh": "cylinder",
+       "at": [
+        "@tx",
+        "={ty} - 0.06",
+        "={zf} - 0.028"
+       ],
+       "size": [
+        0.011,
+        0.008,
+        0.011
+       ],
+       "color": "metal",
+       "finish": "machined-steel",
+       "rotate": [
+        "@quarter",
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      "={ax} + {ro} + 0.075",
+      "@zm"
+     ],
+     "size": [
+      0.1,
+      0.05,
+      0.14
+     ],
+     "color": "@iron",
+     "finish": "cast-iron"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      "={ax} + {ro} + 0.1",
+      "@zm"
+     ],
+     "size": [
+      0.02,
+      0.02,
+      0.02
+     ],
+     "color": "dark",
+     "finish": "gasket",
+     "rotate": [
+      "@quarter",
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "types": {
+  "mw-test-cell": {
+   "let": {
+    "w": 2.6,
+    "d": 2.2,
+    "h": 2.4,
+    "yel": "gold",
+    "mx": -0.3,
+    "teal": {
+     "mix": [
+      "blue",
+      "teal",
+      0.35
+     ]
+    },
+    "orange": {
+     "mix": [
+      "warn",
+      "stop",
+      0.35
+     ]
+    },
+    "ax": 0.735,
+    "ro": 0.2
+   },
+   "label": "Motor test cell",
+   "labelHeight": 2.75,
+   "meaning": "A motor test cell: yellow posts, perforated panels, glazed all round, a blue test motor on its bed; violet lights come up and the shaft runs (after the cut-out test-cell-motor).",
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.04,
+      0
+     ],
+     "size": [
+      "@w",
+      0.08,
+      "@d"
+     ],
+     "color": "dark",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "=-({w} / 2 - 0.05)",
+      "={h} / 2",
+      "=-({d} / 2 - 0.05)"
+     ],
+     "size": [
+      0.1,
+      "@h",
+      0.1
+     ],
+     "color": "@yel",
+     "finish": "safety-yellow",
+     "repeat": {
+      "count": 2,
+      "step": [
+       "={w} - 0.1",
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "=-({w} / 2 - 0.05)",
+      "={h} / 2",
+      "={d} / 2 - 0.05"
+     ],
+     "size": [
+      0.1,
+      "@h",
+      0.1
+     ],
+     "color": "@yel",
+     "finish": "safety-yellow",
+     "repeat": {
+      "count": 2,
+      "step": [
+       "={w} - 0.1",
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      "={h} - 0.05",
+      "=-({d} / 2 - 0.05)"
+     ],
+     "size": [
+      "@w",
+      0.1,
+      0.1
+     ],
+     "color": "@yel",
+     "finish": "safety-yellow",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0,
+       0,
+       "={d} - 0.1"
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "=-({w} / 2 - 0.05)",
+      "={h} - 0.05",
+      0
+     ],
+     "size": [
+      0.1,
+      0.1,
+      "={d} - 0.2"
+     ],
+     "color": "@yel",
+     "finish": "safety-yellow",
+     "repeat": {
+      "count": 2,
+      "step": [
+       "={w} - 0.1",
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1,
+      "=-({d} / 2 - 0.05)"
+     ],
+     "size": [
+      "={w} - 0.2",
+      0.06,
+      0.08
+     ],
+     "color": "@yel",
+     "finish": "safety-yellow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "=-({w} / 2 - 0.05)",
+      1,
+      -0.05
+     ],
+     "size": [
+      0.08,
+      0.06,
+      "={d} - 0.3"
+     ],
+     "color": "@yel",
+     "finish": "safety-yellow",
+     "repeat": {
+      "count": 2,
+      "step": [
+       "={w} - 0.1",
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      "={h} - 0.05",
+      0
+     ],
+     "size": [
+      0.06,
+      0.08,
+      "={d} - 0.2"
+     ],
+     "color": "@yel",
+     "finish": "safety-yellow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.53,
+      "=-({d} / 2 - 0.06)"
+     ],
+     "size": [
+      "={w} - 0.2",
+      0.9,
+      0.03
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "=-({w} / 2 - 0.06)",
+      0.53,
+      -0.05
+     ],
+     "size": [
+      0.03,
+      0.9,
+      "={d} - 0.3"
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium",
+     "repeat": {
+      "count": 2,
+      "step": [
+       "={w} - 0.12",
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "each": {
+      "r": {
+       "count": 5
+      }
+     },
+     "let": {
+      "y": "=0.2 + {r} * 0.17"
+     },
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        -1.105,
+        "@y",
+        "=-({d} / 2 - 0.06) + 0.016"
+       ],
+       "size": [
+        0.06,
+        0.03,
+        0.006
+       ],
+       "color": "dark",
+       "finish": "gasket",
+       "repeat": {
+        "count": 18,
+        "step": [
+         0.13,
+         0,
+         0
+        ]
+       }
+      },
+      {
+       "each": {
+        "s": [
+         -1,
+         1
+        ]
+       },
+       "do": [
+        {
+         "mesh": "box",
+         "at": [
+          "={s} * ({w} / 2 - 0.06 - 0.016)",
+          "@y",
+          -0.9
+         ],
+         "size": [
+          0.006,
+          0.03,
+          0.06
+         ],
+         "color": "dark",
+         "finish": "gasket",
+         "repeat": {
+          "count": 15,
+          "step": [
+           0,
+           0,
+           0.13
+          ]
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.68,
+      "=-({d} / 2 - 0.06)"
+     ],
+     "size": [
+      "={w} - 0.2",
+      1.28,
+      0.02
+     ],
+     "color": "ice",
+     "finish": "tinted-glass"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "=-({w} / 2 - 0.06)",
+      1.68,
+      -0.05
+     ],
+     "size": [
+      0.02,
+      1.28,
+      "={d} - 0.3"
+     ],
+     "color": "ice",
+     "finish": "tinted-glass",
+     "repeat": {
+      "count": 2,
+      "step": [
+       "={w} - 0.12",
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.53,
+      "={d} / 2 - 0.06"
+     ],
+     "size": [
+      "={w} - 0.2",
+      0.86,
+      0.016
+     ],
+     "color": "ice",
+     "finish": "tinted-glass"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.68,
+      "={d} / 2 - 0.06"
+     ],
+     "size": [
+      "={w} - 0.2",
+      1.28,
+      0.016
+     ],
+     "color": "ice",
+     "finish": "tinted-glass"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1,
+      "={d} / 2 - 0.05"
+     ],
+     "size": [
+      "={w} - 0.2",
+      0.06,
+      0.08
+     ],
+     "color": "@yel",
+     "finish": "safety-yellow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.1,
+      "={d} / 2 - 0.05"
+     ],
+     "size": [
+      "={w} - 0.2",
+      0.05,
+      0.07
+     ],
+     "color": "@yel",
+     "finish": "safety-yellow"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "=-({w} / 2 - 0.12)",
+      0.6,
+      "={d} / 2 - 0.02"
+     ],
+     "size": [
+      0.03,
+      0.12,
+      0.03
+     ],
+     "color": "metal",
+     "finish": "machined-steel",
+     "repeat": {
+      "count": 2,
+      "step": [
+       0,
+       1.2,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      "={w} / 2 - 0.22",
+      1.12,
+      "={d} / 2"
+     ],
+     "size": [
+      0.025,
+      0.3,
+      0.025
+     ],
+     "color": "metal",
+     "finish": "machined-steel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.26,
+      0
+     ],
+     "size": [
+      1.9,
+      0.36,
+      0.8
+     ],
+     "color": "metal",
+     "finish": "machined-steel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.465,
+      0
+     ],
+     "size": [
+      2,
+      0.05,
+      0.9
+     ],
+     "color": "metal",
+     "finish": "machined-steel"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.4915,
+      -0.3
+     ],
+     "size": [
+      1.9,
+      0.004,
+      0.022
+     ],
+     "color": "dark",
+     "finish": "gasket",
+     "repeat": {
+      "count": 4,
+      "step": [
+       0,
+       0,
+       0.2
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      -0.9,
+      0.26,
+      0.405
+     ],
+     "size": [
+      0.05,
+      0.3,
+      0.012
+     ],
+     "color": "dark",
+     "finish": "graphite-alloy",
+     "repeat": {
+      "count": 4,
+      "step": [
+       0.6,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.84,
+      0.545,
+      0
+     ],
+     "size": [
+      0.16,
+      0.09,
+      0.2
+     ],
+     "color": "metal",
+     "finish": "cast-iron"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.84,
+      0.735,
+      0
+     ],
+     "size": [
+      0.07,
+      0.16,
+      0.07
+     ],
+     "color": "metal",
+     "finish": "cast-iron",
+     "rotate": [
+      0,
+      0,
+      "@quarter"
+     ]
+    },
+    {
+     "offset": [
+      "@mx",
+      0,
+      0
+     ],
+     "do": [
+      {
+       "each": {
+        "s": [
+         -1,
+         1
+        ]
+       },
+       "do": [
+        {
+         "mesh": "box",
+         "at": [
+          0,
+          0.5125,
+          "={s} * 0.17"
+         ],
+         "size": [
+          0.52,
+          0.045,
+          0.1
+         ],
+         "color": "@teal",
+         "finish": "motor-enamel"
+        },
+        {
+         "mesh": "box",
+         "at": [
+          0,
+          0.6,
+          "={s} * 0.15"
+         ],
+         "size": [
+          0.46,
+          0.14,
+          0.04
+         ],
+         "color": "@teal",
+         "finish": "motor-enamel",
+         "rotate": [
+          "={s} * 0.3",
+          0,
+          0
+         ]
+        },
+        {
+         "mesh": "hex",
+         "at": [
+          -0.2,
+          0.545,
+          "={s} * 0.17"
+         ],
+         "size": [
+          0.016,
+          0.02,
+          0.016
+         ],
+         "color": "metal",
+         "finish": "machined-steel",
+         "repeat": {
+          "count": 2,
+          "step": [
+           0.4,
+           0,
+           0
+          ]
+         }
+        }
+       ]
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        -0.02,
+        "@ax",
+        0
+       ],
+       "size": [
+        "@ro",
+        0.6,
+        "@ro"
+       ],
+       "color": "@teal",
+       "finish": "motor-enamel",
+       "rotate": [
+        0,
+        0,
+        "@quarter"
+       ]
+      },
+      {
+       "each": {
+        "deg": {
+         "from": -125,
+         "to": 125,
+         "step": 12
+        }
+       },
+       "do": [
+        {
+         "offset": [
+          0,
+          "@ax",
+          0
+         ],
+         "turn": {
+          "axis": "x",
+          "deg": "@deg"
+         },
+         "do": [
+          {
+           "mesh": "box",
+           "at": [
+            -0.02,
+            "={ro} + 0.014",
+            0
+           ],
+           "size": [
+            0.54,
+            0.03,
+            0.012
+           ],
+           "color": "@teal",
+           "finish": "motor-enamel"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        0.3,
+        "@ax",
+        0
+       ],
+       "size": [
+        "={ro} + 0.008",
+        0.08,
+        "={ro} + 0.008"
+       ],
+       "color": "@teal",
+       "finish": "motor-enamel",
+       "rotate": [
+        0,
+        0,
+        "@quarter"
+       ]
+      },
+      {
+       "each": {
+        "k": {
+         "count": 16
+        }
+       },
+       "do": [
+        {
+         "offset": [
+          0,
+          "@ax",
+          0
+         ],
+         "turn": {
+          "axis": "x",
+          "deg": "={k} * 22.5"
+         },
+         "do": [
+          {
+           "mesh": "box",
+           "at": [
+            0.345,
+            0.14,
+            0
+           ],
+           "size": [
+            0.02,
+            0.1,
+            0.012
+           ],
+           "color": "@teal",
+           "finish": "motor-enamel"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        0.36,
+        "@ax",
+        0
+       ],
+       "size": [
+        0.075,
+        0.04,
+        0.075
+       ],
+       "color": "@teal",
+       "finish": "motor-enamel",
+       "rotate": [
+        0,
+        0,
+        "@quarter"
+       ]
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        -0.34,
+        "@ax",
+        0
+       ],
+       "size": [
+        "={ro} + 0.008",
+        0.06,
+        "={ro} + 0.008"
+       ],
+       "color": "@teal",
+       "finish": "motor-enamel",
+       "rotate": [
+        0,
+        0,
+        "@quarter"
+       ]
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        -0.44,
+        "@ax",
+        0
+       ],
+       "size": [
+        "={ro} - 0.012",
+        0.15,
+        "={ro} - 0.012"
+       ],
+       "color": "@teal",
+       "finish": "motor-enamel",
+       "rotate": [
+        0,
+        0,
+        "@quarter"
+       ]
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        -0.518,
+        "@ax",
+        0
+       ],
+       "size": [
+        "={ro} - 0.04",
+        0.006,
+        "={ro} - 0.04"
+       ],
+       "color": "dark",
+       "finish": "gasket",
+       "rotate": [
+        0,
+        0,
+        "@quarter"
+       ]
+      },
+      {
+       "each": {
+        "r": [
+         0.15,
+         0.09
+        ]
+       },
+       "do": [
+        {
+         "mesh": "ring",
+         "at": [
+          -0.52,
+          "@ax",
+          0
+         ],
+         "size": [
+          "@r",
+          0.2,
+          "@r"
+         ],
+         "color": "@teal",
+         "finish": "motor-enamel",
+         "rotate": [
+          0,
+          0,
+          "@quarter"
+         ]
+        }
+       ]
+      },
+      {
+       "each": {
+        "k": {
+         "count": 4
+        }
+       },
+       "do": [
+        {
+         "mesh": "box",
+         "at": [
+          -0.521,
+          "@ax",
+          0
+         ],
+         "size": [
+          0.012,
+          0.31,
+          0.016
+         ],
+         "color": "@teal",
+         "finish": "motor-enamel",
+         "rotate": [
+          "={k} * 45 * {pi} / 180",
+          0,
+          0
+         ]
+        }
+       ]
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "={ax} + {ro} + 0.01",
+        0
+       ],
+       "size": [
+        0.18,
+        0.04,
+        0.18
+       ],
+       "color": "@teal",
+       "finish": "motor-enamel"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "={ax} + {ro} + 0.085",
+        0
+       ],
+       "size": [
+        0.22,
+        0.12,
+        0.2
+       ],
+       "color": "@teal",
+       "finish": "motor-enamel"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        "={ax} + {ro} + 0.15",
+        0
+       ],
+       "size": [
+        0.24,
+        0.02,
+        0.22
+       ],
+       "color": "@teal",
+       "finish": "motor-enamel"
+      },
+      {
+       "mesh": "hex",
+       "at": [
+        0,
+        "={ax} + {ro} + 0.162",
+        0.09
+       ],
+       "size": [
+        0.01,
+        0.008,
+        0.01
+       ],
+       "color": "metal",
+       "finish": "machined-steel",
+       "repeat": {
+        "count": 2,
+        "step": [
+         0,
+         0,
+         -0.18
+        ]
+       }
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        -0.05,
+        "={ax} + {ro} + 0.085",
+        0.108
+       ],
+       "size": [
+        0.016,
+        0.02,
+        0.016
+       ],
+       "color": "metal",
+       "finish": "machined-steel",
+       "rotate": [
+        "@quarter",
+        0,
+        0
+       ],
+       "repeat": {
+        "count": 3,
+        "step": [
+         0.05,
+         0,
+         0
+        ]
+       }
+      },
+      {
+       "each": {
+        "x": [
+         -0.05,
+         0,
+         0.05
+        ]
+       },
+       "do": [
+        {
+         "rods": {
+          "through": [
+           [
+            "@x",
+            1.02,
+            0.12
+           ],
+           [
+            "@x",
+            1,
+            0.2
+           ],
+           [
+            "@x",
+            0.9,
+            0.29
+           ],
+           [
+            "@x",
+            0.74,
+            0.34
+           ],
+           [
+            "@x",
+            0.58,
+            0.36
+           ],
+           [
+            "@x",
+            0.5,
+            0.35
+           ]
+          ],
+          "radius": 0.011
+         },
+         "color": "@orange",
+         "finish": "cable-orange"
+        },
+        {
+         "mesh": "box",
+         "at": [
+          "@x",
+          0.505,
+          0.35
+         ],
+         "size": [
+          0.03,
+          0.01,
+          0.04
+         ],
+         "color": "metal",
+         "finish": "machined-steel"
+        }
+       ]
+      },
+      {
+       "mesh": "box",
+       "at": [
+        -0.1,
+        "@ax",
+        "={ro} + 0.004"
+       ],
+       "size": [
+        0.12,
+        0.06,
+        0.006
+       ],
+       "color": "metal",
+       "finish": "brushed-housing"
+      }
+     ]
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "leds",
+      "label": "The violet strip lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         "={h} - 0.115",
+         "=-({d} / 2 - 0.12)"
+        ],
+        "size": [
+         "={w} - 0.3",
+         0.03,
+         0.03
+        ],
+        "color": "violet",
+        "glow": 0.9
+       },
+       {
+        "mesh": "box",
+        "at": [
+         "=-({w} / 2 - 0.12)",
+         "={h} - 0.115",
+         -0.05
+        ],
+        "size": [
+         0.03,
+         0.03,
+         "={d} - 0.5"
+        ],
+        "color": "violet",
+        "glow": 0.9,
+        "repeat": {
+         "count": 2,
+         "step": [
+          "={w} - 0.24",
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "mesh": "box",
+        "at": [
+         0,
+         "={h} - 0.115",
+         "={d} / 2 - 0.12"
+        ],
+        "size": [
+         "={w} - 0.3",
+         0.03,
+         0.03
+        ],
+        "color": "violet",
+        "glow": 0.9
+       }
+      ]
+     },
+     {
+      "id": "spin",
+      "label": "The shaft and coupling turn",
+      "type": "revolute",
+      "axis": "x",
+      "at": [
+       "=0.4 + {mx}",
+       "@ax",
+       0
+      ],
+      "min": 0,
+      "max": 4000,
+      "home": 0,
+      "parts": [
+       {
+        "offset": [
+         "@mx",
+         0,
+         0
+        ],
+        "do": [
+         {
+          "mesh": "cylinder",
+          "at": [
+           0.5,
+           "@ax",
+           0
+          ],
+          "size": [
+           0.032,
+           0.28,
+           0.032
+          ],
+          "color": "metal",
+          "finish": "machined-steel",
+          "rotate": [
+           0,
+           0,
+           "@quarter"
+          ]
+         },
+         {
+          "mesh": "box",
+          "at": [
+           0.5,
+           "={ax} + 0.034",
+           0
+          ],
+          "size": [
+           0.12,
+           0.012,
+           0.016
+          ],
+          "color": "metal",
+          "finish": "graphite-alloy"
+         },
+         {
+          "mesh": "cylinder",
+          "at": [
+           0.6,
+           "@ax",
+           0
+          ],
+          "size": [
+           0.07,
+           0.1,
+           0.07
+          ],
+          "color": "metal",
+          "finish": "machined-steel",
+          "rotate": [
+           0,
+           0,
+           "@quarter"
+          ]
+         },
+         {
+          "mesh": "cylinder",
+          "at": [
+           0.667,
+           "@ax",
+           0
+          ],
+          "size": [
+           0.065,
+           0.034,
+           0.065
+          ],
+          "color": "@orange",
+          "finish": "cable-orange",
+          "rotate": [
+           0,
+           0,
+           "@quarter"
+          ]
+         },
+         {
+          "mesh": "cylinder",
+          "at": [
+           0.73,
+           "@ax",
+           0
+          ],
+          "size": [
+           0.07,
+           0.09,
+           0.07
+          ],
+          "color": "metal",
+          "finish": "machined-steel",
+          "rotate": [
+           0,
+           0,
+           "@quarter"
+          ]
+         },
+         {
+          "mesh": "cylinder",
+          "at": [
+           0.83,
+           "@ax",
+           0
+          ],
+          "size": [
+           0.028,
+           0.12,
+           0.028
+          ],
+          "color": "metal",
+          "finish": "machined-steel",
+          "rotate": [
+           0,
+           0,
+           "@quarter"
+          ]
+         },
+         {
+          "each": {
+           "k": {
+            "count": 6
+           }
+          },
+          "do": [
+           {
+            "offset": [
+             0,
+             "@ax",
+             0
+            ],
+            "turn": {
+             "axis": "x",
+             "deg": "={k} * 60"
+            },
+            "orient": false,
+            "do": [
+             {
+              "mesh": "hex",
+              "at": [
+               0.6,
+               0.055,
+               0
+              ],
+              "size": [
+               0.01,
+               0.024,
+               0.01
+              ],
+              "color": "dark",
+              "finish": "graphite-alloy",
+              "rotate": [
+               0,
+               0,
+               "@quarter"
+              ]
+             },
+             {
+              "mesh": "hex",
+              "at": [
+               0.73,
+               0.055,
+               0
+              ],
+              "size": [
+               0.01,
+               0.024,
+               0.01
+              ],
+              "color": "dark",
+              "finish": "graphite-alloy",
+              "rotate": [
+               0,
+               0,
+               "@quarter"
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Lights up, motor run up and down",
+      "seconds": 7,
+      "ease": "smooth",
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "leds": 0,
+         "spin": 0
+        }
+       },
+       {
+        "at": 0.2,
+        "joints": {
+         "leds": 1
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "spin": 0
+        }
+       },
+       {
+        "at": 0.55,
+        "joints": {
+         "spin": 1800
+        }
+       },
+       {
+        "at": 0.75,
+        "joints": {
+         "spin": 2700,
+         "leds": 1
+        }
+       },
+       {
+        "at": 0.9,
+        "joints": {
+         "spin": 3000
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "leds": 0.75,
+         "spin": 3000
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "mw-test-console": {
+   "let": {
+    "th": 0.42,
+    "grey": "white",
+    "deck": [
+     0,
+     1.07,
+     0.02
+    ],
+    "tilted": [
+     {
+      "axis": "x",
+      "rad": 0.42
+     }
+    ]
+   },
+   "label": "Test console",
+   "labelHeight": 1.45,
+   "meaning": "A grey test console cabinet on casters with a sloped deck of green start and red stop buttons, an emergency-stop mushroom and status lamps, two doors below (after the cut-out test-console).",
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.54,
+      0
+     ],
+     "size": [
+      0.56,
+      0.8,
+      0.5
+     ],
+     "color": "@grey",
+     "finish": "machine-cabinet"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.14,
+      0
+     ],
+     "size": [
+      0.6,
+      0.06,
+      0.54
+     ],
+     "color": "dark",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1,
+      -0.13
+     ],
+     "size": [
+      0.58,
+      0.2,
+      0.28
+     ],
+     "color": "@grey",
+     "finish": "machine-cabinet"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.07,
+      0.02
+     ],
+     "size": [
+      0.58,
+      0.05,
+      0.4
+     ],
+     "color": "@grey",
+     "finish": "machine-cabinet",
+     "rotate": [
+      "@th",
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.97,
+      0.26
+     ],
+     "size": [
+      0.58,
+      0.1,
+      0.03
+     ],
+     "color": "@grey",
+     "finish": "machine-cabinet"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      1.18,
+      -0.2
+     ],
+     "size": [
+      0.58,
+      0.03,
+      0.12
+     ],
+     "color": "@grey",
+     "finish": "machine-cabinet"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.72,
+      0.256
+     ],
+     "size": [
+      0.5,
+      0.2,
+      0.012
+     ],
+     "color": {
+      "mix": [
+       "white",
+       "slate",
+       0.25
+      ]
+     },
+     "finish": "machine-cabinet"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.38,
+      0.256
+     ],
+     "size": [
+      0.5,
+      0.5,
+      0.012
+     ],
+     "color": {
+      "mix": [
+       "white",
+       "slate",
+       0.25
+      ]
+     },
+     "finish": "machine-cabinet"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.17,
+      0.72,
+      0.266
+     ],
+     "size": [
+      0.07,
+      0.014,
+      0.012
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0.19,
+      0.4,
+      0.266
+     ],
+     "size": [
+      0.014,
+      0.12,
+      0.012
+     ],
+     "color": "metal",
+     "finish": "machined-aluminium"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      -0.17,
+      0.4,
+      0.266
+     ],
+     "size": [
+      0.014,
+      0.01,
+      0.014
+     ],
+     "color": "metal",
+     "finish": "machined-steel",
+     "rotate": [
+      "={pi} / 2",
+      0,
+      0
+     ]
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.2,
+      0.258
+     ],
+     "size": [
+      0.3,
+      0.012,
+      0.006
+     ],
+     "color": "dark",
+     "finish": "gasket",
+     "repeat": {
+      "count": 3,
+      "step": [
+       0,
+       0.025,
+       0
+      ]
+     }
+    },
+    {
+     "each": {
+      "x": [
+       -0.24,
+       0.24
+      ],
+      "z": [
+       -0.2,
+       0.2
+      ]
+     },
+     "do": [
+      {
+       "mesh": "box",
+       "at": [
+        "@x",
+        0.095,
+        "@z"
+       ],
+       "size": [
+        0.07,
+        0.02,
+        0.07
+       ],
+       "color": "metal",
+       "finish": "machined-steel"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        "={x} - 0.034",
+        0.055,
+        "@z"
+       ],
+       "size": [
+        0.008,
+        0.07,
+        0.05
+       ],
+       "color": "metal",
+       "finish": "machined-steel"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        "={x} + 0.034",
+        0.055,
+        "@z"
+       ],
+       "size": [
+        0.008,
+        0.07,
+        0.05
+       ],
+       "color": "metal",
+       "finish": "machined-steel"
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        "@x",
+        0.05,
+        "@z"
+       ],
+       "size": [
+        0.05,
+        0.036,
+        0.05
+       ],
+       "color": "dark",
+       "finish": "gasket",
+       "rotate": [
+        0,
+        0,
+        "={pi} / 2"
+       ]
+      }
+     ]
+    },
+    {
+     "offset": "@deck",
+     "turn": "@tilted",
+     "do": [
+      {
+       "mesh": "cylinder",
+       "at": [
+        -0.16,
+        0.03,
+        0.02
+       ],
+       "size": [
+        0.036,
+        0.012,
+        0.036
+       ],
+       "color": "dark",
+       "finish": "bezel"
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        -0.1,
+        0.03,
+        0.02
+       ],
+       "size": [
+        0.036,
+        0.012,
+        0.036
+       ],
+       "color": "dark",
+       "finish": "bezel"
+      },
+      {
+       "mesh": "cylinder",
+       "at": [
+        0.12,
+        0.032,
+        0.03
+       ],
+       "size": [
+        0.062,
+        0.016,
+        0.062
+       ],
+       "color": "gold",
+       "finish": "safety-yellow"
+      },
+      {
+       "mesh": "box",
+       "at": [
+        0,
+        0.027,
+        0.15
+       ],
+       "size": [
+        0.46,
+        0.004,
+        0.05
+       ],
+       "color": "white",
+       "finish": "ceramic-white"
+      },
+      {
+       "each": {
+        "i": {
+         "count": 3
+        }
+       },
+       "do": [
+        {
+         "mesh": "cylinder",
+         "at": [
+          "=-0.17 + {i} * 0.05",
+          0.03,
+          -0.09
+         ],
+         "size": [
+          0.016,
+          0.01,
+          0.016
+         ],
+         "color": "dark",
+         "finish": "bezel"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "each": [
+      {
+       "z": 0.04,
+       "c": "dark"
+      },
+      {
+       "z": -0.02,
+       "c": "stop"
+      }
+     ],
+     "do": [
+      {
+       "rods": {
+        "through": [
+         [
+          0.28,
+          0.8,
+          "@z"
+         ],
+         [
+          0.34,
+          0.78,
+          "@z"
+         ],
+         [
+          0.38,
+          0.65,
+          "={z} + 0.02"
+         ],
+         [
+          0.39,
+          0.45,
+          "={z} + 0.05"
+         ],
+         [
+          0.36,
+          0.25,
+          "={z} + 0.09"
+         ],
+         [
+          0.3,
+          0.1,
+          "={z} + 0.14"
+         ]
+        ],
+        "radius": 0.012
+       },
+       "color": "@c",
+       "finish": "gasket"
+      },
+      {
+       "mesh": "sphere",
+       "at": [
+        0.3,
+        0.1,
+        "={z} + 0.14"
+       ],
+       "size": [
+        0.02,
+        0.02,
+        0.02
+       ],
+       "color": "@c",
+       "finish": "gasket"
+      }
+     ]
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0.285,
+      0.8,
+      0.01
+     ],
+     "size": [
+      0.022,
+      0.03,
+      0.022
+     ],
+     "color": "metal",
+     "finish": "machined-steel",
+     "rotate": [
+      0,
+      0,
+      "={pi} / 2"
+     ]
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "start",
+      "label": "The green start button sinks",
+      "type": "prismatic",
+      "axis": "-y",
+      "at": {
+       "point": [
+        -0.16,
+        0.04,
+        0.02
+       ],
+       "offset": "@deck",
+       "turn": "@tilted"
+      },
+      "min": 0,
+      "max": 0.012,
+      "home": 0,
+      "parts": [
+       {
+        "offset": "@deck",
+        "turn": "@tilted",
+        "do": [
+         {
+          "mesh": "cylinder",
+          "at": [
+           -0.16,
+           0.044,
+           0.02
+          ],
+          "size": [
+           0.03,
+           0.026,
+           0.03
+          ],
+          "color": "ok",
+          "finish": "gloss"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "stop",
+      "label": "The red stop button sinks",
+      "type": "prismatic",
+      "axis": "-y",
+      "at": {
+       "point": [
+        -0.1,
+        0.04,
+        0.02
+       ],
+       "offset": "@deck",
+       "turn": "@tilted"
+      },
+      "min": 0,
+      "max": 0.012,
+      "home": 0,
+      "parts": [
+       {
+        "offset": "@deck",
+        "turn": "@tilted",
+        "do": [
+         {
+          "mesh": "cylinder",
+          "at": [
+           -0.1,
+           0.044,
+           0.02
+          ],
+          "size": [
+           0.03,
+           0.026,
+           0.03
+          ],
+          "color": "stop",
+          "finish": "gloss"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "estop",
+      "label": "The emergency stop mushroom",
+      "type": "prismatic",
+      "axis": "-y",
+      "at": {
+       "point": [
+        0.12,
+        0.04,
+        0.03
+       ],
+       "offset": "@deck",
+       "turn": "@tilted"
+      },
+      "min": 0,
+      "max": 0.02,
+      "home": 0,
+      "parts": [
+       {
+        "offset": "@deck",
+        "turn": "@tilted",
+        "do": [
+         {
+          "mesh": "cylinder",
+          "at": [
+           0.12,
+           0.05,
+           0.03
+          ],
+          "size": [
+           0.045,
+           0.034,
+           0.045
+          ],
+          "color": "stop",
+          "finish": "gloss"
+         },
+         {
+          "mesh": "cylinder",
+          "at": [
+           0.12,
+           0.074,
+           0.03
+          ],
+          "size": [
+           0.034,
+           0.012,
+           0.034
+          ],
+          "color": "stop",
+          "finish": "gloss"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "startlit",
+      "label": "The start lamp lights",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "offset": "@deck",
+        "turn": "@tilted",
+        "do": [
+         {
+          "mesh": "cylinder",
+          "at": [
+           -0.16,
+           0.058,
+           0.02
+          ],
+          "size": [
+           0.022,
+           0.006,
+           0.022
+          ],
+          "color": "ok",
+          "glow": 0.95
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "each": {
+       "c": {
+        "in": [
+         "ok",
+         "ok",
+         "warn"
+        ],
+        "index": "i"
+       }
+      },
+      "let": {
+       "n": "={i} + 1"
+      },
+      "do": [
+       {
+        "id": "~lamp{n}",
+        "label": "~Status lamp {n}",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0,
+        "parts": [
+         {
+          "offset": "@deck",
+          "turn": "@tilted",
+          "do": [
+           {
+            "mesh": "sphere",
+            "at": [
+             "=-0.17 + {i} * 0.05",
+             0.036,
+             -0.09
+            ],
+            "size": [
+             0.013,
+             0.013,
+             0.008
+            ],
+            "color": "@c",
+            "glow": 0.9
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Start, lamps step on, stop",
+      "seconds": 7,
+      "ease": "smooth",
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "start": 0,
+         "stop": 0,
+         "estop": 0,
+         "startlit": 0,
+         "lamp1": 0,
+         "lamp2": 0,
+         "lamp3": 0
+        }
+       },
+       {
+        "at": 0.1,
+        "joints": {
+         "start": 0.012
+        }
+       },
+       {
+        "at": 0.16,
+        "joints": {
+         "startlit": 1
+        }
+       },
+       {
+        "at": 0.22,
+        "joints": {
+         "start": 0
+        }
+       },
+       {
+        "at": 0.36,
+        "joints": {
+         "lamp1": 1
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "lamp2": 1
+        }
+       },
+       {
+        "at": 0.64,
+        "joints": {
+         "lamp3": 1
+        }
+       },
+       {
+        "at": 0.78,
+        "joints": {
+         "stop": 0
+        }
+       },
+       {
+        "at": 0.84,
+        "joints": {
+         "stop": 0.012
+        }
+       },
+       {
+        "at": 0.88,
+        "joints": {
+         "startlit": 0,
+         "lamp1": 0,
+         "lamp2": 0,
+         "lamp3": 0
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "stop": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "mw-frame-castings": {
+   "let": {
+    "iron": {
+     "mix": [
+      "slate",
+      "metal",
+      0.3
+     ]
+    },
+    "timber": {
+     "mix": [
+      "gold",
+      "dark",
+      0.45
+     ]
+    },
+    "ax": 0.52,
+    "tx": -0.21,
+    "ty": "={ax} + 0.3",
+    "tagy": "={ty} - 0.06",
+    "zf": 0.62
+   },
+   "label": "Raw motor frame castings",
+   "labelHeight": 1.05,
+   "meaning": "Two raw cast motor frames, finned, with bolt flanges round their bores, on a timber pallet; an inspection tag on the front one (after the cut-out motor-frame-castings).",
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      -0.5,
+      0.045,
+      0
+     ],
+     "size": [
+      0.1,
+      0.09,
+      1.3
+     ],
+     "color": "@timber",
+     "finish": "rough-timber",
+     "repeat": {
+      "count": 3,
+      "step": [
+       0.5,
+       0,
+       0
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.105,
+      -0.6
+     ],
+     "size": [
+      1.15,
+      0.03,
+      0.12
+     ],
+     "color": "@timber",
+     "finish": "rough-timber",
+     "repeat": {
+      "count": 9,
+      "step": [
+       0,
+       0,
+       0.15
+      ]
+     }
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.005,
+      -0.6
+     ],
+     "size": [
+      1.15,
+      0.02,
+      0.1
+     ],
+     "color": "@timber",
+     "finish": "rough-timber",
+     "repeat": {
+      "count": 3,
+      "step": [
+       0,
+       0,
+       0.6
+      ]
+     }
+    },
+    {
+     "piece": "motorworks-testbay-casting-frame",
+     "with": {
+      "zf": 0.62,
+      "front": 1
+     }
+    },
+    {
+     "piece": "motorworks-testbay-casting-frame",
+     "with": {
+      "zf": "=-0.5 + 0.1",
+      "front": 0
+     }
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "swing",
+      "label": "The inspection tag swings",
+      "type": "revolute",
+      "axis": "z",
+      "at": [
+       "@tx",
+       "={tagy} + 0.012",
+       "={zf} - 0.03"
+      ],
+      "min": -30,
+      "max": 30,
+      "home": 0,
+      "parts": [
+       {
+        "rod": {
+         "from": [
+          "@tx",
+          "={tagy} + 0.012",
+          "={zf} - 0.03"
+         ],
+         "to": [
+          "@tx",
+          "={tagy} - 0.04",
+          "={zf} - 0.03"
+         ],
+         "radius": 0.003
+        },
+        "color": "metal",
+        "finish": "machined-steel"
+       },
+       {
+        "mesh": "box",
+        "at": [
+         "@tx",
+         "={tagy} - 0.095",
+         "={zf} - 0.03"
+        ],
+        "size": [
+         0.08,
+         0.1,
+         0.004
+        ],
+        "color": "white",
+        "finish": "matte"
+       }
+      ]
+     },
+     {
+      "id": "amber",
+      "label": "Tag amber: awaiting inspection",
+      "type": "light",
+      "parent": "swing",
+      "min": 0,
+      "max": 1,
+      "home": 1,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         "@tx",
+         "={tagy} - 0.095",
+         "={zf} - 0.026"
+        ],
+        "size": [
+         0.07,
+         0.09,
+         0.004
+        ],
+        "color": "warn",
+        "glow": 0.4
+       }
+      ]
+     },
+     {
+      "id": "green",
+      "label": "Tag green: passed",
+      "type": "light",
+      "parent": "swing",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "box",
+        "at": [
+         "@tx",
+         "={tagy} - 0.095",
+         "={zf} - 0.026"
+        ],
+        "size": [
+         0.07,
+         0.09,
+         0.004
+        ],
+        "color": "ok",
+        "glow": 0.4
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "Tag swings and turns green",
+      "seconds": 5,
+      "ease": "smooth",
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "swing": 0,
+         "amber": 1,
+         "green": 0
+        }
+       },
+       {
+        "at": 0.15,
+        "joints": {
+         "swing": 18
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "swing": -12
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "swing": 8,
+         "amber": 1,
+         "green": 0
+        }
+       },
+       {
+        "at": 0.62,
+        "joints": {
+         "amber": 0,
+         "green": 1
+        }
+       },
+       {
+        "at": 0.8,
+        "joints": {
+         "swing": -3
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "swing": 0,
+         "amber": 0,
+         "green": 1
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "mw-wall-lantern": {
+   "let": {
+    "iron": "dark",
+    "gy": 0.2,
+    "ztop": "=0.05 + 0.19"
+   },
+   "label": "Caged wall lantern",
+   "labelHeight": 0.78,
+   "meaning": "A caged industrial wall lantern: a wall plate, a gooseneck arm, a conical hood and a wire cage round a glass globe whose warm bulb flickers on (after the lanterns of the picture).",
+   "parts": [
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.1,
+      0.012
+     ],
+     "size": [
+      0.1,
+      0.2,
+      0.024
+     ],
+     "color": "@iron",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "box",
+     "at": [
+      0,
+      0.1,
+      0.027
+     ],
+     "size": [
+      0.07,
+      0.17,
+      0.006
+     ],
+     "color": "@iron",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "hex",
+     "at": [
+      0,
+      0.04,
+      0.032
+     ],
+     "size": [
+      0.01,
+      0.01,
+      0.01
+     ],
+     "color": "metal",
+     "finish": "machined-steel",
+     "rotate": [
+      "={pi} / 2",
+      0,
+      0
+     ],
+     "repeat": {
+      "count": 2,
+      "step": [
+       0,
+       0.12,
+       0
+      ]
+     }
+    },
+    {
+     "rods": {
+      "through": [
+       [
+        0,
+        0.2,
+        0.05
+       ],
+       [
+        0,
+        0.34,
+        0.05
+       ],
+       {
+        "each": {
+         "k": {
+          "from": 1,
+          "to": 10
+         }
+        },
+        "let": {
+         "a": "={pi} - {k} / 10 * {pi}",
+         "u": {
+          "point": [
+           1,
+           0,
+           0
+          ],
+          "turn": {
+           "axis": "z",
+           "rad": "@a"
+          }
+         }
+        },
+        "do": [
+         [
+          0,
+          "=0.34 + 0.2 * {u-y}",
+          "=0.05 + 0.095 * (1 + {u-x}) * 1 + 0"
+         ]
+        ]
+       }
+      ],
+      "radius": 0.013
+     },
+     "color": "@iron",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      0,
+      "=0.34 + 0.0",
+      0.05
+     ],
+     "size": [
+      0.017,
+      0.017,
+      0.017
+     ],
+     "color": "@iron",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.355,
+      "@ztop"
+     ],
+     "size": [
+      0.02,
+      0.07,
+      0.02
+     ],
+     "color": "@iron",
+     "finish": "powder-coat"
+    },
+    {
+     "mesh": "cone",
+     "at": [
+      0,
+      0.31,
+      "@ztop"
+     ],
+     "size": [
+      0.12,
+      0.11,
+      0.12
+     ],
+     "color": "@iron",
+     "finish": "powder-coat",
+     "taper": 0.18
+    },
+    {
+     "mesh": "ring",
+     "at": [
+      0,
+      0.257,
+      "@ztop"
+     ],
+     "size": [
+      0.115,
+      0.01,
+      0.115
+     ],
+     "color": "@iron",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.266,
+      "@ztop"
+     ],
+     "size": [
+      0.075,
+      0.016,
+      0.075
+     ],
+     "color": "@iron",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.1,
+      "@ztop"
+     ],
+     "size": [
+      0.07,
+      0.03,
+      0.07
+     ],
+     "color": "@iron",
+     "finish": "graphite-alloy"
+    },
+    {
+     "mesh": "cylinder",
+     "at": [
+      0,
+      0.078,
+      "@ztop"
+     ],
+     "size": [
+      0.03,
+      0.026,
+      0.03
+     ],
+     "color": "@iron",
+     "finish": "powder-coat"
+    },
+    {
+     "each": {
+      "k": {
+       "count": 10
+      }
+     },
+     "let": {
+      "t": "={k} / 10 * 2 * {pi}",
+      "u": {
+       "point": [
+        1,
+        0,
+        0
+       ],
+       "turn": {
+        "axis": "z",
+        "rad": "@t"
+       }
+      }
+     },
+     "do": [
+      {
+       "rods": {
+        "through": [
+         {
+          "each": {
+           "p": {
+            "in": [
+             [
+              0.272,
+              0.062
+             ],
+             [
+              0.24,
+              0.084
+             ],
+             [
+              0.2,
+              0.09
+             ],
+             [
+              0.16,
+              0.084
+             ],
+             [
+              0.118,
+              0.062
+             ]
+            ]
+           }
+          },
+          "do": [
+           [
+            "={p-1} * {u-x}",
+            "@p-0",
+            "={ztop} + {p-1} * {u-y}"
+           ]
+          ]
+         }
+        ],
+        "radius": 0.0034
+       },
+       "color": "metal",
+       "finish": "machined-steel"
+      }
+     ]
+    },
+    {
+     "each": {
+      "p": {
+       "in": [
+        [
+         0.22,
+         0.087
+        ],
+        [
+         0.18,
+         0.088
+        ],
+        [
+         0.14,
+         0.074
+        ]
+       ]
+      }
+     },
+     "do": [
+      {
+       "mesh": "ring",
+       "at": [
+        0,
+        "@p-0",
+        "@ztop"
+       ],
+       "size": [
+        "@p-1",
+        0.04,
+        "@p-1"
+       ],
+       "color": "metal",
+       "finish": "machined-steel",
+       "rotate": [
+        0,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "mesh": "sphere",
+     "at": [
+      0,
+      "@gy",
+      "@ztop"
+     ],
+     "size": [
+      0.07,
+      0.074,
+      0.07
+     ],
+     "color": "white",
+     "finish": "clear-glass"
+    }
+   ],
+   "rig": {
+    "joints": [
+     {
+      "id": "bulb",
+      "label": "The bulb and glass glow",
+      "type": "light",
+      "min": 0,
+      "max": 1,
+      "home": 0,
+      "parts": [
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         "@gy",
+         "@ztop"
+        ],
+        "size": [
+         0.05,
+         0.055,
+         0.05
+        ],
+        "color": {
+         "mix": [
+          "gold",
+          "warn",
+          0.3
+         ]
+        },
+        "glow": 0.55
+       },
+       {
+        "mesh": "sphere",
+        "at": [
+         0,
+         "@gy",
+         "@ztop"
+        ],
+        "size": [
+         0.03,
+         0.04,
+         0.03
+        ],
+        "color": "white",
+        "glow": 1
+       }
+      ]
+     }
+    ],
+    "actions": {
+     "run": {
+      "label": "The bulb flickers on and settles",
+      "seconds": 4,
+      "ease": "smooth",
+      "keys": [
+       {
+        "at": 0,
+        "joints": {
+         "bulb": 0
+        }
+       },
+       {
+        "at": 0.12,
+        "joints": {
+         "bulb": 0.7
+        }
+       },
+       {
+        "at": 0.2,
+        "joints": {
+         "bulb": 0.1
+        }
+       },
+       {
+        "at": 0.3,
+        "joints": {
+         "bulb": 0.9
+        }
+       },
+       {
+        "at": 0.38,
+        "joints": {
+         "bulb": 0.2
+        }
+       },
+       {
+        "at": 0.5,
+        "joints": {
+         "bulb": 1
+        }
+       },
+       {
+        "at": 0.58,
+        "joints": {
+         "bulb": 0.55
+        }
+       },
+       {
+        "at": 0.72,
+        "joints": {
+         "bulb": 1
+        }
+       },
+       {
+        "at": 1,
+        "joints": {
+         "bulb": 0.85
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

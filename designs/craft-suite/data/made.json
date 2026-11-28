@@ -937,8 +937,8 @@
       "outputs": {
         "model": {
           "file": "model.glb",
-          "sha256": "36ca34435afcd2bf471c6db6c0277d2fa78f55b087d70a7ada2e52ba263c1181",
-          "bytes": 5841456,
+          "sha256": "f42295608ab5bb296cbbbffe9755f888af18605b13c471a96eceaa0fc82525a9",
+          "bytes": 4743904,
           "kept": true
         }
       }
@@ -959,8 +959,8 @@
       "outputs": {
         "model": {
           "file": "model.glb",
-          "sha256": "40ac82e8c538f40d401cdaa65a866a8618a6d83b5ca9b1e6c01db27017026caf",
-          "bytes": 6073520,
+          "sha256": "21ad1aa24b9d334c4975c4741e6fa7833b7725a6befc5299ca5bd71dd1df324e",
+          "bytes": 4938492,
           "kept": true
         }
       }
@@ -970,8 +970,8 @@
       "outputs": {
         "model": {
           "file": "model.glb",
-          "sha256": "04dfe03769c9d5608d1c9a6ba107d74f32b0f0f5e04362e3502d59cb080db7c5",
-          "bytes": 5738408,
+          "sha256": "f9cdcb46c2d9e2b913a715b85ede5147b653e7b17f38e183e958fc7afd08631b",
+          "bytes": 4556280,
           "kept": true
         }
       }

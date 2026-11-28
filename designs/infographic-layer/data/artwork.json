@@ -4120,6 +4120,306 @@
         96,
         82
       ]
+    },
+    "prop-contract-gate-glass": {
+      "sha256": "e1b289ddcf9eca7734f81b586d3ab2cbc2c8fe25c0baf4cd9a7b87c894ed6555",
+      "description": "Five faint currents of light from the left, a slab of glass with its side and top and a schema etched in it, the three lanes out and the landing bar.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-contract-gate",
+      "size": [
+        1640,
+        440
+      ]
+    },
+    "prop-contract-gate-returns": {
+      "sha256": "7e0d3b32cab7d543392bfe3334fdeccdb4546ad1c0afd682221543783238c17d",
+      "description": "Four dots sent back off the glass on short arcs with arrowheads, pink and amber.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-contract-gate",
+      "size": [
+        1640,
+        440
+      ]
+    },
+    "prop-contract-gate-scan": {
+      "sha256": "85d0a6db4bf9631ab47aaadbc68211d99e3af12fbedc4d7f1b83149415686f5d",
+      "description": "A bright line of light across the glass with a soft band round it, at the top of its run.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-contract-gate",
+      "size": [
+        1640,
+        440
+      ]
+    },
+    "prop-contract-gate-stream": {
+      "sha256": "442e518105b99c6b2edce9b0c069b652419d2ecea705eb8a9cf177dc74b5cb12",
+      "description": "Identical cyan dots in three even lanes, seven to a lane, evenly spaced.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-contract-gate",
+      "size": [
+        1640,
+        440
+      ]
+    },
+    "prop-neon-checklist-cyan-lines": {
+      "sha256": "a5ac1039bc56336a5b10bb08a2fd9e6f3c871db7e579da15e908e939ef4076af",
+      "description": "The three lines, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-checklist",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-checklist-cyan-ticks": {
+      "sha256": "4477fa567a9500932b4ed5a74fd9b4c7aff0ca2b5bac182d519f434f4c897d89",
+      "description": "The three ticks beside them, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-checklist",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-checklist-white-lines": {
+      "sha256": "c342b4f4cc4f5baaf43265c71c00da82f92e331259684cea6556eb289ea3977a",
+      "description": "The three lines, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-checklist",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-checklist-white-ticks": {
+      "sha256": "71559aafe2e84004e20627f194f41edd3da0256813f8ab62bd697ef76e1401fe",
+      "description": "The three ticks beside them, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-checklist",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-braces-white-left": {
+      "sha256": "7570e53c52a88b7f99bb2e7b9bbaebb41b7d6b8de47b73c64637b8034c84be35",
+      "description": "The opening brace, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-braces",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-braces-white-right": {
+      "sha256": "2156be5792fe584062cd47f204af0c0bb4bcd70586bac25c2297e1ff1a1cf0de",
+      "description": "The closing brace, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-braces",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-braces-white-fields": {
+      "sha256": "c320b9a70169f6005267b949edca996021263d4176e80691a9247710296d4275",
+      "description": "The three fields between them, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-braces",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-braces-cyan-left": {
+      "sha256": "121de6e13f133befb55065bd3bef589e39ea93142a133f7fbb6f0c01b65c8e23",
+      "description": "The opening brace, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-braces",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-braces-cyan-right": {
+      "sha256": "c7e953b2daf46245029c64d8f038d4f545da787eb026aa9fc6c3e05effaedf57",
+      "description": "The closing brace, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-braces",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-braces-cyan-fields": {
+      "sha256": "e3986bf22a5691959cabd41cfce89bb78ba69431252faeac9f475c7788dca3d0",
+      "description": "The three fields between them, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-braces",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-braces-violet-left": {
+      "sha256": "a0a8e8dcb036d15b5d84c20649110aaad195cd2ffe5ea52916f25fbaa8473655",
+      "description": "The opening brace, in violet neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-braces",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-braces-violet-right": {
+      "sha256": "ccaac2ee94a08022d47f8ed91188a4922b5cd94fdf51b68e1e9b72877afda5c3",
+      "description": "The closing brace, in violet neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-braces",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-braces-violet-fields": {
+      "sha256": "dad068576d2ae0488e5d6828a08e7f7aff34caff95c34aa228326a802b5d2ad7",
+      "description": "The three fields between them, in violet neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-braces",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-cog-white-teeth": {
+      "sha256": "26ceee5c6460997b75a4885caaafd9c74c8130296528f73d599449af48b1b58a",
+      "description": "The toothed wheel, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-cog",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-cog-white-hub": {
+      "sha256": "a718aa3ca057e8ed775160a6d51f3a28fb5342f6b1c1daf1f7f250c98575b116",
+      "description": "The hub, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-cog",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-rig-white-base": {
+      "sha256": "d58e33789dfb258673b7a58b1259658120eac246e11c06724bc92039f55d7721",
+      "description": "The base and the shoulder joint, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-rig",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-rig-white-upper": {
+      "sha256": "6a1e6e07f893bf64f3b7190af5ade5b0015c848dc7cfcc13f699fe8a2c0f403d",
+      "description": "The upper arm and the elbow joint, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-rig",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-rig-white-forearm": {
+      "sha256": "efd92605635471b6ec03274b64c13a60e6d8519162521eed17c890342e85ff3d",
+      "description": "The forearm and its grip, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-rig",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-clock-white-rim": {
+      "sha256": "3cac9b9a910cf56f21cfca4080c1af50fa3a50cdaf8e02d5355c6d08e2e5a5d7",
+      "description": "The clock face, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-clock",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-clock-white-hands": {
+      "sha256": "bfe0ce82a73d362b66ee7f5006a68979ba2ce719ee4851238fce3e342f0dea49",
+      "description": "The two hands, in white neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-clock",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-eye-cyan-lid": {
+      "sha256": "a03f9ee239e29117c07ee761546475352eaa750e03aca5665f0a61112517e1fd",
+      "description": "The eye's outline, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-eye",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-neon-eye-cyan-pupil": {
+      "sha256": "7b45639f40ef3852b75316f656971ad94f56be919fa28bb48c1e6e89df1af145",
+      "description": "The pupil, in cyan neon light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-neon-eye",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-answer-wave-w1": {
+      "sha256": "aafc0287e7c7d3f14d063ed9ca49c348ef5d297c3cda3a3415a27ed9e53f93b1",
+      "description": "Wave 1 of the answers: 38 glowing dots of five colours and every size with short trails, along the currents, where their glide starts.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-answer-wave",
+      "size": [
+        1640,
+        440
+      ]
+    },
+    "prop-answer-wave-w2": {
+      "sha256": "1c2072401ebcae854203ad74ce61a6e5c3314d590170bdfccffc17242476173f",
+      "description": "Wave 2 of the answers: 38 glowing dots of five colours and every size with short trails, along the currents, where their glide starts.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-answer-wave",
+      "size": [
+        1640,
+        440
+      ]
+    },
+    "prop-answer-wave-w3": {
+      "sha256": "8e1114ab595e935d91fedef8fba3bbf98e93a9dfad39e8350339b4dad66fe1c2",
+      "description": "Wave 3 of the answers: 38 glowing dots of five colours and every size with short trails, along the currents, where their glide starts.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-answer-wave",
+      "size": [
+        1640,
+        440
+      ]
+    },
+    "prop-answer-wave-w4": {
+      "sha256": "2939bb43835ae9c3d6ad91dac1c62d445534d00a62bb98a219782e3e06392c88",
+      "description": "Wave 4 of the answers: 38 glowing dots of five colours and every size with short trails, along the currents, where their glide starts.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-answer-wave",
+      "size": [
+        1640,
+        440
+      ]
     }
   }
 }

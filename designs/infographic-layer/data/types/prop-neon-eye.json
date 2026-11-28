@@ -1,0 +1,100 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-eye",
+ "kind": "mark",
+ "label": "Prop: a neon eye",
+ "meaning": "A neon line eye and its pupil: the owner seeing the change work. Its run lights the eye and looks left, right and back, taking it in. Art: data/crafted/prop-neon-eye.json, from the app's eye icon.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "lid",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "pupil",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "lid",
+   "joint": "glow",
+   "image": {
+    "face": "lid",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "pupil",
+   "joint": "look",
+   "image": {
+    "face": "pupil",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The eye lights",
+    "type": "light",
+    "min": 0.5,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "look",
+    "label": "The pupil looks across",
+    "type": "prismatic",
+    "axis": "x",
+    "min": -9,
+    "max": 9,
+    "home": 0
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Sees it work: the eye lights and looks across",
+    "seconds": 1.6,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.5,
+       "look": 0
+      }
+     },
+     {
+      "at": 0.25,
+      "joints": {
+       "glow": 1,
+       "look": -8
+      }
+     },
+     {
+      "at": 0.6,
+      "joints": {
+       "look": 8
+      }
+     },
+     {
+      "at": 0.85,
+      "joints": {
+       "look": -1
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "look": 0
+      }
+     }
+    ]
+   }
+  }
+ }
+}

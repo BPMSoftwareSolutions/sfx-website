@@ -1,0 +1,205 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-contract-gate",
+ "kind": "mark",
+ "label": "Prop: a contract gate of glass",
+ "meaning": "The model-agnostic poster's centre: five currents run to a glass contract; some answers bounce back, a scan checks the rest, identical answers leave in lanes. Its answers are prop-answer-wave. Art: data/crafted/prop-contract-gate.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "glass",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "returns",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "scan",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "stream",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "glass",
+   "joint": "glow",
+   "image": {
+    "face": "glass",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "returns",
+   "joint": "fade",
+   "image": {
+    "face": "returns",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "scan",
+   "joint": "beam",
+   "image": {
+    "face": "scan",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "stream",
+   "joint": "march",
+   "image": {
+    "face": "stream",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The glass lights",
+    "type": "light",
+    "min": 0.8,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "bounce",
+    "label": "Findings bounce back off the glass",
+    "type": "prismatic",
+    "axis": "x",
+    "min": 0,
+    "max": 40,
+    "home": 0
+   },
+   {
+    "id": "fade",
+    "label": "The findings show",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1,
+    "parent": "bounce"
+   },
+   {
+    "id": "sweep",
+    "label": "The scan runs down the glass",
+    "type": "prismatic",
+    "axis": "y",
+    "min": 0,
+    "max": 360,
+    "home": 180
+   },
+   {
+    "id": "beam",
+    "label": "The scan shows",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1,
+    "parent": "sweep"
+   },
+   {
+    "id": "march",
+    "label": "The lanes march one dot",
+    "type": "prismatic",
+    "axis": "x",
+    "min": 0,
+    "max": 80,
+    "home": 0
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Held to the contract: some sent back, the rest land the same",
+    "seconds": 2.6,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.85,
+       "bounce": 40,
+       "fade": 0,
+       "sweep": 0,
+       "beam": 0,
+       "march": 0
+      }
+     },
+     {
+      "at": 0.08,
+      "joints": {
+       "beam": 1,
+       "sweep": 0
+      }
+     },
+     {
+      "at": 0.22,
+      "joints": {
+       "fade": 1,
+       "bounce": 40
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "glow": 1
+      }
+     },
+     {
+      "at": 0.5,
+      "joints": {
+       "bounce": 0,
+       "fade": 1
+      }
+     },
+     {
+      "at": 0.62,
+      "joints": {
+       "sweep": 360,
+       "beam": 1
+      }
+     },
+     {
+      "at": 0.64,
+      "joints": {
+       "beam": 0,
+       "march": 0
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "sweep": 0,
+       "fade": 0
+      }
+     },
+     {
+      "at": 0.95,
+      "joints": {
+       "march": 80
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 0.85,
+       "bounce": 40,
+       "fade": 0,
+       "sweep": 0,
+       "beam": 0,
+       "march": 80
+      }
+     }
+    ]
+   }
+  }
+ }
+}

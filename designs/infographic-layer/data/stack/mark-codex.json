@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-codex",
+  "description": "Codex: its mark, for Codex, drawn from its vector (jsDelivr).",
+  "original": "fdc99a5aae6287b7d7cbd77105a9cc3fb3d5adcddb8103b2e9bae9609ca7b4f6.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

@@ -20,6 +20,11 @@
         "label": "Springs as the flow arrives",
         "seconds": 0.8,
         "keys": [{"at": 0, "joints": {"spring": 1, "light": 0}}, {"at": 0.2, "joints": {"spring": 1.22, "light": 0.8}}, {"at": 0.42, "joints": {"spring": 0.95}}, {"at": 0.6, "joints": {"spring": 1.04}}, {"at": 1, "joints": {"spring": 1, "light": 0}}]
+      },
+      "pulse": {
+        "label": "Pulses: springs and lights, then rests, again and again",
+        "seconds": 2.4,
+        "keys": [{"at": 0, "joints": {"spring": 1, "light": 0}}, {"at": 0.07, "joints": {"spring": 1.22, "light": 0.8}}, {"at": 0.14, "joints": {"spring": 0.95}}, {"at": 0.2, "joints": {"spring": 1.04}}, {"at": 0.34, "joints": {"spring": 1, "light": 0}}, {"at": 1, "joints": {"spring": 1, "light": 0}}]
       }
     }
   }

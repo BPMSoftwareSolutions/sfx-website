@@ -1,0 +1,110 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-answer-wave",
+ "kind": "mark",
+ "label": "Prop: a wave of answers streaming in",
+ "meaning": "A wave of glowing answers, every colour and size, along the contract gate's currents. Its run glides them toward the glass, bobbing, fading in and out, so waves started apart stream in without end. Art: data/crafted/prop-answer-wave.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "dots",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "dots",
+   "joint": "fade",
+   "image": {
+    "face": "dots",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glide",
+    "label": "The answers glide toward the glass",
+    "type": "prismatic",
+    "axis": "x",
+    "min": 0,
+    "max": 120,
+    "home": 60
+   },
+   {
+    "id": "bob",
+    "label": "The answers bob as they go",
+    "type": "prismatic",
+    "axis": "y",
+    "min": -6,
+    "max": 6,
+    "home": 0,
+    "parent": "glide"
+   },
+   {
+    "id": "fade",
+    "label": "The answers show",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1,
+    "parent": "bob"
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Streams in: glides, bobs and fades at the glass",
+    "seconds": 2.8,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glide": 0,
+       "bob": 0,
+       "fade": 0
+      }
+     },
+     {
+      "at": 0.16,
+      "joints": {
+       "fade": 1
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "bob": -5
+      }
+     },
+     {
+      "at": 0.62,
+      "joints": {
+       "bob": 5
+      }
+     },
+     {
+      "at": 0.78,
+      "joints": {
+       "fade": 1
+      }
+     },
+     {
+      "at": 0.9,
+      "joints": {
+       "bob": 0
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glide": 120,
+       "fade": 0
+      }
+     }
+    ]
+   }
+  }
+ }
+}

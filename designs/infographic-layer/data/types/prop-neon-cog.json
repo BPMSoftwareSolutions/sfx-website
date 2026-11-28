@@ -1,0 +1,90 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-neon-cog",
+ "kind": "mark",
+ "label": "Prop: a neon cog",
+ "meaning": "A neon line cog of eight teeth round its hub: one engine that draws everything. Its run turns the cog one tooth and lights the hub, so a loop turns it without end. Art: data/crafted/prop-neon-cog.json, from the poster glyph cog.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "teeth",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "hub",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "teeth",
+   "joint": "turn",
+   "image": {
+    "face": "teeth",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "hub",
+   "joint": "glow",
+   "image": {
+    "face": "hub",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "turn",
+    "label": "The cog turns",
+    "type": "revolute",
+    "at": [
+     "w * 0.5",
+     "h * 0.5"
+    ],
+    "min": 0,
+    "max": 45,
+    "home": 0
+   },
+   {
+    "id": "glow",
+    "label": "The hub lights",
+    "type": "light",
+    "min": 0.5,
+    "max": 1,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Runs: the cog turns one tooth and its hub lights",
+    "seconds": 1.6,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "turn": 0,
+       "glow": 0.6
+      }
+     },
+     {
+      "at": 0.5,
+      "joints": {
+       "glow": 1
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "turn": 45,
+       "glow": 0.6
+      }
+     }
+    ]
+   }
+  }
+ }
+}

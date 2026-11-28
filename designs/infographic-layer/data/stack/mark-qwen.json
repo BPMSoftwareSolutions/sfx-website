@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-qwen",
+  "description": "Qwen: its mark, for Qwen, drawn from its vector (jsDelivr).",
+  "original": "66bf509502d7ce52218ee70a3aab6e26763c6470985f1b325b9060bcdca134e2.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

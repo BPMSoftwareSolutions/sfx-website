@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-opencode",
+  "description": "OpenCode: its mark, for OpenCode, drawn from its vector (jsDelivr).",
+  "original": "891c30fce098da1106f5a5d5346cf727095a5b0dd9e76f01326bbe60c68dd711.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

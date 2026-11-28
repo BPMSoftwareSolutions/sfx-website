@@ -1,0 +1,1223 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-contract-gate",
+ "description": "A neon contract gate: five currents of light run in to a slab of glass etched with a schema; a few answers bounce back, a scan runs down the glass, and identical dots leave in three even lanes.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-contract-gate",
+    "width": 820,
+    "height": 220,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "glass",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M8 26C150 26 260 64 394 64"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 30
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 60,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M8 66C150 66 260 88 394 88"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 30
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 60,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M8 112C150 112 260 110 394 110"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFC98F"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 30
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FB8A1E",
+     "opacity": 60,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M8 156C150 156 260 132 394 132"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F7A3CF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 30
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E04595",
+     "opacity": 60,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M8 196C150 196 260 156 394 156"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 30
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 60,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M462 14L478 4L478 196L462 206Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 0,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8FE6FA",
+       "opacity": 0.16
+      },
+      {
+       "offset": 1,
+       "color": "#38D6F5",
+       "opacity": 0.05
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M400 14L416 4L478 4L462 14Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#C9F6FF",
+       "opacity": 0.22
+      },
+      {
+       "offset": 1,
+       "color": "#8FE6FA",
+       "opacity": 0.08
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M400 14H462V206H400Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8FE6FA",
+       "opacity": 0.14
+      },
+      {
+       "offset": 0.5,
+       "color": "#38D6F5",
+       "opacity": 0.05
+      },
+      {
+       "offset": 1,
+       "color": "#8FE6FA",
+       "opacity": 0.14
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M410.4 44a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM410.4 66a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM410.4 88a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM410.4 110a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM410.4 132a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM410.4 154a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM410.4 176a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M419 44H450M419 66H440M419 88H450M419 110H450M419 132H440M419 154H450M419 176H450"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M414 24h-4v8M448 24h4v8M414 196h-4v-8M448 196h4v-8"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M400 14H462V206H400Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 90
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 70,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M462 14L478 4V196L462 206M400 14L416 4H478"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 72
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 50,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M400 14H462V206H400Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#E6FAFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 100
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M462 14L478 4V196L462 206M400 14L416 4H478"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#E6FAFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.6400000000000001,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 80
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M478 80H800M478 110H800M478 140H800"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 22
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M800 58V162"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 95
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 9
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "returns",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M397 58C378 53 356 34 328 34"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F7A3CF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E04595",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M337 28L328 34L337 39"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F7A3CF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 90
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M397 96C378 91 356 72 328 72"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F8DC8E"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E8A92A",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M337 66L328 72L337 77"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F8DC8E"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 90
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M397 128C378 123 356 104 328 104"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F7A3CF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E04595",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M337 98L328 104L337 109"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F7A3CF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 90
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M397 170C378 165 356 146 328 146"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F8DC8E"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 85
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E8A92A",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M337 140L328 146L337 151"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#F8DC8E"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 90
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M313.4 34a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM313.4 104a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#EE64AE"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E04595",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M315.7 34a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0ZM315.7 104a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFDCEE"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M313.4 72a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0ZM313.4 146a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#F2C14E"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#E8A92A",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M315.7 72a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0ZM315.7 146a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFF2CC"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "scan",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M401 15H477V25H401Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8FE6FA",
+       "opacity": 0
+      },
+      {
+       "offset": 0.5,
+       "color": "#C9F6FF",
+       "opacity": 0.35
+      },
+      {
+       "offset": 1,
+       "color": "#8FE6FA",
+       "opacity": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M394 20H482"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 100
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 95,
+     "blur": 8
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "stream",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M485.8 80a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM525.8 80a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM565.8 80a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM605.8 80a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM645.8 80a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM685.8 80a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM725.8 80a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM485.8 110a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM525.8 110a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM565.8 110a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM605.8 110a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM645.8 110a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM685.8 110a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM725.8 110a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM485.8 140a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM525.8 140a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM565.8 140a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM605.8 140a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM645.8 140a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM685.8 140a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0ZM725.8 140a4.2 4.2 0 1 0 8.4 0a4.2 4.2 0 1 0 -8.4 0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#38D6F5"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M487.9 80a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM527.9 80a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM567.9 80a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM607.9 80a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM647.9 80a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM687.9 80a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM727.9 80a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM487.9 110a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM527.9 110a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM567.9 110a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM607.9 110a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM647.9 110a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM687.9 110a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM727.9 110a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM487.9 140a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM527.9 140a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM567.9 140a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM607.9 140a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM647.9 140a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM687.9 140a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0ZM727.9 140a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-contract-gate-glass": {
+   "layer": "glass",
+   "description": "Five faint currents of light from the left, a slab of glass with its side and top and a schema etched in it, the three lanes out and the landing bar."
+  },
+  "prop-contract-gate-returns": {
+   "layer": "returns",
+   "description": "Four dots sent back off the glass on short arcs with arrowheads, pink and amber."
+  },
+  "prop-contract-gate-scan": {
+   "layer": "scan",
+   "description": "A bright line of light across the glass with a soft band round it, at the top of its run."
+  },
+  "prop-contract-gate-stream": {
+   "layer": "stream",
+   "description": "Identical cyan dots in three even lanes, seven to a lane, evenly spaced."
+  }
+ }
+}

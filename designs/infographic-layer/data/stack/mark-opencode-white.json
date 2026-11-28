@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-opencode-white",
+  "description": "OpenCode: its mark drawn white, for a dark ground.",
+  "original": "daf77769f2edb9d37bfdc4916391a5d9ad0c47df67adfbd58cd405b73fe5dac7.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

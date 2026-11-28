@@ -38,6 +38,12 @@ const PROPS = {
   'prop-neon-shield-lock': { glyph: 'shield-lock', about: 'a padlock in a shield: a control that holds', faces: { shield: [[0], 'The shield.'], lock: [[1, 2], 'The padlock: its body and shackle.'] }, tones: ['teal'] },
   'prop-neon-layers': { glyph: 'app-layers', about: 'three stacked plates: a managed estate of capabilities', faces: { top: [[0], 'The top plate.'], stack: [[1, 2], 'The two plates under it.'] }, tones: ['cyan'] },
   'prop-neon-globe': { glyph: 'app-globe', about: 'a globe with its equator and a meridian: anywhere', faces: { rim: [[0, 1], 'The globe and its equator.'], meridian: [[2], 'The meridian.'] }, tones: ['cyan'] },
+  'prop-neon-checklist': { glyph: 'app-checklist', about: 'three lines each ticked: rules written down once', faces: { lines: [[0], 'The three lines.'], ticks: [[1], 'The three ticks beside them.'] }, tones: ['cyan', 'white'] },
+  'prop-neon-braces': { glyph: 'braces', about: 'curly braces round three fields: a JSON document under its contract', faces: { left: [[0], 'The opening brace.'], right: [[1], 'The closing brace.'], fields: [[2], 'The three fields between them.'] }, tones: ['white', 'cyan', 'violet'] },
+  'prop-neon-cog': { glyph: 'cog', about: 'an eight-toothed cog round its hub: one engine', faces: { teeth: [[0], 'The toothed wheel.'], hub: [[1], 'The hub.'] }, tones: ['white'] },
+  'prop-neon-rig': { glyph: 'rig-arm', about: 'an arm jointed at its shoulder and elbow on a base: a rig of joints', faces: { base: [[0, 1], 'The base and the shoulder joint.'], upper: [[2, 3], 'The upper arm and the elbow joint.'], forearm: [[4], 'The forearm and its grip.'] }, tones: ['white'] },
+  'prop-neon-clock': { glyph: 'app-clock', about: 'a clock face and its hands: one clock', faces: { rim: [[0], 'The clock face.'], hands: [[1], 'The two hands.'] }, tones: ['white'] },
+  'prop-neon-eye': { glyph: 'app-eye', about: 'an open eye and its pupil: seeing it work', faces: { lid: [[0], 'The eye\'s outline.'], pupil: [[1], 'The pupil.'] }, tones: ['cyan'] },
 };
 
 const n2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;

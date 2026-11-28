@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * The night shift's three people as SolidCraft recipes: sculpted, anatomically proportioned figures in real workwear, one body per segment of the
- * rig that carries them (designs/scene-layer/scripts/motorworks-objects.mjs, the people block), modelled where each stands at home in the type's frame
+ * rig that carries them (designs/scene-layer/data/objects/motorworks-people.json, a recipe: each joint carries the bodies whose names begin with its
+ * prefix, Torso- on the torso, Left-hand- on the left forearm), modelled where each stands at home in the type's frame
  * (millimetres: the type's metres x 1000, y up, front +z). A body is a loft through sections (ellipses where the surface must be smooth, polygons where
  * it is small or flat) so the body plan is data: this file holds the proportions, the workwear and the details, and writes the recipes.
  *
@@ -39,9 +40,12 @@ const PEOPLE = {
 };
 
 /** Bodies drawn through fewer sections than their data lists: a loft costs about a thousand vertices a section, so a body keeps only as many as its shape needs. */
+/** Bodies under cloth or hair, or small and dark, drawn through polygon sections of 48 sides: smooth at viewing size, a third of a smooth section's vertices. */
+const KIND = { 'Head-hair': 'p48', 'Head-bun': 'p48', 'Head-cap-crown': 'p48', 'Head-cap-peak': 'p32', 'Head-cap-brim': 'p32', 'Pelvis-hips': 'p48', 'leg-boot-foot': 'p48', 'leg-boot-shaft': 'p48', 'Head-beard-chin': 'p48' };
+
 const THIN = {
-  'Head-hair': 5, 'Head-bun': 4, 'Head-cap-crown': 3, 'Head-cap-peak': 2, 'Head-cap-brim': 3, 'Head-beard-chin': 4, 'Head-ear-Left': 3, 'Head-ear-Right': 3, 'Torso-zip-tape': 3, 'Torso-placket': 3,
-  'Torso-body': [0, 2, 3, 4, 5, 6], 'leg-trouser': [0, 1, 3, 4, 6, 7], 'leg-boot-shaft': 2, 'leg-boot-foot': [0, 1, 3, 4], 'arm-sleeve': [0, 1, 2, 3, 5, 6], 'forearm-sleeve': [0, 1, 2, 4],
+  'Head-hair': 5, 'Head-bun': 3, 'Head-cap-crown': 4, 'Head-cap-peak': 2, 'Head-cap-brim': 3, 'Head-beard-chin': 4, 'Head-ear-Left': 3, 'Head-ear-Right': 3, 'Torso-zip-tape': 3, 'Torso-placket': 3,
+  'Torso-body': [0, 2, 3, 4, 5, 6], 'leg-trouser': [0, 1, 3, 4, 6, 7], 'leg-boot-shaft': 2, 'leg-boot-foot': [0, 2, 4], 'arm-sleeve': [0, 1, 2, 3, 5, 6], 'forearm-sleeve': [0, 2, 4],
   'Torso-collar-Left': 3, 'Torso-collar-Right': 3,
 };
 
@@ -116,7 +120,7 @@ function personRecipe(id, o) {
    * @param {string} name @param {'x'|'y'|'z'} axis @param {number[][]} secs @param {string} look @param {{kind?:string, rad?:number, hole?:number}} [w]
    */
   function loft(name, axis, secs, look, w = {}) {
-    const kind = w.kind ?? 'e', thin = THIN[name] ?? THIN[name.replace(/^(Left|Right)-/, '')];
+    const kind = w.kind ?? KIND[name] ?? KIND[name.replace(/^(Left|Right)-/, '')] ?? 'e', thin = THIN[name] ?? THIN[name.replace(/^(Left|Right)-/, '')];
     if (Array.isArray(thin)) secs = thin.filter((i) => i < secs.length).map((i) => secs[i]);
     else if (thin && secs.length > thin) secs = Array.from({ length: thin }, (_, i) => secs[Math.round((i * (secs.length - 1)) / (thin - 1))]);
     const names = secs.map((s) => section(axis, s[0], kind, [s[1], s[2]], [s[3], s[4]], w.rad ?? 0.004, w.hole ? [s[3] * w.hole, s[4] * w.hole] : undefined));

@@ -1,0 +1,124 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-neon-cog",
+ "description": "A neon line icon of an eight-toothed cog round its hub: one engine (the poster glyph cog), in white light, each tone at the same spot.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-neon-cog",
+    "width": 120,
+    "height": 120,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "white-teeth",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M89.64 53.16L100.4 54.32L100.4 65.68L89.64 66.84A30.4 30.4 0 0 1 85.8 76.12L92.6 84.56L84.56 92.6L76.12 85.8A30.4 30.4 0 0 1 66.84 89.64L65.68 100.4L54.32 100.4L53.16 89.64A30.4 30.4 0 0 1 43.88 85.8L35.44 92.6L27.4 84.56L34.24 76.12A30.4 30.4 0 0 1 30.4 66.84L19.6 65.68L19.6 54.32L30.4 53.16A30.4 30.4 0 0 1 34.24 43.88L27.4 35.44L35.44 27.4L43.88 34.24A30.4 30.4 0 0 1 53.16 30.4L54.32 19.6L65.68 19.6L66.84 30.4A30.4 30.4 0 0 1 76.12 34.24L84.56 27.4L92.6 35.44L85.8 43.88A30.4 30.4 0 0 1 89.64 53.16Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#EEF3FB"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#A9C2E6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "white-hub",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 46.8,
+    "y": 46.8,
+    "width": 26.4,
+    "height": 26.4
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#EEF3FB"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#A9C2E6",
+     "opacity": 85,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-neon-cog-white-teeth": {
+   "layer": "white-teeth",
+   "description": "The toothed wheel, in white neon light."
+  },
+  "prop-neon-cog-white-hub": {
+   "layer": "white-hub",
+   "description": "The hub, in white neon light."
+  }
+ }
+}

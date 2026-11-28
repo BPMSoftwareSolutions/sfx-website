@@ -1,0 +1,12 @@
+{
+  "$schema": "../../contracts/recipe.draft.schema.json",
+  "id": "mark-gemini-cli",
+  "description": "Gemini CLI: its mark, for Gemini CLI, drawn from its vector (jsDelivr).",
+  "original": "a1484efe3e410a5199a3317323cf87da93f0ff43367e5ef809b2591d5f3ee16d.svg",
+  "document": {
+    "width": 512,
+    "height": 512,
+    "background": "transparent"
+  },
+  "ops": []
+}

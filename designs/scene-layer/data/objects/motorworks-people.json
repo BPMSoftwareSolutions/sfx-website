@@ -1,0 +1,194 @@
+{
+ "$schema": "../../contracts/recipes.draft.schema.json",
+ "about": "The night shift's people at Great Lakes Motorworks (after the cut-outs winding-technician, rotor-rigger and thermal-technician), on the walking engineer's body plan (data/objects/approval-studio.json), each with run, walk, talk and point. Each is sculpted in SolidCraft (designs/craft-suite/scripts/people-recipes.mjs writes solidcraft-mw-<person>): a body for every segment, named by the joint that carries it, drawn here as solid parts on that joint.",
+ "precision": { "at": 4, "size": 4, "rotate": 4, "step": 4 },
+ "pieces": {
+  "motorworks-people-build": {
+   "says": "Where a person's joints stand, from their height h (the body plan is drawn for 1.65 m) and the scale of their head: hip, waist, shoulder, neck and elbow heights, the wrist's, and the crown of the head.",
+   "takes": { "h": 1.65, "head-scale": 1 },
+   "let": {
+    "k": "={h} / 1.65",
+    "shoulder": "=1.267 * {k}",
+    "neck": "=1.4 * {k}",
+    "elbow": "={shoulder} - 0.29 * {k}"
+   },
+   "is": {
+    "hip": "=0.865 * {k}",
+    "waist": "=0.9 * {k}",
+    "shoulder": "@shoulder",
+    "neck": "@neck",
+    "crown": "={neck} + 0.112 * {head-scale} + 0.004",
+    "elbow": "@elbow",
+    "wrist": "={elbow} - 0.26 * {k}"
+   }
+  },
+  "motorworks-people-solid": {
+   "says": "The bodies of a person's SolidCraft model whose names begin with the words given, drawn where they stand at home (a millimetre of the model is a thousandth of a metre); nothing when none do.",
+   "takes": { "recipe": "solidcraft-mw-winding-technician", "named": ["Pelvis-"] },
+   "is": [{ "mesh": "solid", "solid": "@recipe", "bodies": { "named": "@named" }, "at": [0, 0, 0], "size": [0.001, 0.001, 0.001] }]
+  },
+  "motorworks-people-figure": {
+   "says": "The common body plan's joints, each after its parent: two legs, a torso, a head with a mouth, two arms with forearms, each carrying the bodies of the person's model named for it. hw is half the hips' width, sw the shoulders'; wrist 1 when the right hand and what it holds ride a wrist joint of their own.",
+   "takes": { "recipe": "solidcraft-mw-winding-technician", "h": 1.65, "hw": 0.08, "sw": 0.2, "head-fwd": 0, "head-scale": 1, "wrist": 0 },
+   "let": { "b": { "piece": "motorworks-people-build", "with": { "h": "@h", "head-scale": "@head-scale" } } },
+   "is": [
+    { "id": "left-leg", "label": "Left leg", "type": "revolute", "axis": "-x", "at": ["@hw", "@b-hip", 0], "min": -30, "max": 30, "home": 0,
+     "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Left-leg-"] } }] },
+    { "id": "right-leg", "label": "Right leg", "type": "revolute", "axis": "-x", "at": ["=-{hw}", "@b-hip", 0], "min": -30, "max": 30, "home": 0,
+     "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Right-leg-"] } }] },
+    { "id": "body", "label": "Torso", "type": "revolute", "axis": "-x", "at": [0, "@b-waist", 0], "min": -30, "max": 30, "home": 0,
+     "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Torso-"] } }] },
+    { "id": "head", "label": "Head", "type": "revolute", "axis": "x", "at": [0, "@b-neck", "@head-fwd"], "min": -35, "max": 40, "parent": "body", "home": 0,
+     "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Head-"] } }] },
+    { "id": "mouth", "label": "Mouth", "type": "prismatic", "axis": "-y", "at": [0, "={b-crown} - 0.062 * {head-scale}", "=0.1 * {head-scale} + 0.003"], "min": 0, "max": 0.015, "parent": "head", "home": 0,
+     "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Mouth-"] } }] },
+    { "id": "left-arm", "label": "Left arm", "type": "revolute", "axis": "-x", "at": ["@sw", "@b-shoulder", 0], "min": -20, "max": 180, "parent": "body", "home": 0,
+     "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Left-arm-"] } }] },
+    { "id": "right-arm", "label": "Right arm", "type": "revolute", "axis": "-x", "at": ["=-{sw}", "@b-shoulder", 0], "min": -20, "max": 180, "parent": "body", "home": 0,
+     "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Right-arm-"] } }] },
+    { "id": "left-forearm", "label": "Left forearm", "type": "revolute", "axis": "-x", "at": ["@sw", "@b-elbow", 0], "min": -5, "max": 150, "parent": "left-arm", "home": 0,
+     "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Left-forearm-", "Left-hand-"] } }] },
+    { "id": "right-forearm", "label": "Right forearm", "type": "revolute", "axis": "-x", "at": ["=-{sw}", "@b-elbow", 0], "min": -5, "max": 150, "parent": "right-arm", "home": 0,
+     "parts": [{ "when": "={wrist}",
+      "do": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Right-forearm-", "Tool-"] } }],
+      "else": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Right-forearm-", "Tool-", "Right-hand-"] } }] }] }
+   ]
+  },
+  "motorworks-people-actions": {
+   "says": "Every person's actions: the run given, and walk, talk and point on the joints of the body plan (carry 1: the right arm holds something and keeps still as they walk).",
+   "takes": { "run": null, "carry": 0 },
+   "is": {
+    "run": "@run",
+    "walk": { "label": "Walk", "seconds": 1.2, "ease": "smooth", "keys": [
+     { "at": 0, "joints": { "left-leg": 22, "right-leg": -22, "left-arm": -12, "right-arm": "=if({carry}, 8, 12)", "left-forearm": 6, "right-forearm": "=if({carry}, 0, 14)" } },
+     { "at": 0.25, "joints": { "left-leg": 0, "right-leg": 0, "left-arm": 0, "right-arm": "=if({carry}, 8, 0)", "left-forearm": 12 } },
+     { "at": 0.5, "joints": { "left-leg": -22, "right-leg": 22, "left-arm": 12, "right-arm": "=if({carry}, 8, -12)", "left-forearm": 14, "right-forearm": "=if({carry}, 0, 6)" } },
+     { "at": 0.75, "joints": { "left-leg": 0, "right-leg": 0, "left-arm": 0, "right-arm": "=if({carry}, 8, 0)", "right-forearm": "=if({carry}, 0, 12)" } },
+     { "at": 1, "joints": { "left-leg": 22, "right-leg": -22, "left-arm": -12, "right-arm": "=if({carry}, 8, 12)", "left-forearm": 6, "right-forearm": "=if({carry}, 0, 14)" } }
+    ] },
+    "talk": { "label": "Speak", "seconds": 2.4, "ease": "smooth", "keys": [
+     { "at": 0, "joints": { "mouth": 0, "head": 0, "left-arm": 0, "left-forearm": 0 } },
+     { "at": 0.1, "joints": { "mouth": 0.014, "head": 3 } }, { "at": 0.2, "joints": { "mouth": 0.004 } },
+     { "at": 0.3, "joints": { "mouth": 0.013, "head": -2, "left-arm": 18, "left-forearm": 40 } }, { "at": 0.4, "joints": { "mouth": 0.003 } },
+     { "at": 0.5, "joints": { "mouth": 0.015, "head": 4 } }, { "at": 0.6, "joints": { "mouth": 0.004, "left-arm": 14, "left-forearm": 55 } },
+     { "at": 0.7, "joints": { "mouth": 0.012, "head": -1 } }, { "at": 0.8, "joints": { "mouth": 0.003 } },
+     { "at": 0.9, "joints": { "mouth": 0.013, "head": 2 } },
+     { "at": 1, "joints": { "mouth": 0, "head": 0, "left-arm": 0, "left-forearm": 0 } }
+    ] },
+    "point": { "label": "Point ahead", "seconds": 3, "ease": "smooth", "keys": [
+     { "at": 0, "joints": { "body": 0, "head": 0, "left-arm": 0, "left-forearm": 0 } },
+     { "at": 0.25, "joints": { "body": -3, "head": 4, "left-arm": 82, "left-forearm": 8 } },
+     { "at": 0.75, "joints": { "body": -3, "head": 4, "left-arm": 82, "left-forearm": 8 } },
+     { "at": 1, "joints": { "body": 0, "head": 0, "left-arm": 0, "left-forearm": 0 } }
+    ] }
+   }
+  }
+ },
+ "types": {
+  "mw-winding-technician": {
+   "let": { "recipe": "solidcraft-mw-winding-technician", "h": 1.68 },
+   "label": "Winding technician",
+   "meaning": "A woman in navy coveralls with a reflective chest band, safety glasses and a bun, in white gloves, lacing a coil with a hand tool (after the cut-out winding-technician).",
+   "labelHeight": "={h} + 0.14",
+   "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Pelvis-"] } }],
+   "rig": {
+    "joints": [{ "piece": "motorworks-people-figure", "with": { "recipe": "@recipe", "h": "@h", "hw": 0.082, "sw": 0.185, "head-fwd": 0.012, "head-scale": 0.95 } }],
+    "actions": {
+     "piece": "motorworks-people-actions",
+     "with": {
+      "carry": 0,
+      "run": { "label": "Laces a coil, then stands back", "seconds": 6, "ease": "smooth", "keys": [
+       { "at": 0, "joints": { "body": 0, "head": 0, "left-arm": 0, "right-arm": 0, "left-forearm": 0, "right-forearm": 0, "left-leg": 0, "right-leg": 0 } },
+       { "at": 0.18, "joints": { "body": -9, "head": 10, "left-arm": 52, "right-arm": 56, "left-forearm": 44, "right-forearm": 52, "left-leg": 7, "right-leg": -5 } },
+       { "each": { "i": { "count": 8 } }, "let": { "a": "={i} % 2 == 0" }, "do": [
+        { "at": "=round((0.26 + {i} * 0.07) * 1000) / 1000", "joints": { "right-forearm": "=if({a}, 40, 56)", "right-arm": "=if({a}, 60, 54)", "left-forearm": "=if({a}, 50, 40)", "left-arm": "=if({a}, 50, 56)", "head": "=if({a}, 12, 8)", "body": "=if({a}, -10, -8)" } }
+       ] },
+       { "at": 0.9, "joints": { "body": -2, "head": 2, "left-arm": 14, "right-arm": 14, "left-forearm": 12, "right-forearm": 14, "left-leg": -6, "right-leg": 5 } },
+       { "at": 1, "joints": { "body": 0, "head": 0, "left-arm": 0, "right-arm": 0, "left-forearm": 0, "right-forearm": 0, "left-leg": 0, "right-leg": 0 } }
+      ] }
+     }
+    }
+   }
+  },
+  "mw-rotor-rigger": {
+   "let": { "recipe": "solidcraft-mw-rotor-rigger", "h": 1.8 },
+   "label": "Rotor rigger",
+   "meaning": "A broad, bearded rigger in a dark cap, glasses, a navy work shirt and trousers and white gloves, reaching up to steady a rotor hanging from the crane (after the cut-out rotor-rigger).",
+   "labelHeight": "={h} + 0.14",
+   "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Pelvis-"] } }],
+   "rig": {
+    "joints": [{ "piece": "motorworks-people-figure", "with": { "recipe": "@recipe", "h": "@h", "hw": 0.108, "sw": 0.245, "head-fwd": 0.04, "head-scale": 1.02 } }],
+    "actions": {
+     "piece": "motorworks-people-actions",
+     "with": {
+      "carry": 0,
+      "run": { "label": "Steadies a load, then steps back", "seconds": 6.5, "ease": "smooth", "keys": [
+       { "at": 0, "joints": { "left-arm": 0, "right-arm": 0, "left-forearm": 0, "right-forearm": 0, "body": 0, "head": 0, "left-leg": 0, "right-leg": 0 } },
+       { "at": 0.1, "joints": { "left-arm": 60, "right-arm": 60, "left-forearm": 40, "right-forearm": 40, "body": -4, "head": -8, "left-leg": 6, "right-leg": -4 } },
+       { "at": 0.24, "joints": { "left-arm": 152, "right-arm": 148, "left-forearm": 14, "right-forearm": 16, "body": -3, "head": -24, "left-leg": 0, "right-leg": 0 } },
+       { "at": 0.36, "joints": { "left-arm": 158, "right-arm": 154, "left-forearm": 10, "right-forearm": 12 } },
+       { "at": 0.44, "joints": { "left-arm": 150, "right-arm": 156, "left-forearm": 18, "right-forearm": 8, "body": -2 } },
+       { "at": 0.52, "joints": { "left-arm": 156, "right-arm": 150, "left-forearm": 8, "right-forearm": 18 } },
+       { "at": 0.6, "joints": { "left-arm": 153, "right-arm": 152, "left-forearm": 12, "right-forearm": 12 } },
+       { "at": 0.68, "joints": { "left-arm": 154, "right-arm": 152, "left-forearm": 12, "right-forearm": 12, "head": -22, "body": -3 } },
+       { "at": 0.82, "joints": { "left-arm": 30, "right-arm": 30, "left-forearm": 20, "right-forearm": 20, "body": 0, "head": -4, "left-leg": -13, "right-leg": 8 } },
+       { "at": 0.92, "joints": { "left-arm": 6, "right-arm": 6, "left-forearm": 4, "right-forearm": 4, "head": 0, "left-leg": -4, "right-leg": 2 } },
+       { "at": 1, "joints": { "left-arm": 0, "right-arm": 0, "left-forearm": 0, "right-forearm": 0, "body": 0, "head": 0, "left-leg": 0, "right-leg": 0 } }
+      ] }
+     }
+    }
+   }
+  },
+  "mw-thermal-technician": {
+   "let": {
+    "recipe": "solidcraft-mw-thermal-technician",
+    "h": 1.78,
+    "sw": 0.235,
+    "b": { "piece": "motorworks-people-build", "with": { "h": "@h", "head-scale": 1.0 } },
+    "x": "=-{sw}",
+    "wy": "@b-wrist",
+    "grip": "={wy} - 0.065 + 0.14",
+    "sz": "=0.03 - 0.125 - 0.001",
+    "sy": "={grip} + 0.012",
+    "szz": "={sz} - 0.0145"
+   },
+   "label": "Thermal technician",
+   "meaning": "A technician in navy coveralls with reflective sleeve and leg bands, a dark cap and glasses, aiming a handheld thermal imager whose screen shows heat (after the cut-out thermal-technician).",
+   "labelHeight": "={h} + 0.14",
+   "parts": [{ "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Pelvis-"] } }],
+   "rig": {
+    "joints": [
+     { "piece": "motorworks-people-figure", "with": { "recipe": "@recipe", "h": "@h", "hw": 0.1, "sw": "@sw", "head-fwd": 0.005, "head-scale": 1.0, "wrist": 1 } },
+     { "id": "right-wrist", "label": "Right wrist", "type": "revolute", "axis": "-x", "at": ["@x", "@wy", 0], "min": -160, "max": 30, "parent": "right-forearm", "home": 0, "parts": [
+      { "piece": "motorworks-people-solid", "with": { "recipe": "@recipe", "named": ["Right-hand-", "Imager-"] } },
+      { "mesh": "box", "at": ["@x", "={grip} + 0.012", "={sz} - 0.011"], "size": [0.082, 0.064, 0.004], "color": "dark", "finish": "gloss" }
+     ] },
+     { "id": "heat", "label": "The screen lights up hot", "type": "light", "min": 0, "max": 1, "parent": "right-wrist", "home": 0, "parts": [
+      { "mesh": "box", "at": ["@x", "@sy", "@szz"], "size": [0.078, 0.06, 0.002], "color": { "mix": ["blue", "violet", 0.5] }, "glow": 0.7 },
+      { "mesh": "sphere", "at": ["={x} - 0.004", "={sy} - 0.002", "={szz} - 0.002"], "size": [0.032, 0.026, 0.002], "color": "orchid", "glow": 0.9 },
+      { "mesh": "sphere", "at": ["={x} - 0.004", "={sy} - 0.002", "={szz} - 0.0035"], "size": [0.024, 0.02, 0.002], "color": "stop", "glow": 1 },
+      { "mesh": "sphere", "at": ["={x} - 0.004", "={sy} - 0.001", "={szz} - 0.005"], "size": [0.015, 0.012, 0.002], "color": "warn", "glow": 1 },
+      { "mesh": "sphere", "at": ["={x} - 0.004", "@sy", "={szz} - 0.0065"], "size": [0.007, 0.006, 0.002], "color": "gold", "glow": 1 },
+      { "mesh": "box", "at": ["={x} + 0.03", "={sy} + 0.02", "={szz} - 0.002"], "size": [0.006, 0.006, 0.002], "color": "ok", "glow": 1 }
+     ] }
+    ],
+    "actions": {
+     "piece": "motorworks-people-actions",
+     "with": {
+      "carry": 1,
+      "run": { "label": "Aims the imager, reads the heat", "seconds": 5.5, "ease": "smooth", "keys": [
+       { "at": 0, "joints": { "right-arm": 0, "right-forearm": 0, "right-wrist": 0, "heat": 0, "body": 0, "head": 0, "left-arm": 0, "left-leg": 0, "right-leg": 0 } },
+       { "at": 0.24, "joints": { "right-arm": 52, "right-forearm": 86, "right-wrist": -126, "body": -3, "head": 6, "left-arm": 12, "left-leg": 4, "right-leg": -3 } },
+       { "at": 0.36, "joints": { "heat": 0 } },
+       { "at": 0.5, "joints": { "heat": 1, "right-wrist": -124, "head": 4 } },
+       { "at": 0.62, "joints": { "right-arm": 54, "right-wrist": -128 } },
+       { "at": 0.76, "joints": { "right-arm": 52, "right-wrist": -125, "heat": 1 } },
+       { "at": 0.84, "joints": { "heat": 0, "head": 2 } },
+       { "at": 1, "joints": { "right-arm": 0, "right-forearm": 0, "right-wrist": 0, "body": 0, "head": 0, "left-arm": 0, "left-leg": 0, "right-leg": 0 } }
+      ] }
+     }
+    }
+   }
+  }
+ }
+}

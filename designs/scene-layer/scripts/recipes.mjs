@@ -27,6 +27,8 @@
  *   - precision: the places each kind of number a part is written with keeps (at, size, rotate, the step of a repeat); absent: as computed. A part
  *     may keep its own (`"precision": { "rotate": "exact" }`), through every move.
  *   - an each may carry running totals ({ running: { x: { from, add } } }): each copy sees the total before it, then adds its own.
+ *   - a solid part may name its bodies by the words they begin with ({ "bodies": { "named": ["Torso-"] } }): those of its retained model that do, in
+ *     the model's order, read where the layer reads models (scripts/solids.mjs); no part when none do.
  * An object is a node only when every member it has is one of that node's, so data whose names match a node's (an action called point) stays data.
  * A turn adds its angle to a part's own turn about that axis, which is exact for a turn about z, for one about y where the part has no turn about z,
  * and for one about x where it turns about nothing else.
@@ -49,7 +51,7 @@ const ROOT = path.resolve(HERE, '..', '..', '..');
 const { evaluate, truthy } = await import(pathToFileURL(path.join(ROOT, 'src/lib/workspace/math.js')).href);
 
 /** @typedef {Record<string, any>} Scope */
-/** @typedef {{ precision: Record<string, number>, pieces: Record<string, any>, dresses: Record<string, any>, paths: Record<string, any[]> }} Context */
+/** @typedef {{ precision: Record<string, number>, pieces: Record<string, any>, dresses: Record<string, any>, paths: Record<string, any[]>, bodiesOf?: (solid: string) => string[] }} Context */
 
 /** The names every recipe can use. */
 const BUILT_IN = /** @type {Scope} */ (Object.assign(Object.create(null), { pi: Math.PI }));
@@ -166,6 +168,7 @@ function list(arr, S, C, where) {
   arr.forEach((item, i) => {
     const at = `${where}/${i}`;
     if (typeof item === 'string' && item.startsWith('@')) { const v = resolve(item, S, C, at); if (Array.isArray(v)) out.push(...v); else out.push(v); return; }
+    if (item && item.mesh === 'solid' && item.bodies && typeof item.bodies === 'object' && !Array.isArray(item.bodies)) { out.push(...namedBodies(item, S, C, at)); return; }
     const kind = kindOf(item);
     if (kind === 'piece') { const r = piece(item, S, C, at); if (Array.isArray(r)) out.push(...r); else out.push(r); return; }
     if (!kind || !LISTED.has(kind)) { out.push(resolve(item, S, C, at)); return; }
@@ -178,6 +181,20 @@ function list(arr, S, C, where) {
     else out.push(...move(item, S, C, at));
   });
   return out;
+}
+
+/**
+ * A solid part that draws those of its model's bodies whose names begin with any of the words it names (`"bodies": { "named": ["Torso-"] }`), in the
+ * model's own order, as the layer reads them from the retained model; nothing when none do (a joint that carries no body of a person's model).
+ * @param {any} item @param {Scope} S @param {Context} C @param {string} where
+ */
+function namedBodies(item, S, C, where) {
+  const { bodies, ...rest } = item;
+  const part = members(rest, S, C, where), named = resolve(bodies.named, S, C, `${where}/bodies/named`);
+  if (!C.bodiesOf) throw new Error(`${where}: no models are read here, so bodies cannot be named by their words`);
+  if (!Array.isArray(named) || named.some((w) => typeof w !== 'string')) throw new Error(`${where}: bodies are named by a list of words`);
+  const chosen = C.bodiesOf(String(part.solid)).filter((b) => named.some((w) => b.startsWith(w)));
+  return chosen.length ? [held({ ...part, bodies: chosen }, C, where)] : [];
 }
 
 /** Named values, in order, each able to name those before it. @param {Record<string, any>} lets @param {Scope} S @param {Context} C @param {string} where */
@@ -508,10 +525,10 @@ function typeOf(t, S, C, where) {
 /**
  * Every type the recipes write, put together, with the file each is in and what could not be: a piece or a dress is named once across the files, a
  * type once, and a type that cannot be put together is said with where in it and left out.
- * @param {{ doc: any, file: string }[]} docs
+ * @param {{ doc: any, file: string }[]} docs @param {{ bodiesOf?: (solid: string) => string[] }} [given] the bodies of a retained model, in its order (scripts/solids.mjs modelOf)
  * @returns {{ types: Record<string, any>, sourceOf: Record<string, string>, found: string[] }}
  */
-export function expandRecipes(docs) {
+export function expandRecipes(docs, given = {}) {
   /** @type {string[]} */
   const found = [];
   /** @type {Record<string, any>} */
@@ -528,7 +545,7 @@ export function expandRecipes(docs) {
   }
   for (const { doc, file } of docs) {
     /** @type {Context} */
-    const C = { precision: doc.precision ?? {}, pieces, dresses, paths: {} };
+    const C = { precision: doc.precision ?? {}, pieces, dresses, paths: {}, bodiesOf: given.bodiesOf };
     let S;
     try {
       S = doc.let ? named(doc.let, child(BUILT_IN), C, file) : child(BUILT_IN);
@@ -585,7 +602,7 @@ async function main() {
   /** @type {string[]} */
   const against = [];
   for (let f = take('--against'); f; f = take('--against')) against.push(path.resolve(f));
-  const { holdRecipes, holdType } = await import('./layer.mjs');
+  const { holdRecipes, holdType, bodiesOfModel } = await import('./layer.mjs');
   /** @type {string[]} */
   let found = [];
   /** @type {{ doc: any, file: string }[]} */
@@ -602,7 +619,7 @@ async function main() {
       found.push(`${file}: not JSON: ${/** @type {Error} */ (e).message}`);
     }
   }
-  const { types, sourceOf, found: put } = expandRecipes(docs);
+  const { types, sourceOf, found: put } = expandRecipes(docs, { bodiesOf: bodiesOfModel() });
   found.push(...put);
   for (const [id, t] of Object.entries(types)) found.push(...holdType(t, `${sourceOf[id]} ${id}`));
   // With --file, only what is found in the files named (by name) is said, so makers writing other files at once do not hear each other's.
