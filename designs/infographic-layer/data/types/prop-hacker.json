@@ -1,0 +1,113 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-hacker",
+ "kind": "mark",
+ "label": "Prop: a hooded intruder whose eyes ignite",
+ "meaning": "An intruder: a hooded figure with glowing eyes, standing for an attacker, adversary or hostile actor; its run ignites the eyes with a flicker as the figure leans in. Its art is data/crafted/prop-hacker.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "figure",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "eyes",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "figure",
+   "joint": "lean",
+   "image": {
+    "face": "figure",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "eyes",
+   "joint": "ignite",
+   "image": {
+    "face": "eyes",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "lean",
+    "label": "The figure leans in",
+    "type": "scale",
+    "at": [
+     "w * 0.5",
+     "h * 0.65"
+    ],
+    "min": 1,
+    "max": 1.05,
+    "home": 1
+   },
+   {
+    "id": "ignite",
+    "label": "The eyes ignite",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1,
+    "parent": "lean"
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Intrudes: eyes ignite, the figure leans in",
+    "seconds": 1.8,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "lean": 1,
+       "ignite": 0
+      }
+     },
+     {
+      "at": 0.25,
+      "joints": {
+       "lean": 1,
+       "ignite": 0.9
+      }
+     },
+     {
+      "at": 0.35,
+      "joints": {
+       "lean": 1.02,
+       "ignite": 0.3
+      }
+     },
+     {
+      "at": 0.5,
+      "joints": {
+       "lean": 1.04,
+       "ignite": 1
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "lean": 1.05,
+       "ignite": 0.8
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "lean": 1,
+       "ignite": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

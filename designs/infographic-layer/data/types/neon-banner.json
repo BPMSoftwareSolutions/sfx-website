@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-banner",
+  "kind": "mark",
+  "label": "Neon footer banner",
+  "meaning": "A neon poster's closing line: its words in widely tracked capitals from the left of its box, over a streak of light that runs violet, cyan and orange and fades out at both ends. The streak flares as a flow reaches it.",
+  "layer": "labels",
+  "vars": {"tone": "neon.ink"},
+  "defaults": {"tone": "soft"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "words", "text": {"face": "label", "at": [0, 38], "size": "$neon.type.banner.size", "weight": "$neon.type.banner.weight", "color": "$neon.ink.{tone}", "separator": " ", "gap": 12, "tracking": 12, "upper": true}},
+    {"id": "streak-glow", "joint": "flare", "rect": {"grow": ["0 - w * 0.2", -62, "0 - w * 0.2", "68 - h"]}, "fill": "@neon-banner", "opacity": 0.8, "filter": "soft-glow"},
+    {"id": "streak", "rect": {"grow": ["0 - w * 0.2", -64, "0 - w * 0.2", "67 - h"]}, "fill": "@neon-banner"}
+  ],
+  "rig": {
+    "joints": [{"id": "flare", "label": "The streak flares", "type": "light", "min": 0.3, "max": 1, "home": 0.6}],
+    "actions": {"run": {"label": "The streak flares", "seconds": 1.6, "keys": [{"at": 0, "joints": {"flare": 0.6}}, {"at": 0.35, "joints": {"flare": 1}}, {"at": 1, "joints": {"flare": 0.6}}]}}
+  }
+}

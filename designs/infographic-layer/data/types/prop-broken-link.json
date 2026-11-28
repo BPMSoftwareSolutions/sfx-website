@@ -1,0 +1,147 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-broken-link",
+ "kind": "mark",
+ "label": "Prop: a chain link that breaks apart",
+ "meaning": "Two chain halves with a red cut stand for a relationship, dependency or access that breaks; its run starts the halves touching, springs them apart and pops the cut in. Its art is data/crafted/prop-broken-link.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "left",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "right",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "cut",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "left",
+   "joint": "l",
+   "image": {
+    "face": "left",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "right",
+   "joint": "r",
+   "image": {
+    "face": "right",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "cut",
+   "joint": "flash",
+   "image": {
+    "face": "cut",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "l",
+    "label": "The left half slides",
+    "type": "prismatic",
+    "axis": "x",
+    "min": -3,
+    "max": 20,
+    "home": 0
+   },
+   {
+    "id": "r",
+    "label": "The right half slides",
+    "type": "prismatic",
+    "axis": "-x",
+    "min": -3,
+    "max": 20,
+    "home": 0
+   },
+   {
+    "id": "pop",
+    "label": "The cut pops",
+    "type": "scale",
+    "at": [
+     "w * 0.5",
+     "h * 0.75"
+    ],
+    "min": 0.2,
+    "max": 1.4,
+    "home": 1
+   },
+   {
+    "id": "flash",
+    "label": "The cut flashes",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1,
+    "parent": "pop"
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Breaks: the halves part and the cut pops in",
+    "seconds": 2,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "l": 10,
+       "r": 10,
+       "pop": 0.2,
+       "flash": 0
+      }
+     },
+     {
+      "at": 0.25,
+      "joints": {
+       "l": 10,
+       "r": 10,
+       "pop": 0.2,
+       "flash": 0
+      }
+     },
+     {
+      "at": 0.5,
+      "joints": {
+       "l": -3,
+       "r": -3,
+       "pop": 1.4,
+       "flash": 1
+      }
+     },
+     {
+      "at": 0.75,
+      "joints": {
+       "l": 0,
+       "r": 0,
+       "pop": 1,
+       "flash": 0.6
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "l": 0,
+       "r": 0,
+       "pop": 1,
+       "flash": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

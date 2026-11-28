@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-wire-cyan",
+  "kind": "link",
+  "label": "Neon wire, cyan",
+  "meaning": "A line of cyan light on a neon poster that carries one source into what it feeds, its corners rounded, an arrowhead at its tip and a soft glow along it.",
+  "layer": "links",
+  "parts": [
+    {"id": "glow", "route": {"r": 26, "back": 10}, "fill": "none", "stroke": "$neon.tones.cyan.glow", "width": 7, "opacity": 0.45, "cap": "round", "join": "round", "filter": "edge-glow"},
+    {"id": "line", "route": {"r": 26, "back": 10}, "fill": "none", "stroke": "$neon.tones.cyan.light", "width": 2.6, "cap": "round", "join": "round"},
+    {"id": "head", "head": {"length": 15, "width": 15, "notch": 4}, "fill": "$neon.tones.cyan.light", "stroke": "$neon.tones.cyan.light", "width": 1, "join": "round"}
+  ]
+}

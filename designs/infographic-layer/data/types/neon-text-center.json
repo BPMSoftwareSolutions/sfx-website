@@ -1,0 +1,95 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-text-center",
+  "kind": "mark",
+  "label": "Neon poster words, centred",
+  "meaning": "Words on a dark neon poster, centred in their box (the statement in a panel): style (neon.type) and tone (neon.ink) as neon-text. They glow as a flow reaches them.",
+  "layer": "labels",
+  "vars": {
+    "style": "neon.type",
+    "tone": "neon.ink"
+  },
+  "defaults": {
+    "style": "body",
+    "tone": "soft"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "glow",
+      "joint": "light",
+      "text": {
+        "face": "label",
+        "at": [
+          "w / 2",
+          "h / 2 + $neon.type.{style}.size * 0.35"
+        ],
+        "size": "$neon.type.{style}.size",
+        "weight": "$neon.type.{style}.weight",
+        "lineHeight": "$neon.type.{style}.leading",
+        "color": "$neon.ink.{tone}",
+        "anchor": "middle"
+      },
+      "filter": "soft-glow"
+    },
+    {
+      "id": "copy",
+      "text": {
+        "face": "label",
+        "at": [
+          "w / 2",
+          "h / 2 + $neon.type.{style}.size * 0.35"
+        ],
+        "size": "$neon.type.{style}.size",
+        "weight": "$neon.type.{style}.weight",
+        "lineHeight": "$neon.type.{style}.leading",
+        "color": "$neon.ink.{tone}",
+        "anchor": "middle"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "The words glow",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Glows as the flow reaches it",
+        "seconds": 1.2,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

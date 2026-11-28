@@ -1,0 +1,111 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-earth-horizon",
+  "kind": "mark",
+  "label": "Prop: Earth's limb at sunrise under an arc",
+  "meaning": "Earth seen from orbit at night with a bright dawn line on its limb, and a thin arc above it; each layer optional, so the arc can stand alone. Its run brightens the dawn and lights the arc.",
+  "layer": "header",
+  "faces": [
+    {
+      "id": "earth",
+      "holds": "artwork"
+    },
+    {
+      "id": "dawn",
+      "holds": "artwork"
+    },
+    {
+      "id": "arc",
+      "holds": "artwork"
+    }
+  ],
+  "parts": [
+    {
+      "id": "earth",
+      "joint": "still",
+      "image": {
+        "face": "earth",
+        "fit": "fill"
+      },
+      "when": "earth"
+    },
+    {
+      "id": "dawn",
+      "joint": "sunrise",
+      "image": {
+        "face": "dawn",
+        "fit": "fill"
+      },
+      "when": "dawn"
+    },
+    {
+      "id": "arc",
+      "joint": "span",
+      "image": {
+        "face": "arc",
+        "fit": "fill"
+      },
+      "when": "arc"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The Earth holds",
+        "type": "light",
+        "min": 0.8,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "sunrise",
+        "label": "The dawn brightens",
+        "type": "light",
+        "min": 0.4,
+        "max": 1,
+        "home": 0.7
+      },
+      {
+        "id": "span",
+        "label": "The arc glows",
+        "type": "light",
+        "min": 0.3,
+        "max": 1,
+        "home": 0.6
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Sunrise: the dawn line brightens and the arc glows",
+        "seconds": 2,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "sunrise": 0.7,
+              "span": 0.6
+            }
+          },
+          {
+            "at": 0.5,
+            "joints": {
+              "still": 1,
+              "sunrise": 1,
+              "span": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "sunrise": 0.7,
+              "span": 0.6
+            }
+          }
+        ]
+      }
+    }
+  }
+}

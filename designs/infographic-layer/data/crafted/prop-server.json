@@ -1,0 +1,373 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-server",
+ "description": "A server rack unit in light steel lines with soft white glow: three slots, each with a bar and two lamps.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-server",
+    "width": 100,
+    "height": 110,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "rack",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M24 12 H76 Q86 12 86 22 V90 Q86 100 76 100 H24 Q14 100 14 90 V22 Q14 12 24 12 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9D1E2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FFFFFF",
+     "opacity": 45,
+     "blur": 8
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M26 20 H74 Q78 20 78 24 V38 Q78 42 74 42 H26 Q22 42 22 38 V24 Q22 20 26 20 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#7482A0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 31 H52"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9D1E2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FFFFFF",
+     "opacity": 40,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M26 46 H74 Q78 46 78 50 V64 Q78 68 74 68 H26 Q22 68 22 64 V50 Q22 46 26 46 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#7482A0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 57 H52"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9D1E2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FFFFFF",
+     "opacity": 40,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M26 72 H74 Q78 72 78 76 V90 Q78 94 74 94 H26 Q22 94 22 90 V76 Q22 72 26 72 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#7482A0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M30 83 H52"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9D1E2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FFFFFF",
+     "opacity": 40,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "lamps",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M59.4 31 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M67.4 31 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z "
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FFFFFF",
+     "opacity": 70,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M59.4 57 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M67.4 57 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z "
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FFFFFF",
+     "opacity": 70,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M59.4 83 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z M67.4 83 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 Z "
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FFFFFF",
+     "opacity": 70,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-server-rack": {
+   "layer": "rack",
+   "description": "The rack: three slots with their bars."
+  },
+  "prop-server-lamps": {
+   "layer": "lamps",
+   "description": "The six lamp dots."
+  }
+ }
+}

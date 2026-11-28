@@ -1,0 +1,410 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-agent-tile",
+ "description": "A neon tile for an AI agent: dark glass edged in violet, holding a friendly robot head with antenna, ears and a blinking pair of eyes.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-agent-tile",
+    "width": 160,
+    "height": 160,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "frame",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 22,
+    "y": 22,
+    "width": 116,
+    "height": 116,
+    "radius": 22
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 60,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 27,
+    "y": 27,
+    "width": 106,
+    "height": 106,
+    "radius": 18
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.75
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 22
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "icon",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 54,
+    "y": 68,
+    "width": 52,
+    "height": 40,
+    "radius": 12
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 4,
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M80 68 V57"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 75.5,
+    "y": 47.5,
+    "width": 9,
+    "height": 9
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.5
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M49 82 V94 M111 82 V94"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 4.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 97 Q80 103 90 97"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "eyes",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 63.5,
+    "y": 79.5,
+    "width": 9,
+    "height": 9
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.5
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 87.5,
+    "y": 79.5,
+    "width": 9,
+    "height": 9
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.5
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-agent-tile-frame": {
+   "layer": "frame",
+   "description": "The tile: dark glass edged in violet light."
+  },
+  "prop-agent-tile-icon": {
+   "layer": "icon",
+   "description": "The robot head: rounded head, antenna with ball, ear nubs and smile, in violet light."
+  },
+  "prop-agent-tile-eyes": {
+   "layer": "eyes",
+   "description": "The two round eyes alone, so they can blink."
+  }
+ }
+}

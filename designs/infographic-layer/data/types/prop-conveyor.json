@@ -1,0 +1,81 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-conveyor",
+  "kind": "mark",
+  "label": "Prop: a conveyor belt carrying four boxes",
+  "meaning": "A conveyor belt carrying goods, the flow of physical work; its run acts out the boxes riding the belt by one box spacing so the loop reads as continuous. Its art is data/crafted/prop-conveyor.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "belt",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "boxes",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "belt",
+      "joint": "still",
+      "image": {
+        "face": "belt",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "boxes",
+      "joint": "ride",
+      "image": {
+        "face": "boxes",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The belt frame stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "ride",
+        "label": "The boxes ride the belt",
+        "type": "prismatic",
+        "axis": "x",
+        "min": -66,
+        "max": 0,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "The boxes ride the belt by one box spacing",
+        "seconds": 2,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "ride": -66
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "ride": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-planet",
+  "kind": "mark",
+  "label": "Prop: a red planet with a glowing rim and orbit",
+  "meaning": "A rust-red planet lit from one side with a warm limb glow and a thin orbit line, standing for a world, a platform or a destination; its run acts out the rim breathing and the orbit glowing brighter. Its art is data/crafted/prop-planet.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "body",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "rim",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "orbit",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "body",
+      "joint": "lit",
+      "image": {
+        "face": "body",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "rim",
+      "joint": "breathe",
+      "image": {
+        "face": "rim",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "orbit",
+      "joint": "trace",
+      "image": {
+        "face": "orbit",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "lit",
+        "label": "The planet stays lit",
+        "type": "light",
+        "min": 0.8,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "breathe",
+        "label": "The rim breathes",
+        "type": "light",
+        "min": 0.45,
+        "max": 1,
+        "home": 0.8
+      },
+      {
+        "id": "trace",
+        "label": "The orbit glows",
+        "type": "light",
+        "min": 0.4,
+        "max": 1,
+        "home": 0.6
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Breathes: the rim swells and fades while the orbit flares",
+        "seconds": 2.4,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "lit": 1,
+              "breathe": 0.8,
+              "trace": 0.6
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "lit": 1,
+              "breathe": 1,
+              "trace": 0.7
+            }
+          },
+          {
+            "at": 0.5,
+            "joints": {
+              "lit": 1,
+              "breathe": 0.5,
+              "trace": 1
+            }
+          },
+          {
+            "at": 0.75,
+            "joints": {
+              "lit": 1,
+              "breathe": 1,
+              "trace": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "lit": 1,
+              "breathe": 0.8,
+              "trace": 0.6
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-world-map",
+ "kind": "mark",
+ "label": "Prop: a faint dotted world map with red dots that pulse",
+ "meaning": "A dotted world map: the continents as a quiet grid of dots, a backdrop for anything global; a few red dots mark where something is happening and pulse in its run. Its art is data/crafted/prop-world-map.json.",
+ "layer": "header",
+ "faces": [
+  {
+   "id": "map",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "glint",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "map",
+   "joint": "still",
+   "image": {
+    "face": "map",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "glint",
+   "joint": "pulse",
+   "image": {
+    "face": "glint",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "still",
+    "label": "The map",
+    "type": "light",
+    "min": 0.5,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "pulse",
+    "label": "The red dots pulse",
+    "type": "light",
+    "min": 0.2,
+    "max": 1,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Pulses: the red dots swell and fade once",
+    "seconds": 1.4,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "still": 1,
+       "pulse": 1
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "still": 1,
+       "pulse": 0.2
+      }
+     },
+     {
+      "at": 0.65,
+      "joints": {
+       "still": 1,
+       "pulse": 1
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "still": 1,
+       "pulse": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

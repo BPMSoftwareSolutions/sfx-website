@@ -1,0 +1,2402 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-ai-chip",
+ "description": "A glowing isometric AI chip cube of dark violet glass with a brain on its left face, circuit marks on its right face, a faint grid on top, and circuit traces leaving it down to four feet and out to both sides.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-ai-chip",
+    "width": 260,
+    "height": 230,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "glow",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M18 85A112 112 0 1 0 242 85A112 112 0 1 0 18 85Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "radial",
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#8B5CF6",
+       "opacity": 55
+      },
+      {
+       "offset": 0.5,
+       "color": "#8B5CF6",
+       "opacity": 18
+      },
+      {
+       "offset": 1,
+       "color": "#8B5CF6",
+       "opacity": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 100
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M130 20L185 47L185 113L130 140L75 113L75 47Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#8B5CF6"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 14
+    }
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "body",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M75 47L130 74L130 140L75 113Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#241650"
+      },
+      {
+       "offset": 1,
+       "color": "#0C0A26"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M130 74L185 47L185 113L130 140Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -120,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#241650"
+      },
+      {
+       "offset": 1,
+       "color": "#0C0A26"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M130 20L185 47L130 74L75 47Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#3A2A7A"
+      },
+      {
+       "offset": 1,
+       "color": "#17103A"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 80,
+     "blur": 8
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M84.17 42.5L139.17 69.5"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M175.83 42.5L120.83 69.5"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M93.33 38L148.33 65"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M166.67 38L111.67 65"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M102.5 33.5L157.5 60.5"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M157.5 33.5L102.5 60.5"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M111.67 29L166.67 56"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M148.33 29L93.33 56"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M120.83 24.5L175.83 51.5"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M139.17 24.5L84.17 51.5"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 35
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M102.5 73.95C97 65.92 88.2 64.16 87.1 72.85C81.6 72.74 81.6 83.3 87.1 90.01C86 98.7 92.6 108.6 99.2 109.26C101.4 115.64 104.7 117.29 106.9 114.43C113.5 119.05 119 115.2 117.9 105.41C123.4 104.2 123.4 93.64 117.9 88.25C116.8 78.46 108 71.42 102.5 73.95Z M102.5 73.95L102.5 110.91 M102.5 83.19C98.1 80.99 94.8 83.3 94.8 87.26 M102.5 95.07C106.9 97.27 111.3 96.83 111.3 91.55 M102.5 101.67C98.1 99.47 93.7 95.95 91.5 90.89 M102.5 91.11C105.8 92.76 109.1 98.37 109.1 103.65 M94.8 76.7C97 81.76 99.2 82.86 102.5 83.19 M110.2 84.4C108 87.26 105.8 87.48 102.5 83.19"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 95,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M102.5 73.95L102.5 110.91"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M139.9 78.29L139.9 125.81"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 50
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M139.9 80.93L142.65 79.55"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M139.9 90.17L144.85 87.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M139.9 99.41L147.05 95.83"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M139.9 108.65L142.65 107.28"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M139.9 117.89L144.85 115.41"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M138.1 74.33A1.8 1.8 0 1 0 141.70000000000002 74.33A1.8 1.8 0 1 0 138.1 74.33Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M150.9 72.79L150.9 120.31"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 50
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M150.9 75.43L155.85 72.95"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M150.9 84.67L158.05 81.09"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M150.9 93.91L153.65 92.53"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M150.9 103.15L155.85 100.68"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M150.9 112.39L158.05 108.81"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M149.1 68.83A1.8 1.8 0 1 0 152.70000000000002 68.83A1.8 1.8 0 1 0 149.1 68.83Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M161.9 67.29L161.9 114.81"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 50
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M161.9 69.93L169.05 66.36"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M161.9 79.17L164.65 77.8"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M161.9 88.41L166.85 85.94"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M161.9 97.65L169.05 94.08"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M161.9 106.89L164.65 105.51"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M160.1 63.33A1.8 1.8 0 1 0 163.70000000000002 63.33A1.8 1.8 0 1 0 160.1 63.33Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M172.9 61.79L172.9 109.31"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 50
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M172.9 64.43L175.65 63.05"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M172.9 73.67L177.85 71.2"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M172.9 82.91L180.05 79.33"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M172.9 92.15L175.65 90.78"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M172.9 101.39L177.85 98.91"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M171.1 57.83A1.8 1.8 0 1 0 174.70000000000002 57.83A1.8 1.8 0 1 0 171.1 57.83Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M135.5 130.65L179.5 108.65"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M130 74L130 140"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M75 47L75 113M185 47L185 113"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 70
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "traces",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M108 127V160H40V211"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M122 136V178H100V211"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M138 136V178H160V211"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M152 127V160H220V211"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M75 82H44V70H10"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M185 82H216V70H250"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M36.4 211A3.6 3.6 0 1 0 43.6 211A3.6 3.6 0 1 0 36.4 211Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M96.4 211A3.6 3.6 0 1 0 103.6 211A3.6 3.6 0 1 0 96.4 211Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M156.4 211A3.6 3.6 0 1 0 163.6 211A3.6 3.6 0 1 0 156.4 211Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M216.4 211A3.6 3.6 0 1 0 223.6 211A3.6 3.6 0 1 0 216.4 211Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M6.4 70A3.6 3.6 0 1 0 13.6 70A3.6 3.6 0 1 0 6.4 70Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M246.4 70A3.6 3.6 0 1 0 253.6 70A3.6 3.6 0 1 0 246.4 70Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M41.8 82A2.2 2.2 0 1 0 46.2 82A2.2 2.2 0 1 0 41.8 82Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0C0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M213.8 82A2.2 2.2 0 1 0 218.2 82A2.2 2.2 0 1 0 213.8 82Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0C0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M97.8 178A2.2 2.2 0 1 0 102.2 178A2.2 2.2 0 1 0 97.8 178Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0C0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M157.8 178A2.2 2.2 0 1 0 162.2 178A2.2 2.2 0 1 0 157.8 178Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0C0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M37.8 160A2.2 2.2 0 1 0 42.2 160A2.2 2.2 0 1 0 37.8 160Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0C0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M217.8 160A2.2 2.2 0 1 0 222.2 160A2.2 2.2 0 1 0 217.8 160Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0C0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 100,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-ai-chip-glow": {
+   "layer": "glow",
+   "description": "A soft violet bloom around the cube."
+  },
+  "prop-ai-chip-body": {
+   "layer": "body",
+   "description": "The cube: dark violet glass, neon edges, brain, circuit face and top grid."
+  },
+  "prop-ai-chip-traces": {
+   "layer": "traces",
+   "description": "Circuit traces and pads: four feet below, one trace out of each side."
+  }
+ }
+}

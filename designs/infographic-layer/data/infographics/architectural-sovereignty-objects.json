@@ -1,0 +1,1524 @@
+{
+ "$schema": "../../contracts/infographic.draft.schema.json",
+ "id": "architectural-sovereignty-objects",
+ "title": "Architectural sovereignty is becoming an enterprise requirement: its objects",
+ "about": "Every object architectural-sovereignty places, each standing alone as the prop it is, with the art the poster binds to it, playing its own run in turn.",
+ "source": {
+  "description": "Written by scripts/kit.mjs from architectural-sovereignty: its props, each in its own cell at its document's proportions.",
+  "from": "designs/infographic-layer/data/infographics/architectural-sovereignty.json"
+ },
+ "look": "sovereignty-poster",
+ "canvas": {
+  "size": [
+   2228,
+   2540
+  ]
+ },
+ "opening": false,
+ "things": [
+  {
+   "id": "kit-title",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    40,
+    2100,
+    130
+   ],
+   "label": "Architectural sovereignty is becoming an enterprise requirement: its objects",
+   "vars": {
+    "style": "heading",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "kit-about",
+   "role": "header",
+   "object": "neon-text",
+   "box": [
+    64,
+    168,
+    2100,
+    60
+   ],
+   "label": "Each object is a VectorCraft prop of its own, placed on any poster by a box. 25 objects; pick one to watch it act.",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "starfield",
+   "role": "node",
+   "object": "prop-starfield",
+   "box": [
+    178.4,
+    330,
+    191.2,
+    240
+   ],
+   "label": "a starfield backdrop",
+   "artwork": {
+    "space": {
+     "asset": "prop-starfield-space"
+    },
+    "twinkle": {
+     "asset": "prop-starfield-twinkle"
+    }
+   }
+  },
+  {
+   "id": "starfield-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    590,
+    400,
+    50
+   ],
+   "label": "Starfield",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "starfield-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    640,
+    400,
+    46
+   ],
+   "label": "prop-starfield",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "planet",
+   "role": "node",
+   "object": "prop-planet",
+   "box": [
+    574,
+    330,
+    240,
+    240
+   ],
+   "label": "a red planet with a glowing rim and orbit",
+   "artwork": {
+    "body": {
+     "asset": "prop-planet-body"
+    },
+    "rim": {
+     "asset": "prop-planet-rim"
+    },
+    "orbit": {
+     "asset": "prop-planet-orbit"
+    }
+   }
+  },
+  {
+   "id": "planet-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    590,
+    400,
+    50
+   ],
+   "label": "Planet",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "planet-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    640,
+    400,
+    46
+   ],
+   "label": "prop-planet",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "satellite",
+   "role": "node",
+   "object": "prop-satellite",
+   "box": [
+    1018,
+    386,
+    192,
+    128
+   ],
+   "label": "a satellite with solar wings and a light trail",
+   "artwork": {
+    "craft": {
+     "asset": "prop-satellite-craft"
+    },
+    "trail": {
+     "asset": "prop-satellite-trail"
+    }
+   }
+  },
+  {
+   "id": "satellite-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    590,
+    400,
+    50
+   ],
+   "label": "Satellite",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "satellite-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    640,
+    400,
+    46
+   ],
+   "label": "prop-satellite",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "code-tile",
+   "role": "node",
+   "object": "prop-code-tile",
+   "box": [
+    1414,
+    330,
+    240,
+    240
+   ],
+   "label": "a cyan tile with a code mark",
+   "artwork": {
+    "frame": {
+     "asset": "prop-code-tile-frame"
+    },
+    "icon": {
+     "asset": "prop-code-tile-icon"
+    }
+   }
+  },
+  {
+   "id": "code-tile-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    590,
+    400,
+    50
+   ],
+   "label": "Code tile",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "code-tile-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    640,
+    400,
+    46
+   ],
+   "label": "prop-code-tile",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "agent-tile",
+   "role": "node",
+   "object": "prop-agent-tile",
+   "box": [
+    1834,
+    330,
+    240,
+    240
+   ],
+   "label": "a violet tile with a friendly robot",
+   "artwork": {
+    "frame": {
+     "asset": "prop-agent-tile-frame"
+    },
+    "icon": {
+     "asset": "prop-agent-tile-icon"
+    },
+    "eyes": {
+     "asset": "prop-agent-tile-eyes"
+    }
+   }
+  },
+  {
+   "id": "agent-tile-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    590,
+    400,
+    50
+   ],
+   "label": "Agent tile",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "agent-tile-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    640,
+    400,
+    46
+   ],
+   "label": "prop-agent-tile",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "arm-tile",
+   "role": "node",
+   "object": "prop-arm-tile",
+   "box": [
+    154,
+    770,
+    240,
+    240
+   ],
+   "label": "a teal tile with a robot arm",
+   "artwork": {
+    "frame": {
+     "asset": "prop-arm-tile-frame"
+    },
+    "icon": {
+     "asset": "prop-arm-tile-icon"
+    }
+   }
+  },
+  {
+   "id": "arm-tile-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1030,
+    400,
+    50
+   ],
+   "label": "Arm tile",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "arm-tile-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1080,
+    400,
+    46
+   ],
+   "label": "prop-arm-tile",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "churn-tile",
+   "role": "node",
+   "object": "prop-churn-tile",
+   "box": [
+    574,
+    770,
+    240,
+    240
+   ],
+   "label": "an orange tile with refresh arrows",
+   "artwork": {
+    "frame": {
+     "asset": "prop-churn-tile-frame"
+    },
+    "icon": {
+     "asset": "prop-churn-tile-icon"
+    }
+   }
+  },
+  {
+   "id": "churn-tile-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1030,
+    400,
+    50
+   ],
+   "label": "Churn tile",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "churn-tile-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1080,
+    400,
+    46
+   ],
+   "label": "prop-churn-tile",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "shield-check",
+   "role": "node",
+   "object": "prop-shield-check",
+   "box": [
+    1002,
+    770,
+    224,
+    240
+   ],
+   "label": "a cyan shield with a check",
+   "artwork": {
+    "shield": {
+     "asset": "prop-shield-check-shield"
+    },
+    "check": {
+     "asset": "prop-shield-check-check"
+    }
+   }
+  },
+  {
+   "id": "shield-check-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1030,
+    400,
+    50
+   ],
+   "label": "Shield check",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "shield-check-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1080,
+    400,
+    46
+   ],
+   "label": "prop-shield-check",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "brain",
+   "role": "node",
+   "object": "prop-brain",
+   "box": [
+    1422,
+    778,
+    224,
+    224
+   ],
+   "label": "a neon brain whose circuit nodes light",
+   "artwork": {
+    "brain": {
+     "asset": "prop-brain-brain"
+    },
+    "nodes": {
+     "asset": "prop-brain-nodes"
+    }
+   }
+  },
+  {
+   "id": "brain-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1030,
+    400,
+    50
+   ],
+   "label": "Brain",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "brain-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1080,
+    400,
+    46
+   ],
+   "label": "prop-brain",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "layers",
+   "role": "node",
+   "object": "prop-layers",
+   "box": [
+    1842,
+    778,
+    224,
+    224
+   ],
+   "label": "stacked plates whose top plate is swapped",
+   "artwork": {
+    "ring": {
+     "asset": "prop-layers-ring"
+    },
+    "top": {
+     "asset": "prop-layers-violet-top"
+    },
+    "stack": {
+     "asset": "prop-layers-violet-stack"
+    }
+   }
+  },
+  {
+   "id": "layers-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1030,
+    400,
+    50
+   ],
+   "label": "Layers",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "layers-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1080,
+    400,
+    46
+   ],
+   "label": "prop-layers · 2 tones",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "gear-shield",
+   "role": "node",
+   "object": "prop-gear-shield",
+   "box": [
+    162,
+    1218,
+    224,
+    224
+   ],
+   "label": "a shield with a turning gear",
+   "artwork": {
+    "shield": {
+     "asset": "prop-gear-shield-shield"
+    },
+    "gear": {
+     "asset": "prop-gear-shield-gear"
+    }
+   }
+  },
+  {
+   "id": "gear-shield-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1470,
+    400,
+    50
+   ],
+   "label": "Gear shield",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "gear-shield-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1520,
+    400,
+    46
+   ],
+   "label": "prop-gear-shield",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "globe",
+   "role": "node",
+   "object": "prop-globe",
+   "box": [
+    582,
+    1218,
+    224,
+    224
+   ],
+   "label": "a wireframe globe sending a wave",
+   "artwork": {
+    "globe": {
+     "asset": "prop-globe-orange"
+    },
+    "wave": {
+     "asset": "prop-globe-wave"
+    }
+   }
+  },
+  {
+   "id": "globe-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1470,
+    400,
+    50
+   ],
+   "label": "Globe",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "globe-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1520,
+    400,
+    46
+   ],
+   "label": "prop-globe · 2 tones",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "earth-horizon",
+   "role": "node",
+   "object": "prop-earth-horizon",
+   "box": [
+    964,
+    1241.8,
+    300,
+    176.5
+   ],
+   "label": "Earth's limb at sunrise under an arc",
+   "artwork": {
+    "earth": {
+     "asset": "prop-earth-horizon-earth"
+    },
+    "dawn": {
+     "asset": "prop-earth-horizon-dawn"
+    }
+   }
+  },
+  {
+   "id": "earth-horizon-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1470,
+    400,
+    50
+   ],
+   "label": "Earth horizon",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "earth-horizon-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1520,
+    400,
+    46
+   ],
+   "label": "prop-earth-horizon",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "medallion",
+   "role": "node",
+   "object": "prop-medallion",
+   "box": [
+    1414,
+    1210,
+    240,
+    240
+   ],
+   "label": "a neon medallion that flares",
+   "artwork": {
+    "ring": {
+     "asset": "prop-medallion-cyan"
+    }
+   }
+  },
+  {
+   "id": "medallion-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1470,
+    400,
+    50
+   ],
+   "label": "Medallion",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "medallion-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1520,
+    400,
+    46
+   ],
+   "label": "prop-medallion · 4 tones",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "broken-link",
+   "role": "node",
+   "object": "prop-broken-link",
+   "box": [
+    1842,
+    1258,
+    224,
+    144
+   ],
+   "label": "a chain link that breaks apart",
+   "artwork": {
+    "left": {
+     "asset": "prop-broken-link-left"
+    },
+    "right": {
+     "asset": "prop-broken-link-right"
+    },
+    "cut": {
+     "asset": "prop-broken-link-cut"
+    }
+   }
+  },
+  {
+   "id": "broken-link-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1470,
+    400,
+    50
+   ],
+   "label": "Broken link",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "broken-link-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1520,
+    400,
+    46
+   ],
+   "label": "prop-broken-link",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "cube",
+   "role": "node",
+   "object": "prop-cube",
+   "box": [
+    178,
+    1674,
+    192,
+    192
+   ],
+   "label": "an isometric neon cube",
+   "artwork": {
+    "cube": {
+     "asset": "prop-cube-violet"
+    }
+   }
+  },
+  {
+   "id": "cube-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1910,
+    400,
+    50
+   ],
+   "label": "Cube",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "cube-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    1960,
+    400,
+    46
+   ],
+   "label": "prop-cube · 2 tones",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "flask",
+   "role": "node",
+   "object": "prop-flask",
+   "box": [
+    614,
+    1690,
+    160,
+    160
+   ],
+   "label": "a laboratory flask with glowing liquid",
+   "artwork": {
+    "glass": {
+     "asset": "prop-flask-glass"
+    },
+    "liquid": {
+     "asset": "prop-flask-liquid"
+    }
+   }
+  },
+  {
+   "id": "flask-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1910,
+    400,
+    50
+   ],
+   "label": "Flask",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "flask-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    1960,
+    400,
+    46
+   ],
+   "label": "prop-flask",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "ai-chip",
+   "role": "node",
+   "object": "prop-ai-chip",
+   "box": [
+    978.3,
+    1650,
+    271.3,
+    240
+   ],
+   "label": "a glowing AI chip cube with circuit traces",
+   "artwork": {
+    "glow": {
+     "asset": "prop-ai-chip-glow"
+    },
+    "body": {
+     "asset": "prop-ai-chip-body"
+    },
+    "traces": {
+     "asset": "prop-ai-chip-traces"
+    }
+   }
+  },
+  {
+   "id": "ai-chip-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1910,
+    400,
+    50
+   ],
+   "label": "AI chip",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "ai-chip-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    1960,
+    400,
+    46
+   ],
+   "label": "prop-ai-chip",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "robot-arm",
+   "role": "node",
+   "object": "prop-robot-arm",
+   "box": [
+    1444,
+    1650,
+    180,
+    240
+   ],
+   "label": "an industrial robot arm",
+   "artwork": {
+    "base": {
+     "asset": "prop-robot-arm-base"
+    },
+    "lower": {
+     "asset": "prop-robot-arm-lower"
+    },
+    "upper": {
+     "asset": "prop-robot-arm-upper"
+    }
+   }
+  },
+  {
+   "id": "robot-arm-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1910,
+    400,
+    50
+   ],
+   "label": "Robot arm",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "robot-arm-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    1960,
+    400,
+    46
+   ],
+   "label": "prop-robot-arm",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "conveyor",
+   "role": "node",
+   "object": "prop-conveyor",
+   "box": [
+    1804,
+    1710,
+    300,
+    120
+   ],
+   "label": "a conveyor belt carrying four boxes",
+   "artwork": {
+    "belt": {
+     "asset": "prop-conveyor-belt"
+    },
+    "boxes": {
+     "asset": "prop-conveyor-boxes"
+    }
+   }
+  },
+  {
+   "id": "conveyor-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1910,
+    400,
+    50
+   ],
+   "label": "Conveyor",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "conveyor-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    1960,
+    400,
+    46
+   ],
+   "label": "prop-conveyor",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "world-map",
+   "role": "node",
+   "object": "prop-world-map",
+   "box": [
+    124,
+    2121.8,
+    300,
+    176.5
+   ],
+   "label": "a faint dotted world map with red dots that pulse",
+   "artwork": {
+    "map": {
+     "asset": "prop-world-map-map"
+    },
+    "glint": {
+     "asset": "prop-world-map-glint"
+    }
+   }
+  },
+  {
+   "id": "world-map-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    2350,
+    400,
+    50
+   ],
+   "label": "World map",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "world-map-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    74,
+    2400,
+    400,
+    46
+   ],
+   "label": "prop-world-map",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "terminal",
+   "role": "node",
+   "object": "prop-terminal",
+   "box": [
+    598,
+    2130,
+    192,
+    160
+   ],
+   "label": "a neon terminal with a prompt and a blinking cursor",
+   "artwork": {
+    "frame": {
+     "asset": "prop-terminal-frame"
+    },
+    "prompt": {
+     "asset": "prop-terminal-prompt"
+    },
+    "cursor": {
+     "asset": "prop-terminal-cursor"
+    }
+   }
+  },
+  {
+   "id": "terminal-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    2350,
+    400,
+    50
+   ],
+   "label": "Terminal",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "terminal-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    494,
+    2400,
+    400,
+    46
+   ],
+   "label": "prop-terminal",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "warning",
+   "role": "node",
+   "object": "prop-warning",
+   "box": [
+    1018,
+    2122,
+    192,
+    176
+   ],
+   "label": "a neon warning triangle that shakes and flashes",
+   "artwork": {
+    "triangle": {
+     "asset": "prop-warning-triangle"
+    },
+    "mark": {
+     "asset": "prop-warning-mark"
+    }
+   }
+  },
+  {
+   "id": "warning-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    2350,
+    400,
+    50
+   ],
+   "label": "Warning",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "warning-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    914,
+    2400,
+    400,
+    46
+   ],
+   "label": "prop-warning",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "server",
+   "role": "node",
+   "object": "prop-server",
+   "box": [
+    1454,
+    2122,
+    160,
+    176
+   ],
+   "label": "a server rack whose lamps blink as work lands",
+   "artwork": {
+    "rack": {
+     "asset": "prop-server-rack"
+    },
+    "lamps": {
+     "asset": "prop-server-lamps"
+    }
+   }
+  },
+  {
+   "id": "server-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    2350,
+    400,
+    50
+   ],
+   "label": "Server",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "server-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1334,
+    2400,
+    400,
+    46
+   ],
+   "label": "prop-server",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  },
+  {
+   "id": "hacker",
+   "role": "node",
+   "object": "prop-hacker",
+   "box": [
+    1866,
+    2122,
+    176,
+    176
+   ],
+   "label": "a hooded intruder whose eyes ignite",
+   "artwork": {
+    "figure": {
+     "asset": "prop-hacker-figure"
+    },
+    "eyes": {
+     "asset": "prop-hacker-eyes"
+    }
+   }
+  },
+  {
+   "id": "hacker-name",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    2350,
+    400,
+    50
+   ],
+   "label": "Hacker",
+   "vars": {
+    "style": "step",
+    "tone": "white"
+   }
+  },
+  {
+   "id": "hacker-id",
+   "role": "note",
+   "object": "neon-text-center",
+   "box": [
+    1754,
+    2400,
+    400,
+    46
+   ],
+   "label": "prop-hacker",
+   "vars": {
+    "style": "detail",
+    "tone": "muted"
+   }
+  }
+ ],
+ "tracks": [
+  {
+   "act": "starfield",
+   "action": "run",
+   "start": 0,
+   "repeat": "once"
+  },
+  {
+   "act": "planet",
+   "action": "run",
+   "start": 0.9,
+   "repeat": "once"
+  },
+  {
+   "act": "satellite",
+   "action": "run",
+   "start": 1.8,
+   "repeat": "once"
+  },
+  {
+   "act": "code-tile",
+   "action": "run",
+   "start": 2.7,
+   "repeat": "once"
+  },
+  {
+   "act": "agent-tile",
+   "action": "run",
+   "start": 3.6,
+   "repeat": "once"
+  },
+  {
+   "act": "arm-tile",
+   "action": "run",
+   "start": 4.5,
+   "repeat": "once"
+  },
+  {
+   "act": "churn-tile",
+   "action": "run",
+   "start": 5.4,
+   "repeat": "once"
+  },
+  {
+   "act": "shield-check",
+   "action": "run",
+   "start": 6.3,
+   "repeat": "once"
+  },
+  {
+   "act": "brain",
+   "action": "run",
+   "start": 7.2,
+   "repeat": "once"
+  },
+  {
+   "act": "layers",
+   "action": "run",
+   "start": 8.1,
+   "repeat": "once"
+  },
+  {
+   "act": "gear-shield",
+   "action": "run",
+   "start": 9,
+   "repeat": "once"
+  },
+  {
+   "act": "globe",
+   "action": "run",
+   "start": 9.9,
+   "repeat": "once"
+  },
+  {
+   "act": "earth-horizon",
+   "action": "run",
+   "start": 10.8,
+   "repeat": "once"
+  },
+  {
+   "act": "medallion",
+   "action": "run",
+   "start": 11.7,
+   "repeat": "once"
+  },
+  {
+   "act": "broken-link",
+   "action": "run",
+   "start": 12.6,
+   "repeat": "once"
+  },
+  {
+   "act": "cube",
+   "action": "run",
+   "start": 13.5,
+   "repeat": "once"
+  },
+  {
+   "act": "flask",
+   "action": "run",
+   "start": 14.4,
+   "repeat": "once"
+  },
+  {
+   "act": "ai-chip",
+   "action": "run",
+   "start": 15.3,
+   "repeat": "once"
+  },
+  {
+   "act": "robot-arm",
+   "action": "run",
+   "start": 16.2,
+   "repeat": "once"
+  },
+  {
+   "act": "conveyor",
+   "action": "run",
+   "start": 17.1,
+   "repeat": "once"
+  },
+  {
+   "act": "world-map",
+   "action": "run",
+   "start": 18,
+   "repeat": "once"
+  },
+  {
+   "act": "terminal",
+   "action": "run",
+   "start": 18.9,
+   "repeat": "once"
+  },
+  {
+   "act": "warning",
+   "action": "run",
+   "start": 19.8,
+   "repeat": "once"
+  },
+  {
+   "act": "server",
+   "action": "run",
+   "start": 20.7,
+   "repeat": "once"
+  },
+  {
+   "act": "hacker",
+   "action": "run",
+   "start": 21.6,
+   "repeat": "once"
+  }
+ ],
+ "time": {
+  "autoplay": true,
+  "loop": true,
+  "captions": false
+ }
+}

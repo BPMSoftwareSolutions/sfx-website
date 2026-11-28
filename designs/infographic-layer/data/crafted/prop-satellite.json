@@ -1,0 +1,480 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-satellite",
+ "description": "A small white-steel satellite with two blue-grey solar-panel wings, a dish and a faint light trail behind it.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-satellite",
+    "width": 120,
+    "height": 80,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "trail",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 40 L6 62 L8 58 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 160,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#9FC4FF",
+       "opacity": 0
+      },
+      {
+       "offset": 1,
+       "color": "#E8F2FF",
+       "opacity": 85
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#6FA0FF",
+     "opacity": 60,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 40 C40 48 24 56 10 61"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#CFE2FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 80
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#7FA8FF",
+     "opacity": 80,
+     "blur": 3
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "craft",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M74 34 L98 20 L110 26 L86 40 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#4F6FA8"
+      },
+      {
+       "offset": 1,
+       "color": "#22345E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#AFC4E8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M78.8 31.2 L90.8 37.2 M83.6 28.4 L95.6 34.4 M88.4 25.6 L100.4 31.6 M93.2 22.8 L105.2 28.8 M78.1 36.0 L102.1 22.0 M82.0 38.0 L106.0 24.0 "
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#0E1A38"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 80
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M48 42 L28 58 L40 66 L60 50 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#4F6FA8"
+      },
+      {
+       "offset": 1,
+       "color": "#22345E"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#AFC4E8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M43.0 46.0 L55.0 54.0 M38.0 50.0 L50.0 58.0 M33.0 54.0 L45.0 62.0 M52.1 44.7 L32.1 60.7 M56.0 47.4 L36.0 63.4 "
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#0E1A38"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 80
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 37 L78 33 M52 45 L46 49"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9D1E2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M52 38 L66 30 L78 38 L78 46 L64 54 L52 46 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -50,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#F4F7FF"
+      },
+      {
+       "offset": 0.55,
+       "color": "#C9D1E2"
+      },
+      {
+       "offset": 1,
+       "color": "#7482A0"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#2A3350"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M52 38 L64 46 L78 38 M64 46 L64 54"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#7482A0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.7,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M54 41 L63 46.5 L63 52 L54 46.6 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#E4B84A"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 80
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M66 30 L68 22"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9D1E2"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 20 Q68 26 76 19 Q68 17 60 20 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#F4F7FF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#7482A0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 66.9,
+    "y": 17.5,
+    "width": 2.2,
+    "height": 2.2,
+    "rotation": 0
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFFFFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#9FC4FF",
+     "opacity": 80,
+     "blur": 2
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-satellite-craft": {
+   "layer": "craft",
+   "description": "The satellite: body, two gridded solar wings and a dish."
+  },
+  "prop-satellite-trail": {
+   "layer": "trail",
+   "description": "The light trail streaming behind it."
+  }
+ }
+}

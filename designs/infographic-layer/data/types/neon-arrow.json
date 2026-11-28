@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-arrow",
+  "kind": "link",
+  "label": "Neon arrow",
+  "meaning": "A short arrow of pale blue light on a neon poster, from one idea to the next, with a soft glow along it.",
+  "layer": "links",
+  "parts": [
+    {"id": "glow", "route": {"r": 26, "back": 10}, "fill": "none", "stroke": "$neon.tones.sky.glow", "width": 7, "opacity": 0.45, "cap": "round", "join": "round", "filter": "edge-glow"},
+    {"id": "line", "route": {"r": 26, "back": 10}, "fill": "none", "stroke": "$neon.tones.sky.light", "width": 3, "cap": "round", "join": "round"},
+    {"id": "head", "head": {"length": 15, "width": 15, "notch": 4}, "fill": "$neon.tones.sky.light", "stroke": "$neon.tones.sky.light", "width": 1, "join": "round"}
+  ]
+}

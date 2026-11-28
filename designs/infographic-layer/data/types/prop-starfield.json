@@ -1,0 +1,101 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-starfield",
+  "kind": "mark",
+  "label": "Prop: a starfield backdrop",
+  "meaning": "A near-black space backdrop with faint nebula haze and scattered stars, standing for the vast dark a poster sits in; its run acts out the bright stars twinkling. Its art is data/crafted/prop-starfield.json.",
+  "layer": "canvas",
+  "faces": [
+    {
+      "id": "space",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "twinkle",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "space",
+      "joint": "still",
+      "image": {
+        "face": "space",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "twinkle",
+      "joint": "shine",
+      "image": {
+        "face": "twinkle",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The space holds",
+        "type": "light",
+        "min": 0.8,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "shine",
+        "label": "The stars twinkle",
+        "type": "light",
+        "min": 0.25,
+        "max": 1,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Twinkles: the bright stars dim and brighten",
+        "seconds": 2.4,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "shine": 1
+            }
+          },
+          {
+            "at": 0.25,
+            "joints": {
+              "still": 1,
+              "shine": 0.3
+            }
+          },
+          {
+            "at": 0.5,
+            "joints": {
+              "still": 1,
+              "shine": 1
+            }
+          },
+          {
+            "at": 0.75,
+            "joints": {
+              "still": 1,
+              "shine": 0.4
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "shine": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

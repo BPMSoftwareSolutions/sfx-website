@@ -1,0 +1,148 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-agent-tile",
+ "kind": "mark",
+ "label": "Prop: a violet tile with a friendly robot",
+ "meaning": "A rounded dark glass tile edged in violet holding a friendly robot head, standing for an autonomous agent or AI assistant that acts. Its run nods the head on its neck and blinks the eyes. Its art is data/crafted/prop-agent-tile.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "frame",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "icon",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "eyes",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "frame",
+   "joint": "glow",
+   "image": {
+    "face": "frame",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "icon",
+   "joint": "nod",
+   "image": {
+    "face": "icon",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "eyes",
+   "joint": "blink",
+   "image": {
+    "face": "eyes",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The frame lights",
+    "type": "light",
+    "min": 0.55,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "nod",
+    "label": "The head nods",
+    "type": "revolute",
+    "at": [
+     "w * 0.5",
+     "h * 0.68"
+    ],
+    "min": -8,
+    "max": 8,
+    "home": 0
+   },
+   {
+    "id": "blink",
+    "label": "The eyes blink",
+    "type": "light",
+    "parent": "nod",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Acts: the head nods and the eyes blink",
+    "seconds": 1.8,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.55,
+       "nod": 0,
+       "blink": 1
+      }
+     },
+     {
+      "at": 0.2,
+      "joints": {
+       "glow": 1,
+       "nod": 6,
+       "blink": 1
+      }
+     },
+     {
+      "at": 0.4,
+      "joints": {
+       "glow": 1,
+       "nod": -5,
+       "blink": 0
+      }
+     },
+     {
+      "at": 0.5,
+      "joints": {
+       "glow": 1,
+       "nod": -5,
+       "blink": 1
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "glow": 1,
+       "nod": 5,
+       "blink": 0
+      }
+     },
+     {
+      "at": 0.8,
+      "joints": {
+       "glow": 1,
+       "nod": 3,
+       "blink": 1
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "nod": 0,
+       "blink": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

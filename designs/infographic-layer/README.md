@@ -708,6 +708,7 @@ So a card's picture is a lit 3D scene drawn in VectorCraft and acted out by the 
 VECTORCRAFT_CLI=<vectorcraft-cli> node designs/infographic-layer/scripts/crafted.mjs [<id> ...]      make and retain each layer
 VECTORCRAFT_CLI=<vectorcraft-cli> node designs/infographic-layer/scripts/crafted.mjs --check          make each again and compare, writing nothing
 VECTORCRAFT_CLI=<vectorcraft-cli> node designs/infographic-layer/scripts/crafted.mjs <id|draft.json> --preview <dir>
+VECTORCRAFT_CLI=<vectorcraft-cli> node designs/infographic-layer/scripts/crafted.mjs <id|draft.json> --preview <dir> --ground '#050A18'   also the picture over that ground
 ```
 
 The CLI is VectorCraft 0.24.1, which `designs/craft-suite/scripts/install.mjs` puts under `~/.local/artcraft`. A recipe makes the same bytes every time: the document's creation time is fixed.
@@ -912,3 +913,65 @@ The owner, 2026-11-27: “Is there a way that we can programmatically generate t
 - **Seen working:** `look.mjs sre-budget-card <dir> <seconds> --spatial <ms>` beside the same moment in Flat (the arrow strikes the objective, the bolt, the 28-day dial, the cells that are left), light and dark; `--press spatial,wait,tilted,zoom-in` shows the relief from an angle. With `--stand relief`: `jdbc-distributed-effects` at 0.7, 1.08 and 1.6 s (its structure rising and fading in, its links drawn in part-way along their routes, the off-trace cards dimmed), and `change-facility` on its Canary and Correct traces (its gate and status words as printed: "Hold: regression in A1", "Expansion held. Exposure contained.", "Live in all cells. Outcomes held."). `node designs/infographic-layer/scripts/relief.mjs <id> ... [--stand relief] [--brief]` prints every piece (its thing, layer, joint, kind, box and depth), or only how many and how deep, and what the scene layer's checks find.
 
 **Cost:** the page carries nothing more. Its Spatial view asks once for its pieces (`reliefs/<id>.json`, built when asked for: 162 SVGs, 179 KB, for the card; 556 for `change-facility`), draws them six at a time, and keeps each one cut to its outline (at most 37 M pixels drawn before cutting for the card, 49 M for the poster), each set of printed words drawn once.
+
+## Architectural sovereignty: a neon poster whose every object stands alone
+
+The owner, 2026-11-28, with the poster *Architectural sovereignty is becoming an enterprise requirement* (`Architectural Sovereignty.png` at the design's root): “In the infographics layer, let's leverage the craft suite and create an infographic for this poster. We also need each of the objects in this poster to have their own artwork generated so that I can use the objects independently in other posters.”
+
+[Open the poster](http://127.0.0.1:4181/designs/infographic-layer/infographics/architectural-sovereignty) and [its objects](http://127.0.0.1:4181/designs/infographic-layer/infographics/architectural-sovereignty-objects) (the design server, design data). `architectural-sovereignty` is the example recreated as data at twice its size (2228 × 2796, every box the example's position doubled), its words the poster's own. One misspelling is corrected: “Covern the capability” reads “Govern the capability”.
+
+**Every object is a prop of its own.** Each is a VectorCraft recipe (`data/crafted/prop-<name>.json`) whose named layers are its moving parts, and a 2D type (`data/types/prop-<name>.json`) whose `run` acts out what it means. Any poster places one with a box and its layers' assets, as the SRE cards place the prop library's envelope and seal:
+
+| Group | Props | What each acts out |
+|---|---|---|
+| Space | `prop-starfield`, `prop-planet`, `prop-satellite`, `prop-earth-horizon`, `prop-world-map` | the brighter stars twinkle; the planet's lit limb breathes and its orbit glows; the satellite drifts along its arc; dawn brightens on Earth's limb and the arc above it lights (each of its three layers optional, so the arc stands alone); red points pulse on the map |
+| Sources | `prop-code-tile`, `prop-agent-tile`, `prop-arm-tile`, `prop-churn-tile` | the brackets spring; the robot nods and blinks; the arm swings; the churn arrows turn a full circle |
+| Meaning | `prop-shield-check`, `prop-brain`, `prop-layers`, `prop-gear-shield`, `prop-globe`, `prop-cube` | the check pops into the shield; the brain pulses as its circuit nodes light; the top provider plate lifts away and a new one drops into its slot; the gear turns; a wave leaves the globe; the cube lifts and brightens |
+| Signals | `prop-medallion`, `prop-broken-link`, `prop-flask`, `prop-ai-chip`, `prop-robot-arm`, `prop-conveyor` | the medallion's rim flares; the chain's halves spring apart as the red cut pops; the flask's liquid glows; the chip's glow pulses and its traces light; the arm reaches down, grips and lifts (its upper arm jointed to its lower); the boxes ride the belt one slot |
+| Threats | `prop-terminal`, `prop-warning`, `prop-server`, `prop-hacker` | the cursor blinks and the prompt sends; the triangle shakes and its mark flashes; the lamps blink as work lands; the intruder's eyes ignite |
+
+An object needed in more than one colour is drawn once per tone at the same spot, a layer each, and the poster binds the one it wants: the cube in cyan and violet, the layers and globe in violet or orange and cyan, the medallion in cyan, violet, blue and red. The medallion holds nothing: what stands in it is another object (the flask, the cube, the intruder) or a product's own mark (OpenAI's, `mark-openai-white` from the ecosystem catalog, by reference).
+
+**The objects page** (`architectural-sovereignty-objects`) stands each of the 25 alone in its own cell at its document's proportions, named, playing its run in turn; picking one plays it again. It is written by `scripts/kit.mjs` from any poster that places props:
+
+```
+node designs/infographic-layer/scripts/kit.mjs <infographic-id>          the poster's objects page, data/infographics/<id>-objects.json
+node designs/infographic-layer/scripts/neon-props.mjs [<dir>]            the 25 neon props' recipes, into data/crafted (or <dir>, as drafts)
+```
+
+**The poster's kit, for any neon poster: one look and seventeen types, all data.**
+- `sovereignty-poster` lays SideFX's Inter, a cyan dot and its own `neon` tokens over `midnight-poster`: tones (cyan, violet, teal, orange, red, sky, white: each an edge, a glow, a light, an ink and a wash), glass, radii and fifteen type styles measured from the example. Its tokens are its own, so no theme lays over them: the poster is its own dark page in Light, as a projected slide keeps its paper.
+- Words: `neon-text` (set left), `neon-text-end` (set right, the aside), `neon-text-center` (the statement), `neon-headline` (the deck line, its light running cyan to violet), `neon-banner` (the closing line in tracked capitals over a streak of light). Each glows in its own ink as a flow reaches it.
+- Surfaces: `neon-panel` (dark glass edged in its tone's light), `neon-card` (washed with its tone from the top), `neon-badge` (a card's number), `neon-arrow-ring` (the takeaway's arrow, which nudges forward), `neon-rule`.
+- Wires: `neon-wire-cyan`, `-violet`, `-teal`, `-orange` (a source into the durable thing), `neon-arrow`, `neon-dots-cyan`, `neon-dots-red`. A link takes no tone, so each colour is a type of its own.
+
+**Five traces, 25.5 seconds**, each holding its part of the poster in frame:
+- **The durable thing**: the four sources' dots set out at once and join at the durable thing, then go down to durable capability meaning and along the strip to portable projection, the aside lighting line by line.
+- **Signal 1**: from OpenAI's mark the dot reaches the link, which breaks, then the coding environment's cube; the takeaway lights.
+- **Signal 2**: the lab reaches the chip, then the dot splits to the arm and the line, and both act.
+- **Signal 3**: the terminal reaches the warning, then the dot splits to the server and the intruder.
+- **The SideFX implication**: own the meaning, swap providers, project anywhere; the banner's streak flares.
+
+The stars, the planet and the satellite play under every trace. Spatial stands the poster in relief (`"spatial": {"stand": "relief"}`), made from its own Flat drawing.
+
+**How the objects were made.** Five makers worked at once from one brief: the anchor recipe, the tones, crops of their part of the example, and the rules above. Each previewed its recipe on the poster's ground with `crafted.mjs --preview <dir> --ground <color>`, looked, and fixed it. Their generators are one repository tool now, `scripts/neon-props.mjs`, which writes the 25 recipes as kept. A gradient stop's opacity of 1 or less is a fraction to VectorCraft and above 1 a percent, so a haze written in percents (16, 9.6, 3.5, 0.96) drew its 0.96 nearly opaque, a hard ring: the star field's haze is written in fractions.
+
+**Where it departs from the example, and why.**
+- **The planet** is illustrated, not photographed: gradients, blurred rust and craters under a terminator, its limb lit. It stands whole inside the page at a radius of 285 against the example's 376, which the page edge cuts, because a thing standing outside the canvas is refused.
+- **Card 2's chip** is drawn smaller than the example's so its traces reach the lab's medallion and the arm inside the card.
+- **Light** shows the same dark page: neon on white would need its own art.
+
+**What it costs.**
+
+| Piece | Size |
+|---|---|
+| The poster's JSON | 26.5 KB |
+| The objects page's JSON | 23.3 KB |
+| The 25 recipes | 347 KB |
+| The 25 prop types | 48.5 KB |
+| The 17 kit types and the look | 27.4 KB |
+| The 63 layer PNGs, by digest, cached once | 2.04 MB (the planet 350 KB, the star field 285 KB, a tile 39 to 52 KB) |
+| The poster's page | 386 KB, plus its artwork; its relief pieces 315 KB when Spatial is shown |
+| The objects page | 183 KB |
+
+Making all 25 recipes takes about 28 seconds. There are no estate reads or runs.

@@ -1,0 +1,128 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-ai-chip",
+  "kind": "mark",
+  "label": "Prop: a glowing AI chip cube with circuit traces",
+  "meaning": "An AI chip, the machine mind of a system, a glowing cube whose traces lead to what it drives; its run: the glow pulses, the traces light, the cube bobs.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "glow",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "body",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "traces",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "glow",
+      "joint": "bloom",
+      "image": {
+        "face": "glow",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "body",
+      "joint": "bob",
+      "image": {
+        "face": "body",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "traces",
+      "joint": "wires",
+      "image": {
+        "face": "traces",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "bloom",
+        "label": "The bloom pulses",
+        "type": "light",
+        "min": 0.3,
+        "max": 1,
+        "home": 0.7
+      },
+      {
+        "id": "bob",
+        "label": "The cube bobs",
+        "type": "prismatic",
+        "axis": "-y",
+        "min": 0,
+        "max": 5,
+        "home": 0
+      },
+      {
+        "id": "wires",
+        "label": "The traces light",
+        "type": "light",
+        "min": 0.3,
+        "max": 1,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Thinks and acts: glow pulses, traces light, cube bobs",
+        "seconds": 2,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "bloom": 0.7,
+              "bob": 0,
+              "wires": 0.3
+            }
+          },
+          {
+            "at": 0.25,
+            "joints": {
+              "bloom": 1,
+              "bob": 4,
+              "wires": 0.8
+            }
+          },
+          {
+            "at": 0.5,
+            "joints": {
+              "bloom": 0.5,
+              "bob": 1,
+              "wires": 1
+            }
+          },
+          {
+            "at": 0.75,
+            "joints": {
+              "bloom": 1,
+              "bob": 5,
+              "wires": 0.9
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "bloom": 0.7,
+              "bob": 0,
+              "wires": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

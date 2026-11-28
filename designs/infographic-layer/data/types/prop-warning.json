@@ -1,0 +1,134 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-warning",
+ "kind": "mark",
+ "label": "Prop: a neon warning triangle that shakes and flashes",
+ "meaning": "A warning sign: a triangle with an exclamation mark, standing for an alert, risk or danger raised; its run is an alarm, the triangle shaking and the mark flashing three times. Its art is data/crafted/prop-warning.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "triangle",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "mark",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "triangle",
+   "joint": "shake",
+   "image": {
+    "face": "triangle",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "mark",
+   "joint": "flash",
+   "image": {
+    "face": "mark",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "shake",
+    "label": "The triangle shakes",
+    "type": "revolute",
+    "at": [
+     "w * 0.5",
+     "h * 0.82"
+    ],
+    "min": -6,
+    "max": 6,
+    "home": 0
+   },
+   {
+    "id": "flash",
+    "label": "The mark flashes",
+    "type": "light",
+    "min": 0.15,
+    "max": 1,
+    "home": 1,
+    "parent": "shake"
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Alarm: the triangle shakes and the mark flashes three times",
+    "seconds": 1.6,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "shake": 0,
+       "flash": 1
+      }
+     },
+     {
+      "at": 0.1,
+      "joints": {
+       "shake": 5,
+       "flash": 0.15
+      }
+     },
+     {
+      "at": 0.2,
+      "joints": {
+       "shake": -5,
+       "flash": 1
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "shake": 5,
+       "flash": 0.15
+      }
+     },
+     {
+      "at": 0.45,
+      "joints": {
+       "shake": -5,
+       "flash": 1
+      }
+     },
+     {
+      "at": 0.55,
+      "joints": {
+       "shake": 5,
+       "flash": 0.15
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "shake": -4,
+       "flash": 1
+      }
+     },
+     {
+      "at": 0.85,
+      "joints": {
+       "shake": 3,
+       "flash": 0.5
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "shake": 0,
+       "flash": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

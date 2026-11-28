@@ -1,0 +1,19 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-headline",
+  "kind": "mark",
+  "label": "Neon gradient headline",
+  "meaning": "A poster's deck line in light that runs from cyan to violet across its words (the look's neon-subtitle paint), every line under the one before, in its style. It brightens as a flow reaches it.",
+  "layer": "labels",
+  "vars": {"style": "neon.type"},
+  "defaults": {"style": "subtitle"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "glow", "joint": "light", "text": {"face": "label", "at": [0, "h / 2 + $neon.type.{style}.size * 0.35"], "size": "$neon.type.{style}.size", "weight": "$neon.type.{style}.weight", "lineHeight": "$neon.type.{style}.leading", "color": "@neon-subtitle"}, "filter": "soft-glow"},
+    {"id": "copy", "text": {"face": "label", "at": [0, "h / 2 + $neon.type.{style}.size * 0.35"], "size": "$neon.type.{style}.size", "weight": "$neon.type.{style}.weight", "lineHeight": "$neon.type.{style}.leading", "color": "@neon-subtitle"}}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "The line brightens", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Brightens as the flow reaches it", "seconds": 1.4, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.35, "joints": {"light": 1}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

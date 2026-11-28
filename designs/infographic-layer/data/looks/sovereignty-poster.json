@@ -1,0 +1,75 @@
+{
+  "$schema": "../../contracts/look.draft.schema.json",
+  "id": "sovereignty-poster",
+  "label": "Neon space poster",
+  "theme": "dark",
+  "about": "A dark space poster in neon: SideFX's Inter on a star field, cyan, violet, teal, orange and red light along glass panels and wires, measured from Architectural Sovereignty.png. Its own neon tokens, which no theme lays over, keep it its own dark page in either theme, as a projected slide keeps its paper.",
+  "over": "midnight-poster",
+  "font": "neon.font",
+  "metrics": "designs/infographic-layer/data/metrics/inter.json",
+  "dim": 1,
+  "spatial": {"palette": {"edge": "$neon.tones.cyan.edge", "focus": "$neon.tones.cyan.glow"}},
+  "tokens": [
+    {
+      "set": {
+        "canvas": {"background": ["#03060F", "#050A18", "#070B1A"]},
+        "edge": {"glow": {"blur": 5}},
+        "motion": {
+          "speed": 560,
+          "hot": "#5CD6F2",
+          "dot": {"color": "#7FE6FF", "core": "#FFFFFF"},
+          "pulse": {"color": "#9BEBFF"}
+        },
+        "neon": {
+          "font": "Inter, 'Helvetica Neue', Arial, sans-serif",
+          "ink": {
+            "white": "#F3F6FB",
+            "soft": "#D3DAE6",
+            "muted": "#A4AFC3",
+            "faint": "#7C89A3",
+            "cyan": "#5CD6F2",
+            "violet": "#A98CFF",
+            "teal": "#4FE0BB",
+            "orange": "#FFA048",
+            "red": "#FF5D6A",
+            "sky": "#62C9F0"
+          },
+          "tones": {
+            "cyan": {"edge": "#38D6F5", "glow": "#22C7F0", "light": "#8FE6FA", "ink": "#5CD6F2", "wash": "#0C2A44"},
+            "violet": {"edge": "#9D7BFF", "glow": "#8B5CF6", "light": "#C3B1FF", "ink": "#B49BFF", "wash": "#1E1640"},
+            "teal": {"edge": "#34E0B4", "glow": "#1FD1A0", "light": "#95F2D8", "ink": "#4FE0BB", "wash": "#0C3030"},
+            "orange": {"edge": "#FF9F43", "glow": "#FB8A1E", "light": "#FFC98F", "ink": "#FFA048", "wash": "#33200E"},
+            "red": {"edge": "#FF4D5E", "glow": "#F43F5E", "light": "#FF9AA5", "ink": "#FF5D6A", "wash": "#36121A"},
+            "sky": {"edge": "#7FC8F0", "glow": "#4FA8E8", "light": "#B8E2FA", "ink": "#62C9F0", "wash": "#0E2238"},
+            "white": {"edge": "#C9D6EA", "glow": "#9FB6D8", "light": "#E8EEF8", "ink": "#E8EEF8", "wash": "#141C30"}
+          },
+          "glass": {"top": "#0B1730", "bottom": "#060B1A", "line": "#22314E"},
+          "radius": {"box": 32, "card": 30, "strip": 68, "panel": 36, "badge": 16, "rule": 1},
+          "type": {
+            "title": {"size": 94, "weight": 700, "leading": 110},
+            "subtitle": {"size": 58, "weight": 700, "leading": 70},
+            "source": {"size": 46, "weight": 600, "leading": 54},
+            "detail": {"size": 34, "weight": 400, "leading": 44},
+            "box": {"size": 44, "weight": 500, "leading": 64},
+            "aside": {"size": 36, "weight": 500, "leading": 56},
+            "step": {"size": 34, "weight": 400, "leading": 43},
+            "card": {"size": 43, "weight": 600, "leading": 52},
+            "kicker": {"size": 32, "weight": 500, "leading": 40},
+            "body": {"size": 32, "weight": 400, "leading": 49},
+            "takeaway": {"size": 34, "weight": 500, "leading": 48},
+            "heading": {"size": 52, "weight": 700, "leading": 60},
+            "idea": {"size": 36, "weight": 400, "leading": 52},
+            "number": {"size": 56, "weight": 600, "leading": 60},
+            "banner": {"size": 30, "weight": 500, "leading": 36}
+          }
+        }
+      }
+    }
+  ],
+  "paints": {
+    "neon-subtitle": {"linear": {"from": [0, 0], "to": [1, 0]}, "stops": [[0, "$neon.tones.cyan.ink", 1], [0.5, "$neon.ink.sky", 1], [1, "$neon.tones.violet.ink", 1]]},
+    "neon-glass": {"linear": {"from": [0, 0], "to": [0.4, 1]}, "stops": [[0, "$neon.glass.top", 0.86], [1, "$neon.glass.bottom", 0.92]]},
+    "neon-card": {"linear": {"from": [0, 0], "to": [0.3, 1]}, "stops": [[0, "$neon.tones.{tone}.wash", 0.62], [0.55, "$neon.glass.bottom", 0.78], [1, "$neon.tones.{tone}.wash", 0.5]]},
+    "neon-banner": {"linear": {"from": [0, 0], "to": [1, 0]}, "stops": [[0, "$neon.tones.violet.glow", 0], [0.25, "$neon.tones.violet.glow", 0.9], [0.55, "$neon.tones.cyan.glow", 1], [0.8, "$neon.tones.orange.glow", 0.8], [1, "$neon.tones.orange.glow", 0]]}
+  }
+}

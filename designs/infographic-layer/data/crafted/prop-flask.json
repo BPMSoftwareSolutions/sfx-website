@@ -1,0 +1,355 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-flask",
+ "description": "A laboratory Erlenmeyer flask in blue neon line art, with a liquid line and two bubbles.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-flask",
+    "width": 100,
+    "height": 100,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "glass",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M43 20V40L22 80Q17 90 29 90H71Q83 90 78 80L57 40V20"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#1E2A66",
+       "opacity": 40
+      },
+      {
+       "offset": 1,
+       "color": "#0A1A33",
+       "opacity": 20
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6C8CFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#4F6BFF",
+     "opacity": 85,
+     "blur": 8
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M38 13H62"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#A9BBFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#4F6BFF",
+     "opacity": 95,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M43 20H57"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#6C8CFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 60
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M47 24V38"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#DCE3FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 55
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "liquid",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M32.6 62Q41 57 50 62T67.4 62L78 80Q83 90 71 90H29Q17 90 22 80Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": 90,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#6C8CFF",
+       "opacity": 70
+      },
+      {
+       "offset": 1,
+       "color": "#4F6BFF",
+       "opacity": 40
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#4F6BFF",
+     "opacity": 80,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M32.6 62Q41 57 50 62T67.4 62"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#DCE3FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#4F6BFF",
+     "opacity": 90,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M40.8 76A3.2 3.2 0 1 0 47.2 76A3.2 3.2 0 1 0 40.8 76Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#DCE3FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#4F6BFF",
+     "opacity": 95,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M53.8 70A2.2 2.2 0 1 0 58.2 70A2.2 2.2 0 1 0 53.8 70Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#DCE3FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#4F6BFF",
+     "opacity": 95,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-flask-glass": {
+   "layer": "glass",
+   "description": "The flask outline."
+  },
+  "prop-flask-liquid": {
+   "layer": "liquid",
+   "description": "The liquid and its bubbles."
+  }
+ }
+}

@@ -13,6 +13,8 @@
  *   VECTORCRAFT_CLI=<vectorcraft-cli> node designs/infographic-layer/scripts/crafted.mjs --check                 make each again and compare, writing nothing
  *   VECTORCRAFT_CLI=<vectorcraft-cli> node designs/infographic-layer/scripts/crafted.mjs <id|draft.json> --preview <dir>   make it into <dir> only
  *                                                                        (throwaway): each layer, and the whole picture as <id>.png
+ *   ... --preview <dir> --ground <#rrggbb>                               also the whole picture over a solid ground, <id>-ground.png (ffmpeg: FFMPEG,
+ *                                                                        or ffmpeg on the PATH), to look at a glow drawn for a dark poster as it stands
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -23,10 +25,11 @@ import { ROOT, loadLayer, contracts } from './layer.mjs';
 
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ f) => { const i = args.indexOf(f); return i < 0 ? null : args.splice(i, 2)[1]; };
-const cli = option('--cli') ?? process.env.VECTORCRAFT_CLI, preview = option('--preview');
+const cli = option('--cli') ?? process.env.VECTORCRAFT_CLI, preview = option('--preview'), ground = option('--ground');
 const check = args.includes('--check'), wanted = args.filter((a) => !a.startsWith('--'));
 if (!cli || !fs.existsSync(cli)) { console.error('VectorCraft\'s CLI: set VECTORCRAFT_CLI (or --cli) to vectorcraft-cli of the release data/layer.json names'); process.exit(2); }
 if (check && preview) { console.error('--check compares with the catalog and --preview makes into a folder: one or the other'); process.exit(2); }
+if (ground && !(preview && /^#[0-9a-fA-F]{6}$/.test(ground))) { console.error('--ground <#rrggbb> lays a preview over a solid ground: it goes with --preview'); process.exit(2); }
 const L = loadLayer(), release = L.layer.vectorcraft;
 const version = execFileSync(cli, ['--version'], { encoding: 'utf8' }).trim();
 if (!version.endsWith(release.version)) { console.error(`${cli} is ${version}; the recipes are made with VectorCraft ${release.version}`); process.exit(2); }
@@ -66,6 +69,11 @@ try {
       for (const [asset, file] of [...outs, [id, path.join(work, `${id}.png`)]]) {
         fs.copyFileSync(file, path.join(preview, `${asset}.png`));
         console.log(`${path.join(preview, `${asset}.png`)}: ${createHash('sha256').update(fs.readFileSync(file)).digest('hex')}`);
+      }
+      if (ground) {
+        const [w, h] = size, on = path.join(preview, `${id}-ground.png`);
+        execFileSync(process.env.FFMPEG ?? 'ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', `color=c=0x${ground.slice(1)}:s=${w}x${h}`, '-i', path.join(work, `${id}.png`), '-filter_complex', '[0][1]overlay=0:0', '-frames:v', '1', on]);
+        console.log(`${on}: on ${ground}`);
       }
       continue;
     }

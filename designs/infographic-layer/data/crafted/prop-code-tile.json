@@ -1,0 +1,171 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-code-tile",
+ "description": "A neon tile for code: dark glass edged in cyan, holding angle brackets and a slash.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-code-tile",
+    "width": 160,
+    "height": 160,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "frame",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 22,
+    "y": 22,
+    "width": 116,
+    "height": 116,
+    "radius": 22
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#38D6F5"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 60,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 27,
+    "y": 27,
+    "width": 106,
+    "height": 106,
+    "radius": 18
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.75
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 22
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "icon",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M64 60 L44 80 L64 100 M96 60 L116 80 L96 100 M87 54 L73 106"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-code-tile-frame": {
+   "layer": "frame",
+   "description": "The tile: dark glass edged in cyan light."
+  },
+  "prop-code-tile-icon": {
+   "layer": "icon",
+   "description": "Angle brackets and a slash in cyan light."
+  }
+ }
+}

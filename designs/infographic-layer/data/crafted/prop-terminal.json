@@ -1,0 +1,214 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-terminal",
+ "description": "A neon terminal window: dark glass edged in cyan light, a prompt chevron and a cursor underscore.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-terminal",
+    "width": 120,
+    "height": 100,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "frame",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M28 14 H92 Q104 14 104 26 V74 Q104 86 92 86 H28 Q16 86 16 74 V26 Q16 14 28 14 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#38D6F5"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 80,
+     "blur": 8
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M28 19 H92 Q99 19 99 26 V74 Q99 81 92 81 H28 Q21 81 21 74 V26 Q21 19 28 19 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9BEBFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 25
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "prompt",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M36 38 L52 50 L36 62"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 4.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 90,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "cursor",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 64 L80 64"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 4.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 90,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-terminal-frame": {
+   "layer": "frame",
+   "description": "The window: dark glass edged in cyan."
+  },
+  "prop-terminal-prompt": {
+   "layer": "prompt",
+   "description": "The prompt chevron."
+  },
+  "prop-terminal-cursor": {
+   "layer": "cursor",
+   "description": "The cursor underscore."
+  }
+ }
+}

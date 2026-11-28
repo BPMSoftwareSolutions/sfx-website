@@ -1,0 +1,124 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-layers",
+ "kind": "mark",
+ "label": "Prop: stacked plates whose top plate is swapped",
+ "meaning": "Three stacked plates stand for interchangeable providers behind one slot; its run lifts the top plate away and drops a new one in lit. The poster binds top and stack to a tone and may add the ring. Its art is data/crafted/prop-layers.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "ring",
+   "holds": "artwork",
+   "required": false
+  },
+  {
+   "id": "top",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "stack",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "ring",
+   "joint": "hold",
+   "image": {
+    "face": "ring",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "stack",
+   "joint": "hold",
+   "image": {
+    "face": "stack",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "top",
+   "joint": "shine",
+   "image": {
+    "face": "top",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "hold",
+    "label": "The slot holds",
+    "type": "light",
+    "min": 0.9,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "swap",
+    "label": "The top plate lifts",
+    "type": "prismatic",
+    "axis": "-y",
+    "min": 0,
+    "max": 40,
+    "home": 0
+   },
+   {
+    "id": "shine",
+    "label": "The top plate shows",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1,
+    "parent": "swap"
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Swaps: the top provider lifts away and a new one drops in",
+    "seconds": 2,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "swap": 0,
+       "shine": 1
+      }
+     },
+     {
+      "at": 0.35,
+      "joints": {
+       "swap": 40,
+       "shine": 0
+      }
+     },
+     {
+      "at": 0.55,
+      "joints": {
+       "swap": 40,
+       "shine": 0
+      }
+     },
+     {
+      "at": 0.85,
+      "joints": {
+       "swap": 0,
+       "shine": 1
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "swap": 0,
+       "shine": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-shield-check",
+ "kind": "mark",
+ "label": "Prop: a cyan shield with a check",
+ "meaning": "A cyan neon shield holding a check mark, standing for something protected, verified or safe to rely on. Its run lights the shield and pops the check in. Its art is data/crafted/prop-shield-check.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "shield",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "check",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "shield",
+   "joint": "glow",
+   "image": {
+    "face": "shield",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "check",
+   "joint": "pop",
+   "image": {
+    "face": "check",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The shield lights",
+    "type": "light",
+    "min": 0.55,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "pop",
+    "label": "The check pops in",
+    "type": "scale",
+    "at": [
+     "w * 0.5",
+     "h * 0.52"
+    ],
+    "min": 0.1,
+    "max": 1.25,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Verifies: the shield lights and the check pops in",
+    "seconds": 1.2,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.55,
+       "pop": 0.1
+      }
+     },
+     {
+      "at": 0.4,
+      "joints": {
+       "glow": 1,
+       "pop": 0.1
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "glow": 1,
+       "pop": 1.2
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "pop": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

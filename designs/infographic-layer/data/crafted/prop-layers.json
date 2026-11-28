@@ -1,0 +1,379 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-layers",
+ "description": "Three stacked isometric neon plates with gaps, top one fullest; ring and per-tone plates as layers.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-layers",
+    "width": 140,
+    "height": 140,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "ring",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 14,
+    "y": 14,
+    "width": 112,
+    "height": 112
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 70,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "violet-stack",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 73 L108 92 L70 111 L32 92 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0A0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 70,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 53 L108 72 L70 91 L32 72 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0A0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C3B1FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 70,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "violet-top",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 23 L108 42 L70 61 L32 42 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#1B1240"
+      },
+      {
+       "offset": 1,
+       "color": "#0A0A26"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#E4DBFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 90,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "cyan-stack",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 73 L108 92 L70 111 L32 92 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0A0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 70,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 53 L108 72 L70 91 L32 72 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#0A0A26"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FE6FA"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 70,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "cyan-top",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 23 L108 42 L70 61 L32 42 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#1B1240"
+      },
+      {
+       "offset": 1,
+       "color": "#0A0A26"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#C9F6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 90,
+     "blur": 7
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-layers-ring": {
+   "layer": "ring",
+   "description": "The thin violet circle of dark glass, used only in the strip."
+  },
+  "prop-layers-violet-stack": {
+   "layer": "violet-stack",
+   "description": "The lower two plates in violet."
+  },
+  "prop-layers-violet-top": {
+   "layer": "violet-top",
+   "description": "The top plate in violet."
+  },
+  "prop-layers-cyan-stack": {
+   "layer": "cyan-stack",
+   "description": "The lower two plates in cyan."
+  },
+  "prop-layers-cyan-top": {
+   "layer": "cyan-top",
+   "description": "The top plate in cyan."
+  }
+ }
+}

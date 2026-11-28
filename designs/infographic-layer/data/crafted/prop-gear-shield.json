@@ -1,0 +1,215 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-gear-shield",
+ "description": "A neon teal shield outline holding a gear of eight teeth with a center hole.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-gear-shield",
+    "width": 140,
+    "height": 140,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "shield",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 18 C58 28 42 30 30 30 L30 70 C30 94 50 108 70 120 C90 108 110 94 110 70 L110 30 C98 30 82 28 70 18 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#34E0B4"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 85,
+     "blur": 8
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70 26 C60 34 46 36 36 36 L36 70 C36 90 52 102 70 112 C88 102 104 90 104 70 L104 36 C94 36 80 34 70 26 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 30
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 0,
+     "blur": 1
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "gear",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M65.4 51.6 L66.3 46.3 L73.7 46.3 L74.6 51.6 L78.3 53.2 L82.7 50.0 L88.0 55.3 L84.8 59.7 L86.4 63.4 L91.7 64.3 L91.7 71.7 L86.4 72.6 L84.8 76.3 L88.0 80.7 L82.7 86.0 L78.3 82.8 L74.6 84.4 L73.7 89.7 L66.3 89.7 L65.4 84.4 L61.7 82.8 L57.3 86.0 L52.0 80.7 L55.2 76.3 L53.6 72.6 L48.3 71.7 L48.3 64.3 L53.6 63.4 L55.2 59.7 L52.0 55.3 L57.3 50.0 L61.7 53.2 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#CFFFF0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.6,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 95,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 63,
+    "y": 61,
+    "width": 14,
+    "height": 14
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#CFFFF0"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.2
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 95,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-gear-shield-shield": {
+   "layer": "shield",
+   "description": "The shield outline in teal glass."
+  },
+  "prop-gear-shield-gear": {
+   "layer": "gear",
+   "description": "The eight-toothed gear with its center hole."
+  }
+ }
+}

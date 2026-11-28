@@ -1,0 +1,103 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-globe",
+ "kind": "mark",
+ "label": "Prop: a wireframe globe sending a wave",
+ "meaning": "A wireframe globe stands for reach and portability, one thing projected anywhere; its run sends a ring out from the globe as the globe brightens. The poster binds globe to the orange or cyan face. Its art is data/crafted/prop-globe.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "globe",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "wave",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "globe",
+   "joint": "bright",
+   "image": {
+    "face": "globe",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "wave",
+   "joint": "ripple",
+   "image": {
+    "face": "wave",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "bright",
+    "label": "The globe brightens",
+    "type": "light",
+    "min": 0.6,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "out",
+    "label": "The wave grows",
+    "type": "scale",
+    "at": [
+     "w * 0.5",
+     "h * 0.5"
+    ],
+    "min": 0.9,
+    "max": 1.5,
+    "home": 0.9
+   },
+   {
+    "id": "ripple",
+    "label": "The wave fades",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 0,
+    "parent": "out"
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Projects: a wave leaves the globe and fades",
+    "seconds": 1.8,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "bright": 0.6,
+       "out": 0.9,
+       "ripple": 1
+      }
+     },
+     {
+      "at": 0.8,
+      "joints": {
+       "bright": 1,
+       "out": 1.5,
+       "ripple": 0
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "bright": 1,
+       "out": 0.9,
+       "ripple": 0
+      }
+     }
+    ]
+   }
+  }
+ }
+}

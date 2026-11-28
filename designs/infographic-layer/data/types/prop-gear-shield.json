@@ -1,0 +1,91 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-gear-shield",
+ "kind": "mark",
+ "label": "Prop: a shield with a turning gear",
+ "meaning": "A shield holding a gear stands for governed execution, work that runs inside protection; its run turns the gear once and lights the shield. Its art is data/crafted/prop-gear-shield.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "shield",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "gear",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "shield",
+   "joint": "glow",
+   "image": {
+    "face": "shield",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "gear",
+   "joint": "turn",
+   "image": {
+    "face": "gear",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The shield lights",
+    "type": "light",
+    "min": 0.6,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "turn",
+    "label": "The gear turns",
+    "type": "revolute",
+    "at": [
+     "w * 0.5",
+     "h * 0.486"
+    ],
+    "min": 0,
+    "max": 360,
+    "home": 0
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Governs: the gear turns once",
+    "seconds": 1.6,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.7,
+       "turn": 0
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "glow": 1,
+       "turn": 330
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "turn": 360
+      }
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-rule",
+  "kind": "mark",
+  "label": "Neon hairline",
+  "meaning": "A faint hairline across its box in its tone, dividing a card's story from its takeaway on a neon poster. It glows for a moment as a flow reaches it.",
+  "layer": "things",
+  "vars": {"tone": "neon.tones"},
+  "defaults": {"tone": "cyan"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "line", "line": {"from": [0, "h / 2"], "to": ["w", "h / 2"]}, "stroke": "$neon.tones.{tone}.edge", "width": 1.6, "opacity": 0.32},
+    {"id": "glow", "joint": "light", "line": {"from": [0, "h / 2"], "to": ["w", "h / 2"]}, "stroke": "$neon.tones.{tone}.light", "width": 2.2, "filter": "edge-glow"}
+  ],
+  "rig": {
+    "joints": [{"id": "light", "label": "It glows", "type": "light", "min": 0, "max": 1, "home": 0}],
+    "actions": {"run": {"label": "Glows for a moment", "seconds": 1, "keys": [{"at": 0, "joints": {"light": 0}}, {"at": 0.3, "joints": {"light": 0.8}}, {"at": 1, "joints": {"light": 0}}]}}
+  }
+}

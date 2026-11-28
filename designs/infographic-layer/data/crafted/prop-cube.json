@@ -1,0 +1,265 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-cube",
+ "description": "An isometric line-art cube with faint tinted faces and neon edges, in two tones (cyan, violet) at the same spot.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-cube",
+    "width": 120,
+    "height": 120,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "cyan",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 22 L93 41 L60 60 L27 41 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#38D6F5"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 30
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 60 L93 41 L93 79 L60 98 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#38D6F5"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 18
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M27 41 L60 60 L60 98 L27 79 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#38D6F5"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 9
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 22 L93 41 V79 L60 98 L27 79 V41 Z M27 41 L60 60 L93 41 M60 60 V98 M93 41 L60 98"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#38D6F5"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#22C7F0",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "violet",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 22 L93 41 L60 60 L27 41 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 30
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 60 L93 41 L93 79 L60 98 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 18
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M27 41 L60 60 L60 98 L27 79 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 9
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 22 L93 41 V79 L60 98 L27 79 V41 Z M27 41 L60 60 L93 41 M60 60 V98 M93 41 L60 98"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#9D7BFF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#8B5CF6",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-cube-cyan": {
+   "layer": "cyan",
+   "description": "The cube in cyan neon."
+  },
+  "prop-cube-violet": {
+   "layer": "violet",
+   "description": "The cube in violet neon."
+  }
+ }
+}

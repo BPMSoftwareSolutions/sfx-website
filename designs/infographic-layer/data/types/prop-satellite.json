@@ -1,0 +1,92 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-satellite",
+  "kind": "mark",
+  "label": "Prop: a satellite with solar wings and a light trail",
+  "meaning": "A small satellite with two solar-panel wings, a dish and a light trail, standing for a vehicle or agent travelling a path; its run acts out it drifting along its orbit as the trail brightens. Its art is data/crafted/prop-satellite.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "craft",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "trail",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "craft",
+      "joint": "drift",
+      "image": {
+        "face": "craft",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "trail",
+      "joint": "streak",
+      "image": {
+        "face": "trail",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "drift",
+        "label": "The satellite drifts along its orbit",
+        "type": "revolute",
+        "at": [
+          "w * 0.5",
+          "h * 8"
+        ],
+        "min": -4,
+        "max": 4,
+        "home": 0
+      },
+      {
+        "id": "streak",
+        "label": "The trail brightens",
+        "type": "light",
+        "parent": "drift",
+        "min": 0.4,
+        "max": 1,
+        "home": 0.7
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Drifts: the satellite glides along its arc as its trail b...",
+        "seconds": 2,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "drift": 0,
+              "streak": 0.7
+            }
+          },
+          {
+            "at": 0.6,
+            "joints": {
+              "drift": 3,
+              "streak": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "drift": 0,
+              "streak": 0.7
+            }
+          }
+        ]
+      }
+    }
+  }
+}

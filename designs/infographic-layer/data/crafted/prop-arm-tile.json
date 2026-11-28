@@ -1,0 +1,358 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-arm-tile",
+ "description": "A neon tile for physical AI: dark glass edged in teal, holding a line icon of an industrial robot arm with a gripper.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-arm-tile",
+    "width": 160,
+    "height": 160,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "frame",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 22,
+    "y": 22,
+    "width": 116,
+    "height": 116,
+    "radius": 22
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#34E0B4"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2,
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 60,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "shape.rectangle",
+   "params": {
+    "x": 27,
+    "y": 27,
+    "width": 106,
+    "height": 106,
+    "radius": 18
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 0.75
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 22
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "icon",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M44 116 H92 M52 116 V108 H84 V116"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M68 108 L60 76"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 54.5,
+    "y": 64.5,
+    "width": 11,
+    "height": 11
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.5
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M65 66 L100 56"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 100.5,
+    "y": 51.5,
+    "width": 7,
+    "height": 7
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.5
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M107 58 L111 76 Q111 84 104 82"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#95F2D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#1FD1A0",
+     "opacity": 80,
+     "blur": 5
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-arm-tile-frame": {
+   "layer": "frame",
+   "description": "The tile: dark glass edged in teal light."
+  },
+  "prop-arm-tile-icon": {
+   "layer": "icon",
+   "description": "The robot arm: base plate, lower arm, elbow, upper arm and hook, in teal light."
+  }
+ }
+}

@@ -1,0 +1,144 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-robot-arm",
+  "kind": "mark",
+  "label": "Prop: an industrial robot arm",
+  "meaning": "An industrial robot arm, the physical reach of a system, on a plinth with a two-finger gripper; its run acts out reaching down, gripping and lifting back to rest. Its art is data/crafted/prop-robot-arm.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "base",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "lower",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "upper",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "base",
+      "joint": "fixed",
+      "image": {
+        "face": "base",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "lower",
+      "joint": "shoulder",
+      "image": {
+        "face": "lower",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "upper",
+      "joint": "elbow",
+      "image": {
+        "face": "upper",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "fixed",
+        "label": "The base stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "shoulder",
+        "label": "The lower arm turns at the shoulder",
+        "type": "revolute",
+        "at": [
+          "w * 0.5",
+          "h * 0.56"
+        ],
+        "min": -30,
+        "max": 30,
+        "home": 0
+      },
+      {
+        "id": "elbow",
+        "label": "The upper arm turns at the elbow",
+        "type": "revolute",
+        "parent": "shoulder",
+        "at": [
+          "w * 0.653",
+          "h * 0.22"
+        ],
+        "min": -50,
+        "max": 30,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Reaches down to pick, grips, lifts back to rest",
+        "seconds": 2.6,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "fixed": 1,
+              "shoulder": 0,
+              "elbow": 0
+            }
+          },
+          {
+            "at": 0.35,
+            "joints": {
+              "fixed": 1,
+              "shoulder": -14,
+              "elbow": -32
+            }
+          },
+          {
+            "at": 0.5,
+            "joints": {
+              "fixed": 1,
+              "shoulder": -14,
+              "elbow": -36
+            }
+          },
+          {
+            "at": 0.65,
+            "joints": {
+              "fixed": 1,
+              "shoulder": -14,
+              "elbow": -32
+            }
+          },
+          {
+            "at": 0.9,
+            "joints": {
+              "fixed": 1,
+              "shoulder": 6,
+              "elbow": 10
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "fixed": 1,
+              "shoulder": 0,
+              "elbow": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

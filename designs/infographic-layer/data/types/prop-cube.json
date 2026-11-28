@@ -1,0 +1,83 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-cube",
+ "kind": "mark",
+ "label": "Prop: an isometric neon cube",
+ "meaning": "An isometric neon cube, standing for a product or platform. Its run lifts the cube and drops it back, brightening. Its art is data/crafted/prop-cube.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "cube",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "cube",
+   "joint": "glow",
+   "image": {
+    "face": "cube",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "lift",
+    "label": "The cube lifts",
+    "type": "prismatic",
+    "axis": "-y",
+    "min": 0,
+    "max": 8,
+    "home": 0
+   },
+   {
+    "id": "glow",
+    "label": "The cube brightens",
+    "type": "light",
+    "parent": "lift",
+    "min": 0.6,
+    "max": 1,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Lifts: the cube rises, brightens and drops back",
+    "seconds": 1.2,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "lift": 0,
+       "glow": 0.7
+      }
+     },
+     {
+      "at": 0.4,
+      "joints": {
+       "lift": 7,
+       "glow": 1
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "lift": 0,
+       "glow": 1
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "lift": 0,
+       "glow": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

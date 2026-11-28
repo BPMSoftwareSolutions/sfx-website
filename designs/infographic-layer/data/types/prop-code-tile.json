@@ -1,0 +1,98 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-code-tile",
+ "kind": "mark",
+ "label": "Prop: a cyan tile with a code mark",
+ "meaning": "A rounded dark glass tile edged in cyan holding the angle brackets and slash of source code, standing for code or software being written. Its run lights the tile and springs the brackets. Its art is data/crafted/prop-code-tile.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "frame",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "icon",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "frame",
+   "joint": "glow",
+   "image": {
+    "face": "frame",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "icon",
+   "joint": "spring",
+   "image": {
+    "face": "icon",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The frame lights",
+    "type": "light",
+    "min": 0.55,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "spring",
+    "label": "The brackets spring",
+    "type": "scale",
+    "at": [
+     "w * 0.5",
+     "h * 0.5"
+    ],
+    "min": 0.9,
+    "max": 1.2,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Writes: the tile lights and the brackets spring",
+    "seconds": 1.2,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.55,
+       "spring": 1
+      }
+     },
+     {
+      "at": 0.35,
+      "joints": {
+       "glow": 1,
+       "spring": 1.15
+      }
+     },
+     {
+      "at": 0.65,
+      "joints": {
+       "glow": 1,
+       "spring": 0.97
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "spring": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

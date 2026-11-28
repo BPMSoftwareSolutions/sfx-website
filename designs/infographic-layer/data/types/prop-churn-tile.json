@@ -1,0 +1,98 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-churn-tile",
+ "kind": "mark",
+ "label": "Prop: an orange tile with refresh arrows",
+ "meaning": "An orange glass tile of two arrows chasing in a circle: churn or sync of something that keeps changing. Its run turns the arrows a full turn. Its art is data/crafted/prop-churn-tile.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "frame",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "icon",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "frame",
+   "joint": "glow",
+   "image": {
+    "face": "frame",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "icon",
+   "joint": "turn",
+   "image": {
+    "face": "icon",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The frame lights",
+    "type": "light",
+    "min": 0.55,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "turn",
+    "label": "The arrows turn",
+    "type": "revolute",
+    "at": [
+     "w * 0.5",
+     "h * 0.5"
+    ],
+    "min": 0,
+    "max": 360,
+    "home": 0
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Churns: the arrows turn once and ease to a stop",
+    "seconds": 1.6,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.55,
+       "turn": 0
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "glow": 1,
+       "turn": 170
+      }
+     },
+     {
+      "at": 0.7,
+      "joints": {
+       "glow": 1,
+       "turn": 335
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "turn": 360
+      }
+     }
+    ]
+   }
+  }
+ }
+}

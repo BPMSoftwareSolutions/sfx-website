@@ -1,0 +1,111 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-card",
+  "kind": "mark",
+  "label": "Neon card",
+  "meaning": "A card of a neon poster: dark glass washed with its tone from the top, edged in its tone (neon.tones), its corners its shape (neon.radius). It lights along its edge as a flow reaches it.",
+  "layer": "header",
+  "vars": {
+    "tone": "neon.tones",
+    "shape": "neon.radius"
+  },
+  "defaults": {
+    "tone": "cyan",
+    "shape": "box"
+  },
+  "faces": [
+    {
+      "id": "label",
+      "holds": "words",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "halo",
+      "rect": {
+        "r": "$neon.radius.{shape}"
+      },
+      "fill": "none",
+      "stroke": "$neon.tones.{tone}.glow",
+      "width": 7,
+      "opacity": 0.55,
+      "filter": "soft-glow"
+    },
+    {
+      "id": "body",
+      "rect": {
+        "r": "$neon.radius.{shape}"
+      },
+      "fill": "@neon-card",
+      "stroke": "$neon.tones.{tone}.edge",
+      "width": 2.2,
+      "strokeOpacity": 0.85
+    },
+    {
+      "id": "inner",
+      "rect": {
+        "grow": [
+          -6,
+          -6,
+          -6,
+          -6
+        ],
+        "r": "$neon.radius.{shape} - 5"
+      },
+      "fill": "none",
+      "stroke": "$neon.tones.{tone}.light",
+      "width": 1,
+      "opacity": 0.14
+    },
+    {
+      "id": "light",
+      "joint": "light",
+      "rect": {
+        "r": "$neon.radius.{shape}"
+      },
+      "fill": "none",
+      "stroke": "$neon.tones.{tone}.light",
+      "width": 4,
+      "filter": "soft-glow"
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "light",
+        "label": "Its edge lights",
+        "type": "light",
+        "min": 0,
+        "max": 1,
+        "home": 0
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "Lights along its edge",
+        "seconds": 1.4,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "light": 0
+            }
+          },
+          {
+            "at": 0.3,
+            "joints": {
+              "light": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "light": 0
+            }
+          }
+        ]
+      }
+    }
+  }
+}

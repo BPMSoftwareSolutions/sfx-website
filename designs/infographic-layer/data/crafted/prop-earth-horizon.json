@@ -1,0 +1,1266 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-earth-horizon",
+ "description": "Earth seen from orbit: a dark night-side limb with faint clouds and city lights, a bright blue-white sunrise atmosphere line, and a thin glowing arc above.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-earth-horizon",
+    "width": 340,
+    "height": 200,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "earth",
+    "top": true
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": -350,
+    "y": 135,
+    "width": 1040,
+    "height": 1040,
+    "rotation": 0
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "radial",
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#02050C"
+      },
+      {
+       "offset": 0.9,
+       "color": "#040A18"
+      },
+      {
+       "offset": 0.97,
+       "color": "#0A1830"
+      },
+      {
+       "offset": 1,
+       "color": "#16305A"
+      }
+     ],
+     "cx": 0.5,
+     "cy": 0.5,
+     "r": 0.5
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 42.07,
+    "y": 173.42,
+    "width": 56.72,
+    "height": 5.42,
+    "rotation": 2.0115248657288642
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 9
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 178.99,
+    "y": 191.02,
+    "width": 62.28,
+    "height": 5.2,
+    "rotation": -4.932094336075208
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 15
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 156.45,
+    "y": 173.16,
+    "width": 58.24,
+    "height": 6.44,
+    "rotation": -4.289247913973254
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 10
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 271.1,
+    "y": 172.27,
+    "width": 77.51,
+    "height": 5.69,
+    "rotation": -6.975496988368043
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 17
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": -44.8,
+    "y": 185.4,
+    "width": 82.12,
+    "height": 4.08,
+    "rotation": 1.515992250302304
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 14
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 222.31,
+    "y": 191.11,
+    "width": 58.12,
+    "height": 6.2,
+    "rotation": -0.8860631031878299
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 10
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 292.16,
+    "y": 152.74,
+    "width": 43.61,
+    "height": 3.87,
+    "rotation": 7.447682222371247
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 14
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 246.22,
+    "y": 187.88,
+    "width": 59.58,
+    "height": 6.33,
+    "rotation": 1.184363764632998
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 16
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 159.01,
+    "y": 175.18,
+    "width": 86.64,
+    "height": 5.73,
+    "rotation": 6.863129619200272
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 12
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 334.01,
+    "y": 179,
+    "width": 45.13,
+    "height": 6.44,
+    "rotation": 7.434127156944982
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 17
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 172.35,
+    "y": 181.1,
+    "width": 47.82,
+    "height": 6.33,
+    "rotation": 1.176517637620556
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 12
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": -8.6,
+    "y": 170.67,
+    "width": 71.77,
+    "height": 4.93,
+    "rotation": -2.49471678726729
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 9
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 109.75,
+    "y": 154.2,
+    "width": 52.46,
+    "height": 6.08,
+    "rotation": 5.964272394051221
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 8
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 181.32,
+    "y": 183.89,
+    "width": 57.16,
+    "height": 5.35,
+    "rotation": 0.8136230565196634
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 12
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 145.39,
+    "y": 196.27,
+    "width": 53.34,
+    "height": 3.31,
+    "rotation": 1.5962049407456114
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 8
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 314.42,
+    "y": 194.6,
+    "width": 52.33,
+    "height": 4.05,
+    "rotation": 3.035729174904324
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 13
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 56.15,
+    "y": 193.76,
+    "width": 86.21,
+    "height": 4.51,
+    "rotation": -0.633445874465524
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 16
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 89.69,
+    "y": 189.9,
+    "width": 74.13,
+    "height": 3.41,
+    "rotation": 7.566133492067008
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 16
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 45.06,
+    "y": 177.07,
+    "width": 76.07,
+    "height": 6.75,
+    "rotation": -1.000867846274696
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 12
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 159.71,
+    "y": 173.99,
+    "width": 36.64,
+    "height": 4.66,
+    "rotation": 1.279443420753049
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 8
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 101.34,
+    "y": 175.51,
+    "width": 43.46,
+    "height": 5.53,
+    "rotation": -2.680786554068277
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 13
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 200.33,
+    "y": 163.95,
+    "width": 75.59,
+    "height": 5.95,
+    "rotation": -7.645080496147042
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#6C86B8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 8
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "blur.gaussian",
+    "params": {
+     "radius": 2
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M306.5 160.8 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M130.7 183.9 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M109.6 182.9 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M73.2 167.0 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M247.4 192.1 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M99.2 189.9 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M51.5 190.9 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M311.4 186.0 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M59.4 179.0 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M216.1 170.2 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M118.3 185.8 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M214.9 163.7 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M200.2 196.1 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M222.5 168.5 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M262.9 196.5 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M44.0 188.2 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M85.4 181.6 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M101.2 189.9 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M30.2 196.4 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M114.5 191.8 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M192.5 192.8 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M122.0 191.5 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M45.7 183.5 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M196.8 176.0 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M175.5 192.3 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M159.4 184.1 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M107.1 181.6 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M30.7 175.7 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M79.9 178.1 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M269.8 183.7 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M173.0 181.2 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M315.7 187.3 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M29.7 177.4 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M246.0 188.4 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M309.0 180.7 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M286.9 192.7 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M277.4 196.9 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M56.0 169.3 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M30.5 190.5 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M173.7 167.5 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M285.1 176.3 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M34.8 178.3 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M56.2 179.1 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M91.7 160.8 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M181.1 162.0 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z M293.9 164.3 a0.6 0.6 0 1 0 1.2 0 a0.6 0.6 0 1 0 -1.2 0 Z "
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFC878"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 80
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#FF9A3C",
+     "opacity": 60,
+     "blur": 2
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "dawn",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M20.0 157.1 L32.5 153.5 L45.0 150.2 L57.5 147.3 L70.0 144.7 L82.5 142.4 L95.0 140.4 L107.5 138.8 L120.0 137.4 L132.5 136.4 L145.0 135.6 L157.5 135.2 L170.0 135.0 L182.5 135.2 L195.0 135.6 L207.5 136.4 L220.0 137.4 L232.5 138.8 L245.0 140.4 L257.5 142.4 L270.0 144.7 L282.5 147.3 L295.0 150.2 L307.5 153.5 L320.0 157.1"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FC4FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 18
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#5FA8FF",
+     "opacity": 70,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M36.7 152.4 L47.8 149.6 L58.9 147.0 L70.0 144.7 L81.1 142.7 L92.2 140.8 L103.3 139.3 L114.4 138.0 L125.6 136.9 L136.7 136.1 L147.8 135.5 L158.9 135.1 L170.0 135.0 L181.1 135.1 L192.2 135.5 L203.3 136.1 L214.4 136.9 L225.6 138.0 L236.7 139.3 L247.8 140.8 L258.9 142.7 L270.0 144.7 L281.1 147.0 L292.2 149.6 L303.3 152.4"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FC4FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.1833333333333333,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 27.166666666666664
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M53.3 148.3 L63.1 146.1 L72.8 144.2 L82.5 142.4 L92.2 140.8 L101.9 139.5 L111.7 138.3 L121.4 137.3 L131.1 136.5 L140.8 135.8 L150.6 135.4 L160.3 135.1 L170.0 135.0 L179.7 135.1 L189.4 135.4 L199.2 135.8 L208.9 136.5 L218.6 137.3 L228.3 138.3 L238.1 139.5 L247.8 140.8 L257.5 142.4 L267.2 144.2 L276.9 146.1 L286.7 148.3"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FC4FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.3666666666666667,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 36.33333333333333
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M70.0 144.7 L78.3 143.1 L86.7 141.7 L95.0 140.4 L103.3 139.3 L111.7 138.3 L120.0 137.4 L128.3 136.7 L136.7 136.1 L145.0 135.6 L153.3 135.3 L161.7 135.1 L170.0 135.0 L178.3 135.1 L186.7 135.3 L195.0 135.6 L203.3 136.1 L211.7 136.7 L220.0 137.4 L228.3 138.3 L236.7 139.3 L245.0 140.4 L253.3 141.7 L261.7 143.1 L270.0 144.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FC4FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.55,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 45.5
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M86.7 141.7 L93.6 140.6 L100.6 139.7 L107.5 138.8 L114.4 138.0 L121.4 137.3 L128.3 136.7 L135.3 136.2 L142.2 135.7 L149.2 135.4 L156.1 135.2 L163.1 135.0 L170.0 135.0 L176.9 135.0 L183.9 135.2 L190.8 135.4 L197.8 135.7 L204.7 136.2 L211.7 136.7 L218.6 137.3 L225.6 138.0 L232.5 138.8 L239.4 139.7 L246.4 140.6 L253.3 141.7"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#8FC4FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.7333333333333334,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 54.666666666666664
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M103.3 139.3 L108.9 138.6 L114.4 138.0 L120.0 137.4 L125.6 136.9 L131.1 136.5 L136.7 136.1 L142.2 135.7 L147.8 135.5 L153.3 135.3 L158.9 135.1 L164.4 135.0 L170.0 135.0 L175.6 135.0 L181.1 135.1 L186.7 135.3 L192.2 135.5 L197.8 135.7 L203.3 136.1 L208.9 136.5 L214.4 136.9 L220.0 137.4 L225.6 138.0 L231.1 138.6 L236.7 139.3"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#EAF6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.9166666666666667,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 63.833333333333336
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M120.0 137.4 L124.2 137.0 L128.3 136.7 L132.5 136.4 L136.7 136.1 L140.8 135.8 L145.0 135.6 L149.2 135.4 L153.3 135.3 L157.5 135.2 L161.7 135.1 L165.8 135.0 L170.0 135.0 L174.2 135.0 L178.3 135.1 L182.5 135.2 L186.7 135.3 L190.8 135.4 L195.0 135.6 L199.2 135.8 L203.3 136.1 L207.5 136.4 L211.7 136.7 L215.8 137.0 L220.0 137.4"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#EAF6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 73
+   }
+  },
+  {
+   "command": "shape.ellipse",
+   "params": {
+    "x": 100,
+    "y": 131,
+    "width": 140,
+    "height": 10,
+    "rotation": 0
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "radial",
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#CFE8FF",
+       "opacity": 60
+      },
+      {
+       "offset": 1,
+       "color": "#5FA8FF",
+       "opacity": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "arc",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M24 92 Q170 -6 316 92"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#BFD6FF"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "transparency.set",
+   "params": {
+    "opacity": 40
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#7FA8FF",
+     "opacity": 60,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-earth-horizon-earth": {
+   "layer": "earth",
+   "description": "The night-side Earth with clouds and city lights."
+  },
+  "prop-earth-horizon-dawn": {
+   "layer": "dawn",
+   "description": "The bright atmosphere line, brightest at the centre."
+  },
+  "prop-earth-horizon-arc": {
+   "layer": "arc",
+   "description": "The thin glowing arc spanning above the Earth."
+  }
+ }
+}

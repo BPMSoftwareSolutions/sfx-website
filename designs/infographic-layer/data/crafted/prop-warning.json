@@ -1,0 +1,163 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-warning",
+ "description": "A rounded neon warning triangle in red with an exclamation mark.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-warning",
+    "width": 120,
+    "height": 110,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "triangle",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M52 24 Q60 12 68 24 L97 76 Q103 90 89 90 L31 90 Q17 90 23 76 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FF4D5E"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#F43F5E",
+     "opacity": 85,
+     "blur": 9
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "mark",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M60 42 L60 66"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFD3D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#F43F5E",
+     "opacity": 95,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M56.8 78 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0 Z "
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#FFD3D8"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#F43F5E",
+     "opacity": 95,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-warning-triangle": {
+   "layer": "triangle",
+   "description": "The rounded warning triangle in red neon over dark glass."
+  },
+  "prop-warning-mark": {
+   "layer": "mark",
+   "description": "The exclamation mark: a bar and a dot."
+  }
+ }
+}

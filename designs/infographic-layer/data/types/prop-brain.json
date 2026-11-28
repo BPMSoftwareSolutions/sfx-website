@@ -1,0 +1,105 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-brain",
+ "kind": "mark",
+ "label": "Prop: a neon brain whose circuit nodes light",
+ "meaning": "A brain with circuit nodes stands for durable meaning or intelligence held apart from any machine; its run pulses the brain while its nodes light in a ripple. Its art is data/crafted/prop-brain.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "brain",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "nodes",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "brain",
+   "joint": "pulse",
+   "image": {
+    "face": "brain",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "nodes",
+   "joint": "spark",
+   "image": {
+    "face": "nodes",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "pulse",
+    "label": "The brain pulses",
+    "type": "scale",
+    "at": [
+     "w * 0.5",
+     "h * 0.5"
+    ],
+    "min": 0.9,
+    "max": 1.2,
+    "home": 1
+   },
+   {
+    "id": "spark",
+    "label": "The nodes light",
+    "type": "light",
+    "min": 0.3,
+    "max": 1,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Thinks: the brain pulses and its nodes light in a ripple",
+    "seconds": 1.8,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "pulse": 1,
+       "spark": 0.3
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "pulse": 1.08,
+       "spark": 0.6
+      }
+     },
+     {
+      "at": 0.6,
+      "joints": {
+       "pulse": 1,
+       "spark": 1
+      }
+     },
+     {
+      "at": 0.8,
+      "joints": {
+       "pulse": 1.05,
+       "spark": 0.5
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "pulse": 1,
+       "spark": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

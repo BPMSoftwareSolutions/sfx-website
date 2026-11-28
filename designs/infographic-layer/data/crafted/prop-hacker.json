@@ -1,0 +1,197 @@
+{
+ "$schema": "../../contracts/crafted.draft.schema.json",
+ "id": "prop-hacker",
+ "description": "A hooded figure front-on in red neon line art, face hidden in the hood's shadow except two glowing eyes.",
+ "scale": 2,
+ "steps": [
+  {
+   "command": "file.new",
+   "params": {
+    "name": "prop-hacker",
+    "width": 110,
+    "height": 110,
+    "units": "Pixels",
+    "backgroundContents": "transparent",
+    "created": 1767225600
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "figure",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M55 14 C38 14 30 30 30 44 C30 53 33 59 37 63 L22 78 C16 83 14 90 14 97 L96 97 C96 90 94 83 88 78 L73 63 C77 59 80 53 80 44 C80 30 72 14 55 14 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "gradient": {
+     "kind": "linear",
+     "angle": -60,
+     "stops": [
+      {
+       "offset": 0,
+       "color": "#0A1A33"
+      },
+      {
+       "offset": 1,
+       "color": "#060C1C"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FF4D5E"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 2.5,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#F43F5E",
+     "opacity": 80,
+     "blur": 8
+    }
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M55 27 C45 27 40 37 40 46 C40 56 46 63 55 63 C64 63 70 56 70 46 C70 37 65 27 55 27 Z"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "color": "#04060E"
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FF4D5E"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.2,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M38 66 Q55 78 72 66"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FF9AA5"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 1.8,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#F43F5E",
+     "opacity": 60,
+     "blur": 4
+    }
+   }
+  },
+  {
+   "command": "layer.new",
+   "params": {
+    "name": "eyes",
+    "top": true
+   }
+  },
+  {
+   "command": "path.create",
+   "params": {
+    "d": "M44 44 L52 48 M66 44 L58 48"
+   }
+  },
+  {
+   "command": "paint.setFill",
+   "params": {
+    "none": true
+   }
+  },
+  {
+   "command": "paint.setStroke",
+   "params": {
+    "color": "#FFD3D8"
+   }
+  },
+  {
+   "command": "stroke.set",
+   "params": {
+    "weight": 3.4,
+    "cap": "round",
+    "join": "round"
+   }
+  },
+  {
+   "command": "effect.apply",
+   "params": {
+    "effect": "stylize.outerGlow",
+    "params": {
+     "color": "#F43F5E",
+     "opacity": 100,
+     "blur": 6
+    }
+   }
+  },
+  {
+   "command": "select.none",
+   "params": {}
+  }
+ ],
+ "layers": {
+  "prop-hacker-figure": {
+   "layer": "figure",
+   "description": "The hood and shoulders, dark inside, in red neon."
+  },
+  "prop-hacker-eyes": {
+   "layer": "eyes",
+   "description": "The two glowing eyes."
+  }
+ }
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "prop-flask",
+  "kind": "mark",
+  "label": "Prop: a laboratory flask with glowing liquid",
+  "meaning": "A laboratory Erlenmeyer flask, the science and experiment side of a system; its run acts out the liquid glowing while a bubble rises. Its art is data/crafted/prop-flask.json.",
+  "layer": "things",
+  "faces": [
+    {
+      "id": "glass",
+      "holds": "artwork",
+      "required": true
+    },
+    {
+      "id": "liquid",
+      "holds": "artwork",
+      "required": true
+    }
+  ],
+  "parts": [
+    {
+      "id": "glass",
+      "joint": "still",
+      "image": {
+        "face": "glass",
+        "fit": "fill"
+      }
+    },
+    {
+      "id": "liquid",
+      "joint": "glow",
+      "image": {
+        "face": "liquid",
+        "fit": "fill"
+      }
+    }
+  ],
+  "rig": {
+    "joints": [
+      {
+        "id": "still",
+        "label": "The glass stays",
+        "type": "light",
+        "min": 0.9,
+        "max": 1,
+        "home": 1
+      },
+      {
+        "id": "glow",
+        "label": "The liquid glows",
+        "type": "light",
+        "min": 0.5,
+        "max": 1,
+        "home": 1
+      }
+    ],
+    "actions": {
+      "run": {
+        "label": "The liquid glows and bubbles",
+        "seconds": 1.8,
+        "keys": [
+          {
+            "at": 0,
+            "joints": {
+              "still": 1,
+              "glow": 0.5
+            }
+          },
+          {
+            "at": 0.5,
+            "joints": {
+              "still": 1,
+              "glow": 1
+            }
+          },
+          {
+            "at": 1,
+            "joints": {
+              "still": 1,
+              "glow": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

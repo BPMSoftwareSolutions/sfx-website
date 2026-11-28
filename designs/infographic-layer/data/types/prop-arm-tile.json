@@ -1,0 +1,105 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-arm-tile",
+ "kind": "mark",
+ "label": "Prop: a teal tile with a robot arm",
+ "meaning": "A rounded dark glass tile edged in teal holding an industrial robot arm, standing for AI acting on the physical world. Its run swings the arm about its base a few degrees each way and settles. Its art is data/crafted/prop-arm-tile.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "frame",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "icon",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "frame",
+   "joint": "glow",
+   "image": {
+    "face": "frame",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "icon",
+   "joint": "swing",
+   "image": {
+    "face": "icon",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The frame lights",
+    "type": "light",
+    "min": 0.55,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "swing",
+    "label": "The arm swings",
+    "type": "revolute",
+    "at": [
+     "w * 0.45",
+     "h * 0.72"
+    ],
+    "min": -12,
+    "max": 12,
+    "home": 0
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Moves: the arm swings about its base and settles",
+    "seconds": 1.6,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.55,
+       "swing": 0
+      }
+     },
+     {
+      "at": 0.25,
+      "joints": {
+       "glow": 1,
+       "swing": -9
+      }
+     },
+     {
+      "at": 0.55,
+      "joints": {
+       "glow": 1,
+       "swing": 8
+      }
+     },
+     {
+      "at": 0.8,
+      "joints": {
+       "glow": 1,
+       "swing": -3
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "swing": 0
+      }
+     }
+    ]
+   }
+  }
+ }
+}

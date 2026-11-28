@@ -1,0 +1,144 @@
+{
+ "$schema": "../../contracts/type.draft.schema.json",
+ "id": "prop-terminal",
+ "kind": "mark",
+ "label": "Prop: a neon terminal with a prompt and a blinking cursor",
+ "meaning": "A command terminal with a prompt chevron and a cursor, standing for commands sent to a machine; its run blinks the cursor twice as the prompt nudges forward. Its art is data/crafted/prop-terminal.json.",
+ "layer": "things",
+ "faces": [
+  {
+   "id": "frame",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "prompt",
+   "holds": "artwork",
+   "required": true
+  },
+  {
+   "id": "cursor",
+   "holds": "artwork",
+   "required": true
+  }
+ ],
+ "parts": [
+  {
+   "id": "frame",
+   "joint": "glow",
+   "image": {
+    "face": "frame",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "prompt",
+   "joint": "send",
+   "image": {
+    "face": "prompt",
+    "fit": "fill"
+   }
+  },
+  {
+   "id": "cursor",
+   "joint": "blink",
+   "image": {
+    "face": "cursor",
+    "fit": "fill"
+   }
+  }
+ ],
+ "rig": {
+  "joints": [
+   {
+    "id": "glow",
+    "label": "The window lights",
+    "type": "light",
+    "min": 0.6,
+    "max": 1,
+    "home": 1
+   },
+   {
+    "id": "send",
+    "label": "The command is sent",
+    "type": "prismatic",
+    "axis": "x",
+    "min": 0,
+    "max": 8,
+    "home": 0
+   },
+   {
+    "id": "blink",
+    "label": "The cursor blinks",
+    "type": "light",
+    "min": 0,
+    "max": 1,
+    "home": 1
+   }
+  ],
+  "actions": {
+   "run": {
+    "label": "Sends a command: cursor blinks, prompt nudges",
+    "seconds": 2,
+    "keys": [
+     {
+      "at": 0,
+      "joints": {
+       "glow": 0.8,
+       "send": 0,
+       "blink": 1
+      }
+     },
+     {
+      "at": 0.15,
+      "joints": {
+       "glow": 1,
+       "send": 0,
+       "blink": 0
+      }
+     },
+     {
+      "at": 0.3,
+      "joints": {
+       "glow": 1,
+       "send": 0,
+       "blink": 1
+      }
+     },
+     {
+      "at": 0.45,
+      "joints": {
+       "glow": 1,
+       "send": 0,
+       "blink": 0
+      }
+     },
+     {
+      "at": 0.6,
+      "joints": {
+       "glow": 1,
+       "send": 4,
+       "blink": 1
+      }
+     },
+     {
+      "at": 0.8,
+      "joints": {
+       "glow": 1,
+       "send": 8,
+       "blink": 1
+      }
+     },
+     {
+      "at": 1,
+      "joints": {
+       "glow": 1,
+       "send": 0,
+       "blink": 1
+      }
+     }
+    ]
+   }
+  }
+ }
+}

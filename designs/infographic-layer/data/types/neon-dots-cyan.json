@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-dots-cyan",
+  "kind": "link",
+  "label": "Neon dotted link",
+  "meaning": "A dotted line of pale blue light on a neon poster: a relationship or a call between two things, an arrowhead at its tip.",
+  "layer": "links",
+  "parts": [
+    {"id": "glow", "route": {"r": 26, "back": 10}, "fill": "none", "stroke": "$neon.tones.sky.glow", "width": 7, "opacity": 0.45, "cap": "round", "join": "round", "dash": [0, 10], "filter": "edge-glow"},
+    {"id": "line", "route": {"r": 26, "back": 10}, "fill": "none", "stroke": "$neon.tones.sky.light", "width": 3.2, "cap": "round", "join": "round", "dash": [0, 10]},
+    {"id": "head", "head": {"length": 15, "width": 15, "notch": 4}, "fill": "$neon.tones.sky.light", "stroke": "$neon.tones.sky.light", "width": 1, "join": "round"}
+  ]
+}

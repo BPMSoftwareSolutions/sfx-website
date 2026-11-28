@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/type.draft.schema.json",
+  "id": "neon-badge",
+  "kind": "mark",
+  "label": "Neon number badge",
+  "meaning": "A card's number on a neon poster: a rounded square of dark glass edged in its tone's light, the number in the tone's ink at its centre. It lights and swells as a flow reaches it.",
+  "layer": "things",
+  "vars": {"tone": "neon.tones"},
+  "defaults": {"tone": "cyan"},
+  "faces": [{"id": "label", "holds": "words", "required": true}],
+  "parts": [
+    {"id": "halo", "joint": "swell", "rect": {"r": "$neon.radius.badge"}, "fill": "none", "stroke": "$neon.tones.{tone}.glow", "width": 6, "opacity": 0.5, "filter": "soft-glow"},
+    {"id": "body", "joint": "swell", "rect": {"r": "$neon.radius.badge"}, "fill": "@neon-glass", "stroke": "$neon.tones.{tone}.edge", "width": 2.4},
+    {"id": "number", "joint": "swell", "text": {"face": "label", "at": ["w / 2", "h / 2 + $neon.type.number.size * 0.36"], "size": "$neon.type.number.size", "weight": "$neon.type.number.weight", "color": "$neon.tones.{tone}.ink", "anchor": "middle"}},
+    {"id": "light", "joint": "light", "rect": {"r": "$neon.radius.badge"}, "fill": "none", "stroke": "$neon.tones.{tone}.light", "width": 4, "filter": "soft-glow"}
+  ],
+  "rig": {
+    "joints": [
+      {"id": "swell", "label": "It swells", "type": "scale", "at": ["w / 2", "h / 2"], "min": 0.8, "max": 1.3, "home": 1},
+      {"id": "light", "label": "It lights", "type": "light", "min": 0, "max": 1, "home": 0, "parent": "swell"}
+    ],
+    "actions": {"run": {"label": "Lights and swells", "seconds": 1.1, "keys": [{"at": 0, "joints": {"swell": 1, "light": 0}}, {"at": 0.25, "joints": {"swell": 1.12, "light": 1}}, {"at": 0.5, "joints": {"swell": 0.97}}, {"at": 1, "joints": {"swell": 1, "light": 0}}]}}
+  }
+}

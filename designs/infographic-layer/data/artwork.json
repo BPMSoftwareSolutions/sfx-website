@@ -1750,6 +1750,636 @@
         2000,
         1840
       ]
+    },
+    "prop-agent-tile-frame": {
+      "sha256": "94270f2ee763b92b230428b68f892e50d77a8466004a7fdeb03b4d3948ae08a8",
+      "description": "The tile: dark glass edged in violet light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-agent-tile",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "prop-agent-tile-icon": {
+      "sha256": "161c6ca02e7351ffe977ad7f80c0d0fb6570330c3328fceb4c6473e3c60b4078",
+      "description": "The robot head: rounded head, antenna with ball, ear nubs and smile, in violet light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-agent-tile",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "prop-agent-tile-eyes": {
+      "sha256": "c4d325c3154c6bdd9004ad37faf12026c64b5f0db083e2dfa6158503e3043f84",
+      "description": "The two round eyes alone, so they can blink.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-agent-tile",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "prop-ai-chip-glow": {
+      "sha256": "6a55fa82f64cebcf7ac02dab7b542516f56a95b68c3dc812c96df5b439178502",
+      "description": "A soft violet bloom around the cube.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ai-chip",
+      "size": [
+        520,
+        460
+      ]
+    },
+    "prop-ai-chip-body": {
+      "sha256": "1e14f794d5d1ac528c129b71b69590d143cc52b3db80ae65ff183d8dcf1287d2",
+      "description": "The cube: dark violet glass, neon edges, brain, circuit face and top grid.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ai-chip",
+      "size": [
+        520,
+        460
+      ]
+    },
+    "prop-ai-chip-traces": {
+      "sha256": "17aad81fa1ffcffd169195e18c5b6ff3dc589392952b52c92a21abe88aa62d5a",
+      "description": "Circuit traces and pads: four feet below, one trace out of each side.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-ai-chip",
+      "size": [
+        520,
+        460
+      ]
+    },
+    "prop-arm-tile-frame": {
+      "sha256": "4d097d9b4fc75bb2bc99195bf99e6e0a8e80f22ba19a987732d7ca14508ef29f",
+      "description": "The tile: dark glass edged in teal light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-arm-tile",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "prop-arm-tile-icon": {
+      "sha256": "f44469e01e6ab778f26ad2ffc7bd0f6d1596c55fda70e39183c7d0423f868249",
+      "description": "The robot arm: base plate, lower arm, elbow, upper arm and hook, in teal light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-arm-tile",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "prop-brain-brain": {
+      "sha256": "e8f5c78434310dc487ead5a2a7b8707e0e85a3c8701bc575614034e26f235d25",
+      "description": "The brain: two hemispheres and gyri in cyan light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-brain",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-brain-nodes": {
+      "sha256": "b57d9ae2437b0e55185cc032a9f2b78c57d75b8dbcaf6d397288c917e819b671",
+      "description": "Circuit nodes on short traces, lit separately.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-brain",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-broken-link-left": {
+      "sha256": "dbd6c7ce9f5da992f5a2574919abd49a3922c282dad5b21f319bd00cbdf6ed8e",
+      "description": "Left half-link.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-broken-link",
+      "size": [
+        280,
+        180
+      ]
+    },
+    "prop-broken-link-right": {
+      "sha256": "7ce1d0e17b26340285b11caa4aea1c67b2f4ec4116f55198e64f9fc4eb98f7d7",
+      "description": "Right half-link.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-broken-link",
+      "size": [
+        280,
+        180
+      ]
+    },
+    "prop-broken-link-cut": {
+      "sha256": "faf292c2a07c8c9a838123fc61aa02a83e2c7d492b34151b040137090e589f2c",
+      "description": "The red X and the two spark ticks.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-broken-link",
+      "size": [
+        280,
+        180
+      ]
+    },
+    "prop-churn-tile-frame": {
+      "sha256": "5b162506459e8c5193fafb0e35ee68bba9d33f51495bc52e31fc529c022a5885",
+      "description": "The tile: dark glass edged in orange light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-churn-tile",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "prop-churn-tile-icon": {
+      "sha256": "6ee139b82b68c8d7678e45dfcc8b73ae3a9fc0fb930fdce4fcdefc48c8c4d75b",
+      "description": "Two curved arrows chasing each other in a circle, in orange light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-churn-tile",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "prop-code-tile-frame": {
+      "sha256": "40b16be516029191adbaf422c87e62485bd34027d4f82f84bc40058fe91a4dbe",
+      "description": "The tile: dark glass edged in cyan light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-code-tile",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "prop-code-tile-icon": {
+      "sha256": "0e5561c2a563c098e4a4b86329552dbf21f8c684adca74f53337746562ae947f",
+      "description": "Angle brackets and a slash in cyan light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-code-tile",
+      "size": [
+        320,
+        320
+      ]
+    },
+    "prop-conveyor-belt": {
+      "sha256": "363e48a1209afbca00f04a7d7bc1b3881e4e375609647ed8e89b0a0bd77ab16b",
+      "description": "Frame, belt and rollers.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-conveyor",
+      "size": [
+        600,
+        240
+      ]
+    },
+    "prop-conveyor-boxes": {
+      "sha256": "4ba93875a1422ad734a38e35291c9c38628c9006ba80d84ba0ba6a2c469c1a02",
+      "description": "Four boxes spaced evenly on the belt.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-conveyor",
+      "size": [
+        600,
+        240
+      ]
+    },
+    "prop-cube-cyan": {
+      "sha256": "f9a8ef8c3cfd747f98844f7fe2cf99ae6c3abdc66db1457a9917eea4885761da",
+      "description": "The cube in cyan neon.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-cube",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-cube-violet": {
+      "sha256": "ecc9b58064137a3a6b8cb5ac92636a23608e85282c8612bf4f109be87a7d4f3c",
+      "description": "The cube in violet neon.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-cube",
+      "size": [
+        240,
+        240
+      ]
+    },
+    "prop-earth-horizon-earth": {
+      "sha256": "9e2b2ff0d3458abcfdcbb8dcfd4c2b1657ef1328d94e2b1711e962c44185d72b",
+      "description": "The night-side Earth with clouds and city lights.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-earth-horizon",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-earth-horizon-dawn": {
+      "sha256": "9f5276567230b15b15ec0d33d677819ec4d770651279ce57c30bed8de6e5edf8",
+      "description": "The bright atmosphere line, brightest at the centre.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-earth-horizon",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-earth-horizon-arc": {
+      "sha256": "32135ccd8e4ac918bb96ff83ab3048e1dc2bd244a97c40222f37c0ef751a0ced",
+      "description": "The thin glowing arc spanning above the Earth.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-earth-horizon",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-flask-glass": {
+      "sha256": "c7448e7d85228b5104c0c7a68655ca4f6afe82afdc509c43787a08b50e802681",
+      "description": "The flask outline.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-flask",
+      "size": [
+        200,
+        200
+      ]
+    },
+    "prop-flask-liquid": {
+      "sha256": "55cf705b7d7d02445fe6302d1793e85603af9212ce7ffe8dad8f5ebcbc9ca0e1",
+      "description": "The liquid and its bubbles.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-flask",
+      "size": [
+        200,
+        200
+      ]
+    },
+    "prop-gear-shield-shield": {
+      "sha256": "0600e57e7ae8f5e2446265259befda7f759da5041a607039ae55ef3184d6899b",
+      "description": "The shield outline in teal glass.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-gear-shield",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-gear-shield-gear": {
+      "sha256": "20b55c9e95381e83f59e4050392792a6a0f327f3810c251916273bf10670149b",
+      "description": "The eight-toothed gear with its center hole.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-gear-shield",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-globe-orange": {
+      "sha256": "c7d1e9f318f49e2e91834510666e23ff8f50722b584e5e2280c8a06bfdf5a4de",
+      "description": "Orange wireframe globe.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-globe",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-globe-cyan": {
+      "sha256": "8d73813a81abd08e8d73a109ce9bc391d302f5f39d1e10f4ee2032b4e7b46e2c",
+      "description": "Cyan wireframe globe.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-globe",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-globe-wave": {
+      "sha256": "8e572a76f22d93b7fce02e84908922704eed420d92b3daf865f04fd00d6bc799",
+      "description": "A thin white-cyan ring just outside the globe.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-globe",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-hacker-figure": {
+      "sha256": "c3eb51f7ac7fc36df8562d6b588576aaf70aac0c31b40da0ca07dea86058fddd",
+      "description": "The hood and shoulders, dark inside, in red neon.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-hacker",
+      "size": [
+        220,
+        220
+      ]
+    },
+    "prop-hacker-eyes": {
+      "sha256": "d8ce0b6112277bde6ff7b33b9816dc70907b87bca6ddf192e5c158c78ad91093",
+      "description": "The two glowing eyes.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-hacker",
+      "size": [
+        220,
+        220
+      ]
+    },
+    "prop-layers-ring": {
+      "sha256": "d6d7118f82433fcdfb2c15990aca6d71698b5c0a66360e40507641f38ad2aea7",
+      "description": "The thin violet circle of dark glass, used only in the strip.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-layers",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-layers-violet-stack": {
+      "sha256": "f9d68c31c25df5d16c995be65c401949dcc8e6e2fc35124c5b5f1b8da2ae28b4",
+      "description": "The lower two plates in violet.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-layers",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-layers-violet-top": {
+      "sha256": "e6dc3f6d3f94d80d554185c07afb66cc7b22c25f812b548d03861603b4373888",
+      "description": "The top plate in violet.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-layers",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-layers-cyan-stack": {
+      "sha256": "555b3c823af4b16e3d2317e64bf82a3bbdf741d26cf5e6dd8a8b8196270aec36",
+      "description": "The lower two plates in cyan.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-layers",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-layers-cyan-top": {
+      "sha256": "48e9eb7dd60c7098746ed6176abd2c3d3c4a01c58e1aaa433bbdec55963a9f1f",
+      "description": "The top plate in cyan.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-layers",
+      "size": [
+        280,
+        280
+      ]
+    },
+    "prop-medallion-cyan": {
+      "sha256": "dbac416f7057c361ab38eb75c92252ac392433173dad8cb2e1901b25a50b5ed7",
+      "description": "Round dark glass badge with a cyan rim and glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-medallion",
+      "size": [
+        300,
+        300
+      ]
+    },
+    "prop-medallion-violet": {
+      "sha256": "bd869cb66a79a36c505e167a5dc8a427c4206bc3eaf308313f0d501ed9976ea9",
+      "description": "Round dark glass badge with a violet rim and glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-medallion",
+      "size": [
+        300,
+        300
+      ]
+    },
+    "prop-medallion-blue": {
+      "sha256": "4f9aa17c1feb15740d0b0b56dfaf7a479b2fd05c7dded154b7dca818da3fe36c",
+      "description": "Round dark glass badge with a blue rim and glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-medallion",
+      "size": [
+        300,
+        300
+      ]
+    },
+    "prop-medallion-red": {
+      "sha256": "a275281388ddb3d9a6c518c6a46a88f01a349ddbf92a4475cfcef45c11940eee",
+      "description": "Round dark glass badge with a red rim and glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-medallion",
+      "size": [
+        300,
+        300
+      ]
+    },
+    "prop-planet-body": {
+      "sha256": "70827e40b0649bcc44f1279810cce938db73a5e4c2a381f532cc0c75540febd0",
+      "description": "The sphere: rust surface, craters, canyon and the shadowed night side.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-planet",
+      "size": [
+        840,
+        840
+      ]
+    },
+    "prop-planet-rim": {
+      "sha256": "ced554e03f8aca4c4ad442c02f5b531ed0e62323629e6f2b3140f21f7487f8a3",
+      "description": "The warm glow along the lit limb.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-planet",
+      "size": [
+        840,
+        840
+      ]
+    },
+    "prop-planet-orbit": {
+      "sha256": "b7834d74b714532d18fb48c757c90ad215cf4afaecbce73bba969c31a95c7236",
+      "description": "The thin faint orbit arc around the planet, with a soft glow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-planet",
+      "size": [
+        840,
+        840
+      ]
+    },
+    "prop-robot-arm-base": {
+      "sha256": "1991810a9fe803b4acce605593fbdd35ad4402404a2d627142e8468879283610",
+      "description": "Plinth, base and turret.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-robot-arm",
+      "size": [
+        300,
+        400
+      ]
+    },
+    "prop-robot-arm-lower": {
+      "sha256": "5400f2f910718729eaf0f9c45f46c813823bc52bec30dee35a1c82f5593cb4f8",
+      "description": "Lower arm, shoulder to elbow.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-robot-arm",
+      "size": [
+        300,
+        400
+      ]
+    },
+    "prop-robot-arm-upper": {
+      "sha256": "1269630074128594e8d215c7c8b40129a83ca390c5c325845816aa6d6fb01ee5",
+      "description": "Upper arm, wrist and two-finger gripper.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-robot-arm",
+      "size": [
+        300,
+        400
+      ]
+    },
+    "prop-satellite-craft": {
+      "sha256": "d68d5da07d1b4cf4dc9ab54c74d61ceaa846ddf3bb6709b5aab0272b63a079e7",
+      "description": "The satellite: body, two gridded solar wings and a dish.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-satellite",
+      "size": [
+        240,
+        160
+      ]
+    },
+    "prop-satellite-trail": {
+      "sha256": "aa33b0ab100066632959554512ce2478c2d7cedd8bc6172dffba5402d8c549f4",
+      "description": "The light trail streaming behind it.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-satellite",
+      "size": [
+        240,
+        160
+      ]
+    },
+    "prop-server-rack": {
+      "sha256": "ed40d4dd6cf2da8a72fd63a82ad2c802b4bc715b345a9653d4c7b62cbc0462d1",
+      "description": "The rack: three slots with their bars.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-server",
+      "size": [
+        200,
+        220
+      ]
+    },
+    "prop-server-lamps": {
+      "sha256": "9c7f90b529285776bd5c35912056058252aaa8ad486b48b4186b8d09adf4fde9",
+      "description": "The six lamp dots.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-server",
+      "size": [
+        200,
+        220
+      ]
+    },
+    "prop-shield-check-shield": {
+      "sha256": "8a17ec55e5e5ab761fb228ec24b43bbd4dea7901c69b6eb33e8d6e57cd0399a4",
+      "description": "The shield outline in cyan light over dark glass.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-shield-check",
+      "size": [
+        280,
+        300
+      ]
+    },
+    "prop-shield-check-check": {
+      "sha256": "1a14796477fbb104e18ec9c3cb516bdcb97177e5ef06178cbccbf756fa317421",
+      "description": "The check mark in cyan light.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-shield-check",
+      "size": [
+        280,
+        300
+      ]
+    },
+    "prop-starfield-space": {
+      "sha256": "fd73360417e6988a4e16e70313ba29afd009118008dd5cd222b746347252a74c",
+      "description": "The dark ground, nebula haze and dim stars.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-starfield",
+      "size": [
+        2228,
+        2796
+      ]
+    },
+    "prop-starfield-twinkle": {
+      "sha256": "14caca52f35b6bff2a8d798078ade5f97f549bf7eefdf4920ffafa65891d881a",
+      "description": "The brighter glowing stars, which twinkle.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-starfield",
+      "size": [
+        2228,
+        2796
+      ]
+    },
+    "prop-terminal-frame": {
+      "sha256": "ae4d8e92eccb7de9220023c5ec28e5098a6ec09fe252e56db3c4a111da3dee6b",
+      "description": "The window: dark glass edged in cyan.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-terminal",
+      "size": [
+        240,
+        200
+      ]
+    },
+    "prop-terminal-prompt": {
+      "sha256": "a454026d530684331cca7688b1801c162b8a6c7bb04fc85fd85b2bc51c93b56a",
+      "description": "The prompt chevron.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-terminal",
+      "size": [
+        240,
+        200
+      ]
+    },
+    "prop-terminal-cursor": {
+      "sha256": "44d0020637771c65d09dd2917ff3c176c1d470e2bee99f2e9046655d3b3577f5",
+      "description": "The cursor underscore.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-terminal",
+      "size": [
+        240,
+        200
+      ]
+    },
+    "prop-warning-triangle": {
+      "sha256": "a06ea6e946ce6236c747bc0686e4ac8271124c02ad15fd9124d4c8cdd2c586f2",
+      "description": "The rounded warning triangle in red neon over dark glass.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-warning",
+      "size": [
+        240,
+        220
+      ]
+    },
+    "prop-warning-mark": {
+      "sha256": "28513f01f84cd3bdb887e47806c925eca11cc3b04cbdf588b376d700e6891702",
+      "description": "The exclamation mark: a bar and a dot.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-warning",
+      "size": [
+        240,
+        220
+      ]
+    },
+    "prop-world-map-map": {
+      "sha256": "4cb9b829138f159257a801ee36c7addae1b15bd09a812e3e134e14c1b48ad7dd",
+      "description": "The continents as an even grid of dots.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-world-map",
+      "size": [
+        680,
+        400
+      ]
+    },
+    "prop-world-map-glint": {
+      "sha256": "637334006fe1f0d1122f845e6a26df9d4af5fe4af410f3e11b11490567218d96",
+      "description": "A few brighter red dots.",
+      "producer": "VectorCraft CLI 0.24.1",
+      "recipe": "prop-world-map",
+      "size": [
+        680,
+        400
+      ]
     }
   }
 }
