@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/agent-phone/scene.draft.json",
+  "title": "Agent phone scene (draft)",
+  "description": "One conversation Ace takes part in, in one channel, played beat by beat: messages, replies drawn as UI, later changes to a reply already sent, votes, lines of a call, and the person's own turns. Every reply is a block of one kind, each kind with its own shape here, and every reply carries the plain text it sends where a channel can't draw it. A text may name a fact of a reply in the same scene as {block.fact} or {block.fact:arg}; js/facts.js computes it and scripts/check.mjs holds that every name resolves.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "headline", "side", "channel", "thread", "review", "beats"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "#/$defs/id" },
+    "name": { "$ref": "#/$defs/text", "description": "What the scene is, short: its tab in the prototype." },
+    "headline": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/text" }, "description": "The slide's headline, a line each." },
+    "side": { "enum": ["left", "right"], "description": "Which side of the slide the headline stands on; the phone takes the other." },
+    "channel": { "$ref": "#/$defs/id", "description": "A channel of data/channels.json." },
+    "thread": { "$ref": "#/$defs/thread" },
+    "review": { "$ref": "#/$defs/id", "description": "The beat the review page draws the scene through." },
+    "beats": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/beat" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "tone": { "enum": ["good", "warn", "bad", "info", "neutral"] },
+    "time": { "type": "string", "pattern": "^[0-9]{1,2}:[0-9]{2} (AM|PM)$", "description": "A time as the thread shows it." },
+    "clock": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "A time of day, 24-hour." },
+    "elapsed": { "type": "string", "pattern": "^[0-9]{2}:[0-5][0-9]$", "description": "Minutes and seconds into a call." },
+    "money": {
+      "type": "object", "additionalProperties": false, "required": ["currency", "locale"],
+      "properties": { "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }, "locale": { "$ref": "#/$defs/text" }, "compact": { "type": "boolean", "description": "Write amounts short ($212K)." } }
+    },
+    "point": { "type": "array", "prefixItems": [{ "type": "number" }, { "type": "number" }], "items": false, "minItems": 2 },
+    "points": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/point" } },
+    "thread": {
+      "type": "object", "additionalProperties": false, "required": ["title", "avatars", "self"],
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "subtitle": { "$ref": "#/$defs/text" },
+        "avatars": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" }, "description": "The faces in the header; more than one makes it a group, with names and faces on others' messages." },
+        "self": { "$ref": "#/$defs/id", "description": "Whose phone it is: their messages are the outgoing ones." },
+        "badge": { "type": "integer", "minimum": 1, "description": "Unread count beside Back." },
+        "clock": { "type": "string", "pattern": "^[0-9]{1,2}:[0-9]{2}$", "description": "The status bar's time, when not the device's." },
+        "speakers": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/text" }, "description": "On a call, each speaker's label in the transcript." }
+      }
+    },
+    "action": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "label", "style"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["sort", "open", "ask", "pay", "share", "remind"], "description": "What the tap does: re-sort, open in full, ask someone, pay, share, set a reminder." },
+        "label": { "$ref": "#/$defs/text" },
+        "back": { "$ref": "#/$defs/text", "description": "A sort's label once sorted, to sort back." },
+        "done": { "$ref": "#/$defs/text", "description": "A reminder's label once set." },
+        "style": { "enum": ["primary", "plain"] },
+        "becomes": { "$ref": "#/$defs/id", "description": "The state the reply takes when tapped, one of its kind's states." },
+        "to": { "$ref": "#/$defs/id", "description": "Who a share goes to." },
+        "at": { "$ref": "#/$defs/clock", "description": "A reminder's time." }
+      }
+    },
+    "actions": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/action" } },
+    "block": {
+      "oneOf": [
+        { "$ref": "#/$defs/sheet" }, { "$ref": "#/$defs/bars" }, { "$ref": "#/$defs/file" }, { "$ref": "#/$defs/reconcile" }, { "$ref": "#/$defs/approval" },
+        { "$ref": "#/$defs/payment" }, { "$ref": "#/$defs/terms" }, { "$ref": "#/$defs/checklist" }, { "$ref": "#/$defs/poll" }, { "$ref": "#/$defs/event" }, { "$ref": "#/$defs/route" }
+      ]
+    },
+    "sheet": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "title", "money", "columns", "statuses", "rows", "preview", "actions", "fallback"],
+      "description": "A table of accounts, in the thread: the first rows, sortable, and every row on open.",
+      "properties": {
+        "kind": { "const": "sheet" }, "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" }, "money": { "$ref": "#/$defs/money" },
+        "columns": { "type": "object", "additionalProperties": false, "required": ["account", "owner", "renews", "arr", "status"], "properties": { "account": { "$ref": "#/$defs/text" }, "owner": { "$ref": "#/$defs/text" }, "renews": { "$ref": "#/$defs/text" }, "arr": { "$ref": "#/$defs/text" }, "status": { "$ref": "#/$defs/text" } } },
+        "statuses": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["label", "tone", "rank"], "properties": { "label": { "$ref": "#/$defs/text" }, "tone": { "$ref": "#/$defs/tone" }, "rank": { "type": "integer", "minimum": 1, "description": "Its order when sorted by risk: 1 first." } } } },
+        "rows": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["account", "owner", "arr", "renews", "status"], "properties": { "account": { "$ref": "#/$defs/text" }, "owner": { "$ref": "#/$defs/id" }, "arr": { "type": "number", "minimum": 0 }, "renews": { "$ref": "#/$defs/text" }, "status": { "$ref": "#/$defs/id" } } } },
+        "preview": { "type": "integer", "minimum": 1, "description": "Rows drawn in the thread; the rest on open." },
+        "actions": { "$ref": "#/$defs/actions" }, "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "bars": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "title", "from", "group", "stack", "measure", "fallback"],
+      "description": "A chart of a sheet already in the thread, read by reference: one bar per group, stacked by a column.",
+      "properties": {
+        "kind": { "const": "bars" }, "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" },
+        "from": { "$ref": "#/$defs/id", "description": "The sheet it reads." },
+        "group": { "enum": ["owner", "status"] }, "stack": { "enum": ["owner", "status"] }, "measure": { "enum": ["arr"] },
+        "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "file": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "name", "type", "pages", "size", "fallback"],
+      "properties": { "kind": { "const": "file" }, "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/text" }, "type": { "$ref": "#/$defs/text" }, "pages": { "type": "integer", "minimum": 1 }, "size": { "$ref": "#/$defs/text" }, "fallback": { "$ref": "#/$defs/text" } }
+    },
+    "reconcile": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "invoice", "quote", "approver", "money", "lines", "deposit", "state", "actions", "fallback"],
+      "description": "An invoice checked line by line against its quote. Totals, deposit, balance and the change are computed from the lines.",
+      "properties": {
+        "kind": { "const": "reconcile" }, "id": { "$ref": "#/$defs/id" }, "invoice": { "$ref": "#/$defs/text" }, "quote": { "$ref": "#/$defs/text" }, "approver": { "$ref": "#/$defs/id" }, "money": { "$ref": "#/$defs/money" },
+        "lines": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "item", "quote", "invoice"], "properties": { "id": { "$ref": "#/$defs/id" }, "item": { "$ref": "#/$defs/text" }, "quote": { "type": "number", "minimum": 0 }, "invoice": { "type": "number", "minimum": 0 } } } },
+        "deposit": { "type": "object", "additionalProperties": false, "required": ["rate"], "properties": { "rate": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "The share of the quote paid on booking." } } },
+        "state": { "$ref": "#/$defs/id" }, "actions": { "$ref": "#/$defs/actions" }, "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "approval": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "title", "of", "approver", "state", "steps", "fallback"],
+      "description": "A request for approval of one line of an invoice check, read by reference; later beats move it through its steps.",
+      "properties": {
+        "kind": { "const": "approval" }, "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" },
+        "of": { "type": "object", "additionalProperties": false, "required": ["block", "line"], "properties": { "block": { "$ref": "#/$defs/id" }, "line": { "$ref": "#/$defs/id" } } },
+        "approver": { "$ref": "#/$defs/id" }, "state": { "$ref": "#/$defs/id" },
+        "steps": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "at"], "properties": { "id": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/time" }, "note": { "$ref": "#/$defs/text", "description": "What the approver said, shown once this step is reached." } } } },
+        "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "payment": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "payee", "amount", "for", "from", "due", "state", "paid", "actions", "fallback"],
+      "description": "A payment ready to send; its amount is read by reference from another reply's number.",
+      "properties": {
+        "kind": { "const": "payment" }, "id": { "$ref": "#/$defs/id" }, "payee": { "$ref": "#/$defs/id" },
+        "amount": { "type": "object", "additionalProperties": false, "required": ["block", "fact"], "properties": { "block": { "$ref": "#/$defs/id" }, "fact": { "enum": ["balance", "delta"] } } },
+        "for": { "$ref": "#/$defs/text" }, "from": { "$ref": "#/$defs/text" }, "due": { "$ref": "#/$defs/text" }, "state": { "$ref": "#/$defs/id" },
+        "paid": { "type": "object", "additionalProperties": false, "required": ["at", "ref", "note"], "properties": { "at": { "$ref": "#/$defs/time" }, "ref": { "$ref": "#/$defs/text" }, "note": { "$ref": "#/$defs/text" } } },
+        "actions": { "$ref": "#/$defs/actions" }, "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "terms": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "title", "money", "rows", "fallback"],
+      "description": "The terms of a call, each row filled in when a line of the call settles it.",
+      "properties": {
+        "kind": { "const": "terms" }, "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" }, "money": { "$ref": "#/$defs/money" },
+        "rows": { "type": "array", "minItems": 1, "items": {
+          "type": "object", "additionalProperties": false, "required": ["id", "label", "state"],
+          "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/text" }, "value": { "$ref": "#/$defs/text" }, "from": { "type": "number" }, "to": { "type": "number" }, "state": { "$ref": "#/$defs/id" } },
+          "oneOf": [{ "required": ["value"], "not": { "anyOf": [{ "required": ["from"] }, { "required": ["to"] }] } }, { "required": ["from", "to"], "not": { "required": ["value"] } }]
+        } },
+        "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "checklist": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "title", "with", "items", "state", "actions", "fallback"],
+      "properties": {
+        "kind": { "const": "checklist" }, "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" }, "with": { "$ref": "#/$defs/id" },
+        "items": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["text", "state"], "properties": { "text": { "$ref": "#/$defs/text" }, "state": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/time" } } } },
+        "state": { "$ref": "#/$defs/id" }, "actions": { "$ref": "#/$defs/actions" }, "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "poll": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "question", "options", "voters", "fallback"],
+      "description": "A vote of the thread. Votes come as beats; the person's own is their turn. It closes when every voter has voted.",
+      "properties": {
+        "kind": { "const": "poll" }, "id": { "$ref": "#/$defs/id" }, "question": { "$ref": "#/$defs/text" },
+        "options": { "type": "array", "minItems": 2, "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "meta", "date"], "properties": {
+          "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/text" }, "meta": { "$ref": "#/$defs/text" },
+          "date": { "type": "object", "additionalProperties": false, "required": ["weekday", "day", "month"], "properties": { "weekday": { "$ref": "#/$defs/text" }, "day": { "type": "integer", "minimum": 1, "maximum": 31 }, "month": { "$ref": "#/$defs/text" } } }
+        } } },
+        "voters": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+        "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "event": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "title", "date", "time", "place", "guests", "team", "answers", "calendars", "fallback"],
+      "description": "A booked event; its date is the winner of a poll in the thread, read by reference.",
+      "properties": {
+        "kind": { "const": "event" }, "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" },
+        "date": { "type": "object", "additionalProperties": false, "required": ["poll"], "properties": { "poll": { "$ref": "#/$defs/id" } } },
+        "time": { "$ref": "#/$defs/text" }, "place": { "$ref": "#/$defs/text" }, "guests": { "type": "integer", "minimum": 1 },
+        "team": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+        "answers": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/id" }, "description": "What each of the team has answered so far." },
+        "calendars": { "type": "integer", "minimum": 1 }, "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "route": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "locale", "leave", "minutes", "by", "state", "map", "notes", "actions", "fallback"],
+      "description": "The way somewhere: a map with its route, when to leave, and what it avoids.",
+      "properties": {
+        "kind": { "const": "route" }, "id": { "$ref": "#/$defs/id" }, "locale": { "$ref": "#/$defs/text" },
+        "leave": { "$ref": "#/$defs/clock" }, "minutes": { "type": "integer", "minimum": 1 }, "by": { "$ref": "#/$defs/clock" }, "state": { "$ref": "#/$defs/id" },
+        "map": { "$ref": "#/$defs/map" },
+        "notes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["tone", "glyph", "text"], "properties": { "tone": { "$ref": "#/$defs/tone" }, "glyph": { "$ref": "#/$defs/id" }, "text": { "$ref": "#/$defs/text" } } } },
+        "actions": { "$ref": "#/$defs/actions" }, "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "map": {
+      "type": "object", "additionalProperties": false, "required": ["view", "areas", "roads", "labels", "closures", "route", "from", "to", "marks"],
+      "properties": {
+        "view": { "$ref": "#/$defs/point", "description": "Width and height of the map's drawing." },
+        "areas": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["kind", "name", "points"], "properties": { "kind": { "enum": ["water", "park"] }, "name": { "$ref": "#/$defs/text" }, "points": { "$ref": "#/$defs/points" }, "label": { "$ref": "#/$defs/point" } } } },
+        "roads": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "name", "size", "points"], "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "$ref": "#/$defs/text" }, "size": { "enum": ["major", "minor"] }, "points": { "$ref": "#/$defs/points" } } } },
+        "labels": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["road", "at"], "properties": { "road": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/point" }, "rotate": { "type": "number" }, "anchor": { "enum": ["start", "middle", "end"] } } } },
+        "closures": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["road", "at", "note"], "properties": { "road": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/point" }, "note": { "$ref": "#/$defs/text" } } } },
+        "route": { "$ref": "#/$defs/points" },
+        "from": { "$ref": "#/$defs/place" }, "to": { "$ref": "#/$defs/place" },
+        "marks": { "type": "object", "additionalProperties": false, "required": ["you", "halo", "pin", "closed"], "properties": { "you": { "type": "number", "exclusiveMinimum": 0 }, "halo": { "type": "number", "exclusiveMinimum": 0 }, "pin": { "type": "number", "exclusiveMinimum": 0 }, "closed": { "type": "number", "exclusiveMinimum": 0 } }, "description": "Sizes of the map's marks, in the map's units." }
+      }
+    },
+    "place": { "type": "object", "additionalProperties": false, "required": ["at", "label", "labelAt"], "properties": { "at": { "$ref": "#/$defs/point" }, "label": { "$ref": "#/$defs/text" }, "labelAt": { "$ref": "#/$defs/point" }, "anchor": { "enum": ["start", "middle", "end"] } } },
+    "beat": {
+      "oneOf": [
+        { "type": "object", "additionalProperties": false, "required": ["kind", "day", "time"], "properties": { "kind": { "const": "stamp" }, "id": { "$ref": "#/$defs/id" }, "day": { "$ref": "#/$defs/text" }, "time": { "$ref": "#/$defs/time" } }, "description": "A time stamp across the thread." },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "text"], "properties": { "kind": { "const": "notice" }, "id": { "$ref": "#/$defs/id" }, "text": { "$ref": "#/$defs/text" } }, "description": "The channel's own notice." },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "from", "text"], "description": "A message.",
+          "properties": { "kind": { "const": "message" }, "id": { "$ref": "#/$defs/id" }, "from": { "$ref": "#/$defs/id" }, "text": { "$ref": "#/$defs/text" }, "time": { "$ref": "#/$defs/time" }, "ticks": { "enum": ["sent", "read"] }, "note": { "$ref": "#/$defs/text", "description": "A word under it, as Delivered." } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "from", "block"], "description": "A reply drawn as UI.",
+          "properties": { "kind": { "const": "ui" }, "id": { "$ref": "#/$defs/id" }, "from": { "$ref": "#/$defs/id" }, "time": { "$ref": "#/$defs/time" }, "ticks": { "enum": ["sent", "read"] }, "block": { "$ref": "#/$defs/block" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "block", "state", "fallback"], "description": "A reply already sent changes in place.",
+          "properties": { "kind": { "const": "update" }, "id": { "$ref": "#/$defs/id" }, "block": { "$ref": "#/$defs/id" }, "state": { "$ref": "#/$defs/id" }, "time": { "$ref": "#/$defs/time" }, "fallback": { "$ref": "#/$defs/text" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "block", "by", "option"], "description": "Someone votes in a poll.",
+          "properties": { "kind": { "const": "vote" }, "id": { "$ref": "#/$defs/id" }, "block": { "$ref": "#/$defs/id" }, "by": { "$ref": "#/$defs/id" }, "option": { "$ref": "#/$defs/id" } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "hint"], "description": "The person's turn: a tap on a reply's control or the call's own. Text only sends the reply instead, and Ace's answer.",
+          "properties": { "kind": { "const": "await" }, "id": { "$ref": "#/$defs/id" }, "block": { "$ref": "#/$defs/id" }, "action": { "$ref": "#/$defs/id" }, "option": { "$ref": "#/$defs/id" }, "control": { "enum": ["mute", "end", "speaker"] },
+            "hint": { "$ref": "#/$defs/text" }, "reply": { "$ref": "#/$defs/text" }, "answer": { "$ref": "#/$defs/text" } },
+          "oneOf": [{ "required": ["block", "action", "reply"], "not": { "required": ["control"] } }, { "required": ["control"], "not": { "anyOf": [{ "required": ["block"] }, { "required": ["action"] }] } }] },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "speaker", "at", "text"], "description": "A line of a call, in its transcript; it may settle rows of the call's terms.",
+          "properties": { "kind": { "const": "line" }, "id": { "$ref": "#/$defs/id" }, "speaker": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/elapsed" }, "text": { "$ref": "#/$defs/text" }, "settles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } } } },
+        { "type": "object", "additionalProperties": false, "required": ["kind", "at"], "description": "The call ends.", "properties": { "kind": { "const": "hangup" }, "id": { "$ref": "#/$defs/id" }, "at": { "$ref": "#/$defs/elapsed" } } }
+      ]
+    }
+  }
+}

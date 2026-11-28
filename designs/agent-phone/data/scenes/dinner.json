@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "dinner",
+  "name": "Group decision",
+  "headline": ["It lets the group", "decide in the thread"],
+  "side": "right",
+  "channel": "imessage",
+  "thread": { "title": "Customer dinner", "avatars": ["ace", "bailey", "maya"], "self": "you", "badge": 2 },
+  "review": "voted",
+  "beats": [
+    { "kind": "stamp", "day": "Today", "time": "10:05 AM" },
+    { "kind": "message", "from": "bailey", "text": "Ace, which Saturday works for the customer dinner?" },
+    { "kind": "message", "from": "ace", "text": "Harbor Hall has three Saturdays open. Vote and I'll book the winner." },
+    {
+      "kind": "ui",
+      "from": "ace",
+      "block": {
+        "kind": "poll",
+        "id": "date",
+        "question": "Customer dinner: which Saturday?",
+        "options": [
+          { "id": "dec-5", "label": "Sat 5 Dec", "meta": "Main room · seats 120", "date": { "weekday": "Saturday", "day": 5, "month": "Dec" } },
+          { "id": "dec-12", "label": "Sat 12 Dec", "meta": "Main room and terrace · seats 140", "date": { "weekday": "Saturday", "day": 12, "month": "Dec" } },
+          { "id": "dec-19", "label": "Sat 19 Dec", "meta": "Peak rate · +€400", "date": { "weekday": "Saturday", "day": 19, "month": "Dec" } }
+        ],
+        "voters": ["bailey", "maya", "dev", "priya", "you"],
+        "fallback": "Which Saturday for the customer dinner? Reply 1 for Sat 5 Dec, 2 for Sat 12 Dec, 3 for Sat 19 Dec."
+      }
+    },
+    { "kind": "vote", "block": "date", "by": "maya", "option": "dec-12" },
+    { "kind": "vote", "block": "date", "by": "dev", "option": "dec-5" },
+    { "kind": "vote", "block": "date", "by": "priya", "option": "dec-12" },
+    { "kind": "vote", "id": "voted", "block": "date", "by": "bailey", "option": "dec-12" },
+    { "kind": "await", "block": "date", "action": "vote", "option": "dec-12", "hint": "Vote for a Saturday", "reply": "2" },
+    { "kind": "message", "from": "ace", "text": "{date.winner} it is. Booked Harbor Hall and sent the invites." },
+    {
+      "kind": "ui",
+      "from": "ace",
+      "block": {
+        "kind": "event",
+        "id": "dinner",
+        "title": "Customer dinner",
+        "date": { "poll": "date" },
+        "time": "7:00 – 11:00 PM",
+        "place": "Harbor Hall · 14 Pier Road",
+        "guests": 120,
+        "team": ["bailey", "maya", "dev", "priya", "you"],
+        "answers": { "bailey": "going", "maya": "going", "priya": "going", "dev": "maybe" },
+        "calendars": 5,
+        "fallback": "Booked: Customer dinner, {date.winner}, 7–11 PM at Harbor Hall. Invites went to 120 guests. Reply Y if you're going."
+      }
+    },
+    { "kind": "await", "block": "dinner", "action": "rsvp", "option": "going", "hint": "Say you're going", "reply": "Y" },
+    { "kind": "message", "from": "maya", "text": "See everyone there 🎉" }
+  ]
+}

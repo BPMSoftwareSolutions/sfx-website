@@ -11,7 +11,9 @@
  *   index.html (the review), prototype.html, app.js, app.css     the pages, drawn by app.js from the answers below
  *   api/cases                                                    every case's header and its findings' verdicts, as the engine finds them now
  *   api/view?case=<id>[&<lever>=<value>...]                      the view of a case (contracts/view.draft.schema.json), at the levers the address sets
- *   api/catalogue                                                the products, their signals, causes and levers, and the methods
+ *   api/catalogue                                                the products, their signals, causes and levers, the methods and the probe language
+ *   api/probe?case=<id>&text=<probe>[&run=1][&at=<caret>][&<lever>=<value>...]   a probe read, compiled, kept as code, run when asked, and
+ *                                                                what may be written at the caret
  *   api/words                                                    every word the pages say (data/panel.json)
  *   api/sprite                                                   the app's glyphs (src/views/workbench/icons.js), as one SVG sprite
  *   api/marks                                                    each product mark's retained tile (the infographic layer's artwork), by asset id
@@ -22,7 +24,8 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { DESIGN, ROOT, load, viewOf, casesOf } from './engine.mjs';
+import { DESIGN, ROOT, load, viewOf, casesOf, runProbe } from './engine.mjs';
+import { suggest } from './probe.mjs';
 
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { figuresOf } = await import(pathToFileURL(path.join(ROOT, 'designs/workspace-layer/scripts/figures.mjs')).href);
@@ -75,7 +78,16 @@ function handle(req, res) {
         const v = viewOf(D, id, query);
         return v ? json(res, v) : send(res, 404, 'text/plain', `no case ${id}`);
       }
-      case 'api/catalogue': return json(res, { catalogue: D.catalogue, methods: D.methods });
+      case 'api/catalogue': return json(res, { catalogue: D.catalogue, methods: D.methods, language: D.language });
+      case 'api/probe': {
+        // A probe as written: read, compiled and kept; run only when asked (in the build, a run is one estate run as the person).
+        const q = Object.fromEntries(url.searchParams);
+        const { case: id = '', text = '', run = '', at = '' } = q;
+        if (!D.cases[id]) return send(res, 404, 'text/plain', `no case ${id}`);
+        for (const k of ['case', 'text', 'run', 'at']) delete q[k];
+        const r = runProbe(D, id, text, run === '1', q);
+        return json(res, { ...r, suggest: suggest(text, Math.max(0, Math.min(text.length, Number(at) || text.length)), D.language, D.catalogue) });
+      }
       case 'api/words': return json(res, D.panel.words);
       case 'api/sprite': return send(res, 200, TYPES['.svg'], String(iconSprite()).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
       case 'api/marks': return json(res, marksOf(D));

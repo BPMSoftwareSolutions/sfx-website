@@ -1,0 +1,160 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "call",
+  "name": "Phone call",
+  "headline": ["It keeps the terms", "on screen as it talks"],
+  "side": "left",
+  "channel": "call",
+  "thread": {
+    "title": "Harbor Hall",
+    "avatars": ["ace"],
+    "self": "ace",
+    "clock": "7:41",
+    "speakers": {
+      "harbor": "Venue",
+      "ace": "Ace"
+    }
+  },
+  "review": "lock",
+  "beats": [
+    {
+      "kind": "ui",
+      "from": "ace",
+      "block": {
+        "kind": "terms",
+        "id": "terms",
+        "title": "On this call",
+        "money": {
+          "currency": "EUR",
+          "locale": "en-IE"
+        },
+        "rows": [
+          {
+            "id": "date",
+            "label": "Date",
+            "value": "Saturday 12 Dec",
+            "state": "held"
+          },
+          {
+            "id": "deposit",
+            "label": "Deposit",
+            "value": "30% on booking",
+            "state": "unchanged"
+          },
+          {
+            "id": "bar",
+            "label": "Bar minimum",
+            "from": 1800,
+            "to": 2000,
+            "state": "changed"
+          },
+          {
+            "id": "next",
+            "label": "Next",
+            "value": "Revised bar line to Bailey",
+            "state": "sent"
+          }
+        ],
+        "fallback": "Saturday held. Deposit unchanged at 30% on booking. Bar minimum {terms.from:bar} → {terms.to:bar}; sent to Bailey."
+      }
+    },
+    {
+      "kind": "line",
+      "speaker": "harbor",
+      "at": "03:58",
+      "text": "We can hold Saturday, but the deposit terms changed this year."
+    },
+    {
+      "kind": "line",
+      "speaker": "ace",
+      "at": "04:04",
+      "text": "Understood. Last year was 30% on booking. What is it now?"
+    },
+    {
+      "kind": "line",
+      "speaker": "harbor",
+      "at": "04:12",
+      "text": "Same 30%. The bar minimum is what moved.",
+      "settles": ["deposit"]
+    },
+    {
+      "kind": "line",
+      "speaker": "ace",
+      "at": "04:16",
+      "text": "Moved to what?"
+    },
+    {
+      "kind": "line",
+      "speaker": "harbor",
+      "at": "04:19",
+      "text": "Two thousand. It was eighteen hundred.",
+      "settles": ["bar"]
+    },
+    {
+      "kind": "line",
+      "id": "lock",
+      "speaker": "ace",
+      "at": "04:25",
+      "text": "Then let's lock Saturday and send the revised bar line to Bailey for approval.",
+      "settles": ["date", "next"]
+    },
+    {
+      "kind": "await",
+      "control": "end",
+      "hint": "End the call"
+    },
+    {
+      "kind": "hangup",
+      "at": "04:31"
+    },
+    {
+      "kind": "message",
+      "from": "ace",
+      "text": "Saturday is locked. The deposit stays at 30%; the bar minimum is now {terms.to:bar}."
+    },
+    {
+      "kind": "ui",
+      "from": "ace",
+      "block": {
+        "kind": "checklist",
+        "id": "next",
+        "title": "After the call",
+        "with": "harbor",
+        "items": [
+          {
+            "text": "Saturday 12 Dec held at Harbor Hall",
+            "state": "done"
+          },
+          {
+            "text": "Revised bar line sent to Bailey",
+            "state": "done",
+            "at": "4:16 PM"
+          },
+          {
+            "text": "Pay the balance once Bailey approves",
+            "state": "waiting"
+          }
+        ],
+        "state": "open",
+        "actions": [
+          {
+            "id": "share",
+            "kind": "share",
+            "label": "Share recap with Maya",
+            "style": "primary",
+            "becomes": "shared",
+            "to": "maya"
+          }
+        ],
+        "fallback": "Call with Harbor Hall: Saturday 12 Dec held, revised bar line sent to Bailey, balance to pay once Bailey approves."
+      }
+    },
+    {
+      "kind": "await",
+      "block": "next",
+      "action": "share",
+      "hint": "Share the recap with Maya",
+      "reply": "Send this to Maya."
+    }
+  ]
+}

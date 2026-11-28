@@ -1,0 +1,87 @@
+{
+  "$schema": "../contracts/channels.draft.schema.json",
+  "channels": {
+    "imessage": {
+      "name": "Messages",
+      "chrome": "messages",
+      "frame": "card",
+      "text": true,
+      "controls": [],
+      "glyphs": { "back": "back", "title": "chev-right", "video": "video", "add": "plus", "mic": "mic" },
+      "words": { "composer": "iMessage" },
+      "palette": {
+        "light": {
+          "bg": "#ffffff", "bg-2": "#ffffff", "text": "#000000", "muted": "#8a8a8f", "head": "rgba(255,255,255,0.86)", "head-text": "#000000", "head-line": "rgba(0,0,0,0.06)",
+          "in": "#e9e9eb", "in-text": "#000000", "out": "#3b93ff", "out-2": "#1a74f0", "out-text": "#ffffff",
+          "card": "#ffffff", "card-line": "rgba(0,0,0,0.09)", "card-shadow": "rgba(0,0,0,0.08)", "sub": "#f1f1f4", "sub-text": "#0a6fe8",
+          "accent": "#1a7cf5", "on-accent": "#ffffff", "notice": "#f1f1f4", "notice-text": "#6b6b70", "ticks": "#1a7cf5",
+          "glass": "rgba(255,255,255,0.82)", "glass-line": "rgba(0,0,0,0.06)", "badge": "#1c1c1e", "on-badge": "#ffffff", "dim": "rgba(0,0,0,0.28)",
+          "panel": "#ffffff", "live": "#2f8f55", "live-bg": "#e3f3e8", "wave": "#3e9a6f", "control": "#e4e4e9", "control-glyph": "#1c1c1e", "end": "#f0553e", "on-end": "#ffffff"
+        },
+        "dark": {
+          "bg": "#000000", "bg-2": "#000000", "text": "#ffffff", "muted": "#8e8e93", "head": "rgba(18,18,20,0.82)", "head-text": "#ffffff", "head-line": "rgba(255,255,255,0.08)",
+          "in": "#262629", "in-text": "#ffffff", "out": "#2e86ff", "out-2": "#1468e0", "out-text": "#ffffff",
+          "card": "#1c1c1e", "card-line": "rgba(255,255,255,0.1)", "card-shadow": "rgba(0,0,0,0.5)", "sub": "#2c2c2f", "sub-text": "#5aa9ff",
+          "accent": "#2e86ff", "on-accent": "#ffffff", "notice": "#1c1c1e", "notice-text": "#9a9aa0", "ticks": "#5aa9ff",
+          "glass": "rgba(44,44,48,0.78)", "glass-line": "rgba(255,255,255,0.08)", "badge": "#f2f2f7", "on-badge": "#000000", "dim": "rgba(0,0,0,0.55)",
+          "panel": "#1c1c1e", "live": "#3ad07a", "live-bg": "rgba(58,208,122,0.16)", "wave": "#3ad07a", "control": "#333336", "control-glyph": "#ffffff", "end": "#ff453a", "on-end": "#ffffff"
+        }
+      }
+    },
+    "whatsapp": {
+      "name": "WhatsApp",
+      "chrome": "whatsapp",
+      "frame": "bubble",
+      "text": true,
+      "controls": [],
+      "glyphs": { "back": "back", "call": "phone", "more": "dots-v", "send": "send", "ticks": "ticks" },
+      "words": { "composer": "Message", "typing": "{name} is typing…" },
+      "palette": {
+        "light": {
+          "bg": "#efeae2", "bg-2": "#efeae2", "text": "#111b21", "muted": "#667781", "head": "#f0f2f5", "head-text": "#111b21", "head-line": "rgba(11,20,26,0.06)",
+          "in": "#ffffff", "in-text": "#111b21", "out": "#d9fdd3", "out-2": "#d9fdd3", "out-text": "#111b21",
+          "card": "#ffffff", "card-line": "rgba(11,20,26,0.09)", "card-shadow": "rgba(11,20,26,0.13)", "sub": "#f3f5f6", "sub-text": "#008069",
+          "accent": "#21a07a", "on-accent": "#ffffff", "notice": "#fdf4c5", "notice-text": "#6f6a52", "ticks": "#53bdeb",
+          "glass": "#ffffff", "glass-line": "rgba(11,20,26,0.08)", "badge": "#25d366", "on-badge": "#ffffff", "dim": "rgba(11,20,26,0.3)",
+          "panel": "#ffffff", "live": "#21a07a", "live-bg": "#e1f5ec", "wave": "#21a07a", "control": "#e9edef", "control-glyph": "#111b21", "end": "#f0553e", "on-end": "#ffffff"
+        },
+        "dark": {
+          "bg": "#0b141a", "bg-2": "#0b141a", "text": "#e9edef", "muted": "#8696a0", "head": "#1f2c34", "head-text": "#e9edef", "head-line": "rgba(255,255,255,0.05)",
+          "in": "#1f2c34", "in-text": "#e9edef", "out": "#005c4b", "out-2": "#005c4b", "out-text": "#e9edef",
+          "card": "#111b21", "card-line": "rgba(255,255,255,0.08)", "card-shadow": "rgba(0,0,0,0.4)", "sub": "#1d282f", "sub-text": "#21c08b",
+          "accent": "#00a884", "on-accent": "#0b141a", "notice": "#182229", "notice-text": "#ffd279", "ticks": "#53bdeb",
+          "glass": "#1f2c34", "glass-line": "rgba(255,255,255,0.06)", "badge": "#00a884", "on-badge": "#0b141a", "dim": "rgba(0,0,0,0.55)",
+          "panel": "#111b21", "live": "#21c08b", "live-bg": "rgba(33,192,139,0.16)", "wave": "#21c08b", "control": "#26343d", "control-glyph": "#e9edef", "end": "#ff453a", "on-end": "#ffffff"
+        }
+      }
+    },
+    "call": {
+      "name": "Phone call",
+      "chrome": "call",
+      "frame": "panel",
+      "text": false,
+      "controls": ["mute", "end", "speaker"],
+      "glyphs": { "mute": "mic-off", "end": "end", "speaker": "speaker" },
+      "words": { "calling": "{name} calling", "live": "Live transcript", "ended": "Call ended", "mute": "mute", "end": "end", "speaker": "speaker" },
+      "wave": [3, 5, 9, 4, 7, 12, 6, 4, 9, 14, 8, 5, 11, 7, 4, 6, 13, 9, 5, 8, 12, 6, 4, 7, 10, 5, 3, 6, 9, 4],
+      "palette": {
+        "light": {
+          "bg": "#f6f6f8", "bg-2": "#e9e9ee", "text": "#111113", "muted": "#6e6e73", "head": "transparent", "head-text": "#111113", "head-line": "transparent",
+          "in": "#ffffff", "in-text": "#111113", "out": "#ffffff", "out-2": "#ffffff", "out-text": "#111113",
+          "card": "#ffffff", "card-line": "rgba(0,0,0,0.06)", "card-shadow": "rgba(0,0,0,0.07)", "sub": "#f1f1f4", "sub-text": "#0a6fe8",
+          "accent": "#1a7cf5", "on-accent": "#ffffff", "notice": "#f1f1f4", "notice-text": "#6b6b70", "ticks": "#1a7cf5",
+          "glass": "rgba(255,255,255,0.8)", "glass-line": "rgba(0,0,0,0.06)", "badge": "#1c1c1e", "on-badge": "#ffffff", "dim": "rgba(0,0,0,0.28)",
+          "panel": "#ffffff", "live": "#2f8f55", "live-bg": "#e1f2e6", "wave": "#4a9a75", "control": "#e2e2e7", "control-glyph": "#1c1c1e", "end": "#f0553e", "on-end": "#ffffff"
+        },
+        "dark": {
+          "bg": "#1c1c1e", "bg-2": "#000000", "text": "#ffffff", "muted": "#98989d", "head": "transparent", "head-text": "#ffffff", "head-line": "transparent",
+          "in": "#2c2c2e", "in-text": "#ffffff", "out": "#2c2c2e", "out-2": "#2c2c2e", "out-text": "#ffffff",
+          "card": "#2c2c2e", "card-line": "rgba(255,255,255,0.08)", "card-shadow": "rgba(0,0,0,0.45)", "sub": "#3a3a3d", "sub-text": "#5aa9ff",
+          "accent": "#2e86ff", "on-accent": "#ffffff", "notice": "#2c2c2e", "notice-text": "#a1a1a6", "ticks": "#5aa9ff",
+          "glass": "rgba(58,58,60,0.8)", "glass-line": "rgba(255,255,255,0.08)", "badge": "#f2f2f7", "on-badge": "#000000", "dim": "rgba(0,0,0,0.55)",
+          "panel": "#2c2c2e", "live": "#3ad07a", "live-bg": "rgba(58,208,122,0.16)", "wave": "#3ad07a", "control": "#3a3a3c", "control-glyph": "#ffffff", "end": "#ff453a", "on-end": "#ffffff"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/agent-phone/people.draft.json",
+  "title": "Agent phone people (draft)",
+  "description": "Everyone the scenes name: Ace (the agent, drawn as its orb), people and businesses (drawn as monograms in their own colour).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["people"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "people": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "short", "kind"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "short": { "type": "string", "minLength": 1, "description": "How a thread names them." },
+          "kind": { "enum": ["agent", "person", "business"] },
+          "initials": { "type": "string", "pattern": "^[A-Z]{1,3}$" },
+          "color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" }
+        },
+        "if": { "properties": { "kind": { "enum": ["person", "business"] } } },
+        "then": { "required": ["initials", "color"] }
+      }
+    }
+  }
+}

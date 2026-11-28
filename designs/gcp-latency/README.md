@@ -16,6 +16,8 @@ An investigation is data, and so is a fix.
 
 The same loop serves every product: observe, diagnose, change, plan and apply, verify. Adding a product, a method's policy or an investigation is a JSON file, with no code.
 
+Every read is a **probe** written in a structured language: one clause a line, checked as you type, compiled to Google's own request, run where it can be, and kept as OpenTofu if you want it to run without you ([Probes](#probes-in-a-structured-language)).
+
 ## Run it
 
 Node alone, from the repository root. The server listens on 127.0.0.1 and answers only GET.
@@ -43,6 +45,9 @@ node designs/gcp-latency/scripts/investigate.mjs settlement-closing-hour --propo
 node designs/gcp-latency/scripts/investigate.mjs settlement-closing-hour run-min=14    any setting, as <setting>=<value>
 node designs/gcp-latency/scripts/investigate.mjs compute-api-404 --json               the view, as the page gets it
 node designs/gcp-latency/scripts/gcp-api-traffic.mjs <export.csv | export.zip> ...    any Consumed API export (moved here from designs/learning-studio/scripts)
+node designs/gcp-latency/scripts/run-probe.mjs compute-api-404 --probe probe-404 --run  one of a case's probes, run
+node designs/gcp-latency/scripts/run-probe.mjs compute-api-404 my.probe --run          a probe from a file, or - for standard input
+node designs/gcp-latency/scripts/run-probe.mjs settlement-closing-hour --all            every probe of a case
 ```
 
 Check the design. This takes about 7 seconds and needs no browser, estate or network:
@@ -62,7 +67,7 @@ node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixt
 - **Header:** breadcrumbs, Search (⌘K or Ctrl+K: cases, tabs, hops, findings and settings), Dark and Light, and Sign in.
 - **Investigations** on the left, each with a count of findings per verdict.
 - **Evidence** on the right. It shows what the selected item rests on:
-  - for a chart, its Cloud Monitoring query as `projects.timeSeries.list` parameters, plus PromQL where given;
+  - for a chart, the probe that reads it and its `projects.timeSeries.list` parameters, plus PromQL;
   - for a method, its rule, policy values and command;
   - for a finding, the formula that holds it and the facts it was held on;
   - for a setting, its file, resource and attribute.
@@ -77,7 +82,66 @@ node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixt
   - Every setting of the case, grouped by hop, each with its value now and the proposal's value. A setting a product cannot take says why: managed connection pooling needs Cloud SQL Enterprise Plus.
   - Use the proposal, or move any setting. The effect shows at once: the p99 before and after, each finding whose verdict moved, the p99 over the day, and the cost in vCPU-hours a day.
   - Below that, the change as code (HCL and the proxy bundle's XML) and the plan: plan, approve the digest, apply, verify.
-- **Verify:** what must move after the apply, the metric to read, and what counts as fixed. For the observed case, the one export that settles who calls, with its query ready to copy.
+- **Probes:** the case's probes, and an editor for writing one: highlighted as the parser reads it, each error underlined at its place with what it expects, what may be written at the caret, Google's requests, and the OpenTofu that keeps it. Run (⌘↵) shows what it read, what its methods found, and whether each expectation holds.
+- **Verify:** what must move after the apply, the metric to read, and what counts as fixed. For the observed case, the two probes that settle who calls (the export by credential, and the audit logs), ready to copy or open in Probes.
+
+## Probes, in a structured language
+
+A probe is text. Each line is one clause, and its first word says which. The language's words are all data in `data/probe-language.json`: sources, clauses, aligners, reducers, units, labels, regions and the rest. The parser holds none of them.
+
+```
+probe probe-404 "Not-found answers, against a 30-second beat"
+from metric serviceruntime.googleapis.com/api/request_count on consumed_api
+where service = "compute.googleapis.com" and response_code = "404"
+window 2026-11-13T06:00Z to 2026-11-27T06:00Z
+align rate every 1h
+reduce sum
+analyze period, shift
+expect period = 30s
+expect median between 118/h and 122/h
+```
+
+- **Sources:**
+  - `from metric <type> on <resource>`, Cloud Monitoring time series;
+  - `from logs`, Cloud Logging entries, counted;
+  - `from traces`, the slowest Cloud Trace traces;
+  - `from request <METHOD> <url>`, a request timed phase by phase from Google's regions.
+- **Clauses:** `where`, `window`, `align`, `reduce … by`, `count … by`, `take slowest`, `repeat … from`, `measure`, `analyze`, `expect` and `keep as`. The order is fixed, and each source says which clauses it needs.
+- **Checked as written, against the catalogue.**
+  - A metric's bare label is resolved to `resource.labels` or `metric.labels`. A label the resource lacks is an error that lists the labels it has.
+  - The aligner must fit the metric's kind, and the reducer must fit the aligner.
+  - An alert needs a point expectation (`min`, `max` or `now`). An uptime check needs three regions.
+  - Errors come with their line and column and what was expected there.
+- **Compiled to Google's own requests:**
+  - `projects.timeSeries.list` parameters, and the same series in PromQL;
+  - a Cloud Logging `entries.list` filter;
+  - a Cloud Trace `projects.traces.list` filter;
+  - a timed request.
+- **Run where the design can.**
+  - On the observed case, a metric probe is answered from the export it matches: same metric, aligner and period; its extra conditions only on labels the export keeps apart; summed across fewer labels only when it sums. Otherwise it says what the exports lack.
+  - On the fixture, it is answered from the model's series for that metric on that hop.
+  - Logs, traces and requests say what the build does.
+- **The methods are the findings' methods.** `analyze period` is the same code that holds the 404 finding. The engine's findings now reason through the same analyzers probes run.
+- **Kept as code:**
+  - a metric probe as a `google_monitoring_alert_policy` (each point expectation becomes a condition, its threshold in the metric's own unit);
+  - a request as a `google_monitoring_uptime_check_config`;
+  - a log count as a `google_logging_metric`.
+- **One text, one structure.** A probe's structured form holds `contracts/probe.draft.schema.json` and prints back to the same text, so a model can write JSON and a person can write text. `check.mjs` holds every probe of every case to both.
+
+Every query the cases make is a probe:
+- an export names the probe that made it;
+- a chart and a verification name the probe that reads them;
+- a fixture's chart carries the probe the build would run in place of its generated series.
+
+Your case has eight probes:
+- the three that made the exports;
+- the 404 beat;
+- Subnetworks.Get stopping;
+- the allocation spikes;
+- the export that would settle who calls (the exports don't keep `credential_id`, so the design says so);
+- the audit-log probe that reads who fetches the permission probe, kept as a log-based metric.
+
+The fixture has six: the p99 at the load balancer (kept as an alert), warm instances, the pods' CPU, the ledger's connections, the slowest traces, and a three-region request kept as an uptime check.
 
 ## The two investigations
 
@@ -126,12 +190,17 @@ Every contract is a draft in `contracts/`. A draft is not registered in the app.
 | --- | --- | --- |
 | `data/catalogue.json` | `catalogue.draft.schema.json` | Products: each product's signals (metric type, resource, kind, unit), known causes and settings (OpenTofu resource and attribute, or Apigee bundle file and element, with range or options). Also each metric kind's aligner and reducer, and each monitored resource's filter. Metric names were checked against Google's metrics lists on 2026-11-27. |
 | `data/methods.json` | `methods.draft.schema.json` | How it reasons: timer period, level shift, stopped or started, calls behind a median, one slow call, steady latency, where the time goes, cold starts, saturated pods, connections past the limit, cache misses at the tail, against the objective. Each has its rule, policy values and command. |
-| `data/cases/<id>.json` | `case.draft.schema.json` | One investigation: path, evidence (exports by digest, or a model), queries, charts, findings with their formulas, proposal, verification. |
+| `data/cases/<id>.json` | `case.draft.schema.json` | One investigation: path, evidence (exports by digest, or a model), its probes, charts, findings with their formulas, proposal, verification. |
+| `data/probe-language.json` | `language.draft.schema.json` | The probe language: sources, clauses and their order, aligners and reducers (with their API names and what each follows), operators, durations, units, stats, phases, regions, methods, keeps, each monitored resource's labels, log and trace fields, and a template for each source. |
+| A probe's structured form | `probe.draft.schema.json` | What a probe's text reads as, and prints back from. |
 | `data/panel.json` | `panel.draft.schema.json` | Every word the pages say that is not a case's or the catalogue's. `app.js` and the engine hold none; `check.mjs` proves every word looked up is declared and every word declared is looked up. |
 | The engine's answer (`api/view`) | `view.draft.schema.json` | What a page draws of a case at a set of settings. |
 
 Code (prototype only):
 - `scripts/engine.mjs`, the engine;
+- `scripts/probe.mjs`, the probe language: parser, printer, compiler, suggestions, keep-as-code, and the methods probes and findings share;
+- `scripts/run-probe.mjs`, probes from the command line;
+- `scripts/common.mjs`, the shared words and formats;
 - `scripts/gcp-api-traffic.mjs`, the export reader;
 - `scripts/serve.mjs`, `scripts/investigate.mjs`, `scripts/check.mjs` and `scripts/look.mjs`;
 - `app.js` and `app.css`, which draw both pages;
@@ -146,7 +215,7 @@ It reuses, by reference and unchanged:
 ## Adding to it
 
 - **A product:** add it to `data/catalogue.json` with its signals, causes and settings. Its settings name the OpenTofu resource and attribute, or the bundle file and element.
-- **An investigation:** add a `data/cases/<id>.json`. An observed one names its exports by file and SHA-256, plus the queries that made them. A fixture declares its model. Each finding names its methods and the formula that holds it.
+- **An investigation:** add a `data/cases/<id>.json`. An observed one names its exports by file and SHA-256, and the probes that made them. A fixture declares its model. Each finding names its methods and the formula that holds it.
 - **A method's threshold:** change its policy in `data/methods.json`.
 
 Run `check.mjs`. If a case needs code, the engine is missing a generic piece. Add it once, for every case.
@@ -154,12 +223,14 @@ Run `check.mjs`. If a case needs code, the engine is missing a generic piece. Ad
 ## What it costs
 
 - **Viewing.** A view is computed from data on this machine. In the build, viewing reads retained series and admits no estate run.
-  - The observed case's view is 56 KB: about 160 ms the first time, 50 ms after.
-  - A fixture's view with settings changed is 54 KB, about 90 ms.
+  - The observed case's view is 78 KB, with its eight probes compiled: about 160 ms the first time, 50 ms after.
+  - A fixture's view with settings changed is 85 KB, about 90 ms.
 - **Data.** The case files are about 19 KB each. The exports stay where they are: 269 KB across three files, read by reference and copied nowhere.
-- **Observing again (build).** One estate run, admitted as the person, that reads Cloud Monitoring for the case's queries and keeps the series by digest. The cost grows with the window and the number of series, not with the number of views.
+- **A probe, as you type.** One read of the text, with no estate run: a 3.7 KB answer, computed in under a millisecond. Running one in the design reads the exports already analyzed, or the model: about 30 ms and 23 KB for a two-week hourly series.
+- **Running a probe (build).** One estate run per Run, as the person, keeping what it read by digest. Its cost grows with the probe's window and series, not with views. Typing never runs anything.
+- **Observing again (build).** One estate run, admitted as the person, that runs the case's probes and keeps the series by digest. The cost grows with the window and the number of series, not with the number of views.
 - **Changing (build).** One `plan-gcp-infrastructure` run per plan. One `apply-gcp-infrastructure-plan` run for the approved digest.
-- **`check.mjs`.** About 7 seconds; it computes 36 views.
+- **`check.mjs`.** About 5 seconds. It computes 36 views and reads, prints, compiles and runs 14 probes and 4 templates.
 
 ## What the build adds
 
@@ -167,6 +238,7 @@ Run `check.mjs`. If a case needs code, the engine is missing a generic piece. Ad
   - The catalogue baseline of 2026-11-11 (`docs/gcp-integration/catalogue-baseline-2026-11-11.json`) declares nothing for monitoring or time series.
   - The live catalogue is read first. If the capability is still not declared there, the consumer's deterministic authoring declares it.
   - No new sfx-api operation.
+- **Probes run through the estate.** One read capability per source: Monitoring, Logging, Trace, and timed requests from Google's regions. Each takes the compiled request the probe already shows and returns series under the probe's result. The language's resource labels are read from `monitoredResourceDescriptors` rather than kept by hand.
 - **The change runs through the capabilities that already plan and apply `infra/gcp-integration`.** They are `plan-gcp-infrastructure` and `apply-gcp-infrastructure-plan`, with answers under `infrastructure-plan.v1`. The owner approves a plan's digest, and only that saved plan is applied.
   - The fixture's settings include Kubernetes resources (the HPA, a Deployment's requests) and an Apigee bundle.
   - Whether the estate's plan carries the kubernetes provider and a bundle is checked against the capability at the build. If it does not, the change draws what it cannot plan.
@@ -178,4 +250,6 @@ Run `check.mjs`. If a case needs code, the engine is missing a generic piece. Ad
 - **The Nov 20 drop.** Which controller read the subnetwork every 2 minutes until Nov 20, 17:00 CST is not known. The export by credential in Verify, or the cluster's operations for that day, settles it. Both need the owner's sign-in.
 - **The regional Gets.** That they read the control plane's private endpoint rests on elimination.
 - **Two filters to confirm.** The load balancer's filter uses `backend_target_name`. The Apigee metrics are beta in Google's list. Both are checked against a real project at the build.
+- **Not run in the design.** Logs, traces and requests can't run here: there are no logs, traces or network to read. Their compiled requests and their code are checked; their results are not.
+- **PromQL is approximate.** It is written by rule from Cloud Monitoring's naming. It is checked against a real project at the build, as the filters are.
 - **No Spatial view.** The path is drawn Flat only. A Spatial path (each hop standing, the p99 request walking it) is a next design if wanted.

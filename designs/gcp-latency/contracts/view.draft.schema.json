@@ -5,55 +5,533 @@
   "description": "The engine's answer for one case at one set of settings (api/view, investigate.mjs --json): everything the prototype draws, and nothing it computes. Pinned with the design so a build that draws otherwise is red (AGENTS.md rule 7).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "service", "project", "symptom", "basis", "basisWords", "fixture", "iac", "problems", "axis", "observed", "queries", "path", "waterfall", "findings", "charts", "levers", "proposal", "costs", "verify", "tool"],
+  "required": [
+    "id",
+    "title",
+    "service",
+    "project",
+    "symptom",
+    "basis",
+    "basisWords",
+    "fixture",
+    "iac",
+    "problems",
+    "axis",
+    "observed",
+    "probes",
+    "path",
+    "waterfall",
+    "findings",
+    "charts",
+    "levers",
+    "proposal",
+    "costs",
+    "verify",
+    "tool",
+    "asOf"
+  ],
   "$defs": {
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-    "verdict": { "enum": ["act", "open", "watch", "expected", "resolved", "met"] },
-    "line": { "type": "object", "additionalProperties": false, "required": ["label", "tone", "values"], "properties": { "label": { "type": "string" }, "tone": { "enum": ["good", "warn", "info", "bad"] }, "values": { "type": "array", "items": { "type": ["number", "null"] } } } },
-    "lines": { "type": "array", "items": { "$ref": "#/$defs/line" } },
-    "query": { "type": "object", "required": ["id", "label", "metric", "filter", "alignmentPeriod", "perSeriesAligner", "crossSeriesReducer", "groupByFields"], "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "metric": { "type": "string" }, "filter": { "type": "string" }, "alignmentPeriod": { "type": "string" }, "perSeriesAligner": { "type": "string" }, "crossSeriesReducer": { "type": "string" }, "groupByFields": { "type": "array", "items": { "type": "string" } }, "promql": { "type": "string" } } },
-    "waterfall": { "type": "object", "additionalProperties": false, "required": ["total", "text", "spans"], "properties": { "total": { "type": "number" }, "text": { "type": "string" }, "spans": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["hop", "label", "cause", "signal", "ms", "text", "share"], "properties": { "hop": { "$ref": "#/$defs/id" }, "label": { "type": "string" }, "cause": { "type": ["string", "null"] }, "signal": { "type": ["string", "null"] }, "ms": { "type": "number", "minimum": 0 }, "text": { "type": "string" }, "share": { "type": "number", "minimum": 0, "maximum": 1 } } } } } },
-    "cost": { "type": "object", "required": ["label", "unit", "about", "value", "text"], "properties": { "label": { "type": "string" }, "unit": { "type": "string" }, "about": { "type": "string" }, "value": { "type": "number" }, "text": { "type": "string" }, "after": { "type": ["object", "null"] } } }
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "verdict": {
+      "enum": [
+        "act",
+        "open",
+        "watch",
+        "expected",
+        "resolved",
+        "met"
+      ]
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "tone",
+        "values"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "tone": {
+          "enum": [
+            "good",
+            "warn",
+            "info",
+            "bad"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/line"
+      }
+    },
+    "waterfall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "text",
+        "spans"
+      ],
+      "properties": {
+        "total": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "spans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "hop",
+              "label",
+              "cause",
+              "signal",
+              "ms",
+              "text",
+              "share"
+            ],
+            "properties": {
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string"
+              },
+              "cause": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "signal": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "ms": {
+                "type": "number",
+                "minimum": 0
+              },
+              "text": {
+                "type": "string"
+              },
+              "share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "required": [
+        "label",
+        "unit",
+        "about",
+        "value",
+        "text"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string"
+        },
+        "after": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "probe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "text",
+        "kind",
+        "tokens",
+        "compiled",
+        "keep",
+        "errors",
+        "warnings"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^probe "
+        },
+        "kind": {
+          "enum": [
+            "metric",
+            "logs",
+            "traces",
+            "request",
+            null
+          ]
+        },
+        "tokens": {
+          "type": "array"
+        },
+        "compiled": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "requests": {
+              "type": "array",
+              "minItems": 1
+            }
+          }
+        },
+        "keep": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "warnings": {
+          "type": "array"
+        }
+      }
+    }
   },
   "properties": {
-    "id": { "$ref": "#/$defs/id" },
-    "title": { "type": "string" },
-    "service": { "type": "string" },
-    "project": { "type": "string" },
-    "symptom": { "type": "string" },
-    "basis": { "enum": ["observed", "fixture"] },
-    "basisWords": { "type": "string" },
-    "fixture": { "type": ["string", "null"] },
-    "iac": { "type": ["object", "null"], "description": "For an observed case, the revision as it is; for a fixture, the change as code at the settings and the plan it would make." },
-    "problems": { "type": "array", "items": { "type": "string" } },
-    "changed": { "type": "boolean" },
-    "set": { "type": "object", "additionalProperties": { "type": ["number", "string"] } },
-    "axis": { "type": "object", "additionalProperties": false, "required": ["kind", "at", "labels"], "properties": { "kind": { "enum": ["time", "clock"] }, "at": { "type": "array", "items": { "type": "string" } }, "labels": { "type": "array", "items": { "type": "string" } } } },
-    "observed": { "type": ["object", "null"], "required": ["by", "exports"], "properties": { "by": { "type": "string" }, "exports": { "type": "array", "items": { "type": "object", "required": ["key", "file", "sha256", "query", "windows", "from", "to", "partial"] } } } },
-    "queries": { "type": "array", "items": { "$ref": "#/$defs/query" } },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "type": "string"
+    },
+    "service": {
+      "type": "string"
+    },
+    "project": {
+      "type": "string"
+    },
+    "symptom": {
+      "type": "string"
+    },
+    "basis": {
+      "enum": [
+        "observed",
+        "fixture"
+      ]
+    },
+    "basisWords": {
+      "type": "string"
+    },
+    "fixture": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "iac": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "For an observed case, the revision as it is; for a fixture, the change as code at the settings and the plan it would make."
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "changed": {
+      "type": "boolean"
+    },
+    "set": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    },
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "at",
+        "labels"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "time",
+            "clock"
+          ]
+        },
+        "at": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "observed": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "by",
+        "exports"
+      ],
+      "properties": {
+        "by": {
+          "type": "string"
+        },
+        "exports": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "file",
+              "sha256",
+              "probe",
+              "windows",
+              "from",
+              "to",
+              "partial"
+            ]
+          }
+        }
+      }
+    },
     "path": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["columns", "hops", "edges"],
+      "required": [
+        "columns",
+        "hops",
+        "edges"
+      ],
       "properties": {
-        "columns": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/id" } } },
-        "hops": { "type": "object", "additionalProperties": { "type": "object", "required": ["id", "name", "product", "title", "short", "family", "mark", "glyph", "role", "methods", "reading", "verdicts"], "properties": { "verdicts": { "type": "array", "items": { "$ref": "#/$defs/verdict" } }, "methods": { "type": "array", "items": { "type": "object", "required": ["name", "calls", "text"] } }, "reading": { "type": ["string", "null"] }, "mark": { "type": ["string", "null"] } } } },
-        "edges": { "type": "array", "items": { "type": "object", "required": ["from", "to"] } }
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        "hops": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "product",
+              "title",
+              "short",
+              "family",
+              "mark",
+              "glyph",
+              "role",
+              "methods",
+              "reading",
+              "verdicts"
+            ],
+            "properties": {
+              "verdicts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/verdict"
+                }
+              },
+              "methods": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "name",
+                    "calls",
+                    "text"
+                  ]
+                }
+              },
+              "reading": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mark": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ]
+          }
+        }
       }
     },
-    "waterfall": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "required": ["at", "objective", "now", "set"], "properties": { "at": { "type": "string" }, "objective": { "type": "object" }, "now": { "$ref": "#/$defs/waterfall" }, "set": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/waterfall" }] } } }] },
+    "waterfall": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "objective",
+            "now",
+            "set"
+          ],
+          "properties": {
+            "at": {
+              "type": "string"
+            },
+            "objective": {
+              "type": "object"
+            },
+            "now": {
+              "$ref": "#/$defs/waterfall"
+            },
+            "set": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "$ref": "#/$defs/waterfall"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     "findings": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "hop", "verdict", "holds", "title", "claim", "holdsRule", "methods", "source", "decision", "open", "levers", "charts"],
+        "required": [
+          "id",
+          "hop",
+          "verdict",
+          "holds",
+          "title",
+          "claim",
+          "holdsRule",
+          "methods",
+          "source",
+          "decision",
+          "open",
+          "levers",
+          "charts"
+        ],
         "properties": {
-          "verdict": { "$ref": "#/$defs/verdict" },
-          "holds": { "type": "boolean" },
-          "claim": { "type": "string", "not": { "pattern": "\\{[a-z][a-z0-9-]*\\}" }, "description": "Every placeholder filled." },
-          "methods": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
-          "was": { "type": ["object", "null"] },
-          "facts": { "type": "object", "additionalProperties": { "type": "string" } }
+          "verdict": {
+            "$ref": "#/$defs/verdict"
+          },
+          "holds": {
+            "type": "boolean"
+          },
+          "claim": {
+            "type": "string",
+            "not": {
+              "pattern": "\\{[a-z][a-z0-9-]*\\}"
+            },
+            "description": "Every placeholder filled."
+          },
+          "methods": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "was": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "facts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
         }
       }
     },
@@ -61,24 +539,145 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "title", "hop", "unit", "metric", "query", "lines", "marks", "threshold", "second"],
+        "required": [
+          "id",
+          "title",
+          "hop",
+          "unit",
+          "metric",
+          "probe",
+          "lines",
+          "marks",
+          "threshold",
+          "second"
+        ],
         "properties": {
-          "lines": { "$ref": "#/$defs/lines" },
-          "after": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/lines" }] },
-          "reads": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/query" }] },
-          "marks": { "type": "array", "items": { "type": "object", "required": ["at", "index", "label"] } },
-          "threshold": { "type": ["object", "null"] },
-          "second": { "type": ["object", "null"] }
+          "lines": {
+            "$ref": "#/$defs/lines"
+          },
+          "after": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/lines"
+              }
+            ]
+          },
+          "reads": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/$defs/probe"
+              }
+            ]
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "at",
+                "index",
+                "label"
+              ]
+            }
+          },
+          "threshold": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "second": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "probe": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       }
     },
     "levers": {
       "type": "array",
-      "items": { "type": "object", "required": ["id", "hop", "hopName", "product", "label", "unit", "glyph", "about", "now", "set", "proposed", "nowText", "setText", "options", "optionWords", "range", "bool", "blocked", "iac"], "properties": { "blocked": { "type": ["string", "null"] }, "iac": { "type": "object", "required": ["tool", "file", "address"] } } }
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "hop",
+          "hopName",
+          "product",
+          "label",
+          "unit",
+          "glyph",
+          "about",
+          "now",
+          "set",
+          "proposed",
+          "nowText",
+          "setText",
+          "options",
+          "optionWords",
+          "range",
+          "bool",
+          "blocked",
+          "iac"
+        ],
+        "properties": {
+          "blocked": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "iac": {
+            "type": "object",
+            "required": [
+              "tool",
+              "file",
+              "address"
+            ]
+          }
+        }
+      }
     },
-    "proposal": { "type": ["object", "null"] },
-    "costs": { "type": "array", "items": { "$ref": "#/$defs/cost" } },
-    "verify": { "type": "array", "minItems": 1 },
-    "tool": { "type": "string", "pattern": "^node designs/gcp-latency/scripts/" }
+    "proposal": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "costs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/cost"
+      }
+    },
+    "verify": {
+      "type": "array",
+      "minItems": 1
+    },
+    "tool": {
+      "type": "string",
+      "pattern": "^node designs/gcp-latency/scripts/"
+    },
+    "probes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/probe"
+      }
+    },
+    "asOf": {
+      "type": "string"
+    }
   }
 }

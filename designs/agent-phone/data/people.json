@@ -1,0 +1,13 @@
+{
+  "$schema": "../contracts/people.draft.schema.json",
+  "people": {
+    "ace": { "name": "Ace", "short": "Ace", "kind": "agent" },
+    "you": { "name": "Sam Ortiz", "short": "You", "initials": "SO", "color": "#6b7a99", "kind": "person" },
+    "maya": { "name": "Maya Chen", "short": "Maya", "initials": "MC", "color": "#d9774f", "kind": "person" },
+    "bailey": { "name": "Bailey Grant", "short": "Bailey", "initials": "BG", "color": "#7b61d9", "kind": "person" },
+    "dev": { "name": "Dev Patel", "short": "Dev", "initials": "DP", "color": "#3a87c9", "kind": "person" },
+    "priya": { "name": "Priya Nair", "short": "Priya", "initials": "PN", "color": "#c2549a", "kind": "person" },
+    "marco": { "name": "Marco Bellini", "short": "Marco", "initials": "MB", "color": "#2c8f78", "kind": "person" },
+    "harbor": { "name": "Harbor Hall Catering", "short": "Harbor Hall", "initials": "HH", "color": "#a0773f", "kind": "business" }
+  }
+}

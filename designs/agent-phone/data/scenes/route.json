@@ -1,0 +1,197 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "route",
+  "name": "One to one",
+  "headline": ["It shows you the way,", "not just the time"],
+  "side": "left",
+  "channel": "imessage",
+  "thread": {
+    "title": "Ace",
+    "avatars": ["ace"],
+    "self": "you",
+    "badge": 3
+  },
+  "review": "way",
+  "beats": [
+    {
+      "kind": "stamp",
+      "day": "Saturday",
+      "time": "3:48 PM"
+    },
+    {
+      "kind": "message",
+      "from": "you",
+      "text": "When do I need to leave to be at Harbor Hall by 5 for setup?",
+      "note": "Delivered"
+    },
+    {
+      "kind": "message",
+      "from": "ace",
+      "text": "Leave by {way.leave}. Market St is closed, so I've routed you along the water."
+    },
+    {
+      "kind": "ui",
+      "id": "way",
+      "from": "ace",
+      "block": {
+        "kind": "route",
+        "id": "way",
+        "locale": "en-US",
+        "leave": "16:14",
+        "minutes": 38,
+        "by": "17:00",
+        "state": "planned",
+        "map": {
+          "view": [320, 190],
+          "areas": [
+            {
+              "kind": "water",
+              "name": "Harbor",
+              "points": [[252, 0], [238, 40], [229, 80], [226, 118], [210, 158], [186, 190], [320, 190], [320, 0]],
+              "label": [282, 104]
+            },
+            {
+              "kind": "park",
+              "name": "Fern Park",
+              "points": [[34, 112], [92, 112], [92, 140], [34, 140]],
+              "label": [63, 129]
+            }
+          ],
+          "roads": [
+            {
+              "id": "first",
+              "name": "1st Ave",
+              "size": "minor",
+              "points": [[20, 0], [20, 190]]
+            },
+            {
+              "id": "fifth",
+              "name": "5th Ave",
+              "size": "minor",
+              "points": [[104, 0], [104, 190]]
+            },
+            {
+              "id": "hill",
+              "name": "Hill St",
+              "size": "minor",
+              "points": [[0, 98], [216, 98]]
+            },
+            {
+              "id": "pier",
+              "name": "Pier Rd",
+              "size": "minor",
+              "points": [[20, 150], [199, 150]]
+            },
+            {
+              "id": "main",
+              "name": "Main St",
+              "size": "major",
+              "points": [[0, 40], [229, 40]]
+            },
+            {
+              "id": "market",
+              "name": "Market St",
+              "size": "major",
+              "points": [[104, 40], [199, 150]]
+            },
+            {
+              "id": "shore",
+              "name": "Shore Rd",
+              "size": "major",
+              "points": [[241, 0], [229, 40], [218, 80], [214, 118], [198, 152], [178, 190]]
+            }
+          ],
+          "labels": [
+            {
+              "road": "main",
+              "at": [66, 34]
+            },
+            {
+              "road": "market",
+              "at": [131, 66],
+              "rotate": 49
+            },
+            {
+              "road": "shore",
+              "at": [206, 66],
+              "anchor": "end"
+            },
+            {
+              "road": "pier",
+              "at": [56, 163]
+            }
+          ],
+          "closures": [
+            {
+              "road": "market",
+              "at": [152, 96],
+              "note": "Market St closed"
+            }
+          ],
+          "route": [[44, 40], [229, 40], [218, 80], [214, 118], [199, 150]],
+          "from": {
+            "at": [44, 40],
+            "label": "You",
+            "labelAt": [44, 60],
+            "anchor": "middle"
+          },
+          "to": {
+            "at": [199, 150],
+            "label": "Harbor Hall",
+            "labelAt": [190, 175],
+            "anchor": "end"
+          },
+          "marks": {
+            "you": 6,
+            "halo": 12,
+            "pin": 24,
+            "closed": 15
+          }
+        },
+        "notes": [
+          {
+            "tone": "warn",
+            "glyph": "alert",
+            "text": "Avoids the Market St closure"
+          },
+          {
+            "tone": "good",
+            "glyph": "check",
+            "text": "Light traffic on Shore Rd"
+          }
+        ],
+        "actions": [
+          {
+            "id": "share",
+            "kind": "share",
+            "label": "Share ETA with Marco",
+            "style": "primary",
+            "becomes": "sharing",
+            "to": "marco"
+          },
+          {
+            "id": "remind",
+            "kind": "remind",
+            "label": "Remind me at {time}",
+            "done": "Reminder at {time}",
+            "at": "16:05",
+            "style": "plain"
+          }
+        ],
+        "fallback": "Leave by {way.leave} to arrive {way.arrive} ({way.minutes} min). Market St is closed; take Main St to Shore Rd along the water. Reply SHARE to send Marco your ETA."
+      }
+    },
+    {
+      "kind": "await",
+      "block": "way",
+      "action": "share",
+      "hint": "Share your ETA with Marco",
+      "reply": "SHARE"
+    },
+    {
+      "kind": "message",
+      "from": "ace",
+      "text": "Shared. Marco can follow you until you arrive."
+    }
+  ]
+}

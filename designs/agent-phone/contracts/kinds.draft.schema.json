@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/agent-phone/kinds.draft.json",
+  "title": "Agent phone kinds of reply (draft)",
+  "description": "Every kind of reply Ace draws, one entry each (scene.draft.schema.json holds each kind's data): its name and what it is for, its glyph and tone, the words its renderer draws, its states and the marks it draws with. scripts/check.mjs holds that every word and mark a renderer looks up is here and every one here is drawn.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kinds"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "kinds": {
+      "type": "object", "additionalProperties": false,
+      "required": ["sheet", "bars", "file", "reconcile", "approval", "payment", "terms", "checklist", "poll", "event", "route"],
+      "properties": {
+        "sheet": { "$ref": "#/$defs/kind" }, "bars": { "$ref": "#/$defs/kind" }, "file": { "$ref": "#/$defs/kind" }, "reconcile": { "$ref": "#/$defs/kind" }, "approval": { "$ref": "#/$defs/kind" }, "payment": { "$ref": "#/$defs/kind" },
+        "terms": { "$ref": "#/$defs/kind" }, "checklist": { "$ref": "#/$defs/kind" }, "poll": { "$ref": "#/$defs/kind" }, "event": { "$ref": "#/$defs/kind" }, "route": { "$ref": "#/$defs/kind" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "tone": { "enum": ["good", "warn", "bad", "info", "neutral"] },
+    "kind": {
+      "type": "object", "additionalProperties": false, "required": ["name", "about", "glyph", "tone", "words"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "about": { "type": "string", "minLength": 1 },
+        "glyph": { "$ref": "#/$defs/id" },
+        "tone": { "$ref": "#/$defs/tone" },
+        "words": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "type": "string", "minLength": 1 } },
+        "states": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": {
+          "type": "object", "additionalProperties": false, "required": ["label", "tone"],
+          "properties": { "label": { "type": "string", "minLength": 1 }, "tone": { "$ref": "#/$defs/tone" }, "glyph": { "$ref": "#/$defs/id" }, "step": { "type": "string", "minLength": 1, "description": "The state's name as a step of a timeline." } }
+        } },
+        "marks": { "type": "object", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/id" }, "description": "Glyphs the kind draws for its parts, by part." }
+      }
+    }
+  }
+}

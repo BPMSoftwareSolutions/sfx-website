@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/gcp-latency/language.draft.json",
+  "title": "The probe language",
+  "description": "Every word of the probe language as data: what a probe can read and what each source needs, each clause's form and what it says, their order, the aligners and reducers with the Cloud Monitoring names they compile to and what each follows, operators, durations, units, the stats a series is held to, a request's phases, Google's regions, what each method reads, what a probe is kept as, each monitored resource's labels, log and trace fields, and a template for each source. The parser, compiler and runner (scripts/probe.mjs) hold none of it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["about", "sources", "clauses", "order", "repeatable", "words", "aligners", "reducers", "ops", "durations", "units", "stats", "percentiles", "phases", "regions", "verbs", "keeps", "labels", "logFields", "traceFields", "templates", "analyzes"],
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "words": { "type": "string", "minLength": 1 }
+  },
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "$ref": "#/$defs/words" },
+    "sources": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["syntax", "about", "glyph", "requires", "runs"], "properties": { "syntax": { "type": "string" }, "about": { "type": "string" }, "glyph": { "$ref": "#/$defs/name" }, "requires": { "type": "array", "items": { "$ref": "#/$defs/name" } }, "runs": { "type": "string" } } } },
+    "clauses": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["syntax", "about", "sources"], "properties": { "syntax": { "type": "string" }, "about": { "type": "string" }, "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/name" } } } } },
+    "order": { "type": "array", "items": { "$ref": "#/$defs/name" }, "uniqueItems": true },
+    "repeatable": { "type": "array", "items": { "$ref": "#/$defs/name" } },
+    "words": { "type": "array", "items": { "$ref": "#/$defs/name" }, "uniqueItems": true },
+    "aligners": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["api", "kinds", "about"], "properties": { "api": { "type": "string", "pattern": "^ALIGN_[A-Z0-9_]+$" }, "kinds": { "type": "array", "minItems": 1, "items": { "enum": ["count", "distribution", "gauge", "percentile"] } }, "about": { "type": "string" } } } },
+    "reducers": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["api", "after", "about"], "properties": { "api": { "type": "string", "pattern": "^REDUCE_[A-Z0-9_]+$" }, "after": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/name" } }, "about": { "type": "string" } } } },
+    "ops": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["about"], "properties": { "about": { "type": "string" } } } },
+    "durations": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 } },
+    "units": { "type": "object", "additionalProperties": { "type": "object", "required": ["kind"], "properties": { "kind": { "enum": ["time", "rate", "share"] }, "ms": { "type": "number" }, "perHour": { "type": "number" }, "share": { "type": "number" } } } },
+    "stats": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["about", "point"], "properties": { "about": { "type": "string" }, "point": { "type": "boolean" } } } },
+    "percentiles": { "type": "array", "items": { "type": "string", "pattern": "^p[0-9]+$" } },
+    "phases": { "type": "object", "additionalProperties": { "type": "string" } },
+    "regions": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[A-Z_]+$" } },
+    "verbs": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z]+$" } },
+    "keeps": { "type": "object", "additionalProperties": { "type": "object", "required": ["source", "resource", "about"], "properties": { "source": { "$ref": "#/$defs/name" }, "resource": { "type": "string", "pattern": "^google_[a-z_]+$" }, "about": { "type": "string" }, "periods": { "type": "array", "items": { "type": "integer" } }, "least-regions": { "type": "integer" } } } },
+    "labels": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["resource", "metric"], "properties": { "resource": { "type": "array", "items": { "type": "string", "pattern": "^[a-z_]+$" } }, "metric": { "type": "array", "items": { "type": "string", "pattern": "^[a-z_]+$" } } } } },
+    "logFields": { "type": "array", "items": { "type": "string" } },
+    "traceFields": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["about", "ops"], "properties": { "about": { "type": "string" }, "ops": { "type": "object", "additionalProperties": { "type": "string", "pattern": "\\{v\\}" } } } } },
+    "templates": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^probe " } },
+    "analyzes": { "type": "object", "additionalProperties": { "type": "array", "minItems": 1, "items": { "enum": ["count", "median", "latency", "other"] } } }
+  }
+}

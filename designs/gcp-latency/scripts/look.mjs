@@ -5,7 +5,7 @@
  * images, never the design's). Hover and clicks use the browser's own mouse, never events fired at an element. Prints each file with what the page
  * shows then, and anything the page threw. A walk, not a check: the owner's eye judges it. Exit 1 when a page threw.
  *
- *   node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,verify,phone] [--theme dark|light|both] [--width 1440] [--height 900]
+ *   node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,probes,probe-error,probe-fixture,verify,phone] [--theme dark|light|both] [--width 1440] [--height 900]
  *
  *   CHROME    the Chrome executable (default: Google Chrome in /Applications on a Mac)
  */
@@ -23,7 +23,7 @@ const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const only = option('--only')?.split(','), theme = option('--theme'), width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const out = args[0];
-if (!out) { console.error('usage: node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,verify,phone] [--theme dark|light|both] [--width 1440] [--height 900]'); process.exit(2); }
+if (!out) { console.error('usage: node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,probes,probe-error,probe-fixture,verify,phone] [--theme dark|light|both] [--width 1440] [--height 900]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
 
 const DRAWN = `!!document.querySelector('.gl-tabs') || !!document.querySelector('.gl-review')`;
@@ -67,6 +67,24 @@ const LOOKS = [
     await point(page, '[data-act="plan"][data-to="2"]', true); await point(page, '[data-act="plan"][data-to="3"]', true); await shot('applied');
     await page.evaluate(`location.hash = location.hash.replace('run-min=7', 'run-min=14')`); await page.sleep(800); await page.until(`!!document.querySelector('.gl-effect-head')`);
     await page.evaluate(`document.querySelector('.gl-moves')?.scrollIntoView({ block: 'center' })`); await shot('too-many');
+  } },
+  { name: 'probes', themes: ['dark', 'light'], address: 'prototype.html#case=compute-api-404&tab=probes&probe=probe-404', async take(page, shot) {
+    await page.until(`!!document.querySelector('.gl-pe-ok')`, 20000); await shot();
+    await point(page, '[data-act="probe-run"]', true); await page.until(`!!document.querySelector('.gl-pe-result .gl-chart')`, 20000); await page.sleep(300);
+    await page.evaluate(`document.querySelector('.gl-pe-result').scrollIntoView({ block: 'start' })`); await page.sleep(200); await shot('ran');
+    await page.evaluate(`document.getElementById('gl-pe-out').scrollIntoView({ block: 'start' })`); await page.sleep(200); await shot('compiled');
+  } },
+  { name: 'probe-error', themes: ['dark'], address: `prototype.html#case=compute-api-404&tab=probes&src=${encodeURIComponent('probe test "A probe with mistakes"\nfrom metric serviceruntime.googleapis.com/api/request_count on consumed_api\nwhere servce = "compute.googleapis.com"\nwindow last 1d\nalign p50 every 1h\nreduce sum by')}`, async take(page, shot) {
+    await page.until(`!!document.querySelector('.gl-pe-err')`, 20000); await shot();
+    await point(page, '#gl-pe-text'); await page.sleep(100);
+  } },
+  { name: 'probe-fixture', themes: ['dark'], address: 'prototype.html#case=settlement-closing-hour&tab=probes&probe=p99', async take(page, shot) {
+    await page.until(`!!document.querySelector('.gl-pe-ok')`, 20000);
+    await point(page, '[data-act="probe-run"]', true); await page.until(`!!document.querySelector('.gl-pe-result .gl-chart')`, 20000); await page.sleep(300);
+    await page.evaluate(`document.querySelector('.gl-pe-result').scrollIntoView({ block: 'start' })`); await page.sleep(200); await shot('ran');
+    await page.evaluate(`document.querySelector('#gl-pe-out .gl-diff')?.scrollIntoView({ block: 'center' })`); await page.sleep(200); await shot('alert');
+    await point(page, '.gl-probe-item[href*="health"]', true); await page.until(`location.hash.includes('health') && !!document.querySelector('.gl-pe-ok')`, 20000);
+    await point(page, '[data-act="probe-run"]', true); await page.until(`!!document.querySelector('.gl-state-build')`, 20000); await page.sleep(200); await shot('request');
   } },
   { name: 'verify', themes: ['dark'], address: 'prototype.html#case=compute-api-404&tab=verify', async take(page, shot) { await shot(); } },
   { name: 'phone', themes: ['dark'], w: 390, address: 'prototype.html#case=settlement-closing-hour&tab=path', async take(page, shot) { await shot(); } },

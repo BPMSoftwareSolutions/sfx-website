@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/agent-phone/look.draft.json",
+  "title": "Agent phone look (draft)",
+  "description": "The device, every palette the pages draw with (in light and in dark, the same names in each), and the prototype's timing. A palette's colours become custom properties --<palette>-<name>; scripts/check.mjs holds that the stylesheets use only these and name no colour of their own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["device", "palettes", "timing"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "device": {
+      "type": "object", "additionalProperties": false, "required": ["screen", "bezel", "clock", "network", "glyphs"],
+      "properties": {
+        "screen": { "type": "array", "prefixItems": [{ "type": "integer", "minimum": 1 }, { "type": "integer", "minimum": 1 }], "items": false, "minItems": 2, "description": "The screen's width and height, in points." },
+        "bezel": { "type": "integer", "minimum": 0 },
+        "clock": { "type": "string", "pattern": "^[0-9]{1,2}:[0-9]{2}$" },
+        "network": { "type": "string", "minLength": 1 },
+        "glyphs": { "type": "object", "additionalProperties": false, "required": ["signal", "battery"], "properties": { "signal": { "$ref": "#/$defs/id" }, "battery": { "$ref": "#/$defs/id" } } }
+      }
+    },
+    "palettes": {
+      "type": "object", "additionalProperties": false, "required": ["pg", "tn", "mp", "orb"],
+      "properties": { "pg": { "$ref": "#/$defs/palette" }, "tn": { "$ref": "#/$defs/palette" }, "mp": { "$ref": "#/$defs/palette" }, "orb": { "$ref": "#/$defs/palette" } }
+    },
+    "timing": {
+      "type": "object", "additionalProperties": false, "description": "Milliseconds.",
+      "required": ["start", "self", "typing", "block", "line", "update", "vote", "autoTap", "pressed", "paying"],
+      "properties": {
+        "start": { "$ref": "#/$defs/ms" }, "self": { "$ref": "#/$defs/ms" },
+        "typing": { "type": "object", "additionalProperties": false, "required": ["base", "perChar", "most"], "properties": { "base": { "$ref": "#/$defs/ms" }, "perChar": { "$ref": "#/$defs/ms" }, "most": { "$ref": "#/$defs/ms" } } },
+        "block": { "$ref": "#/$defs/ms" },
+        "line": { "type": "object", "additionalProperties": false, "required": ["base", "perChar"], "properties": { "base": { "$ref": "#/$defs/ms" }, "perChar": { "$ref": "#/$defs/ms" } } },
+        "update": { "$ref": "#/$defs/ms" }, "vote": { "$ref": "#/$defs/ms" },
+        "autoTap": { "$ref": "#/$defs/ms", "description": "How long a turn waits before Play taps it." },
+        "pressed": { "$ref": "#/$defs/ms" }, "paying": { "$ref": "#/$defs/ms" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "ms": { "type": "number", "minimum": 0 },
+    "color": { "type": "string", "pattern": "^(#[0-9a-f]{6}|rgba\\((25[0-5]|2[0-4][0-9]|1?[0-9]{1,2}),(25[0-5]|2[0-4][0-9]|1?[0-9]{1,2}),(25[0-5]|2[0-4][0-9]|1?[0-9]{1,2}),(0|1|0?\\.[0-9]+)\\)|transparent)$" },
+    "colors": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "$ref": "#/$defs/color" } },
+    "palette": { "type": "object", "additionalProperties": false, "required": ["about", "light", "dark"], "properties": { "about": { "type": "string", "minLength": 1 }, "light": { "$ref": "#/$defs/colors" }, "dark": { "$ref": "#/$defs/colors" } } }
+  }
+}

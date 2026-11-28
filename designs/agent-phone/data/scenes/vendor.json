@@ -1,0 +1,97 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "vendor",
+  "name": "Vendor thread",
+  "headline": ["It checks the invoice", "in the vendor thread"],
+  "side": "right",
+  "channel": "whatsapp",
+  "thread": { "title": "Harbor Hall Catering", "subtitle": "Ace, you, Marco", "avatars": ["harbor"], "self": "ace" },
+  "review": "check",
+  "beats": [
+    { "kind": "notice", "text": "Messages are end-to-end encrypted" },
+    { "kind": "message", "from": "marco", "text": "Final head count for Saturday?", "time": "9:02 AM" },
+    { "kind": "message", "from": "ace", "text": "120 confirmed. Two vegetarian, one gluten free — same as the sheet I sent Tuesday.", "time": "9:04 AM", "ticks": "read" },
+    { "kind": "message", "from": "marco", "text": "Perfect. Invoice coming over.", "time": "9:11 AM" },
+    {
+      "kind": "ui",
+      "from": "marco",
+      "time": "9:11 AM",
+      "block": { "kind": "file", "id": "inv", "name": "HarborHall-INV-2291.pdf", "type": "PDF", "pages": 2, "size": "184 KB", "fallback": "HarborHall-INV-2291.pdf (2 pages)" }
+    },
+    { "kind": "message", "from": "ace", "text": "Checked it against the quote. Deposit matches, but the bar minimum went up {check.delta}.", "time": "9:26 AM", "ticks": "read" },
+    {
+      "kind": "ui",
+      "id": "check",
+      "from": "ace",
+      "time": "9:26 AM",
+      "ticks": "read",
+      "block": {
+        "kind": "reconcile",
+        "id": "check",
+        "invoice": "INV-2291",
+        "quote": "Q-1180",
+        "approver": "bailey",
+        "money": { "currency": "EUR", "locale": "en-IE" },
+        "lines": [
+          { "id": "dinner", "item": "Dinner · 120 guests", "quote": 5760, "invoice": 5760 },
+          { "id": "dietary", "item": "Dietary plates · 3", "quote": 0, "invoice": 0 },
+          { "id": "venue", "item": "Venue hire · Saturday", "quote": 2400, "invoice": 2400 },
+          { "id": "staff", "item": "Service staff · 6 × 5 h", "quote": 900, "invoice": 900 },
+          { "id": "bar", "item": "Bar minimum", "quote": 1800, "invoice": 2000 }
+        ],
+        "deposit": { "rate": 0.3 },
+        "state": "open",
+        "actions": [
+          { "id": "approve", "kind": "ask", "label": "Ask Bailey to approve", "style": "primary", "becomes": "sent" }
+        ],
+        "fallback": "Checked INV-2291 against quote Q-1180. Every line matches except the bar minimum: {check.from:bar} → {check.to:bar}. Balance after the 30% deposit: {check.balance}. Reply YES and I'll send it to Bailey."
+      }
+    },
+    { "kind": "await", "block": "check", "action": "approve", "hint": "Send the change to Bailey", "reply": "YES" },
+    { "kind": "message", "from": "ace", "text": "Flagged it to Bailey before I approve.", "time": "9:27 AM", "ticks": "read" },
+    {
+      "kind": "ui",
+      "from": "ace",
+      "time": "9:27 AM",
+      "ticks": "read",
+      "block": {
+        "kind": "approval",
+        "id": "ok",
+        "title": "Bar minimum",
+        "of": { "block": "check", "line": "bar" },
+        "approver": "bailey",
+        "state": "requested",
+        "steps": [
+          { "id": "requested", "at": "9:27 AM" },
+          { "id": "seen", "at": "9:29 AM" },
+          { "id": "approved", "at": "9:31 AM", "note": "Fine — the room's worth it." }
+        ],
+        "fallback": "Asked Bailey to approve the bar minimum: {check.from:bar} → {check.to:bar}."
+      }
+    },
+    { "kind": "update", "block": "ok", "state": "seen", "time": "9:29 AM", "fallback": "Bailey has seen it." },
+    { "kind": "update", "id": "approved", "block": "ok", "state": "approved", "time": "9:31 AM", "fallback": "Bailey approved the extra {check.delta}: “{ok.note}”" },
+    { "kind": "message", "from": "marco", "text": "Thanks both. Bank details are on page 2.", "time": "9:32 AM" },
+    {
+      "kind": "ui",
+      "from": "ace",
+      "time": "9:33 AM",
+      "ticks": "read",
+      "block": {
+        "kind": "payment",
+        "id": "pay",
+        "payee": "harbor",
+        "amount": { "block": "check", "fact": "balance" },
+        "for": "Balance · INV-2291",
+        "from": "Company card ·· 4417",
+        "due": "Fri 11 Dec",
+        "state": "ready",
+        "paid": { "at": "9:34 AM", "ref": "HH-55102", "note": "Receipt sent to Bailey" },
+        "actions": [ { "id": "pay", "kind": "pay", "label": "Pay {amount}", "style": "primary" } ],
+        "fallback": "Balance due is {check.balance}, by Fri 11 Dec. Reply PAY and I'll pay it from the company card."
+      }
+    },
+    { "kind": "await", "block": "pay", "action": "pay", "hint": "Pay the balance", "reply": "PAY", "answer": "Paid {pay.amount} to Harbor Hall. Ref {pay.ref}." },
+    { "kind": "message", "from": "marco", "text": "Received. See you Saturday!", "time": "9:35 AM" }
+  ]
+}

@@ -5,194 +5,910 @@
   "description": "One latency investigation as data: the path a request takes (hops, each a product of the catalogue), what was observed (Cloud Monitoring exports by file and SHA-256, and the queries that made them) or, for a fixture, a model (facts, levers bound to the catalogue's settings, signals as formulas, spans, an objective, costs), the charts, the findings and how to verify a change. A finding names its methods and holds or does not by its own formula over the facts they compute; its verdict and its words follow. Nothing here is code: formulas are the workspace engine's (src/lib/workspace/math.js).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "title", "service", "project", "symptom", "basis", "iac", "path", "charts", "findings", "verify"],
+  "required": [
+    "id",
+    "title",
+    "service",
+    "project",
+    "symptom",
+    "basis",
+    "iac",
+    "path",
+    "charts",
+    "findings",
+    "verify",
+    "asOf",
+    "probes"
+  ],
   "$defs": {
-    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-    "words": { "type": "string", "minLength": 1 },
-    "formula": { "type": "string", "minLength": 1, "description": "A formula over named facts, in the workspace engine's grammar: {name}, arithmetic, comparisons, and, or, not, min, max, ceil, floor, round, abs, sqrt, ln, log10, if." },
-    "template": { "type": "string", "minLength": 1, "description": "Words with {fact} placeholders the engine fills." },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formula": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A formula over named facts, in the workspace engine's grammar: {name}, arithmetic, comparisons, and, or, not, min, max, ceil, floor, round, abs, sqrt, ln, log10, if."
+    },
+    "template": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Words with {fact} placeholders the engine fills."
+    },
     "line": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["label", "tone", "from"],
+      "required": [
+        "label",
+        "tone",
+        "from"
+      ],
       "properties": {
-        "label": { "type": "string", "minLength": 1 },
-        "tone": { "enum": ["good", "warn", "info", "bad"] },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tone": {
+          "enum": [
+            "good",
+            "warn",
+            "info",
+            "bad"
+          ]
+        },
         "from": {
           "oneOf": [
-            { "type": "object", "additionalProperties": false, "required": ["export", "series", "as"], "properties": { "export": { "$ref": "#/$defs/id" }, "series": { "type": "string" }, "as": { "enum": ["hourly", "drift", "calls", "ms"] } } },
-            { "type": "object", "additionalProperties": false, "required": ["signal"], "properties": { "signal": { "$ref": "#/$defs/id" } } }
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "export",
+                "series",
+                "as"
+              ],
+              "properties": {
+                "export": {
+                  "$ref": "#/$defs/id"
+                },
+                "series": {
+                  "type": "string"
+                },
+                "as": {
+                  "enum": [
+                    "hourly",
+                    "drift",
+                    "calls",
+                    "ms"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "signal"
+              ],
+              "properties": {
+                "signal": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
           ]
         }
-      }
-    },
-    "query": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["label", "metric", "filter", "alignmentPeriod", "perSeriesAligner", "crossSeriesReducer", "groupByFields"],
-      "description": "The parameters of Cloud Monitoring's projects.timeSeries.list, as a person or the build would send them.",
-      "properties": {
-        "label": { "$ref": "#/$defs/words" },
-        "metric": { "type": "string" },
-        "filter": { "type": "string", "pattern": "^metric\\.type=" },
-        "alignmentPeriod": { "type": "string", "pattern": "^[0-9]+s$" },
-        "perSeriesAligner": { "type": "string", "pattern": "^ALIGN_[A-Z_]+$" },
-        "crossSeriesReducer": { "type": "string", "pattern": "^REDUCE_" },
-        "groupByFields": { "type": "array", "items": { "type": "string" } },
-        "promql": { "type": "string" }
       }
     },
     "hop": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["product", "name", "detail"],
+      "required": [
+        "product",
+        "name",
+        "detail"
+      ],
       "properties": {
-        "product": { "$ref": "#/$defs/id" },
-        "name": { "$ref": "#/$defs/words" },
-        "detail": { "$ref": "#/$defs/words" },
-        "methods": { "type": "array", "items": { "type": "string" }, "description": "An observed caller's API methods, by the export's method label." },
-        "bundle": { "type": "string", "description": "Where an Apigee proxy's bundle is kept, relative to the revision." },
+        "product": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/words"
+        },
+        "detail": {
+          "$ref": "#/$defs/words"
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "An observed caller's API methods, by the export's method label."
+        },
+        "bundle": {
+          "type": "string",
+          "description": "Where an Apigee proxy's bundle is kept, relative to the revision."
+        },
         "resources": {
           "type": "object",
-          "propertyNames": { "pattern": "^(google|kubernetes)_[a-z0-9_]+$" },
-          "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["name", "file"], "properties": { "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" }, "file": { "type": "string", "pattern": "\\.tf$" } } }
+          "propertyNames": {
+            "pattern": "^(google|kubernetes)_[a-z0-9_]+$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "file"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "file": {
+                "type": "string",
+                "pattern": "\\.tf$"
+              }
+            }
+          }
         }
       }
     },
     "finding-common": {
       "type": "object",
-      "required": ["id", "hop", "verdict", "otherwise", "title", "holds", "claim"],
+      "required": [
+        "id",
+        "hop",
+        "verdict",
+        "otherwise",
+        "title",
+        "holds",
+        "claim"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "hop": { "$ref": "#/$defs/id" },
-        "verdict": { "enum": ["act", "open", "watch", "expected", "resolved", "met"] },
-        "otherwise": { "enum": ["act", "open", "watch", "expected", "resolved", "met"] },
-        "title": { "$ref": "#/$defs/words" },
-        "title-otherwise": { "$ref": "#/$defs/words" },
-        "holds": { "$ref": "#/$defs/formula" },
-        "claim": { "$ref": "#/$defs/template" },
-        "claim-otherwise": { "$ref": "#/$defs/template" },
-        "source": { "type": "object", "additionalProperties": false, "required": ["title", "url", "quote"], "properties": { "title": { "type": "string" }, "url": { "type": "string", "pattern": "^https://" }, "quote": { "type": "string", "minLength": 1 } } },
-        "decision": { "$ref": "#/$defs/words" },
-        "open": { "$ref": "#/$defs/words" },
-        "charts": { "type": "array", "items": { "$ref": "#/$defs/id" } }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "hop": {
+          "$ref": "#/$defs/id"
+        },
+        "verdict": {
+          "enum": [
+            "act",
+            "open",
+            "watch",
+            "expected",
+            "resolved",
+            "met"
+          ]
+        },
+        "otherwise": {
+          "enum": [
+            "act",
+            "open",
+            "watch",
+            "expected",
+            "resolved",
+            "met"
+          ]
+        },
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "title-otherwise": {
+          "$ref": "#/$defs/words"
+        },
+        "holds": {
+          "$ref": "#/$defs/formula"
+        },
+        "claim": {
+          "$ref": "#/$defs/template"
+        },
+        "claim-otherwise": {
+          "$ref": "#/$defs/template"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "url",
+            "quote"
+          ],
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "decision": {
+          "$ref": "#/$defs/words"
+        },
+        "open": {
+          "$ref": "#/$defs/words"
+        },
+        "charts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
       }
     },
     "verify": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "title", "how", "expect"],
+      "required": [
+        "id",
+        "title",
+        "how",
+        "expect"
+      ],
       "properties": {
-        "id": { "$ref": "#/$defs/id" },
-        "title": { "$ref": "#/$defs/words" },
-        "hop": { "$ref": "#/$defs/id" },
-        "signal": { "$ref": "#/$defs/id" },
-        "query": { "$ref": "#/$defs/id" },
-        "how": { "$ref": "#/$defs/words" },
-        "expect": { "$ref": "#/$defs/words" },
-        "build": { "$ref": "#/$defs/words" }
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "hop": {
+          "$ref": "#/$defs/id"
+        },
+        "signal": {
+          "$ref": "#/$defs/id"
+        },
+        "how": {
+          "$ref": "#/$defs/words"
+        },
+        "expect": {
+          "$ref": "#/$defs/words"
+        },
+        "build": {
+          "$ref": "#/$defs/words"
+        },
+        "probe": {
+          "$ref": "#/$defs/id"
+        }
       }
     }
   },
   "properties": {
-    "$schema": { "type": "string" },
-    "id": { "$ref": "#/$defs/id" },
-    "title": { "$ref": "#/$defs/words" },
-    "service": { "$ref": "#/$defs/words" },
-    "project": { "$ref": "#/$defs/words" },
-    "symptom": { "$ref": "#/$defs/words" },
-    "basis": { "enum": ["observed", "fixture"] },
-    "fixture": { "$ref": "#/$defs/words" },
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "$ref": "#/$defs/words"
+    },
+    "service": {
+      "$ref": "#/$defs/words"
+    },
+    "project": {
+      "$ref": "#/$defs/words"
+    },
+    "symptom": {
+      "$ref": "#/$defs/words"
+    },
+    "basis": {
+      "enum": [
+        "observed",
+        "fixture"
+      ]
+    },
+    "fixture": {
+      "$ref": "#/$defs/words"
+    },
     "observed": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["by", "exports"],
+      "required": [
+        "by",
+        "exports"
+      ],
       "properties": {
-        "by": { "$ref": "#/$defs/words" },
+        "by": {
+          "$ref": "#/$defs/words"
+        },
         "exports": {
           "type": "object",
           "minProperties": 1,
-          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
-          "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["file", "sha256", "query"], "properties": { "file": { "type": "string" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "query": { "$ref": "#/$defs/id" } } }
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "sha256",
+              "probe"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "probe": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
         }
       }
     },
-    "iac": { "type": "object", "additionalProperties": false, "required": ["revision", "basis"], "properties": { "revision": { "type": "string" }, "basis": { "type": "string" } } },
-    "queries": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/query" } },
+    "iac": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "basis"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string"
+        }
+      }
+    },
     "path": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["columns", "hops", "edges"],
+      "required": [
+        "columns",
+        "hops",
+        "edges"
+      ],
       "properties": {
-        "columns": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } } },
-        "hops": { "type": "object", "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" }, "additionalProperties": { "$ref": "#/$defs/hop" } },
-        "edges": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "from": { "$ref": "#/$defs/id" }, "to": { "$ref": "#/$defs/id" } } } }
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        "hops": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/hop"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "$ref": "#/$defs/id"
+              },
+              "to": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
       }
     },
     "model": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["facts", "levers", "signals", "objective", "spans"],
+      "required": [
+        "facts",
+        "levers",
+        "signals",
+        "objective",
+        "spans"
+      ],
       "properties": {
         "facts": {
           "type": "object",
-          "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["label", "value", "about"], "properties": { "label": { "type": "string" }, "value": { "type": ["number", "string"] }, "unit": { "type": "string" }, "digits": { "type": "integer", "minimum": 0 }, "about": { "type": "string" } } }
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value",
+              "about"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              },
+              "unit": {
+                "type": "string"
+              },
+              "digits": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "about": {
+                "type": "string"
+              }
+            }
+          }
         },
         "levers": {
           "type": "object",
-          "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["hop", "lever", "value"], "properties": { "hop": { "$ref": "#/$defs/id" }, "lever": { "$ref": "#/$defs/id" }, "value": { "type": ["number", "string"] } } }
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "hop",
+              "lever",
+              "value"
+            ],
+            "properties": {
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "lever": {
+                "$ref": "#/$defs/id"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "string"
+                ]
+              }
+            }
+          }
         },
         "signals": {
           "type": "object",
           "description": "The workspace engine's signal declarations (src/lib/workspace/signals.js), each also naming the hop and the catalogue signal it stands for.",
-          "additionalProperties": { "type": "object", "required": ["label", "unit", "hop", "signal"], "properties": { "label": { "type": "string" }, "unit": { "type": "string" }, "hop": { "$ref": "#/$defs/id" }, "signal": { "$ref": "#/$defs/id" }, "is": { "$ref": "#/$defs/formula" }, "level": { "type": ["string", "number"] } } }
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "label",
+              "unit",
+              "hop"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "signal": {
+                "$ref": "#/$defs/id",
+                "description": "The catalogue signal this series stands for, when one measures it; a series no metric measures (a queue, a wait) names none, and no probe reads it."
+              },
+              "is": {
+                "$ref": "#/$defs/formula"
+              },
+              "level": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            }
+          }
         },
-        "objective": { "type": "object", "additionalProperties": false, "required": ["label", "signal", "ms"], "properties": { "label": { "type": "string" }, "signal": { "$ref": "#/$defs/id" }, "ms": { "type": "number", "exclusiveMinimum": 0 } } },
+        "objective": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "signal",
+            "ms"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "signal": {
+              "$ref": "#/$defs/id"
+            },
+            "ms": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
         "spans": {
           "type": "array",
           "minItems": 1,
-          "items": { "type": "object", "additionalProperties": false, "required": ["hop", "label"], "properties": { "hop": { "$ref": "#/$defs/id" }, "label": { "type": "string" }, "signal": { "$ref": "#/$defs/id" }, "value": { "$ref": "#/$defs/formula" }, "cause": { "$ref": "#/$defs/id" } }, "oneOf": [{ "required": ["signal"] }, { "required": ["value"] }] }
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "hop",
+              "label"
+            ],
+            "properties": {
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string"
+              },
+              "signal": {
+                "$ref": "#/$defs/id"
+              },
+              "value": {
+                "$ref": "#/$defs/formula"
+              },
+              "cause": {
+                "$ref": "#/$defs/id"
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "signal"
+                ]
+              },
+              {
+                "required": [
+                  "value"
+                ]
+              }
+            ]
+          }
         },
-        "costs": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["label", "value", "unit", "about"], "properties": { "label": { "type": "string" }, "value": { "$ref": "#/$defs/formula" }, "unit": { "type": "string" }, "about": { "type": "string" } } } }
+        "costs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value",
+              "unit",
+              "about"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/formula"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "about": {
+                "type": "string"
+              }
+            }
+          }
+        }
       }
     },
-    "proposal": { "type": "object", "additionalProperties": false, "required": ["title", "levers", "why"], "properties": { "title": { "type": "string" }, "levers": { "type": "object", "minProperties": 1, "additionalProperties": { "type": ["number", "string"] } }, "why": { "type": "string" } } },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "levers",
+        "why"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "levers": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "why": {
+          "type": "string"
+        }
+      }
+    },
     "charts": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "hop", "signal", "unit", "lines"],
+        "required": [
+          "id",
+          "title",
+          "hop",
+          "signal",
+          "unit",
+          "lines"
+        ],
         "properties": {
-          "id": { "$ref": "#/$defs/id" },
-          "title": { "$ref": "#/$defs/words" },
-          "hop": { "$ref": "#/$defs/id", "description": "The hop the chart is shown with." },
-          "of": { "$ref": "#/$defs/id", "description": "The hop whose product emits the signal, when it is not the hop the chart is shown with (a caller's calls, as the API it calls records them)." },
-          "signal": { "$ref": "#/$defs/id" },
-          "query": { "$ref": "#/$defs/id" },
-          "unit": { "type": "string" },
-          "lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/line" } },
-          "second": { "type": "object", "additionalProperties": false, "required": ["unit", "lines"], "properties": { "unit": { "type": "string" }, "lines": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/line" } } } },
-          "marks": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["finding"], "properties": { "finding": { "$ref": "#/$defs/id" } } } },
-          "threshold": { "type": "string" }
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "$ref": "#/$defs/words"
+          },
+          "hop": {
+            "$ref": "#/$defs/id",
+            "description": "The hop the chart is shown with."
+          },
+          "of": {
+            "$ref": "#/$defs/id",
+            "description": "The hop whose product emits the signal, when it is not the hop the chart is shown with (a caller's calls, as the API it calls records them)."
+          },
+          "signal": {
+            "$ref": "#/$defs/id"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/line"
+            }
+          },
+          "second": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "unit",
+              "lines"
+            ],
+            "properties": {
+              "unit": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/line"
+                }
+              }
+            }
+          },
+          "marks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "finding"
+              ],
+              "properties": {
+                "finding": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          },
+          "threshold": {
+            "type": "string"
+          },
+          "probe": {
+            "$ref": "#/$defs/id",
+            "description": "The case's probe that reads this chart."
+          }
         }
       }
     },
-    "findings": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/finding-common" } },
-    "verify": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/verify" } }
+    "findings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/finding-common"
+      }
+    },
+    "verify": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/verify"
+      }
+    },
+    "asOf": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "description": "The moment the case is read at: where a probe's `window last` ends."
+    },
+    "probes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^probe [a-z][a-z0-9-]* ",
+        "description": "A probe in the probe language, in its canonical text (check.mjs holds that it prints back the same)."
+      },
+      "description": "The case's probes, by id. Every query the case makes is one: an export names the probe that made it, a chart and a verification the probe that reads them."
+    }
   },
   "allOf": [
     {
-      "if": { "properties": { "basis": { "const": "observed" } } },
+      "if": {
+        "properties": {
+          "basis": {
+            "const": "observed"
+          }
+        }
+      },
       "then": {
-        "required": ["observed", "queries"],
-        "not": { "anyOf": [{ "required": ["model"] }, { "required": ["proposal"] }] },
-        "properties": { "findings": { "items": { "required": ["uses"], "properties": { "uses": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["as", "method", "on"], "properties": { "as": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" }, "method": { "enum": ["period", "shift", "presence", "recovery", "single-call", "steady"] }, "on": { "type": "object", "additionalProperties": false, "required": ["export", "series"], "properties": { "export": { "$ref": "#/$defs/id" }, "series": { "type": "string" } } } } } } }, "not": { "required": ["method"] } } } }
+        "required": [
+          "observed",
+          "probes"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "model"
+              ]
+            },
+            {
+              "required": [
+                "proposal"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "findings": {
+            "items": {
+              "required": [
+                "uses"
+              ],
+              "properties": {
+                "uses": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as",
+                      "method",
+                      "on"
+                    ],
+                    "properties": {
+                      "as": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9]*$"
+                      },
+                      "method": {
+                        "enum": [
+                          "period",
+                          "shift",
+                          "presence",
+                          "recovery",
+                          "single-call",
+                          "steady"
+                        ]
+                      },
+                      "on": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "export",
+                          "series"
+                        ],
+                        "properties": {
+                          "export": {
+                            "$ref": "#/$defs/id"
+                          },
+                          "series": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "not": {
+                "required": [
+                  "method"
+                ]
+              }
+            }
+          }
+        }
       },
       "else": {
-        "required": ["model", "fixture"],
-        "not": { "required": ["observed"] },
-        "properties": { "findings": { "items": { "required": ["method", "levers"], "properties": { "method": { "$ref": "#/$defs/id" }, "levers": { "type": "array", "items": { "$ref": "#/$defs/id" } }, "facts": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["value"], "properties": { "value": { "$ref": "#/$defs/formula" }, "digits": { "type": "integer" }, "unit": { "type": "string" } } } } }, "not": { "required": ["uses"] } } } }
+        "required": [
+          "model",
+          "fixture"
+        ],
+        "not": {
+          "required": [
+            "observed"
+          ]
+        },
+        "properties": {
+          "findings": {
+            "items": {
+              "required": [
+                "method",
+                "levers"
+              ],
+              "properties": {
+                "method": {
+                  "$ref": "#/$defs/id"
+                },
+                "levers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  }
+                },
+                "facts": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "value"
+                    ],
+                    "properties": {
+                      "value": {
+                        "$ref": "#/$defs/formula"
+                      },
+                      "digits": {
+                        "type": "integer"
+                      },
+                      "unit": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "not": {
+                "required": [
+                  "uses"
+                ]
+              }
+            }
+          }
+        }
       }
     }
   ]

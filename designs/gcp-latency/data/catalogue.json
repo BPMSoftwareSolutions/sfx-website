@@ -3,39 +3,39 @@
   "about": "Every Google Cloud product a request can pass through, as data: the latency signals it emits in Cloud Monitoring, the causes of latency it is known for, and the settings that change them, each with the place in the infrastructure code that holds it. A product is added here, with no code. Metric names were checked against Google's metrics lists on 2026-11-27.",
   "kinds": {
     "distribution": {
-      "perSeriesAligner": "ALIGN_DELTA",
-      "crossSeriesReducer": "REDUCE_PERCENTILE_99",
+      "align": "delta",
+      "reduce": "p99",
       "about": "A distribution, read at its p99 across the series."
     },
     "percentile": {
-      "perSeriesAligner": "ALIGN_MEAN",
-      "crossSeriesReducer": "REDUCE_MAX",
+      "align": "mean",
+      "reduce": "max",
       "about": "A percentile gauge, its worst series."
     },
     "gauge": {
-      "perSeriesAligner": "ALIGN_MEAN",
-      "crossSeriesReducer": "REDUCE_MEAN",
+      "align": "mean",
+      "reduce": "mean",
       "about": "A gauge, averaged across the series."
     },
     "count": {
-      "perSeriesAligner": "ALIGN_RATE",
-      "crossSeriesReducer": "REDUCE_SUM",
+      "align": "rate",
+      "reduce": "sum",
       "about": "A count, as a rate summed across the series."
     }
   },
   "resources": {
-    "https_lb_rule": "resource.labels.backend_target_name = \"{name}\"",
-    "apigee.googleapis.com/Proxy": "resource.labels.proxy_name = \"{name}\"",
-    "apigee.googleapis.com/ProxyV2": "resource.labels.proxy_name = \"{name}\"",
-    "apigee.googleapis.com/Target": "resource.labels.proxy_name = \"{name}\"",
-    "cloud_run_revision": "resource.labels.service_name = \"{name}\"",
-    "k8s_container": "resource.labels.container_name = \"{name}\"",
-    "prometheus_target": "metric.labels.container = \"{name}\"",
-    "cloudsql_database": "resource.labels.database_id = ends_with(\":{name}\")",
-    "cloudsql_instance_database": "resource.labels.resource_id = ends_with(\":{name}\")",
-    "redis_instance": "resource.labels.instance_id = ends_with(\"/{name}\")",
-    "consumed_api": "resource.labels.service = \"{name}\"",
-    "api": "resource.labels.service = \"{name}\""
+    "https_lb_rule": "backend_target_name = \"{name}\"",
+    "apigee.googleapis.com/Proxy": "proxy_name = \"{name}\"",
+    "apigee.googleapis.com/ProxyV2": "proxy_name = \"{name}\"",
+    "apigee.googleapis.com/Target": "proxy_name = \"{name}\"",
+    "cloud_run_revision": "service_name = \"{name}\"",
+    "k8s_container": "container_name = \"{name}\"",
+    "prometheus_target": "container = \"{name}\"",
+    "cloudsql_database": "database_id =~ \".*:{name}\"",
+    "cloudsql_instance_database": "resource_id =~ \".*:{name}\"",
+    "redis_instance": "instance_id =~ \".*/{name}\"",
+    "consumed_api": "service = \"{name}\"",
+    "api": "service = \"{name}\""
   },
   "families": {
     "client": {

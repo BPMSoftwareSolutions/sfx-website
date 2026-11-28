@@ -1,0 +1,765 @@
+{
+  "$schema": "../contracts/language.draft.schema.json",
+  "about": "The probe language: one clause a line, the clause's word first. A probe reads metrics, logs or traces, or sends requests; it may analyze what it read with the workbench's methods, expect something of it, and be kept as code. Every word, aligner, reducer, unit, label and limit here is data: the parser, the compiler and the runner hold none. A resource's labels are the ones Google's descriptors list; the build reads them from monitoredResourceDescriptors and metricDescriptors.",
+  "sources": {
+    "metric": {
+      "syntax": "from metric <metric type> on <resource type>",
+      "about": "Cloud Monitoring time series: projects.timeSeries.list.",
+      "glyph": "signal",
+      "requires": [
+        "window",
+        "align",
+        "reduce"
+      ],
+      "runs": "The design answers from a case's exports or its model; the build reads Cloud Monitoring as you."
+    },
+    "logs": {
+      "syntax": "from logs",
+      "about": "Cloud Logging entries, counted: entries.list with a Logging query.",
+      "glyph": "file",
+      "requires": [
+        "window",
+        "count"
+      ],
+      "runs": "The build reads Cloud Logging as you. Reads of Google APIs are in Data Access audit logs only where they are turned on."
+    },
+    "traces": {
+      "syntax": "from traces",
+      "about": "Cloud Trace traces: projects.traces.list, slowest first.",
+      "glyph": "waterfall",
+      "requires": [
+        "window",
+        "take"
+      ],
+      "runs": "The build reads Cloud Trace as you."
+    },
+    "request": {
+      "syntax": "from request <METHOD> <https url>",
+      "about": "Requests sent to an address from Google's regions, each timed phase by phase.",
+      "glyph": "globe",
+      "requires": [
+        "repeat",
+        "measure"
+      ],
+      "runs": "The build sends them as you, from the regions named."
+    }
+  },
+  "clauses": {
+    "probe": {
+      "syntax": "probe <id> \"<title>\"",
+      "about": "Names the probe. First, once.",
+      "sources": [
+        "metric",
+        "logs",
+        "traces",
+        "request"
+      ]
+    },
+    "from": {
+      "syntax": "from metric <type> on <resource> | from logs | from traces | from request <METHOD> <url>",
+      "about": "What it reads. Second, once.",
+      "sources": [
+        "metric",
+        "logs",
+        "traces",
+        "request"
+      ]
+    },
+    "where": {
+      "syntax": "where <field> <op> <value> [and <field> <op> <value> ...]",
+      "about": "Which series, entries or traces. A metric's bare label is resolved to resource.labels or metric.labels; say resource.<label> or metric.<label> to choose.",
+      "sources": [
+        "metric",
+        "logs",
+        "traces"
+      ]
+    },
+    "window": {
+      "syntax": "window last <duration> | window <time> to <time>",
+      "about": "When. A time is ISO 8601 with its zone, such as 2026-11-13T06:00Z.",
+      "sources": [
+        "metric",
+        "logs",
+        "traces"
+      ]
+    },
+    "align": {
+      "syntax": "align <aligner> every <duration>",
+      "about": "How each series is brought to one point a period.",
+      "sources": [
+        "metric"
+      ]
+    },
+    "reduce": {
+      "syntax": "reduce <reducer>[, <reducer> ...] [by <label>[, <label> ...]]",
+      "about": "How series are combined, and the labels that keep them apart. Several reducers make several requests.",
+      "sources": [
+        "metric"
+      ]
+    },
+    "count": {
+      "syntax": "count every <duration> [by <field>[, <field> ...]]",
+      "about": "Entries a period, apart by each field's value.",
+      "sources": [
+        "logs"
+      ]
+    },
+    "take": {
+      "syntax": "take slowest <n>",
+      "about": "The slowest traces, with their spans.",
+      "sources": [
+        "traces"
+      ]
+    },
+    "repeat": {
+      "syntax": "repeat <n> every <duration> from <region>[, <region> ...]",
+      "about": "How many requests, how far apart, and from where.",
+      "sources": [
+        "request"
+      ]
+    },
+    "measure": {
+      "syntax": "measure <phase>[, <phase> ...]",
+      "about": "The phases of each request to time.",
+      "sources": [
+        "request"
+      ]
+    },
+    "analyze": {
+      "syntax": "analyze <method>[, <method> ...]",
+      "about": "Runs the workbench's methods on each series it read.",
+      "sources": [
+        "metric",
+        "logs"
+      ]
+    },
+    "expect": {
+      "syntax": "expect <stat> [<percentile>] <op> <value> | expect <stat> [<percentile>] between <value> and <value>",
+      "about": "What should hold of each series. More than one may be written; each is a line of its own.",
+      "sources": [
+        "metric",
+        "logs",
+        "request"
+      ]
+    },
+    "keep": {
+      "syntax": "keep as alert | keep as uptime | keep as log-metric",
+      "about": "Keeps the probe as infrastructure code, to run without you.",
+      "sources": [
+        "metric",
+        "logs",
+        "request"
+      ]
+    }
+  },
+  "order": [
+    "probe",
+    "from",
+    "where",
+    "window",
+    "align",
+    "reduce",
+    "count",
+    "take",
+    "repeat",
+    "measure",
+    "analyze",
+    "expect",
+    "keep"
+  ],
+  "repeatable": [
+    "expect"
+  ],
+  "words": [
+    "metric",
+    "logs",
+    "traces",
+    "request",
+    "on",
+    "last",
+    "to",
+    "every",
+    "by",
+    "and",
+    "between",
+    "in",
+    "slowest",
+    "from",
+    "as"
+  ],
+  "aligners": {
+    "rate": {
+      "api": "ALIGN_RATE",
+      "kinds": [
+        "count"
+      ],
+      "about": "Change a second over the period."
+    },
+    "delta": {
+      "api": "ALIGN_DELTA",
+      "kinds": [
+        "count",
+        "distribution"
+      ],
+      "about": "Change over the period; a distribution stays a distribution."
+    },
+    "sum": {
+      "api": "ALIGN_SUM",
+      "kinds": [
+        "count",
+        "gauge"
+      ],
+      "about": "Sum of the period's points."
+    },
+    "mean": {
+      "api": "ALIGN_MEAN",
+      "kinds": [
+        "gauge",
+        "percentile"
+      ],
+      "about": "Mean of the period's points."
+    },
+    "max": {
+      "api": "ALIGN_MAX",
+      "kinds": [
+        "gauge",
+        "percentile"
+      ],
+      "about": "Most of the period's points."
+    },
+    "min": {
+      "api": "ALIGN_MIN",
+      "kinds": [
+        "gauge",
+        "percentile"
+      ],
+      "about": "Least of the period's points."
+    },
+    "p50": {
+      "api": "ALIGN_PERCENTILE_50",
+      "kinds": [
+        "distribution"
+      ],
+      "about": "The distribution's median over the period."
+    },
+    "p95": {
+      "api": "ALIGN_PERCENTILE_95",
+      "kinds": [
+        "distribution"
+      ],
+      "about": "Its 95th percentile."
+    },
+    "p99": {
+      "api": "ALIGN_PERCENTILE_99",
+      "kinds": [
+        "distribution"
+      ],
+      "about": "Its 99th percentile."
+    }
+  },
+  "reducers": {
+    "sum": {
+      "api": "REDUCE_SUM",
+      "after": [
+        "rate",
+        "delta",
+        "sum",
+        "mean",
+        "max",
+        "min"
+      ],
+      "about": "Sum across series. The only reducer that can be taken again across fewer labels."
+    },
+    "mean": {
+      "api": "REDUCE_MEAN",
+      "after": [
+        "rate",
+        "sum",
+        "mean",
+        "max",
+        "min",
+        "p50",
+        "p95",
+        "p99"
+      ],
+      "about": "Mean across series."
+    },
+    "max": {
+      "api": "REDUCE_MAX",
+      "after": [
+        "rate",
+        "sum",
+        "mean",
+        "max",
+        "min",
+        "p50",
+        "p95",
+        "p99"
+      ],
+      "about": "Most across series."
+    },
+    "min": {
+      "api": "REDUCE_MIN",
+      "after": [
+        "rate",
+        "sum",
+        "mean",
+        "max",
+        "min",
+        "p50",
+        "p95",
+        "p99"
+      ],
+      "about": "Least across series."
+    },
+    "count": {
+      "api": "REDUCE_COUNT",
+      "after": [
+        "rate",
+        "delta",
+        "sum",
+        "mean",
+        "max",
+        "min"
+      ],
+      "about": "How many series."
+    },
+    "p50": {
+      "api": "REDUCE_PERCENTILE_50",
+      "after": [
+        "delta"
+      ],
+      "about": "The median across a distribution's series."
+    },
+    "p95": {
+      "api": "REDUCE_PERCENTILE_95",
+      "after": [
+        "delta"
+      ],
+      "about": "The 95th percentile across them."
+    },
+    "p99": {
+      "api": "REDUCE_PERCENTILE_99",
+      "after": [
+        "delta"
+      ],
+      "about": "The 99th percentile across them."
+    },
+    "none": {
+      "api": "REDUCE_NONE",
+      "after": [
+        "rate",
+        "delta",
+        "sum",
+        "mean",
+        "max",
+        "min",
+        "p50",
+        "p95",
+        "p99"
+      ],
+      "about": "Every series as it is."
+    }
+  },
+  "ops": {
+    "=": {
+      "about": "equals"
+    },
+    "!=": {
+      "about": "does not equal"
+    },
+    "=~": {
+      "about": "matches the regular expression (a trace's name: begins with)"
+    },
+    "!~": {
+      "about": "does not match"
+    },
+    "<": {
+      "about": "less than"
+    },
+    "<=": {
+      "about": "at most"
+    },
+    ">": {
+      "about": "more than"
+    },
+    ">=": {
+      "about": "at least"
+    },
+    "in": {
+      "about": "is one of"
+    }
+  },
+  "durations": {
+    "s": 1,
+    "m": 60,
+    "h": 3600,
+    "d": 86400
+  },
+  "units": {
+    "ms": {
+      "kind": "time",
+      "ms": 1
+    },
+    "s": {
+      "kind": "time",
+      "ms": 1000
+    },
+    "us": {
+      "kind": "time",
+      "ms": 0.001
+    },
+    "/h": {
+      "kind": "rate",
+      "perHour": 1
+    },
+    "/s": {
+      "kind": "rate",
+      "perHour": 3600
+    },
+    "%": {
+      "kind": "share",
+      "share": 0.01
+    }
+  },
+  "stats": {
+    "min": {
+      "about": "the least point",
+      "point": true
+    },
+    "max": {
+      "about": "the most point",
+      "point": true
+    },
+    "now": {
+      "about": "the last point",
+      "point": true
+    },
+    "mean": {
+      "about": "the mean of the points",
+      "point": false
+    },
+    "median": {
+      "about": "the median of the points",
+      "point": false
+    },
+    "p95": {
+      "about": "the 95th percentile of the points",
+      "point": false
+    },
+    "period": {
+      "about": "one call every so long: an hour over the median rate",
+      "point": false
+    }
+  },
+  "percentiles": [
+    "p50",
+    "p95",
+    "p99"
+  ],
+  "phases": {
+    "dns": "Looking up the name",
+    "connect": "Opening the connection",
+    "tls": "The TLS handshake",
+    "first-byte": "Waiting for the first byte",
+    "total": "The whole request"
+  },
+  "regions": {
+    "usa": "USA",
+    "europe": "EUROPE",
+    "south-america": "SOUTH_AMERICA",
+    "asia-pacific": "ASIA_PACIFIC",
+    "usa-oregon": "USA_OREGON",
+    "usa-iowa": "USA_IOWA",
+    "usa-virginia": "USA_VIRGINIA"
+  },
+  "verbs": [
+    "GET",
+    "HEAD",
+    "POST"
+  ],
+  "keeps": {
+    "alert": {
+      "source": "metric",
+      "resource": "google_monitoring_alert_policy",
+      "about": "An alerting policy: Cloud Monitoring checks each point and opens an incident when the expectation fails."
+    },
+    "uptime": {
+      "source": "request",
+      "resource": "google_monitoring_uptime_check_config",
+      "about": "An uptime check: Google sends the request from the regions, every period.",
+      "periods": [
+        60,
+        300,
+        600,
+        900
+      ],
+      "least-regions": 3
+    },
+    "log-metric": {
+      "source": "logs",
+      "resource": "google_logging_metric",
+      "about": "A log-based metric: the count, kept as a metric, labelled by each field."
+    }
+  },
+  "labels": {
+    "consumed_api": {
+      "resource": [
+        "project_id",
+        "service",
+        "method",
+        "version",
+        "location",
+        "credential_id"
+      ],
+      "metric": [
+        "protocol",
+        "response_code",
+        "response_code_class",
+        "grpc_status_code"
+      ]
+    },
+    "api": {
+      "resource": [
+        "project_id",
+        "service",
+        "method",
+        "version",
+        "location"
+      ],
+      "metric": [
+        "protocol",
+        "response_code",
+        "response_code_class",
+        "grpc_status_code"
+      ]
+    },
+    "cloud_run_revision": {
+      "resource": [
+        "project_id",
+        "service_name",
+        "revision_name",
+        "configuration_name",
+        "location"
+      ],
+      "metric": [
+        "response_code",
+        "response_code_class",
+        "route",
+        "state"
+      ]
+    },
+    "https_lb_rule": {
+      "resource": [
+        "project_id",
+        "network_name",
+        "region",
+        "url_map_name",
+        "forwarding_rule_name",
+        "target_proxy_name",
+        "matched_url_path_rule",
+        "backend_target_name",
+        "backend_target_type",
+        "backend_name",
+        "backend_type",
+        "backend_scope",
+        "backend_scope_type"
+      ],
+      "metric": [
+        "protocol",
+        "response_code",
+        "response_code_class",
+        "proxy_continent",
+        "cache_result",
+        "client_country",
+        "load_balancing_scheme"
+      ]
+    },
+    "k8s_container": {
+      "resource": [
+        "project_id",
+        "location",
+        "cluster_name",
+        "namespace_name",
+        "pod_name",
+        "container_name"
+      ],
+      "metric": []
+    },
+    "prometheus_target": {
+      "resource": [
+        "project_id",
+        "location",
+        "cluster",
+        "namespace",
+        "job",
+        "instance"
+      ],
+      "metric": [
+        "container",
+        "pod"
+      ]
+    },
+    "cloudsql_database": {
+      "resource": [
+        "project_id",
+        "database_id",
+        "region"
+      ],
+      "metric": [
+        "database"
+      ]
+    },
+    "cloudsql_instance_database": {
+      "resource": [
+        "project_id",
+        "resource_id",
+        "location"
+      ],
+      "metric": [
+        "user",
+        "client_addr"
+      ]
+    },
+    "redis_instance": {
+      "resource": [
+        "project_id",
+        "region",
+        "instance_id",
+        "node_id"
+      ],
+      "metric": [
+        "role",
+        "cmd"
+      ]
+    },
+    "apigee.googleapis.com/Proxy": {
+      "resource": [
+        "resource_container",
+        "org",
+        "env",
+        "location",
+        "proxy_name",
+        "runtime_version",
+        "instance_id"
+      ],
+      "metric": [
+        "method",
+        "response_code"
+      ]
+    },
+    "apigee.googleapis.com/ProxyV2": {
+      "resource": [
+        "resource_container",
+        "org",
+        "env",
+        "location",
+        "proxy_name",
+        "runtime_version",
+        "instance_id"
+      ],
+      "metric": [
+        "policy_name",
+        "percentile"
+      ]
+    },
+    "apigee.googleapis.com/Target": {
+      "resource": [
+        "resource_container",
+        "org",
+        "env",
+        "location",
+        "proxy_name",
+        "runtime_version",
+        "instance_id",
+        "type",
+        "endpoint"
+      ],
+      "metric": [
+        "method",
+        "response_code"
+      ]
+    }
+  },
+  "logFields": [
+    "protoPayload.serviceName",
+    "protoPayload.methodName",
+    "protoPayload.resourceName",
+    "protoPayload.authenticationInfo.principalEmail",
+    "protoPayload.status.code",
+    "resource.type",
+    "resource.labels.cluster_name",
+    "logName",
+    "severity",
+    "httpRequest.status",
+    "httpRequest.latency"
+  ],
+  "traceFields": {
+    "root": {
+      "about": "The root span's name",
+      "ops": {
+        "=": "+root:\"{v}\"",
+        "=~": "root:{v}"
+      }
+    },
+    "span": {
+      "about": "Any span's name",
+      "ops": {
+        "=": "+span:\"{v}\"",
+        "=~": "span:{v}"
+      }
+    },
+    "latency": {
+      "about": "The trace's whole time",
+      "ops": {
+        ">=": "latency:{v}"
+      }
+    },
+    "method": {
+      "about": "The HTTP method label",
+      "ops": {
+        "=": "+/http/method:{v}"
+      }
+    },
+    "status": {
+      "about": "The HTTP status label",
+      "ops": {
+        "=": "+/http/status_code:{v}"
+      }
+    }
+  },
+  "templates": {
+    "metric": "probe new-metric \"A metric, by the hour\"\nfrom metric serviceruntime.googleapis.com/api/request_count on consumed_api\nwhere service = \"compute.googleapis.com\"\nwindow last 1d\nalign rate every 1h\nreduce sum by response_code\nanalyze period\nexpect median > 0/h",
+    "logs": "probe new-logs \"Log entries, counted\"\nfrom logs\nwhere protoPayload.serviceName = \"compute.googleapis.com\"\nwindow last 1d\ncount every 1h by protoPayload.methodName",
+    "traces": "probe new-traces \"The slowest traces\"\nfrom traces\nwhere latency >= 800ms\nwindow last 1d\ntake slowest 20",
+    "request": "probe new-request \"An address, timed from three regions\"\nfrom request GET https://www.example.com/\nrepeat 10 every 6s from usa, europe, asia-pacific\nmeasure dns, connect, tls, first-byte, total\nexpect total p95 < 500ms\nkeep as uptime"
+  },
+  "analyzes": {
+    "period": [
+      "count"
+    ],
+    "shift": [
+      "count",
+      "median",
+      "latency",
+      "other"
+    ],
+    "presence": [
+      "count",
+      "median",
+      "latency",
+      "other"
+    ],
+    "recovery": [
+      "median"
+    ],
+    "single-call": [
+      "median"
+    ],
+    "steady": [
+      "median",
+      "latency",
+      "other"
+    ]
+  }
+}

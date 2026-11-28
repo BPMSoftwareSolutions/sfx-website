@@ -160,6 +160,23 @@ export function lattice(hourly, period) {
   return { beat, widest: Math.max(0, ...days), days, drift };
 }
 
+/**
+ * The moment a series stopped or started: the split where the share of windows with a value moves most, when it moves by more than `least`.
+ * @param {(number | null)[]} values @param {number} [least]
+ */
+export function presence(values, least = 0.8) {
+  const n = values.length;
+  const seen = [0];
+  for (const x of values) seen.push(/** @type {number} */ (seen.at(-1)) + (x === null ? 0 : 1));
+  /** @type {{ s: number, before: number, after: number } | null} */
+  let best = null;
+  for (let k = 24; k <= n - 24; k++) {
+    const before = seen[k] / k, after = (seen[n] - seen[k]) / (n - k);
+    if (!best || Math.abs(after - before) > Math.abs(best.after - best.before)) best = { s: k, before, after };
+  }
+  return best && Math.abs(best.after - best.before) > least ? best : null;
+}
+
 const zone = { timeZone: 'America/Chicago', hour12: false };
 /** @param {Date} d */
 export const when = (d) => d.toLocaleString('en-US', { ...zone, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' CST';
@@ -230,15 +247,8 @@ export function analyze({ exports }) {
         calls: recover ? { median: median(calls), p90: quantile(calls, 0.9), max: most, every: most ? 3600 / most : null } : null,
         rare: present.length <= Math.max(3, n * 0.05) ? rows.filter((r) => r.v[j] !== null).map((r) => windowOf(e, r.t)) : null, change: /** @type {any} */ (null) };
       if (!item.rare) {
-        const seen = [0];
-        for (const x of values) seen.push(/** @type {number} */ (seen.at(-1)) + (x === null ? 0 : 1));
-        /** @type {{ s: number, before: number, after: number } | null} */
-        let best = null;
-        for (let k = 24; k <= n - 24; k++) {
-          const before = seen[k] / k, after = (seen[n] - seen[k]) / (n - k);
-          if (!best || Math.abs(after - before) > Math.abs(best.after - best.before)) best = { s: k, before, after };
-        }
-        if (best && Math.abs(best.after - best.before) > 0.8) {
+        const best = presence(values);
+        if (best) {
           const last = [...rows].reverse().find((r) => r.v[j] !== null), first = rows.find((r) => r.v[j] !== null);
           const stopped = best.after < best.before;
           item.change = { kind: stopped ? 'stopped' : 'started', before: best.before, after: best.after, at: startOf(e, rows[best.s].t).toISOString(), index: best.s,

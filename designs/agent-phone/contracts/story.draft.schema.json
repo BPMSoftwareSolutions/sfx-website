@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/agent-phone/story.draft.json",
+  "title": "Agent phone story (draft)",
+  "description": "The design's pages: their words, the scenes in order, the gallery of reply kinds (each a reply of a scene, by reference) and the prototype's controls.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "badge", "lede", "skip", "open", "play", "sends", "numbered", "views", "noText", "kinds", "scenes", "gallery", "controls", "keys", "status"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "title": { "$ref": "#/$defs/text" }, "badge": { "$ref": "#/$defs/text" }, "lede": { "$ref": "#/$defs/text" }, "skip": { "$ref": "#/$defs/text" },
+    "open": { "$ref": "#/$defs/text" }, "play": { "$ref": "#/$defs/text" }, "sends": { "$ref": "#/$defs/text" },
+    "numbered": { "$ref": "#/$defs/text", "description": "A slide's number and name: {n}, {name}." },
+    "views": { "type": "object", "additionalProperties": false, "required": ["ui", "text"], "properties": { "ui": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } } },
+    "noText": { "$ref": "#/$defs/text", "description": "Why a channel has no text-only view." },
+    "kinds": { "type": "object", "additionalProperties": false, "required": ["heading", "lede", "in"], "properties": { "heading": { "$ref": "#/$defs/text" }, "lede": { "$ref": "#/$defs/text" }, "in": { "$ref": "#/$defs/text", "description": "The link to a reply's scene: {scene}, {channel}." } } },
+    "scenes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "gallery": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["scene", "block"], "properties": { "scene": { "$ref": "#/$defs/id" }, "block": { "$ref": "#/$defs/id" }, "through": { "$ref": "#/$defs/id", "description": "Draw the scene through this beat before lifting the reply out; by default, through the reply itself." } } } },
+    "controls": { "type": "object", "additionalProperties": false, "required": ["play", "pause", "restart", "prev", "next", "text", "light", "dark", "review"],
+      "properties": { "play": { "$ref": "#/$defs/control" }, "pause": { "$ref": "#/$defs/control" }, "restart": { "$ref": "#/$defs/control" }, "prev": { "$ref": "#/$defs/control" }, "next": { "$ref": "#/$defs/control" }, "text": { "$ref": "#/$defs/control" }, "light": { "$ref": "#/$defs/control" }, "dark": { "$ref": "#/$defs/control" }, "review": { "$ref": "#/$defs/control" } } },
+    "keys": { "$ref": "#/$defs/text" },
+    "status": { "type": "object", "additionalProperties": false, "required": ["playing", "paused", "waiting", "ended", "text"], "properties": { "playing": { "$ref": "#/$defs/text" }, "paused": { "$ref": "#/$defs/text" }, "waiting": { "$ref": "#/$defs/text" }, "ended": { "$ref": "#/$defs/text" }, "text": { "$ref": "#/$defs/text" } } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "control": { "type": "object", "additionalProperties": false, "required": ["label", "glyph"], "properties": { "label": { "$ref": "#/$defs/text" }, "glyph": { "$ref": "#/$defs/id" } } }
+  }
+}

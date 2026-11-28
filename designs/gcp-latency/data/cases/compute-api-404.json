@@ -12,17 +12,17 @@
       "traffic": {
         "file": "designs/learning-studio/Traffic_by_response_code.csv",
         "sha256": "1a869d14d7c34d17dbc0c32e132bcf1685a3b1fd1bc27a69cec0063772978531",
-        "query": "codes"
+        "probe": "codes"
       },
       "methods": {
         "file": "designs/learning-studio/Latency_by_API_method_(median).csv",
         "sha256": "a691aeddaceee01c46de36b62f96c8583aeda46c297e748a2a1befc85ea1c329",
-        "query": "methods"
+        "probe": "methods"
       },
       "overall": {
         "file": "designs/learning-studio/Overall_latency.zip",
         "sha256": "120d80331aa8e6b5bad8a4930bffd9eb185e0223f7e738fd5033eb2302b564ad",
-        "query": "overall"
+        "probe": "overall"
       }
     }
   },
@@ -30,52 +30,16 @@
     "revision": "infra/gcp-integration/revision-1c",
     "basis": "applied 2026-11-12; no change since"
   },
-  "queries": {
-    "codes": {
-      "label": "Calls an hour by response code",
-      "metric": "serviceruntime.googleapis.com/api/request_count",
-      "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_count\" AND resource.type=\"consumed_api\" AND resource.labels.service=\"compute.googleapis.com\"",
-      "alignmentPeriod": "3600s",
-      "perSeriesAligner": "ALIGN_RATE",
-      "crossSeriesReducer": "REDUCE_SUM",
-      "groupByFields": [
-        "metric.labels.response_code"
-      ],
-      "promql": "sum by (response_code) (rate(serviceruntime_googleapis_com:api_request_count{monitored_resource=\"consumed_api\", service=\"compute.googleapis.com\"}[1h])) * 3600"
-    },
-    "methods": {
-      "label": "Median latency by method",
-      "metric": "serviceruntime.googleapis.com/api/request_latencies",
-      "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_latencies\" AND resource.type=\"consumed_api\" AND resource.labels.service=\"compute.googleapis.com\"",
-      "alignmentPeriod": "3600s",
-      "perSeriesAligner": "ALIGN_DELTA",
-      "crossSeriesReducer": "REDUCE_PERCENTILE_50",
-      "groupByFields": [
-        "resource.labels.method"
-      ]
-    },
-    "overall": {
-      "label": "p50, p95 and p99 over every method",
-      "metric": "serviceruntime.googleapis.com/api/request_latencies",
-      "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_latencies\" AND resource.type=\"consumed_api\" AND resource.labels.service=\"compute.googleapis.com\"",
-      "alignmentPeriod": "3600s",
-      "perSeriesAligner": "ALIGN_DELTA",
-      "crossSeriesReducer": "REDUCE_PERCENTILE_50 · _95 · _99",
-      "groupByFields": []
-    },
-    "settle": {
-      "label": "The export that settles who calls",
-      "metric": "serviceruntime.googleapis.com/api/request_count",
-      "filter": "metric.type=\"serviceruntime.googleapis.com/api/request_count\" AND resource.type=\"consumed_api\" AND resource.labels.service=\"compute.googleapis.com\"",
-      "alignmentPeriod": "3600s",
-      "perSeriesAligner": "ALIGN_RATE",
-      "crossSeriesReducer": "REDUCE_SUM",
-      "groupByFields": [
-        "resource.labels.method",
-        "metric.labels.response_code",
-        "resource.labels.credential_id"
-      ]
-    }
+  "asOf": "2026-11-27T06:00:00Z",
+  "probes": {
+    "codes": "probe codes \"Calls an hour by response code\"\nfrom metric serviceruntime.googleapis.com/api/request_count on consumed_api\nwhere service = \"compute.googleapis.com\"\nwindow 2026-11-13T06:00Z to 2026-11-27T06:00Z\nalign rate every 1h\nreduce sum by response_code",
+    "methods": "probe methods \"Median latency by method\"\nfrom metric serviceruntime.googleapis.com/api/request_latencies on consumed_api\nwhere service = \"compute.googleapis.com\"\nwindow 2026-11-13T06:00Z to 2026-11-27T06:00Z\nalign delta every 1h\nreduce p50 by method",
+    "overall": "probe overall \"p50, p95 and p99 over every method\"\nfrom metric serviceruntime.googleapis.com/api/request_latencies on consumed_api\nwhere service = \"compute.googleapis.com\"\nwindow 2026-11-13T06:00Z to 2026-11-27T06:00Z\nalign delta every 1h\nreduce p50, p95, p99",
+    "probe-404": "probe probe-404 \"Not-found answers, against a 30-second beat\"\nfrom metric serviceruntime.googleapis.com/api/request_count on consumed_api\nwhere service = \"compute.googleapis.com\" and response_code = \"404\"\nwindow 2026-11-13T06:00Z to 2026-11-27T06:00Z\nalign rate every 1h\nreduce sum\nanalyze period, shift\nexpect period = 30s\nexpect median between 118/h and 122/h",
+    "subnet": "probe subnet \"SubnetworksService.Get, before and after Nov 20\"\nfrom metric serviceruntime.googleapis.com/api/request_latencies on consumed_api\nwhere service = \"compute.googleapis.com\" and method = \"compute.v1.SubnetworksService.Get\"\nwindow 2026-11-13T06:00Z to 2026-11-27T06:00Z\nalign delta every 1h\nreduce p50 by method\nanalyze presence, recovery",
+    "allocations": "probe allocations \"AllocationsService.AggregatedList: the slow hours\"\nfrom metric serviceruntime.googleapis.com/api/request_latencies on consumed_api\nwhere service = \"compute.googleapis.com\" and method = \"compute.v1.AllocationsService.AggregatedList\"\nwindow 2026-11-13T06:00Z to 2026-11-27T06:00Z\nalign delta every 1h\nreduce p50 by method\nanalyze single-call, steady",
+    "settle": "probe settle \"Who calls, by method, response code and credential\"\nfrom metric serviceruntime.googleapis.com/api/request_count on consumed_api\nwhere service = \"compute.googleapis.com\"\nwindow 2026-11-13T06:00Z to 2026-11-27T06:00Z\nalign rate every 1h\nreduce sum by method, response_code, credential_id",
+    "who-probes": "probe who-probes \"Who fetches the permission probe\"\nfrom logs\nwhere protoPayload.serviceName = \"compute.googleapis.com\" and protoPayload.resourceName =~ \"k8s-ingress-svc-acct-permission-check-probe\"\nwindow last 1d\ncount every 1h by protoPayload.authenticationInfo.principalEmail\nanalyze period\nexpect period = 30s\nkeep as log-metric"
   },
   "path": {
     "columns": [
@@ -155,7 +119,6 @@
       "title": "Calls an hour by response code",
       "hop": "compute-api",
       "signal": "requests",
-      "query": "codes",
       "unit": "calls an hour",
       "lines": [
         {
@@ -181,14 +144,14 @@
         {
           "finding": "nov20-drop"
         }
-      ]
+      ],
+      "probe": "codes"
     },
     {
       "id": "beat",
       "title": "The 404s against a 30-second beat",
       "hop": "ingress-probe",
       "signal": "requests",
-      "query": "codes",
       "unit": "calls ahead of the beat",
       "lines": [
         {
@@ -201,14 +164,14 @@
           }
         }
       ],
-      "of": "compute-api"
+      "of": "compute-api",
+      "probe": "codes"
     },
     {
       "id": "probe",
       "title": "BackendServicesService.Get, calls an hour its median allows",
       "hop": "ingress-probe",
       "signal": "latency",
-      "query": "methods",
       "unit": "calls an hour (least)",
       "lines": [
         {
@@ -221,14 +184,14 @@
           }
         }
       ],
-      "of": "compute-api"
+      "of": "compute-api",
+      "probe": "methods"
     },
     {
       "id": "disks",
       "title": "Disk lists, calls an hour their medians allow",
       "hop": "pd-csi",
       "signal": "latency",
-      "query": "methods",
       "unit": "calls an hour (least)",
       "lines": [
         {
@@ -250,14 +213,14 @@
           }
         }
       ],
-      "of": "compute-api"
+      "of": "compute-api",
+      "probe": "methods"
     },
     {
       "id": "psc",
       "title": "Regional Gets, calls an hour their medians allow",
       "hop": "psc-endpoint",
       "signal": "latency",
-      "query": "methods",
       "unit": "calls an hour (least)",
       "lines": [
         {
@@ -279,14 +242,14 @@
           }
         }
       ],
-      "of": "compute-api"
+      "of": "compute-api",
+      "probe": "methods"
     },
     {
       "id": "subnet",
       "title": "SubnetworksService.Get, calls an hour its median allows",
       "hop": "subnet-reader",
       "signal": "latency",
-      "query": "methods",
       "unit": "calls an hour (least)",
       "lines": [
         {
@@ -304,14 +267,14 @@
           "finding": "nov20-drop"
         }
       ],
-      "of": "compute-api"
+      "of": "compute-api",
+      "probe": "methods"
     },
     {
       "id": "allocations",
       "title": "AllocationsService.AggregatedList, median an hour",
       "hop": "compute-api",
       "signal": "latency",
-      "query": "methods",
       "unit": "ms",
       "lines": [
         {
@@ -323,14 +286,14 @@
             "as": "ms"
           }
         }
-      ]
+      ],
+      "probe": "methods"
     },
     {
       "id": "overall",
       "title": "The API's own latency, every method",
       "hop": "compute-api",
       "signal": "latency",
-      "query": "overall",
       "unit": "ms",
       "lines": [
         {
@@ -360,7 +323,8 @@
             "as": "ms"
           }
         }
-      ]
+      ],
+      "probe": "overall"
     }
   ],
   "findings": [
@@ -580,10 +544,18 @@
     {
       "id": "settle",
       "title": "Export calls by method, response code and credential",
-      "query": "settle",
       "how": "Metrics Explorer, Consumed API, Request count, service compute.googleapis.com, Nov 13 to 27, grouped by method, response code and credential, downloaded as CSV. Then: node designs/gcp-latency/scripts/gcp-api-traffic.mjs <the file>.",
       "expect": "BackendServicesService.Get with response code 404 at 120 an hour under one credential, the Ingress controller's service agent; and which credential read the subnetwork until Nov 20.",
-      "build": "In the build, an estate read of Cloud Monitoring makes this export, as the owner, with no Console."
+      "build": "In the build, an estate read of Cloud Monitoring makes this export, as the owner, with no Console.",
+      "probe": "settle"
+    },
+    {
+      "id": "who",
+      "title": "Or read who fetches the probe, from the audit logs",
+      "probe": "who-probes",
+      "how": "Logs Explorer with the probe's query, for a day, counted by the caller. Reads of Compute Engine are in Data Access audit logs only where they are turned on.",
+      "expect": "One caller, the Ingress controller's service agent, every 30 seconds.",
+      "build": "In the build, the probe runs as you; keeping it makes a log-based metric that counts it without you."
     }
   ]
 }

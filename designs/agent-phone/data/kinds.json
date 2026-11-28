@@ -1,0 +1,263 @@
+{
+  "$schema": "../contracts/kinds.draft.schema.json",
+  "kinds": {
+    "sheet": {
+      "name": "Sheet",
+      "about": "The table itself, not a link to it. Sort it in the thread, or open every row.",
+      "glyph": "sheet",
+      "tone": "good",
+      "words": {
+        "meta": "{count} accounts · {total} ARR",
+        "sub": "{owner} · renews {renews}",
+        "more": "{n} more rows",
+        "done": "Done"
+      }
+    },
+    "bars": {
+      "name": "Chart",
+      "about": "A chart drawn from a sheet already in the thread, by reference. Tap a bar for its numbers.",
+      "glyph": "chart",
+      "tone": "info",
+      "words": {
+        "meta": "{total} across {groups} owners",
+        "source": "From {title} · {count} rows",
+        "readout": "{group}: {total}",
+        "part": "{label} {value}",
+        "hint": "Tap a bar for the detail"
+      },
+      "marks": {
+        "source": "link"
+      }
+    },
+    "file": {
+      "name": "File",
+      "about": "A document someone sent, shown as the thread shows files.",
+      "glyph": "doc",
+      "tone": "bad",
+      "words": {
+        "meta": "{pages} pages · {type} · {size}"
+      }
+    },
+    "reconcile": {
+      "name": "Invoice check",
+      "about": "An invoice checked line by line against its quote: what changed, by how much, and the balance left to pay.",
+      "glyph": "invoice",
+      "tone": "warn",
+      "words": {
+        "title": "Invoice {invoice}",
+        "meta": "Checked against quote {quote}",
+        "matched": "{n} lines match",
+        "included": "Included",
+        "quote-total": "Quote total",
+        "invoice-total": "Invoice total",
+        "deposit": "Deposit paid · {rate}",
+        "balance": "Balance due"
+      },
+      "states": {
+        "open": {
+          "label": "{n} changed · {delta}",
+          "tone": "warn",
+          "glyph": "alert"
+        },
+        "sent": {
+          "label": "Sent to {name} for approval",
+          "tone": "info",
+          "glyph": "share"
+        }
+      },
+      "marks": {
+        "match": "check",
+        "changed": "up",
+        "more": "chev-down"
+      }
+    },
+    "approval": {
+      "name": "Approval",
+      "about": "A request that updates in place as the approver sees it and decides.",
+      "glyph": "shield",
+      "tone": "warn",
+      "words": {
+        "title": "Approval · {title}",
+        "change": "{from} → {to}"
+      },
+      "states": {
+        "requested": {
+          "label": "Waiting on {name}",
+          "tone": "warn",
+          "step": "Asked"
+        },
+        "seen": {
+          "label": "{name} has seen it",
+          "tone": "warn",
+          "step": "Seen"
+        },
+        "approved": {
+          "label": "Approved by {name}",
+          "tone": "good",
+          "step": "Approved",
+          "glyph": "check"
+        }
+      }
+    },
+    "payment": {
+      "name": "Payment",
+      "about": "A payment ready to send, its amount read from the invoice check. One tap pays it.",
+      "glyph": "card",
+      "tone": "info",
+      "words": {
+        "title": "Pay {payee}",
+        "from": "From",
+        "due": "Due",
+        "ref": "Ref {ref} · {note}"
+      },
+      "states": {
+        "ready": {
+          "label": "Ready to pay",
+          "tone": "info"
+        },
+        "paying": {
+          "label": "Paying…",
+          "tone": "info"
+        },
+        "paid": {
+          "label": "Paid · {at}",
+          "tone": "good",
+          "glyph": "check"
+        }
+      }
+    },
+    "terms": {
+      "name": "Live terms",
+      "about": "During a call, the terms fill in as they are said: what held, what changed, what was agreed.",
+      "glyph": "list",
+      "tone": "info",
+      "words": {
+        "live": "Live",
+        "final": "Final",
+        "listening": "Listening…",
+        "change": "{from} → {to}"
+      },
+      "states": {
+        "unchanged": {
+          "label": "Same",
+          "tone": "good",
+          "glyph": "check"
+        },
+        "changed": {
+          "label": "{delta}",
+          "tone": "warn",
+          "glyph": "up"
+        },
+        "held": {
+          "label": "Held",
+          "tone": "info",
+          "glyph": "calendar"
+        },
+        "sent": {
+          "label": "Sent",
+          "tone": "info",
+          "glyph": "share"
+        }
+      }
+    },
+    "checklist": {
+      "name": "Next steps",
+      "about": "What a call or a thread settled and what is still open, ready to share.",
+      "glyph": "checklist",
+      "tone": "good",
+      "words": {
+        "meta": "Call with {name} · {duration}"
+      },
+      "states": {
+        "open": {
+          "label": "Open",
+          "tone": "neutral"
+        },
+        "done": {
+          "label": "Done",
+          "tone": "good",
+          "glyph": "check"
+        },
+        "waiting": {
+          "label": "Waiting",
+          "tone": "warn",
+          "glyph": "clock"
+        },
+        "shared": {
+          "label": "Shared with {name}",
+          "tone": "good",
+          "glyph": "check"
+        }
+      }
+    },
+    "poll": {
+      "name": "Poll",
+      "about": "A vote the whole group can cast with one tap, counted live, with each voter's face.",
+      "glyph": "poll",
+      "tone": "info",
+      "words": {
+        "meta": "{n} of {total} voted",
+        "open": "Closes when everyone has voted",
+        "closed": "Closed · {winner} wins",
+        "winner": "Winner"
+      },
+      "marks": {
+        "mine": "check"
+      }
+    },
+    "event": {
+      "name": "Event",
+      "about": "A booked event with its date, place and who is going. Answer it in the thread.",
+      "glyph": "calendar",
+      "tone": "bad",
+      "words": {
+        "when": "{weekday} · {time}",
+        "people": "{n} going · {guests} guests invited",
+        "calendars": "On {n} calendars"
+      },
+      "states": {
+        "going": {
+          "label": "Going",
+          "tone": "good"
+        },
+        "maybe": {
+          "label": "Maybe",
+          "tone": "warn"
+        },
+        "no": {
+          "label": "Can't go",
+          "tone": "neutral"
+        }
+      },
+      "marks": {
+        "place": "pin"
+      }
+    },
+    "route": {
+      "name": "Route",
+      "about": "A map of the way to go, when to leave, and what it avoids. Share the ETA from the thread.",
+      "glyph": "route",
+      "tone": "info",
+      "words": {
+        "leave": "Leave by {time}",
+        "trip": "{minutes} min · arrive {arrive} · {spare} min to spare"
+      },
+      "states": {
+        "planned": {
+          "label": "Planned",
+          "tone": "info"
+        },
+        "sharing": {
+          "label": "Sharing your ETA with {name}",
+          "tone": "good"
+        }
+      },
+      "marks": {
+        "to": "map-pin",
+        "closed": "map-closed",
+        "remind": "bell",
+        "reminded": "check"
+      }
+    }
+  }
+}

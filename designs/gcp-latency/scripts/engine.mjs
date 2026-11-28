@@ -17,15 +17,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { readExports, analyze, lattice, leastCalls, bucketOf, shift, median } from './gcp-api-traffic.mjs';
+import { pathToFileURL } from 'node:url';
+import { readExports, analyze, lattice, leastCalls } from './gcp-api-traffic.mjs';
+import { DESIGN, ROOT, read, say, fmt, moment, clockOf } from './common.mjs';
+import { parse, print, compile, keepOf, analyzeSeries, fieldOf, windowOf, signalOf } from './probe.mjs';
 
-export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const ROOT = path.resolve(DESIGN, '../..');
+export { DESIGN, ROOT, say, fmt };
 const { evaluate, truthy } = await import(pathToFileURL(path.join(ROOT, 'src/lib/workspace/math.js')).href);
 const { signalsOf } = await import(pathToFileURL(path.join(ROOT, 'src/lib/workspace/signals.js')).href);
-
-const read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 /** Everything the engine reads, now. */
 export function load() {
@@ -37,29 +36,11 @@ export function load() {
     catalogue: read(path.join(DESIGN, 'data/catalogue.json')),
     methods: read(path.join(DESIGN, 'data/methods.json')).methods,
     panel: read(path.join(DESIGN, 'data/panel.json')),
+    language: read(path.join(DESIGN, 'data/probe-language.json')),
     policy: read(path.join(ROOT, 'designs/workspace-layer/data/layer.json')).signals,
     cases,
   };
 }
-
-/** A word of the panel, its {placeholders} filled. @param {any} D @param {string} key @param {Record<string, string | number>} [fill] */
-export function say(D, key, fill = {}) {
-  const w = D.panel.words[key];
-  if (w === undefined) throw new Error(`no word ${key} in data/panel.json`);
-  return w.replace(/\{([a-z][a-zA-Z0-9-]*)\}/g, (/** @type {string} */ m, /** @type {string} */ n) => (n in fill ? String(fill[n]) : m));
-}
-
-/** A number as the pages write it. @param {number} v @param {number} [digits] */
-export function fmt(v, digits = 0) {
-  if (typeof v !== 'number' || !Number.isFinite(v)) return String(v);
-  return v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-}
-const zone = { timeZone: 'America/Chicago', hour12: false };
-/** A moment as "Nov 20, 17:00 CST". @param {string} iso */
-const windowText = (/** @type {string} */ iso, /** @type {number} */ step) => `${moment(iso).replace(' CST', '')}–${new Date(new Date(iso).getTime() + step * 1000).toLocaleTimeString('en-US', { ...zone, hour: '2-digit', minute: '2-digit' })} CST`;
-const moment = (iso) => new Date(iso).toLocaleString('en-US', { ...zone, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(/^(\w+ \d+), /, '$1, ') + ' CST';
-/** A fixture's point as "21:00". @param {number} minutes */
-const clockOf = (minutes) => `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(Math.round(minutes % 60)).padStart(2, '0')}`;
 
 /** A file's SHA-256. @param {string} file */
 const sha256 = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -106,64 +87,15 @@ function seriesOf(byExport, on) {
 }
 
 /**
- * The observed methods: each reads one bound series and gives named facts, each a value and the words it is written in. The rule each applies is
- * the method's own (data/methods.json), with its policy values; the arithmetic is gcp-api-traffic.mjs's.
- * @type {Record<string, (s: any, policy: any, D: any) => Record<string, { value: number, text: string }>>}
+ * A bound series of an export, as the methods read it (probe.mjs Series): a count in calls an hour, a latency in ms beside its seconds.
+ * @param {any} s what seriesOf found
  */
-const OBSERVED = {
-  period(s, policy) {
-    const x = s.count;
-    const days = x.lattice?.days ?? [];
-    const steady = days.filter((/** @type {number} */ b) => b <= policy['steady-band']);
-    return {
-      rate: { value: x.median, text: fmt(x.median, 1) }, period: { value: x.period, text: fmt(x.period, 3) },
-      windows: { value: s.entry.windows, text: fmt(s.entry.windows) }, seen: { value: x.seen, text: fmt(x.seen) },
-      days: { value: days.length, text: fmt(days.length) }, steady: { value: steady.length, text: fmt(steady.length) },
-      band: { value: Math.max(0, ...steady), text: fmt(Math.max(0, ...steady), 2) }, widest: { value: x.lattice?.widest ?? 0, text: fmt(x.lattice?.widest ?? 0, 2) },
-    };
-  },
-  recovery(s) {
-    if (s.overall) return { fits: { value: s.overall.recovery?.fits ?? 0, text: fmt(s.overall.recovery?.fits ?? 0) }, checked: { value: s.overall.recovery?.checked ?? 0, text: fmt(s.overall.recovery?.checked ?? 0) } };
-    const c = s.method.calls;
-    return { calls: { value: c.max, text: fmt(c.max) }, every: { value: c.every, text: fmt(c.every) }, median: { value: c.median, text: fmt(c.median) } };
-  },
-  shift(s, _policy, D) {
-    const sh = s.count.shift;
-    if (!sh) return { shifted: { value: 0, text: '0' } };
-    const burst = sh.bursts.find((/** @type {any} */ b) => b.index >= sh.index) ?? sh.bursts[0];
-    return {
-      shifted: { value: 1, text: '1' }, before: { value: sh.before, text: fmt(sh.before, 1) }, after: { value: sh.after, text: fmt(sh.after, 1) },
-      change: { value: sh.change, text: fmt(sh.change, 1) }, se: { value: sh.se, text: fmt(sh.se, 2) }, at: { value: 0, text: moment(sh.at) },
-      burst: { value: burst?.calls ?? 0, text: burst ? fmt(burst.calls) : say(D, 'none') }, 'burst-window': { value: 0, text: burst ? burst.window : say(D, 'none') },
-    };
-  },
-  presence(s) {
-    const ch = s.method.change;
-    const pct = (/** @type {number} */ v) => `${fmt(v * 100)}%`;
-    return {
-      stopped: { value: ch?.kind === 'stopped' ? 1 : 0, text: ch?.kind === 'stopped' ? '1' : '0' }, started: { value: ch?.kind === 'started' ? 1 : 0, text: ch?.kind === 'started' ? '1' : '0' },
-      before: { value: ch?.before ?? 0, text: pct(ch?.before ?? 0) }, after: { value: ch?.after ?? 0, text: pct(ch?.after ?? 0) },
-      at: { value: 0, text: ch ? moment(ch.at) : '' }, edge: { value: 0, text: ch?.edge ?? '' },
-    };
-  },
-  'single-call'(s, policy, D) {
-    const m = s.method, usual = m.p50 * 1000;
-    const hours = s.entry.starts.map((/** @type {string} */ at, /** @type {number} */ i) => ({ at, v: m.values[i] })).filter((/** @type {any} */ h) => h.v !== null && h.v * 1000 >= policy['least-factor'] * usual - 1e-9);
-    const single = hours.filter((/** @type {any} */ h) => Math.abs(bucketOf(h.v).f - 0.5) < 1e-6 && leastCalls(h.v) === 1);
-    const list = hours.map((/** @type {any} */ h) => say(D, 'single.item', { at: windowText(h.at, s.entry.step), ms: fmt(h.v * 1000, 1), lo: fmt(bucketOf(h.v).lo, 1), hi: fmt(bucketOf(h.v).hi, 1) }));
-    return {
-      hours: { value: hours.length, text: fmt(hours.length) }, single: { value: single.length, text: fmt(single.length) },
-      factor: { value: policy['least-factor'], text: fmt(policy['least-factor']) }, usual: { value: usual, text: fmt(usual, 1) },
-      list: { value: 0, text: list.join(say(D, 'sep.list')) },
-    };
-  },
-  steady(s) {
-    const ms = s.overall.values.map((/** @type {number} */ v) => v * 1000);
-    const sh = shift(ms), mean = ms.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) / ms.length;
-    const shifted = sh && sh.t > 10 && Math.abs(sh.mb - sh.ma) > 0.01 * Math.abs(mean) ? 1 : 0;
-    return { median: { value: (s.overall.median ?? 0) * 1000, text: fmt((s.overall.median ?? 0) * 1000, 1) }, shifted: { value: shifted, text: String(shifted) }, highest: { value: s.overall.highest * 1000, text: fmt(s.overall.highest * 1000, 1) } };
-  },
-};
+function asSeries(s) {
+  const { entry } = s;
+  if (s.count) return { kind: 'count', values: s.count.hourly, starts: entry.starts, step: entry.step };
+  const secs = s.method ? s.method.values : s.overall.values;
+  return { kind: 'latency', values: secs.map((/** @type {number | null} */ v) => (v === null ? null : v * 1000)), seconds: secs, starts: entry.starts, step: entry.step, ...(s.overall?.recovery ? { recovery: s.overall.recovery } : {}) };
+}
 
 /** The moments a finding's uses mark on a chart: a shift, the burst after it, a method stopping. @param {any} D @param {Record<string, any[]>} byExport @param {any} finding */
 function marksOf(D, byExport, finding) {
@@ -341,18 +273,183 @@ function run(D, c, set) {
 }
 
 /**
- * The Cloud Monitoring query a fixture's chart stands for: the metric its hop's product emits for the chart's signal, on the hop's own resource, with
- * the aligner and reducer the catalogue gives that kind of metric, at the chart's step. What the build reads in place of the generated series.
+ * The probe a fixture's chart stands for: the metric its hop's product emits for the chart's signal, on the hop's own resource, read the way the
+ * catalogue reads that kind of metric, at the chart's step. What the build runs in place of the generated series.
  * @param {any} D @param {any} c @param {any} ch @param {number} stepMinutes
  */
-function readsOf(D, c, ch, stepMinutes) {
+function chartProbe(D, c, ch, stepMinutes) {
   const hop = c.path.hops[ch.of ?? ch.hop];
   const sig = D.catalogue.products[hop.product].signals[ch.signal];
   if (!sig) return null;
-  const kind = D.catalogue.kinds[sig.kind];
+  const k = D.catalogue.kinds[sig.kind];
   const by = D.catalogue.resources[sig.resource];
-  const filter = [`metric.type="${sig.metric}"`, `resource.type="${sig.resource}"`, ...(by ? [by.replace('{name}', hop.name)] : [])].join(' AND ');
-  return { id: `${ch.id}-reads`, label: say(D, 'query.reads', { label: sig.label, name: hop.name }), metric: sig.metric, filter, alignmentPeriod: `${Math.round(stepMinutes * 60)}s`, perSeriesAligner: kind.perSeriesAligner, crossSeriesReducer: kind.crossSeriesReducer, groupByFields: [] };
+  const text = [`probe ${ch.id} ${JSON.stringify(ch.title)}`, `from metric ${sig.metric} on ${sig.resource}`, ...(by ? [`where ${by.replace('{name}', hop.name)}`] : []), 'window last 1d', `align ${k.align} every ${Math.round(stepMinutes)}m`, `reduce ${k.reduce}`].join('\n');
+  return probeView(D, c, ch.id, text);
+}
+
+/** A probe as a page shows it: its text, what it reads, Google's requests, how it is kept, and what does not hold. @param {any} D @param {any} c @param {string} id @param {string} text */
+function probeView(D, c, id, text) {
+  const r = runProbe(D, c.id, text, false);
+  return { id, title: r.probe?.title ?? id, text: r.text, kind: r.probe?.source.kind ?? null, tokens: r.tokens, compiled: r.compiled, keep: r.keep, errors: r.errors, warnings: r.warnings };
+}
+
+const TONES = ['info', 'warn', 'good', 'bad'];
+/** Which of a method's sentences says what it found. @param {string} m @param {Record<string, { value: number }>} facts */
+const variant = (m, facts) => (m === 'shift' && !facts.shifted.value ? '.none' : m === 'presence' && !facts.stopped.value && !facts.started.value ? '.none' : m === 'presence' && facts.started.value ? '.started' : m === 'recovery' && facts.fits ? '.check' : m === 'steady' && facts.shifted.value ? '.shifted' : '');
+/** The number a value of an expectation is in a series' unit. @param {any} L @param {{ value: any, unit?: string }} v @param {string} unit */
+function inUnit(L, v, unit) {
+  const u = v.unit ? L.units[v.unit] : null;
+  if (u?.kind === 'time' && L.units[unit]?.kind === 'time') return (v.value * u.ms) / L.units[unit].ms;
+  if (u?.kind === 'rate' && unit === '/h') return v.value * u.perHour;
+  if (u?.kind === 'share' && unit === 'share') return v.value * u.share;
+  return Number(v.value);
+}
+/** A series' statistics, each a value. @param {(number | null)[]} values @param {string} unit */
+function statsOf(values, unit) {
+  const v = /** @type {number[]} */ (values.filter((x) => x !== null && Number.isFinite(x))).sort((a, b) => a - b);
+  if (!v.length) return null;
+  const q = (/** @type {number} */ f) => v[Math.min(v.length - 1, Math.floor(f * v.length))];
+  const med = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+  const now = /** @type {number} */ ([...values].reverse().find((x) => x !== null));
+  return { min: v[0], max: v.at(-1), mean: v.reduce((a, b) => a + b, 0) / v.length, median: med, p95: q(0.95), now, ...(unit === '/h' && med ? { period: 3600 / med } : {}) };
+}
+
+/**
+ * A metric probe answered from a case's exports: the export the probe matches (the same metric, resource, aligner and period; its conditions all the
+ * export's and more only on labels the export keeps apart; its labels among the export's; its reducers the export's; its window inside the export's),
+ * its series selected and summed across the labels the probe does not keep. Otherwise what the exports lack.
+ * @param {any} D @param {any} c @param {any} p
+ */
+function fromExports(D, c, p) {
+  const L = D.language, R = p.source.resource;
+  const { byExport } = observe(c);
+  const f = (/** @type {string} */ x) => String(fieldOf(L, R, x));
+  const key = (/** @type {any} */ w) => JSON.stringify([f(w.field), w.op, w.op === 'in' ? w.values : String(w.value)]);
+  const pw = /** @type {any} */ (windowOf(p, L, c.asOf));
+  let why = 'probe.missing.metric';
+  for (const [k, x] of Object.entries(c.observed.exports)) {
+    const ep = parse(c.probes[/** @type {any} */ (x).probe], L, D.catalogue).probe;
+    if (!ep || ep.source.kind !== 'metric' || ep.source.metric !== p.source.metric || ep.source.resource !== R) continue;
+    why = 'probe.missing.aggregation';
+    if (ep.align.aligner !== p.align.aligner || ep.align.every !== p.align.every || !p.reduce.reducers.every((/** @type {string} */ r) => ep.reduce.reducers.includes(r))) continue;
+    const ek = new Set((ep.where ?? []).map(key)), pk = (p.where ?? []).map(key);
+    if (![...ek].every((e) => pk.includes(e))) continue;
+    const ebys = ep.reduce.by.map(f), pbys = p.reduce.by.map(f);
+    const extra = (p.where ?? []).filter((/** @type {any} */ w) => !ek.has(key(w)));
+    why = 'probe.missing.labels';
+    if (extra.some((/** @type {any} */ w) => !['=', 'in'].includes(w.op) || !ebys.includes(f(w.field))) || !pbys.every((/** @type {string} */ b) => ebys.includes(b))) continue;
+    const across = ebys.filter((/** @type {string} */ b) => !pbys.includes(b) && !extra.some((/** @type {any} */ w) => f(w.field) === b));
+    why = 'probe.missing.reduce';
+    if (across.length && p.reduce.reducers.some((/** @type {string} */ r) => r !== 'sum')) continue;
+    const ew = /** @type {any} */ (windowOf(ep, L, c.asOf));
+    why = 'probe.missing.window';
+    if (pw.startTime < ew.startTime || pw.endTime > ew.endTime) continue;
+    const label = (/** @type {string} */ x) => x.replace(/^(resource|metric)\.labels\./, '');
+    const series = [];
+    for (const r of p.reduce.reducers) {
+      /** @type {any[]} */
+      const rows = [];
+      for (const entry of byExport[k]) {
+        const base = { starts: entry.starts, step: entry.step };
+        for (const s of entry.series ?? []) rows.push({ ...base, labels: Object.fromEntries(s.series.split(' ').map((/** @type {string} */ kv) => kv.split('='))), kind: 'count', values: s.hourly });
+        for (const m of entry.methods ?? []) rows.push({ ...base, labels: { method: m.method }, kind: r === 'p50' ? 'median' : 'latency', seconds: m.values, values: m.values.map((/** @type {number | null} */ v) => (v === null ? null : v * 1000)) });
+        if (entry.overall && `p${entry.percentile}` === r) rows.push({ ...base, labels: {}, kind: r === 'p50' ? 'median' : 'latency', seconds: entry.overall.values, values: entry.overall.values.map((/** @type {number} */ v) => v * 1000), ...(r === 'p50' && entry.overall.recovery ? { recovery: entry.overall.recovery } : {}) });
+      }
+      const kept = rows.filter((row) => extra.every((/** @type {any} */ w) => (w.op === 'in' ? w.values.map(String) : [String(w.value)]).includes(row.labels[label(f(w.field))])));
+      /** @type {Map<string, any>} */
+      const groups = new Map();
+      for (const row of kept) {
+        const g = pbys.map((/** @type {string} */ b) => `${label(b)}=${row.labels[label(b)]}`).join(' ') || (p.reduce.reducers.length > 1 ? r : say(D, 'probe.all'));
+        const was = groups.get(g);
+        if (!was) groups.set(g, { ...row, label: g, values: [...row.values] });
+        else { was.values = was.values.map((/** @type {number | null} */ v, /** @type {number} */ i) => (v === null && row.values[i] === null ? null : (v ?? 0) + (row.values[i] ?? 0))); was.seconds = undefined; was.kind = row.kind === 'count' ? 'count' : 'latency'; }
+      }
+      series.push(...groups.values());
+    }
+    const idx = series[0]?.starts.map((/** @type {string} */ iso, /** @type {number} */ i) => [iso, i]).filter(([iso]) => iso >= pw.startTime && iso < pw.endTime).map(([, i]) => i) ?? [];
+    const cut = (/** @type {any[] | undefined} */ xs) => (xs ? idx.map((/** @type {number} */ i) => xs[i]) : undefined);
+    return { state: 'ran', from: 'exports', note: say(D, 'probe.fromExport', { file: /** @type {any} */ (x).file, probe: /** @type {any} */ (x).probe }),
+      axis: { kind: 'time', at: cut(series[0]?.starts) ?? [], labels: (cut(series[0]?.starts) ?? []).map(moment) },
+      series: series.map((s) => ({ ...s, values: cut(s.values), seconds: cut(s.seconds), starts: cut(s.starts), unit: s.kind === 'count' ? '/h' : 'ms' })) };
+  }
+  return { state: 'missing', note: say(D, why) };
+}
+
+/** A metric probe answered from a fixture's model: the model's series that stand for that metric on the hop the probe names. @param {any} D @param {any} c @param {any} p @param {Record<string, number | string>} set */
+function fromModel(D, c, p, set) {
+  const L = D.language, R = p.source.resource;
+  if (p.window.from) return { state: 'missing', note: say(D, 'probe.missing.modelWindow') };
+  const f = (/** @type {string} */ x) => String(fieldOf(L, R, x));
+  const key = (/** @type {any} */ w) => JSON.stringify([f(w.field), w.op, String(w.value)]);
+  const named = D.catalogue.resources[R];
+  const want = new Set((p.where ?? []).map(key));
+  const hits = Object.entries(c.path.hops).flatMap(([hid, h]) => {
+    const hop = /** @type {any} */ (h);
+    const sig = Object.entries(D.catalogue.products[hop.product].signals).find(([, s]) => /** @type {any} */ (s).metric === p.source.metric && /** @type {any} */ (s).resource === R);
+    if (!sig) return [];
+    if (named) { const w = parse(`probe x\nfrom logs\nwhere ${named.replace('{name}', hop.name)}\nwindow last 1d\ncount every 1h`, L, D.catalogue).probe?.where?.[0]; if (!w || !want.has(key(w))) return []; }
+    return Object.entries(c.model.signals).filter(([, s]) => /** @type {any} */ (s).hop === hid && /** @type {any} */ (s).signal === sig[0]).map(([n]) => n);
+  });
+  if (!hits.length) return { state: 'missing', note: say(D, 'probe.missing.model') };
+  const R2 = run(D, c, set);
+  const x = R2.S[Object.keys(c.model.signals)[0]].series.map((/** @type {number} */ _, /** @type {number} */ i) => clockOf(R2.start + i * R2.step));
+  // The model's day is the day before the case's moment, so a method can say when.
+  const day0 = new Date(c.asOf).getTime() - 24 * 3600 * 1000;
+  const starts = x.map((/** @type {string} */ _, /** @type {number} */ i) => new Date(day0 + (R2.start + i * R2.step) * 60 * 1000).toISOString());
+    return { state: 'ran', from: 'model', note: say(D, 'probe.fromModel'), axis: { kind: 'clock', at: x, labels: x },
+    series: hits.map((n) => ({ label: c.model.signals[n].label, kind: 'other', unit: c.model.signals[n].unit, values: R2.S[n].series, starts, step: R2.step * 60 })) };
+}
+
+/**
+ * A probe written as text, for a case: read, printed in its canonical form, compiled to Google's requests, kept as code, and, when asked, run: from
+ * the case's exports or its model where the design can, otherwise what the build does. Then each series' statistics, the methods it names, and
+ * each expectation held of each series.
+ * @param {any} D @param {string} id @param {string} text @param {boolean} [go] @param {Record<string, string>} [query] a fixture's settings
+ */
+export function runProbe(D, id, text, go = false, query = {}) {
+  const c = D.cases[id], L = D.language, C = D.catalogue;
+  const r = parse(text, L, C);
+  if (!r.probe) return { text, canonical: false, probe: null, errors: r.errors, warnings: r.warnings, tokens: r.tokens, compiled: null, keep: null, result: null };
+  const p = r.probe, canonical = print(p, L);
+  const compiled = compile(p, L, C, c.asOf);
+  const keep = keepOf(p, L, C, compiled);
+  /** @type {any} */
+  let result = null;
+  if (go) {
+    if (p.source.kind !== 'metric') result = { state: 'build', note: say(D, `probe.build.${p.source.kind}`) };
+    else if (c.basis === 'observed') result = fromExports(D, c, p);
+    else {
+      const set = Object.fromEntries(Object.entries(c.model.levers).map(([k, b]) => [k, k in query ? (typeof /** @type {any} */ (b).value === 'number' ? Number(query[k]) : query[k]) : /** @type {any} */ (b).value]));
+      result = fromModel(D, c, p, set);
+    }
+    if (result.state === 'ran') {
+      const sayIt = (/** @type {string} */ k, /** @type {any} */ x) => say(D, k, x);
+      result.series = result.series.map((/** @type {any} */ s, /** @type {number} */ i) => {
+        const st = statsOf(s.values, s.unit);
+        const digits = (/** @type {number} */ v) => (Math.abs(v) < 10 && !Number.isInteger(v) ? 2 : s.unit === 'ms' ? 1 : 0);
+        const analyzed = (p.analyze ?? []).map((/** @type {string} */ m) => {
+          if (!L.analyzes[m].includes(s.kind)) return { method: m, text: say(D, 'probe.analyze.notFor', { method: D.methods[m].label, kinds: L.analyzes[m].join(', ') }) };
+          const facts = analyzeSeries(m, s, D.methods[m].policy, sayIt);
+          return { method: m, facts: Object.fromEntries(Object.entries(facts).map(([k, v]) => [k, v.text])), text: say(D, `probe.analyze.${m}${variant(m, facts)}`, Object.fromEntries(Object.entries(facts).map(([k, v]) => [k, v.text]))) };
+        });
+        return { label: s.label, tone: TONES[i % TONES.length], unit: s.unit, kind: s.kind, values: s.values.map((/** @type {number | null} */ v) => (v === null ? null : Math.round(v * 1000) / 1000)),
+          stats: st ? Object.fromEntries(Object.entries(st).map(([k, v]) => [k, fmt(v, digits(v))])) : {}, statValues: st, analyze: analyzed };
+      });
+      result.expects = (p.expect ?? []).flatMap((/** @type {any} */ e) => result.series.map((/** @type {any} */ s) => {
+        const v = s.statValues?.[e.stat];
+        const words = `${e.stat} ${e.between ? `between ${fmtV(e.between[0])} and ${fmtV(e.between[1])}` : `${e.op} ${fmtV(e)}`}`;
+        if (v === undefined || v === null) return { expect: words, series: s.label, value: say(D, 'chart.noValue'), holds: false };
+        const t = (/** @type {any} */ x) => inUnit(L, x, s.unit);
+        const ops = /** @type {Record<string, (a: number, b: number) => boolean>} */ ({ '<': (a, b) => a < b, '<=': (a, b) => a <= b, '>': (a, b) => a > b, '>=': (a, b) => a >= b, '=': (a, b) => Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b)) || Math.abs(a - b) < 0.0005, '!=': (a, b) => a !== b });
+        const holds = e.between ? v >= t(e.between[0]) && v <= t(e.between[1]) : ops[e.op](e.stat === 'period' ? Math.round(v * 1000) / 1000 : v, e.stat === 'period' ? inUnit(L, e, 'ms') / 1000 * (e.unit ? 1 : 1000) : t(e));
+        return { expect: words, series: s.label, value: `${s.stats[e.stat]}${e.stat === 'period' ? ' s' : ` ${s.unit}`}`, holds };
+      }));
+      for (const s of result.series) delete s.statValues;
+    }
+  }
+  return { text: canonical, canonical: canonical === text.trim(), probe: p, errors: [], warnings: r.warnings, tokens: r.tokens, compiled, keep, result };
+  /** @param {any} v */
+  function fmtV(v) { return `${v.value}${v.unit ?? ''}`; }
 }
 
 /** The view of a case, with its levers set (a fixture's levers; an observed case has none). @param {any} D @param {string} id @param {Record<string, string>} [query] */
@@ -369,7 +466,7 @@ export function viewOf(D, id, query = {}) {
   const base = {
     id: c.id, title: c.title, service: c.service, project: c.project, symptom: c.symptom, basis: c.basis,
     basisWords: c.basis === 'observed' ? say(D, 'basis.observed', { n: Object.keys(c.observed.exports).length }) : say(D, 'basis.fixture'),
-    fixture: c.fixture ?? null, iac: c.iac,
+    fixture: c.fixture ?? null, iac: c.iac, asOf: c.asOf,
   };
 
   if (c.basis === 'observed') {
@@ -383,7 +480,7 @@ export function viewOf(D, id, query = {}) {
       for (const u of f.uses) {
         const s = seriesOf(byExport, u.on);
         if (!s) { problems.push(`${f.id}: ${u.on.export} has no series ${u.on.series}`); continue; }
-        const got = OBSERVED[u.method](s, D.methods[u.method].policy, D);
+        const got = analyzeSeries(u.method, /** @type {any} */ (asSeries(s)), D.methods[u.method].policy, (/** @type {string} */ k, /** @type {any} */ f) => say(D, k, f));
         for (const [k, v] of Object.entries(got)) facts[`${u.as}-${k}`] = v;
         methods.push(u.method);
       }
@@ -411,7 +508,7 @@ export function viewOf(D, id, query = {}) {
       });
       const marks = (ch.marks ?? []).flatMap((/** @type {any} */ mk) => marksOf(D, byExport, c.findings.find((/** @type {any} */ f) => f.id === mk.finding)));
       axisAt = x;
-      return { id: ch.id, title: ch.title, hop: ch.hop, unit: ch.unit, metric: products[c.path.hops[ch.of ?? ch.hop].product].signals[ch.signal]?.metric ?? null, query: ch.query ?? null,
+      return { id: ch.id, title: ch.title, hop: ch.hop, unit: ch.unit, metric: products[c.path.hops[ch.of ?? ch.hop].product].signals[ch.signal]?.metric ?? null, probe: ch.probe ?? null,
         lines, after: null, marks: marks.map((mk) => ({ ...mk, index: x.indexOf(mk.at), label: `${mk.label} · ${moment(mk.at)}` })), threshold: null, second: null };
     });
     // The path: each caller's methods with the rate its median allows; the API's own calls and latency.
@@ -428,11 +525,11 @@ export function viewOf(D, id, query = {}) {
     const edges = c.path.edges.map((/** @type {any} */ e) => ({ ...e, label: /** @type {any} */ (hops[e.from]).reading }));
     const exports = Object.entries(c.observed.exports).map(([k, x]) => {
       const e = byExport[k]?.[0];
-      return { key: k, file: /** @type {any} */ (x).file, sha256: /** @type {any} */ (x).sha256, query: /** @type {any} */ (x).query, windows: e?.windows ?? 0, from: e ? moment(e.from) : '', to: e ? moment(e.to) : '', partial: e?.partial ?? '' };
+      return { key: k, file: /** @type {any} */ (x).file, sha256: /** @type {any} */ (x).sha256, probe: /** @type {any} */ (x).probe, windows: e?.windows ?? 0, from: e ? moment(e.from) : '', to: e ? moment(e.to) : '', partial: e?.partial ?? '' };
     });
-    const queries = Object.entries(c.queries ?? {}).map(([k, q]) => ({ id: k, ...(/** @type {any} */ (q)) }));
+    const probes = Object.entries(c.probes).map(([k, t]) => probeView(D, c, k, /** @type {string} */ (t)));
     const axis = { kind: 'time', at: axisAt, labels: axisAt.map((iso) => moment(iso)) };
-    return { ...base, problems, axis, observed: { by: c.observed.by, exports }, queries, path: { columns: c.path.columns, hops, edges }, waterfall: null, findings, charts,
+    return { ...base, problems, axis, observed: { by: c.observed.by, exports }, probes, path: { columns: c.path.columns, hops, edges }, waterfall: null, findings, charts,
       levers: [], proposal: null, iac: null, costs: [], verify: c.verify, tool: 'node designs/gcp-latency/scripts/gcp-api-traffic.mjs ' + Object.values(c.observed.exports).map((/** @type {any} */ x) => `"${x.file}"`).join(' ') };
   }
 
@@ -465,7 +562,7 @@ export function viewOf(D, id, query = {}) {
   const lineOf = (/** @type {any} */ R, /** @type {any} */ l) => ({ label: l.label, tone: l.tone, values: R.S[l.from.signal]?.series ?? [] });
   const thresholdOf = (/** @type {any} */ ch, /** @type {any} */ R) => (ch.threshold === 'objective' ? { value: c.model.objective.ms, label: c.model.objective.label } : ch.threshold ? { value: R.facts[ch.threshold].value, label: say(D, 'chart.limit', { what: R.facts[ch.threshold].text }) } : null);
   const charts = c.charts.map((/** @type {any} */ ch) => ({
-    id: ch.id, title: ch.title, hop: ch.hop, unit: ch.unit, metric: products[c.path.hops[ch.of ?? ch.hop].product].signals[ch.signal]?.metric ?? null, query: null, reads: readsOf(D, c, ch, A.step),
+    id: ch.id, title: ch.title, hop: ch.hop, unit: ch.unit, metric: products[c.path.hops[ch.of ?? ch.hop].product].signals[ch.signal]?.metric ?? null, probe: null, reads: chartProbe(D, c, ch, A.step),
     lines: ch.lines.map((/** @type {any} */ l) => lineOf(A, l)),
     after: changed ? ch.lines.map((/** @type {any} */ l) => lineOf(B, l)) : null,
     second: ch.second ? { unit: ch.second.unit, lines: ch.second.lines.map((/** @type {any} */ l) => lineOf(A, l)), after: changed ? ch.second.lines.map((/** @type {any} */ l) => lineOf(B, l)) : null } : null,
@@ -492,7 +589,8 @@ export function viewOf(D, id, query = {}) {
   const costs = A.costs.map((/** @type {any} */ x, /** @type {number} */ i) => ({ ...x, after: changed ? B.costs[i] : null }));
   const proposalQuery = Object.entries(c.proposal?.levers ?? {}).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&');
   const axis = { kind: 'clock', at: x.map((p) => p.at), labels: x.map((p) => p.label) };
-  return { ...base, problems, axis, observed: null, queries: [], path: { columns: c.path.columns, hops, edges }, changed,
+  const probes = Object.entries(c.probes ?? {}).map(([k, t]) => probeView(D, c, k, /** @type {string} */ (t)));
+  return { ...base, problems, axis, observed: null, probes, path: { columns: c.path.columns, hops, edges }, changed,
     waterfall: { at: x[A.peak].label, objective: c.model.objective, now: wA, set: changed ? wB : null },
     findings, charts, levers, proposal: c.proposal ? { ...c.proposal, query: proposalQuery } : null, iac, costs, verify: c.verify,
     set: Object.fromEntries(Object.keys(now).filter((k) => String(now[k]) !== String(set[k])).map((k) => [k, set[k]])),

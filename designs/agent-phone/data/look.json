@@ -1,0 +1,64 @@
+{
+  "$schema": "../contracts/look.draft.schema.json",
+  "device": {
+    "screen": [393, 852],
+    "bezel": 13,
+    "clock": "9:41",
+    "network": "5G",
+    "glyphs": { "signal": "signal", "battery": "battery" }
+  },
+  "palettes": {
+    "pg": {
+      "about": "The page around the phone: the slide, the review page and the prototype's bar.",
+      "light": {
+        "bg": "#f6f6f7", "text": "#121315", "muted": "#5f636b", "line": "rgba(18,19,21,0.1)", "panel": "#ffffff",
+        "accent": "#0a7aff", "on-accent": "#ffffff", "focus": "#0a7aff", "shadow": "rgba(20,22,30,0.22)",
+        "bezel": "#0d0d0f", "bezel-edge": "#3a3a3f", "bezel-button": "#232327", "island": "#000000"
+      },
+      "dark": {
+        "bg": "#0c0d0f", "text": "#f3f4f6", "muted": "#9ba0a8", "line": "rgba(255,255,255,0.1)", "panel": "#16181b",
+        "accent": "#4c9bff", "on-accent": "#06101f", "focus": "#7fb6ff", "shadow": "rgba(0,0,0,0.6)",
+        "bezel": "#050506", "bezel-edge": "#4a4a50", "bezel-button": "#2c2c31", "island": "#000000"
+      }
+    },
+    "tn": {
+      "about": "Tones a reply's parts take: a match, a change, a loss, a fact, a quiet note.",
+      "light": {
+        "good": "#1c8f4e", "good-bg": "#e5f5eb", "warn": "#b86e00", "warn-bg": "#fff1d6", "bad": "#d1352b", "bad-bg": "#fde7e5",
+        "info": "#0a6fe8", "info-bg": "#e5f0ff", "neutral": "#6b6f76", "neutral-bg": "#f0f1f3"
+      },
+      "dark": {
+        "good": "#3ad07a", "good-bg": "rgba(58,208,122,0.16)", "warn": "#ffb547", "warn-bg": "rgba(255,181,71,0.16)", "bad": "#ff6b62", "bad-bg": "rgba(255,107,98,0.16)",
+        "info": "#5aa9ff", "info-bg": "rgba(90,169,255,0.18)", "neutral": "#a2a6ad", "neutral-bg": "rgba(162,166,173,0.16)"
+      }
+    },
+    "mp": {
+      "about": "The route map's land, water, parks, roads, route and pins.",
+      "light": {
+        "land": "#f1efe9", "water": "#aed3f2", "water-label": "#4f84b3", "park": "#cfe8c4", "park-label": "#4e7f45", "road": "#ffffff", "casing": "#dcd8cf",
+        "label": "#6c6a64", "route": "#0a7aff", "route-casing": "#ffffff", "closed": "#e5483d", "knock": "#ffffff", "pin": "#e5483d", "you": "#0a7aff", "you-ring": "#ffffff"
+      },
+      "dark": {
+        "land": "#24262a", "water": "#1d3a57", "water-label": "#6f9cc6", "park": "#24402c", "park-label": "#7fb27a", "road": "#3d4046", "casing": "#1a1b1e",
+        "label": "#a4a7ad", "route": "#4c9bff", "route-casing": "#0e1a2b", "closed": "#ff6b62", "knock": "#24262a", "pin": "#ff6b62", "you": "#4c9bff", "you-ring": "#0c0d0f"
+      }
+    },
+    "orb": {
+      "about": "Ace's mark: a blue sphere with a lit core.",
+      "light": { "edge": "#1452d6", "body": "#2f7bf6", "lit": "#66a3ff", "core": "#ffffff", "core-edge": "#a9c8ff", "glow": "rgba(47,123,246,0.35)" },
+      "dark": { "edge": "#0f45bd", "body": "#2f7bf6", "lit": "#6aa6ff", "core": "#f3f7ff", "core-edge": "#93b9ff", "glow": "rgba(47,123,246,0.5)" }
+    }
+  },
+  "timing": {
+    "start": 600,
+    "self": 700,
+    "typing": { "base": 750, "perChar": 16, "most": 2100 },
+    "block": 1500,
+    "line": { "base": 900, "perChar": 30 },
+    "update": 1700,
+    "vote": 700,
+    "autoTap": 7000,
+    "pressed": 220,
+    "paying": 1100
+  }
+}

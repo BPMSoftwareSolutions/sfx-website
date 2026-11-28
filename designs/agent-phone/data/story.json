@@ -1,0 +1,123 @@
+{
+  "$schema": "../contracts/story.draft.schema.json",
+  "title": "Ace replies with UI",
+  "badge": "Design · never ships",
+  "lede": "Ace already texts, joins group threads and makes calls. In these screens it also answers with UI people can use in the conversation: the sheet itself, an invoice check, an approval that updates, a poll, a route. Every one of these replies also has a plain-text version, which Ace sends where a channel can't draw it.",
+  "skip": "Skip to the scenes",
+  "open": "Open the prototype",
+  "play": "Play this one",
+  "sends": "What Ace sends",
+  "numbered": "{n} · {name}",
+  "views": {
+    "ui": "As UI",
+    "text": "As text"
+  },
+  "noText": "A call has no text-only version; Ace texts the recap afterwards.",
+  "kinds": {
+    "heading": "Every kind of reply",
+    "lede": "Each kind has its own data contract. Each channel draws the same reply in its own style: a card in Messages, a bubble with reply buttons in WhatsApp, a panel on a call.",
+    "in": "Play it in {scene} ({channel})"
+  },
+  "scenes": [
+    "renewals",
+    "vendor",
+    "call",
+    "dinner",
+    "route"
+  ],
+  "gallery": [
+    {
+      "scene": "renewals",
+      "block": "q3"
+    },
+    {
+      "scene": "renewals",
+      "block": "by-owner"
+    },
+    {
+      "scene": "vendor",
+      "block": "inv"
+    },
+    {
+      "scene": "vendor",
+      "block": "check"
+    },
+    {
+      "scene": "vendor",
+      "block": "ok",
+      "through": "approved"
+    },
+    {
+      "scene": "vendor",
+      "block": "pay"
+    },
+    {
+      "scene": "call",
+      "block": "terms",
+      "through": "lock"
+    },
+    {
+      "scene": "call",
+      "block": "next"
+    },
+    {
+      "scene": "dinner",
+      "block": "date",
+      "through": "voted"
+    },
+    {
+      "scene": "dinner",
+      "block": "dinner"
+    },
+    {
+      "scene": "route",
+      "block": "way"
+    }
+  ],
+  "controls": {
+    "play": {
+      "label": "Play",
+      "glyph": "play"
+    },
+    "pause": {
+      "label": "Pause",
+      "glyph": "pause"
+    },
+    "restart": {
+      "label": "Restart",
+      "glyph": "restart"
+    },
+    "prev": {
+      "label": "Previous",
+      "glyph": "back"
+    },
+    "next": {
+      "label": "Next",
+      "glyph": "chev-right"
+    },
+    "text": {
+      "label": "Text only",
+      "glyph": "text"
+    },
+    "light": {
+      "label": "Light",
+      "glyph": "sun"
+    },
+    "dark": {
+      "label": "Dark",
+      "glyph": "moon"
+    },
+    "review": {
+      "label": "Review page",
+      "glyph": "grid"
+    }
+  },
+  "keys": "Space plays or pauses · ← → change scene · R restarts · T shows text only",
+  "status": {
+    "playing": "Playing",
+    "paused": "Paused",
+    "waiting": "Your turn: {hint}",
+    "ended": "End of this conversation",
+    "text": "Text only: what Ace sends where a channel can't draw UI"
+  }
+}

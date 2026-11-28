@@ -20,7 +20,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { DESIGN, ROOT, load, viewOf } from './engine.mjs';
+import { DESIGN, ROOT, load, viewOf, runProbe } from './engine.mjs';
+import { parse, print, ANALYZERS } from './probe.mjs';
 
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { figuresOf } = await import(pathToFileURL(path.join(ROOT, 'designs/workspace-layer/scripts/figures.mjs')).href);
@@ -35,7 +36,7 @@ const read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'))
 const errorsOf = (/** @type {any} */ v, /** @type {string} */ where) => (v.errors ?? []).map((/** @type {any} */ e) => `${where}${e.instancePath} ${e.message}${e.params?.additionalProperty ? ` (${e.params.additionalProperty})` : ''}`);
 
 // The contracts.
-const NAMES = ['catalogue', 'methods', 'panel', 'case', 'view'];
+const NAMES = ['catalogue', 'methods', 'panel', 'case', 'view', 'language', 'probe'];
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 /** @type {Record<string, any>} */
 const schemas = {};
@@ -57,6 +58,7 @@ const D = load();
 report('data/catalogue.json holds its contract', V.catalogue(D.catalogue) ? [] : errorsOf(V.catalogue, 'catalogue'));
 report('data/methods.json holds its contract', V.methods(read(path.join(DESIGN, 'data/methods.json'))) ? [] : errorsOf(V.methods, 'methods'));
 report('data/panel.json holds its contract', V.panel(D.panel) ? [] : errorsOf(V.panel, 'panel'));
+report('data/probe-language.json holds its contract', V.language(D.language) ? [] : errorsOf(V.language, 'language'));
 for (const [id, c] of Object.entries(D.cases)) report(`data/cases/${id}.json holds its contract`, V.case(c) ? (c.id === id ? [] : [`its id is ${c.id}`]) : errorsOf(V.case, id));
 
 // The catalogue's own references: families, causes' signals and settings, glyphs, marks.
@@ -83,8 +85,21 @@ const F = figuresOf();
     }
   }
   for (const [mid, m] of Object.entries(D.methods)) glyph(/** @type {any} */ (m).glyph, `method ${mid}`);
+  for (const [k, x] of Object.entries(D.catalogue.kinds)) {
+    if (!D.language.aligners[/** @type {any} */ (x).align]?.kinds.includes(k)) found.push(`kind ${k}: the language does not align a ${k} by ${/** @type {any} */ (x).align}`);
+    if (!D.language.reducers[/** @type {any} */ (x).reduce]?.after.includes(/** @type {any} */ (x).align)) found.push(`kind ${k}: ${/** @type {any} */ (x).reduce} does not follow ${/** @type {any} */ (x).align}`);
+  }
+  for (const [r, frag] of Object.entries(D.catalogue.resources)) {
+    if (!D.language.labels[r]) found.push(`resource ${r}: the language knows no labels of it`);
+    const q = parse(`probe x\nfrom metric a.googleapis.com/b on ${r}\nwhere ${String(frag).replace('{name}', 'n')}\nwindow last 1d\nalign mean every 1h\nreduce mean`, D.language, D.catalogue);
+    if (!q.probe) found.push(`resource ${r}: its condition does not read: ${q.errors.map((e) => e.message).join('; ')}`);
+  }
+  for (const p of Object.values(D.catalogue.products)) for (const [sid, sg] of Object.entries(/** @type {any} */ (p).signals)) if (!D.language.labels[/** @type {any} */ (sg).resource]) found.push(`${sid}: the language knows no labels of ${/** @type {any} */ (sg).resource}`);
+  for (const [k, x] of Object.entries(D.language.sources)) glyph(/** @type {any} */ (x).glyph, `source ${k}`);
+  for (const m of Object.keys(D.language.analyzes)) if (!ANALYZERS[m] || D.methods[m]?.basis !== 'observed') found.push(`analyzes ${m}: no observed method by that name`);
+  for (const m of Object.keys(ANALYZERS)) if (!D.language.analyzes[m]) found.push(`method ${m}: the language does not say what it reads`);
   for (const [k, w] of Object.entries(D.panel.words)) if (k.endsWith('.glyph')) glyph(/** @type {string} */ (w), `word ${k}`);
-  report('the catalogue: families, signals, causes, glyphs and marks', found);
+  report('the catalogue and the language: families, signals, causes, kinds, resources, glyphs and marks', found);
 }
 
 // Each case's references.
@@ -103,7 +118,7 @@ for (const [id, c] of Object.entries(D.cases)) {
     hop(ch.hop, `chart ${ch.id}`);
     const p = hop(ch.of ?? ch.hop, `chart ${ch.id}`);
     if (p && !p.signals[ch.signal]) found.push(`chart ${ch.id}: ${C.path.hops[ch.of ?? ch.hop].product} emits no ${ch.signal}`);
-    if (ch.query && !C.queries?.[ch.query]) found.push(`chart ${ch.id}: no query ${ch.query}`);
+    if (ch.probe && !C.probes?.[ch.probe]) found.push(`chart ${ch.id}: no probe ${ch.probe}`);
     for (const l of [...ch.lines, ...(ch.second?.lines ?? [])]) {
       if (l.from.export && !C.observed?.exports[l.from.export]) found.push(`chart ${ch.id}: no export ${l.from.export}`);
       if (l.from.signal && !C.model?.signals[l.from.signal]) found.push(`chart ${ch.id}: no signal ${l.from.signal}`);
@@ -120,12 +135,12 @@ for (const [id, c] of Object.entries(D.cases)) {
   }
   for (const x of C.verify) {
     if (x.hop) { const p = hop(x.hop, `verify ${x.id}`); if (p && x.signal && !p.signals[x.signal]) found.push(`verify ${x.id}: ${C.path.hops[x.hop].product} emits no ${x.signal}`); }
-    if (x.query && !C.queries?.[x.query]) found.push(`verify ${x.id}: no query ${x.query}`);
+    if (x.probe && !C.probes?.[x.probe]) found.push(`verify ${x.id}: no probe ${x.probe}`);
   }
   if (C.observed) {
     for (const [k, x] of Object.entries(C.observed.exports)) {
       const X = /** @type {any} */ (x);
-      if (!C.queries[X.query]) found.push(`export ${k}: no query ${X.query}`);
+      if (!C.probes[X.probe]) found.push(`export ${k}: no probe ${X.probe}`);
     }
   }
   if (C.model) {
@@ -143,7 +158,7 @@ for (const [id, c] of Object.entries(D.cases)) {
       if (l.requires && !C.model.facts[l.requires.fact]) found.push(`setting ${lid}: requires fact ${l.requires.fact}, which the model lacks`);
     }
     for (const s of C.model.spans) { const p = hop(s.hop, `span ${s.label}`); if (p && s.cause && !p.causes[s.cause]) found.push(`span ${s.label}: ${C.path.hops[s.hop].product} has no cause ${s.cause}`); if (s.signal && !C.model.signals[s.signal]) found.push(`span ${s.label}: no signal ${s.signal}`); }
-    for (const [sid, s] of Object.entries(C.model.signals)) { const S = /** @type {any} */ (s); const p = hop(S.hop, `signal ${sid}`); if (p && !p.signals[S.signal]) found.push(`signal ${sid}: ${C.path.hops[S.hop].product} emits no ${S.signal}`); }
+    for (const [sid, s] of Object.entries(C.model.signals)) { const S = /** @type {any} */ (s); const p = hop(S.hop, `signal ${sid}`); if (p && S.signal && !p.signals[S.signal]) found.push(`signal ${sid}: ${C.path.hops[S.hop].product} emits no ${S.signal}`); }
     if (!C.model.signals[C.model.objective.signal]) found.push(`objective: no signal ${C.model.objective.signal}`);
     for (const [k] of Object.entries(C.proposal?.levers ?? {})) if (!C.model.levers[k]) found.push(`proposal: no setting ${k}`);
   }
@@ -164,6 +179,37 @@ for (const [id, c] of Object.entries(D.cases)) {
     if (d !== X.sha256) found.push(`${k}: ${X.file} has SHA-256 ${d}`);
   }
   report(`${id}: the exports are there, by their digests`, found);
+}
+
+// Every probe: it reads with no error, prints back as the same text, holds the probe contract, compiles, is kept as code where it can be, and runs
+// where the design can run it. The language's templates read too.
+{
+  /** @type {string[]} */
+  const found = [];
+  let n = 0, ran = 0;
+  for (const [id, c] of Object.entries(D.cases)) {
+    for (const [pid, text] of Object.entries(/** @type {any} */ (c).probes)) {
+      n += 1;
+      const r = parse(/** @type {string} */ (text), D.language, D.catalogue);
+      const where = `${id} probe ${pid}`;
+      if (!r.probe) { found.push(...r.errors.map((e) => `${where} ${e.line}:${e.col} ${e.message}`)); continue; }
+      if (r.probe.id !== pid) found.push(`${where}: its id is ${r.probe.id}`);
+      if (print(r.probe, D.language) !== text) found.push(`${where}: does not print back as written; its canonical text is:\n${print(r.probe, D.language)}`);
+      if (!V.probe(r.probe)) found.push(...errorsOf(V.probe, `${where} structured`));
+      for (const w of r.warnings) found.push(`${where} ${w.line}:${w.col} ${w.message}`);
+      const x = runProbe(D, id, /** @type {string} */ (text), true);
+      if (!x.compiled?.requests.length) found.push(`${where}: compiles to no request`);
+      if (x.keep && !x.keep.hcl && !x.keep.why) found.push(`${where}: kept as nothing, with no reason`);
+      if (x.result?.state === 'ran') ran += 1;
+      if (x.probe.source.kind === 'metric' && !x.result) found.push(`${where}: did not run`);
+    }
+  }
+  for (const [k, t] of Object.entries(D.language.templates)) {
+    const r = parse(t, D.language, D.catalogue);
+    if (!r.probe) found.push(...r.errors.map((e) => `template ${k} ${e.line}:${e.col} ${e.message}`));
+    else if (print(r.probe, D.language) !== t) found.push(`template ${k}: does not print back as written`);
+  }
+  report(`${n} probes and ${Object.keys(D.language.templates).length} templates read, print back the same, hold the probe contract and compile; ${ran} ran in the design`, found);
 }
 
 // Every view: at the case's settings, its proposal, and each setting at its ends or options. Each holds the view contract, has no problem, and is the
@@ -191,7 +237,7 @@ for (const [id, c] of Object.entries(D.cases)) {
 
 // The words: every key looked up is declared, every key declared is looked up.
 {
-  const sources = ['app.js', 'scripts/engine.mjs'].map((f) => fs.readFileSync(path.join(DESIGN, f), 'utf8'));
+  const sources = ['app.js', 'scripts/engine.mjs', 'scripts/probe.mjs'].map((f) => fs.readFileSync(path.join(DESIGN, f), 'utf8'));
   /** @type {Set<string>} */
   const used = new Set();
   /** @type {RegExp[]} */
@@ -206,8 +252,10 @@ for (const [id, c] of Object.entries(D.cases)) {
       const first = args.split(/,\s*\{/)[0];
       for (const lit of first.matchAll(/'([a-z][a-zA-Z0-9-]*(?:\.[a-zA-Z0-9-]+)*)'/g)) if (lit[1].includes('.') || lit[1] in D.panel.words) used.add(lit[1]);
       const tpl = /^`([^`]+)`/.exec(first.trim());
-      if (tpl) patterns.push(new RegExp(`^${tpl[1].replace(/[.]/g, '\\.').replace(/\$\{[^}]+\}/g, '[a-zA-Z0-9-]+')}$`));
+      if (tpl) patterns.push(new RegExp(`^${tpl[1].replace(/[.]/g, '\\.').replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, '[a-zA-Z0-9.-]*')}$`));
     }
+    // A key named in a variable before it is looked up (a reason chosen in a branch) is a key looked up.
+    for (const lit of src.matchAll(/'([a-z][a-zA-Z0-9-]*(?:\.[a-zA-Z0-9-]+)+)'/g)) if (lit[1] in D.panel.words) used.add(lit[1]);
   }
   const declared = Object.keys(D.panel.words);
   /** @type {string[]} */

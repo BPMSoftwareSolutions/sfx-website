@@ -1,0 +1,87 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "renewals",
+  "name": "Group thread",
+  "headline": ["It answers with", "the sheet itself"],
+  "side": "left",
+  "channel": "imessage",
+  "thread": { "title": "Ace & Maya", "avatars": ["ace", "maya"], "self": "you", "badge": 4 },
+  "review": "sheet",
+  "beats": [
+    { "kind": "stamp", "day": "Today", "time": "1:12 PM" },
+    { "kind": "message", "from": "you", "text": "Hey Ace" },
+    { "kind": "message", "from": "you", "text": "Can you have the Q3 renewals ready before 2?", "note": "Delivered" },
+    { "kind": "message", "from": "ace", "text": "On it — pulling the {q3.count:!lost} accounts up for renewal now." },
+    { "kind": "message", "from": "maya", "text": "Add the three we lost last quarter too?" },
+    { "kind": "message", "from": "ace", "text": "Added. {q3.count} rows, owners tagged:" },
+    {
+      "kind": "ui",
+      "id": "sheet",
+      "from": "ace",
+      "block": {
+        "kind": "sheet",
+        "id": "q3",
+        "title": "Q3 renewals",
+        "money": { "currency": "USD", "locale": "en-US", "compact": true },
+        "columns": { "account": "Account", "owner": "Owner", "renews": "Renews", "arr": "ARR", "status": "Status" },
+        "statuses": {
+          "at-risk": { "label": "At risk", "tone": "warn", "rank": 1 },
+          "lost": { "label": "Lost in Q2", "tone": "bad", "rank": 2 },
+          "on-track": { "label": "On track", "tone": "good", "rank": 3 },
+          "signed": { "label": "Signed", "tone": "info", "rank": 4 }
+        },
+        "rows": [
+          { "account": "Northwind Freight", "owner": "maya", "arr": 212000, "renews": "Dec 18", "status": "at-risk" },
+          { "account": "Cobalt Health", "owner": "you", "arr": 188000, "renews": "Dec 4", "status": "on-track" },
+          { "account": "Ridgeway Labs", "owner": "maya", "arr": 164000, "renews": "Jan 9", "status": "on-track" },
+          { "account": "Lumen Retail", "owner": "dev", "arr": 121000, "renews": "Dec 1", "status": "signed" },
+          { "account": "Atlas Mutual", "owner": "you", "arr": 98000, "renews": "Dec 22", "status": "at-risk" },
+          { "account": "Harborline Ports", "owner": "priya", "arr": 94000, "renews": "Dec 11", "status": "on-track" },
+          { "account": "Kestrel Air", "owner": "dev", "arr": 87000, "renews": "Jan 20", "status": "on-track" },
+          { "account": "Pinecrest Schools", "owner": "maya", "arr": 76000, "renews": "Jan 15", "status": "lost" },
+          { "account": "Verdant Foods", "owner": "priya", "arr": 72000, "renews": "Dec 29", "status": "at-risk" },
+          { "account": "Orbit Media", "owner": "you", "arr": 64000, "renews": "Jan 5", "status": "signed" },
+          { "account": "Granite Bank", "owner": "dev", "arr": 58000, "renews": "Dec 15", "status": "lost" },
+          { "account": "Solace Clinics", "owner": "maya", "arr": 52000, "renews": "Jan 27", "status": "on-track" },
+          { "account": "Tidewater Energy", "owner": "priya", "arr": 47000, "renews": "Jan 12", "status": "on-track" },
+          { "account": "Bluebird Travel", "owner": "you", "arr": 41000, "renews": "Dec 8", "status": "on-track" },
+          { "account": "Quarry & Co", "owner": "dev", "arr": 33000, "renews": "Jan 30", "status": "lost" },
+          { "account": "Fernhill Retail", "owner": "priya", "arr": 29000, "renews": "Dec 20", "status": "signed" },
+          { "account": "Mosaic Studio", "owner": "maya", "arr": 24000, "renews": "Jan 22", "status": "at-risk" }
+        ],
+        "preview": 5,
+        "actions": [
+          { "id": "sort", "kind": "sort", "label": "Sort by risk", "back": "Sort by ARR", "style": "plain" },
+          { "id": "open", "kind": "open", "label": "Open sheet", "style": "primary" }
+        ],
+        "fallback": "Added. Sheet is in both your inboxes — {q3.count} rows, owners tagged."
+      }
+    },
+    {
+      "kind": "await",
+      "block": "q3",
+      "action": "sort",
+      "hint": "Put the at-risk accounts first",
+      "reply": "Can you put the at-risk ones first?",
+      "answer": "At risk: {q3.list:at-risk}. Lost in Q2: {q3.list:lost}."
+    },
+    { "kind": "message", "from": "maya", "text": "Can you split it by owner?" },
+    { "kind": "message", "from": "ace", "text": "Here's ARR by owner. Tap a bar for the detail." },
+    {
+      "kind": "ui",
+      "id": "bars",
+      "from": "ace",
+      "block": {
+        "kind": "bars",
+        "id": "by-owner",
+        "title": "ARR by owner",
+        "from": "q3",
+        "group": "owner",
+        "stack": "status",
+        "measure": "arr",
+        "fallback": "ARR by owner: {by-owner.summary}."
+      }
+    },
+    { "kind": "message", "from": "maya", "text": "Northwind's mine. Calling them today." }
+  ]
+}

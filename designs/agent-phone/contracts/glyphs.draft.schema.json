@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/agent-phone/glyphs.draft.json",
+  "title": "Agent phone glyphs (draft)",
+  "description": "Every glyph the design draws, by name: SVG shapes on a 24-unit grid, stroked or filled in currentColor so the context colours them. scripts/check.mjs holds that each uses only shapes and drawing attributes, and that every glyph named anywhere is here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["grid", "glyphs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "grid": { "const": 24 },
+    "glyphs": { "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[a-z0-9][a-z0-9-]*$" }, "additionalProperties": { "type": "string", "pattern": "^<(path|circle|rect|g|line|polyline|polygon|ellipse)[ >]" } }
+  }
+}

@@ -4,8 +4,8 @@
   'use strict';
   const BASE = '/designs/gcp-latency/';
   const PAGE = document.body.dataset.page;
-  const TABS = ['path', 'findings', 'change', 'verify'];
-  const S = { words: {}, cases: [], view: null, catalogue: null, methods: null, marks: {}, sel: null, plan: 0, palette: false, error: null };
+  const TABS = ['path', 'findings', 'change', 'probes', 'verify'];
+  const S = { reviewViews: [], words: {}, cases: [], view: null, catalogue: null, methods: null, language: null, marks: {}, sel: null, plan: 0, palette: false, error: null, extra: {}, pe: null };
 
   // ---- words, escaping, glyphs
   const word = (key, fill) => {
@@ -27,14 +27,14 @@
   // ---- the address: #case=<id>&tab=<tab>[&hop=<id>][&<lever>=<value>...]
   const readHash = () => Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
   const writeHash = (h) => { const q = new URLSearchParams(Object.entries(h).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString(); if (`#${q}` !== location.hash) location.hash = q; else render(); };
-  const levelsOf = (h) => Object.fromEntries(Object.entries(h).filter(([k]) => !['case', 'tab', 'hop'].includes(k)));
+  const levelsOf = (h) => Object.fromEntries(Object.entries(h).filter(([k]) => !['case', 'tab', 'hop', 'probe', 'src', 'run'].includes(k)));
 
   const get = async (p) => { const r = await fetch(BASE + p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return p.startsWith('api/sprite') ? r.text() : r.json(); };
 
   async function boot() {
     try {
       const [words, cases, sprite, marks, cat] = await Promise.all([get('api/words'), get('api/cases'), get('api/sprite'), get('api/marks'), get('api/catalogue')]);
-      Object.assign(S, { words, cases, marks, catalogue: cat.catalogue, methods: cat.methods });
+      Object.assign(S, { words, cases, marks, catalogue: cat.catalogue, methods: cat.methods, language: cat.language });
       const holder = document.createElement('div');
       holder.className = 'gl-sprite-holder';
       holder.innerHTML = sprite;
@@ -51,7 +51,11 @@
   function applyTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem('gl-theme', t); } catch { /* private window */ } }
 
   async function load() {
-    if (PAGE === 'review') { render(); return; }
+    if (PAGE === 'review') {
+      try { S.reviewViews = await Promise.all(S.cases.map((c) => get(`api/view?case=${encodeURIComponent(c.id)}`))); } catch (e) { S.reviewViews = []; S.error = String(e); }
+      render();
+      return;
+    }
     const h = readHash();
     const id = h.case || S.cases[0]?.id;
     if (!id) { render(); return; }
@@ -74,7 +78,7 @@
     app.innerHTML = `${top(v)}
       <div class="gl-shell">
         <aside class="gl-side" aria-label="${esc(word('side.title'))}">${side(v)}</aside>
-        <main class="gl-main" id="gl-main">${head(v)}${tabs(v, tab)}<section class="gl-panel" role="tabpanel" id="gl-tab-${tab}" aria-labelledby="gl-tabbtn-${tab}">${({ path: pathTab, findings: findingsTab, change: changeTab, verify: verifyTab })[tab](v, h)}</section></main>
+        <main class="gl-main" id="gl-main">${head(v)}${tabs(v, tab)}<section class="gl-panel" role="tabpanel" id="gl-tab-${tab}" aria-labelledby="gl-tabbtn-${tab}">${({ path: pathTab, findings: findingsTab, change: changeTab, probes: probesTab, verify: verifyTab })[tab](v, h)}</section></main>
         <aside class="gl-drawer" aria-label="${esc(word('drawer.title'))}">${drawer(v)}</aside>
       </div>${S.palette ? palette(v) : ''}`;
     wire();
@@ -122,7 +126,7 @@
   }
 
   function tabs(v, tab) {
-    const counts = { path: Object.keys(v.path.hops).length, findings: v.findings.length, change: Object.keys(v.set ?? {}).length || (v.levers.length ? v.levers.length : 0), verify: v.verify.length };
+    const counts = { path: Object.keys(v.path.hops).length, findings: v.findings.length, change: Object.keys(v.set ?? {}).length || (v.levers.length ? v.levers.length : 0), probes: v.probes.length, verify: v.verify.length };
     return `<div class="gl-tabs" role="tablist" aria-label="${esc(word('tabs.label'))}">${TABS.map((t, i) => `<a role="tab" id="gl-tabbtn-${t}" class="gl-tab${t === tab ? ' is-on' : ''}" aria-selected="${t === tab}" aria-controls="gl-tab-${t}" href="#${new URLSearchParams({ ...readHash(), tab: t })}" aria-keyshortcuts="${i + 1}">${glyph(word(`tab.${t}.glyph`))}<span>${esc(word(`tab.${t}`))}</span><span class="gl-count">${counts[t]}</span></a>`).join('')}</div>`;
   }
 
@@ -282,21 +286,147 @@
     const items = v.verify.map((x) => {
       const hop = x.hop ? v.path.hops[x.hop] : null;
       const metric = hop && x.signal ? S.catalogue.products[hop.product].signals[x.signal] : null;
-      const query = x.query ? v.queries.find((q) => q.id === x.query) : null;
+      const probe = x.probe ? v.probes.find((q) => q.id === x.probe) : null;
       return `<article class="gl-verify"><h2>${glyph('measure')}${esc(x.title)}</h2>
         ${hop ? `<p class="gl-verify-hop">${tileOf(hop, 'gl-tile-sm')}${esc(hop.name)}${metric ? ` · ${tip(`<code tabindex="0">${esc(metric.metric)}</code>`, `<b>${esc(metric.label)}</b><span>${esc(metric.about)}</span>`)}` : ''}</p>` : ''}
         <dl class="gl-dl"><dt>${esc(word('verify.how'))}</dt><dd>${esc(x.how)}</dd><dt>${esc(word('verify.expect'))}</dt><dd>${esc(x.expect)}</dd>${x.build ? `<dt>${esc(word('verify.build'))}</dt><dd>${esc(x.build)}</dd>` : ''}</dl>
-        ${query ? queryBlock(query) : ''}</article>`;
+        ${probe ? probeBlock(v, probe) : ''}</article>`;
     }).join('');
     return `<div class="gl-section-head gl-verify-lead"><p>${esc(word(v.basis === 'observed' ? 'verify.lead.observed' : 'verify.lead.model'))}</p></div>${items}
       <div class="gl-section gl-observe"><h2>${glyph('refresh')}${esc(word('observe.title'))}</h2><p>${esc(word('observe.lead'))}</p><button type="button" class="gl-btn" disabled aria-describedby="gl-observe-why">${glyph('refresh')}${esc(word('observe.button'))}</button><p class="gl-muted" id="gl-observe-why">${esc(word('observe.why'))}</p></div>`;
   }
-  function queryBlock(q) {
-    const params = [['filter', q.filter], ['alignmentPeriod', q.alignmentPeriod], ['perSeriesAligner', q.perSeriesAligner], ['crossSeriesReducer', q.crossSeriesReducer], ['groupByFields', (q.groupByFields ?? []).join(', ') || word('query.noGroup')]];
-    const text = params.map(([k, x]) => `${k}: ${x}`).join('\n');
-    return `<div class="gl-query"><div class="gl-diff-head">${glyph('signal')}<span>${esc(q.label)}</span><button type="button" class="gl-btn gl-btn-ghost" data-act="copy" data-copy="${esc(text)}">${glyph('copy')}${esc(word('copy'))}</button></div>
-      <dl class="gl-params">${params.map(([k, x]) => `<dt><code>${esc(k)}</code></dt><dd><code>${esc(x)}</code></dd>`).join('')}</dl>
-      ${q.promql ? `<div class="gl-diff-head">${glyph('braces')}<span>${esc(word('query.promql'))}</span><button type="button" class="gl-btn gl-btn-ghost" data-act="copy" data-copy="${esc(q.promql)}">${glyph('copy')}${esc(word('copy'))}</button></div><pre class="gl-code">${esc(q.promql)}</pre>` : ''}</div>`;
+  /** A probe's text, drawn from the parser's own tokens, errors underlined. */
+  function paintCode(text, tokens = [], errors = []) {
+    let out = '', at = 0;
+    const bad = (t) => errors.some((e) => e.start < t.end && t.start < e.end);
+    for (const t of [...tokens].sort((a, b) => a.start - b.start)) {
+      if (t.start < at) continue;
+      out += esc(text.slice(at, t.start));
+      out += `<span class="gl-tk gl-tk-${esc(t.kind)}${bad(t) ? ' is-err' : ''}">${esc(text.slice(t.start, t.end))}</span>`;
+      at = t.end;
+    }
+    out += esc(text.slice(at));
+    if (errors.some((e) => e.start >= text.length)) out += '<span class="gl-tk is-err gl-tk-gap"> </span>';
+    return `${out}\n`;
+  }
+  /** Google's requests a probe compiles to, each as its API takes it. */
+  function compiledBlock(compiled) {
+    if (!compiled) return '';
+    const reqs = compiled.requests.map((r) => {
+      const rows = Object.entries(r).filter(([k, x]) => k !== 'name' && x !== undefined && !(Array.isArray(x) && !x.length));
+      const json = JSON.stringify(Object.fromEntries(rows), null, 2);
+      return `<div class="gl-query"><div class="gl-diff-head">${glyph('signal')}<code>${esc(r.name)}</code><button type="button" class="gl-btn gl-btn-ghost" data-act="copy" data-copy="${esc(json)}">${glyph('copy')}${esc(word('copy'))}</button></div>
+        <dl class="gl-params">${rows.map(([k, x]) => `<dt><code>${esc(k)}</code></dt><dd><code>${esc(Array.isArray(x) ? x.join(', ') : x)}</code></dd>`).join('')}</dl></div>`;
+    }).join('');
+    const promql = compiled.promql ? `<div class="gl-query"><div class="gl-diff-head">${glyph('braces')}<span>${esc(word('query.promql'))}</span><button type="button" class="gl-btn gl-btn-ghost" data-act="copy" data-copy="${esc(compiled.promql)}">${glyph('copy')}${esc(word('copy'))}</button></div><pre class="gl-code">${esc(compiled.promql)}</pre></div>` : '';
+    return reqs + promql;
+  }
+  /** How a probe is kept as code, or why it cannot be. */
+  function keepBlock(keep) {
+    if (!keep) return '';
+    if (!keep.hcl) return `<p class="gl-muted gl-keep-why">${glyph('info')}${esc(word(`probe.keep.why.${keep.why}`))}</p>`;
+    return `<div class="gl-diff"><div class="gl-diff-head">${glyph('braces')}<code>${esc(keep.resource)}</code><span class="gl-muted">${esc(word(`probe.keep.${keep.kind}`))}</span><button type="button" class="gl-btn gl-btn-ghost" data-act="copy" data-copy="${esc(keep.hcl)}">${glyph('copy')}${esc(word('copy'))}</button></div><pre class="gl-code">${esc(keep.hcl)}</pre></div>`;
+  }
+  /** A probe the page shows: its text and the requests it makes, with the way to open it in the editor. */
+  function probeBlock(v, pv) {
+    const open = v.probes.some((x) => x.id === pv.id) ? new URLSearchParams({ case: v.id, tab: 'probes', probe: pv.id }) : new URLSearchParams({ case: v.id, tab: 'probes', src: pv.text });
+    return `<div class="gl-probe-block"><div class="gl-diff-head">${glyph(S.language.sources[pv.kind]?.glyph ?? 'flask')}<span>${esc(pv.title)}</span><a class="gl-btn gl-btn-ghost" href="${PAGE === 'review' ? `${BASE}prototype.html` : ''}#${open}">${glyph('external')}${esc(word('probe.open'))}</a></div>
+      <pre class="gl-code gl-probe-code">${paintCode(pv.text, pv.tokens, pv.errors)}</pre>${compiledBlock(pv.compiled)}</div>`;
+  }
+
+  // ---- Probes: written in the probe language, read as you type, run when asked
+  function probesTab(v, h) {
+    const draft = h.src ?? null;
+    const sel = !draft ? (h.probe && v.probes.some((p) => p.id === h.probe) ? h.probe : v.probes[0]?.id) : null;
+    const text = draft ?? v.probes.find((p) => p.id === sel)?.text ?? '';
+    const list = v.probes.map((p) => `<li><a class="gl-probe-item${sel === p.id ? ' is-on' : ''}" href="#${new URLSearchParams({ case: v.id, tab: 'probes', probe: p.id })}"${sel === p.id ? ' aria-current="true"' : ''}>${glyph(S.language.sources[p.kind]?.glyph ?? 'flask')}<span class="gl-probe-text"><b>${esc(p.title)}</b><code>${esc(p.id)}</code></span>${p.keep?.hcl ? tip(`<span class="gl-keep-dot" tabindex="0">${glyph('braces')}</span>`, esc(word(`probe.keep.${p.keep.kind}`)), 'gl-tip-left') : ''}</a></li>`).join('');
+    const templates = Object.keys(S.language.templates).map((k) => `<a class="gl-chip" href="#${new URLSearchParams({ case: v.id, tab: 'probes', src: S.language.templates[k] })}">${glyph(S.language.sources[k].glyph)}${esc(word('probe.new', { kind: k }))}</a>`).join('');
+    return `<div class="gl-probes">
+      <aside class="gl-probe-list"><h2>${glyph('flask')}${esc(word('probe.list'))}</h2><p class="gl-muted">${esc(word('probe.listLead'))}</p><ul>${list}</ul><h3>${esc(word('probe.start'))}</h3><div class="gl-chip-row">${templates}</div></aside>
+      <div class="gl-probe-main">
+        <div class="gl-editor-head"><h2>${glyph('braces')}${esc(word('probe.editor'))}</h2>
+          <div class="gl-editor-actions"><button type="button" class="gl-btn" data-act="probe-tidy" id="gl-pe-tidy" hidden>${glyph('wand')}${esc(word('probe.tidy'))}</button><button type="button" class="gl-btn" data-act="probe-copy">${glyph('copy')}${esc(word('copy'))}</button><button type="button" class="gl-btn gl-btn-primary" data-act="probe-run" aria-keyshortcuts="Meta+Enter Control+Enter">${glyph('play')}${esc(word('probe.run'))}<kbd>${esc(word('probe.runKey'))}</kbd></button></div></div>
+        <div class="gl-editor"><pre class="gl-editor-paint" aria-hidden="true" id="gl-pe-paint">${esc(text)}\n</pre><textarea id="gl-pe-text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${esc(word('probe.editor'))}" aria-describedby="gl-pe-status">${esc(text)}</textarea></div>
+        <div class="gl-pe-status" id="gl-pe-status" role="status" aria-live="polite"></div>
+        <div class="gl-suggest" id="gl-pe-suggest"></div>
+        <div id="gl-pe-result"></div>
+        <div id="gl-pe-out"></div>
+        <details class="gl-reference"><summary>${glyph('info')}${esc(word('probe.reference'))}</summary>${reference()}</details>
+      </div></div>`;
+  }
+  /** The language, from its own data: what each source reads, each clause's form, and the words each place takes. */
+  function reference() {
+    const L = S.language;
+    const words = (o) => Object.keys(o).map((k) => `<code>${esc(k)}</code>`).join(' ');
+    return `<p class="gl-muted">${esc(L.about)}</p>
+      <h4>${esc(word('probe.ref.sources'))}</h4><dl class="gl-ref">${Object.entries(L.sources).map(([k, x]) => `<dt><code>${esc(x.syntax)}</code></dt><dd>${esc(x.about)} <span class="gl-muted">${esc(x.runs)}</span></dd>`).join('')}</dl>
+      <h4>${esc(word('probe.ref.clauses'))}</h4><dl class="gl-ref">${L.order.map((k) => `<dt><code>${esc(L.clauses[k].syntax)}</code></dt><dd>${esc(L.clauses[k].about)}</dd>`).join('')}</dl>
+      <h4>${esc(word('probe.ref.words'))}</h4><dl class="gl-ref gl-ref-words">
+        <dt>${esc(word('probe.ref.aligners'))}</dt><dd>${words(L.aligners)}</dd><dt>${esc(word('probe.ref.reducers'))}</dt><dd>${words(L.reducers)}</dd>
+        <dt>${esc(word('probe.ref.ops'))}</dt><dd>${words(L.ops)}</dd><dt>${esc(word('probe.ref.units'))}</dt><dd>${words(L.units)} ${Object.keys(L.durations).map((d) => `<code>${esc(d)}</code>`).join(' ')}</dd>
+        <dt>${esc(word('probe.ref.stats'))}</dt><dd>${words(L.stats)}</dd><dt>${esc(word('probe.ref.phases'))}</dt><dd>${words(L.phases)}</dd>
+        <dt>${esc(word('probe.ref.regions'))}</dt><dd>${words(L.regions)}</dd><dt>${esc(word('probe.ref.methods'))}</dt><dd>${words(L.analyzes)}</dd><dt>${esc(word('probe.ref.keeps'))}</dt><dd>${words(L.keeps)}</dd></dl>`;
+  }
+  /** What a run found: where it was answered from, a chart of each series, their statistics, the methods' findings and each expectation. */
+  function resultBlock(res) {
+    if (!res) return '';
+    const head = `<div class="gl-banner gl-state-${esc(res.state)}" role="status">${glyph(word(`probe.state.${res.state}.glyph`))}<div><b>${esc(word(`probe.state.${res.state}`))}</b><p>${esc(res.note)}</p></div></div>`;
+    if (res.state !== 'ran') return `<div class="gl-section gl-pe-result">${head}</div>`;
+    const c = { id: 'probe-result', ownEvidence: true, title: word('probe.result'), unit: res.series[0]?.unit ?? '', axis: res.axis, lines: res.series.slice(0, 8).map((s) => ({ label: s.label, tone: s.tone, values: s.values })), after: null, second: null, marks: [], threshold: null };
+    S.extra[c.id] = c;
+    const cols = ['min', 'median', 'p95', 'max', 'now', 'period'].filter((k) => res.series.some((x) => x.stats[k] !== undefined));
+    const stats = `<div class="gl-table-wrap"><table class="gl-table"><thead><tr><th scope="col">${esc(word('probe.series'))}</th>${cols.map((k) => `<th scope="col" class="gl-num">${esc(k)}</th>`).join('')}</tr></thead><tbody>${res.series.map((s) => `<tr><th scope="row"><span class="gl-key gl-t-${esc(s.tone)}">${esc(s.label)}</span></th>${cols.map((k) => `<td class="gl-num">${esc(s.stats[k] ?? '')}${s.stats[k] !== undefined ? ` <span class="gl-muted">${esc(k === 'period' ? 's' : s.unit)}</span>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const analyzed = res.series.flatMap((s) => s.analyze.map((a) => `<li>${glyph(S.methods[a.method].glyph)}<span><b>${esc(S.methods[a.method].label)}</b> · ${esc(s.label)}</span><p>${esc(a.text)}</p></li>`)).join('');
+    const expects = (res.expects ?? []).map((e) => `<li class="${e.holds ? 'is-good' : 'is-bad'}">${glyph(e.holds ? 'check-circle' : 'alert')}<code>expect ${esc(e.expect)}</code><span>${esc(e.series)}: ${esc(e.value)}</span><b>${esc(word(e.holds ? 'probe.holds' : 'probe.fails'))}</b></li>`).join('');
+    return `<div class="gl-section gl-pe-result">${head}${chartCard(S.view, c)}${stats}${analyzed ? `<h3>${esc(word('probe.analyzed'))}</h3><ul class="gl-analyzed">${analyzed}</ul>` : ''}${expects ? `<h3>${esc(word('probe.expects'))}</h3><ul class="gl-expects">${expects}</ul>` : ''}</div>`;
+  }
+  /** What the editor says now: the probe as it reads, its errors where they are, what may be written at the caret, and its requests. */
+  function paintProbe(r, ran) {
+    const ta = document.getElementById('gl-pe-text');
+    if (!ta) return;
+    document.getElementById('gl-pe-paint').innerHTML = paintCode(ta.value, r.tokens, r.errors);
+    const status = document.getElementById('gl-pe-status');
+    const issues = [...r.errors.map((e) => ({ ...e, bad: true })), ...r.warnings];
+    status.innerHTML = r.probe
+      ? `<p class="gl-pe-ok">${glyph('check-circle')}${esc(word('probe.reads', { kind: r.probe.source.kind, n: r.compiled.requests.length }))}</p>${issues.map((e) => `<p class="gl-pe-warn">${glyph('info')}<code>${e.line}:${e.col}</code>${esc(e.message)}</p>`).join('')}`
+      : issues.map((e) => `<p class="${e.bad ? 'gl-pe-err' : 'gl-pe-warn'}">${glyph(e.bad ? 'alert' : 'info')}<code>${e.line}:${e.col}</code>${esc(e.message)}</p>`).join('');
+    document.getElementById('gl-pe-tidy').hidden = !r.probe || r.canonical;
+    const sug = r.suggest?.items ?? [];
+    document.getElementById('gl-pe-suggest').innerHTML = sug.length ? `<span class="gl-muted">${esc(word('probe.suggest'))}</span>${sug.slice(0, 14).map((x) => tip(`<button type="button" class="gl-chip" data-act="probe-insert" data-text="${esc(x.text)}" data-start="${r.suggest.start}" data-end="${r.suggest.end}">${esc(x.text.trim())}</button>`, esc(x.about))).join('')}` : '';
+    document.getElementById('gl-pe-out').innerHTML = r.probe ? `<div class="gl-section"><div class="gl-section-head"><h2>${glyph('signal')}${esc(word('probe.compiles'))}</h2><p>${esc(word('probe.compilesLead'))}</p></div>${compiledBlock(r.compiled)}<h3>${glyph('braces')}${esc(word('probe.keepTitle'))}</h3>${keepBlock(r.keep)}</div>` : '';
+    if (ran) { document.getElementById('gl-pe-result').innerHTML = resultBlock(r.result); sizeCharts(); wireCharts(document.getElementById('gl-pe-result')); }
+    else if (!r.probe) document.getElementById('gl-pe-result').innerHTML = '';
+  }
+  let peSeq = 0, peTimer = 0;
+  async function probeFetch(run) {
+    const ta = document.getElementById('gl-pe-text');
+    if (!ta || !S.view) return;
+    const seq = ++peSeq;
+    const q = new URLSearchParams({ case: S.view.id, text: ta.value, at: String(ta.selectionStart ?? ta.value.length), ...(run ? { run: '1' } : {}), ...levelsOf(readHash()) });
+    let r;
+    try { r = await get(`api/probe?${q}`); } catch (e) { document.getElementById('gl-pe-status').innerHTML = `<p class="gl-pe-err">${glyph('alert')}${esc(word('state.unavailable'))}</p>`; return; }
+    if (seq !== peSeq) return;
+    S.pe = r;
+    paintProbe(r, run);
+    // The address keeps the text when it is not a saved probe's, and whether it ran, so a link reproduces what is on the screen.
+    const h = readHash();
+    const saved = S.view.probes.find((p) => p.id === h.probe);
+    const next = { ...h, tab: 'probes' };
+    if (saved && saved.text === ta.value) delete next.src; else { next.src = ta.value; delete next.probe; }
+    if (run) next.run = '1';
+    history.replaceState(null, '', `#${new URLSearchParams(next)}`);
+  }
+  function wireEditor() {
+    const ta = document.getElementById('gl-pe-text');
+    if (!ta || ta.dataset.wired) return;
+    ta.dataset.wired = '1';
+    const grow = () => { ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight + 2}px`; };
+    grow();
+    ta.addEventListener('input', () => { grow(); document.getElementById('gl-pe-paint').textContent = `${ta.value}\n`; clearTimeout(peTimer); peTimer = setTimeout(() => probeFetch(false), 160); });
+    ta.addEventListener('click', () => { clearTimeout(peTimer); peTimer = setTimeout(() => probeFetch(false), 60); });
+    ta.addEventListener('keyup', (e) => { if (e.key.startsWith('Arrow') || e.key === 'Home' || e.key === 'End') { clearTimeout(peTimer); peTimer = setTimeout(() => probeFetch(false), 60); } });
+    ta.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); probeFetch(true); } });
+    probeFetch(readHash().run === '1');
   }
 
   // ---- Evidence: what the selected thing rests on
@@ -305,8 +435,8 @@
     let body = '';
     if (sel?.startsWith('chart:')) {
       const c = v.charts.find((x) => x.id === sel.slice(6));
-      const q = c?.query ? v.queries.find((x) => x.id === c.query) : null;
-      body = c ? `<h3>${esc(c.title)}</h3>${c.metric ? `<p><code>${esc(c.metric)}</code></p>` : ''}${q ? queryBlock(q) : `<p class="gl-muted">${esc(word('drawer.modelChart'))}</p>${c.reads ? queryBlock(c.reads) : ''}`}` : '';
+      const pv = c?.probe ? v.probes.find((x) => x.id === c.probe) : null;
+      body = c ? `<h3>${esc(c.title)}</h3>${c.metric ? `<p><code>${esc(c.metric)}</code></p>` : ''}${pv ? probeBlock(v, pv) : `<p class="gl-muted">${esc(word('drawer.modelChart'))}</p>${c.reads ? probeBlock(v, c.reads) : ''}`}` : '';
     } else if (sel?.startsWith('method:')) {
       const [, m, fid] = sel.split(':');
       const M = S.methods[m];
@@ -329,14 +459,16 @@
 
   // ---- charts: lines over the case's axis, hover or arrow keys to read a point
   function chartCard(v, c) {
-    return `<figure class="gl-chart" data-chart="${esc(c.id)}"><figcaption><span>${esc(c.title)}</span><button type="button" class="gl-chip gl-chip-ghost" data-act="select" data-sel="chart:${esc(c.id)}">${glyph('signal')}${esc(word('chart.evidence'))}</button></figcaption>
+    return `<figure class="gl-chart" data-chart="${esc(c.id)}"><figcaption><span>${esc(c.title)}</span>${c.ownEvidence ? '' : `<button type="button" class="gl-chip gl-chip-ghost" data-act="select" data-sel="chart:${esc(c.id)}">${glyph('signal')}${esc(word('chart.evidence'))}</button>`}</figcaption>
       <div class="gl-plot" tabindex="0" role="img" aria-label="${esc(word('chart.aria', { title: c.title }))}">${chartSVG(v, c)}<div class="gl-readout" hidden></div></div>
       <div class="gl-legend">${[...(c.after ? c.lines.map((l) => ({ ...l, now: true })) : []), ...(c.after ?? c.lines), ...(c.second ? (c.second.after ?? c.second.lines).map((l) => ({ ...l, second: true })) : [])].map((l) => `<span class="gl-key gl-t-${esc(l.tone)}${l.now ? ' is-now' : ''}${l.second ? ' is-second' : ''}">${esc(l.label)}${l.now ? ` · ${esc(word('wf.now'))}` : ''}${l.second ? ` · ${esc(c.second.unit)}` : ''}</span>`).join('')}${c.threshold ? `<span class="gl-key gl-t-limit">${esc(c.threshold.label)}</span>` : ''}<span class="gl-unit">${esc(c.unit)}</span></div></figure>`;
   }
   const H = 170, PL = 44, PR = 40, PT = 12, PB = 22;
   function nice(max) { if (max <= 0) return 1; const e = 10 ** Math.floor(Math.log10(max)); const f = max / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e; }
+  const chartOf = (id) => S.view?.charts.find((x) => x.id === id) ?? S.extra[id];
   function chartSVG(v, c, W = 640) {
-    const n = v.axis.at.length;
+    const ax = c.axis ?? v.axis;
+    const n = ax.at.length;
     const all = [...c.lines, ...(c.after ?? [])].flatMap((l) => l.values).filter((x) => x !== null);
     const max = nice(Math.max(...all, c.threshold?.value ?? 0) * 1.08);
     const min = Math.min(0, ...all);
@@ -345,8 +477,8 @@
     const path = (vals, yf) => { let d = '', pen = false; vals.forEach((x, i) => { if (x === null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${xOf(i).toFixed(1)},${yf(x).toFixed(1)}`; pen = true; }); return d; };
     const grid = [0, 0.5, 1].map((t) => { const val = min + (max - min) * t; return `<line class="gl-grid" x1="${PL}" x2="${W - PR}" y1="${yOf(val)}" y2="${yOf(val)}"/><text class="gl-axis" x="${PL - 6}" y="${yOf(val) + 3}" text-anchor="end">${esc(fmt(val, max < 5 ? 1 : 0))}</text>`; }).join('');
     const ticks = [];
-    if (v.axis.kind === 'time') v.axis.at.forEach((iso, i) => { if (i > 0 && i % 48 === 0) ticks.push([i, v.axis.labels[i].replace(/, \d\d:\d\d CST$/, '')]); });
-    else v.axis.labels.forEach((lab, i) => { if (/^(00|03|06|09|12|15|18|21):00$/.test(lab)) ticks.push([i, lab]); });
+    if (ax.kind === 'time') ax.at.forEach((iso, i) => { if (i > 0 && (n > 72 ? i % 48 === 0 : i % 6 === 0)) ticks.push([i, n > 72 ? ax.labels[i].replace(/, \d\d:\d\d CST$/, '') : ax.labels[i].replace(/^\w+ \d+, /, '').replace(/ CST$/, '')]); });
+    else ax.labels.forEach((lab, i) => { if (/^(00|03|06|09|12|15|18|21):00$/.test(lab)) ticks.push([i, lab]); });
     const lines = (c.after ? c.lines.map((l) => `<path class="gl-line-plot gl-t-${esc(l.tone)} is-now" d="${path(l.values, (x) => yOf(x))}"/>`).join('') : '') + (c.after ?? c.lines).map((l) => `<path class="gl-line-plot gl-t-${esc(l.tone)}" d="${path(l.values, (x) => yOf(x))}"/>`).join('');
     let second = '';
     if (c.second) {
@@ -361,9 +493,10 @@
     return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="gl-svg">${grid}${thr}${marks}${lines}${second}${tickMarks}<line class="gl-cross" x1="0" x2="0" y1="${PT}" y2="${H - PB}" visibility="hidden"/></svg>`;
   }
   function readout(fig, i) {
-    const v = S.view, c = v.charts.find((x) => x.id === fig.dataset.chart);
+    const v = S.view, c = chartOf(fig.dataset.chart);
     if (!c) return;
-    const n = v.axis.at.length;
+    const ax = c.axis ?? v.axis;
+    const n = ax.at.length;
     i = Math.max(0, Math.min(n - 1, i));
     fig.dataset.index = String(i);
     const cross = fig.querySelector('.gl-cross'), box = fig.querySelector('.gl-readout');
@@ -372,7 +505,7 @@
     cross.setAttribute('x1', String(x)); cross.setAttribute('x2', String(x)); cross.setAttribute('visibility', 'visible');
     const rows = [...(c.after ? c.lines.map((l) => ({ ...l, label: `${l.label} · ${word('wf.now')}` })) : []), ...(c.after ?? c.lines), ...(c.second ? (c.second.after ?? c.second.lines) : [])];
     const marks = c.marks.filter((m) => m.index === i).map((m) => `<span class="gl-readout-mark">${esc(m.label)}</span>`).join('');
-    box.innerHTML = `<b>${esc(v.axis.labels[i])}</b>${rows.map((l) => `<span class="gl-t-${esc(l.tone)}">${esc(l.label)} <b>${l.values[i] === null || l.values[i] === undefined ? esc(word('chart.noValue')) : esc(fmt(l.values[i], Math.abs(l.values[i]) < 10 && !Number.isInteger(l.values[i]) ? 2 : 0))}</b></span>`).join('')}${marks}`;
+    box.innerHTML = `<b>${esc(ax.labels[i])}</b>${rows.map((l) => `<span class="gl-t-${esc(l.tone)}">${esc(l.label)} <b>${l.values[i] === null || l.values[i] === undefined ? esc(word('chart.noValue')) : esc(fmt(l.values[i], Math.abs(l.values[i]) < 10 && !Number.isInteger(l.values[i]) ? 2 : 0))}</b></span>`).join('')}${marks}`;
     box.hidden = false;
     box.style.left = `${(x / W) * 100}%`;
     box.classList.toggle('is-left', x > W * 0.6);
@@ -385,6 +518,7 @@
       ...TABS.map((t) => ({ g: word('palette.tabs'), label: word(`tab.${t}`), href: `#${new URLSearchParams({ ...readHash(), tab: t })}`, glyph: word(`tab.${t}.glyph`) })),
       ...Object.values(v.path.hops).map((hp) => ({ g: word('palette.hops'), label: `${hp.name} · ${hp.short}`, href: `#${new URLSearchParams({ ...readHash(), tab: 'path', hop: hp.id })}`, glyph: hp.glyph })),
       ...v.findings.map((f) => ({ g: word('palette.findings'), label: f.title, href: `#${new URLSearchParams({ ...readHash(), tab: 'findings' })}`, glyph: word(`verdict.${f.verdict}.glyph`), goto: `f-${f.id}` })),
+      ...v.probes.map((p) => ({ g: word('palette.probes'), label: p.title, href: `#${new URLSearchParams({ case: v.id, tab: 'probes', probe: p.id })}`, glyph: S.language.sources[p.kind]?.glyph ?? 'flask' })),
       ...v.levers.map((l) => ({ g: word('palette.levers'), label: `${l.label} · ${l.hopName}`, href: `#${new URLSearchParams({ ...readHash(), tab: 'change' })}`, glyph: l.glyph, goto: `lever-${l.id}` })),
     ];
     return `<div class="gl-palette-back" data-act="palette-close"></div><div class="gl-palette" role="dialog" aria-modal="true" aria-label="${esc(word('palette.open'))}">
@@ -408,8 +542,11 @@
       <section class="gl-section"><div class="gl-section-head"><h2>${glyph('loop')}${esc(word('review.loop'))}</h2><p>${esc(word('review.loopLead'))}</p></div><ol class="gl-loop">${loop}</ol></section>
       <section class="gl-section"><div class="gl-section-head"><h2>${glyph('stopwatch')}${esc(word('review.cases'))}</h2><p>${esc(word('review.casesLead'))}</p></div><ul class="gl-review-cases">${cases}</ul></section>
       <section class="gl-section"><div class="gl-section-head"><h2>${glyph('catalog')}${esc(word('review.catalogue'))}</h2><p>${esc(word('review.catalogueLead'))}</p></div><div class="gl-products">${catalogue}</div></section>
+      <section class="gl-section" id="probes"><div class="gl-section-head"><h2>${glyph('braces')}${esc(word('review.probes'))}</h2><p>${esc(word('review.probesLead'))}</p></div>
+        <div class="gl-review-probes">${S.reviewViews.flatMap((v) => Object.keys(S.language.sources).map((k) => v.probes.find((p) => p.kind === k)).filter(Boolean).map((p) => probeBlock(v, p))).join('')}</div>
+        <details class="gl-reference"><summary>${glyph('info')}${esc(word('probe.reference'))}</summary>${reference()}</details></section>
       <section class="gl-section"><div class="gl-section-head"><h2>${glyph('flask')}${esc(word('review.methods'))}</h2><p>${esc(word('review.methodsLead'))}</p></div><ul class="gl-methods">${methods}</ul></section>
-      <section class="gl-section"><div class="gl-section-head"><h2>${glyph('blocks')}${esc(word('review.build'))}</h2></div><ul class="gl-build">${['estate', 'plan', 'layer', 'contracts'].map((k) => `<li>${glyph(word(`review.build.${k}.glyph`))}<p>${esc(word(`review.build.${k}`))}</p></li>`).join('')}</ul></section>
+      <section class="gl-section"><div class="gl-section-head"><h2>${glyph('blocks')}${esc(word('review.build'))}</h2></div><ul class="gl-build">${['estate', 'probes', 'plan', 'layer', 'contracts'].map((k) => `<li>${glyph(word(`review.build.${k}.glyph`))}<p>${esc(word(`review.build.${k}`))}</p></li>`).join('')}</ul></section>
     </main>`;
   }
 
@@ -432,6 +569,15 @@
       else if (act === 'palette') { openPalette(); }
       else if (act === 'palette-close') { S.palette = false; render(); }
       else if (act === 'signin') { e.preventDefault(); }
+      else if (act === 'probe-run') { probeFetch(true); }
+      else if (act === 'probe-copy') { const ta = document.getElementById('gl-pe-text'); navigator.clipboard?.writeText(ta?.value ?? '').then(() => { t.classList.add('is-copied'); setTimeout(() => t.classList.remove('is-copied'), 1200); }).catch(() => {}); }
+      else if (act === 'probe-tidy' && S.pe?.probe) { const ta = document.getElementById('gl-pe-text'); ta.value = S.pe.text; ta.dispatchEvent(new Event('input')); }
+      else if (act === 'probe-insert') {
+        const ta = document.getElementById('gl-pe-text');
+        ta.focus();
+        ta.setRangeText(t.dataset.text, Number(t.dataset.start), Number(t.dataset.end), 'end');
+        ta.dispatchEvent(new Event('input'));
+      }
     };
     app.onchange = (e) => {
       const t = e.target;
@@ -448,14 +594,8 @@
       if (t.type === 'range' && t.dataset.lever) { const l = S.view.levers.find((x) => x.id === t.dataset.lever); t.nextElementSibling.textContent = `${t.value}${l.unit ? ` ${l.unit}` : ''}`; }
       if (t.classList?.contains('gl-palette-input')) filterPalette(t.value);
     };
-    for (const fig of app.querySelectorAll('.gl-chart')) {
-      const plot = fig.querySelector('.gl-plot');
-      const at = (ev) => { const r = plot.getBoundingClientRect(); const W = Number(fig.dataset.w || 640); const x = ((ev.clientX - r.left) / r.width) * W; return Math.round(((x - PL) / (W - PL - PR)) * (S.view.axis.at.length - 1)); };
-      plot.onpointermove = (ev) => readout(fig, at(ev));
-      plot.onpointerleave = () => { fig.querySelector('.gl-readout').hidden = true; fig.querySelector('.gl-cross').setAttribute('visibility', 'hidden'); };
-      plot.onkeydown = (ev) => { if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return; ev.preventDefault(); const i = Number(fig.dataset.index ?? S.view.axis.at.length - 1); readout(fig, i + (ev.key === 'ArrowRight' ? 1 : -1) * (ev.shiftKey ? 12 : 1)); };
-      plot.onblur = () => { fig.querySelector('.gl-readout').hidden = true; };
-    }
+    wireCharts(app);
+    wireEditor();
     drawEdges();
     sizeCharts();
     if (S.focus) { document.querySelector(S.focus)?.focus(); S.focus = null; }
@@ -464,6 +604,17 @@
     const h = readHash();
     if (h.hop && h.tab !== 'change' && h.tab !== 'findings' && h.tab !== 'verify' && !S.scrolled) { S.scrolled = h.hop; document.getElementById('hop-detail')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     if (!h.hop) S.scrolled = null;
+  }
+  function wireCharts(root) {
+    for (const fig of root.querySelectorAll('.gl-chart')) {
+      const plot = fig.querySelector('.gl-plot');
+      const len = () => (chartOf(fig.dataset.chart)?.axis ?? S.view.axis).at.length;
+      const at = (ev) => { const r = plot.getBoundingClientRect(); const W = Number(fig.dataset.w || 640); const x = ((ev.clientX - r.left) / r.width) * W; return Math.round(((x - PL) / (W - PL - PR)) * (len() - 1)); };
+      plot.onpointermove = (ev) => readout(fig, at(ev));
+      plot.onpointerleave = () => { fig.querySelector('.gl-readout').hidden = true; fig.querySelector('.gl-cross').setAttribute('visibility', 'hidden'); };
+      plot.onkeydown = (ev) => { if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return; ev.preventDefault(); const i = Number(fig.dataset.index ?? len() - 1); readout(fig, i + (ev.key === 'ArrowRight' ? 1 : -1) * (ev.shiftKey ? 12 : 1)); };
+      plot.onblur = () => { fig.querySelector('.gl-readout').hidden = true; };
+    }
   }
   function focusId(id) { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('is-landed'); setTimeout(() => el.classList.remove('is-landed'), 1600); el.querySelector('input, select, a, button')?.focus({ preventScroll: true }); }
 
@@ -498,7 +649,7 @@
       const plot = fig.querySelector('.gl-plot');
       const w = Math.round(plot.clientWidth);
       if (!w || Number(fig.dataset.w) === w) continue;
-      const c = S.view?.charts.find((x) => x.id === fig.dataset.chart);
+      const c = chartOf(fig.dataset.chart);
       if (!c) continue;
       fig.dataset.w = String(w);
       plot.querySelector('svg').outerHTML = chartSVG(S.view, c, w);

@@ -1,0 +1,108 @@
+/* The pages around the phone: the review page (index.html) and the prototype (prototype.html). Colours are --pg-* from data/look.json, set on the
+   root by js/theme.js for the theme in force. A design never ships. */
+
+:root { --ease: cubic-bezier(0.2, 0.7, 0.2, 1); --font-page: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; background: var(--pg-bg); color: var(--pg-text); font-family: var(--font-page); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+button { font: inherit; }
+.ap-pg-g { width: 1em; height: 1em; }
+.ap-skip { position: absolute; left: -999px; top: 8px; padding: 8px 12px; border-radius: 8px; background: var(--pg-panel); z-index: 100; }
+.ap-skip:focus { left: 8px; }
+
+/* shared controls */
+.ap-tool { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 19px; border: 1px solid var(--pg-line); background: var(--pg-panel); color: var(--pg-text);
+  font-size: 14px; font-weight: 550; text-decoration: none; white-space: nowrap; cursor: pointer; transition: border-color 150ms, background 150ms; }
+.ap-tool:hover { border-color: var(--pg-muted); }
+.ap-tool .ap-g { font-size: 17px; }
+.ap-tool.is-primary { background: var(--pg-accent); border-color: var(--pg-accent); color: var(--pg-on-accent); }
+.ap-tool.is-on { background: var(--pg-text); border-color: var(--pg-text); color: var(--pg-bg); }
+.ap-tool[disabled] { opacity: 0.45; cursor: not-allowed; }
+.ap-tool.is-icon { width: 38px; padding: 0; justify-content: center; }
+.ap-tool:focus-visible, .ap-tab:focus-visible, .ap-seg-view button:focus-visible { outline: 2px solid var(--pg-focus); outline-offset: 2px; }
+.ap-seg-view { display: inline-flex; padding: 3px; border-radius: 20px; border: 1px solid var(--pg-line); background: var(--pg-panel); }
+.ap-seg-view button { height: 30px; padding: 0 13px; border: 0; border-radius: 15px; background: none; color: var(--pg-muted); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.ap-seg-view button[aria-pressed="true"] { background: var(--pg-text); color: var(--pg-bg); }
+.ap-seg-view button[disabled] { cursor: not-allowed; opacity: 0.5; }
+
+/* a slide: the headline beside the phone, as the product's own slides lay it out */
+.ap-slide { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(24px, 6vw, 110px); padding: 0 clamp(16px, 6vw, 120px); }
+.ap-slide.is-right .ap-slide-text { order: 2; }
+.ap-slide.is-right { grid-template-columns: auto minmax(0, 1fr); }
+.ap-headline { margin: 0; font-size: clamp(34px, 5.2vw, 92px); font-weight: 600; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
+.ap-headline span { display: block; }
+.ap-slide-phone { display: flex; justify-content: center; min-width: 0; }
+
+/* the review page */
+.ap-hero { max-width: 1180px; margin: 0 auto; padding: 56px clamp(16px, 6vw, 120px) 24px; }
+.ap-pill { display: inline-block; margin: 0 0 14px; padding: 4px 11px; border-radius: 12px; border: 1px solid var(--pg-line); color: var(--pg-muted); font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; }
+.ap-hero h1 { margin: 0; font-size: clamp(32px, 4vw, 52px); font-weight: 650; letter-spacing: -0.035em; line-height: 1.05; }
+.ap-lede { max-width: 760px; margin: 14px 0 22px; color: var(--pg-muted); font-size: 18px; line-height: 1.55; }
+.ap-hero-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ap-review .ap-slide { min-height: min(100vh, 1000px); padding-top: 40px; padding-bottom: 40px; border-top: 1px solid var(--pg-line); }
+.ap-slide-text { display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+.ap-num-label { color: var(--pg-muted); font-size: 14px; font-weight: 600; letter-spacing: 0.02em; }
+.ap-sends { display: flex; flex-direction: column; gap: 10px; }
+.ap-sends > span { color: var(--pg-muted); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.ap-sends ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ap-kind-chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 13px 0 6px; border-radius: 18px; background: var(--pg-panel); border: 1px solid var(--pg-line); font-size: 14px; font-weight: 600; }
+.ap-kind-chip > span:first-child { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--tone-bg); color: var(--tone); }
+.ap-kind-chip .ap-g { font-size: 16px; }
+.ap-slide-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.ap-kinds { max-width: 1280px; margin: 0 auto; padding: 72px clamp(16px, 6vw, 120px) 96px; border-top: 1px solid var(--pg-line); }
+.ap-kinds h2 { margin: 0; font-size: clamp(28px, 3.4vw, 44px); font-weight: 650; letter-spacing: -0.03em; }
+.ap-kinds > p { max-width: 760px; margin: 10px 0 34px; color: var(--pg-muted); font-size: 17px; }
+.ap-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; margin: 0; padding: 0; list-style: none; }
+.ap-tile { display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; border: 1px solid var(--pg-line); background: var(--pg-panel); }
+.ap-tile-show { display: flex; justify-content: center; align-items: flex-start; padding: 22px 18px; background: linear-gradient(180deg, var(--ch-bg), var(--ch-bg-2)); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.ap-tile-show .ap-row { margin: 0; }
+.ap-tile-text { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px 18px; border-top: 1px solid var(--pg-line); }
+.ap-tile-text h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.015em; }
+.ap-tile-text p { margin: 0; color: var(--pg-muted); font-size: 14.5px; }
+.ap-tile-text a { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--pg-accent); text-decoration: none; }
+.ap-tile-text a:hover { text-decoration: underline; }
+
+/* the prototype */
+.ap-proto { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; height: 100dvh; overflow: hidden; }
+.ap-topbar { display: flex; align-items: center; gap: 12px; padding: 12px clamp(12px, 3vw, 28px); border-bottom: 1px solid var(--pg-line); min-width: 0; }
+.ap-tabs { flex: 1; display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.ap-tabs::-webkit-scrollbar { display: none; }
+.ap-tab { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 13px 0 6px; border-radius: 18px; color: var(--pg-muted); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.ap-tab b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 12px; background: var(--pg-line); color: var(--pg-text); font-size: 12.5px; }
+.ap-tab:hover { color: var(--pg-text); }
+.ap-tab[aria-current="page"] { background: var(--pg-panel); color: var(--pg-text); box-shadow: 0 0 0 1px var(--pg-line); }
+.ap-tab[aria-current="page"] b { background: var(--pg-text); color: var(--pg-bg); }
+.ap-tools { flex: none; display: flex; gap: 8px; }
+.ap-stagearea { position: relative; min-height: 0; display: grid; }
+.ap-proto .ap-slide { min-height: 0; height: 100%; }
+.ap-proto .ap-slide-phone { height: 100%; align-items: center; padding: 18px 0; }
+.ap-footbar { display: flex; align-items: center; gap: 14px; padding: 10px clamp(12px, 3vw, 28px) 12px; border-top: 1px solid var(--pg-line); min-width: 0; }
+.ap-say { flex: 1; display: flex; align-items: center; gap: 9px; min-width: 0; font-size: 14.5px; font-weight: 550; }
+.ap-say > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-say-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pg-muted); }
+.ap-say.is-playing .ap-say-dot { background: var(--tn-good); animation: ap-breathe 1.4s infinite ease-in-out; }
+.ap-say.is-waiting { color: var(--pg-accent); }
+.ap-say.is-waiting .ap-say-dot { background: var(--pg-accent); animation: ap-breathe 1s infinite ease-in-out; }
+.ap-keys { color: var(--pg-muted); font-size: 12.5px; white-space: nowrap; }
+@keyframes ap-breathe { 50% { opacity: 0.35; } }
+
+@media (max-width: 900px) {
+  .ap-slide, .ap-slide.is-right { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .ap-slide.is-right .ap-slide-text { order: 0; }
+  .ap-review .ap-slide { min-height: 0; padding-top: 36px; padding-bottom: 36px; }
+  .ap-proto .ap-slide { align-content: start; overflow-y: auto; padding-top: 18px; }
+  .ap-proto .ap-headline { font-size: 30px; }
+  .ap-proto .ap-slide-phone { height: auto; padding: 0 0 18px; }
+  .ap-keys { display: none; }
+  .ap-topbar .ap-tool-label { display: none; }
+  .ap-topbar .ap-tool:not(.is-icon) { width: 38px; padding: 0; justify-content: center; }
+  .ap-topbar { flex-wrap: wrap; }
+  .ap-tabs { order: 2; flex-basis: 100%; }
+  .ap-gallery { grid-template-columns: minmax(0, 1fr); }
+  .ap-tile-show { overflow-x: auto; }
+}
+.ap-kind-chip-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--tone-bg); color: var(--tone); }
+.ap-kind-chip-icon .ap-g { font-size: 17px; }
