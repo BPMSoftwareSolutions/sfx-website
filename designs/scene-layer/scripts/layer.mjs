@@ -26,6 +26,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { standSolids } from './solids.mjs';
+import { expandRecipes, RECIPE_SCHEMA } from './recipes.mjs';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '..', '..');
@@ -129,7 +130,7 @@ function modelProblems(scene, file) {
 }
 
 /** The contracts the layer holds its data to: its drafts, then the shipped ones they name. */
-const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound', 'collections', 'kits', 'figures'];
+const DRAFTS = ['scene', 'objects', 'layer', 'hooks', 'carry', 'voice', 'loop', 'brief', 'artwork', 'sound', 'collections', 'kits', 'figures', 'recipes'];
 const CONTRACT_FILES = [...DRAFTS.map((name) => path.join(DESIGN, 'contracts', `${name}.draft.schema.json`)),
   path.join(ROOT, 'contracts/editor/content/workbench-learning-objects.schema.json'), path.join(ROOT, 'contracts/editor/ui/hooks.schema.json')];
 /** @type {{ stamp: string, SCHEMAS: Record<string, any>, validators: Record<string, import('ajv').ValidateFunction> }} */
@@ -161,6 +162,7 @@ const contracts = () => {
     type: ajv.compile({ $ref: 'objects-draft#/$defs/type' }),
     kits: ajv.compile(SCHEMAS.kits),
     figures: ajv.compile(SCHEMAS.figures),
+    recipes: ajv.compile(SCHEMAS.recipes),
   };
   compiled = { stamp, SCHEMAS, validators };
   return compiled;
@@ -180,6 +182,8 @@ export const holdLoop = (loop) => { const { validators: v } = contracts(); retur
 /** What a scene's brief breaks of its contract; [] when it holds. @param {any} brief @returns {string[]} */
 /** What the objects contract finds in a type made in memory (an infographic's relief, a picture's object), by where it is said. @param {any} type @param {string} where */
 export const holdType = (type, where) => { const { validators: v } = contracts(); return v.type(type) ? [] : said(where, v.type.errors); };
+/** What a file of object recipes breaks of its contract (contracts/recipes.draft.schema.json); [] when it holds. @param {any} doc @param {string} file */
+export const holdRecipes = (doc, file) => { const { validators: v } = contracts(); return v.recipes(doc) ? [] : said(file, v.recipes.errors); };
 export const holdBrief = (brief) => { const { validators: v } = contracts(); return v.brief(brief) ? [] : said('the brief', v.brief.errors); };
 /** A draft contract as it is on disk, for a model to answer in. @param {string} name */
 export const contractOf = (name) => contracts().SCHEMAS[name];
@@ -696,8 +700,17 @@ export function loadLayer() {
   const { kits, found: kitFindings } = loadKits(layer);
   found.push(...kitFindings);
   for (const source of layer.catalog ?? []) {
+    // A file of a folder of objects is held to the contract its $schema names: types as they are drawn, or their recipes, put together here
+    // (scripts/recipes.mjs) and held to the type contract like every type; a piece or a dress of one recipe file serves them all.
+    /** @type {{ doc: any, file: string }[]} */
+    const recipes = [];
     for (const file of filesOf(source.path)) {
       const doc = json(path.join(ROOT, file));
+      if (source.held === 'file' && doc.$schema === RECIPE_SCHEMA) {
+        const held = holdRecipes(doc, file);
+        if (held.length) found.push(...held); else recipes.push({ doc, file });
+        continue;
+      }
       if (source.held === 'file' && !validators.objects(doc)) { found.push(...said(file, validators.objects.errors)); continue; }
       if (source.held === 'figures') {
         if (!validators.figures(doc)) { found.push(...said(file, validators.figures.errors)); continue; }
@@ -717,6 +730,15 @@ export function loadLayer() {
         catalog[id] = type;
         sourceOf[id] = file;
       }
+    }
+    const put = expandRecipes(recipes);
+    found.push(...put.found);
+    for (const [id, type] of Object.entries(put.types)) {
+      const where = put.sourceOf[id];
+      if (!validators.type(type)) { found.push(...said(`${where} ${id}`, validators.type.errors)); continue; }
+      if (catalog[id]) { found.push(`${where}: ${id} is already declared in ${sourceOf[id]}`); continue; }
+      catalog[id] = type;
+      sourceOf[id] = where;
     }
   }
   // Every solid part stood as the box its bodies fill, from its model as the Craft suite retains it (scripts/solids.mjs).

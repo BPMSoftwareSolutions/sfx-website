@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/youtube-session/v1.json",
+  "title": "The owner's YouTube session",
+  "description": "What the publisher keeps after the owner signs in, at the policy's youtube.session path (outside the repository, readable by the owner alone): the client it was granted to, the scope and the refresh token. Never printed or logged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "clientId",
+    "scope",
+    "refreshToken",
+    "signedIn"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "clientId": {
+      "type": "string",
+      "pattern": "\\.apps\\.googleusercontent\\.com$"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "refreshToken": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signedIn": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    }
+  }
+}

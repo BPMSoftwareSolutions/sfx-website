@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/video/settings/v2.json",
+  "$id": "https://www.sidefx.io/contracts/video/settings/v3.json",
   "title": "Local video production policy",
   "type": "object", "additionalProperties": false,
-  "required": ["$schema","segmentSeconds","audio","captions","titleCard"],
+  "required": ["$schema","segmentSeconds","audio","captions","titleCard","thumbnail","youtube"],
   "properties": {
     "$schema": { "type": "string" },
     "segmentSeconds": { "type": "integer", "minimum": 1 },
@@ -15,11 +15,49 @@
       "type": "object", "additionalProperties": false, "required": ["lineWidth","pauseSeconds","silenceDb"],
       "properties": { "lineWidth": { "type": "integer", "minimum": 1 }, "pauseSeconds": { "type": "number", "exclusiveMinimum": 0 }, "silenceDb": { "type": "number", "maximum": 0 } }
     },
-    "titleCard": {
-      "type": "object", "additionalProperties": false, "required": ["at", "mark", "font", "name", "heading", "subtitle", "gap", "scrim", "shadow"],
-      "description": "The house style of an edition's title card, laid over the picture as each frame is captured. Sizes are shares of the frame's height, so a portrait and a landscape edition hold the same proportions. The mark, the typeface and the site's name are the site's own, read where the site keeps them.",
+    "titleCard": { "$ref": "#/$defs/card", "description": "The house style of an edition's title card, laid over the picture as each frame is captured." },
+    "thumbnail": {
+      "type": "object", "additionalProperties": false, "required": ["width", "height", "quality", "card"],
+      "description": "A delivery's thumbnail: one still of the film at the edition's chosen second, its card set larger than the film's so it reads at a thumbnail's size, scaled down from the delivery's frame and kept as a JPEG.",
       "properties": {
-        "at": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "Where the card's middle stands, as shares of the frame's width and height from its top left: in the open sky of the opening shot, clear of what it shows." },
+        "width": { "type": "integer", "minimum": 640, "maximum": 3840 }, "height": { "type": "integer", "minimum": 360, "maximum": 2160 },
+        "quality": { "type": "integer", "minimum": 2, "maximum": 31, "description": "FFmpeg's JPEG quality scale: lower is finer and larger." },
+        "card": { "$ref": "#/$defs/card" }
+      }
+    },
+    "youtube": {
+      "type": "object", "additionalProperties": false, "required": ["authorize", "token", "videos", "thumbnails", "captions", "scope", "chunkBytes", "retries", "limits", "client", "session", "publications"],
+      "description": "Where the publisher reaches the YouTube Data API and keeps what it holds on the owner's machine. The OAuth client and the session are the owner's, kept outside the repository; publication records sit beside the deliveries.",
+      "properties": {
+        "authorize": { "$ref": "#/$defs/endpoint" }, "token": { "$ref": "#/$defs/endpoint" },
+        "videos": { "$ref": "#/$defs/endpoint", "description": "The resumable upload endpoint for a video." },
+        "thumbnails": { "$ref": "#/$defs/endpoint", "description": "The upload endpoint that sets a video's thumbnail." },
+        "captions": { "$ref": "#/$defs/endpoint", "description": "The upload endpoint that adds a caption track." },
+        "scope": { "type": "string", "pattern": "^https://www\\.googleapis\\.com/auth/[a-z.-]+$", "description": "The one scope the owner grants: uploading a video, setting its thumbnail and adding its captions." },
+        "chunkBytes": { "type": "integer", "minimum": 262144, "multipleOf": 262144, "description": "Bytes sent in each request of a resumable upload (a multiple of 256 KiB, as the API requires)." },
+        "retries": { "type": "integer", "minimum": 0, "maximum": 10, "description": "How many times in a row a dropped or failed upload request is tried again, each after twice the wait of the last, before the publisher stops." },
+        "limits": { "type": "object", "additionalProperties": false, "required": ["descriptionBytes", "chapters", "chapterSeconds"], "description": "YouTube's own rules for what it accepts: a description's length, and the chapter list it turns into chapters (at least so many, the first at 0:00, each at least so long).", "properties": {
+          "descriptionBytes": { "type": "integer", "minimum": 1 }, "chapters": { "type": "integer", "minimum": 1 }, "chapterSeconds": { "type": "number", "exclusiveMinimum": 0 } } },
+        "client": { "$ref": "#/$defs/home", "description": "The owner's OAuth client (a Desktop app client downloaded from Google Cloud), never in the repository." },
+        "session": { "$ref": "#/$defs/home", "description": "The owner's refresh token after sign-in, written readable by the owner alone." },
+        "publications": { "type": "string", "pattern": "^data/[a-z0-9/-]+$", "description": "Where each published delivery's record is kept, under the repository's ignored data directory." }
+      }
+    }
+  },
+  "$defs": {
+    "share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "file": { "type": "string", "pattern": "^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$" },
+    "endpoint": { "type": "string", "pattern": "^https://[a-z0-9.-]+\\.(googleapis|google)\\.com/[A-Za-z0-9/._-]*$" },
+    "home": { "type": "string", "pattern": "^~/[A-Za-z0-9/._-]+\\.json$" },
+    "type": { "type": "object", "additionalProperties": false, "required": ["size", "weight", "tracking", "color"], "properties": {
+      "size": { "$ref": "#/$defs/share" }, "weight": { "type": "integer", "minimum": 100, "maximum": 900 },
+      "tracking": { "type": "number", "minimum": -0.2, "maximum": 1, "description": "Letter spacing, in ems." }, "color": { "$ref": "#/$defs/color" } } },
+    "card": {
+      "type": "object", "additionalProperties": false, "required": ["at", "mark", "font", "name", "heading", "subtitle", "gap", "scrim", "shadow"],
+      "description": "A title card's house style. Sizes are shares of the frame's height, so a portrait and a landscape frame hold the same proportions. The mark, the typeface and the site's name are the site's own, read where the site keeps them.",
+      "properties": {
+        "at": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0, "maximum": 1 }, "description": "Where the card's middle stands, as shares of the frame's width and height from its top left: in open sky, clear of what the picture shows." },
         "mark": { "type": "object", "additionalProperties": false, "required": ["src", "size"], "properties": {
           "src": { "$ref": "#/$defs/file", "description": "The site's mark, an SVG in the repository." }, "size": { "$ref": "#/$defs/share" } } },
         "font": { "type": "object", "additionalProperties": false, "required": ["family", "src"], "properties": {
@@ -29,18 +67,10 @@
         "subtitle": { "$ref": "#/$defs/type" },
         "gap": { "$ref": "#/$defs/share", "description": "The space between the card's rows." },
         "scrim": { "type": "object", "additionalProperties": false, "required": ["color", "opacity", "reach"], "description": "A soft shade behind the card, darkest at its middle, so the words read over any picture.", "properties": {
-          "color": { "$ref": "#/$defs/color" }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "reach": { "$ref": "#/$defs/share", "description": "How far the shade reaches from the card's middle." } } },
+          "color": { "$ref": "#/$defs/color" }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "reach": { "$ref": "#/$defs/share", "description": "How far the shade reaches beyond the card's edges." } } },
         "shadow": { "type": "object", "additionalProperties": false, "required": ["color", "blur"], "properties": {
           "color": { "$ref": "#/$defs/color" }, "blur": { "$ref": "#/$defs/share" } } }
       }
     }
-  },
-  "$defs": {
-    "share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
-    "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
-    "file": { "type": "string", "pattern": "^[a-z][A-Za-z0-9/_.-]*\\.(svg|woff2)$" },
-    "type": { "type": "object", "additionalProperties": false, "required": ["size", "weight", "tracking", "color"], "properties": {
-      "size": { "$ref": "#/$defs/share" }, "weight": { "type": "integer", "minimum": 100, "maximum": 900 },
-      "tracking": { "type": "number", "minimum": -0.2, "maximum": 1, "description": "Letter spacing, in ems." }, "color": { "$ref": "#/$defs/color" } } }
   }
 }

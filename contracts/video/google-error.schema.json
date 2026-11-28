@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/google-error/v1.json",
+  "title": "Google's answer: a refusal",
+  "description": "What Google answers when it refuses a request: the API's error object (its code, message and reasons) or the OAuth token endpoint's error and description. The publisher validates it and stops with its message, never partly using what it asked for.",
+  "type": "object",
+  "required": [
+    "error"
+  ],
+  "oneOf": [
+    {
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "integer"
+            },
+            "message": {
+              "type": "string"
+            },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "error": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error_description": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

@@ -8,11 +8,16 @@
       "carries": "Film editions and encoding profiles guide local scene capture. A validated receipt identifies the rendered media, input digest and tool versions.",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/video/settings/v2.json",
-          "enforcedBy": ["manifest-source", "editor-bundle", "runtime-data", "tool-validator"]
+          "schema": "https://www.sidefx.io/contracts/video/settings/v3.json",
+          "enforcedBy": [
+            "manifest-source",
+            "editor-bundle",
+            "runtime-data",
+            "tool-validator"
+          ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/video/production/v2.json",
+          "schema": "https://www.sidefx.io/contracts/video/production/v3.json",
           "enforcedBy": [
             "tool-validator",
             "manifest-source"
@@ -26,7 +31,71 @@
           ]
         },
         {
-          "schema": "https://www.sidefx.io/contracts/video/receipt/v1.json",
+          "schema": "https://www.sidefx.io/contracts/video/receipt/v2.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video-publication",
+      "from": "generator",
+      "to": "youtube",
+      "carries": "A verified delivery published to the owner's YouTube channel under the owner's own sign-in: the OAuth client and session the owner keeps outside the repository, and the record that keeps a delivery from being uploaded twice.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/video/youtube-client/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/video/youtube-session/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/video/publication/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "youtube-answers",
+      "from": "youtube",
+      "to": "generator",
+      "carries": "What Google's token endpoint and the YouTube Data API answer the publisher, each validated before a member is read; a refusal is validated and reported, and an answer that violates its contract is never partly used.",
+      "contracts": [
+        {
+          "schema": "https://www.sidefx.io/contracts/video/youtube-token/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/video/youtube-video/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/video/youtube-thumbnail/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/video/youtube-caption/v1.json",
+          "enforcedBy": [
+            "tool-validator"
+          ]
+        },
+        {
+          "schema": "https://www.sidefx.io/contracts/video/google-error/v1.json",
           "enforcedBy": [
             "tool-validator"
           ]
@@ -1683,7 +1752,7 @@
       "carries": "This registry: every boundary, its contracts and their enforcement",
       "contracts": [
         {
-          "schema": "https://www.sidefx.io/contracts/boundaries/v5.json",
+          "schema": "https://www.sidefx.io/contracts/boundaries/v6.json",
           "enforcedBy": [
             "manifest-source",
             "editor-bundle"

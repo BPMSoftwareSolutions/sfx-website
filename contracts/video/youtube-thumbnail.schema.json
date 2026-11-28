@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/youtube-thumbnail/v1.json",
+  "title": "YouTube's answer: a thumbnail set",
+  "description": "What YouTube answers when the publisher sets a video's thumbnail (thumbnails.set). Validated before it is recorded. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": [
+    "kind",
+    "items"
+  ],
+  "properties": {
+    "kind": {
+      "const": "youtube#thumbnailSetResponse"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

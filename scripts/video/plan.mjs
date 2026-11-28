@@ -76,19 +76,22 @@ export function resolveEdition(production, edition, layer = loadLayer()) {
   }
   const found = problems({ ...layer, scenes: { ...layer.scenes, [scene.id]: scene } }, scene.id);
   if (found.length) throw new Error(found.join('\n'));
-  // The title card: the edition's words and times, the policy's house style, and the site's own mark, typeface and name, read where it keeps them.
-  const style = settings.titleCard,
-    site = path.resolve(here, '../..');
-  const card = edition.titleCard
-    ? {
-        ...edition.titleCard,
-        style,
-        name: json(path.join(site, 'src/content/site.json')).name,
-        mark: fs.readFileSync(path.join(site, style.mark.src), 'utf8'),
-        font: fs.readFileSync(path.join(site, style.font.src)).toString('base64')
-      }
-    : null;
-  return { production: production.id, edition, profile, scene, ranges, layer, card };
+  // The title card and the thumbnail's card: the edition's words (and the card's times), a house style of the policy's, and the site's own mark,
+  // typeface and name, read where it keeps them.
+  const site = path.resolve(here, '../..');
+  const cardOf = (words, style) =>
+    words && {
+      ...words,
+      style,
+      name: json(path.join(site, 'src/content/site.json')).name,
+      mark: fs.readFileSync(path.join(site, style.mark.src), 'utf8'),
+      font: fs.readFileSync(path.join(site, style.font.src)).toString('base64')
+    };
+  const card = cardOf(edition.titleCard, settings.titleCard) ?? null;
+  const thumbnail = edition.thumbnail ? { at: edition.thumbnail.at, card: cardOf(edition.thumbnail, settings.thumbnail.card) } : null;
+  if (thumbnail && !ranges.some((r) => r.from <= thumbnail.at && thumbnail.at < r.to))
+    throw new Error('Thumbnail second outside the selected footage at ' + thumbnail.at);
+  return { production: production.id, edition, profile, scene, ranges, layer, card, thumbnail };
 }
 
 // Convert a chapter or shot boundary to film time, including voice holds and removed branches.

@@ -2,21 +2,17 @@
  "$schema": "../../contracts/scene.draft.schema.json",
  "id": "delayed-bag-world",
  "title": "AI Techniques: six ways to reason about a delayed bag",
- "about": "The field guide's poster as a world: a night-time airport baggage hall where a delayed yellow suitcase rides the winding belt from the back wall to the front, past six stations, and each AI technique reasons about it in turn: search, logic, probability, classification, neural networks and language models.",
+ "about": "On the night shift, a yellow suitcase misses a connection. Follow its tag along the transfer line as six AI techniques use successive pieces of evidence to route the bag and answer its passenger.",
  "source": {
   "description": "The AI Techniques field guide's illustrated poster Six ways to reason about a delayed bag (designs/infographic-layer/data/artificial-intelligence/AI-Techniques-Neon-Infographics/00-Illustrated-posters/01-Six-ways-to-reason-about-a-delayed-bag.png): its hall, its belt and stations, and its six techniques in its own words, standing its objects (data/objects/field-guide.json)."
  },
  "objects": [
   "fg-hall-floor",
-  "fg-window-wall",
   "fg-apron",
+  "fg-window-wall",
   "fg-hall-columns",
   "fg-airliner",
   "fg-winding-belt",
-  "fg-delayed-bag",
-  "fg-bag-olive",
-  "fg-bag-steel",
-  "fg-bag-graphite",
   "fg-route-screen",
   "fg-baggage-belt",
   "fg-rules-screen",
@@ -26,34 +22,40 @@
   "fg-security-camera",
   "fg-detection-screen",
   "fg-tracking-screen",
-  "fg-lit-post"
+  "fg-lit-post",
+  "fg-delayed-bag",
+  "fg-bag-olive",
+  "fg-bag-steel",
+  "fg-bag-graphite",
+  "industrial-wall-bay",
+  "industrial-window-bay"
  ],
  "lighting": {
   "direction": [
-   -1.2,
-   2.2,
-   1.4
+   -0.65,
+   1.4,
+   0.48
   ],
-  "ambient": 0.2,
-  "diffuse": 0.5,
-  "exposure": 1,
+  "ambient": 0.35,
+  "diffuse": 0.83,
+  "exposure": 1.12,
   "shadow": {
    "size": 2048,
-   "softness": 0,
+   "softness": 1,
    "bias": 0.0008,
-   "strength": 0.7
+   "strength": 0.62
   },
   "fill": {
    "direction": [
-    0.5,
-    0.5,
-    1
+    0.85,
+    0.65,
+    -0.7
    ],
-   "color": "#bcd4ff",
-   "intensity": 0.6
+   "color": "#d0dff3",
+   "intensity": 0.49
   }
  },
- "background": "#02040a",
+ "background": "#394b5f",
  "views": [
   {
    "id": "hall",
@@ -84,6 +86,31 @@
    "id": "face-right",
    "tilt": 62,
    "azimuth": -22
+  },
+  {
+   "id": "catwalk",
+   "tilt": 69,
+   "azimuth": -10
+  },
+  {
+   "id": "infeed",
+   "tilt": 73,
+   "azimuth": 14
+  },
+  {
+   "id": "inspection",
+   "tilt": 67,
+   "azimuth": 21
+  },
+  {
+   "id": "transfer",
+   "tilt": 69,
+   "azimuth": -18
+  },
+  {
+   "id": "dispatch",
+   "tilt": 72,
+   "azimuth": 18
   }
  ],
  "things": [
@@ -362,6 +389,186 @@
     -12
    ],
    "scale": 0.8
+  },
+  {
+   "id": "west-bay-1",
+   "object": "industrial-wall-bay",
+   "at": [
+    -15.34,
+    0,
+    -10.78
+   ],
+   "facing": 90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "west-bay-2",
+   "object": "industrial-window-bay",
+   "at": [
+    -15.34,
+    0,
+    -6.46
+   ],
+   "facing": 90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "west-bay-3",
+   "object": "industrial-wall-bay",
+   "at": [
+    -15.34,
+    0,
+    -2.14
+   ],
+   "facing": 90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "west-bay-4",
+   "object": "industrial-wall-bay",
+   "at": [
+    -15.34,
+    0,
+    2.18
+   ],
+   "facing": 90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "west-bay-5",
+   "object": "industrial-window-bay",
+   "at": [
+    -15.34,
+    0,
+    6.5
+   ],
+   "facing": 90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "west-bay-6",
+   "object": "industrial-wall-bay",
+   "at": [
+    -15.34,
+    0,
+    10.82
+   ],
+   "facing": 90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "east-bay-1",
+   "object": "industrial-wall-bay",
+   "at": [
+    15.34,
+    0,
+    -10.78
+   ],
+   "facing": -90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "east-bay-2",
+   "object": "industrial-window-bay",
+   "at": [
+    15.34,
+    0,
+    -6.46
+   ],
+   "facing": -90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "east-bay-3",
+   "object": "industrial-wall-bay",
+   "at": [
+    15.34,
+    0,
+    -2.14
+   ],
+   "facing": -90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "east-bay-4",
+   "object": "industrial-wall-bay",
+   "at": [
+    15.34,
+    0,
+    2.18
+   ],
+   "facing": -90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "east-bay-5",
+   "object": "industrial-window-bay",
+   "at": [
+    15.34,
+    0,
+    6.5
+   ],
+   "facing": -90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
+  },
+  {
+   "id": "east-bay-6",
+   "object": "industrial-wall-bay",
+   "at": [
+    15.34,
+    0,
+    10.82
+   ],
+   "facing": -90,
+   "wears": {
+    "metal": "machined-aluminium",
+    "dark": "powder-coat",
+    "slate": "graphite-alloy"
+   }
   }
  ],
  "time": {
@@ -417,174 +624,147 @@
     "belt",
     "route",
     "rules",
-    "tracking",
-    "camera"
+    "tracking"
    ],
-   "view": "hall",
+   "view": "catwalk",
    "start": 0,
    "fixed": true,
    "seconds": 8,
+   "zoom": 0.87,
    "glide": 0
   },
   {
    "shot": [
+    "hero",
     "route",
-    "search-belt",
-    "hero"
+    "search-belt"
    ],
-   "view": "left",
+   "view": "infeed",
    "start": 8,
    "fixed": true,
    "seconds": 8,
-   "glide": 1.4
+   "zoom": 0.77,
+   "glide": 0
+  },
+  {
+   "shot": [
+    "hero",
+    "rules",
+    "logic-scanner"
+   ],
+   "view": "infeed",
+   "start": 16,
+   "fixed": true,
+   "seconds": 8,
+   "zoom": 0.76,
+   "glide": 0
   },
   {
    "shot": [
     "rules",
-    "logic-scanner",
-    "hero"
+    "hero",
+    "probability",
+    "scan-arch"
    ],
-   "view": "right",
-   "start": 16,
-   "fixed": true,
-   "seconds": 8,
-   "glide": 1.4
-  },
-  {
-   "shot": [
-    "scan-arch",
-    "class-scanner",
-    "hero"
-   ],
-   "view": "hall",
+   "view": "inspection",
    "start": 24,
    "fixed": true,
    "seconds": 6,
-   "glide": 1.4
+   "zoom": 0.8,
+   "glide": 0
   },
   {
    "shot": [
+    "hero",
     "probability",
-    "scan-arch",
-    "hero"
+    "scan-arch"
    ],
-   "view": "left",
+   "view": "inspection",
    "start": 30,
    "fixed": true,
    "seconds": 8,
-   "glide": 1.4
+   "zoom": 0.76,
+   "glide": 0
   },
   {
    "shot": [
+    "hero",
     "xray",
-    "class-scanner",
-    "hero"
+    "class-scanner"
    ],
-   "view": "right",
+   "view": "transfer",
    "start": 38,
    "fixed": true,
    "seconds": 8,
-   "glide": 1.4
+   "zoom": 0.76,
+   "glide": 0
   },
   {
    "shot": [
+    "hero",
+    "class-scanner",
     "detection",
-    "tracking",
-    "hero"
+    "camera"
    ],
-   "view": "hall",
+   "view": "transfer",
    "start": 46,
    "fixed": true,
    "seconds": 6,
-   "glide": 1.4
+   "zoom": 0.77,
+   "glide": 0
   },
   {
    "shot": [
+    "hero",
     "camera",
-    "detection",
-    "nn-belt",
-    "hero"
+    "detection"
    ],
-   "view": "left",
+   "view": "dispatch",
    "start": 52,
    "fixed": true,
    "seconds": 8,
-   "glide": 1.4
+   "zoom": 0.79,
+   "glide": 0
   },
   {
    "shot": [
+    "hero",
     "tracking",
-    "lm-belt",
-    "post",
-    "hero"
+    "lm-belt"
    ],
-   "view": "right",
+   "view": "dispatch",
    "start": 60,
    "fixed": true,
    "seconds": 8,
-   "glide": 1.4
+   "zoom": 0.76,
+   "glide": 0
+  },
+  {
+   "shot": [
+    "hero",
+    "tracking",
+    "post"
+   ],
+   "view": "dispatch",
+   "start": 68,
+   "fixed": true,
+   "seconds": 7,
+   "zoom": 0.76,
+   "glide": 0
   },
   {
    "shot": [
     "belt",
     "route",
     "rules",
-    "tracking",
-    "camera"
+    "tracking"
    ],
-   "view": "hall",
-   "start": 68,
+   "view": "catwalk",
+   "start": 75,
    "fixed": true,
-   "seconds": 12,
-   "glide": 1.6
-  },
-  {
-   "say": "Six ways to reason about a delayed bag.",
-   "by": "AI Techniques",
-   "start": 1,
-   "seconds": 5
-  },
-  {
-   "say": "Find a route to the gate.",
-   "by": "Search",
-   "start": 9,
-   "seconds": 6
-  },
-  {
-   "say": "Check which routing rules apply.",
-   "by": "Logic",
-   "start": 17,
-   "seconds": 6
-  },
-  {
-   "say": "Update the likely location after a scan.",
-   "by": "Probability",
-   "start": 31,
-   "seconds": 6
-  },
-  {
-   "say": "Label the scan as normal or delayed.",
-   "by": "Classification",
-   "start": 39,
-   "seconds": 6
-  },
-  {
-   "say": "Recognize the bag in a camera frame.",
-   "by": "Neural networks",
-   "start": 53,
-   "seconds": 6
-  },
-  {
-   "say": "Draft a reply from the tracking record.",
-   "by": "Language models",
-   "start": 61,
-   "seconds": 6
-  },
-  {
-   "say": "Six ways to reason about a delayed bag.",
-   "by": "AI Techniques",
-   "start": 70,
-   "seconds": 6
+   "seconds": 5,
+   "zoom": 0.87,
+   "glide": 0
   },
   {
    "act": "belt",
@@ -924,16 +1104,75 @@
    "action": "run",
    "start": 63,
    "repeat": "loop"
+  },
+  {
+   "say": "A connection has closed. The yellow bag is still on the transfer belt. What can we tell its passenger?",
+   "by": "Baggage operations",
+   "start": 1,
+   "seconds": 8
+  },
+  {
+   "say": "Search compares the conveyor routes. Which open path can carry this bag to the next departure?",
+   "by": "Baggage operations",
+   "start": 9,
+   "seconds": 8
+  },
+  {
+   "say": "Logic checks the tag against the routing rules. The original flight is closed, so its gate drops out.",
+   "by": "Baggage operations",
+   "start": 17,
+   "seconds": 8
+  },
+  {
+   "say": "The tag reader has a narrow window. A missing read leaves more than one possible location.",
+   "by": "Baggage operations",
+   "start": 25,
+   "seconds": 6
+  },
+  {
+   "say": "Probability changes with new evidence. A tag read here makes this lane the more likely location.",
+   "by": "Baggage operations",
+   "start": 31,
+   "seconds": 8
+  },
+  {
+   "say": "Classification compares elapsed time with the connection window. This bag falls in the delayed group.",
+   "by": "Baggage operations",
+   "start": 39,
+   "seconds": 8
+  },
+  {
+   "say": "A second sensor offers a different clue. Watch the yellow shell enter the camera’s field of view.",
+   "by": "Baggage operations",
+   "start": 47,
+   "seconds": 6
+  },
+  {
+   "say": "A neural network detects the suitcase in the image. Its color alone cannot identify the passenger.",
+   "by": "Baggage operations",
+   "start": 53,
+   "seconds": 8
+  },
+  {
+   "say": "A language model drafts the update from the tracking record. The transfer scan is confirmed. Loading is still pending.",
+   "by": "Baggage operations",
+   "start": 61,
+   "seconds": 8
+  },
+  {
+   "say": "The passenger can now be told where the bag was last seen. The next loading scan will tell us more.",
+   "by": "Baggage operations",
+   "start": 70,
+   "seconds": 8
   }
  ],
  "camera": {
-  "view": "hall",
+  "view": "catwalk",
   "frame": [
    "belt",
    "route",
    "rules",
-   "tracking",
-   "camera"
+   "tracking"
   ]
  }
 }

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://www.sidefx.io/contracts/video/receipt/v1.json",
+  "$id": "https://www.sidefx.io/contracts/video/receipt/v2.json",
   "title": "Verified local film delivery",
   "type": "object", "additionalProperties": false,
   "required": ["version", "production", "edition", "scene", "profile", "inputDigest", "frames", "seconds", "audio", "chapters", "tools", "files"],
   "properties": {
     "version": { "const": 1 }, "production": { "$ref": "#/$defs/id" }, "edition": { "$ref": "#/$defs/id" }, "scene": { "$ref": "#/$defs/id" },
     "profile": { "$ref": "https://www.sidefx.io/contracts/video/profile/v1.json" }, "inputDigest": { "$ref": "#/$defs/digest" },
-    "frames": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "exclusiveMinimum": 0 }, "chapters": { "type": "integer", "minimum": 0 },
+    "frames": { "type": "integer", "minimum": 1 }, "seconds": { "type": "number", "exclusiveMinimum": 0 }, "chapters": { "type": "array", "description": "The movie's chapters as packaged: each title, and where it starts and ends in the film, in milliseconds.", "items": { "type": "object", "additionalProperties": false, "required": ["title", "start", "end"], "properties": { "title": { "type": "string", "minLength": 1 }, "start": { "type": "integer", "minimum": 0 }, "end": { "type": "integer", "minimum": 1 } } } },
     "audio": { "type": "boolean" },
     "tools": { "type": "object", "additionalProperties": false, "required": ["chrome", "ffmpeg", "ffprobe", "node"], "properties": {
       "chrome": { "type": "string" }, "ffmpeg": { "type": "string" }, "ffprobe": { "type": "string" }, "node": { "type": "string" }, "filmcraft": { "type": "string" }

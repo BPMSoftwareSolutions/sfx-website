@@ -2,35 +2,81 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "motorworks-objects",
   "title": "Great Lakes Motorworks: the night shift's objects, in 3D",
-  "about": "The motor repair shop's objects as 3D objects for real-world scenes, each wearing the layer's physical finishes and acting out what it does: the crated motor's terminal lid lifts and its shaft runs up on test; the overhead crane carries a rotor across on its slings and lowers it.",
+  "about": "The motor repair shop's seventeen objects as 3D objects for real-world scenes, laid out as the picture has them, each wearing the layer's physical finishes and acting out what it does: the crane lowers a rotor over the stator being rewound, the test cell runs a motor while a technician reads its heat, the press and the lathe work, and the crated motor runs up on test.",
   "source": {
-    "description": "The objects of the illustration Night Shift at Great Lakes Motorworks (designs/infographic-layer/data/real-world-workflows), each drawn after its cut-out in the infographic layer's catalog (crated-motor, hoisted-rotor)."
+    "description": "The objects of the illustration Night Shift at Great Lakes Motorworks (designs/infographic-layer/data/real-world-workflows), each drawn after its cut-out in the infographic layer's catalog where it has one (crated-motor, hoisted-rotor, motor-stator, test-cell-motor, test-console, motor-frame-castings, tool-cart, cordless-drill, parts-cart, copper-wire-reel, steel-coil, stator-core-cart, winding-technician, rotor-rigger, thermal-technician); the press, the lathe and the lanterns after the picture itself."
   },
-  "objects": ["studio-floor", "mw-crated-motor", "mw-overhead-crane"],
+  "objects": [
+    "studio-floor", "mw-crated-motor", "mw-overhead-crane", "mw-stator-stand", "mw-winding-technician", "mw-rotor-rigger", "mw-parts-cart",
+    "mw-wire-reel", "mw-steel-coil", "mw-stator-core-cart", "mw-hydraulic-press", "mw-cnc-lathe", "mw-test-cell", "mw-test-console",
+    "mw-thermal-technician", "mw-tool-cart", "mw-frame-castings", "mw-wall-lantern"
+  ],
   "lighting": {
     "direction": [-2, 1.6, 1.6],
     "ambient": 0.36,
     "diffuse": 0.72,
     "exposure": 1.22,
-    "shadow": { "size": 1024, "softness": 0, "bias": 0.0008, "strength": 0.7 },
+    "shadow": { "size": 2048, "softness": 0, "bias": 0.0008, "strength": 0.7 },
     "fill": { "direction": [0.4, 0.45, 1], "color": "#e2e9f1", "intensity": 1.15 }
   },
   "background": "#030409",
   "views": [
+    { "id": "shop", "tilt": 56, "azimuth": -12 },
     { "id": "front", "tilt": 70, "azimuth": -24 },
-    { "id": "bay", "tilt": 60, "azimuth": 18 }
+    { "id": "bay", "tilt": 62, "azimuth": 18 },
+    { "id": "left", "tilt": 66, "azimuth": -58 },
+    { "id": "right", "tilt": 66, "azimuth": 42 }
   ],
   "things": [
     { "id": "floor", "object": "studio-floor", "at": [0, 0, 0], "ground": true },
-    { "id": "motor", "object": "mw-crated-motor", "at": [-2.4, 0, 2.8], "label": "Crated TEFC motor", "facing": -20 },
-    { "id": "crane", "object": "mw-overhead-crane", "at": [0.8, 0, -1.2], "label": "Overhead crane with a rotor" }
+    { "id": "crane", "object": "mw-overhead-crane", "at": [0, 0, -3], "label": "Overhead crane with a rotor" },
+    { "id": "stator", "object": "mw-stator-stand", "on": "crane", "at": [1.4, 0, -0.5], "label": "Stator on its rewinding stand" },
+    { "id": "winder", "object": "mw-winding-technician", "on": "crane", "at": [1.4, 0, 0.95], "label": "Winding technician", "facing": 180 },
+    { "id": "rigger", "object": "mw-rotor-rigger", "on": "crane", "at": [-1.4, 0, 1.35], "label": "Rotor rigger", "facing": 180 },
+    { "id": "partscart", "object": "mw-parts-cart", "at": [-4.4, 0, -1.4], "label": "Parts cart", "facing": 15 },
+    { "id": "reel", "object": "mw-wire-reel", "at": [-10, 0, -4], "label": "Copper wire reel", "facing": 60 },
+    { "id": "coil", "object": "mw-steel-coil", "at": [-10, 0, -1.4], "label": "Steel coil", "facing": 60 },
+    { "id": "cores", "object": "mw-stator-core-cart", "at": [-9.6, 0, 1.4], "label": "Stator core cart", "facing": 30 },
+    { "id": "press", "object": "mw-hydraulic-press", "at": [-6.6, 0, -7.4], "label": "Hydraulic press" },
+    { "id": "lathe", "object": "mw-cnc-lathe", "at": [7, 0, -7.4], "label": "CNC lathe" },
+    { "id": "cell", "object": "mw-test-cell", "at": [7.6, 0, -1.6], "label": "Motor test cell" },
+    { "id": "console", "object": "mw-test-console", "at": [6.0, 0, 0.7], "label": "Test console", "facing": -10 },
+    { "id": "thermal", "object": "mw-thermal-technician", "at": [7.2, 0, 0.9], "label": "Thermal technician", "facing": 180 },
+    { "id": "motor", "object": "mw-crated-motor", "at": [-1.5, 0, 3.6], "label": "Crated TEFC motor", "facing": -20 },
+    { "id": "toolcart", "object": "mw-tool-cart", "at": [-5, 0, 3.1], "label": "Tool cart", "facing": 20 },
+    { "id": "castings", "object": "mw-frame-castings", "at": [-7.6, 0, 4.1], "label": "Raw frame castings", "facing": 20 },
+    { "id": "lantern-left", "object": "mw-wall-lantern", "at": [-3.1, 3.0, -4.33], "label": "Wall lantern" },
+    { "id": "lantern-right", "object": "mw-wall-lantern", "at": [3.1, 3.0, -4.33] }
   ],
-  "time": { "seconds": 16, "loop": true, "autoplay": true },
+  "time": { "seconds": 76, "loop": true, "autoplay": true },
   "tracks": [
-    { "shot": ["motor"], "view": "front", "start": 0, "fixed": true, "seconds": 6, "glide": 1.2, "orbit": 4 },
-    { "shot": ["crane"], "view": "bay", "start": 6, "fixed": true, "seconds": 10, "glide": 1.2, "zoom": 0.7, "orbit": 3 },
-    { "act": "motor", "action": "run", "start": 0.4, "repeat": "loop" },
-    { "act": "crane", "action": "run", "start": 6.4, "repeat": "loop" }
+    { "shot": ["crane", "press", "lathe", "cell", "motor", "castings", "reel"], "view": "shop", "start": 0, "fixed": true, "seconds": 8, "glide": 1.2, "orbit": 2 },
+    { "shot": ["motor"], "view": "front", "start": 8, "fixed": true, "seconds": 7, "glide": 1.2, "orbit": 4 },
+    { "shot": ["crane", "rigger"], "view": "bay", "start": 15, "fixed": true, "seconds": 11, "glide": 1.2, "zoom": 0.78, "orbit": 2 },
+    { "shot": ["stator", "winder", "partscart"], "view": "front", "start": 26, "fixed": true, "seconds": 10, "glide": 1.2, "orbit": 3 },
+    { "shot": ["reel", "coil", "cores"], "view": "left", "start": 36, "fixed": true, "seconds": 7, "glide": 1.2, "orbit": 3 },
+    { "shot": ["press"], "view": "front", "start": 43, "fixed": true, "seconds": 8, "glide": 1.2, "orbit": 3 },
+    { "shot": ["lathe"], "view": "right", "start": 51, "fixed": true, "seconds": 9, "glide": 1.2, "orbit": 3 },
+    { "shot": ["cell", "console", "thermal"], "view": "right", "start": 60, "fixed": true, "seconds": 8, "glide": 1.2, "orbit": 3 },
+    { "shot": ["toolcart", "castings"], "view": "front", "start": 68, "fixed": true, "seconds": 8, "glide": 1.2, "orbit": 3 },
+    { "act": "motor", "action": "run", "start": 8.4, "repeat": "loop" },
+    { "act": "crane", "action": "run", "start": 15.4, "repeat": "loop" },
+    { "act": "rigger", "action": "run", "start": 16, "repeat": "loop" },
+    { "act": "lantern-left", "action": "run", "start": 15.6, "repeat": "loop" },
+    { "act": "lantern-right", "action": "run", "start": 16.2, "repeat": "loop" },
+    { "act": "stator", "action": "run", "start": 26.4, "repeat": "loop" },
+    { "act": "winder", "action": "run", "start": 26.6, "repeat": "loop" },
+    { "act": "partscart", "action": "run", "start": 27, "repeat": "loop" },
+    { "act": "reel", "action": "run", "start": 36.4, "repeat": "loop" },
+    { "act": "coil", "action": "run", "start": 36.7, "repeat": "loop" },
+    { "act": "cores", "action": "run", "start": 37, "repeat": "loop" },
+    { "act": "press", "action": "run", "start": 43.4, "repeat": "loop" },
+    { "act": "lathe", "action": "run", "start": 51.4, "repeat": "loop" },
+    { "act": "cell", "action": "run", "start": 60.4, "repeat": "loop" },
+    { "act": "console", "action": "run", "start": 60.6, "repeat": "loop" },
+    { "act": "thermal", "action": "run", "start": 61, "repeat": "loop" },
+    { "act": "toolcart", "action": "run", "start": 68.4, "repeat": "loop" },
+    { "act": "castings", "action": "run", "start": 68.8, "repeat": "loop" }
   ],
-  "camera": { "view": "front", "frame": ["motor"] }
+  "camera": { "view": "shop", "frame": ["crane", "press", "lathe", "cell", "motor", "castings", "reel"] }
 }

@@ -102,7 +102,7 @@ export function packageMovie({ out, elementary, mix, scene, profile, layer, work
     'bt709',
     out
   ]);
-  return chapters.length;
+  return chapters;
 }
 
 export function verifyMovie(movie, profile, frames, audio, chapters) {

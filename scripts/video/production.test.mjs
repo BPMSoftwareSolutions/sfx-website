@@ -4,6 +4,7 @@ import test from 'node:test';
 import { loadLayer, timeOf } from '../../designs/scene-layer/scripts/layer.mjs';
 import { availableTiming } from './narration.mjs';
 import { readProduction, resolveEdition, filmTime, chaptersFor } from './plan.mjs';
+import { descriptionOf } from './youtube.mjs';
 
 const layer = loadLayer();
 const production = readProduction('architectural-sovereignty');
@@ -45,4 +46,17 @@ test('zoom moves play on the same scene clock and edition overrides leave the so
     }
   }
   assert.equal(JSON.stringify(source), before);
+});
+
+test('a YouTube description carries the edition, the scene source and the delivery chapters as timestamps', () => {
+  const youtube = production.editions.find(e => e.youtube).youtube;
+  const limits = { descriptionBytes: 5000, chapters: 3, chapterSeconds: 10 };
+  const chapters = [{ title: 'One', start: 0, end: 18964 }, { title: 'Two', start: 18964, end: 66445 }, { title: 'Three', start: 66445, end: 3725000 }, { title: 'Four', start: 3725000, end: 3740000 }];
+  const text = descriptionOf(youtube, source, chapters, limits);
+  assert.ok(text.startsWith(youtube.description[0]));
+  assert.ok(text.includes(source.source.description));
+  assert.ok(text.endsWith('0:00 One\n0:18 Two\n1:06 Three\n1:02:05 Four'));
+  // YouTube makes no chapters of a list it would refuse, so none is written.
+  assert.ok(!descriptionOf(youtube, source, chapters.slice(0, 2), limits).includes('0:00'));
+  assert.ok(!descriptionOf(youtube, source, [{ ...chapters[0], end: 9000 }, ...chapters.slice(1)], limits).includes('0:00'));
 });

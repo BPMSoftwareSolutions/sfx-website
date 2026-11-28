@@ -128,6 +128,41 @@ export async function recorder({ width, height, fps, videoBitrate, captureCodec,
   if (!(await VideoEncoder.isConfigSupported(config)).supported)
     throw new Error('H.264 WebCodecs does not support this delivery profile.');
 
+  // The scene at an authored second: its branch where the edition chose one, else the latest alternative begun; the player draws it.
+  const showAt = async (a) => {
+    const chosen = Object.fromEntries(
+      choices.map((c) => [c.id, selections[c.id] ?? (c.options.findLast((o) => o.from <= a) ?? c.options[0]).id])
+    );
+    const key = JSON.stringify(chosen),
+      changed = key !== oldKey;
+    if (changed) {
+      active = timeline.path(chosen);
+      oldKey = key;
+    }
+    figure.dispatchEvent(
+      new CustomEvent('sl-show', {
+        detail: {
+          at: active.played(a),
+          ...(changed ? { choose: chosen } : {}),
+          captions: false,
+          play: false
+        }
+      })
+    );
+    await nextPaint();
+    if (gl.isContextLost()) throw new Error('WebGL context lost during capture.');
+  };
+
+  // A still at full resolution, as a PNG: the scene at an authored second, with a card over it when one is given (a thumbnail).
+  window.captureStill = async (a, still) => {
+    await showAt(a);
+    const out = Object.assign(document.createElement('canvas'), { width, height }),
+      g = out.getContext('2d');
+    g.drawImage(canvas, 0, 0);
+    if (still) g.drawImage(await drawCard(still), 0, 0);
+    return out.toDataURL('image/png').slice('data:image/png;base64,'.length);
+  };
+
   // Each segment begins with a keyframe and is closed before it is checkpointed. CDP transfers encoded bytes only.
   window.captureSceneSegment = async (start, end, spans) => {
     let error,
@@ -155,28 +190,7 @@ export async function recorder({ width, height, fps, videoBitrate, captureCodec,
       for (let i = start; i < end; i++) {
         const time = i / fps,
           s = spans.find((s) => time < s.end) || spans.at(-1);
-        const a = s.from + (s.to - s.from) * Math.min(1, (time - s.start) / (s.end - s.start));
-        const chosen = Object.fromEntries(
-          choices.map((c) => [c.id, selections[c.id] ?? (c.options.findLast((o) => o.from <= a) ?? c.options[0]).id])
-        );
-        const key = JSON.stringify(chosen),
-          changed = key !== oldKey;
-        if (changed) {
-          active = timeline.path(chosen);
-          oldKey = key;
-        }
-        figure.dispatchEvent(
-          new CustomEvent('sl-show', {
-            detail: {
-              at: active.played(a),
-              ...(changed ? { choose: chosen } : {}),
-              captions: false,
-              play: false
-            }
-          })
-        );
-        await nextPaint();
-        if (gl.isContextLost()) throw new Error('WebGL context lost during capture.');
+        await showAt(s.from + (s.to - s.from) * Math.min(1, (time - s.start) / (s.end - s.start)));
         if (error) throw error;
         // The scene's frame, with the title card over it while it shows.
         const strength = shown(time);

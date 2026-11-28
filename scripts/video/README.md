@@ -61,3 +61,27 @@ A targeted retake refreshes the checkpoints intersecting the authored interval. 
 Deliveries live under `<out>/<production>/<edition>/<input-digest>/`. An identical invocation verifies the published hashes and returns the existing delivery. A requested retake of a published edition gets a separate delivery directory. Run `npm run video -- verify <delivery-directory>` to recheck its receipt, file digests and decoded streams. Render costs are local. Running these commands makes no external publication or estate admission.
 
 The current adapter films authored scene-layer timelines with optional speech. Simulation-model clocks and scene effect-track mixing are outside this adapter's supported inputs.
+
+## Thumbnail
+
+An edition that declares `thumbnail` gets `thumbnail.jpg` in its delivery. The thumbnail shows the film at the `at` second, with the `title` and an optional `subtitle` drawn in the policy's thumbnail style. That style sets the size, quality and a card larger than the film's own. To review only the thumbnail before a render, run `npm run video -- thumbnail architectural-sovereignty --edition full-film`.
+
+## Publish to YouTube
+
+`publish` uploads one verified delivery to the owner's channel with the owner's own Google sign-in. It sends the movie with the edition's `youtube` title, description, tags, category, language, visibility and made-for-kids setting, then sets the thumbnail and adds the English SRT. The description is the edition's paragraphs, followed by the scene's source note and the delivery's chapters as YouTube timestamps. The command reads only the delivery and the production, and writes a record under `data/video/publications/`. A delivery that has a record is never uploaded again.
+
+Set this up once. Each step needs the owner's Google sign-in.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), choose or create a project and enable the **YouTube Data API v3**.
+2. Under **Google Auth Platform**, set the audience to External and add the Google account that manages the channel. While the app is in Testing, a sign-in lasts seven days. Publish the app (it stays unverified for your own use) to keep the sign-in.
+3. Under **Clients**, create a **Desktop app** client. Download its JSON to `~/.config/sidefx/youtube-client.json`. It stays outside the repository.
+4. Run `npm run video -- youtube-sign-in`. Your browser opens. Choose the SideFX channel and allow the access. The refresh token is written to `~/.config/sidefx/youtube-session.json` and only you can read it.
+
+```sh
+npm run video -- publish data/video/output/architectural-sovereignty/full-film/<input-digest> --dry-run
+npm run video -- publish data/video/output/architectural-sovereignty/full-film/<input-digest>
+```
+
+`--dry-run` prints what would be sent and sends nothing. `--privacy` overrides the edition's visibility for a single run.
+
+YouTube keeps every upload from an API project it has not audited private, whatever visibility was requested. Change the visibility in YouTube Studio, or request the audit once on the [YouTube API Services form](https://support.google.com/youtube/contact/yt_api_form). If the channel cannot use custom thumbnails, YouTube refuses the thumbnail. The video is still uploaded, the record shows `"thumbnail": false`, and the command says so. Every answer from Google is checked against its contract in `contracts/video/` before it is used.

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/youtube-token/v1.json",
+  "title": "Google's answer: an OAuth token",
+  "description": "What Google's token endpoint answers when the publisher exchanges the owner's sign-in code or refreshes the session: a short-lived access token for the granted scope, and on sign-in the refresh token the session keeps. Validated before a member is read. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": [
+    "access_token",
+    "expires_in",
+    "token_type",
+    "scope"
+  ],
+  "properties": {
+    "access_token": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expires_in": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "token_type": {
+      "const": "Bearer"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "refresh_token": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

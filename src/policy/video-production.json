@@ -13,5 +13,33 @@
     "gap": 0.022,
     "scrim": { "color": "#02040a", "opacity": 0.5, "reach": 0.16 },
     "shadow": { "color": "#000000", "blur": 0.012 }
+  },
+  "thumbnail": {
+    "width": 1280, "height": 720, "quality": 3,
+    "card": {
+      "at": [0.5, 0.785],
+      "mark": { "src": "public/favicon.svg", "size": 0.075 },
+      "font": { "family": "Inter", "src": "public/fonts/inter-latin.woff2" },
+      "name": { "size": 0.042, "weight": 700, "tracking": 0.16, "color": "#e6e9f8" },
+      "heading": { "size": 0.13, "weight": 700, "tracking": -0.015, "color": "#ffffff" },
+      "subtitle": { "size": 0.056, "weight": 500, "tracking": 0.01, "color": "#f2c46b" },
+      "gap": 0.024,
+      "scrim": { "color": "#02040a", "opacity": 0.62, "reach": 0.12 },
+      "shadow": { "color": "#000000", "blur": 0.02 }
+    }
+  },
+  "youtube": {
+    "authorize": "https://accounts.google.com/o/oauth2/v2/auth",
+    "token": "https://oauth2.googleapis.com/token",
+    "videos": "https://www.googleapis.com/upload/youtube/v3/videos",
+    "thumbnails": "https://www.googleapis.com/upload/youtube/v3/thumbnails/set",
+    "captions": "https://www.googleapis.com/upload/youtube/v3/captions",
+    "scope": "https://www.googleapis.com/auth/youtube.force-ssl",
+    "chunkBytes": 8388608,
+    "retries": 6,
+    "limits": { "descriptionBytes": 5000, "chapters": 3, "chapterSeconds": 10 },
+    "client": "~/.config/sidefx/youtube-client.json",
+    "session": "~/.config/sidefx/youtube-session.json",
+    "publications": "data/video/publications"
   }
 }

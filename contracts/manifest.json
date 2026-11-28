@@ -2,7 +2,7 @@
   "$schema": "./manifest.schema.json",
   "sources": [
     {
-      "schema": "https://www.sidefx.io/contracts/video/settings/v2.json",
+      "schema": "https://www.sidefx.io/contracts/video/settings/v3.json",
       "file": "src/policy/video-production.json",
       "description": "Audio mastering, subtitle timing and checkpoint policy for the local film producer."
     },
@@ -13,7 +13,7 @@
       "description": "Repository video production profiles validated before rendering."
     },
     {
-      "schema": "https://www.sidefx.io/contracts/video/production/v2.json",
+      "schema": "https://www.sidefx.io/contracts/video/production/v3.json",
       "dir": "scripts/video/productions",
       "match": "^[a-z][a-z0-9-]*\\.json$",
       "description": "Repository video production productions validated before rendering."
@@ -58,7 +58,7 @@
       "description": "Server and admin copy: form notices, protocol pages, admin realm/CSV/view strings, and the label every product-UI mock shows"
     },
     {
-      "schema": "https://www.sidefx.io/contracts/boundaries/v5.json",
+      "schema": "https://www.sidefx.io/contracts/boundaries/v6.json",
       "file": "contracts/boundaries.json",
       "description": "Boundary registry: every system boundary, its contracts and how each is enforced (proven by test/contracts/boundaries.test.js)"
     },

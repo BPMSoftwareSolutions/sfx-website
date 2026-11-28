@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/publication/v1.json",
+  "title": "A published delivery",
+  "description": "What the publisher records once a delivery is on YouTube, at the policy's youtube.publications path: which delivery (by its receipt's input digest) went to which video, with the visibility asked for and the one YouTube gave it, and whether the thumbnail and captions were set. A delivery with a record is never uploaded again.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "production",
+    "edition",
+    "inputDigest",
+    "videoId",
+    "url",
+    "channelId",
+    "asked",
+    "privacy",
+    "thumbnail",
+    "published"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "production": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "edition": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "inputDigest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "videoId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{6,}$"
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{6,}$"
+    },
+    "channelId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asked": {
+      "enum": [
+        "private",
+        "unlisted",
+        "public"
+      ]
+    },
+    "privacy": {
+      "enum": [
+        "private",
+        "unlisted",
+        "public"
+      ]
+    },
+    "thumbnail": {
+      "type": "boolean",
+      "description": "Whether YouTube accepted the thumbnail (a channel without custom thumbnails refuses it)."
+    },
+    "captionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "published": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    }
+  }
+}

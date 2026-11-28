@@ -1,5 +1,7 @@
 // From the repo root: npm run video -- <check|render> <production-id|file.json> [--edition id] [--out dir] [--work dir] [--retake from,to]
 // npm run video -- scout <production> --edition <id> --at <authored-second> [--at <second> ...] writes camera stills.
+// npm run video -- thumbnail <production> --edition <id> writes the edition's thumbnail alone, for review.
+// npm run video -- youtube-sign-in, once; then npm run video -- publish <delivery-dir> [--dry-run] [--privacy private|unlisted|public].
 // npm run video -- doctor [--spoken] checks the installed native tools. Times are seconds on the authored scene clock.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +16,7 @@ import { toolchain, fileHash, digest, run, requireEncoders } from './tools.mjs';
 import { recorder } from './capture.mjs';
 import { prepareNarration } from './narration.mjs';
 import { packageMovie, verifyMovie, contactSheet } from './media.mjs';
+import { signIn, publicationOf, publish } from './youtube.mjs';
 
 const local = path.join(ROOT, 'data', 'video');
 const mkdir = (dir) => fs.mkdirSync(dir, { recursive: true });
@@ -67,6 +70,30 @@ async function openCapture({ scene, edition, profile, card }, chain) {
       if (server) await server.close();
     }
     throw error;
+  }
+}
+
+// The edition's thumbnail: its still at full resolution with the thumbnail card, scaled to the policy's size and kept as a JPEG.
+async function thumbnailOf(capture, plan, file, scratch) {
+  const { width, height, quality } = settings.thumbnail;
+  const png = path.join(scratch, 'thumbnail.png');
+  fs.writeFileSync(png, Buffer.from(await capture.page.evaluate('window.captureStill(' + plan.thumbnail.at + ',' + JSON.stringify(plan.thumbnail.card) + ')'), 'base64'));
+  if (capture.page.errors.length) throw new Error(capture.page.errors.join('\n'));
+  run('ffmpeg', ['-v', 'error', '-i', png, '-vf', 'scale=' + width + ':' + height + ':flags=lanczos', '-q:v', String(quality), '-y', file]);
+  return file;
+}
+
+// npm run video -- thumbnail <production> --edition <id>: the thumbnail alone, for review before a render.
+async function thumbnail(plan, out = path.join(local, 'scouts')) {
+  if (!plan.thumbnail) throw new Error('Edition ' + plan.edition.id + ' declares no thumbnail.');
+  const dest = path.join(path.resolve(out), plan.production, plan.edition.id);
+  mkdir(dest);
+  const dir = fs.mkdtempSync(path.join(dest, 'thumbnail-'));
+  const capture = await openCapture(plan, toolchain(false));
+  try {
+    return await thumbnailOf(capture, plan, path.join(dir, 'thumbnail.jpg'), dir);
+  } finally {
+    await capture.close();
   }
 }
 
@@ -147,7 +174,8 @@ export async function produce(
     const pictureKey = pictureInputs.digest('hex');
     const inputs = createHash('sha256')
       .update(pictureKey)
-      .update(JSON.stringify([plan.production, edition, profile, settings, chain.versions]));
+      // How a delivery is published (the edition's youtube block, the policy's youtube settings) changes none of its files, so it is not part of it.
+      .update(JSON.stringify([plan.production, { ...edition, youtube: null }, profile, { ...settings, youtube: null }, chain.versions]));
     for (const file of mediaCode) inputs.update(fs.readFileSync(path.join(here, file)));
     if (mix.audio) inputs.update(await fileHash(mix.audio));
     inputs.update(mix.subtitles);
@@ -198,12 +226,14 @@ export async function produce(
     } finally {
       fs.closeSync(fd);
     }
+    const still = plan.thumbnail ? await thumbnailOf(capture, plan, path.join(scratch, 'thumbnail.jpg'), scratch) : null;
     await capture.close();
     capture = null;
     stage = fs.mkdtempSync(path.join(deliveryRoot, '.delivery-'));
+    if (still) fs.copyFileSync(still, path.join(stage, 'thumbnail.jpg'));
     const movie = path.join(stage, edition.id + '.' + profile.container);
     const chapters = packageMovie({ out: movie, elementary, mix, scene, profile, layer, work: scratch });
-    verifyMovie(movie, profile, frames, mix.audio, chapters);
+    verifyMovie(movie, profile, frames, mix.audio, chapters.length);
     if (mix.subtitles) fs.writeFileSync(path.join(stage, edition.id + '.srt'), mix.subtitles);
     contactSheet(movie, path.join(stage, 'shots.jpg'), scene, mix, profile, scratch);
     const files = [];
@@ -255,7 +285,9 @@ async function main() {
       out: { type: 'string' },
       work: { type: 'string' },
       retake: { type: 'string' },
-      spoken: { type: 'boolean' }
+      spoken: { type: 'boolean' },
+      'dry-run': { type: 'boolean' },
+      privacy: { type: 'string' }
     }
   });
   const [command, input] = positionals;
@@ -267,13 +299,50 @@ async function main() {
     const dir = path.resolve(input);
     const receipt = await validatedDelivery(dir, json(path.join(dir, 'receipt.json')).inputDigest);
     const movie = path.join(dir, receipt.edition + '.' + receipt.profile.container);
-    verifyMovie(movie, receipt.profile, receipt.frames, receipt.audio, receipt.chapters);
+    verifyMovie(movie, receipt.profile, receipt.frames, receipt.audio, receipt.chapters.length);
     console.log(dir);
     return;
   }
-  if (!['render', 'check', 'scout'].includes(command) || !input || positionals.length !== 2)
+  if (command === 'youtube-sign-in' && positionals.length === 1) {
+    console.log('Signed in; the session is kept at ' + (await signIn()));
+    return;
+  }
+  // A verified delivery to YouTube: what it sends is built and checked first; --dry-run prints it and sends nothing.
+  if (command === 'publish' && positionals.length === 2) {
+    const dir = path.resolve(input);
+    const receipt = await validatedDelivery(dir, json(path.join(dir, 'receipt.json')).inputDigest);
+    if (values.privacy !== undefined && !['private', 'unlisted', 'public'].includes(values.privacy))
+      throw new Error('Use --privacy private, unlisted or public.');
+    const production = readProduction(receipt.production),
+      edition = production.editions.find((e) => e.id === receipt.edition);
+    if (!edition) throw new Error('The production no longer has edition ' + receipt.edition + '.');
+    const scene = loadLayer().scenes[production.scene];
+    const plan = publicationOf({ dir, receipt, edition, scene, privacy: values.privacy });
+    if (values['dry-run']) {
+      const size = (file) => (file ? path.basename(file) + ' (' + (fs.statSync(file).size / 1e6).toFixed(1) + ' MB)' : 'none');
+      console.log(
+        JSON.stringify(
+          {
+            movie: size(plan.movie),
+            thumbnail: size(plan.thumbnail),
+            captions: size(plan.captions),
+            privacy: plan.asked,
+            record: path.relative(ROOT, plan.record),
+            published: fs.existsSync(plan.record) ? checked('publication', json(plan.record), plan.record).url : false,
+            resource: plan.resource
+          },
+          null,
+          2
+        )
+      );
+      return;
+    }
+    console.log((await publish(plan, { production: receipt.production, edition: receipt.edition })).url);
+    return;
+  }
+  if (!['render', 'check', 'scout', 'thumbnail'].includes(command) || !input || positionals.length !== 2)
     throw new Error(
-      'Usage: produce.mjs check|render|scout <production-id|file.json> [--edition id] [--out dir] [--work dir] [--retake from,to], or verify <delivery-dir> or doctor [--spoken]'
+      'Usage: produce.mjs check|render|scout|thumbnail <production-id|file.json> [--edition id] [--out dir] [--work dir] [--retake from,to], or verify|publish <delivery-dir> [--dry-run] [--privacy p], youtube-sign-in, or doctor [--spoken]'
     );
   const production = readProduction(input),
     layer = loadLayer();
@@ -290,6 +359,10 @@ async function main() {
     if (from < 0 || to <= from || plans.some((p) => !p.ranges.some((r) => from < r.to && to > r.from)))
       throw new Error('Retake must intersect each selected edition.');
     retake = { from, to };
+  }
+  if (command === 'thumbnail') {
+    for (const p of plans) console.log(await thumbnail(p, values.out));
+    return;
   }
   if (command === 'scout') {
     const times = (values.at ?? []).map((t) => (t.trim() ? Number(t) : NaN));

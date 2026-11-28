@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/youtube-client/v1.json",
+  "title": "The owner's OAuth client for the YouTube publisher",
+  "description": "The Desktop app client the owner downloads from Google Cloud (APIs & Services, Credentials) and keeps at the policy's youtube.client path, outside the repository. The publisher validates it before it reads a member. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": [
+    "installed"
+  ],
+  "properties": {
+    "installed": {
+      "type": "object",
+      "required": [
+        "client_id",
+        "client_secret"
+      ],
+      "properties": {
+        "client_id": {
+          "type": "string",
+          "pattern": "\\.apps\\.googleusercontent\\.com$"
+        },
+        "client_secret": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

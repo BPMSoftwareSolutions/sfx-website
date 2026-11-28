@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/youtube-caption/v1.json",
+  "title": "YouTube's answer: a caption track",
+  "description": "The caption resource YouTube answers when the publisher adds the delivery's SRT track (captions.insert): its id and the language it was filed under. Validated before a member is read. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": [
+    "kind",
+    "id",
+    "snippet"
+  ],
+  "properties": {
+    "kind": {
+      "const": "youtube#caption"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "snippet": {
+      "type": "object",
+      "required": [
+        "language"
+      ],
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

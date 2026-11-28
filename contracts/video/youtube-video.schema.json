@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/video/youtube-video/v1.json",
+  "title": "YouTube's answer: an uploaded video",
+  "description": "The video resource YouTube answers when a resumable upload completes (videos.insert): its id, the channel it went to and the visibility YouTube gave it, which may be private whatever was asked while the API project is unaudited. Validated before a member is read. Strict on what is read, tolerant of the rest.",
+  "type": "object",
+  "required": [
+    "kind",
+    "id",
+    "snippet",
+    "status"
+  ],
+  "properties": {
+    "kind": {
+      "const": "youtube#video"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{6,}$"
+    },
+    "snippet": {
+      "type": "object",
+      "required": [
+        "channelId",
+        "title"
+      ],
+      "properties": {
+        "channelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "uploadStatus",
+        "privacyStatus"
+      ],
+      "properties": {
+        "uploadStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "privacyStatus": {
+          "enum": [
+            "private",
+            "unlisted",
+            "public"
+          ]
+        }
+      }
+    }
+  }
+}

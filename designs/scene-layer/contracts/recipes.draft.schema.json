@@ -1,0 +1,471 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Object recipes",
+  "description": "A file of object types written as their recipes (data/objects/<name>.json whose $schema names this contract), put together when the layer loads (scripts/recipes.mjs, scripts/layer.mjs) into types of the objects contract and held to it and to the rig rules like every type; nothing is written for them. A recipe says as data what a maker's generator used to compute: named values and formulas, copies of parts for each value (fins all round a frame, a row of bolts), pieces written once with parameters and used by name from any recipe file (a roller belt, a suitcase, a monitor), parts moved as a group (written from a point, turned about an axis, two axes swapped, each repeat laid out), bars from point to point and through points along arcs (a sling, a chain's links), parts laid along a curved path and the ways along it (a winding belt), an action's keys as a table, and dresses: rules that give each part the finish of its colour. So a new object, however many parts it computes, is a file of data and no code (the owner, 2026-11-28: “The foundational invariants need to be driven by JSON contract/schemas so that new objects, scenes, videos, and content doesn't require bespoke code implementation.”). A value is a number, \"=<formula>\" (the workspace layer's arithmetic over names in braces, src/lib/workspace/math.js, with {pi}), \"@name\" (a value in scope, whole), or \"~words {name}\" (words with values set in); a member of a named value is named after it ({run-top}; x, y and z for a list's first three: {ball-y}); a member whose value is null is left out. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema"],
+  "anyOf": [{ "required": ["types"] }, { "required": ["pieces"] }, { "required": ["dresses"] }],
+  "properties": {
+    "$schema": { "const": "../../contracts/recipes.draft.schema.json" },
+    "about": { "type": "string", "minLength": 3, "maxLength": 600, "description": "What the file's objects are, in plain words, and where they were drawn from. Absent: nothing said." },
+    "precision": { "$ref": "#/$defs/precision" },
+    "let": { "$ref": "#/$defs/lets", "description": "Values every type of the file names (colours, dimensions, points), in order." },
+    "pieces": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/pieceDef" },
+      "description": "Pieces any recipe file can use by name, each named once across the files. Absent: none."
+    },
+    "dresses": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/dressDef" },
+      "description": "Sets of rules that dress parts in the finishes of their colours, used by name from any recipe file, each named once across them. Absent: none."
+    },
+    "types": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "objects-draft#/$defs/name" },
+      "additionalProperties": { "oneOf": [{ "$ref": "#/$defs/type" }, { "$ref": "#/$defs/pieceUse" }] },
+      "description": "The object types it writes, by id: each a type's recipe, or a piece that is a whole type, its parameters given."
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+    "formula": { "type": "string", "pattern": "^=.+", "description": "\"=\" and the workspace layer's arithmetic over names in braces ({r} + 0.025, sqrt, min, max, round, abs, if, comparisons and and/or/not); {pi} is π." },
+    "ref": { "type": "string", "pattern": "^@[a-z][a-z0-9-]*$", "description": "A value named in scope, whole (a point, a colour, a list of parts), or a member of one named after it (@ball-y)." },
+    "words": { "type": "string", "minLength": 1, "maxLength": 600, "description": "Words; \"~\" first sets the named values in braces into them (\"~Glowing liquid {n}\")." },
+    "num": { "oneOf": [{ "type": "number" }, { "$ref": "#/$defs/formula" }, { "$ref": "#/$defs/ref" }] },
+    "vec3": { "oneOf": [{ "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/$defs/num" } }, { "$ref": "#/$defs/ref" }, { "$ref": "#/$defs/point" }] },
+    "vec2": { "oneOf": [{ "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/num" } }, { "$ref": "#/$defs/ref" }] },
+    "color": { "oneOf": [{ "$ref": "objects#/$defs/partColor" }, { "$ref": "#/$defs/ref" }] },
+    "idOrRef": { "oneOf": [{ "$ref": "#/$defs/name" }, { "$ref": "#/$defs/ref" }, { "type": "string", "pattern": "^~" }] },
+    "value": {
+      "description": "Any value a recipe names: a number, a formula, a named value, words, a colour, a point, a list, or an object of these.",
+      "oneOf": [
+        { "type": ["number", "boolean", "null"] },
+        { "type": "string", "maxLength": 600 },
+        { "type": "array" },
+        { "$ref": "#/$defs/point" },
+        { "$ref": "#/$defs/pieceUse" },
+        { "type": "object", "not": { "anyOf": [{ "required": ["point"] }, { "required": ["piece"] }] } }
+      ]
+    },
+    "lets": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/value" },
+      "description": "Named values, worked out in order, each able to name those before it."
+    },
+    "precision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "at": { "$ref": "#/$defs/places" },
+        "size": { "$ref": "#/$defs/places" },
+        "rotate": { "$ref": "#/$defs/places" },
+        "step": { "$ref": "#/$defs/places" }
+      },
+      "description": "How many decimal places each kind of number a part is written with keeps, once worked out and again each time a move moves it: where it stands, its size, its turns and its repeat's step. A kind not named keeps every place it computes. Absent: every number as computed."
+    },
+    "places": { "type": "integer", "minimum": 0, "maximum": 8 },
+    "turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["axis"],
+      "oneOf": [{ "required": ["deg"] }, { "required": ["rad"] }],
+      "properties": {
+        "axis": { "enum": ["x", "y", "z"] },
+        "deg": { "$ref": "#/$defs/num", "description": "How far, in degrees." },
+        "rad": { "$ref": "#/$defs/num", "description": "How far, in radians." },
+        "about": { "$ref": "#/$defs/vec3", "description": "The point the axis runs through. Absent: the point the parts are written from (the move's offset, else the foot)." }
+      },
+      "description": "A turn about an axis, by the right hand: it adds its angle to a part's own turn about that axis, which is exact for a turn about z, for one about y where the part turns about no z, and for one about x where the part turns about nothing else."
+    },
+    "turns": { "oneOf": [{ "$ref": "#/$defs/turn" }, { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/turn" } }, { "$ref": "#/$defs/ref" }] },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["point"],
+      "properties": {
+        "point": { "$ref": "#/$defs/vec3", "description": "The point, written from the offset." },
+        "offset": { "$ref": "#/$defs/vec3", "description": "The point it is written from. Absent: the foot." },
+        "turn": { "$ref": "#/$defs/turns", "description": "Turns about that point, in order. Absent: none." },
+        "round": { "$ref": "#/$defs/places", "description": "The places it keeps. Absent: every place." }
+      },
+      "description": "A point written from another and turned with it (a tilted tablet's hinge, a finger's tip): its x, y and z."
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mesh", "at", "size"],
+      "properties": {
+        "mesh": { "oneOf": [{ "$ref": "objects-draft#/$defs/part/properties/mesh" }, { "$ref": "#/$defs/ref" }] },
+        "at": { "$ref": "#/$defs/vec3" },
+        "size": { "$ref": "#/$defs/vec3" },
+        "color": { "$ref": "#/$defs/color" },
+        "solid": { "$ref": "#/$defs/idOrRef" },
+        "bodies": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "drawing": { "type": "string" },
+        "reveal": { "$ref": "#/$defs/value" },
+        "words": { "$ref": "#/$defs/value" },
+        "rotate": { "$ref": "#/$defs/vec3" },
+        "glow": { "$ref": "#/$defs/num" },
+        "finish": { "oneOf": [{ "$ref": "objects-draft#/$defs/part/properties/finish" }, { "$ref": "#/$defs/ref" }] },
+        "taper": { "$ref": "#/$defs/num" },
+        "apex": { "$ref": "#/$defs/num" },
+        "repeat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "step"],
+          "properties": { "count": { "$ref": "#/$defs/num" }, "step": { "$ref": "#/$defs/vec3" } }
+        }
+      },
+      "description": "A part of the objects grammar (contracts/objects.draft.schema.json part), any value of it a formula or a named value."
+    },
+    "partItem": {
+      "description": "An item of a list of parts: a part, or a node that stands for parts of its own.",
+      "oneOf": [
+        { "$ref": "#/$defs/part" },
+        { "$ref": "#/$defs/each" },
+        { "$ref": "#/$defs/when" },
+        { "$ref": "#/$defs/pieceUse" },
+        { "$ref": "#/$defs/move" },
+        { "$ref": "#/$defs/rod" },
+        { "$ref": "#/$defs/rods" },
+        { "$ref": "#/$defs/along" },
+        { "$ref": "#/$defs/ref" }
+      ]
+    },
+    "parts": { "oneOf": [{ "type": "array", "items": { "$ref": "#/$defs/partItem" } }, { "$ref": "#/$defs/ref" }] },
+    "copiesOf": {
+      "description": "The values a copy is made for: a list (or a named one), { in, index } (a list, and the name each copy's index is given), { count } (0 up to it), or { from, to, step } (from, stepping on while it has not passed to; step absent: 1). Several names: a copy for every combination, the first named outermost. A list of objects: one copy each, its members named.",
+      "oneOf": [
+        {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": {
+            "oneOf": [
+              { "type": "array" },
+              { "$ref": "#/$defs/ref" },
+              { "type": "object", "additionalProperties": false, "required": ["in"], "properties": { "in": { "oneOf": [{ "type": "array" }, { "$ref": "#/$defs/ref" }] }, "index": { "$ref": "#/$defs/name" } } },
+              { "type": "object", "additionalProperties": false, "required": ["count"], "properties": { "count": { "$ref": "#/$defs/num" } } },
+              { "type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": { "from": { "$ref": "#/$defs/num" }, "to": { "$ref": "#/$defs/num" }, "step": { "$ref": "#/$defs/num" } } }
+            ]
+          }
+        },
+        { "type": "array", "items": { "type": "object" } }
+      ]
+    },
+    "each": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["each", "do"],
+      "properties": {
+        "each": { "$ref": "#/$defs/copiesOf" },
+        "let": { "$ref": "#/$defs/lets", "description": "Values each copy works out, from its own." },
+        "when": { "$ref": "#/$defs/formula", "description": "Only the copies it holds for. Absent: every copy." },
+        "do": { "type": "array", "description": "What each copy is: items of the list it stands in." }
+      },
+      "description": "A copy of `do` for each value."
+    },
+    "when": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["when", "do"],
+      "properties": {
+        "when": { "$ref": "#/$defs/formula" },
+        "do": { "type": "array" },
+        "else": { "type": "array" }
+      },
+      "description": "`do` where the formula holds, else `else` (absent: nothing)."
+    },
+    "pieceUse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["piece"],
+      "properties": {
+        "piece": { "$ref": "#/$defs/name" },
+        "with": { "$ref": "#/$defs/lets", "description": "Its parameters, by the names it takes, worked out where it is used. Absent: its defaults." }
+      },
+      "description": "A piece, by name, its parameters given: in a list, what it is laid out in its place (its items, when it is a list)."
+    },
+    "pieceDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["says", "is"],
+      "properties": {
+        "says": { "type": "string", "minLength": 3, "maxLength": 200, "description": "What it is, in plain words, and what its parameters mean." },
+        "takes": { "$ref": "#/$defs/lets", "description": "The parameters it takes, each with its default (which may name the ones before it). Absent: none." },
+        "let": { "$ref": "#/$defs/lets", "description": "Values it works out from its parameters. Absent: none." },
+        "is": { "description": "What it is: a list of parts, joints or faces, or a whole type, named by its parameters and values alone." }
+      },
+      "description": "A piece written once and used by name."
+    },
+    "move": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["do"],
+      "anyOf": [{ "required": ["expand"] }, { "required": ["swap"] }, { "required": ["offset"] }, { "required": ["turn"] }],
+      "properties": {
+        "expand": { "const": true, "description": "Each repeat laid out first as parts of its own." },
+        "swap": { "enum": ["xy", "xz", "yz"], "description": "Two axes swapped in where each part stands, its size, its turns and its repeat (a belt along x laid along z)." },
+        "offset": { "$ref": "#/$defs/vec3", "description": "The point the parts are written from." },
+        "turn": { "$ref": "#/$defs/turns", "description": "Turns, in order: each about the point it names, or, when none names one, about the point the parts are written from." },
+        "orient": { "const": false, "description": "The parts keep their own turns: only where they stand is turned (bolts set round a flange, beads round a ring). Absent: they turn with the move." },
+        "do": { "$ref": "#/$defs/parts" }
+      },
+      "description": "Parts moved as a group, in this order: laid out, swapped, written from a point, turned; each number kept to the file's precision again."
+    },
+    "barSize": {
+      "type": "object",
+      "properties": {
+        "mesh": { "enum": ["cylinder", "box"], "description": "A round bar, or a flat one. Absent: round." },
+        "radius": { "$ref": "#/$defs/num", "description": "A round bar's radius." },
+        "width": { "$ref": "#/$defs/num", "description": "A flat bar's width, along x before it is turned." },
+        "depth": { "$ref": "#/$defs/num", "description": "A flat bar's depth, along z before it is turned." }
+      }
+    },
+    "rod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rod"],
+      "properties": {
+        "rod": {
+          "allOf": [{ "$ref": "#/$defs/barSize" }],
+          "type": "object",
+          "required": ["from", "to"],
+          "properties": { "from": { "$ref": "#/$defs/vec3" }, "to": { "$ref": "#/$defs/vec3" }, "mesh": true, "radius": true, "width": true, "depth": true },
+          "additionalProperties": false
+        },
+        "color": { "$ref": "#/$defs/color" },
+        "finish": { "$ref": "#/$defs/part/properties/finish" },
+        "glow": { "$ref": "#/$defs/num" }
+      },
+      "description": "A bar from one point to another, turned so it runs along them (a sling, a rope fall, a kickstand's leg)."
+    },
+    "rods": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rods"],
+      "properties": {
+        "rods": {
+          "allOf": [{ "$ref": "#/$defs/barSize" }],
+          "type": "object",
+          "required": ["through"],
+          "properties": {
+            "through": { "type": "array", "minItems": 2, "items": { "oneOf": [{ "$ref": "#/$defs/vec3" }, { "$ref": "#/$defs/arc" }, { "$ref": "#/$defs/each" }] } },
+            "closed": { "type": "boolean", "description": "Back from the last point to the first. Absent: open." },
+            "mesh": true, "radius": true, "width": true, "depth": true
+          },
+          "additionalProperties": false
+        },
+        "color": { "$ref": "#/$defs/color" },
+        "finish": { "$ref": "#/$defs/part/properties/finish" },
+        "glow": { "$ref": "#/$defs/num" }
+      },
+      "description": "Bars through points in turn (a chain's link, a bent rail)."
+    },
+    "arc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["arc"],
+      "properties": {
+        "arc": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["at", "radius", "plane", "from", "to", "segments"],
+          "properties": {
+            "at": { "$ref": "#/$defs/vec3", "description": "Its centre." },
+            "radius": { "$ref": "#/$defs/num" },
+            "plane": { "enum": ["xy", "yx", "xz", "zx", "yz", "zy"], "description": "The plane it lies in: the cosine along its first axis, the sine along its second." },
+            "from": { "$ref": "#/$defs/num", "description": "Its first angle, in degrees." },
+            "to": { "$ref": "#/$defs/num", "description": "Its last angle, in degrees." },
+            "segments": { "$ref": "#/$defs/num", "description": "How many stretches it is drawn in: one point more." }
+          }
+        }
+      },
+      "description": "Points along an arc, in a list of points."
+    },
+    "path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["through", "curve", "step"],
+      "properties": {
+        "through": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/vec2" }, "description": "The points it passes, x across and z toward the viewer, first to last." },
+        "curve": { "const": "catmull-rom" },
+        "samples": { "$ref": "#/$defs/num", "description": "How finely each stretch between two points is followed. Absent: 40." },
+        "step": { "$ref": "#/$defs/num", "description": "How far apart its samples stand along it, in metres; it keeps a sample at each point it passes too." }
+      },
+      "description": "A curve through points on the floor, sampled along its length (a winding belt's centreline)."
+    },
+    "along": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["along", "do"],
+      "properties": {
+        "along": { "$ref": "#/$defs/name", "description": "The type's path." },
+        "skip": { "$ref": "#/$defs/formula", "description": "The stretches left bare, by {i} (the stretch's number) and {len} (its length). Absent: none." },
+        "do": { "$ref": "#/$defs/parts", "description": "The parts each stretch has, written in its frame (x along it, y up, z across), {i} and {len} named." }
+      },
+      "description": "Parts laid along each stretch of a path, turned to run with it."
+    },
+    "way": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["way", "id", "label"],
+      "properties": {
+        "way": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "from", "to", "y"],
+          "properties": {
+            "path": { "$ref": "#/$defs/name" },
+            "from": { "oneOf": [{ "const": "start" }, { "type": "integer", "minimum": 0 }], "description": "Where it starts: the path's start, or a point it passes, by its index." },
+            "to": { "oneOf": [{ "const": "end" }, { "type": "integer", "minimum": 0 }], "description": "Where it ends: the path's end, or a point it passes, by its index." },
+            "every": { "$ref": "#/$defs/num", "description": "A point of the way every so many samples, and both ends. Absent: every sample." },
+            "y": { "$ref": "#/$defs/num", "description": "Its height." }
+          }
+        },
+        "id": { "$ref": "#/$defs/idOrRef" },
+        "label": { "$ref": "#/$defs/words" }
+      },
+      "description": "A way (objects contract way) along a path, between two of its points."
+    },
+    "joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "type", "min", "max", "home", "parts"],
+      "properties": {
+        "id": { "$ref": "#/$defs/idOrRef" },
+        "label": { "$ref": "#/$defs/words" },
+        "parent": { "oneOf": [{ "$ref": "#/$defs/idOrRef" }, { "type": "null" }] },
+        "type": { "enum": ["revolute", "prismatic", "scale", "light"] },
+        "axis": { "enum": ["x", "y", "z", "-x", "-y", "-z"] },
+        "at": { "$ref": "#/$defs/vec3" },
+        "min": { "$ref": "#/$defs/num" },
+        "max": { "$ref": "#/$defs/num" },
+        "home": { "$ref": "#/$defs/num" },
+        "parts": { "$ref": "#/$defs/parts" }
+      },
+      "description": "A joint of the objects grammar, its values formulas or named values, its parts a list of parts."
+    },
+    "face": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "at", "size"],
+      "properties": {
+        "id": { "$ref": "#/$defs/idOrRef" },
+        "at": { "$ref": "#/$defs/vec3" },
+        "size": { "oneOf": [{ "$ref": "#/$defs/vec2" }] },
+        "rotate": { "$ref": "#/$defs/vec3" },
+        "joint": { "oneOf": [{ "$ref": "#/$defs/idOrRef" }, { "type": "null" }] },
+        "density": { "$ref": "#/$defs/num" },
+        "artwork": { "oneOf": [{ "$ref": "#/$defs/idOrRef" }, { "type": "null" }] }
+      },
+      "description": "A face of the objects grammar, its values formulas or named values."
+    },
+    "keyTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["joints", "rows"],
+      "properties": {
+        "joints": { "oneOf": [{ "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/idOrRef" } }, { "$ref": "#/$defs/ref" }] },
+        "rows": { "oneOf": [{ "type": "array", "minItems": 2, "items": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/num" } } }, { "$ref": "#/$defs/ref" }] }
+      },
+      "description": "An action's keys as a table: the joints it moves, then one row a moment, its at and a value for each joint in turn."
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "seconds", "keys"],
+      "properties": {
+        "label": { "$ref": "#/$defs/words" },
+        "seconds": { "$ref": "#/$defs/num" },
+        "ease": { "const": "smooth" },
+        "keys": { "oneOf": [{ "$ref": "#/$defs/keyTable" }, { "type": "array", "minItems": 2 }, { "$ref": "#/$defs/ref" }] }
+      }
+    },
+    "dressUse": {
+      "oneOf": [
+        { "$ref": "#/$defs/name" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "as": { "$ref": "#/$defs/name", "description": "The dress whose rules follow the type's own. Absent: the type's own alone." },
+            "lit": { "type": "array", "items": { "$ref": "#/$defs/name" }, "description": "Joints whose parts keep their light, besides the light joints." },
+            "rules": { "type": "array", "items": { "$ref": "#/$defs/dressRule" }, "description": "The type's own rules, met first." }
+          }
+        }
+      ],
+      "description": "How the type's parts are dressed: a dress by name, or the type's own rules first and then a dress's."
+    },
+    "dressDef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rules"],
+      "properties": {
+        "says": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/dressRule" } }
+      },
+      "description": "Rules that dress a type's parts: a part that names its own finish (or is a solid or a drawing) keeps it, and so does every part of a light joint or of a joint the type names lit; any other part takes the first rule it meets."
+    },
+    "dressRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [{ "required": ["keep"] }, { "required": ["finish"] }],
+      "properties": {
+        "when": { "$ref": "#/$defs/formula", "description": "The parts it is for, by {mesh}, {color} (the part's tone, or mix), {glow} (0 when it has none), {size-x}, {size-y}, {size-z} and {size-max}. Absent: every part." },
+        "keep": { "const": true, "description": "The part stays as it is (a small lamp keeps its glow)." },
+        "finish": {
+          "oneOf": [
+            { "$ref": "objects-draft#/$defs/part/properties/finish" },
+            {
+              "type": "object",
+              "propertyNames": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "additionalProperties": { "$ref": "objects-draft#/$defs/part/properties/finish" },
+              "description": "A finish by the part's colour: its tone's, \"mix\" for a mix, \"else\" for any other."
+            }
+          ],
+          "description": "The finish it gives, and the part no longer glows."
+        }
+      }
+    },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "meaning", "labelHeight", "parts", "rig"],
+      "properties": {
+        "let": { "$ref": "#/$defs/lets", "description": "Values the type works out, in order." },
+        "paths": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/name" },
+          "additionalProperties": { "$ref": "#/$defs/path" },
+          "description": "Curves its parts are laid along and its ways follow. Absent: none."
+        },
+        "dress": { "$ref": "#/$defs/dressUse" },
+        "family": { "type": "string" },
+        "label": { "$ref": "#/$defs/words" },
+        "meaning": { "$ref": "#/$defs/words" },
+        "labelHeight": { "$ref": "#/$defs/num" },
+        "parts": { "$ref": "#/$defs/parts" },
+        "rig": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["joints", "actions"],
+          "properties": {
+            "joints": { "oneOf": [{ "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/joint" }, { "$ref": "#/$defs/each" }, { "$ref": "#/$defs/when" }, { "$ref": "#/$defs/pieceUse" }, { "$ref": "#/$defs/ref" }] } }, { "$ref": "#/$defs/ref" }] },
+            "actions": { "type": "object", "propertyNames": { "$ref": "#/$defs/name" }, "additionalProperties": { "$ref": "#/$defs/action" } }
+          }
+        },
+        "faces": { "oneOf": [{ "type": "array", "items": { "oneOf": [{ "$ref": "#/$defs/face" }, { "$ref": "#/$defs/each" }, { "$ref": "#/$defs/when" }, { "$ref": "#/$defs/pieceUse" }, { "$ref": "#/$defs/ref" }] } }, { "$ref": "#/$defs/ref" }] },
+        "surface": { "const": true },
+        "ways": { "type": "array", "items": { "oneOf": [{ "$ref": "objects-draft#/$defs/way" }, { "$ref": "#/$defs/way" }, { "$ref": "#/$defs/each" }] } }
+      },
+      "description": "An object type's recipe: the objects contract's type, its lists able to hold nodes and its values formulas, with its own values, paths and dress."
+    }
+  }
+}

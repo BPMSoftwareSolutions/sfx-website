@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "delayed-bag",
+  "scene": "delayed-bag-world",
+  "editions": [
+    {
+      "id": "full-film",
+      "profile": "youtube-1440p",
+      "captions": "srt",
+      "narration": {
+        "mode": "spoken"
+      }
+    }
+  ]
+}

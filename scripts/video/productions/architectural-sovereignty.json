@@ -4,6 +4,17 @@
     {
       "id": "full-film", "profile": "youtube-1440p", "narration": { "mode": "spoken" }, "captions": "srt",
       "titleCard": { "title": "Architectural Sovereignty", "subtitle": "for the agentic enterprise", "start": 0.3, "fadeIn": 1, "hold": 1.8, "fadeOut": 0.9 },
+      "thumbnail": { "at": 2.5, "title": "Architectural Sovereignty", "subtitle": "for the agentic enterprise" },
+      "youtube": {
+        "title": "Architectural Sovereignty for the Agentic Enterprise",
+        "description": [
+          "The implementation you depend on today may not be the one you can depend on tomorrow. The durable thing cannot safely be whatever implementation exists today. It is the capability's meaning, held in one place.",
+          "Replaceable providers serve it. Governed execution admits each effect. Projection carries it anywhere.",
+          "Own the capability meaning. Swap providers without losing continuity. Reveal, govern, and project execution anywhere."
+        ],
+        "tags": ["SideFX", "architectural sovereignty", "agentic enterprise", "AI governance", "capability estate", "governed execution", "physical AI", "AI providers"],
+        "category": "28", "language": "en", "privacy": "private", "madeForKids": false, "captionTrack": "Narration"
+      },
       "shots": [
         { "start": 0, "seconds": 4, "shot": ["service-module-1", "power-module-8", "lab-module-8", "lab-module-2", "solar-wing-2", "solar-wing-5", "solar-wing-6"], "view": "station", "zoom": 0.72, "endZoom": 0.84, "orbit": 2 },
         { "start": 4, "seconds": 2.45, "shot": ["coding"], "view": "bulkhead", "zoom": 1.04 },
