@@ -1,0 +1,43 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "mw-draft-testbay",
+  "title": "Great Lakes Motorworks: the test bay, in 3D (draft)",
+  "about": "The test bay's objects: the motor test cell lights up and runs its motor, the test console starts and stops, the inspection tag on the raw frame castings turns green, the caged lantern flickers on.",
+  "source": {
+    "description": "The objects of the illustration Night Shift at Great Lakes Motorworks, each drawn after its cut-out (test-cell-motor, test-console, motor-frame-castings)."
+  },
+  "objects": ["studio-floor", "mw-test-cell", "mw-test-console", "mw-frame-castings", "mw-wall-lantern"],
+  "lighting": {
+    "direction": [-2, 1.6, 1.6],
+    "ambient": 0.36,
+    "diffuse": 0.72,
+    "exposure": 1.22,
+    "shadow": { "size": 1024, "softness": 0, "bias": 0.0008, "strength": 0.7 },
+    "fill": { "direction": [0.4, 0.45, 1], "color": "#e2e9f1", "intensity": 1.15 }
+  },
+  "background": "#030409",
+  "views": [
+    { "id": "front", "tilt": 70, "azimuth": -24 },
+    { "id": "side", "tilt": 60, "azimuth": 35 },
+    { "id": "back", "tilt": 65, "azimuth": 150 }
+  ],
+  "things": [
+    { "id": "floor", "object": "studio-floor", "at": [0, 0, 0], "ground": true },
+    { "id": "cell", "object": "mw-test-cell", "at": [0, 0, 0], "label": "Motor test cell" },
+    { "id": "console", "object": "mw-test-console", "at": [2.4, 0, 0.8], "label": "Test console", "facing": -20 },
+    { "id": "castings", "object": "mw-frame-castings", "at": [-3.2, 0, 0.6], "label": "Raw motor frame castings", "facing": 20 },
+    { "id": "lantern", "object": "mw-wall-lantern", "at": [-1.2, 1.4, -2.2], "label": "Caged wall lantern" }
+  ],
+  "time": { "seconds": 24, "loop": true, "autoplay": true },
+  "tracks": [
+    { "shot": ["cell"], "view": "front", "start": 0, "fixed": true, "seconds": 7, "glide": 1.2, "orbit": 4 },
+    { "shot": ["console"], "view": "front", "start": 7, "fixed": true, "seconds": 7, "glide": 1.2, "zoom": 0.6, "orbit": 3 },
+    { "shot": ["castings"], "view": "front", "start": 14, "fixed": true, "seconds": 5, "glide": 1.2, "zoom": 0.7, "orbit": 3 },
+    { "shot": ["lantern"], "view": "front", "start": 19, "fixed": true, "seconds": 5, "glide": 1.2, "zoom": 0.3, "orbit": 2 },
+    { "act": "cell", "action": "run", "start": 0.2, "repeat": "loop" },
+    { "act": "console", "action": "run", "start": 7.2, "repeat": "loop" },
+    { "act": "castings", "action": "run", "start": 14.2, "repeat": "loop" },
+    { "act": "lantern", "action": "run", "start": 19.2, "repeat": "loop" }
+  ],
+  "camera": { "view": "front", "frame": ["cell"] }
+}

@@ -4,35 +4,98 @@
   "title": "The series' film language: each strategy, what it does, when to use it, how it is declared, and its example stills (DRAFT)",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "sections"],
+  "required": [
+    "$schema",
+    "sections"
+  ],
   "properties": {
-    "$schema": { "const": "../contracts/language.draft.schema.json" },
+    "$schema": {
+      "const": "../contracts/language.draft.schema.json"
+    },
     "sections": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "lead", "strategies"],
+        "required": [
+          "id",
+          "title",
+          "lead",
+          "strategies"
+        ],
         "properties": {
-          "id": { "$ref": "#/$defs/id" },
-          "title": { "type": "string", "minLength": 1, "maxLength": 60 },
-          "lead": { "type": "string", "minLength": 1 },
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "lead": {
+            "type": "string",
+            "minLength": 1
+          },
           "strategies": {
             "type": "array",
             "minItems": 1,
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["id", "name", "does", "use", "declare", "status", "stills"],
+              "required": [
+                "id",
+                "name",
+                "does",
+                "use",
+                "declare",
+                "status",
+                "stills"
+              ],
               "properties": {
-                "id": { "$ref": "#/$defs/id" },
-                "name": { "type": "string", "minLength": 1, "maxLength": 60 },
-                "does": { "type": "string", "minLength": 1, "description": "What it does to the audience." },
-                "use": { "type": "string", "minLength": 1, "description": "When the films use it." },
-                "declare": { "type": "string", "minLength": 1, "description": "How a beat or a scene declares it, in today's members or the member the build adds." },
-                "status": { "enum": ["engine", "build"], "description": "engine: the producer does it today. build: the build adds it (the design draws what should be)." },
-                "stills": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "Its example images, in order (data/stills.json ids)." }
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "does": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What it does to the audience."
+                },
+                "use": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "When the films use it."
+                },
+                "declare": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "How a beat or a scene declares it, in today's members or the member the build adds."
+                },
+                "status": {
+                  "enum": [
+                    "engine",
+                    "build"
+                  ],
+                  "description": "engine: the producer does it today. build: the build adds it (the design draws what should be)."
+                },
+                "stills": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "description": "Its example images, in order (data/stills.json ids)."
+                },
+                "perSeries": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "The most beats in the whole series that may use it, so it stays an event (the dolly zoom: once)."
+                }
               }
             }
           }
@@ -40,5 +103,10 @@
       }
     }
   },
-  "$defs": { "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" } }
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    }
+  }
 }

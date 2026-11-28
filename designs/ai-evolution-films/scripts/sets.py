@@ -11,8 +11,9 @@
 #
 # Usage (Blender 4.5 LTS; scripts/stills.mjs writes the job and runs this):
 #   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P designs/ai-evolution-films/scripts/sets.py -- <job.json>
-# A job: {"set", "variant": {...}, "camera": {"at": [x,y,z], "look": [x,y,z], "lens": mm, "fstop": n | null, "focus": [x,y,z]},
-#         "render": {"width", "height", "samples"}, "out": "<abs path>.png"}
+# A job builds one set in one variant once and shoots every camera given:
+#   {"set", "variant": {...}, "render": {"samples", "volumeStep"},
+#    "shots": [{"camera": {"at": [x,y,z], "look": [x,y,z], "lens": mm, "fstop": n (absent: all sharp), "focus": [x,y,z]}, "width", "height", "out": "<abs>.png"}]}
 # compute-hall variant: {"overhead": 0..1 (aisle fixtures), "rows": n (fixture rows lit from the near end, absent: all), "haze": density,
 #                        "door": strength, "leds": strength, "laptop": bool, "exposure": stops}
 # seminar-room variant: {"season": "summer" | "winter", "haze": density, "exposure": stops}
@@ -605,21 +606,8 @@ def seminar_room():
 
 # ---------------------------------------------------------------- camera and render
 
-def camera_and_render():
+def render_settings():
     sc = bpy.context.scene
-    c = JOB['camera']
-    cam = bpy.data.cameras.new('camera')
-    cam.lens = c.get('lens', 35); cam.sensor_width = 36; cam.clip_start = 0.02; cam.clip_end = 200
-    o = link(bpy.data.objects.new('camera', cam))
-    o.location = Vector(c['at'])
-    d = Vector(c['look']) - Vector(c['at'])
-    o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
-    if c.get('fstop'):
-        cam.dof.use_dof = True
-        cam.dof.aperture_fstop = c['fstop']
-        cam.dof.aperture_blades = 7
-        cam.dof.focus_distance = (Vector(c.get('focus', c['look'])) - Vector(c['at'])).length
-    sc.camera = o
     r = JOB['render']
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
@@ -633,16 +621,38 @@ def camera_and_render():
     sc.cycles.volume_step_rate = r.get('volumeStep', 4.0)
     sc.cycles.sample_clamp_indirect = 6
     sc.cycles.seed = 1
-    sc.render.resolution_x = r['width']; sc.render.resolution_y = r['height']; sc.render.resolution_percentage = 100
+    sc.render.resolution_percentage = 100
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
     sc.view_settings.exposure = V.get('exposure', 0.0)
     sc.render.image_settings.file_format = 'PNG'
     sc.render.image_settings.color_depth = '8'
-    sc.render.filepath = JOB['out']
+    cam = bpy.data.cameras.new('camera')
+    cam.sensor_width = 36; cam.clip_start = 0.02; cam.clip_end = 200
+    sc.camera = link(bpy.data.objects.new('camera', cam))
+
+
+def shoot(shot):
+    """One frame of the built set: the camera placed, aimed, focused, and rendered to its file."""
+    sc = bpy.context.scene
+    c, o = shot['camera'], sc.camera
+    cam = o.data
+    cam.lens = c.get('lens', 35)
+    o.location = Vector(c['at'])
+    o.rotation_euler = (Vector(c['look']) - Vector(c['at'])).to_track_quat('-Z', 'Y').to_euler()
+    cam.dof.use_dof = bool(c.get('fstop'))
+    if c.get('fstop'):
+        cam.dof.aperture_fstop = c['fstop']
+        cam.dof.aperture_blades = 7
+        cam.dof.focus_distance = (Vector(c.get('focus', c['look'])) - Vector(c['at'])).length
+    sc.render.resolution_x = shot['width']; sc.render.resolution_y = shot['height']
+    sc.render.filepath = shot['out']
     bpy.ops.render.render(write_still=True)
+    print('SHOT DONE', shot['out'], flush=True)
 
 
 reset()
 {'compute-hall': compute_hall, 'seminar-room': seminar_room}[JOB['set']]()
-camera_and_render()
+render_settings()
+for shot in JOB['shots']:
+    shoot(shot)

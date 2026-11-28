@@ -191,7 +191,8 @@
             "dolly-zoom-1",
             "dolly-zoom-2",
             "dolly-zoom-3"
-          ]
+          ],
+          "perSeries": 1
         },
         {
           "id": "move-glide",

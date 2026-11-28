@@ -61,7 +61,17 @@
         "electrical-steel": { "label": "Electrical steel laminations", "color": "#8C9396", "metallic": 0.75, "roughness": 0.38, "grain": "brushed", "tile": 0.2 },
         "copper-winding": { "label": "Enamelled copper winding", "color": "#B8622C", "metallic": 0.85, "roughness": 0.3, "grain": "brushed", "tile": 0.15 },
         "rough-timber": { "label": "Rough-sawn timber", "color": "#A47A4E", "metallic": 0, "roughness": 0.86, "grain": "timber", "tile": 0.6 },
-        "sling-webbing": { "label": "Polyester sling webbing, violet", "color": "#7A3C9E", "metallic": 0, "roughness": 0.8, "grain": "rubber", "tile": 0.15 }
+        "sling-webbing": { "label": "Polyester sling webbing, violet", "color": "#7A3C9E", "metallic": 0, "roughness": 0.8, "grain": "rubber", "tile": 0.15 },
+        "workwear-navy": { "label": "Navy workwear twill", "color": "#1E2536", "metallic": 0, "roughness": 0.88, "grain": "rubber", "tile": 0.15 },
+        "reflective-tape": { "label": "Retroreflective tape", "color": "#C9CDD0", "metallic": 0.35, "roughness": 0.3, "grain": "paint", "tile": 0.3 },
+        "work-glove": { "label": "White work glove", "color": "#E2E0D8", "metallic": 0, "roughness": 0.85, "grain": "rubber", "tile": 0.15 },
+        "boot-leather": { "label": "Black boot leather", "color": "#18191B", "metallic": 0.05, "roughness": 0.55, "grain": "rubber", "tile": 0.15 },
+        "skin": { "label": "Skin", "color": "#C48D6C", "metallic": 0, "roughness": 0.6, "grain": "rubber", "tile": 0.15 },
+        "cast-iron": { "label": "Raw cast iron", "color": "#73767A", "metallic": 0.55, "roughness": 0.62, "grain": "cast", "tile": 0.2 },
+        "press-enamel": { "label": "Machine enamel, grey-green", "color": "#5F6E66", "metallic": 0.12, "roughness": 0.45, "grain": "paint", "tile": 0.6 },
+        "machine-cabinet": { "label": "Machine cabinet, light grey", "color": "#BFC3C0", "metallic": 0.15, "roughness": 0.45, "grain": "paint", "tile": 0.6 },
+        "shop-blue": { "label": "Shop cart blue powder coat", "color": "#253B66", "metallic": 0.15, "roughness": 0.55, "grain": "paint", "tile": 0.6 },
+        "tinted-glass": { "label": "Tinted glass", "color": "#1A2430", "metallic": 0.4, "roughness": 0.08, "grain": "paint", "tile": 0.6 }
       }
     },
     "light": {

@@ -1,0 +1,220 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "mw-draft-winding",
+ "title": "Winding bay objects (draft)",
+ "about": "The winding bay of the motor repair shop in 3D: a stator on its rewinding stand, a parts cart, a wire reel, a steel coil and a stator core cart, each acting its run.",
+ "source": {
+  "description": "Cut-outs motor-stator, parts-cart, copper-wire-reel, steel-coil, stator-core-cart of the illustration Night Shift at Great Lakes Motorworks."
+ },
+ "objects": [
+  "studio-floor",
+  "mw-stator-stand",
+  "mw-parts-cart",
+  "mw-wire-reel",
+  "mw-steel-coil",
+  "mw-stator-core-cart"
+ ],
+ "lighting": {
+  "direction": [
+   -2,
+   1.6,
+   1.6
+  ],
+  "ambient": 0.36,
+  "diffuse": 0.72,
+  "exposure": 1.22,
+  "shadow": {
+   "size": 1024,
+   "softness": 0,
+   "bias": 0.0008,
+   "strength": 0.7
+  },
+  "fill": {
+   "direction": [
+    0.4,
+    0.45,
+    1
+   ],
+   "color": "#e2e9f1",
+   "intensity": 1.15
+  }
+ },
+ "background": "#030409",
+ "views": [
+  {
+   "id": "front",
+   "tilt": 70,
+   "azimuth": -24
+  },
+  {
+   "id": "side",
+   "tilt": 60,
+   "azimuth": 40
+  },
+  {
+   "id": "back",
+   "tilt": 55,
+   "azimuth": -150
+  }
+ ],
+ "things": [
+  {
+   "id": "floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true
+  },
+  {
+   "id": "stand",
+   "object": "mw-stator-stand",
+   "at": [
+    -3.6,
+    0,
+    0
+   ],
+   "label": "Stator on a rewinding stand"
+  },
+  {
+   "id": "cart",
+   "object": "mw-parts-cart",
+   "at": [
+    -0.4,
+    0,
+    1.2
+   ],
+   "label": "Parts cart with a wire reel"
+  },
+  {
+   "id": "reel",
+   "object": "mw-wire-reel",
+   "at": [
+    1.4,
+    0,
+    1.2
+   ],
+   "label": "Copper wire reel on a payoff rack"
+  },
+  {
+   "id": "coil",
+   "object": "mw-steel-coil",
+   "at": [
+    3.2,
+    0,
+    1.0
+   ],
+   "label": "Steel coil on a roller cradle"
+  },
+  {
+   "id": "cores",
+   "object": "mw-stator-core-cart",
+   "at": [
+    0,
+    0,
+    -3.2
+   ],
+   "label": "Stator core cart"
+  }
+ ],
+ "time": {
+  "seconds": 35,
+  "loop": true,
+  "autoplay": true
+ },
+ "tracks": [
+  {
+   "shot": [
+    "stand"
+   ],
+   "view": "front",
+   "start": 0,
+   "fixed": true,
+   "seconds": 7,
+   "glide": 1.2,
+   "orbit": 4
+  },
+  {
+   "act": "stand",
+   "action": "run",
+   "start": 0.3,
+   "repeat": "loop"
+  },
+  {
+   "shot": [
+    "cart"
+   ],
+   "view": "side",
+   "start": 7,
+   "fixed": true,
+   "seconds": 7,
+   "glide": 1.2,
+   "orbit": 4
+  },
+  {
+   "act": "cart",
+   "action": "run",
+   "start": 7.3,
+   "repeat": "loop"
+  },
+  {
+   "shot": [
+    "reel"
+   ],
+   "view": "front",
+   "start": 14,
+   "fixed": true,
+   "seconds": 7,
+   "glide": 1.2,
+   "orbit": 4
+  },
+  {
+   "act": "reel",
+   "action": "run",
+   "start": 14.3,
+   "repeat": "loop"
+  },
+  {
+   "shot": [
+    "coil"
+   ],
+   "view": "side",
+   "start": 21,
+   "fixed": true,
+   "seconds": 7,
+   "glide": 1.2,
+   "orbit": 4
+  },
+  {
+   "act": "coil",
+   "action": "run",
+   "start": 21.3,
+   "repeat": "loop"
+  },
+  {
+   "shot": [
+    "cores"
+   ],
+   "view": "front",
+   "start": 28,
+   "fixed": true,
+   "seconds": 7,
+   "glide": 1.2,
+   "orbit": 4
+  },
+  {
+   "act": "cores",
+   "action": "run",
+   "start": 28.3,
+   "repeat": "loop"
+  }
+ ],
+ "camera": {
+  "view": "front",
+  "frame": [
+   "stand"
+  ]
+ }
+}

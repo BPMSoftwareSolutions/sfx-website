@@ -4,7 +4,7 @@
   "audio": { "peakDb": -1.5, "rangeLu": 7 },
   "captions": { "lineWidth": 46, "pauseSeconds": 0.48, "silenceDb": -36 },
   "titleCard": {
-    "at": [0.5, 0.71],
+    "at": [0.5, 0.79],
     "mark": { "src": "public/favicon.svg", "size": 0.05 },
     "font": { "family": "Inter", "src": "public/fonts/inter-latin.woff2" },
     "name": { "size": 0.024, "weight": 600, "tracking": 0.2, "color": "#dfe3f5" },

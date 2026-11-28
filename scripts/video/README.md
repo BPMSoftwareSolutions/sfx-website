@@ -35,6 +35,7 @@ Start from the [station production](productions/architectural-sovereignty.json).
 | Scene | Select the source by ID. An edition can give it a title and exposure, or change an identified object's mount, position, facing and scale. Overrides apply to that export in memory. |
 | Narration | Choose `spoken` or `silent`. Spoken editions inherit the scene's dialogue and cast. An edition can override voice, pace and pitch, or supply its own timestamped `lines`. A line that starts within the selected footage plays in full. |
 | Captions | Choose a timed SRT sidecar or `none`. Speech timing, subtitle cues and camera timing share the edit. |
+| Title card | Set `titleCard` with a `title`, an optional `subtitle`, and `start`, `fadeIn`, `hold` and `fadeOut` in seconds of the finished film. The card is laid over each frame as it is captured, so it fades on the frame clock and caches with the picture. Its house style is in the production policy: its place in the frame (`at`, in the open sky of the opening shot), sizes as shares of the frame height, the backing shade, and the site's own mark, typeface and name (`public/favicon.svg`, Inter, `src/content/site.json`). A scout reads the authored second as the film's second, so `scout --at 2` shows the card. |
 | Audio and checkpoints | The [production policy](../../src/policy/video-production.json) holds checkpoint length, peak level, loudness range and caption segmentation. The existing [film settings](../../src/content/learning-world-film.json) supply the default narrator, voice gap, sample rate and target loudness. |
 
 ### A film shows its world wide as well as close
@@ -46,6 +47,8 @@ The owner, 2026-11-28, on the first station film: “Most of the scenes are zoom
 - **Close:** one object, at the moment it acts or its face changes.
 
 Each chapter opens wide or pushes in from wide (`zoom` about 0.36 to `endZoom` about 1.1). A close-up that ends a beat can pull back (`endZoom` about 0.3 to 0.4) to show where it stands. Pull back from a high view (in the station, its `station`, `hub`, `rail` or `bench` view). A view that looks along a row hides the subject behind the row in front. Scout the ends of every move (`scout --at`) before rendering. The station's [full film](productions/architectural-sovereignty.json) is the worked example.
+
+A world in space shows its sky. The scene declares `sky.stars`, a seeded starfield, and `sky.sun`, which always stands where the scene's key light comes from, so the light on the station and Mars always matches the sun. To reveal the sun, the scene raises `camera.tiltMax` past 90 so a view can look up from below the station toward the light. The station's closing shot (`sunward`) orbits so that the sun moves out from behind the station's silhouette.
 
 The editorial regression checks run with `node --test scripts/video/production.test.mjs`. They exercise the scene clock across removed branches and both directions of a camera move.
 

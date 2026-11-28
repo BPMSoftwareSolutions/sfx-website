@@ -1,0 +1,166 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "mw-draft-machines",
+ "title": "Motor shop machines (draft)",
+ "about": "The hydraulic press, CNC lathe and tool cart of the motor repair shop, each acting out its run.",
+ "source": {
+  "description": "Objects of the illustration Night Shift at Great Lakes Motorworks (designs/infographic-layer/data/real-world-workflows), after the cut-outs tool-cart and cordless-drill."
+ },
+ "objects": [
+  "studio-floor",
+  "mw-hydraulic-press",
+  "mw-cnc-lathe",
+  "mw-tool-cart"
+ ],
+ "lighting": {
+  "direction": [
+   -2,
+   1.6,
+   1.6
+  ],
+  "ambient": 0.36,
+  "diffuse": 0.72,
+  "exposure": 1.22,
+  "shadow": {
+   "size": 1024,
+   "softness": 0,
+   "bias": 0.0008,
+   "strength": 0.7
+  },
+  "fill": {
+   "direction": [
+    0.4,
+    0.45,
+    1
+   ],
+   "color": "#e2e9f1",
+   "intensity": 1.15
+  }
+ },
+ "background": "#030409",
+ "views": [
+  {
+   "id": "front",
+   "tilt": 72,
+   "azimuth": -18
+  },
+  {
+   "id": "bay",
+   "tilt": 62,
+   "azimuth": 20
+  },
+  {
+   "id": "side",
+   "tilt": 68,
+   "azimuth": -55
+  }
+ ],
+ "things": [
+  {
+   "id": "floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true
+  },
+  {
+   "id": "press",
+   "object": "mw-hydraulic-press",
+   "at": [
+    -4.2,
+    0,
+    0
+   ],
+   "label": "Hydraulic press"
+  },
+  {
+   "id": "lathe",
+   "object": "mw-cnc-lathe",
+   "at": [
+    0.2,
+    0,
+    0
+   ],
+   "label": "CNC lathe"
+  },
+  {
+   "id": "cart",
+   "object": "mw-tool-cart",
+   "at": [
+    3.6,
+    0,
+    0.3
+   ],
+   "label": "Tool cart",
+   "facing": -15
+  }
+ ],
+ "time": {
+  "seconds": 26,
+  "loop": true,
+  "autoplay": true
+ },
+ "tracks": [
+  {
+   "shot": [
+    "press"
+   ],
+   "view": "front",
+   "start": 0,
+   "fixed": true,
+   "seconds": 8,
+   "glide": 1.2,
+   "orbit": 4
+  },
+  {
+   "shot": [
+    "lathe"
+   ],
+   "view": "bay",
+   "start": 8,
+   "fixed": true,
+   "seconds": 9,
+   "glide": 1.2,
+   "orbit": 4
+  },
+  {
+   "shot": [
+    "cart"
+   ],
+   "view": "side",
+   "start": 17,
+   "fixed": true,
+   "seconds": 9,
+   "glide": 1.2,
+   "zoom": 1.4,
+   "orbit": 4
+  },
+  {
+   "act": "press",
+   "action": "run",
+   "start": 0.4,
+   "repeat": "loop"
+  },
+  {
+   "act": "lathe",
+   "action": "run",
+   "start": 8.4,
+   "repeat": "loop"
+  },
+  {
+   "act": "cart",
+   "action": "run",
+   "start": 17.4,
+   "repeat": "loop"
+  }
+ ],
+ "camera": {
+  "view": "front",
+  "frame": [
+   "press"
+  ]
+ }
+}

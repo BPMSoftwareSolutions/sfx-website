@@ -1,0 +1,170 @@
+{
+ "$schema": "../../contracts/scene.draft.schema.json",
+ "id": "mw-draft-people",
+ "title": "Great Lakes Motorworks: the people (draft)",
+ "about": "The night shift people in 3D: the winding technician laces a coil, the rotor rigger steadies a hanging load, the thermal technician reads heat with an imager.",
+ "source": {
+  "description": "Drawn after the cut-outs winding-technician, rotor-rigger and thermal-technician of the Night Shift at Great Lakes Motorworks picture."
+ },
+ "objects": [
+  "studio-floor",
+  "mw-winding-technician",
+  "mw-rotor-rigger",
+  "mw-thermal-technician"
+ ],
+ "lighting": {
+  "direction": [
+   -2,
+   1.6,
+   1.6
+  ],
+  "ambient": 0.36,
+  "diffuse": 0.72,
+  "exposure": 1.22,
+  "shadow": {
+   "size": 1024,
+   "softness": 0,
+   "bias": 0.0008,
+   "strength": 0.7
+  },
+  "fill": {
+   "direction": [
+    0.4,
+    0.45,
+    1
+   ],
+   "color": "#e2e9f1",
+   "intensity": 1.15
+  }
+ },
+ "background": "#030409",
+ "views": [
+  {
+   "id": "front",
+   "tilt": 78,
+   "azimuth": -18
+  },
+  {
+   "id": "side",
+   "tilt": 80,
+   "azimuth": 62
+  },
+  {
+   "id": "back",
+   "tilt": 75,
+   "azimuth": 160
+  }
+ ],
+ "things": [
+  {
+   "id": "floor",
+   "object": "studio-floor",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "ground": true
+  },
+  {
+   "id": "winder",
+   "object": "mw-winding-technician",
+   "at": [
+    -2.2,
+    0,
+    0
+   ],
+   "label": "Winding technician",
+   "facing": -15
+  },
+  {
+   "id": "rigger",
+   "object": "mw-rotor-rigger",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "label": "Rotor rigger",
+   "facing": 10
+  },
+  {
+   "id": "thermal",
+   "object": "mw-thermal-technician",
+   "at": [
+    2.2,
+    0,
+    0
+   ],
+   "label": "Thermal technician",
+   "facing": -10
+  }
+ ],
+ "time": {
+  "seconds": 18,
+  "loop": true,
+  "autoplay": true
+ },
+ "tracks": [
+  {
+   "shot": [
+    "winder"
+   ],
+   "view": "front",
+   "start": 0,
+   "fixed": true,
+   "seconds": 6,
+   "glide": 1,
+   "zoom": 1.7,
+   "orbit": 8
+  },
+  {
+   "shot": [
+    "rigger"
+   ],
+   "view": "side",
+   "start": 6,
+   "fixed": true,
+   "seconds": 6.5,
+   "glide": 1,
+   "zoom": 1.7,
+   "orbit": 8
+  },
+  {
+   "shot": [
+    "thermal"
+   ],
+   "view": "front",
+   "start": 12.5,
+   "fixed": true,
+   "seconds": 5.5,
+   "glide": 1,
+   "zoom": 1.7,
+   "orbit": 8
+  },
+  {
+   "act": "winder",
+   "action": "run",
+   "start": 0.4,
+   "repeat": "loop"
+  },
+  {
+   "act": "rigger",
+   "action": "run",
+   "start": 6.4,
+   "repeat": "loop"
+  },
+  {
+   "act": "thermal",
+   "action": "run",
+   "start": 12.9,
+   "repeat": "loop"
+  }
+ ],
+ "camera": {
+  "view": "front",
+  "frame": [
+   "winder"
+  ]
+ }
+}

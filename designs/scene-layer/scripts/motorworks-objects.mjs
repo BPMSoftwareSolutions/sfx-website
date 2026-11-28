@@ -10,6 +10,8 @@
  *
  *   node designs/scene-layer/scripts/motorworks-objects.mjs          write data/objects/motorworks.json
  *   node designs/scene-layer/scripts/motorworks-objects.mjs <dir>    write it into <dir> instead, as a draft
+ *
+ * Its part helpers (P, J, mix, rod, link) are exported for a maker drawing a new object in a draft of its own.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,16 +19,16 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCHEMA = '../../contracts/objects.draft.schema.json';
-const QUARTER = Math.PI / 2;
-const DEG = Math.PI / 180;
+export const QUARTER = Math.PI / 2;
+export const DEG = Math.PI / 180;
 
-const round = (/** @type {number} */ n) => Number(n.toFixed(4));
+export const round = (/** @type {number} */ n) => Number(n.toFixed(4));
 /**
  * A part: its shape, where its centre stands, its size, its colour and finish; `o` adds glow, rotate, taper or repeat. A part that gives light names
  * no finish.
  * @param {string} mesh @param {number[]} at @param {number[]} size @param {any} color @param {string | null} finish @param {Record<string, any>} [o]
  */
-const P = (mesh, at, size, color, finish, o = {}) => {
+export const P = (mesh, at, size, color, finish, o = {}) => {
   /** @type {Record<string, any>} */
   const p = { mesh, at: at.map(round), size: size.map(round), color };
   if (finish) p.finish = finish;
@@ -37,15 +39,15 @@ const P = (mesh, at, size, color, finish, o = {}) => {
   return p;
 };
 /** A rig joint: its identity, then what the type needs (axis, at, parent, limits, parts). */
-const J = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ type, /** @type {Record<string, any>} */ o) => ({ id, label, type, ...o });
-const mix = (/** @type {string} */ a, /** @type {string} */ b, /** @type {number} */ t) => ({ mix: [a, b, t] });
+export const J = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ type, /** @type {Record<string, any>} */ o) => ({ id, label, type, ...o });
+export const mix = (/** @type {string} */ a, /** @type {string} */ b, /** @type {number} */ t) => ({ mix: [a, b, t] });
 
 /**
  * A round bar from point a to point b, as a cylinder turned so its axis runs along them: about x by asin of the run's z, then about z so its y and x
  * follow (rotations apply about x, then y, then z).
  * @param {number[]} a @param {number[]} b @param {number} r @param {any} color @param {string} finish
  */
-function rod(a, b, r, color, finish) {
+export function rod(a, b, r, color, finish) {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], len = Math.hypot(d[0], d[1], d[2]), [dx, dy, dz] = d.map((v) => v / len);
   const ax = Math.asin(Math.max(-1, Math.min(1, dz))), c = Math.cos(ax), az = c < 1e-6 ? 0 : Math.atan2(-dx / c, dy / c);
   return P('cylinder', [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], [r, len, r], color, finish, { rotate: [ax, 0, az] });
@@ -56,7 +58,7 @@ function rod(a, b, r, color, finish) {
  * plane or, `across`, the z-y plane; its round ends drawn as four straight pieces each.
  * @param {number[]} c @param {number} w @param {number} h @param {number} r @param {boolean} across @param {any} color @param {string} finish
  */
-function link(c, w, h, r, across, color, finish) {
+export function link(c, w, h, r, across, color, finish) {
   const k = h - w, at = (/** @type {number} */ u, /** @type {number} */ v) => (across ? [c[0], c[1] + v, c[2] + u] : [c[0] + u, c[1] + v, c[2]]);
   const pts = [];
   for (let i = 0; i <= 4; i++) { const t = (i / 4) * Math.PI; pts.push(at(w * Math.cos(t), k + w * Math.sin(t))); }
@@ -318,7 +320,10 @@ const T = {};
   };
 }
 
-const out = process.argv[2] ? path.resolve(process.argv[2], 'motorworks.json') : path.join(HERE, '../data/objects/motorworks.json');
-fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.writeFileSync(out, `${JSON.stringify({ $schema: SCHEMA, types: T }, null, 1)}\n`);
-console.log(`${path.relative(process.cwd(), out)}: ${Object.keys(T).length} types, ${Object.values(T).map((t) => `${Object.keys(T).find((k) => T[k] === t)} ${t.parts.length + t.rig.joints.reduce((n, j) => n + j.parts.length, 0)} parts`).join(', ')}`);
+// Written only when run, so a maker's draft can import the helpers above.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const out = process.argv[2] ? path.resolve(process.argv[2], 'motorworks.json') : path.join(HERE, '../data/objects/motorworks.json');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, `${JSON.stringify({ $schema: SCHEMA, types: T }, null, 1)}\n`);
+  console.log(`${path.relative(process.cwd(), out)}: ${Object.keys(T).length} types, ${Object.entries(T).map(([k, t]) => `${k} ${t.parts.length + t.rig.joints.reduce((/** @type {number} */ n, /** @type {any} */ j) => n + j.parts.length, 0)} parts`).join(', ')}`);
+}

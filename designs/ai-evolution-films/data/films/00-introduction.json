@@ -755,7 +755,7 @@
           "shot": {
             "size": "wide",
             "angle": "low",
-            "move": "dolly-zoom",
+            "move": "push-in",
             "zoom": 0.8,
             "endZoom": 1.4,
             "lens": "wide",
@@ -774,7 +774,7 @@
           ],
           "sound": "Everything drops to the red light's pulse and a sub-bass note under it.",
           "strategies": [
-            "move-dolly-zoom",
+            "move-push-in",
             "angle-low",
             "sound-drop",
             "light-low-key",

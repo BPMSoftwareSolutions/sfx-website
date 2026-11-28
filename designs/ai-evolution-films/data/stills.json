@@ -6,7 +6,8 @@
   "quality": 3
  },
  "render": {
-  "samples": 40,
+  "samples": 28,
+  "volumeStep": 8,
   "blender": "4.5.17",
   "app": "/Applications/Blender.app/Contents/MacOS/Blender"
  },
@@ -51,22 +52,24 @@
   },
   {
    "id": "size-epic",
-   "caption": "Epic, 16 mm from the hall's high corner: eight rows, every fixture, the haze holding the light.",
+   "caption": "Epic, 14 mm from high on the end wall: all eight rows, every fixture, the haze holding the light.",
    "render": {
     "set": "compute-hall",
-    "variant": {},
+    "variant": {
+     "overhead": 0.9
+    },
     "camera": {
      "at": [
-      -12.0,
-      -9.6,
-      4.0
+      0.0,
+      -9.7,
+      3.4
      ],
      "look": [
-      4.0,
+      0.0,
       5.0,
-      0.6
+      0.4
      ],
-     "lens": 16
+     "lens": 14
     }
    }
   },
@@ -78,14 +81,14 @@
     "variant": {},
     "camera": {
      "at": [
-      1.75,
-      -4.6,
-      1.45
+      2.1,
+      -4.9,
+      1.5
      ],
      "look": [
-      3.3,
-      -2.2,
-      1.0
+      3.0,
+      -2.4,
+      0.95
      ],
      "lens": 35,
      "fstop": 2.8,
@@ -132,21 +135,21 @@
     "variant": {},
     "camera": {
      "at": [
-      2.62,
-      -2.98,
-      1.0
+      2.45,
+      -3.15,
+      1.08
      ],
      "look": [
-      2.69,
-      -2.72,
-      0.925
+      2.66,
+      -2.74,
+      0.93
      ],
      "lens": 100,
-     "fstop": 2.8,
+     "fstop": 4,
      "focus": [
-      2.635,
-      -2.72,
-      0.93
+      2.66,
+      -2.76,
+      0.95
      ]
     }
    }
@@ -336,21 +339,21 @@
     "variant": {},
     "camera": {
      "at": [
-      2.25,
+      2.55,
       0.3,
       1.3
      ],
      "look": [
       1.9,
       0.3,
-      1.26
+      1.25
      ],
-     "lens": 85,
-     "fstop": 2.0,
+     "lens": 50,
+     "fstop": 2.8,
      "focus": [
       1.9,
       0.3,
-      1.26
+      1.25
      ]
     }
    }
@@ -663,14 +666,14 @@
     "variant": {},
     "camera": {
      "at": [
-      2.8,
+      2.3,
       -9.6,
-      1.9
+      1.7
      ],
      "look": [
-      3.3,
-      3.3,
-      1.4
+      3.6,
+      3.0,
+      1.3
      ],
      "lens": 135,
      "fstop": 4,
@@ -894,7 +897,7 @@
     "set": "seminar-room",
     "variant": {
      "season": "summer",
-     "haze": 0.09
+     "haze": 0.14
     },
     "camera": {
      "at": [
@@ -913,49 +916,53 @@
   },
   {
    "id": "reveal-1",
-   "caption": "Reveal by light, 1 of 3: the first fixtures come on.",
+   "caption": "Reveal by light, 1 of 3: the hall dark but for its status lights.",
    "render": {
     "set": "compute-hall",
     "variant": {
-     "overhead": 1.0,
-     "rows": 1
+     "overhead": 1.6,
+     "rows": 0,
+     "door": 1.0,
+     "haze": 0.02
     },
     "camera": {
      "at": [
-      -12.0,
-      -9.6,
-      4.0
+      0.0,
+      -9.7,
+      3.4
      ],
      "look": [
-      4.0,
+      0.0,
       5.0,
-      0.6
+      0.4
      ],
-     "lens": 16
+     "lens": 14
     }
    }
   },
   {
    "id": "reveal-2",
-   "caption": "Reveal by light, 2 of 3: half the hall.",
+   "caption": "Reveal by light, 2 of 3: the near half comes on.",
    "render": {
     "set": "compute-hall",
     "variant": {
-     "overhead": 1.0,
-     "rows": 3
+     "overhead": 1.6,
+     "rows": 3,
+     "door": 1.0,
+     "haze": 0.02
     },
     "camera": {
      "at": [
-      -12.0,
-      -9.6,
-      4.0
+      0.0,
+      -9.7,
+      3.4
      ],
      "look": [
-      4.0,
+      0.0,
       5.0,
-      0.6
+      0.4
      ],
-     "lens": 16
+     "lens": 14
     }
    }
   },
@@ -965,21 +972,23 @@
    "render": {
     "set": "compute-hall",
     "variant": {
-     "overhead": 1.0,
-     "rows": 6
+     "overhead": 1.6,
+     "rows": 6,
+     "door": 1.0,
+     "haze": 0.02
     },
     "camera": {
      "at": [
-      -12.0,
-      -9.6,
-      4.0
+      0.0,
+      -9.7,
+      3.4
      ],
      "look": [
-      4.0,
+      0.0,
       5.0,
-      0.6
+      0.4
      ],
-     "lens": 16
+     "lens": 14
     }
    }
   },
@@ -991,20 +1000,20 @@
     "variant": {},
     "camera": {
      "at": [
-      3.25,
-      -3.0,
-      1.05
+      3.4,
+      -3.25,
+      1.3
      ],
      "look": [
       2.8,
-      -2.55,
+      -2.6,
       0.9
      ],
-     "lens": 60,
-     "fstop": 4,
+     "lens": 50,
+     "fstop": 5.6,
      "focus": [
       2.8,
-      -2.62,
+      -2.65,
       0.93
      ]
     }

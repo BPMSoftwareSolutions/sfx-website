@@ -5,9 +5,10 @@
  *
  *   - every data file holds its draft contract (series, language, page, stills, made, and each film under data/films);
  *   - the series' order names each film once, and each film's runtime is the series' and the sum of its beats;
- *   - in each film: unique act and beat ids, the climax is a beat with the film's highest tension, the short is a run of whole beats of 60 seconds
+ *   - in each film: everything its world reads from the repository is there, unique act and beat ids, the climax is a beat with the film's highest tension, the short is a run of whole beats of 60 seconds
  *     or less, every voice a line uses is the film's, every strategy is the language's, every grade is the series', a push ends closer and a pull
  *     wider, an orbit has its rate;
+ *   - a strategy that says how often the series may use it (the dolly zoom: once) is used no more;
  *   - every beat's lines fit its seconds at the series' words per second (every voice heard whole), and every line in a voice other than the
  *     narrator's carries evidence;
  *   - every line's evidence is found, word for word, in its chapter (footnote marks, links and emphasis set aside), and what a quoted voice says
@@ -95,6 +96,7 @@ for (const f of filmFiles) {
   const chapter = fs.existsSync(chapterFile) ? plain(fs.readFileSync(chapterFile, 'utf8')) : null;
   if (!chapter) problems.push(`chapter ${film.chapter} not found`);
   else if (!film.chapter.endsWith(`/${id}.md`)) problems.push(`chapter ${film.chapter} is not ${id}.md`);
+  for (const r of film.world.reuses) if (!fs.existsSync(path.join(ROOT, r.where))) problems.push(`reuses ${r.where}, which is not in the repository`);
   const voices = new Map(film.voices.map((/** @type {any} */ v) => [v.id, v]));
   const beats = film.acts.flatMap((/** @type {any} */ a) => a.beats), ids = new Set(), actIds = new Set();
   for (const a of film.acts) { if (actIds.has(a.id)) problems.push(`act ${a.id} twice`); actIds.add(a.id); }
@@ -139,6 +141,14 @@ for (const f of filmFiles) {
   else if (to.end - from.start > 60 || to.end <= from.start) problems.push(`short runs ${to.end - from.start} s (60 or less, forward)`);
   report(id, problems, `${beats.length} beats, ${film.runtime} s`);
 }
+// A strategy kept rare stays rare across the series.
+const rare = [];
+for (const t of strategies.values()) {
+  if (!t.perSeries) continue;
+  const used = filmFiles.flatMap((f) => json(`data/films/${f}`).acts.flatMap((/** @type {any} */ a) => a.beats.filter((/** @type {any} */ b) => b.strategies.includes(t.id)).map((/** @type {any} */ b) => `${f.replace(/\.json$/, '')}:${b.id}`)));
+  if (used.length > t.perSeries) rare.push(`${t.id}: ${used.length} beats (${used.join(', ')}), the series allows ${t.perSeries}`);
+}
+report('rare strategies', rare, 'each within its limit');
 console.log(`films: ${filmFiles.length}, ${beatCount} beats, ${lineCount} lines, ${evidenceCount} with evidence`);
 
 // The stills: declared, shown, and made by digest.

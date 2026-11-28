@@ -1,0 +1,21 @@
+{
+ "$schema": "../contracts/made.draft.schema.json",
+ "stills": {
+  "size-wide": {
+   "sha256": "1202f89d8c626dab66b71e5168a256c85d9dc80125565d6b19a362f305cf8d10",
+   "bytes": 95987,
+   "width": 1280,
+   "height": 720,
+   "inputs": "b8bcaac6b8fcb6e9d2726c595b77b82123c2e69688280e2c8442902bebfbf28e",
+   "seconds": 153
+  },
+  "size-epic": {
+   "sha256": "e332acc2706b9c9ab15f3c78b753ebafee47ffc0324a2bf01500d611e6e2f72c",
+   "bytes": 74012,
+   "width": 1280,
+   "height": 720,
+   "inputs": "c48bd80b10798450a1f9d16615c45bbe655f0bf6d7c995339e1b9b15052fdece",
+   "seconds": 166.2
+  }
+ }
+}

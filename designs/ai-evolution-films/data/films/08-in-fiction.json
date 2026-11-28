@@ -800,7 +800,7 @@
           "shot": {
             "size": "close",
             "angle": "eye",
-            "move": "dolly-zoom",
+            "move": "push-in",
             "zoom": 1,
             "endZoom": 1.4,
             "lens": "normal",
@@ -821,7 +821,7 @@
           "strategies": [
             "story-reveal",
             "matte-scope",
-            "move-dolly-zoom",
+            "move-push-in",
             "focus-shallow",
             "sound-hit",
             "voice-narrator",

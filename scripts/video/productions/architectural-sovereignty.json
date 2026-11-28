@@ -5,7 +5,7 @@
       "id": "full-film", "profile": "youtube-1440p", "narration": { "mode": "spoken" }, "captions": "srt",
       "titleCard": { "title": "Architectural Sovereignty", "subtitle": "for the agentic enterprise", "start": 0.3, "fadeIn": 1, "hold": 1.8, "fadeOut": 0.9 },
       "shots": [
-        { "start": 0, "seconds": 4, "shot": ["service-module-1", "power-module-8", "lab-module-8", "lab-module-2", "solar-wing-2", "solar-wing-5", "solar-wing-6"], "view": "station", "zoom": 0.86, "endZoom": 1, "orbit": 2 },
+        { "start": 0, "seconds": 4, "shot": ["service-module-1", "power-module-8", "lab-module-8", "lab-module-2", "solar-wing-2", "solar-wing-5", "solar-wing-6"], "view": "station", "zoom": 0.72, "endZoom": 0.84, "orbit": 2 },
         { "start": 4, "seconds": 2.45, "shot": ["coding"], "view": "bulkhead", "zoom": 1.04 },
         { "start": 6.45, "seconds": 3.55, "shot": ["agent"], "view": "bench", "zoom": 1.05, "endZoom": 0.32 },
         { "start": 10, "seconds": 4, "shot": ["physical", "coding", "churn", "core"], "view": "station", "zoom": 1, "endZoom": 1.12 },
