@@ -1,0 +1,10 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "fg-probability-screen",
+  "marks": {
+    "run": {
+      "update": { "joint": "update", "reaches": "min" },
+      "settled": { "joint": "spot", "reaches": "min" }
+    }
+  }
+}

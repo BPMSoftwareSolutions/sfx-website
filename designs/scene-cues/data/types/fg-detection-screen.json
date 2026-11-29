@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "fg-detection-screen",
+  "marks": {
+    "run": {
+      "closed": {
+        "joint": "left",
+        "reaches": "max"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "brackets-close",
+      "label": "Brackets close on the case",
+      "meaning": "A light click when the two brackets have closed in on the case in the picture. Quiet, because it comes before the camera's shutter.",
+      "on": {
+        "mark": "closed",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "metal-latch",
+          "gain": 0.3
+        }
+      ]
+    }
+  ]
+}

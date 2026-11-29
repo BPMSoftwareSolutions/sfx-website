@@ -1,0 +1,81 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "packing-operator",
+  "marks": {
+    "walk": {
+      "strike-right": {
+        "joint": "leg-r",
+        "reaches": "max"
+      },
+      "strike-left": {
+        "joint": "leg-l",
+        "reaches": "max"
+      }
+    },
+    "run": {
+      "grip": {
+        "joint": "arm-r",
+        "reaches": "max"
+      },
+      "press": {
+        "joint": "fore-r",
+        "reaches": "min"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "footstep-right",
+      "label": "Right boot lands",
+      "meaning": "Each time the packer's right leg swings furthest forward, one boot heel lands on the concrete, so every step is heard once, on the beat of the walk.",
+      "on": {
+        "mark": "strike-right",
+        "action": "walk"
+      },
+      "play": [
+        {
+          "sound": [
+            "boot-step-1",
+            "boot-step-2",
+            "boot-step-3"
+          ],
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "footstep-left",
+      "label": "Left boot lands",
+      "meaning": "Each time the packer's left leg swings furthest forward, one boot heel lands on the concrete, the other half of the walk.",
+      "on": {
+        "mark": "strike-left",
+        "action": "walk"
+      },
+      "play": [
+        {
+          "sound": [
+            "boot-step-1",
+            "boot-step-2",
+            "boot-step-3"
+          ],
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "box-gripped",
+      "label": "Hands close on the box",
+      "meaning": "The packer's arm reaches fully out to the box, and the cardboard is handled as the hands close on it.",
+      "on": {
+        "mark": "grip",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "parcel-handle",
+          "gain": 0.42
+        }
+      ]
+    }
+  ]
+}

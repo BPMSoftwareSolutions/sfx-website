@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "transfer-tunnel",
+  "marks": {
+    "run": {
+      "lamp-dips": { "joint": "indicator", "reaches": "min" }
+    }
+  },
+  "cues": [
+    {
+      "id": "latch-clicks",
+      "label": "Opening clicks as a case passes",
+      "meaning": "The line-ready lamp dips as a case goes through the guarded opening, and a small metal click goes with it.",
+      "on": { "mark": "lamp-dips", "action": "run" },
+      "play": [{ "sound": "metal-latch", "gain": 0.5 }]
+    }
+  ]
+}

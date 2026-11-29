@@ -1,0 +1,49 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "packing-station",
+  "marks": {
+    "run": {
+      "closed": {
+        "joint": "flap-back",
+        "reaches": "max"
+      },
+      "taped": {
+        "joint": "tape-head",
+        "reaches": "max"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "tape-runs",
+      "label": "Tape is pulled and clicks shut",
+      "meaning": "The tape slides out after the flaps close and its click lands as the tape head reaches the end of its run.",
+      "on": {
+        "mark": "closed",
+        "action": "run"
+      },
+      "wait": 0.6,
+      "play": [
+        {
+          "sound": "packing-tape",
+          "gain": 0.66
+        }
+      ]
+    },
+    {
+      "id": "screen-updates",
+      "label": "Station screen updates",
+      "meaning": "When the box is taped, the station's screen changes to show it is packed, and the screen brightens as it does.",
+      "on": {
+        "mark": "taped",
+        "action": "run"
+      },
+      "play": [
+        {
+          "vfx": "screen-glow",
+          "face": "status-screen"
+        }
+      ]
+    }
+  ]
+}

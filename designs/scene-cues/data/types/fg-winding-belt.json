@@ -1,0 +1,13 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "fg-winding-belt",
+  "cues": [
+    {
+      "id": "rollers",
+      "label": "Belt rollers run",
+      "meaning": "The rollers keep turning for as long as the belt runs, a steady low bed under everything else in the hall.",
+      "on": { "while": "run" },
+      "play": [{ "sound": "conveyor-rollers", "gain": 0.5, "loop": true }]
+    }
+  ]
+}

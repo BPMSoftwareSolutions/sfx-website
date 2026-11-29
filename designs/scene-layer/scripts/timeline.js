@@ -104,13 +104,18 @@ function make(scene, settings) {
 		list.push({ id, ...binding, seconds: clips[binding.clip].seconds });
 		on.set(key, list);
 	}
-	const tracks = scene.tracks.map((x, i) => Object.assign({ i }, x)).sort((a, b) => a.start - b.start || a.i - b.i);
+	const indexed = scene.tracks.map((x, i) => Object.assign({ i }, x));
+	const crossingLines = indexed.filter(x => x.say !== undefined && x.on);
+	const tracks = indexed.filter(x => x.start !== undefined).sort((a, b) => a.start - b.start || a.i - b.i);
 	// Geometry belongs to the station and the way. A move provides the clock and the identity.
 	const stations = (scene.passages || []).map((p, i) => {
 		const route = paths.get('way:' + p.along.thing + '/' + p.along.way);
 		return { ...p, fractions: route ? planeCrossings(route, ['x', 'y', 'z'].indexOf(p.axis), S.planes[i]) : [] };
 	});
 	const choices = scene.choices || [];
+	const options = choices.map((c) => ({ id: c.id, cuts: [...c.options].sort((a, b) => a.from - b.from) }));
+	const editorialChoices = (a, selected) => Object.fromEntries(options.map(({ id, cuts }) =>
+		[id, selected[id] ?? (cuts.findLast((cut) => cut.from <= a) ?? cuts[0]).id]));
 	const series = (scene.series || []).map((s) => ({ id: s.id, values: s.values.slice().sort((a, b) => a[0] - b[0]) }));
 	const chapters = (scene.chapters || []).slice().sort((a, b) => a.start - b.start);
 	const kept = new Map();
@@ -145,9 +150,14 @@ function make(scene, settings) {
 					}
 				}
 			}
-			on.sort((a, b) => a.start - b.start);
 			passages.sort((a, b) => a.start - b.start);
+			for (const line of crossingLines) {
+				const event = passages.find(p => p.station === line.on.cross && p.mover === line.on.mover);
+				if (event) on.push({ ...line, start: event.start });
+			}
+			on.sort((a, b) => a.start - b.start);
 		}
+		const zoomCues = on.filter(x => x.zoomBy !== undefined).map(x => ({ ...x, start: onPath(x.start) }));
 		const chaptersOn = chapters.filter((c) => !off(c.start));
 		// The pacing: each stretch of the path plays at its rate, the time before the first chapter at the scene's pace.
 		let pieces = [];
@@ -272,6 +282,7 @@ function make(scene, settings) {
 			chapters: chaptersOn.map((c) => ({ id: c.id, title: c.title, start: played(c.start) })),
 			stops: choices.map((c) => ({ choice: c, at: played(Math.min(...c.options.map((o) => o.from))) })),
 			passages,
+			narration: on.filter(x => x.say !== undefined),
 			clashes,
 			overruns,
 			at(a) {
@@ -356,13 +367,26 @@ function make(scene, settings) {
 				}
 				for (const c of chaptersOn) if (c.start <= a + EPS) chapter = c;
 				for (const s of series) for (const [t, v] of s.values) { if (t > a + EPS) break; if (!off(t)) values[s.id] = v; }
-				return { place, pose, over, voice, effects, dots, lit, reached, active, caption, chapter, focus: focusAt(now), values, opacity, printing, now };
+				const focus = focusAt(now);
+				if (focus && zoomCues.length) {
+					const time = onPath(a);
+					let factor = 1;
+					for (const cue of zoomCues) {
+						const elapsed = time - cue.start;
+						if (elapsed <= -cue.lead || elapsed >= cue.hold + cue.release) continue;
+						const u = Math.min(1, 1 + elapsed / cue.lead, 1 - (elapsed - cue.hold) / cue.release);
+						const eased = u * u * (3 - 2 * u);
+						factor = Math.max(factor, Math.pow(cue.zoomBy, eased));
+					}
+					focus.zoom *= factor;
+				}
+				return { place, pose, over, voice, effects, dots, lit, reached, active, caption, chapter, focus, values, opacity, printing, now };
 			},
 		};
 		kept.set(key, P);
 		return P;
 	}
-	return { seconds: scene.time.seconds, loop: scene.time.loop, choices, direction, pacing, path };
+	return { seconds: scene.time.seconds, loop: scene.time.loop, choices, direction, pacing, editorialChoices, path };
 }
 root.SFXTimeline = { make, prepare, along, turnTo };
 })(typeof window === 'undefined' ? globalThis : window);

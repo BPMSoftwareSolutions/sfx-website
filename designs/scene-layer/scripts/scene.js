@@ -550,8 +550,11 @@ class Scene extends GL {
 				}
 				for (const f of type.faces || []) {
 					const key = t.id + '|' + f.id, timed = st.printing[key];
-					// The thing's own binding, else what its type always wears there (a figure's emblem), unless the face is printed.
-					const print = timed?.show ?? t.faces?.[f.id], art = timed?.asset ? { asset: timed.asset } : t.artwork?.[f.id] ?? (!print && f.artwork ? { asset: f.artwork } : undefined);
+					// A timeline response replaces the face, including any artwork it wears before the first passage.
+					const print = timed?.show ?? t.faces?.[f.id];
+					let art = t.artwork?.[f.id] ?? (!print && f.artwork ? { asset: f.artwork } : undefined);
+					if (timed?.show) art = undefined;
+					if (timed?.asset) art = { asset: timed.asset };
 					if (!print && !art) continue;
 					// A face a light joint carries shows as much as the joint's value, as the joint's parts do (a screen's layer lighting).
 					const light = f.joint ? type.rig.joints.find((j) => j.id === f.joint && j.type === 'light') : null;

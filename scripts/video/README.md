@@ -34,6 +34,7 @@ Start from the [station production](productions/architectural-sovereignty.json).
 | Direction | Inherit the authored shots or supply the edition's shot track. Each timed shot names its objects and camera view. Set `zoom` and `endZoom` for a continuous move (an even rate of magnification, so a push from 0.36 to 1.08 neither rushes nor crawls) and `orbit` for degrees per second. Shots cut at their start and the scene's direction handles uncovered time. |
 | Scene | Select the source by ID. An edition can give it a title and exposure, or change an identified object's mount, position, facing and scale. Overrides apply to that export in memory. |
 | Narration | Choose `spoken` or `silent`. Spoken editions inherit the scene's dialogue and cast. An edition can override voice, pace and pitch, or supply its own timestamped `lines`. A line that starts within the selected footage plays in full. |
+| Scene sound | The scene's `effects` bind recordings to rig actions and link arrivals. A station's `passages` can start an action as an object crosses its way. The exporter places the sound on the same footage and narration-adjusted clock as that action and lowers the effects under speech. Editions with silent narration can carry scene sound. |
 | Captions | Choose a timed SRT sidecar or `none`. Speech timing, subtitle cues and camera timing share the edit. |
 | Title card | Set `titleCard` with a `title`, an optional `subtitle`, and `start`, `fadeIn`, `hold` and `fadeOut` in seconds of the finished film. The card is laid over each frame as it is captured, so it fades on the frame clock and caches with the picture. Its house style is in the production policy: its place in the frame (`at`, in the open sky of the opening shot), sizes as shares of the frame height, the backing shade, and the site's own mark, typeface and name (`public/favicon.svg`, Inter, `src/content/site.json`). A scout reads the authored second as the film's second, so `scout --at 2` shows the card. |
 | Audio and checkpoints | The [production policy](../../src/policy/video-production.json) holds checkpoint length, peak level, loudness range and caption segmentation. The existing [film settings](../../src/content/learning-world-film.json) supply the default narrator, voice gap, sample rate and target loudness. |
@@ -60,7 +61,7 @@ A targeted retake refreshes the checkpoints intersecting the authored interval. 
 
 Deliveries live under `<out>/<production>/<edition>/<input-digest>/`. An identical invocation verifies the published hashes and returns the existing delivery. A requested retake of a published edition gets a separate delivery directory. Run `npm run video -- verify <delivery-directory>` to recheck its receipt, file digests and decoded streams. Render costs are local. Running these commands makes no external publication or estate admission.
 
-The current adapter films authored scene-layer timelines with optional speech. Simulation-model clocks and scene effect-track mixing are outside this adapter's supported inputs.
+The current adapter films authored scene-layer timelines with optional speech and bound scene effects. Simulation-model clocks require a separate adapter.
 
 ## Thumbnail
 

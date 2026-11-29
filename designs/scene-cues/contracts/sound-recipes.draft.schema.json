@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scene cues sound recipes",
+  "description": "What each of this design's clips is made from, as data. A recipe is layers laid on one timeline of whole samples (seconds times the sample rate is a whole number, which scripts/synth.mjs holds). Each layer is a source (noise, a swept tone, or a train of sharp impulses), an optional filter, an envelope, a start and a gain; the layers are summed, faded at both ends and normalised to the recipe's peak. Noise is seeded, so the same recipe is the same bytes every run. Times in an envelope are seconds from the layer's own start, listed in ascending order; a sweep runs across the layer's own seconds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "rate", "measure", "recipes"],
+  "properties": {
+    "$schema": { "const": "../contracts/sound-recipes.draft.schema.json" },
+    "rate": { "type": "integer", "minimum": 8000, "maximum": 96000 },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slices"],
+      "properties": { "slices": { "type": "integer", "minimum": 1, "maximum": 64 } }
+    },
+    "recipes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+      "additionalProperties": { "$ref": "#/$defs/recipe" }
+    }
+  },
+  "$defs": {
+    "recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "seconds", "seed", "fade", "peak", "layers"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "fade": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["in", "out"],
+          "properties": {
+            "in": { "type": "number", "minimum": 0, "maximum": 1 },
+            "out": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "peak": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "layers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/layer" } }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "source", "envelope", "start", "seconds", "gain"],
+      "properties": {
+        "what": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "source": { "oneOf": [{ "$ref": "#/$defs/noise" }, { "$ref": "#/$defs/tone" }, { "$ref": "#/$defs/impulses" }] },
+        "filter": { "$ref": "#/$defs/filter" },
+        "envelope": { "oneOf": [{ "$ref": "#/$defs/points" }, { "$ref": "#/$defs/attackDecay" }] },
+        "start": { "type": "number", "minimum": 0, "maximum": 10 },
+        "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+        "gain": { "type": "number", "exclusiveMinimum": 0, "maximum": 4 },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 }
+      }
+    },
+    "noise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "color"],
+      "properties": { "kind": { "const": "noise" }, "color": { "enum": ["white", "pink", "brown"] } }
+    },
+    "tone": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "wave", "freq"],
+      "properties": {
+        "kind": { "const": "tone" },
+        "wave": { "enum": ["sine", "triangle", "square", "saw"] },
+        "freq": { "$ref": "#/$defs/sweep" }
+      }
+    },
+    "impulses": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Sharp clicks at random moments: density of them per second, each a burst of noise that dies in decay seconds (to 60 dB down), its size spread between full and 1 minus spread.",
+      "required": ["kind", "density", "decay", "spread"],
+      "properties": {
+        "kind": { "const": "impulses" },
+        "density": { "type": "number", "exclusiveMinimum": 0, "maximum": 5000 },
+        "decay": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "spread": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "sweep": {
+      "oneOf": [
+        { "type": "number", "exclusiveMinimum": 0, "maximum": 20000 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to", "curve"],
+          "properties": {
+            "from": { "type": "number", "exclusiveMinimum": 0, "maximum": 20000 },
+            "to": { "type": "number", "exclusiveMinimum": 0, "maximum": 20000 },
+            "curve": { "enum": ["linear", "exp"] }
+          }
+        }
+      ]
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "cutoff", "q", "passes"],
+      "properties": {
+        "type": { "enum": ["lowpass", "highpass", "bandpass"] },
+        "cutoff": { "$ref": "#/$defs/sweep" },
+        "q": { "type": "number", "minimum": 0.1, "maximum": 40 },
+        "passes": { "type": "integer", "minimum": 1, "maximum": 4 }
+      }
+    },
+    "points": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["points"],
+      "properties": {
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "prefixItems": [{ "type": "number", "minimum": 0, "maximum": 10 }, { "type": "number", "minimum": 0, "maximum": 1 }],
+            "items": false
+          }
+        }
+      }
+    },
+    "attackDecay": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Linear rise over attack seconds, then an exponential fall that is 60 dB down after decay seconds.",
+      "required": ["attack", "decay"],
+      "properties": {
+        "attack": { "type": "number", "minimum": 0, "maximum": 10 },
+        "decay": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 }
+      }
+    }
+  }
+}

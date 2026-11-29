@@ -7,6 +7,7 @@ import { cliOf, loadSuite } from '../../designs/craft-suite/scripts/suite.mjs';
 import { ROOT, DESIGN, clipFile } from '../../designs/scene-layer/scripts/layer.mjs';
 
 import { settings } from './plan.mjs';
+import { writeEffectStem } from '../../designs/scene-layer/scripts/effect-audio.mjs';
 
 const film = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/content/learning-world-film.json'), 'utf8'));
 const command = (bin, args, options = {}) =>
@@ -250,4 +251,21 @@ export function prepareNarration(scene, dir, options = {}) {
     fs.renameSync(temporary, audio);
   }
   return { spans, seconds: position, audio, subtitles, cues: mix.cues };
+}
+
+// Mix the retained scene recordings under the narration after its final spans are known.
+// A silent narration edition may still carry the sounds of its world.
+export function mixSceneEffects(plan, mix, work) {
+  if (!plan.scene.effects?.length) return mix;
+  const rate = film.sequence.sampleRate;
+  const stem = path.join(work, 'effects.f32');
+  const program = path.join(work, 'program.wav');
+  writeEffectStem(stem, plan, mix, rate);
+  const inputs = ['-f', 'f32le', '-ar', String(rate), '-ac', '1', '-i', stem];
+  if (mix.audio) inputs.push('-i', mix.audio);
+  const filters = mix.audio ? ['amix=inputs=2:normalize=0:duration=first'] : [];
+  const peak = 10 ** (settings.audio.peakDb / 20);
+  filters.push('alimiter=limit=' + peak + ':level=false:latency=true');
+  command('ffmpeg', ['-v', 'error', '-y', ...inputs, '-filter_complex', filters.join(','), '-ar', String(rate), '-c:a', 'pcm_s24le', program]);
+  return { ...mix, audio: program };
 }

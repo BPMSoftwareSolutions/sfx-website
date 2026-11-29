@@ -1,0 +1,48 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "loading-dock",
+  "marks": {
+    "run": {
+      "door-up": {
+        "joint": "door",
+        "reaches": "max"
+      },
+      "leveler-down": {
+        "joint": "leveler",
+        "reaches": "max"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "leveler-latch",
+      "label": "Leveler plate catches",
+      "meaning": "The plate's hinge scrapes as it lowers, timed so its catch lands as the plate meets the truck bed.",
+      "on": {
+        "mark": "door-up",
+        "action": "run"
+      },
+      "wait": 0.35,
+      "play": [
+        {
+          "sound": "metal-latch",
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "id": "leveler-dust",
+      "label": "Plate meets the truck bed",
+      "meaning": "The heavy steel plate comes down on the truck bed and kicks up a little dust.",
+      "on": {
+        "mark": "leveler-down",
+        "action": "run"
+      },
+      "play": [
+        {
+          "vfx": "dust-puff"
+        }
+      ]
+    }
+  ]
+}

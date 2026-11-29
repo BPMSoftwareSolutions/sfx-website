@@ -857,9 +857,10 @@ export function problems(L, id) {
   if (!out.length) {
     const finite = (/** @type {any} */ v) => (Array.isArray(v) ? v.every(finite) : typeof v === 'number' ? Number.isFinite(v) : v && typeof v === 'object' ? Object.values(v).every(finite) : true);
     const edges = [...new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.start, x.start + (x.seconds ?? 0)]).concat([0, T]))];
-    const moments = [...new Set(edges.flatMap((m) => [m - 1e-10, m, m + 1e-10]).filter((m) => m >= 0 && m <= T))].sort((a, b) => a - b);
     for (const picked of everyPath(scene.choices ?? [])) {
       const P = timeline.path(picked), name = Object.values(picked).join(', ') || 'its one path', wrong = [];
+      const boundaries = edges.concat(P.passages.map((p) => p.start));
+      const moments = [...new Set(boundaries.flatMap((m) => [m - 1e-10, m, m + 1e-10]).filter((m) => m >= 0 && m <= T))].sort((a, b) => a - b);
       for (const m of moments) {
         const st = P.at(m);
         for (const [thing, v] of [...Object.entries(st.place), ...Object.entries(st.pose), ...Object.entries(st.over)]) if (!finite(v)) wrong.push(`${thing} at ${m} s`);

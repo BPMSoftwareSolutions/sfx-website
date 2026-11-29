@@ -1,0 +1,454 @@
+{
+  "$schema": "../contracts/page.draft.schema.json",
+  "design": "Design · never ships",
+  "nav": {
+    "home": "Scene cues",
+    "effects": "Effects gallery",
+    "skip": "Skip to the page",
+    "crumbs": "You are here",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "back": "Back to the page without the change"
+  },
+  "glyphs": {
+    "timeline": "timeline",
+    "stack": "list",
+    "inspector": "inspect",
+    "change": "pencil",
+    "apply": "check",
+    "undo": "undo",
+    "add": "plus",
+    "copy": "copy",
+    "mix": "sliders",
+    "data": "braces",
+    "effects": "sparkle",
+    "clips": "signal",
+    "scene": "cube",
+    "live": "play",
+    "gallery": "sparkle"
+  },
+  "triggers": {
+    "mark": {
+      "glyph": "target",
+      "label": "Moment of an action",
+      "meaning": "Fires each time an action reaches a named moment: a foot striking the floor, a latch closing, a label leaving the printer. Every cycle of an action that loops is its own firing.",
+      "says": "{thing} reaches {mark} of {action}"
+    },
+    "while": {
+      "glyph": "loop",
+      "label": "While an action runs",
+      "meaning": "Fires for each stretch an action plays, from its start until something else takes the thing over. A sound can loop across it or keep time with each cycle.",
+      "says": "{thing} is doing {action}"
+    },
+    "cross": {
+      "glyph": "route",
+      "label": "Passing a station",
+      "meaning": "Fires each time a thing on its way crosses a station's plane. Each crossing is its own firing.",
+      "says": "{mover} passes {station}",
+      "anyMover": "Anything"
+    },
+    "arrive": {
+      "glyph": "arrow-right",
+      "label": "A flow arrives",
+      "meaning": "Fires each time a flow reaches the end of a link. The receiver is where the cue stands.",
+      "says": "A flow arrives along {link}"
+    },
+    "line": {
+      "glyph": "chat",
+      "label": "A line starts",
+      "meaning": "Fires when the scene's nth line starts to be said, in the order the scene's time plays them.",
+      "says": "Line {n} starts: {text}"
+    },
+    "chapter": {
+      "glyph": "outline",
+      "label": "A chapter starts",
+      "meaning": "Fires when a chapter of the scene starts.",
+      "says": "Chapter {chapter} starts"
+    },
+    "choice": {
+      "glyph": "parallel",
+      "label": "An option is taken",
+      "meaning": "Fires when the path takes an option of a choice. On a path that does not take it, it never fires.",
+      "says": "The path takes {option} of {choice}"
+    },
+    "series": {
+      "glyph": "trend",
+      "label": "A count crosses a value",
+      "meaning": "Fires each time a count the scene keeps comes to a value from the other side.",
+      "reaches": "{series} reaches {value}",
+      "falls": "{series} falls to {value}"
+    },
+    "after": {
+      "glyph": "connect",
+      "label": "After another cue",
+      "meaning": "Fires after each firing of another cue, once its wait has passed. This is how one effect cues the next.",
+      "says": "After {cue} fires"
+    },
+    "at": {
+      "glyph": "clock",
+      "label": "A moment of the scene",
+      "meaning": "Fires at a moment the director spots in the scene's written time, on the paths that pass it.",
+      "says": "The scene reaches {seconds} s"
+    }
+  },
+  "responses": {
+    "sound": {
+      "glyph": "signal",
+      "label": "Sound",
+      "meaning": "A retained clip, heard from a thing: louder when the camera is near, quieter when it is far.",
+      "says": "Plays {clip} from {thing}"
+    },
+    "vfx": {
+      "glyph": "sparkle",
+      "label": "Visual effect",
+      "meaning": "A visual effect that stands on a thing and moves with it, plays once and leaves nothing.",
+      "says": "Shows {effect} on {thing}"
+    }
+  },
+  "states": {
+    "silenced": {
+      "glyph": "signal-off",
+      "label": "Silenced",
+      "meaning": "The cue still fires and its chain still goes on, but it plays nothing."
+    },
+    "changed": {
+      "glyph": "pencil",
+      "label": "Changed",
+      "meaning": "The cue plays differently from the way it was written."
+    },
+    "added": {
+      "glyph": "plus",
+      "label": "Added",
+      "meaning": "The director added this cue on the page. It is not in the cue sheet's file yet."
+    },
+    "held": {
+      "glyph": "hourglass",
+      "label": "Held",
+      "meaning": "The firing is on the sheet but not heard: too many of the same clip were sounding, so the loudest were kept."
+    },
+    "type": {
+      "glyph": "cube",
+      "label": "From the object",
+      "meaning": "Every thing of this object type plays this cue, in every scene."
+    },
+    "scene": {
+      "glyph": "layout",
+      "label": "From the scene",
+      "meaning": "This cue is the scene's own, written in its cue sheet."
+    },
+    "live": {
+      "glyph": "play",
+      "label": "Playing now",
+      "meaning": "This firing is being heard or shown at the moment the figure is at."
+    }
+  },
+  "stands": {
+    "foot": "at the thing's foot, on the floor under it",
+    "top": "on top of the thing",
+    "face": "fitted to the face it stands on"
+  },
+  "units": {
+    "seconds": "{value} s",
+    "gain": "{value}%",
+    "world": "{value} m",
+    "rate": "{value}%"
+  },
+  "lists": {
+    "many": "{first} and {rest} more",
+    "every": "each {type} ({n})",
+    "count": "{n} {type}",
+    "none": "nothing",
+    "join": ", "
+  },
+  "defaults": {
+    "addGain": 0.8
+  },
+  "lead": 0.6,
+  "timeline": {
+    "pxPerSecond": 22,
+    "labelWidth": 168,
+    "rowHeight": 30,
+    "controlWidth": 26,
+    "chapterHeight": 34,
+    "lanePadding": 6
+  },
+  "review": {
+    "title": "Scene cues",
+    "about": "Say what makes a sound or shows an effect, on which thing, and at what moment, for two real scenes. Everything on these pages is read from data: the cue sheets, the object types, the effects and the clips.",
+    "proves": [
+      "One cue is one trigger, an optional wait and what it plays. A cue can be set off by another cue, so one effect cues the next.",
+      "Triggers are an open set: a moment of an action, an action's span, a station passed, a link's arrival, a line, a chapter, an option, a count, another cue, a moment of written time.",
+      "A sound lands where the thing touches: a mark of an action is worked out from the rig's own keys, so it moves with the rig.",
+      "Object types play their own cues in every scene. A scene writes only its exceptions.",
+      "Every firing has its own identity, moment and parent, and shows on the cue sheet whether it is heard, held or silenced.",
+      "Nothing the scene's sound bindings did before is lost: the table on each scene says which cue carries each one."
+    ],
+    "modelHeading": "How a cue works",
+    "model": [
+      {
+        "glyph": "target",
+        "label": "Trigger",
+        "says": "A moment in the scene starts a cue.",
+        "meaning": "Ten kinds: a mark of an action, an action's span, a station passed, a link's arrival, a line, a chapter, an option, a count crossing a value, another cue, a moment of written time."
+      },
+      {
+        "glyph": "hourglass",
+        "label": "Wait",
+        "says": "It can wait a beat first.",
+        "meaning": "Seconds, as heard, from the trigger to the cue. A chain is a row of waits."
+      },
+      {
+        "glyph": "signal",
+        "label": "Sound",
+        "says": "It plays a clip from a thing.",
+        "meaning": "One clip, or a set that a firing picks from by its own identity. The camera's distance sets the loudness; each one-shot differs a little from the last."
+      },
+      {
+        "glyph": "sparkle",
+        "label": "Effect",
+        "says": "Or it shows an effect on a thing.",
+        "meaning": "Dust, sparks, a scanner's sweep, a beam, a flash, a pulse, exhaust or a screen's glow, standing on the thing and moving with it."
+      },
+      {
+        "glyph": "connect",
+        "label": "Chain",
+        "says": "Another cue can follow it.",
+        "meaning": "Each firing of the first cue sets off the second, after the second's wait."
+      },
+      {
+        "glyph": "sliders",
+        "label": "Mix",
+        "says": "The mix keeps it from turning to noise.",
+        "meaning": "Loudness falls with distance, a clip never sounds more than a few times at once, and the same moment always sounds the same."
+      }
+    ],
+    "scenesHeading": "The two scenes",
+    "scene": {
+      "open": "Open the cue sheet",
+      "cues": "{n} cues of its own",
+      "typeCues": "{n} from its object types",
+      "firings": "{n} firings on the default path",
+      "byKind": "Firings by trigger",
+      "nothing": "Nothing lost",
+      "nothingAbout": "Every sound the scene bound before, and the cue that carries it now.",
+      "binding": "Binding",
+      "carriedBy": "Carried by",
+      "notCarried": "No cue carries it yet",
+      "none": "This scene bound no sounds before.",
+      "object": "{object}, {action}, {mode}",
+      "link": "Arrival along {link}",
+      "gain": "at {gain}",
+      "modes": {
+        "cycle": "once each cycle",
+        "loop": "looped",
+        "hit": "once"
+      },
+      "noSheet": "This scene has no cue sheet yet.",
+      "blocked": "This sheet does not hold yet: {n} found."
+    },
+    "effects": {
+      "heading": "The visual effects",
+      "about": "Each is an object in the scene layer's own grammar, so it is lit, scaled and moved like everything else.",
+      "open": "Watch them all on pedestals",
+      "lasts": "Lasts",
+      "stands": "Stands",
+      "playedBy": "Played by {n} cues",
+      "playedByNone": "No cue plays it in these two scenes"
+    },
+    "clips": {
+      "heading": "The clips",
+      "about": "Both catalogs. The scene layer's own clips keep their ids, and this design's new ones are made from recipes.",
+      "clip": "Clip",
+      "lasts": "Seconds",
+      "digest": "Digest",
+      "from": "From",
+      "recipe": "Recipe",
+      "hear": "Hear it",
+      "catalogs": {
+        "scene-layer": "The scene layer's",
+        "scene-cues": "This design's"
+      },
+      "recipeOf": "Made from recipe {id}, digest {digest}",
+      "noRecipe": "Retained as it was recorded."
+    },
+    "mix": {
+      "heading": "The mix",
+      "about": "How cues are heard. These are the numbers the pages and the film use, read from data/mix.json.",
+      "rolloff": {
+        "glyph": "sliders",
+        "label": "Distance",
+        "says": "Full loudness within {near} of the camera, and no less than {floor} of it however far.",
+        "meaning": "Between {near} and {far} the share falls as {near} over the distance. A looping sound is heard again at its new loudness each time its share moves by {step}."
+      },
+      "limit": {
+        "glyph": "signal",
+        "label": "Voices",
+        "says": "At most {n} of one clip are heard at once.",
+        "meaning": "The loudest after distance are heard. The rest stay on the cue sheet as held."
+      },
+      "vary": {
+        "glyph": "refresh",
+        "label": "Variation",
+        "says": "Each one-shot differs a little from the last.",
+        "meaning": "Loudness moves by up to {gain} and pitch by up to {rate} either way, chosen by the firing's own identity, so the same moment always sounds the same."
+      }
+    }
+  },
+  "sheet": {
+    "title": "Cue sheet",
+    "figure": "The scene",
+    "path": "The path being played",
+    "pathOne": "This scene has no choices, so it has one path.",
+    "choose": "Play this path",
+    "timeline": {
+      "heading": "Timeline",
+      "about": "Every cue has a lane. Every firing is its own mark at its own moment. Press one to play the scene from just before it.",
+      "label": "Timeline of the cues, in seconds as played. It scrolls sideways.",
+      "chapters": "Chapters",
+      "playhead": "Now",
+      "lane": "{cue}",
+      "firing": "{cue} at {at} s",
+      "empty": "No cue fires on this path.",
+      "laneEmpty": "Does not fire on this path.",
+      "chained": "Joined to the firing that set it off",
+      "at": "Fires at"
+    },
+    "stack": {
+      "heading": "Cue stack",
+      "about": "The scene's own cues first, then the ones the director added, then the ones its objects play everywhere.",
+      "wait": "Waits {seconds}",
+      "noWait": "No wait",
+      "fires": {
+        "one": "Fires once on this path",
+        "many": "Fires {n} times on this path",
+        "none": "Does not fire on this path"
+      },
+      "pick": "Read and change this cue",
+      "noCues": "This sheet has no cues."
+    },
+    "inspector": {
+      "heading": "Inspector",
+      "none": "Pick a cue or a firing to read it and change it.",
+      "source": "Where it comes from",
+      "trigger": "Starts when",
+      "wait": "Waits",
+      "firings": "Firings on this path",
+      "firingsNone": "It does not fire on this path.",
+      "firingRow": "on {thing}",
+      "after": "after {parent}",
+      "plays": "Plays",
+      "playsNothing": "Silenced: it plays nothing.",
+      "clip": "Clip",
+      "effect": "Effect",
+      "gain": "Gain",
+      "from": "Heard from",
+      "on": "Stands on",
+      "face": "Face",
+      "lift": "Lifted by",
+      "size": "Size",
+      "turn": "Turned by",
+      "loop": "Loops for the whole span",
+      "fit": "One clip to each cycle, stretched to it",
+      "vary": "Plays the same every time",
+      "varies": "Differs a little each time",
+      "lasts": "Lasts",
+      "digest": "Digest",
+      "stands": "Stands",
+      "set": "One of {n}, chosen by the firing's identity",
+      "changes": "What changed",
+      "changeRow": "{field}: {was} to {now}",
+      "wasNone": "nothing",
+      "fields": {
+        "mute": "Silenced",
+        "gain": "Gain",
+        "wait": "Wait",
+        "sound": "Sound",
+        "vfx": "Effect",
+        "on": "Trigger"
+      },
+      "yes": "yes",
+      "no": "no"
+    },
+    "change": {
+      "heading": "Change this cue",
+      "about": "The change goes in the page's address, so you can try it, share it and take it back. It is not written to the cue sheet's file.",
+      "mute": "Silence",
+      "muteKeep": "As it is",
+      "muteOn": "Silence it",
+      "muteOff": "Let it play",
+      "gain": "Gain, 0 to 1",
+      "wait": "Wait, in seconds",
+      "sound": "Sound",
+      "vfx": "Effect",
+      "mark": "Moment of its action",
+      "after": "Chain it after",
+      "keep": "Keep as it is",
+      "start": "start",
+      "end": "end",
+      "apply": "Apply the change",
+      "undo": "Undo this cue's changes",
+      "undoAll": "Undo every change",
+      "noChange": "Nothing to undo.",
+      "addHeading": "Add a cue after this one",
+      "addAbout": "It is set off by each firing of this cue.",
+      "addLabel": "Name",
+      "addSound": "Sound to play",
+      "addVfx": "Effect to show",
+      "addWait": "Wait, in seconds",
+      "addFrom": "Heard from, or shown on (needed when the cue before it has no thing)",
+      "addMeaning": "Added after {cue} on the cue sheet page.",
+      "add": "Add the cue",
+      "addNeedsOne": "Pick a sound or an effect to add."
+    },
+    "mix": {
+      "heading": "The mix in force",
+      "about": "The rules every sound on this page is heard by."
+    },
+    "data": {
+      "heading": "The sheet as played",
+      "about": "The cue sheet with the changes applied, as the data file would hold it. Copy it into data/cues to keep it.",
+      "open": "Show the data",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "live": {
+      "heading": "Playing now",
+      "none": "Nothing is sounding or showing at this moment."
+    }
+  },
+  "gallery": {
+    "title": "The visual effects, one by one",
+    "about": "Every effect stands on a pedestal on a studio floor and plays in turn, over and over. Press one to play it again.",
+    "pedestalThing": "Pedestal",
+    "cueMeaning": "{label}: {meaning}",
+    "gap": 0.8,
+    "rest": 1.5,
+    "row": 9,
+    "spacing": [
+      2.1,
+      2.6
+    ],
+    "view": "tilted",
+    "sceneId": "effects-gallery",
+    "sceneAbout": "Every visual effect of the design, each on a pedestal on a studio floor, played in turn.",
+    "sourceDescription": "Built when asked for from data/vfx.json, never written.",
+    "listHeading": "The effects",
+    "play": "Play from {label}",
+    "pedestal": "pedestal",
+    "floor": "studio-floor"
+  },
+  "problems": {
+    "refused": "This page does not hold yet: {n} found.",
+    "badEdit": "The change in the address does not hold: {n} found.",
+    "noScene": "There is no scene {id}.",
+    "noSheet": "Scene {id} has no cue sheet yet.",
+    "noCompile": "The part that joins the cue sheet to the scene is not written yet ({file}). The review page still says what the design proves.",
+    "noCues": "The cue layer is not written yet ({file}).",
+    "badGlyph": "{where}: {glyph} is not one of the app's glyphs",
+    "notDecoded": "The change in the address is not something this page wrote.",
+    "needsNothing": "Nothing was changed.",
+    "back": "Back to the cue sheet",
+    "noPlan": "There is no plan to play: the cue layer found nothing to compile."
+  }
+}

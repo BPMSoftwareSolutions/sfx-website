@@ -1,0 +1,87 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "forklift",
+  "marks": {
+    "run": {
+      "strain": {
+        "joint": "tilt",
+        "reaches": "min"
+      },
+      "set-down": 0.97
+    }
+  },
+  "cues": [
+    {
+      "id": "engine-driving",
+      "label": "Engine hums while it drives",
+      "meaning": "The forklift's motor hums for as long as it is driving.",
+      "on": {
+        "while": "move"
+      },
+      "play": [
+        {
+          "sound": "forklift-motor",
+          "gain": 0.62,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "engine-lifting",
+      "label": "Engine hums while it lifts",
+      "meaning": "The forklift's motor hums for as long as it is lifting a pallet.",
+      "on": {
+        "while": "run"
+      },
+      "play": [
+        {
+          "sound": "forklift-motor",
+          "gain": 0.65,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "engine-starts",
+      "label": "Exhaust puffs as it pulls away",
+      "meaning": "When the forklift starts to drive, its engine gives a grey puff of exhaust.",
+      "on": {
+        "mark": "start",
+        "action": "move"
+      },
+      "play": [
+        {
+          "vfx": "exhaust-puff"
+        }
+      ]
+    },
+    {
+      "id": "engine-strains",
+      "label": "Exhaust puffs as the mast takes the load",
+      "meaning": "As the mast tilts back to take the pallet, the engine strains and puffs.",
+      "on": {
+        "mark": "strain",
+        "action": "run"
+      },
+      "play": [
+        {
+          "vfx": "exhaust-puff"
+        }
+      ]
+    },
+    {
+      "id": "pallet-set-down",
+      "label": "Pallet touches the floor",
+      "meaning": "As the forks come down the pallet meets the floor and kicks up a little dust.",
+      "on": {
+        "mark": "set-down",
+        "action": "run"
+      },
+      "play": [
+        {
+          "vfx": "dust-puff"
+        }
+      ]
+    }
+  ]
+}

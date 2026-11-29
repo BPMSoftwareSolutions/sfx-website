@@ -14,7 +14,7 @@ import { ROOT, loadLayer } from '../../designs/scene-layer/scripts/layer.mjs';
 import { readProduction, resolveEdition, checked, here, json, settings } from './plan.mjs';
 import { toolchain, fileHash, digest, run, requireEncoders } from './tools.mjs';
 import { recorder } from './capture.mjs';
-import { prepareNarration } from './narration.mjs';
+import { prepareNarration, mixSceneEffects } from './narration.mjs';
 import { packageMovie, verifyMovie, contactSheet } from './media.mjs';
 import { signIn, publicationOf, publish } from './youtube.mjs';
 
@@ -131,7 +131,7 @@ export async function produce(
   const { scene, edition, profile, ranges, layer, card } = plan;
   const spoken = edition.narration.mode === 'spoken';
   const chain = toolchain(spoken);
-  requireEncoders(profile, spoken);
+  requireEncoders(profile, spoken || Boolean(scene.effects?.length));
   mkdir(work);
   const scratch = fs.mkdtempSync(path.join(work, 'worker-'));
   const clips = speechDir ?? path.join(work, 'speech', digest(chain.versions.filmcraft ?? 'silent'));
@@ -139,7 +139,8 @@ export async function produce(
   mkdir(deliveryRoot);
   let capture, stage;
   try {
-    const mix = prepareNarration(scene, clips, { ...edition, ranges, work: scratch });
+    const narration = prepareNarration(scene, clips, { ...edition, ranges, work: scratch });
+    const mix = mixSceneEffects(plan, narration, scratch);
     const frames = Math.ceil(mix.seconds * profile.fps);
     capture = await openCapture(plan, chain);
     const { page, source } = capture;

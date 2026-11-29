@@ -1,14 +1,90 @@
 // node --test scripts/video/production.test.mjs. Exercise the actual scene clock across editorial cuts.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loadLayer, timeOf } from '../../designs/scene-layer/scripts/layer.mjs';
-import { availableTiming } from './narration.mjs';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { loadLayer, soundBytes, timeOf } from '../../designs/scene-layer/scripts/layer.mjs';
+import { availableTiming, mixSceneEffects } from './narration.mjs';
 import { readProduction, resolveEdition, filmTime, chaptersFor } from './plan.mjs';
 import { descriptionOf } from './youtube.mjs';
 
 const layer = loadLayer();
 const production = readProduction('architectural-sovereignty');
 const source = layer.scenes[production.scene];
+
+test('the passing case selects the camera image and starts the devices when it reaches the sensor', () => {
+  const scene = structuredClone(layer.scenes['delayed-bag-world']);
+  const sensor = scene.passages.find(p => p.responses.some(r => r.print === 'detection'));
+  const axis = ['x', 'y', 'z'].indexOf(sensor.axis);
+  const eye = scene.things.find(t => t.id === sensor.station);
+  const move = scene.tracks.find(t => t.move === 'hero' && t.along.way === sensor.along.way);
+  function inspect() {
+    const route = timeOf(layer, scene).path();
+    const events = route.passages.filter(e => e.station === eye.id);
+    assert.ok(new Set(events.map(e => e.mover)).size > 1);
+    for (const event of events) {
+      const before = route.at(event.start - 0.001), at = route.at(event.start);
+      assert.ok(Math.abs(at.place[event.mover].at[axis] - eye.at[axis]) < 1e-7);
+      assert.notEqual(before.pose.camera?.track, at.pose.camera.track);
+      assert.equal(at.pose.camera.elapsed, 0);
+      assert.ok(at.effects.some(c => c.thing === 'camera' && c.offset === 0));
+      assert.ok(at.effects.some(c => c.thing === eye.id && c.offset === 0));
+      const response = sensor.responses.find(r => r.print === 'detection' && r.mover === event.mover);
+      assert.equal(at.printing['detection|panel'].asset, response.asset);
+    }
+    return events.find(e => e.mover === 'hero').start;
+  }
+  const initial = inspect();
+  move.seconds *= 0.8;
+  const faster = inspect();
+  assert.ok(Math.abs((faster - move.start) / (initial - move.start) - 0.8) < 1e-7);
+  eye.at[axis] += 0.1;
+  assert.ok(inspect() > faster);
+});
+
+test('an exported effect starts at the crossing on a stretched film clock and survives a narration-free edit', (t) => {
+  const scene = structuredClone(layer.scenes['delayed-bag-world']);
+  const sensor = scene.things.find(s => s.id === 'scan-arch');
+  scene.effects = scene.effects.filter(e => e.object === sensor.object);
+  const route = timeOf(layer, scene).path();
+  const event = route.passages.find(e => e.station === sensor.id && e.mover === 'hero');
+  const span = { from: event.start - 0.2, to: event.start + 0.4, start: 0, end: 1.2 };
+  const mix = { spans: [span], seconds: span.end, audio: null, cues: [] };
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-effect-'));
+  t.after(() => fs.rmSync(work, { recursive: true, force: true }));
+  const program = mixSceneEffects({ layer, scene, edition: {}, profile: { fps: 30 } }, mix, work);
+  const pcm = execFileSync('ffmpeg', ['-v', 'error', '-i', program.audio, '-ar', '16000', '-ac', '1', '-f', 'f32le', '-']);
+  const signal = new Float32Array(pcm.buffer, pcm.byteOffset, pcm.length / 4);
+  const onset = signal.findIndex(sample => Math.abs(sample) > 0.001) / 16000;
+  const effect = scene.effects[0], wav = soundBytes(layer.sound[effect.clip]);
+  const gain = layer.layer.effects.volume * effect.gain;
+  const recording = new Int16Array(wav.buffer, wav.byteOffset + 44, (wav.length - 44) / 2);
+  const attack = recording.findIndex(sample => Math.abs(sample * gain / 32768) > 0.001) / wav.readUInt32LE(24);
+  const expected = filmTime([span], event.start + attack);
+  assert.ok(Math.abs(onset - expected) < 0.001, 'reader onset ' + onset + ', expected ' + expected);
+  assert.ok(Math.abs(signal.length / 16000 - span.end) < 0.001);
+});
+
+test('an interrupted or excluded trip cannot trigger the reader', () => {
+  const scene = structuredClone(layer.scenes['delayed-bag-world']);
+  const scanner = scene.passages.find(p => p.station === 'scan-arch');
+  const move = scene.tracks.find(x => x.move === 'hero' && x.along.way === scanner.along.way);
+  const crossing = p => p.passages.find(e => e.station === scanner.station && e.mover === move.move);
+  const when = crossing(timeOf(layer, scene).path()).start;
+  scene.choices = [{
+    id: 'take', chosen: 'reader',
+    options: [{ id: 'reader', from: move.start, to: when + 0.5 }, { id: 'bypass', from: when + 1, to: when + 2 }]
+  }];
+  const clock = timeOf(layer, scene);
+  assert.ok(crossing(clock.path()));
+  assert.equal(crossing(clock.path({ take: 'bypass' })), undefined);
+  scene.tracks.push({ go: move.move, to: [0, 0, 0], speed: 1, start: when - 0.2 });
+  const interrupted = timeOf(layer, scene).path();
+  assert.equal(crossing(interrupted), undefined);
+  assert.ok(interrupted.at(when).effects.every(c => c.thing !== scanner.station));
+});
 
 test('excluded branch footage contributes no film time, chapter duration or speech', () => {
   const selected = source.choices[0];

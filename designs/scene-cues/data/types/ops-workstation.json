@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "ops-workstation",
+  "marks": {
+    "run": {
+      "tilt": { "joint": "display", "reaches": "min" }
+    }
+  },
+  "cues": [
+    {
+      "id": "display-tilts",
+      "label": "Display tilts to the operator",
+      "meaning": "A soft chime as the display leans furthest toward the operator, when there is something new on it to read.",
+      "on": { "mark": "tilt", "action": "run" },
+      "play": [{ "sound": "notify-chime", "gain": 0.6 }]
+    }
+  ]
+}

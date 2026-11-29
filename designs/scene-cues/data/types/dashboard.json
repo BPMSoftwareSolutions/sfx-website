@@ -1,0 +1,30 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "dashboard",
+  "marks": {
+    "run": {
+      "refresh": {
+        "joint": "needle",
+        "reaches": "max"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "screen-refresh",
+      "label": "Status view brightens",
+      "meaning": "The status view brightens as its needle swings to the new reading, so a change on the board is seen as well as heard.",
+      "on": {
+        "mark": "refresh",
+        "action": "run"
+      },
+      "play": [
+        {
+          "vfx": "screen-glow",
+          "lift": -0.57,
+          "size": 0.9
+        }
+      ]
+    }
+  ]
+}

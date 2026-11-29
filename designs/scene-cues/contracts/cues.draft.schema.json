@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A scene's cue sheet (designs/scene-cues, draft)",
+  "description": "What a scene's director maps: each cue a trigger in the scene (a moment an action reaches, an action's span, a station passed, a link's arrival, a line said, a chapter, an option taken, a count reached, another cue, a moment of the written time), a wait, and the sounds and visual effects it plays on the scene's things. A scene's cues add to the cues its object types play everywhere (data/types), and may change or silence those here. The sheet names its scene and reads it where it lives (designs/scene-layer/data/scenes): nothing of the scene is copied. Every firing is worked out from the scene's own time (the scene layer's timeline) with its own identity, moment and parent, so the page, the check and a film agree. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "scene", "about", "cues"],
+  "properties": {
+    "$schema": { "const": "../../contracts/cues.draft.schema.json" },
+    "scene": { "$ref": "#/$defs/id", "x-ref": "scenes", "description": "The scene of the scene layer these cues play on, by its id. The file is named for it (data/cues/<scene>.json)." },
+    "about": { "$ref": "#/$defs/words", "description": "What the cues make the scene mean, in a sentence or two." },
+    "overrides": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/typeCueKey" },
+      "additionalProperties": { "$ref": "#/$defs/change", "not": { "required": ["on"] } },
+      "description": "How this scene changes a cue its object types play everywhere, by <object type>/<cue id>: silenced, louder or softer, later, or another sound or effect. Absent: every type's cues play as their types say."
+    },
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "x-ids": "cues",
+      "items": { "$ref": "#/$defs/cue" },
+      "description": "The scene's own cues, in the order the director reads them."
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$", "description": "An identity, as the scene layer writes one." },
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "A name, as an object type names its actions, joints and faces." },
+    "words": { "type": "string", "minLength": 1, "maxLength": 240 },
+    "gain": { "type": "number", "minimum": 0, "maximum": 1 },
+    "seconds": { "type": "number", "minimum": 0, "maximum": 36000 },
+    "typeCueKey": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}/[a-z0-9][a-z0-9-]{0,63}$", "description": "A cue an object type plays everywhere: <object type>/<cue id>." },
+    "cueKey": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}(/[a-z0-9][a-z0-9-]{0,63})?$", "description": "A cue of this sheet by its id, or one an object type plays everywhere, <object type>/<cue id>." },
+    "clip": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "x-ref": "clips", "description": "A retained clip: one of the scene layer's (designs/scene-layer/data/sound.json) or this design's (data/sound.json); no two share an id." },
+    "sound": {
+      "oneOf": [
+        { "$ref": "#/$defs/clip" },
+        { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/clip" }, "description": "A set: each firing plays one of them, chosen by its identity, so two steps are never the same step and the same step always is." }
+      ]
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "meaning", "on", "play"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60, "description": "What it is, in a few words: its name on the cue sheet." },
+        "meaning": { "type": "string", "minLength": 10, "maxLength": 240, "description": "What it tells the viewer, in plain words: why the director put it there. Its popup on the cue sheet says it." },
+        "on": { "$ref": "#/$defs/trigger" },
+        "wait": { "$ref": "#/$defs/seconds", "description": "Seconds, as heard, from the trigger to the cue: a chain's beat. Absent: 0." },
+        "play": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/response" }, "description": "What it plays, together, on the scene's things." }
+      },
+      "allOf": [
+        {
+          "description": "Only a cue that fires for an action's span (while) can loop a sound across it or fit one to its cycles.",
+          "if": { "properties": { "on": { "not": { "required": ["while"] } } } },
+          "then": { "properties": { "play": { "items": { "not": { "anyOf": [{ "required": ["loop"] }, { "required": ["fit"] }] } } } } }
+        }
+      ]
+    },
+    "trigger": {
+      "description": "What starts a cue. Each kind fires as often as the scene does it on the path being played: every cycle of an action, every traversal, every arrival. The trigger's thing (the one whose action it is, the station, a link's receiver, a line's speaker, a parent cue's) is where a response stands unless it names another.",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["mark", "action"],
+          "oneOf": [{ "required": ["thing"] }, { "required": ["object"] }],
+          "properties": {
+            "mark": { "$ref": "#/$defs/name", "description": "A moment of the action: one of the marks its type declares (data/types), or start or end. The cue fires each time the action reaches it: each play of a once action, each cycle of one that loops." },
+            "action": { "$ref": "#/$defs/name", "description": "The action of the thing's type, or of the object type." },
+            "thing": { "$ref": "#/$defs/id", "x-ref": "things", "description": "The one thing." },
+            "object": { "$ref": "#/$defs/name", "x-ref": "objects", "description": "Every thing of this object type in the scene." }
+          },
+          "description": "A moment an action reaches: a foot striking the floor, a latch closing, a label leaving the printer."
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["while"],
+          "oneOf": [{ "required": ["thing"] }, { "required": ["object"] }],
+          "properties": {
+            "while": { "$ref": "#/$defs/name", "description": "The action. The cue fires for each span the action plays, from its start until something else takes the thing over, or a once action ends." },
+            "thing": { "$ref": "#/$defs/id", "x-ref": "things" },
+            "object": { "$ref": "#/$defs/name", "x-ref": "objects" }
+          },
+          "description": "An action's span: a motor running, a belt turning, a person walking."
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["cross"],
+          "properties": {
+            "cross": { "$ref": "#/$defs/id", "x-ref": "stations", "description": "A station of the scene's passages." },
+            "mover": { "$ref": "#/$defs/id", "x-ref": "things", "description": "Only this mover's traversals. Absent: every one." }
+          },
+          "description": "A thing on a way crossing a station's plane (the scene's passages): each traversal its own firing. The station is the trigger's thing."
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["arrive"],
+          "properties": { "arrive": { "$ref": "#/$defs/id", "x-ref": "links", "description": "A link of the scene." } },
+          "description": "A flow reaching the end of a link: each arrival its own firing. The receiver is the trigger's thing."
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["line"],
+          "properties": { "line": { "type": "integer", "minimum": 1, "x-ref": "lines", "description": "The scene's nth line in its written order, 1 the first." } },
+          "description": "A line starting to be said. The thing that says it, when one does, is the trigger's thing."
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["chapter"],
+          "properties": { "chapter": { "$ref": "#/$defs/id", "x-ref": "chapters" } },
+          "description": "A chapter starting."
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["choice", "option"],
+          "properties": {
+            "choice": { "$ref": "#/$defs/id", "x-ref": "choices" },
+            "option": { "$ref": "#/$defs/id", "x-ref": { "optionOfChoice": "choice" } }
+          },
+          "description": "An option of a choice starting, on the paths that take it."
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["series"],
+          "oneOf": [{ "required": ["reaches"] }, { "required": ["falls"] }],
+          "properties": {
+            "series": { "$ref": "#/$defs/id", "x-ref": "series" },
+            "reaches": { "type": "number", "description": "Fires when the series comes to this value or above it from below." },
+            "falls": { "type": "number", "description": "Fires when the series comes to this value or below it from above." }
+          },
+          "description": "A count the scene keeps crossing a value: each time it crosses."
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["after"],
+          "properties": { "after": { "$ref": "#/$defs/cueKey", "x-ref": "cues" } },
+          "description": "Each firing of another cue: a chain, one effect cueing the next. The trigger's thing is that firing's. Chains never come back to themselves."
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["at"],
+          "properties": { "at": { "$ref": "#/$defs/seconds", "description": "Seconds of the scene's written time." } },
+          "description": "A moment the director spots, on the paths that pass it."
+        }
+      ]
+    },
+    "response": {
+      "description": "What a cue plays: a sound heard from a thing, or a visual effect standing on one.",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["sound", "gain"],
+          "properties": {
+            "sound": { "$ref": "#/$defs/sound" },
+            "gain": { "$ref": "#/$defs/gain" },
+            "from": { "$ref": "#/$defs/id", "x-ref": "things", "description": "The thing it is heard from: where the mix places it and how far it is. Absent: the trigger's thing." },
+            "loop": { "const": true, "description": "The clip repeats for the whole span (a while cue only)." },
+            "fit": { "const": "cycle", "description": "One clip to each cycle of the action, stretched to it, so it keeps time with the rig (a while cue only)." },
+            "vary": { "const": false, "description": "It plays the same every time. Absent: a one-shot varies as the mix says, by its firing's identity." }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["vfx"],
+          "properties": {
+            "vfx": { "$ref": "#/$defs/name", "x-ref": "effects", "description": "One of the visual effects (data/vfx.json)." },
+            "on": { "$ref": "#/$defs/id", "x-ref": "things", "description": "The thing it stands on and moves with. Absent: the trigger's thing." },
+            "face": { "$ref": "#/$defs/name", "x-ref": { "faceOfThing": "on" }, "description": "The face of that thing's type it stands on, turned as the face is. Absent: where the effect stands of itself (its stands)." },
+            "lift": { "type": "number", "minimum": -100, "maximum": 100, "description": "How far above that place it stands, in the thing's own units. Absent: 0." },
+            "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "description": "How many times its own size it stands. Absent: 1." },
+            "turn": { "type": "number", "minimum": -360, "maximum": 360, "description": "Its turn about y, in degrees, over the face's. Absent: 0." }
+          }
+        }
+      ]
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "mute": { "const": true, "description": "It does not play." },
+        "gain": { "$ref": "#/$defs/gain", "description": "Every sound it plays, at this gain." },
+        "wait": { "$ref": "#/$defs/seconds", "description": "Its wait, in seconds as heard." },
+        "sound": { "$ref": "#/$defs/sound", "description": "Every sound it plays is this one, or one of this set." },
+        "vfx": { "$ref": "#/$defs/name", "x-ref": "effects", "description": "Every effect it plays is this one." },
+        "on": { "$ref": "#/$defs/trigger", "description": "What starts it instead (the director's edits only: an override keeps a type's trigger)." }
+      },
+      "description": "A change to a cue: what it plays, how loud, how late, or that it does not play."
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "label-printer",
+  "marks": {
+    "run": {
+      "fed": {
+        "joint": "label",
+        "reaches": "max"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "label-cut",
+      "label": "Label is cut",
+      "meaning": "Once the label is fully fed out, the printer's last whirr ends in the cut that frees it.",
+      "on": {
+        "mark": "fed",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "label-printer",
+          "gain": 0.71
+        }
+      ]
+    }
+  ]
+}

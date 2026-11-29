@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "tag-reader-portal",
+  "marks": {
+    "run": {
+      "read": { "joint": "indicator", "reaches": "max" }
+    }
+  },
+  "cues": [
+    {
+      "id": "scan-sweeps",
+      "label": "Reader sweeps the case",
+      "meaning": "The moment a case enters the arch, the reader's light sweeps across it to find the tag. Only the light moves; there is no sound.",
+      "on": { "mark": "start", "action": "run" },
+      "play": [{ "vfx": "scan-sweep" }]
+    },
+    {
+      "id": "read-confirmed",
+      "label": "Tag read confirmed",
+      "meaning": "The green lamp lights when the reader has the tag: a confirming tone and a green ring from the arch's foot.",
+      "on": { "mark": "read", "action": "run" },
+      "play": [
+        { "sound": "system-confirm", "gain": 0.95 },
+        { "vfx": "confirm-pulse" }
+      ]
+    }
+  ]
+}

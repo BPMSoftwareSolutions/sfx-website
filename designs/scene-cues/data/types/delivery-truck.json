@@ -1,0 +1,66 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "delivery-truck",
+  "cues": [
+    {
+      "id": "rumble",
+      "label": "Engine idles while it moves",
+      "meaning": "The truck's engine rumbles for as long as its wheels turn.",
+      "on": {
+        "while": "move"
+      },
+      "play": [
+        {
+          "sound": "truck-rumble",
+          "gain": 0.64,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "moves-off",
+      "label": "Exhaust puffs as it pulls away",
+      "meaning": "When the truck starts to move, its engine gives a grey puff of exhaust.",
+      "on": {
+        "mark": "start",
+        "action": "move"
+      },
+      "play": [
+        {
+          "vfx": "exhaust-puff"
+        }
+      ]
+    },
+    {
+      "id": "dock-air-brake",
+      "label": "Air brakes release at the door",
+      "meaning": "As the truck settles at its dock door, its air brakes let go with a hiss just before the rear door starts to roll up.",
+      "on": {
+        "mark": "start",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "air-brake",
+          "gain": 0.55
+        }
+      ]
+    },
+    {
+      "id": "door-latch",
+      "label": "Rear door catches at the top",
+      "meaning": "The latch scrapes as the rear door rises, timed so its catch lands as the door reaches the top.",
+      "on": {
+        "mark": "start",
+        "action": "run"
+      },
+      "wait": 0.5,
+      "play": [
+        {
+          "sound": "metal-latch",
+          "gain": 0.62
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "../contracts/sound.draft.schema.json",
+  "clips": {
+    "boot-step-1": {
+      "sha256": "1c73dc0f267d02eeb82acce4ea95276771c31922a04940ae4c46a1c9e9a34cd6",
+      "seconds": 0.3,
+      "description": "A work boot's heel strike on concrete, then the gritty scuff of the sole (take 1 of 3).",
+      "recipe": {
+        "id": "boot-step-1",
+        "sha256": "9e105ce0a91a78b1237a55ee24926c85eed78a2ffdefd3b138a68aba34a88e00"
+      }
+    },
+    "boot-step-2": {
+      "sha256": "8fdf2b29fdd5fb386fbe0757947101fef2cbe6a34f8f801965b01f1343bf2feb",
+      "seconds": 0.3,
+      "description": "A work boot's heel strike on concrete, then the gritty scuff of the sole (take 2 of 3).",
+      "recipe": {
+        "id": "boot-step-2",
+        "sha256": "f0b0a4c32a01cc775a55c2af382b38ac4baf5e91393a78ee2eee08fd063ef3e0"
+      }
+    },
+    "boot-step-3": {
+      "sha256": "fa763fe01296c6cf0bc067af693cb137d931a0042cce758127aa93f563c63b2c",
+      "seconds": 0.3,
+      "description": "A work boot's heel strike on concrete, then the gritty scuff of the sole (take 3 of 3).",
+      "recipe": {
+        "id": "boot-step-3",
+        "sha256": "393edf786d097c33b990d48b47a07ab041064a75dda8b7827fa8d3458b2e71c5"
+      }
+    },
+    "case-thump": {
+      "sha256": "7fc0244ce25a1a369776ce56d87daec1954b4a5d9d84148fbafc0c7819518074",
+      "seconds": 0.5,
+      "description": "A hard-shell suitcase landing on rollers: a hollow thud and a short plastic rattle.",
+      "recipe": {
+        "id": "case-thump",
+        "sha256": "5de66710b1c9f35a4fe5e4c32d3540182b5c7beb78a03f865680e4275f9ad317"
+      }
+    },
+    "camera-shutter": {
+      "sha256": "18abf4aa12974c3cb5fcaa397432b2ac38654fe5f218cf50260c35eb2709e72e",
+      "seconds": 0.2,
+      "description": "An industrial camera's mechanical shutter: two fast clicks, open then close, with a faint ring.",
+      "recipe": {
+        "id": "camera-shutter",
+        "sha256": "77bf558c86c343add387c085a3d33fcfcafc1cb5e301db5b575c242a4a74ae59"
+      }
+    },
+    "spark-crackle": {
+      "sha256": "6d51d9dd2e28d53a5b216dce8fd62b495751362eea89ea9bba9cac90f6078d85",
+      "seconds": 0.9,
+      "description": "An electrical arc's crackle: sparse sharp snaps over a bright fizz and a low buzz.",
+      "recipe": {
+        "id": "spark-crackle",
+        "sha256": "91ac49434d5de4429639661c1edaec065b2fa6cf565770436f205917363de895"
+      }
+    },
+    "air-brake": {
+      "sha256": "8796f4360024af20f17eb1ece6ef35416cf6d44e4065620246086466497485cb",
+      "seconds": 1.2,
+      "description": "A truck's air-brake release: a sharp hiss with a fast attack that tails off.",
+      "recipe": {
+        "id": "air-brake",
+        "sha256": "d44c67c20bdb2dbf74f1fab5d7c7e0c7f9dc3e77583c962a9a9af363f41ea6f6"
+      }
+    }
+  }
+}

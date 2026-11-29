@@ -1,0 +1,1068 @@
+{
+  "$schema": "../contracts/sound-recipes.draft.schema.json",
+  "rate": 44100,
+  "measure": {
+    "slices": 8
+  },
+  "recipes": {
+    "boot-step-1": {
+      "description": "A work boot's heel strike on concrete, then the gritty scuff of the sole (take 1 of 3).",
+      "seconds": 0.3,
+      "seed": 4101,
+      "fade": {
+        "in": 0.001,
+        "out": 0.03
+      },
+      "peak": 0.85,
+      "layers": [
+        {
+          "what": "heel thump: the low body of the strike",
+          "source": {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": {
+              "from": 96,
+              "to": 48,
+              "curve": "exp"
+            }
+          },
+          "envelope": {
+            "attack": 0.002,
+            "decay": 0.08
+          },
+          "start": 0,
+          "seconds": 0.16,
+          "gain": 1
+        },
+        {
+          "what": "heel knock: the upper body of the boot",
+          "source": {
+            "kind": "tone",
+            "wave": "triangle",
+            "freq": {
+              "from": 201.60000000000002,
+              "to": 105.60000000000001,
+              "curve": "exp"
+            }
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 900,
+            "q": 0.707,
+            "passes": 1
+          },
+          "envelope": {
+            "attack": 0.001,
+            "decay": 0.05
+          },
+          "start": 0,
+          "seconds": 0.1,
+          "gain": 0.45
+        },
+        {
+          "what": "heel contact: a short dull tap of the rubber on the floor",
+          "source": {
+            "kind": "noise",
+            "color": "pink"
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 1500,
+            "q": 0.9,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.0008,
+            "decay": 0.022
+          },
+          "start": 0,
+          "seconds": 0.06,
+          "gain": 0.45
+        },
+        {
+          "what": "sole scuff: dry rubber dragging, brightest first",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": {
+              "from": 3600,
+              "to": 1900,
+              "curve": "linear"
+            },
+            "q": 0.8,
+            "passes": 1
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.018,
+                1
+              ],
+              [
+                0.07,
+                0.5
+              ],
+              [
+                0.2,
+                0
+              ]
+            ]
+          },
+          "start": 0.05,
+          "seconds": 0.2,
+          "gain": 1.1
+        },
+        {
+          "what": "grit: loose grains under the sole",
+          "source": {
+            "kind": "impulses",
+            "density": 420,
+            "decay": 0.003,
+            "spread": 0.8
+          },
+          "filter": {
+            "type": "highpass",
+            "cutoff": 1800,
+            "q": 0.707,
+            "passes": 2
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.01,
+                1
+              ],
+              [
+                0.12,
+                0.6
+              ],
+              [
+                0.2,
+                0
+              ]
+            ]
+          },
+          "start": 0.05,
+          "seconds": 0.2,
+          "gain": 1.3
+        }
+      ]
+    },
+    "boot-step-2": {
+      "description": "A work boot's heel strike on concrete, then the gritty scuff of the sole (take 2 of 3).",
+      "seconds": 0.3,
+      "seed": 4202,
+      "fade": {
+        "in": 0.001,
+        "out": 0.03
+      },
+      "peak": 0.85,
+      "layers": [
+        {
+          "what": "heel thump: the low body of the strike",
+          "source": {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": {
+              "from": 88,
+              "to": 44,
+              "curve": "exp"
+            }
+          },
+          "envelope": {
+            "attack": 0.002,
+            "decay": 0.095
+          },
+          "start": 0,
+          "seconds": 0.16,
+          "gain": 1
+        },
+        {
+          "what": "heel knock: the upper body of the boot",
+          "source": {
+            "kind": "tone",
+            "wave": "triangle",
+            "freq": {
+              "from": 184.8,
+              "to": 96.80000000000001,
+              "curve": "exp"
+            }
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 900,
+            "q": 0.707,
+            "passes": 1
+          },
+          "envelope": {
+            "attack": 0.001,
+            "decay": 0.05
+          },
+          "start": 0,
+          "seconds": 0.1,
+          "gain": 0.45
+        },
+        {
+          "what": "heel contact: a short dull tap of the rubber on the floor",
+          "source": {
+            "kind": "noise",
+            "color": "pink"
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 1250,
+            "q": 0.9,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.0008,
+            "decay": 0.022
+          },
+          "start": 0,
+          "seconds": 0.06,
+          "gain": 0.45
+        },
+        {
+          "what": "sole scuff: dry rubber dragging, brightest first",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": {
+              "from": 3100,
+              "to": 1700,
+              "curve": "linear"
+            },
+            "q": 0.8,
+            "passes": 1
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.018,
+                1
+              ],
+              [
+                0.07,
+                0.5
+              ],
+              [
+                0.18,
+                0
+              ]
+            ]
+          },
+          "start": 0.065,
+          "seconds": 0.18,
+          "gain": 1.1
+        },
+        {
+          "what": "grit: loose grains under the sole",
+          "source": {
+            "kind": "impulses",
+            "density": 360,
+            "decay": 0.003,
+            "spread": 0.8
+          },
+          "filter": {
+            "type": "highpass",
+            "cutoff": 1800,
+            "q": 0.707,
+            "passes": 2
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.01,
+                1
+              ],
+              [
+                0.108,
+                0.6
+              ],
+              [
+                0.18,
+                0
+              ]
+            ]
+          },
+          "start": 0.065,
+          "seconds": 0.18,
+          "gain": 1.3
+        }
+      ]
+    },
+    "boot-step-3": {
+      "description": "A work boot's heel strike on concrete, then the gritty scuff of the sole (take 3 of 3).",
+      "seconds": 0.3,
+      "seed": 4303,
+      "fade": {
+        "in": 0.001,
+        "out": 0.03
+      },
+      "peak": 0.85,
+      "layers": [
+        {
+          "what": "heel thump: the low body of the strike",
+          "source": {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": {
+              "from": 104,
+              "to": 52,
+              "curve": "exp"
+            }
+          },
+          "envelope": {
+            "attack": 0.002,
+            "decay": 0.07
+          },
+          "start": 0,
+          "seconds": 0.16,
+          "gain": 1
+        },
+        {
+          "what": "heel knock: the upper body of the boot",
+          "source": {
+            "kind": "tone",
+            "wave": "triangle",
+            "freq": {
+              "from": 218.4,
+              "to": 114.4,
+              "curve": "exp"
+            }
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 900,
+            "q": 0.707,
+            "passes": 1
+          },
+          "envelope": {
+            "attack": 0.001,
+            "decay": 0.05
+          },
+          "start": 0,
+          "seconds": 0.1,
+          "gain": 0.45
+        },
+        {
+          "what": "heel contact: a short dull tap of the rubber on the floor",
+          "source": {
+            "kind": "noise",
+            "color": "pink"
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 1700,
+            "q": 0.9,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.0008,
+            "decay": 0.022
+          },
+          "start": 0,
+          "seconds": 0.06,
+          "gain": 0.45
+        },
+        {
+          "what": "sole scuff: dry rubber dragging, brightest first",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": {
+              "from": 4000,
+              "to": 2100,
+              "curve": "linear"
+            },
+            "q": 0.8,
+            "passes": 1
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.018,
+                1
+              ],
+              [
+                0.07,
+                0.5
+              ],
+              [
+                0.22,
+                0
+              ]
+            ]
+          },
+          "start": 0.042,
+          "seconds": 0.22,
+          "gain": 1.1
+        },
+        {
+          "what": "grit: loose grains under the sole",
+          "source": {
+            "kind": "impulses",
+            "density": 480,
+            "decay": 0.003,
+            "spread": 0.8
+          },
+          "filter": {
+            "type": "highpass",
+            "cutoff": 1800,
+            "q": 0.707,
+            "passes": 2
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.01,
+                1
+              ],
+              [
+                0.132,
+                0.6
+              ],
+              [
+                0.22,
+                0
+              ]
+            ]
+          },
+          "start": 0.042,
+          "seconds": 0.22,
+          "gain": 1.3
+        }
+      ]
+    },
+    "case-thump": {
+      "description": "A hard-shell suitcase landing on rollers: a hollow thud and a short plastic rattle.",
+      "seconds": 0.5,
+      "seed": 5101,
+      "fade": {
+        "in": 0.001,
+        "out": 0.05
+      },
+      "peak": 0.85,
+      "layers": [
+        {
+          "what": "thud: the shell and what is in it landing",
+          "source": {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": {
+              "from": 150,
+              "to": 62,
+              "curve": "exp"
+            }
+          },
+          "envelope": {
+            "attack": 0.002,
+            "decay": 0.17
+          },
+          "start": 0,
+          "seconds": 0.3,
+          "gain": 1
+        },
+        {
+          "what": "hollow: the empty shell ringing like a drum",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 210,
+            "q": 7,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.002,
+            "decay": 0.2
+          },
+          "start": 0.001,
+          "seconds": 0.3,
+          "gain": 2.4
+        },
+        {
+          "what": "impact: a short low knock as it lands",
+          "source": {
+            "kind": "noise",
+            "color": "pink"
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 500,
+            "q": 0.9,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.001,
+            "decay": 0.035
+          },
+          "start": 0,
+          "seconds": 0.08,
+          "gain": 1
+        },
+        {
+          "what": "rattle: loose plastic and latches shaking",
+          "source": {
+            "kind": "impulses",
+            "density": 110,
+            "decay": 0.006,
+            "spread": 0.7
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": {
+              "from": 3200,
+              "to": 1800,
+              "curve": "exp"
+            },
+            "q": 3,
+            "passes": 2
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.025,
+                1
+              ],
+              [
+                0.15,
+                0.65
+              ],
+              [
+                0.34,
+                0
+              ]
+            ]
+          },
+          "start": 0.045,
+          "seconds": 0.34,
+          "gain": 4
+        },
+        {
+          "what": "rollers: the case rolling a little way on the rollers",
+          "source": {
+            "kind": "noise",
+            "color": "brown"
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 260,
+            "q": 0.9,
+            "passes": 2
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.05,
+                1
+              ],
+              [
+                0.3,
+                0.5
+              ],
+              [
+                0.4,
+                0
+              ]
+            ]
+          },
+          "start": 0.05,
+          "seconds": 0.4,
+          "gain": 0.35
+        }
+      ]
+    },
+    "camera-shutter": {
+      "description": "An industrial camera's mechanical shutter: two fast clicks, open then close, with a faint ring.",
+      "seconds": 0.2,
+      "seed": 6101,
+      "fade": {
+        "in": 0.0005,
+        "out": 0.03
+      },
+      "peak": 0.85,
+      "layers": [
+        {
+          "what": "open click: the sharp edge of the blades starting",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "highpass",
+            "cutoff": 2200,
+            "q": 1,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.0003,
+            "decay": 0.007
+          },
+          "start": 0,
+          "seconds": 0.03,
+          "gain": 1
+        },
+        {
+          "what": "open body: the small metal housing taking the knock",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 950,
+            "q": 4,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.0004,
+            "decay": 0.02
+          },
+          "start": 0,
+          "seconds": 0.05,
+          "gain": 0.9
+        },
+        {
+          "what": "open ring: a faint ring of the blades",
+          "source": {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 3400
+          },
+          "envelope": {
+            "attack": 0.0005,
+            "decay": 0.07
+          },
+          "start": 0.001,
+          "seconds": 0.1,
+          "gain": 0.1
+        },
+        {
+          "what": "close click: the blades stopping, a touch softer and lower",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "highpass",
+            "cutoff": 1800,
+            "q": 1,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.0003,
+            "decay": 0.008
+          },
+          "start": 0.078,
+          "seconds": 0.03,
+          "gain": 0.8,
+          "seed": 6202
+        },
+        {
+          "what": "close body: the housing again",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 780,
+            "q": 4,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.0004,
+            "decay": 0.022
+          },
+          "start": 0.078,
+          "seconds": 0.05,
+          "gain": 0.8,
+          "seed": 6203
+        },
+        {
+          "what": "close ring: the blades settling",
+          "source": {
+            "kind": "tone",
+            "wave": "sine",
+            "freq": 3050
+          },
+          "envelope": {
+            "attack": 0.0005,
+            "decay": 0.075
+          },
+          "start": 0.079,
+          "seconds": 0.115,
+          "gain": 0.08
+        }
+      ]
+    },
+    "spark-crackle": {
+      "description": "An electrical arc's crackle: sparse sharp snaps over a bright fizz and a low buzz.",
+      "seconds": 0.9,
+      "seed": 7101,
+      "fade": {
+        "in": 0.002,
+        "out": 0.12
+      },
+      "peak": 0.85,
+      "layers": [
+        {
+          "what": "crackle: dense tiny cracks, brightest and busiest early",
+          "source": {
+            "kind": "impulses",
+            "density": 70,
+            "decay": 0.004,
+            "spread": 0.9
+          },
+          "filter": {
+            "type": "highpass",
+            "cutoff": 3000,
+            "q": 0.9,
+            "passes": 2
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.01,
+                1
+              ],
+              [
+                0.35,
+                0.8
+              ],
+              [
+                0.7,
+                0.5
+              ],
+              [
+                0.9,
+                0
+              ]
+            ]
+          },
+          "start": 0,
+          "seconds": 0.9,
+          "gain": 1.6
+        },
+        {
+          "what": "snaps: a few louder sharp cracks",
+          "source": {
+            "kind": "impulses",
+            "density": 9,
+            "decay": 0.012,
+            "spread": 0.4
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": {
+              "from": 2600,
+              "to": 1500,
+              "curve": "exp"
+            },
+            "q": 1.2,
+            "passes": 1
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.01,
+                1
+              ],
+              [
+                0.5,
+                0.8
+              ],
+              [
+                0.9,
+                0
+              ]
+            ]
+          },
+          "start": 0,
+          "seconds": 0.9,
+          "gain": 1.2,
+          "seed": 7201
+        },
+        {
+          "what": "fizz: the arc hissing, flickering as it gutters",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "highpass",
+            "cutoff": 5000,
+            "q": 0.8,
+            "passes": 2
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.02,
+                1
+              ],
+              [
+                0.15,
+                0.55
+              ],
+              [
+                0.3,
+                0.9
+              ],
+              [
+                0.45,
+                0.35
+              ],
+              [
+                0.6,
+                0.7
+              ],
+              [
+                0.75,
+                0.25
+              ],
+              [
+                0.9,
+                0
+              ]
+            ]
+          },
+          "start": 0,
+          "seconds": 0.9,
+          "gain": 0.22
+        },
+        {
+          "what": "buzz: the mains hum under the arc",
+          "source": {
+            "kind": "tone",
+            "wave": "saw",
+            "freq": 120
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 1400,
+            "q": 0.8,
+            "passes": 1
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.03,
+                1
+              ],
+              [
+                0.6,
+                0.7
+              ],
+              [
+                0.9,
+                0
+              ]
+            ]
+          },
+          "start": 0,
+          "seconds": 0.9,
+          "gain": 0.14
+        }
+      ]
+    },
+    "air-brake": {
+      "description": "A truck's air-brake release: a sharp hiss with a fast attack that tails off.",
+      "seconds": 1.2,
+      "seed": 8101,
+      "fade": {
+        "in": 0.001,
+        "out": 0.1
+      },
+      "peak": 0.85,
+      "layers": [
+        {
+          "what": "hiss: the air escaping, bright at first and softening",
+          "source": {
+            "kind": "noise",
+            "color": "white"
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": {
+              "from": 6500,
+              "to": 3200,
+              "curve": "exp"
+            },
+            "q": 0.7,
+            "passes": 1
+          },
+          "envelope": {
+            "attack": 0.004,
+            "decay": 0.85
+          },
+          "start": 0,
+          "seconds": 1.2,
+          "gain": 1
+        },
+        {
+          "what": "breath: the broader body of the air under the hiss",
+          "source": {
+            "kind": "noise",
+            "color": "pink"
+          },
+          "filter": {
+            "type": "highpass",
+            "cutoff": 1200,
+            "q": 0.707,
+            "passes": 2
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.01,
+                1
+              ],
+              [
+                0.25,
+                0.7
+              ],
+              [
+                0.7,
+                0.25
+              ],
+              [
+                1.2,
+                0
+              ]
+            ]
+          },
+          "start": 0,
+          "seconds": 1.2,
+          "gain": 0.55
+        },
+        {
+          "what": "burst: the puff of the valve opening",
+          "source": {
+            "kind": "noise",
+            "color": "brown"
+          },
+          "filter": {
+            "type": "lowpass",
+            "cutoff": 500,
+            "q": 0.9,
+            "passes": 2
+          },
+          "envelope": {
+            "attack": 0.002,
+            "decay": 0.07
+          },
+          "start": 0,
+          "seconds": 0.2,
+          "gain": 0.5
+        },
+        {
+          "what": "sputter: the last of the air spitting out",
+          "source": {
+            "kind": "impulses",
+            "density": 30,
+            "decay": 0.01,
+            "spread": 0.6
+          },
+          "filter": {
+            "type": "bandpass",
+            "cutoff": 4500,
+            "q": 0.8,
+            "passes": 1
+          },
+          "envelope": {
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                0.7,
+                0.8
+              ],
+              [
+                1.05,
+                0.2
+              ],
+              [
+                1.1,
+                0
+              ]
+            ]
+          },
+          "start": 0,
+          "seconds": 1.1,
+          "gain": 0.35
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "mobile-robot",
+  "marks": {
+    "run": {
+      "lowers": 0.7
+    },
+    "fault": {
+      "beacon-up": {
+        "joint": "beacon",
+        "reaches": "max"
+      },
+      "drop": {
+        "joint": "tilt",
+        "reaches": "max"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "drive-motor",
+      "label": "Drive motor runs",
+      "meaning": "While the robot drives, its motor whine runs for as long as the wheels turn.",
+      "on": {
+        "while": "move"
+      },
+      "play": [
+        {
+          "sound": "robot-drive",
+          "gain": 0.66,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "lift-servo",
+      "label": "Lift motor engages",
+      "meaning": "The lift motor whirs as the robot starts to raise its load.",
+      "on": {
+        "mark": "start",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "robot-servo",
+          "gain": 0.6
+        }
+      ]
+    },
+    {
+      "id": "lower-servo",
+      "label": "Lift motor lowers the load",
+      "meaning": "The motor whirs again, more quietly, as the robot starts to set its load back down.",
+      "on": {
+        "mark": "lowers",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "robot-servo",
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "fault-alarm",
+      "label": "Warning beacon rises",
+      "meaning": "The warning beacon pops up and the robot's alarm sounds: something has gone wrong.",
+      "on": {
+        "mark": "beacon-up",
+        "action": "fault"
+      },
+      "play": [
+        {
+          "sound": "robot-fault",
+          "gain": 0.85
+        }
+      ]
+    },
+    {
+      "id": "short-circuit",
+      "label": "Load drops and sparks fly",
+      "meaning": "As the robot lets go of its load and tilts, it shorts out: sparks fly from its top with the crackle of the arc.",
+      "on": {
+        "mark": "drop",
+        "action": "fault"
+      },
+      "play": [
+        {
+          "vfx": "spark-burst"
+        },
+        {
+          "sound": "spark-crackle",
+          "gain": 0.6
+        }
+      ]
+    }
+  ]
+}

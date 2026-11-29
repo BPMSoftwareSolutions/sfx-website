@@ -116,7 +116,6 @@ export async function recorder({ width, height, fps, videoBitrate, captureCodec,
   };
 
   // Change the branch at the editorial cut. Keep the most recent alternative for later chapters.
-  const choices = (scene.choices || []).map((c) => ({ ...c, options: [...c.options].sort((a, b) => a.from - b.from) }));
   let oldKey, active;
   const config = {
     codec: captureCodec,
@@ -132,9 +131,7 @@ export async function recorder({ width, height, fps, videoBitrate, captureCodec,
 
   // The scene at an authored second: its branch where the edition chose one, else the latest alternative begun; the player draws it.
   const showAt = async (a) => {
-    const chosen = Object.fromEntries(
-      choices.map((c) => [c.id, selections[c.id] ?? (c.options.findLast((o) => o.from <= a) ?? c.options[0]).id])
-    );
+    const chosen = timeline.editorialChoices(a, selections);
     const key = JSON.stringify(chosen),
       changed = key !== oldKey;
     if (changed) {

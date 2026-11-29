@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "belt-photo-eye",
+  "marks": {
+    "run": {
+      "beam-broken": { "joint": "indicator", "reaches": "max" }
+    }
+  },
+  "cues": [
+    {
+      "id": "beam-broken",
+      "label": "Case breaks the beam",
+      "meaning": "The case-present lamp comes on the moment the case cuts the beam across the belt: a flash of the beam and a short signal.",
+      "on": { "mark": "beam-broken", "action": "run" },
+      "play": [
+        { "sound": "system-signal", "gain": 0.8 },
+        { "vfx": "beam-flash", "lift": 0.9, "size": 1.8 }
+      ]
+    }
+  ]
+}

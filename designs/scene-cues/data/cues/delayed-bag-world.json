@@ -1,0 +1,134 @@
+{
+  "$schema": "../../contracts/cues.draft.schema.json",
+  "scene": "delayed-bag-world",
+  "about": "Every device answers the yellow bag at the moment it acts: the photo-eye when its beam breaks, the reader when it has the tag, the camera at its shutter. Tag 417's missed connection gets its own alarm.",
+  "cues": [
+    {
+      "id": "bag-flagged",
+      "label": "The connection has closed",
+      "meaning": "As the first line says the connection has closed, a red ring spreads from the yellow bag on the belt and a soft signal sounds at the induction.",
+      "on": { "line": 1 },
+      "play": [
+        { "vfx": "fault-pulse", "on": "hero", "size": 0.9 },
+        { "sound": "system-signal", "gain": 0.5, "from": "search-belt" }
+      ]
+    },
+    {
+      "id": "second-bag-lands",
+      "label": "A second bag joins the infeed",
+      "meaning": "Where the second bag appears at the start of the belt, it lands with a hollow thump and a little dust.",
+      "on": { "at": 22.304 },
+      "play": [
+        { "sound": "case-thump", "gain": 0.5, "from": "search-belt" },
+        { "vfx": "dust-puff", "on": "search-belt", "size": 0.7 }
+      ]
+    },
+    {
+      "id": "third-bag-lands",
+      "label": "A third bag joins the infeed",
+      "meaning": "Where the third bag appears at the start of the belt, it lands with the same quiet thump and dust.",
+      "on": { "at": 42.34 },
+      "play": [
+        { "sound": "case-thump", "gain": 0.5, "from": "search-belt" },
+        { "vfx": "dust-puff", "on": "search-belt", "size": 0.7 }
+      ]
+    },
+    {
+      "id": "read-prints",
+      "label": "Status plate prints the read",
+      "meaning": "When a case passes the reader, the connection status plate prints TAG READ and brightens as its words change.",
+      "on": { "cross": "scan-arch" },
+      "play": [{ "vfx": "screen-glow", "on": "class-scanner", "face": "plate" }]
+    },
+    {
+      "id": "tag-417-read",
+      "label": "Tag 417's read is acknowledged",
+      "meaning": "Only for the yellow bag: a beat after its tag is read, a green ring spreads from the status plate that now says TAG 417 READ.",
+      "on": { "cross": "scan-arch", "mover": "hero" },
+      "wait": 0.7,
+      "play": [{ "vfx": "confirm-pulse", "on": "class-scanner", "size": 0.7 }]
+    },
+    {
+      "id": "estimate-takes-the-read",
+      "label": "Estimate takes the read",
+      "meaning": "A beat after the read is confirmed, the probability screen brightens as its update lamps dip and the likely spot starts to move.",
+      "on": { "after": "tag-reader-portal/read-confirmed" },
+      "wait": 1.66,
+      "play": [{ "vfx": "screen-glow", "on": "probability", "face": "screen" }]
+    },
+    {
+      "id": "estimate-settles",
+      "label": "Likely spot settles",
+      "meaning": "Half a second after the screen updates, the likely spot has reached its new place and a soft chime says the estimate has changed.",
+      "on": { "after": "estimate-takes-the-read" },
+      "wait": 0.5,
+      "play": [{ "sound": "notify-chime", "gain": 0.5, "from": "probability" }]
+    },
+    {
+      "id": "classification-prints",
+      "label": "Classification screen prints the scan",
+      "meaning": "When a case reaches the connection status panel, the classification screen prints its result and brightens as the words change.",
+      "on": { "cross": "class-scanner" },
+      "play": [{ "vfx": "screen-glow", "on": "xray", "face": "screen" }]
+    },
+    {
+      "id": "missed-connection",
+      "label": "Tag 417 has missed its connection",
+      "meaning": "Only for the yellow bag: once the screen reads CONNECTION MISSED and its chime has faded, an alarm sounds and a red ring spreads from the screen.",
+      "on": { "cross": "class-scanner", "mover": "hero" },
+      "wait": 1.1,
+      "play": [
+        { "sound": "robot-fault", "gain": 0.4, "from": "xray" },
+        { "vfx": "fault-pulse", "on": "xray", "size": 1.2 }
+      ]
+    },
+    {
+      "id": "status-panel-takes-alarm",
+      "label": "Connection status panel flags it",
+      "meaning": "A moment after the alarm, the connection status panel beside the screen sends out a red ring and a short signal of its own.",
+      "on": { "after": "missed-connection" },
+      "wait": 0.6,
+      "play": [
+        { "vfx": "fault-pulse", "on": "class-scanner", "size": 0.7 },
+        { "sound": "system-signal", "gain": 0.45, "from": "class-scanner" }
+      ]
+    },
+    {
+      "id": "detection-sees-the-frame",
+      "label": "Detection screen takes the frame",
+      "meaning": "Just after the camera's flash, the detection screen brightens as its lock lamp settles on the case in the picture.",
+      "on": { "after": "machine-vision-camera/shutter-fires" },
+      "wait": 0.3,
+      "play": [{ "vfx": "screen-glow", "on": "detection", "face": "panel" }]
+    },
+    {
+      "id": "receipt-prints",
+      "label": "Drive panel prints the receipt",
+      "meaning": "When a case reaches the takeaway line, its drive panel prints CASE RECEIVED (Tag 417 for the yellow bag) and brightens as the words change.",
+      "on": { "cross": "drive-panel-4" },
+      "play": [{ "vfx": "screen-glow", "on": "drive-panel-4", "face": "plate" }]
+    },
+    {
+      "id": "case-lands-on-takeaway",
+      "label": "Case drops onto the takeaway",
+      "meaning": "Just after a case clears the takeaway conveyor's opening, it drops onto the rollers of the make-up queue: a hollow thump and a puff of dust.",
+      "on": { "cross": "lm-belt" },
+      "wait": 0.71,
+      "play": [
+        { "sound": "case-thump", "gain": 0.7, "from": "takeaway" },
+        { "vfx": "dust-puff", "on": "takeaway", "size": 0.8 }
+      ]
+    },
+    {
+      "id": "last-seen-handoff",
+      "label": "Last seen on transfer line 04",
+      "meaning": "As the closing chapter hands off, the tracking record answers with a soft chime and a green ring: the passenger can now be told.",
+      "on": { "chapter": "together" },
+      "wait": 0.4,
+      "play": [
+        { "sound": "notify-chime", "gain": 0.5, "from": "tracking" },
+        { "vfx": "confirm-pulse", "on": "tracking", "size": 1.2 }
+      ]
+    }
+  ]
+}

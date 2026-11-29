@@ -1,0 +1,21 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "conveyor",
+  "cues": [
+    {
+      "id": "belt-rollers",
+      "label": "Rollers turn",
+      "meaning": "The belt's rollers hum for as long as the belt is running.",
+      "on": {
+        "while": "run"
+      },
+      "play": [
+        {
+          "sound": "conveyor-rollers",
+          "gain": 0.8,
+          "loop": true
+        }
+      ]
+    }
+  ]
+}

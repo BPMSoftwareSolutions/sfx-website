@@ -1,0 +1,34 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "fg-rules-screen",
+  "marks": {
+    "run": {
+      "rule-1": { "joint": "row1", "reaches": "max" },
+      "rule-2": { "joint": "row2", "reaches": "max" },
+      "rule-3": { "joint": "row3", "reaches": "max" }
+    }
+  },
+  "cues": [
+    {
+      "id": "rule-1-checked",
+      "label": "First rule checked",
+      "meaning": "A faint tick as the first rule row lights, one check done.",
+      "on": { "mark": "rule-1", "action": "run" },
+      "play": [{ "sound": "system-signal", "gain": 0.3 }]
+    },
+    {
+      "id": "rule-2-checked",
+      "label": "Second rule checked",
+      "meaning": "A faint tick as the second rule row lights, two checks done.",
+      "on": { "mark": "rule-2", "action": "run" },
+      "play": [{ "sound": "system-signal", "gain": 0.3 }]
+    },
+    {
+      "id": "rule-3-checked",
+      "label": "Last rule checked",
+      "meaning": "A slightly fuller tone as the third rule row lights: every rule has been checked.",
+      "on": { "mark": "rule-3", "action": "run" },
+      "play": [{ "sound": "system-confirm", "gain": 0.4 }]
+    }
+  ]
+}

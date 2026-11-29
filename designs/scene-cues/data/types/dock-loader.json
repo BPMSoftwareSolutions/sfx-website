@@ -1,0 +1,96 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "dock-loader",
+  "marks": {
+    "walk": {
+      "strike-right": {
+        "joint": "leg-r",
+        "reaches": "max"
+      },
+      "strike-left": {
+        "joint": "leg-l",
+        "reaches": "max"
+      }
+    },
+    "run": {
+      "lift": {
+        "joint": "torso",
+        "reaches": "max"
+      },
+      "set-in": {
+        "joint": "arm-r",
+        "reaches": "max"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "footstep-right",
+      "label": "Right boot lands",
+      "meaning": "Each time the loader's right leg swings furthest forward, one boot heel lands on the concrete, so every step is heard once, on the beat of the walk.",
+      "on": {
+        "mark": "strike-right",
+        "action": "walk"
+      },
+      "play": [
+        {
+          "sound": [
+            "boot-step-1",
+            "boot-step-2",
+            "boot-step-3"
+          ],
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "footstep-left",
+      "label": "Left boot lands",
+      "meaning": "Each time the loader's left leg swings furthest forward, one boot heel lands on the concrete, the other half of the walk.",
+      "on": {
+        "mark": "strike-left",
+        "action": "walk"
+      },
+      "play": [
+        {
+          "sound": [
+            "boot-step-1",
+            "boot-step-2",
+            "boot-step-3"
+          ],
+          "gain": 0.4
+        }
+      ]
+    },
+    {
+      "id": "parcel-lifted",
+      "label": "Parcel lifted",
+      "meaning": "The loader bends furthest forward to lift the parcel, and the cardboard is handled at that moment.",
+      "on": {
+        "mark": "lift",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "parcel-handle",
+          "gain": 0.55
+        }
+      ]
+    },
+    {
+      "id": "parcel-set-in",
+      "label": "Parcel set into the truck",
+      "meaning": "The loader's arm swings fully out to put the parcel into the truck, and it is set down more softly than it was lifted.",
+      "on": {
+        "mark": "set-in",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "parcel-handle",
+          "gain": 0.4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "fg-tracking-screen",
+  "marks": {
+    "run": {
+      "record-found": { "joint": "n3", "reaches": "max" },
+      "reply-drafted": { "joint": "r4", "reaches": "max" }
+    }
+  },
+  "cues": [
+    {
+      "id": "record-found",
+      "label": "Tracking record lights",
+      "meaning": "A quiet signal when the last record node lights, the moment the screen has the whole tracking record in front of it.",
+      "on": { "mark": "record-found", "action": "run" },
+      "play": [{ "sound": "system-signal", "gain": 0.4 }]
+    },
+    {
+      "id": "reply-drafted",
+      "label": "Reply fully drafted",
+      "meaning": "A confirming tone when the last line of the drafted reply lights: the update is ready.",
+      "on": { "mark": "reply-drafted", "action": "run" },
+      "play": [{ "sound": "system-confirm", "gain": 0.7 }]
+    }
+  ]
+}

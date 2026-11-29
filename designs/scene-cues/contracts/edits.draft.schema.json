@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The director's changes on the cue sheet page (designs/scene-cues, draft)",
+  "description": "What the director changes on a scene's cue sheet page, carried in the page's address (?edit=, base64url of this JSON) so a mapping can be tried, shared and taken back without writing a file: changes to cues by key (a scene cue's id, or <object type>/<cue id> for one a type plays everywhere), and cues added. The page is built from the cue sheet with these applied, held to this contract and to every check the cue sheet is; a change that breaks one is answered with what was found, never drawn. Draft: the build saves a mapping through the app's own operations.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "change": {
+      "type": "object",
+      "propertyNames": { "$ref": "cues#/$defs/cueKey" },
+      "additionalProperties": { "$ref": "cues#/$defs/change" },
+      "description": "Changes to cues, by key."
+    },
+    "add": {
+      "type": "array",
+      "x-ids": "cues",
+      "items": { "$ref": "cues#/$defs/cue" },
+      "description": "Cues the director adds, after the sheet's own; an id is new to the sheet."
+    }
+  }
+}

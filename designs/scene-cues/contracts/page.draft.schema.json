@@ -1,0 +1,1766 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The words and glyphs of the scene cues pages (designs/scene-cues, draft)",
+  "description": "Every word and glyph the review page, the cue sheet page and the effects gallery draw that does not come from a cue sheet, an object type, a scene, an effect or a clip, and the few numbers the sheet is laid out by. A glyph is one of the app's own (src/views/workbench/icons.js), named here; a template names its values in braces. Nothing in the pages' code is a word or a glyph. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "design",
+    "nav",
+    "glyphs",
+    "triggers",
+    "responses",
+    "states",
+    "stands",
+    "units",
+    "lists",
+    "defaults",
+    "lead",
+    "timeline",
+    "review",
+    "sheet",
+    "gallery",
+    "problems"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/page.draft.schema.json"
+    },
+    "design": {
+      "$ref": "#/$defs/words"
+    },
+    "glyphs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeline",
+        "stack",
+        "inspector",
+        "change",
+        "apply",
+        "undo",
+        "add",
+        "copy",
+        "mix",
+        "data",
+        "effects",
+        "clips",
+        "scene",
+        "live",
+        "gallery"
+      ],
+      "description": "The app's glyph for each part of the pages that is not a trigger, a response or a state.",
+      "properties": {
+        "timeline": {
+          "$ref": "#/$defs/glyph"
+        },
+        "stack": {
+          "$ref": "#/$defs/glyph"
+        },
+        "inspector": {
+          "$ref": "#/$defs/glyph"
+        },
+        "change": {
+          "$ref": "#/$defs/glyph"
+        },
+        "apply": {
+          "$ref": "#/$defs/glyph"
+        },
+        "undo": {
+          "$ref": "#/$defs/glyph"
+        },
+        "add": {
+          "$ref": "#/$defs/glyph"
+        },
+        "copy": {
+          "$ref": "#/$defs/glyph"
+        },
+        "mix": {
+          "$ref": "#/$defs/glyph"
+        },
+        "data": {
+          "$ref": "#/$defs/glyph"
+        },
+        "effects": {
+          "$ref": "#/$defs/glyph"
+        },
+        "clips": {
+          "$ref": "#/$defs/glyph"
+        },
+        "scene": {
+          "$ref": "#/$defs/glyph"
+        },
+        "live": {
+          "$ref": "#/$defs/glyph"
+        },
+        "gallery": {
+          "$ref": "#/$defs/glyph"
+        }
+      }
+    },
+    "nav": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "home",
+        "effects",
+        "skip",
+        "crumbs",
+        "theme",
+        "dark",
+        "light",
+        "back"
+      ],
+      "properties": {
+        "home": {
+          "$ref": "#/$defs/words"
+        },
+        "effects": {
+          "$ref": "#/$defs/words"
+        },
+        "skip": {
+          "$ref": "#/$defs/words"
+        },
+        "crumbs": {
+          "$ref": "#/$defs/words"
+        },
+        "theme": {
+          "$ref": "#/$defs/words"
+        },
+        "dark": {
+          "$ref": "#/$defs/words"
+        },
+        "light": {
+          "$ref": "#/$defs/words"
+        },
+        "back": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "triggers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mark",
+        "while",
+        "cross",
+        "arrive",
+        "line",
+        "chapter",
+        "choice",
+        "series",
+        "after",
+        "at"
+      ],
+      "description": "One entry for each trigger kind of the cue contract: its glyph, its name, what it means (its popup) and how a cue of the kind reads in a sentence.",
+      "properties": {
+        "mark": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "while": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "cross": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says",
+            "anyMover"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            },
+            "anyMover": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "arrive": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "line": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "chapter": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "choice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "series": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "reaches",
+            "falls"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "reaches": {
+              "$ref": "#/$defs/words"
+            },
+            "falls": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "after": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "at": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sound",
+        "vfx"
+      ],
+      "properties": {
+        "sound": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "vfx": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning",
+            "says"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            },
+            "says": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "silenced",
+        "changed",
+        "added",
+        "held",
+        "type",
+        "scene",
+        "live"
+      ],
+      "properties": {
+        "silenced": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "changed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "added": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "held": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "type": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "scene": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "live": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "glyph",
+            "label",
+            "meaning"
+          ],
+          "properties": {
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "meaning": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      }
+    },
+    "stands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "foot",
+        "top",
+        "face"
+      ],
+      "properties": {
+        "foot": {
+          "$ref": "#/$defs/words"
+        },
+        "top": {
+          "$ref": "#/$defs/words"
+        },
+        "face": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seconds",
+        "gain",
+        "world",
+        "rate"
+      ],
+      "properties": {
+        "seconds": {
+          "$ref": "#/$defs/words"
+        },
+        "gain": {
+          "$ref": "#/$defs/words"
+        },
+        "world": {
+          "$ref": "#/$defs/words"
+        },
+        "rate": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "lists": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "many",
+        "every",
+        "count",
+        "none",
+        "join"
+      ],
+      "properties": {
+        "many": {
+          "$ref": "#/$defs/words"
+        },
+        "every": {
+          "$ref": "#/$defs/words"
+        },
+        "count": {
+          "$ref": "#/$defs/words"
+        },
+        "none": {
+          "$ref": "#/$defs/words"
+        },
+        "join": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "addGain"
+      ],
+      "properties": {
+        "addGain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The gain a sound the director adds starts at."
+        }
+      }
+    },
+    "lead": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 30,
+      "description": "How many seconds before a firing the figure starts when a firing is pressed."
+    },
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pxPerSecond",
+        "labelWidth",
+        "rowHeight",
+        "controlWidth",
+        "chapterHeight",
+        "lanePadding"
+      ],
+      "description": "How the sheet is laid out: pixels to each second of the path, the lane label, a row of firings, a firing's control, the chapter band and the space round a lane.",
+      "properties": {
+        "pxPerSecond": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 400
+        },
+        "labelWidth": {
+          "type": "number",
+          "minimum": 40,
+          "maximum": 600
+        },
+        "rowHeight": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 120
+        },
+        "controlWidth": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 80
+        },
+        "chapterHeight": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 120
+        },
+        "lanePadding": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "about",
+        "proves",
+        "modelHeading",
+        "model",
+        "scenesHeading",
+        "scene",
+        "effects",
+        "clips",
+        "mix"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "about": {
+          "$ref": "#/$defs/words"
+        },
+        "proves": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/words"
+          }
+        },
+        "modelHeading": {
+          "$ref": "#/$defs/words"
+        },
+        "model": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "glyph",
+              "label",
+              "says",
+              "meaning"
+            ],
+            "properties": {
+              "glyph": {
+                "$ref": "#/$defs/glyph"
+              },
+              "label": {
+                "$ref": "#/$defs/words"
+              },
+              "says": {
+                "$ref": "#/$defs/words"
+              },
+              "meaning": {
+                "$ref": "#/$defs/words"
+              }
+            }
+          }
+        },
+        "scenesHeading": {
+          "$ref": "#/$defs/words"
+        },
+        "scene": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "open",
+            "cues",
+            "typeCues",
+            "firings",
+            "byKind",
+            "nothing",
+            "nothingAbout",
+            "binding",
+            "carriedBy",
+            "notCarried",
+            "none",
+            "object",
+            "link",
+            "gain",
+            "modes",
+            "noSheet",
+            "blocked"
+          ],
+          "properties": {
+            "open": {
+              "$ref": "#/$defs/words"
+            },
+            "cues": {
+              "$ref": "#/$defs/words"
+            },
+            "typeCues": {
+              "$ref": "#/$defs/words"
+            },
+            "firings": {
+              "$ref": "#/$defs/words"
+            },
+            "byKind": {
+              "$ref": "#/$defs/words"
+            },
+            "nothing": {
+              "$ref": "#/$defs/words"
+            },
+            "nothingAbout": {
+              "$ref": "#/$defs/words"
+            },
+            "binding": {
+              "$ref": "#/$defs/words"
+            },
+            "carriedBy": {
+              "$ref": "#/$defs/words"
+            },
+            "notCarried": {
+              "$ref": "#/$defs/words"
+            },
+            "none": {
+              "$ref": "#/$defs/words"
+            },
+            "object": {
+              "$ref": "#/$defs/words"
+            },
+            "link": {
+              "$ref": "#/$defs/words"
+            },
+            "gain": {
+              "$ref": "#/$defs/words"
+            },
+            "noSheet": {
+              "$ref": "#/$defs/words"
+            },
+            "blocked": {
+              "$ref": "#/$defs/words"
+            },
+            "modes": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "cycle",
+                "loop",
+                "hit"
+              ],
+              "properties": {
+                "cycle": {
+                  "$ref": "#/$defs/words"
+                },
+                "loop": {
+                  "$ref": "#/$defs/words"
+                },
+                "hit": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            }
+          }
+        },
+        "effects": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "about",
+            "open",
+            "lasts",
+            "stands",
+            "playedBy",
+            "playedByNone"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "open": {
+              "$ref": "#/$defs/words"
+            },
+            "lasts": {
+              "$ref": "#/$defs/words"
+            },
+            "stands": {
+              "$ref": "#/$defs/words"
+            },
+            "playedBy": {
+              "$ref": "#/$defs/words"
+            },
+            "playedByNone": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "clips": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "about",
+            "clip",
+            "lasts",
+            "digest",
+            "from",
+            "recipe",
+            "hear",
+            "catalogs",
+            "recipeOf",
+            "noRecipe"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "clip": {
+              "$ref": "#/$defs/words"
+            },
+            "lasts": {
+              "$ref": "#/$defs/words"
+            },
+            "digest": {
+              "$ref": "#/$defs/words"
+            },
+            "from": {
+              "$ref": "#/$defs/words"
+            },
+            "recipe": {
+              "$ref": "#/$defs/words"
+            },
+            "hear": {
+              "$ref": "#/$defs/words"
+            },
+            "recipeOf": {
+              "$ref": "#/$defs/words"
+            },
+            "noRecipe": {
+              "$ref": "#/$defs/words"
+            },
+            "catalogs": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scene-layer",
+                "scene-cues"
+              ],
+              "properties": {
+                "scene-layer": {
+                  "$ref": "#/$defs/words"
+                },
+                "scene-cues": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            }
+          }
+        },
+        "mix": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "about",
+            "rolloff",
+            "limit",
+            "vary"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "rolloff": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "glyph",
+                "label",
+                "meaning",
+                "says"
+              ],
+              "properties": {
+                "glyph": {
+                  "$ref": "#/$defs/glyph"
+                },
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "meaning": {
+                  "$ref": "#/$defs/words"
+                },
+                "says": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "limit": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "glyph",
+                "label",
+                "meaning",
+                "says"
+              ],
+              "properties": {
+                "glyph": {
+                  "$ref": "#/$defs/glyph"
+                },
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "meaning": {
+                  "$ref": "#/$defs/words"
+                },
+                "says": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            },
+            "vary": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "glyph",
+                "label",
+                "meaning",
+                "says"
+              ],
+              "properties": {
+                "glyph": {
+                  "$ref": "#/$defs/glyph"
+                },
+                "label": {
+                  "$ref": "#/$defs/words"
+                },
+                "meaning": {
+                  "$ref": "#/$defs/words"
+                },
+                "says": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "figure",
+        "path",
+        "pathOne",
+        "choose",
+        "timeline",
+        "stack",
+        "inspector",
+        "change",
+        "mix",
+        "data",
+        "live"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "figure": {
+          "$ref": "#/$defs/words"
+        },
+        "path": {
+          "$ref": "#/$defs/words"
+        },
+        "pathOne": {
+          "$ref": "#/$defs/words"
+        },
+        "choose": {
+          "$ref": "#/$defs/words"
+        },
+        "timeline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "about",
+            "label",
+            "chapters",
+            "playhead",
+            "at",
+            "lane",
+            "firing",
+            "empty",
+            "laneEmpty",
+            "chained"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "chapters": {
+              "$ref": "#/$defs/words"
+            },
+            "playhead": {
+              "$ref": "#/$defs/words"
+            },
+            "at": {
+              "$ref": "#/$defs/words"
+            },
+            "lane": {
+              "$ref": "#/$defs/words"
+            },
+            "firing": {
+              "$ref": "#/$defs/words"
+            },
+            "empty": {
+              "$ref": "#/$defs/words"
+            },
+            "laneEmpty": {
+              "$ref": "#/$defs/words"
+            },
+            "chained": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "stack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "about",
+            "wait",
+            "noWait",
+            "fires",
+            "pick",
+            "noCues"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "wait": {
+              "$ref": "#/$defs/words"
+            },
+            "noWait": {
+              "$ref": "#/$defs/words"
+            },
+            "pick": {
+              "$ref": "#/$defs/words"
+            },
+            "noCues": {
+              "$ref": "#/$defs/words"
+            },
+            "fires": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "one",
+                "many",
+                "none"
+              ],
+              "properties": {
+                "one": {
+                  "$ref": "#/$defs/words"
+                },
+                "many": {
+                  "$ref": "#/$defs/words"
+                },
+                "none": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            }
+          }
+        },
+        "inspector": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "none",
+            "source",
+            "trigger",
+            "wait",
+            "firings",
+            "firingsNone",
+            "firingRow",
+            "after",
+            "plays",
+            "playsNothing",
+            "clip",
+            "effect",
+            "gain",
+            "from",
+            "on",
+            "face",
+            "lift",
+            "size",
+            "turn",
+            "loop",
+            "fit",
+            "vary",
+            "varies",
+            "lasts",
+            "digest",
+            "stands",
+            "set",
+            "changes",
+            "changeRow",
+            "wasNone",
+            "fields",
+            "yes",
+            "no"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "none": {
+              "$ref": "#/$defs/words"
+            },
+            "source": {
+              "$ref": "#/$defs/words"
+            },
+            "trigger": {
+              "$ref": "#/$defs/words"
+            },
+            "wait": {
+              "$ref": "#/$defs/words"
+            },
+            "firings": {
+              "$ref": "#/$defs/words"
+            },
+            "firingsNone": {
+              "$ref": "#/$defs/words"
+            },
+            "firingRow": {
+              "$ref": "#/$defs/words"
+            },
+            "after": {
+              "$ref": "#/$defs/words"
+            },
+            "plays": {
+              "$ref": "#/$defs/words"
+            },
+            "playsNothing": {
+              "$ref": "#/$defs/words"
+            },
+            "clip": {
+              "$ref": "#/$defs/words"
+            },
+            "effect": {
+              "$ref": "#/$defs/words"
+            },
+            "gain": {
+              "$ref": "#/$defs/words"
+            },
+            "from": {
+              "$ref": "#/$defs/words"
+            },
+            "on": {
+              "$ref": "#/$defs/words"
+            },
+            "face": {
+              "$ref": "#/$defs/words"
+            },
+            "lift": {
+              "$ref": "#/$defs/words"
+            },
+            "size": {
+              "$ref": "#/$defs/words"
+            },
+            "turn": {
+              "$ref": "#/$defs/words"
+            },
+            "loop": {
+              "$ref": "#/$defs/words"
+            },
+            "fit": {
+              "$ref": "#/$defs/words"
+            },
+            "vary": {
+              "$ref": "#/$defs/words"
+            },
+            "varies": {
+              "$ref": "#/$defs/words"
+            },
+            "lasts": {
+              "$ref": "#/$defs/words"
+            },
+            "digest": {
+              "$ref": "#/$defs/words"
+            },
+            "stands": {
+              "$ref": "#/$defs/words"
+            },
+            "set": {
+              "$ref": "#/$defs/words"
+            },
+            "changes": {
+              "$ref": "#/$defs/words"
+            },
+            "changeRow": {
+              "$ref": "#/$defs/words"
+            },
+            "wasNone": {
+              "$ref": "#/$defs/words"
+            },
+            "yes": {
+              "$ref": "#/$defs/words"
+            },
+            "no": {
+              "$ref": "#/$defs/words"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "mute",
+                "gain",
+                "wait",
+                "sound",
+                "vfx",
+                "on"
+              ],
+              "properties": {
+                "mute": {
+                  "$ref": "#/$defs/words"
+                },
+                "gain": {
+                  "$ref": "#/$defs/words"
+                },
+                "wait": {
+                  "$ref": "#/$defs/words"
+                },
+                "sound": {
+                  "$ref": "#/$defs/words"
+                },
+                "vfx": {
+                  "$ref": "#/$defs/words"
+                },
+                "on": {
+                  "$ref": "#/$defs/words"
+                }
+              }
+            }
+          }
+        },
+        "change": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "about",
+            "mute",
+            "gain",
+            "wait",
+            "sound",
+            "vfx",
+            "mark",
+            "after",
+            "muteKeep",
+            "muteOn",
+            "muteOff",
+            "keep",
+            "start",
+            "end",
+            "apply",
+            "undo",
+            "undoAll",
+            "noChange",
+            "addHeading",
+            "addAbout",
+            "addLabel",
+            "addSound",
+            "addVfx",
+            "addWait",
+            "addFrom",
+            "addMeaning",
+            "add",
+            "addNeedsOne"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "mute": {
+              "$ref": "#/$defs/words"
+            },
+            "gain": {
+              "$ref": "#/$defs/words"
+            },
+            "wait": {
+              "$ref": "#/$defs/words"
+            },
+            "sound": {
+              "$ref": "#/$defs/words"
+            },
+            "vfx": {
+              "$ref": "#/$defs/words"
+            },
+            "mark": {
+              "$ref": "#/$defs/words"
+            },
+            "after": {
+              "$ref": "#/$defs/words"
+            },
+            "muteKeep": {
+              "$ref": "#/$defs/words"
+            },
+            "muteOn": {
+              "$ref": "#/$defs/words"
+            },
+            "muteOff": {
+              "$ref": "#/$defs/words"
+            },
+            "keep": {
+              "$ref": "#/$defs/words"
+            },
+            "start": {
+              "$ref": "#/$defs/words"
+            },
+            "end": {
+              "$ref": "#/$defs/words"
+            },
+            "apply": {
+              "$ref": "#/$defs/words"
+            },
+            "undo": {
+              "$ref": "#/$defs/words"
+            },
+            "undoAll": {
+              "$ref": "#/$defs/words"
+            },
+            "noChange": {
+              "$ref": "#/$defs/words"
+            },
+            "addHeading": {
+              "$ref": "#/$defs/words"
+            },
+            "addAbout": {
+              "$ref": "#/$defs/words"
+            },
+            "addLabel": {
+              "$ref": "#/$defs/words"
+            },
+            "addSound": {
+              "$ref": "#/$defs/words"
+            },
+            "addVfx": {
+              "$ref": "#/$defs/words"
+            },
+            "addWait": {
+              "$ref": "#/$defs/words"
+            },
+            "addFrom": {
+              "$ref": "#/$defs/words"
+            },
+            "addMeaning": {
+              "$ref": "#/$defs/words"
+            },
+            "add": {
+              "$ref": "#/$defs/words"
+            },
+            "addNeedsOne": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "mix": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "about"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "about",
+            "open",
+            "copy",
+            "copied"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "open": {
+              "$ref": "#/$defs/words"
+            },
+            "copy": {
+              "$ref": "#/$defs/words"
+            },
+            "copied": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "live": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "heading",
+            "none"
+          ],
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/words"
+            },
+            "none": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      }
+    },
+    "gallery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "about",
+        "pedestalThing",
+        "cueMeaning",
+        "gap",
+        "rest",
+        "row",
+        "spacing",
+        "view",
+        "sceneId",
+        "sceneAbout",
+        "sourceDescription",
+        "listHeading",
+        "play",
+        "pedestal",
+        "floor"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "about": {
+          "$ref": "#/$defs/words"
+        },
+        "pedestalThing": {
+          "$ref": "#/$defs/words"
+        },
+        "cueMeaning": {
+          "$ref": "#/$defs/words"
+        },
+        "sceneAbout": {
+          "$ref": "#/$defs/words"
+        },
+        "sourceDescription": {
+          "$ref": "#/$defs/words"
+        },
+        "listHeading": {
+          "$ref": "#/$defs/words"
+        },
+        "play": {
+          "$ref": "#/$defs/words"
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "rest": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "row": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "spacing": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 100
+          }
+        },
+        "view": {
+          "enum": [
+            "tilted",
+            "top"
+          ]
+        },
+        "sceneId": {
+          "$ref": "#/$defs/id"
+        },
+        "pedestal": {
+          "$ref": "#/$defs/id",
+          "description": "The scene layer's object type each effect stands on."
+        },
+        "floor": {
+          "$ref": "#/$defs/id",
+          "description": "The scene layer's object type of the floor."
+        }
+      }
+    },
+    "problems": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "refused",
+        "badEdit",
+        "noScene",
+        "noSheet",
+        "noCompile",
+        "noCues",
+        "badGlyph",
+        "notDecoded",
+        "needsNothing",
+        "back",
+        "noPlan"
+      ],
+      "properties": {
+        "refused": {
+          "$ref": "#/$defs/words"
+        },
+        "badEdit": {
+          "$ref": "#/$defs/words"
+        },
+        "noScene": {
+          "$ref": "#/$defs/words"
+        },
+        "noSheet": {
+          "$ref": "#/$defs/words"
+        },
+        "noCompile": {
+          "$ref": "#/$defs/words"
+        },
+        "noCues": {
+          "$ref": "#/$defs/words"
+        },
+        "badGlyph": {
+          "$ref": "#/$defs/words"
+        },
+        "notDecoded": {
+          "$ref": "#/$defs/words"
+        },
+        "needsNothing": {
+          "$ref": "#/$defs/words"
+        },
+        "back": {
+          "$ref": "#/$defs/words"
+        },
+        "noPlan": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$",
+      "description": "One of the app's glyphs (src/views/workbench/icons.js); the pages check it is one."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+    }
+  }
+}

@@ -1,0 +1,183 @@
+/* The scene cues pages (designs/scene-cues): the review page, a scene's cue sheet under its figure, and the effects gallery. Colors and type are the app's
+ * tokens (public/css/site.css; the light set is the app's own, public/css/workbench-workspace.css), so Dark and Light both hold; nothing here is a
+ * literal color. The sheet's measures (pixels to a second, the lane label, a row) come from data/page.json as custom properties on .sc-sheet.
+ * Every icon is a guide: .sc-g opens its popup (.sc-tip) on hover and on keyboard focus, in CSS, with no script. */
+.sc-page { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); line-height: 1.5; }
+.sc-page *, .sc-page *::before, .sc-page *::after { box-sizing: border-box; }
+.sc-skip { position: absolute; left: 12px; top: -48px; z-index: 300; padding: 8px 14px; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 600; font-size: 14px; }
+.sc-skip:focus { top: 12px; color: var(--bg); }
+.sc-main { display: flex; flex-direction: column; gap: 16px; max-width: 1280px; margin: 0 auto; padding: 16px; }
+.sc-main.is-narrow { max-width: 960px; }
+
+.sc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
+.sc-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.sc-crumbs li + li::before { content: "/"; margin-right: 8px; color: var(--muted-2); }
+.sc-crumbs a { color: var(--accent-2); }
+.sc-crumbs [aria-current="page"] { color: var(--text); font-weight: 600; }
+.sc-theme { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.sc-theme a { padding: 3px 10px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--muted); text-decoration: none; }
+.sc-theme a[aria-current="true"] { color: var(--text); border-color: var(--accent-2); }
+.sc-theme a:hover { color: var(--text); }
+
+.sc-head h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+.sc-head p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 76ch; }
+.sc-head .sc-badge { margin: 0 0 6px; color: var(--accent-2); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.sc-page h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.sc-page h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.sc-section { display: flex; flex-direction: column; gap: 10px; }
+.sc-section > .sc-about { margin: 0; color: var(--muted); font-size: 13.5px; max-width: 76ch; }
+.sc-hd { display: flex; align-items: center; gap: 8px; }
+.sc-quiet { color: var(--muted); }
+code, .sc-code { font-family: var(--mono); font-size: 12px; }
+
+/* The guides: a glyph with its words, and the popup that says what it indicates. The popup stands where it would have been in the flow, fixed, so no
+ * scrolling sheet clips it; it opens on hover and on keyboard focus. */
+.sc-g { position: relative; display: inline-flex; align-items: center; gap: 6px; color: inherit; text-decoration: none; border-radius: 8px; cursor: help; }
+.sc-g:focus-visible, .sc-fire:focus-visible, .sc-cue-pick:focus-visible, .sc-chap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sc-g .wb-i { color: var(--accent-2); }
+.sc-tip { display: none; position: absolute; z-index: 400; top: 100%; left: 0; margin-top: 6px; width: min(320px, calc(100vw - 32px)); padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 12px;
+  background: var(--raise, var(--bg-2)); color: var(--text); box-shadow: 0 14px 40px -12px var(--ig-shadow, rgba(0, 0, 0, .55)); font-size: 12.5px; font-weight: 400; line-height: 1.45; text-align: left; white-space: normal; pointer-events: none; }
+.sc-g:hover > .sc-tip, .sc-g:focus > .sc-tip, .sc-g:focus-visible > .sc-tip, .sc-g:focus-within > .sc-tip,
+.sc-fire:hover > .sc-tip, .sc-fire:focus-visible > .sc-tip { display: block; }
+/* Where the browser can anchor a popup to its glyph, it stands fixed beside it, so no scrolling sheet clips it and it turns over to stay on the screen. */
+@supports (anchor-name: --sc-a) and (anchor-scope: --sc-a) {
+  .sc-g, .sc-fire { anchor-name: --sc-a; anchor-scope: --sc-a; }
+  .sc-tip { position: fixed; position-anchor: --sc-a; top: anchor(bottom); left: anchor(left); margin-top: 6px; position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline; max-height: calc(100vh - 24px); overflow: auto; }
+}
+.sc-tip strong { display: block; font-size: 13px; margin-bottom: 2px; }
+.sc-tip dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0 0; }
+.sc-tip dt { color: var(--muted); }
+.sc-tip dd { margin: 0; font-variant-numeric: tabular-nums; word-break: break-word; }
+.sc-tip p { margin: 4px 0 0; color: var(--muted); }
+
+.sc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sc-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 2px 9px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel); font-size: 12.5px; }
+.sc-chip.is-silenced { color: var(--muted); border-style: dashed; }
+.sc-chip.is-changed, .sc-chip.is-added { border-color: var(--accent-2); }
+.sc-chip.is-held, .sc-chip.is-live { border-color: var(--gold, var(--accent-2)); }
+.sc-chip .sc-n { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.sc-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.sc-card { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.sc-card p { margin: 0; font-size: 13px; }
+.sc-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sc-line { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); font-size: 13.5px; }
+.sc-line .sc-g { flex: none; padding-top: 1px; }
+.sc-scene { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.sc-scene h3 { font-size: 16px; }
+.sc-scene p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.sc-counts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.sc-found { margin: 0; padding-left: 20px; color: var(--text); font-size: 13px; line-height: 1.55; font-family: var(--mono); }
+.sc-found li + li { margin-top: 4px; }
+.sc-notice { margin: 0; padding: 10px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel); font-size: 13.5px; }
+.sc-notice.is-bad { border-color: var(--danger-line); background: var(--danger-bg); color: var(--danger); }
+
+.sc-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.sc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sc-table th { position: sticky; top: 0; text-align: left; padding: 7px 12px; border-bottom: 1px solid var(--line-2); color: var(--muted); font-weight: 500; white-space: nowrap; }
+.sc-table td { padding: 7px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sc-table tr:last-child td { border-bottom: 0; }
+.sc-table td.is-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-table .is-missing { color: var(--danger); }
+.sc-table audio { height: 30px; max-width: 220px; color-scheme: inherit; }
+.sc-btn { display: inline-flex; align-items: center; gap: 8px; }
+
+/* The cue sheet page. */
+.sc-figure-wrap { display: flex; flex-direction: column; gap: 8px; }
+.sc-figure-wrap .sl-figure { min-height: 560px; }
+.sc-paths { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+.sc-paths a { padding: 3px 11px; border: 1px solid var(--line-2); border-radius: 999px; text-decoration: none; color: var(--muted); }
+.sc-paths a[aria-current="true"] { color: var(--text); border-color: var(--accent-2); }
+.sc-sheet { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.sc-time { overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); max-height: 80vh; padding-bottom: 6px; }
+.sc-time:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sc-track { position: relative; width: calc(var(--label) + var(--w)); min-width: 100%; }
+.sc-band { display: grid; grid-template-columns: var(--label) var(--w); height: var(--chap-h); border-bottom: 1px solid var(--line-2); }
+.sc-band > .sc-lab, .sc-lane > .sc-lab { position: sticky; left: 0; z-index: 30; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: var(--bg-2); border-right: 1px solid var(--line-2); font-size: 12px; color: var(--muted); min-width: 0; }
+.sc-chaps { position: relative; }
+.sc-chap { position: absolute; top: 0; bottom: 0; left: calc(var(--at) * var(--w)); width: calc(var(--span) * var(--w)); display: flex; align-items: center; padding: 0 8px; border-left: 1px solid var(--line-2); background: var(--panel); color: var(--text); font-size: 12px; text-decoration: none; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.sc-chap:hover { background: var(--panel-2); }
+.sc-chap > span { overflow: hidden; text-overflow: ellipsis; }
+.sc-lane { display: grid; grid-template-columns: var(--label) var(--w); height: calc(var(--rows) * var(--row-h) + 2 * var(--pad)); border-bottom: 1px solid var(--line); }
+.sc-lane.is-silenced .sc-lab { opacity: .7; }
+.sc-lane .sc-lab { align-items: flex-start; padding-top: calc(var(--pad) + 4px); }
+.sc-lab-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: 12.5px; text-decoration: none; }
+.sc-lab-text:hover { text-decoration: underline; }
+.sc-lane.is-selected .sc-lab { box-shadow: inset 3px 0 0 var(--accent-2); }
+.sc-lane-body { position: relative; background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: calc(var(--px) * 5px) 100%; }
+.sc-empty-lane { position: absolute; left: 10px; top: calc(var(--pad) + 4px); margin: 0; color: var(--muted-2); font-size: 12px; }
+.sc-fire { position: absolute; z-index: 5; left: calc(var(--at) * var(--w) - var(--ctl) / 2); top: calc(var(--pad) + var(--row) * var(--row-h)); width: var(--ctl); height: calc(var(--row-h) - 4px);
+  display: inline-flex; align-items: center; justify-content: center; gap: 1px; padding: 0 2px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--raise, var(--bg-2)); color: var(--accent-2); text-decoration: none; cursor: pointer; }
+.sc-fire .wb-i { width: 14px; height: 14px; }
+.sc-fire:hover, .sc-fire:focus-visible { z-index: 40; border-color: var(--accent-2); background: var(--panel-2); }
+.sc-fire.is-silenced { color: var(--muted); border-style: dashed; }
+.sc-fire.is-selected { border-color: var(--accent-2); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .35); }
+.sc-fire.is-live { border-color: var(--green); color: var(--green); box-shadow: 0 0 0 3px rgba(var(--green-rgb), .35); z-index: 20; }
+.sc-fire.is-held { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 3px rgba(var(--gold-rgb), .3); }
+.sc-span { position: absolute; z-index: 1; left: calc(var(--at) * var(--w)); width: calc(var(--len) * var(--w)); top: calc(var(--pad) + var(--row) * var(--row-h) + (var(--row-h) - 4px) / 2 - 2px); height: 4px; border-radius: 999px; background: var(--line-2); pointer-events: none; }
+.sc-span.is-live { background: var(--green); }
+.sc-joins { position: absolute; left: var(--label); top: var(--chap-h); width: var(--w); pointer-events: none; z-index: 2; overflow: visible; }
+.sc-joins path { fill: none; stroke: var(--accent-2); stroke-width: 1.2; opacity: .55; }
+.sc-playhead { position: absolute; z-index: 25; top: 0; bottom: 0; left: calc(var(--label) + var(--at) * var(--w)); width: 0; border-left: 2px solid var(--accent-2); pointer-events: none; }
+.sc-playhead::before { content: attr(data-label); position: absolute; top: 0; left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--accent-2); color: var(--bg); font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+.sc-split { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
+.sc-stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sc-cue { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); scroll-margin-top: 12px; }
+.sc-cue[aria-current="true"] { border-color: var(--accent-2); }
+.sc-cue.is-live { box-shadow: 0 0 0 2px rgba(var(--green-rgb), .45); }
+.sc-cue-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.sc-cue-pick { color: var(--text); font-weight: 600; font-size: 14px; text-decoration: none; }
+.sc-cue-pick:hover { color: var(--accent-2); text-decoration: underline; }
+.sc-cue p { margin: 0; font-size: 13px; color: var(--muted); }
+.sc-cue-says { display: flex; align-items: flex-start; gap: 8px; color: var(--text); font-size: 13px; }
+.sc-cue .sc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12.5px; color: var(--muted); }
+
+.sc-inspector { position: sticky; top: 8px; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); max-height: calc(100vh - 16px); overflow: auto; }
+.sc-inspector h3 { font-size: 16px; }
+.sc-inspector dl { display: grid; grid-template-columns: minmax(80px, auto) 1fr; gap: 4px 12px; margin: 0; font-size: 13px; }
+.sc-inspector dt { color: var(--muted); }
+.sc-inspector dd { margin: 0; min-width: 0; word-break: break-word; }
+.sc-inspector ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+.sc-inspector ul.sc-chips { display: flex; }
+.sc-firings { max-height: 220px; overflow: auto; padding-right: 4px; }
+.sc-firings a { color: var(--text); text-decoration: none; display: flex; gap: 8px; align-items: baseline; padding: 2px 6px; border-radius: 6px; }
+.sc-firings a:hover { background: var(--panel-2); }
+.sc-firings a[aria-current="true"] { background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent-2); }
+.sc-firings .sc-t { font-variant-numeric: tabular-nums; color: var(--accent-2); white-space: nowrap; }
+.sc-plays { display: grid; gap: 8px; }
+.sc-play { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); }
+.sc-play .sc-hd { margin-bottom: 4px; font-weight: 600; font-size: 13.5px; }
+
+.sc-form { display: grid; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.sc-form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.sc-field { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.sc-field select, .sc-field input { width: 100%; min-height: 32px; padding: 4px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-2); color: var(--text); font: inherit; font-size: 13px; color-scheme: inherit; }
+.sc-field select:focus-visible, .sc-field input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sc-undo { font-size: 13px; }
+
+.sc-mixrules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sc-data pre { margin: 0; padding: 12px 14px; max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--text); tab-size: 2; }
+.sc-data summary { cursor: pointer; padding: 4px 0; font-weight: 500; }
+.sc-data summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sc-live { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 30px; font-size: 13px; }
+
+@media (max-width: 1000px) {
+  .sc-split { grid-template-columns: minmax(0, 1fr); }
+  .sc-inspector { position: static; max-height: none; }
+}
+/* A phone: the sheet stacks under the figure, its timeline scrolls sideways under its sticky lane names, and every control is a finger's size. */
+@media (max-width: 640px) {
+  .sc-main { padding: 12px; gap: 14px; }
+  .sc-head h1 { font-size: 20px; }
+  .sc-figure-wrap .sl-figure { min-height: 520px; }
+  .sc-track { --label: 112px; }
+  .sc-time { max-height: none; }
+  .sc-fire { min-width: 28px; }
+  .sc-field select, .sc-field input, .sc-form .wb-btn { min-height: 44px; }
+  .sc-form fieldset { grid-template-columns: minmax(0, 1fr); }
+  .sc-paths a, .sc-theme a { min-height: 36px; display: inline-flex; align-items: center; }
+  .sc-lab-text { font-size: 11.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .sc-page * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The visual effects (designs/scene-cues, draft)",
+  "description": "Every visual effect a cue can play on a thing: dust where a load lands, sparks from a fault, a scanner's sweep, a beam that breaks, a camera's flash, a pulse round a device that confirms or fails, exhaust from an engine, a screen's glow as it changes. Each is an object type in the one part and rig grammar every Spatial object is drawn and moves by (the scene layer's objects contract), in true scale (metres) and the scene's own light, drawn by the same engine: it stands on the thing the cue names and moves with it, shows nothing until a cue fires, plays its run action once, and leaves nothing. A new effect is a new entry here, data only. Draft: the build draws effects in the engine itself, never picked; here each stands as a thing of the scene.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "idle", "effects"],
+  "properties": {
+    "$schema": { "const": "../contracts/vfx.draft.schema.json" },
+    "idle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["below"],
+      "properties": {
+        "below": { "type": "number", "minimum": 100, "maximum": 1000000, "description": "How far below its place, in world units, an effect that is not playing stands (its rise), shown at nothing, so it is never drawn and never picked: the scene layer picks every thing it stands." }
+      },
+      "description": "Where an effect waits between firings (the prototype's stand-in for the engine's own effects)."
+    },
+    "effects": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "cues#/$defs/name" },
+      "additionalProperties": { "$ref": "#/$defs/effect" }
+    }
+  },
+  "$defs": {
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "meaning", "glyph", "stands", "type"],
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 40, "description": "What it is called on the cue sheet." },
+        "meaning": { "type": "string", "minLength": 10, "maxLength": 200, "description": "What it shows, in plain words." },
+        "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$", "description": "The app's glyph that stands for it on the cue sheet (src/views/workbench/icons.js)." },
+        "stands": { "enum": ["foot", "top"], "description": "Where it stands on its thing when the cue names no face: at the thing's foot (the floor under it) or on its top." },
+        "fits": { "const": "face", "description": "On a face, it stands as wide and as high as the face: its type is drawn one metre wide and one high, facing +z, and is sized to the face's width and height (a screen's glow fills its screen). Absent: its own size, times the cue's." },
+        "type": {
+          "$ref": "objects-draft#/$defs/type",
+          "description": "Its parts and rig, as every object's: every light joint at 0 at home, so it shows nothing until it plays; its run action plays it once, from nothing back to nothing, and its seconds are how long the effect lasts."
+        }
+      }
+    }
+  }
+}

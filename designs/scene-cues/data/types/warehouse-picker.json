@@ -1,0 +1,77 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "warehouse-picker",
+  "marks": {
+    "walk": {
+      "strike-right": {
+        "joint": "leg-r",
+        "reaches": "max"
+      },
+      "strike-left": {
+        "joint": "leg-l",
+        "reaches": "max"
+      }
+    },
+    "run": {
+      "grab": {
+        "joint": "torso",
+        "reaches": "max"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "footstep-right",
+      "label": "Right boot lands",
+      "meaning": "Each time the picker's right leg swings furthest forward, one boot heel lands on the concrete, so every step is heard once, on the beat of the walk.",
+      "on": {
+        "mark": "strike-right",
+        "action": "walk"
+      },
+      "play": [
+        {
+          "sound": [
+            "boot-step-1",
+            "boot-step-2",
+            "boot-step-3"
+          ],
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "footstep-left",
+      "label": "Left boot lands",
+      "meaning": "Each time the picker's left leg swings furthest forward, one boot heel lands on the concrete, the other half of the walk.",
+      "on": {
+        "mark": "strike-left",
+        "action": "walk"
+      },
+      "play": [
+        {
+          "sound": [
+            "boot-step-1",
+            "boot-step-2",
+            "boot-step-3"
+          ],
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "pick-up",
+      "label": "Order taken in both hands",
+      "meaning": "The picker bends furthest forward to take the order, and the cardboard is handled at that moment.",
+      "on": {
+        "mark": "grab",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "parcel-handle",
+          "gain": 0.45
+        }
+      ]
+    }
+  ]
+}

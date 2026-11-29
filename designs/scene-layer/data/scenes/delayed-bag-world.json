@@ -214,13 +214,26 @@
    "id": "route",
    "object": "fg-route-screen",
    "at": [
-    -2.23,
+    -1.1,
     0,
-    -9
+    -9.3
    ],
-   "facing": 12,
+   "facing": 10,
    "label": "Route search",
-   "scale": 1.2
+   "scale": 1.35,
+   "faces": {
+    "receipt": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "IN 04   /   READY",
+       "height": 0.78,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   }
   },
   {
    "id": "search-belt",
@@ -247,6 +260,30 @@
    }
   },
   {
+   "id": "infeed-reader",
+   "object": "tag-reader-portal",
+   "at": [
+    1.18,
+    0,
+    -9.49
+   ],
+   "label": "Infeed 04 scan gate",
+   "facing": -5.6,
+   "faces": {
+    "plate": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "IN 04",
+       "height": 0.78,
+       "color": "warn",
+       "weight": 800
+      }
+     ]
+    }
+   }
+  },
+  {
    "id": "rules",
    "object": "fg-rules-screen",
    "at": [
@@ -256,7 +293,20 @@
    ],
    "facing": -14,
    "label": "Routing rules",
-   "scale": 1.15
+   "scale": 1.15,
+   "faces": {
+    "receipt": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "RULES   /   READY",
+       "height": 0.78,
+       "color": "ice",
+       "weight": 800
+      }
+     ]
+    }
+   }
   },
   {
    "id": "logic-scanner",
@@ -1322,10 +1372,46 @@
     {
      "act": "search-belt",
      "action": "run"
+    }
+   ]
+  },
+  {
+   "station": "infeed-reader",
+   "axis": "z",
+   "along": {
+    "thing": "belt",
+    "way": "leg-1"
+   },
+   "responses": [
+    {
+     "act": "infeed-reader",
+     "action": "run"
     },
     {
      "act": "route",
      "action": "run"
+    },
+    {
+     "print": "route",
+     "face": "receipt",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "IN 04   /   BAG SEEN",
+        "height": 0.78,
+        "color": "ok",
+        "weight": 800
+       }
+      ]
+     }
+    },
+    {
+     "mover": "hero",
+     "zoomBy": 1.23,
+     "lead": 2.15,
+     "hold": 3.55,
+     "release": 1.5
     }
    ]
   },
@@ -1344,6 +1430,28 @@
     {
      "act": "rules",
      "action": "run"
+    },
+    {
+     "print": "rules",
+     "face": "receipt",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "ROUTING   /   CHECK",
+        "height": 0.78,
+        "color": "warn",
+        "weight": 800
+       }
+      ]
+     }
+    },
+    {
+     "mover": "hero",
+     "zoomBy": 1.27,
+     "lead": 2.15,
+     "hold": 2.65,
+     "release": 2.0
     }
    ]
   },
@@ -1405,6 +1513,13 @@
       ]
      },
      "mover": "hero"
+    },
+    {
+     "mover": "hero",
+     "zoomBy": 1.31,
+     "lead": 2.45,
+     "hold": 2.8,
+     "release": 2.0
     }
    ]
   },
@@ -1466,6 +1581,13 @@
       ]
      },
      "mover": "hero"
+    },
+    {
+     "mover": "hero",
+     "zoomBy": 1.34,
+     "lead": 2.65,
+     "hold": 2.15,
+     "release": 1.85
     }
    ]
   },
@@ -1524,6 +1646,13 @@
      "face": "panel",
      "mover": "steel-2",
      "asset": "suitcase-steel"
+    },
+    {
+     "mover": "hero",
+     "zoomBy": 1.35,
+     "lead": 2.5,
+     "hold": 2.75,
+     "release": 2.0
     }
    ]
   },
@@ -1634,6 +1763,13 @@
       ]
      },
      "mover": "hero"
+    },
+    {
+     "mover": "hero",
+     "zoomBy": 1.3,
+     "lead": 2.15,
+     "hold": 3.3,
+     "release": 2.1
     }
    ]
   },
@@ -1662,6 +1798,13 @@
     {
      "act": "lm-belt",
      "action": "run"
+    },
+    {
+     "mover": "hero",
+     "zoomBy": 1.19,
+     "lead": 2.25,
+     "hold": 1.35,
+     "release": 1.25
     }
    ]
   }
@@ -1729,22 +1872,21 @@
    "view": "catwalk",
    "start": 0,
    "fixed": true,
-   "seconds": 8,
+   "seconds": 6,
    "zoom": 0.93,
    "glide": 0
   },
   {
    "shot": [
-    "search-belt",
+    "infeed-reader",
     "route",
-    "logic-scanner",
-    "rules"
+    "search-belt"
    ],
    "view": "infeed",
-   "start": 8,
+   "start": 6,
    "fixed": true,
-   "seconds": 8,
-   "zoom": 0.77,
+   "seconds": 8.3,
+   "zoom": 0.86,
    "glide": 0
   },
   {
@@ -1755,9 +1897,9 @@
     "scan-arch"
    ],
    "view": "infeed",
-   "start": 16,
+   "start": 14.3,
    "fixed": true,
-   "seconds": 8,
+   "seconds": 9.7,
    "zoom": 0.76,
    "glide": 0
   },
@@ -1770,7 +1912,7 @@
    "view": "inspection",
    "start": 24,
    "fixed": true,
-   "seconds": 6,
+   "seconds": 4.8,
    "zoom": 0.8,
    "glide": 0
   },
@@ -1781,9 +1923,9 @@
     "class-scanner"
    ],
    "view": "inspection",
-   "start": 30,
+   "start": 28.8,
    "fixed": true,
-   "seconds": 8,
+   "seconds": 9.2,
    "zoom": 0.76,
    "glide": 0
   },
@@ -1793,24 +1935,11 @@
     "class-scanner",
     "xray"
    ],
-   "view": "transfer",
+   "view": "inspection",
    "start": 38,
    "fixed": true,
-   "seconds": 8,
+   "seconds": 9.1,
    "zoom": 0.76,
-   "glide": 0
-  },
-  {
-   "shot": [
-    "class-scanner",
-    "detection",
-    "camera"
-   ],
-   "view": "transfer",
-   "start": 46,
-   "fixed": true,
-   "seconds": 6,
-   "zoom": 0.77,
    "glide": 0
   },
   {
@@ -1821,9 +1950,9 @@
     "class-scanner"
    ],
    "view": "sorting",
-   "start": 52,
+   "start": 47.1,
    "fixed": true,
-   "seconds": 8,
+   "seconds": 11.7,
    "zoom": 0.78,
    "glide": 0
   },
@@ -1835,9 +1964,9 @@
     "lm-belt"
    ],
    "view": "sorting",
-   "start": 60,
+   "start": 58.8,
    "fixed": true,
-   "seconds": 8,
+   "seconds": 9.2,
    "zoom": 0.75,
    "glide": 0
   },
@@ -1851,7 +1980,7 @@
    "view": "sorting",
    "start": 68,
    "fixed": true,
-   "seconds": 7,
+   "seconds": 10,
    "zoom": 0.75,
    "glide": 0
   },
@@ -1864,9 +1993,9 @@
     "camera"
    ],
    "view": "catwalk",
-   "start": 75,
+   "start": 78,
    "fixed": true,
-   "seconds": 5,
+   "seconds": 2,
    "zoom": 0.93,
    "glide": 0
   },
@@ -2197,6 +2326,31 @@
    "start": 18.303,
    "seconds": 23,
    "action": "run"
+  },
+  {
+   "act": "route",
+   "action": "standby",
+   "start": 0
+  },
+  {
+   "act": "rules",
+   "action": "standby",
+   "start": 0
+  },
+  {
+   "act": "probability",
+   "action": "standby",
+   "start": 0
+  },
+  {
+   "act": "detection",
+   "action": "standby",
+   "start": 0
+  },
+  {
+   "act": "tracking",
+   "action": "standby",
+   "start": 0
   }
  ],
  "camera": {

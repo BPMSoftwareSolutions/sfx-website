@@ -1139,7 +1139,21 @@
       "@movers"
      ],
      "actions": {
-      "run": "@run"
+      "run": "@run",
+      "standby": {
+       "label": "Awaiting the next case",
+       "seconds": 1,
+       "keys": [
+        {
+         "at": 0,
+         "joints": "@run-keys-0-joints"
+        },
+        {
+         "at": 1,
+         "joints": "@run-keys-0-joints"
+        }
+       ]
+      }
      }
     }
    }
@@ -2000,7 +2014,22 @@
        ]
       ]
      }
-    }
+    },
+    "extra": [
+     {
+      "id": "receipt",
+      "at": [
+       0,
+       1.065,
+       0.06
+      ],
+      "size": [
+       1.59,
+       0.23
+      ],
+      "density": 320
+     }
+    ]
    }
   },
   "fg-rules-screen": {
@@ -2118,7 +2147,22 @@
        ]
       ]
      }
-    }
+    },
+    "extra": [
+     {
+      "id": "receipt",
+      "at": [
+       0,
+       1.065,
+       0.06
+      ],
+      "size": [
+       1.59,
+       0.23
+      ],
+      "density": 320
+     }
+    ]
    }
   },
   "fg-probability-screen": {

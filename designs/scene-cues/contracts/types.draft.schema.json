@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What an object type marks, sounds and shows everywhere (designs/scene-cues, draft)",
+  "description": "One object type of the scene layer's catalog, read where it lives (data/types/<object type>.json): the moments its actions reach that a sound or an effect lands on (a heel striking the floor, a latch closing, a label leaving the printer), and the cues every thing of the type plays in every scene, so a stamp sounds like a stamp everywhere and a scene's director writes only the exceptions (a cue sheet's overrides). A mark is a share of the way through one cycle of the action, or the moment the action's own keys put one of its joints furthest toward an end of its range, worked out from the rig, so the mark moves with the rig when the rig changes. The build moves the marks into the objects contract's action and the cues beside them. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "object"],
+  "anyOf": [{ "required": ["marks"] }, { "required": ["cues"] }],
+  "properties": {
+    "$schema": { "const": "../../contracts/types.draft.schema.json" },
+    "object": { "$ref": "cues#/$defs/name", "x-ref": "catalog", "description": "The object type, as the scene layer's catalog names it. The file is named for it." },
+    "marks": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "cues#/$defs/name" },
+      "additionalProperties": {
+        "type": "object",
+        "minProperties": 1,
+        "propertyNames": { "$ref": "#/$defs/markName" },
+        "additionalProperties": { "$ref": "#/$defs/mark" }
+      },
+      "description": "By action of the type, the moments it reaches, each by name."
+    },
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "x-ids": "typeCues",
+      "items": { "$ref": "#/$defs/cue" },
+      "description": "The cues every thing of this type plays, in every scene that has one: a trigger names an action of this type (a mark it reaches, or its span), and a response stands on the thing itself, or on one of its faces."
+    }
+  },
+  "$defs": {
+    "markName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,47}$",
+      "not": { "enum": ["start", "end"] },
+      "description": "A mark's name. start and end every action has already."
+    },
+    "mark": {
+      "oneOf": [
+        { "type": "number", "minimum": 0, "maximum": 1, "description": "A share of the way through one cycle of the action." },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["joint", "reaches"],
+          "properties": {
+            "joint": { "$ref": "cues#/$defs/name", "x-ref": { "jointOfObject": "object" }, "description": "A joint the action's keys move." },
+            "reaches": { "enum": ["min", "max"], "description": "The key at which that joint stands furthest toward the low or the high end of its range in the action (a heel at its lowest is a foot strike); the first such key, when two tie." }
+          },
+          "description": "The moment the action's own keys put a joint furthest toward an end of its range, worked out from the rig."
+        }
+      ]
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "meaning", "on", "play"],
+      "properties": {
+        "id": { "$ref": "cues#/$defs/id" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "meaning": { "type": "string", "minLength": 10, "maxLength": 240 },
+        "on": {
+          "oneOf": [
+            {
+              "type": "object", "additionalProperties": false, "required": ["mark", "action"],
+              "properties": { "mark": { "$ref": "cues#/$defs/name" }, "action": { "$ref": "cues#/$defs/name", "x-ref": { "actionOfObject": "object" } } },
+              "description": "A moment one of the type's actions reaches: a mark of it, or start or end."
+            },
+            {
+              "type": "object", "additionalProperties": false, "required": ["while"],
+              "properties": { "while": { "$ref": "cues#/$defs/name", "x-ref": { "actionOfObject": "object" } } },
+              "description": "The span one of the type's actions plays."
+            }
+          ]
+        },
+        "wait": { "$ref": "cues#/$defs/seconds" },
+        "play": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object", "additionalProperties": false, "required": ["sound", "gain"],
+                "properties": {
+                  "sound": { "$ref": "cues#/$defs/sound" },
+                  "gain": { "$ref": "cues#/$defs/gain" },
+                  "loop": { "const": true },
+                  "fit": { "const": "cycle" },
+                  "vary": { "const": false }
+                }
+              },
+              {
+                "type": "object", "additionalProperties": false, "required": ["vfx"],
+                "properties": {
+                  "vfx": { "$ref": "cues#/$defs/name", "x-ref": "effects" },
+                  "face": { "$ref": "cues#/$defs/name", "x-ref": { "faceOfObject": "object" } },
+                  "lift": { "type": "number", "minimum": -100, "maximum": 100 },
+                  "size": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+                  "turn": { "type": "number", "minimum": -360, "maximum": 360 }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "description": "Only a cue that fires for an action's span can loop a sound across it or fit one to its cycles.",
+          "if": { "properties": { "on": { "not": { "required": ["while"] } } } },
+          "then": { "properties": { "play": { "items": { "not": { "anyOf": [{ "required": ["loop"] }, { "required": ["fit"] }] } } } } }
+        }
+      ]
+    }
+  }
+}

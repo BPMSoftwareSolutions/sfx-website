@@ -1,0 +1,18 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "fg-route-screen",
+  "marks": {
+    "run": {
+      "route-found": { "joint": "arrive", "reaches": "max" }
+    }
+  },
+  "cues": [
+    {
+      "id": "route-found",
+      "label": "Route reaches the plane",
+      "meaning": "A quiet signal when the last light of the route comes on at the plane: the search has found a way to the gate.",
+      "on": { "mark": "route-found", "action": "run" },
+      "play": [{ "sound": "system-signal", "gain": 0.4 }]
+    }
+  ]
+}

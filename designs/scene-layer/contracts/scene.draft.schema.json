@@ -260,6 +260,17 @@
                     "asset": { "$ref": "#/$defs/id", "x-ref": "artwork" },
                     "mover": { "$ref": "#/$defs/id", "x-ref": "things" }
                   }
+                },
+                {
+                  "type": "object", "additionalProperties": false, "required": ["zoomBy", "lead", "hold", "release"],
+                  "description": "Ease the directed camera in during lead, reach the magnification factor at the crossing, hold, then ease back. Durations are seconds on the selected scene path. Overlapping cues use the largest current factor.",
+                  "properties": {
+                    "zoomBy": { "type": "number", "exclusiveMinimum": 1 },
+                    "lead": { "type": "number", "exclusiveMinimum": 0 },
+                    "hold": { "type": "number", "minimum": 0 },
+                    "release": { "type": "number", "exclusiveMinimum": 0 },
+                    "mover": { "$ref": "#/$defs/id", "x-ref": "things" }
+                  }
                 }
               ]
             }
@@ -1351,10 +1362,18 @@
           "required": [
             "say",
             "by",
-            "start",
             "seconds"
           ],
+          "oneOf": [{ "required": ["start"] }, { "required": ["on"] }],
           "properties": {
+            "on": {
+              "type": "object", "additionalProperties": false, "required": ["cross", "mover"],
+              "description": "Speak when this mover first crosses this station on the chosen path. An untraveled scan has no spoken result.",
+              "properties": {
+                "cross": { "$ref": "#/$defs/id", "x-ref": "things" },
+                "mover": { "$ref": "#/$defs/id", "x-ref": "things" }
+              }
+            },
             "say": {
               "type": "string",
               "minLength": 1,

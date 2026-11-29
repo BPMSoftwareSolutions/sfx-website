@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "parcel",
+  "marks": {
+    "run": {
+      "shut": {
+        "joint": "flap-left",
+        "reaches": "min"
+      }
+    }
+  },
+  "cues": [
+    {
+      "id": "flaps-shut",
+      "label": "Flaps close on the box",
+      "meaning": "When the last flap lies shut, the cardboard is handled and set down.",
+      "on": {
+        "mark": "shut",
+        "action": "run"
+      },
+      "play": [
+        {
+          "sound": "parcel-handle",
+          "gain": 0.47
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "$schema": "../contracts/mix.draft.schema.json",
+  "rolloff": { "near": 8, "far": 48, "floor": 0.12, "step": 0.1 },
+  "limit": { "perClip": 4 },
+  "vary": { "gain": 0.14, "rate": 0.05 }
+}

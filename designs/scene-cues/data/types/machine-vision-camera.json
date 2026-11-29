@@ -1,0 +1,28 @@
+{
+  "$schema": "../../contracts/types.draft.schema.json",
+  "object": "machine-vision-camera",
+  "marks": {
+    "run": {
+      "capture": { "joint": "exposure", "reaches": "max" }
+    }
+  },
+  "cues": [
+    {
+      "id": "head-tracks",
+      "label": "Camera head turns to the case",
+      "meaning": "The camera head starts to swing toward the case as it comes into view; a small actuator sound goes with the turn.",
+      "on": { "mark": "start", "action": "run" },
+      "play": [{ "sound": "robot-servo", "gain": 0.5 }]
+    },
+    {
+      "id": "shutter-fires",
+      "label": "Camera takes the picture",
+      "meaning": "The capture lamp reaches full as the picture is taken: the shutter clicks and the strobe flashes.",
+      "on": { "mark": "capture", "action": "run" },
+      "play": [
+        { "sound": "camera-shutter", "gain": 0.85 },
+        { "vfx": "camera-flash", "lift": -0.35, "size": 0.6 }
+      ]
+    }
+  ]
+}

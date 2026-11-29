@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "How cues are heard (designs/scene-cues, draft)",
+  "description": "The rules every cue's sound is mixed by, over the scene layer's effects settings (its volume, how far effects drop under a voice, its fade and drift): how loud a sound is by how far it is from the camera, how many of one clip sound at once, and how much each firing differs from the last, seeded by its identity, so a hundred footsteps are not one clip a hundred times and the same moment always sounds the same. Every firing stays on the cue sheet, heard or held. Policy data: no number of it lives in code. Draft: a design never ships.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "rolloff", "limit", "vary"],
+  "properties": {
+    "$schema": { "const": "../contracts/mix.draft.schema.json" },
+    "rolloff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["near", "far", "floor", "step"],
+      "properties": {
+        "near": { "type": "number", "exclusiveMinimum": 0, "maximum": 10000, "description": "Within this distance of the camera, in world units, a sound plays at its full gain." },
+        "far": { "type": "number", "exclusiveMinimum": 0, "maximum": 100000, "description": "From here on it plays at the floor; between near and far its share falls as near over the distance." },
+        "floor": { "type": "number", "minimum": 0, "maximum": 1, "description": "The least share of its gain a sound keeps, however far: a far machine still murmurs." },
+        "step": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "How far a looping sound's share must move before it is heard at its new loudness: the mixer voices it again at the same phase, so a loop follows the camera in steps this small." }
+      },
+      "description": "How a sound fades with its distance from the camera."
+    },
+    "limit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["perClip"],
+      "properties": {
+        "perClip": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "At most this many firings of one clip are heard at once: the loudest after rolloff. The rest are held silent, and the cue sheet says so." }
+      },
+      "description": "How many of one sound are heard together, so a crowd of the same clip does not pile into noise."
+    },
+    "vary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gain", "rate"],
+      "properties": {
+        "gain": { "type": "number", "minimum": 0, "maximum": 1, "description": "A one-shot's gain moves by up to this share either way." },
+        "rate": { "type": "number", "minimum": 0, "maximum": 0.5, "description": "Its pitch and speed move by up to this share either way." }
+      },
+      "description": "How much each one-shot firing differs, seeded by its identity."
+    }
+  }
+}

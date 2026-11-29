@@ -1,0 +1,583 @@
+{
+  "$schema": "../../contracts/cues.draft.schema.json",
+  "scene": "warehouse-that-thinks",
+  "about": "The floor sounds and shows what it does: boots land on each step, robots whine and spark, trucks hiss and settle, systems accept work with a ring and a tone, and each choice Maya makes sounds only on its own path.",
+  "cues": [
+    {
+      "id": "hundred-accepted",
+      "label": "All hundred orders accepted",
+      "meaning": "As Priya says all hundred orders are in the warehouse system, a green ring spreads from it and a soft confirmation sounds there.",
+      "on": {
+        "line": 3
+      },
+      "play": [
+        {
+          "vfx": "confirm-pulse",
+          "on": "wms",
+          "size": 1.2
+        },
+        {
+          "sound": "system-confirm",
+          "gain": 0.55,
+          "from": "wms",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "hundred-chime",
+      "label": "Board chimes for the count",
+      "meaning": "A beat after the system confirms, the operations board chimes, so the full count is noticed on Maya's side of the room.",
+      "on": {
+        "after": "hundred-accepted"
+      },
+      "wait": 0.6,
+      "play": [
+        {
+          "sound": "notify-chime",
+          "gain": 0.4,
+          "from": "ops-dashboard",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-order-feed",
+      "label": "Orders reach the system",
+      "meaning": "New orders reach the warehouse system: a soft signal sounds there and a green ring shows it has taken them in.",
+      "on": {
+        "arrive": "order-feed"
+      },
+      "play": [
+        {
+          "sound": "system-signal",
+          "gain": 0.62,
+          "vary": false
+        },
+        {
+          "vfx": "confirm-pulse",
+          "on": "wms",
+          "size": 1.2
+        }
+      ]
+    },
+    {
+      "id": "arrive-order-count",
+      "label": "Order count reaches the board",
+      "meaning": "The order count reaches the operations board with a soft signal.",
+      "on": {
+        "arrive": "order-count"
+      },
+      "play": [
+        {
+          "sound": "system-signal",
+          "gain": 0.55,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-stock-check",
+      "label": "Stock check reaches inventory",
+      "meaning": "The stock check reaches the inventory database: a soft signal and a green ring show the read has been accepted.",
+      "on": {
+        "arrive": "stock-check"
+      },
+      "play": [
+        {
+          "sound": "system-signal",
+          "gain": 0.52,
+          "vary": false
+        },
+        {
+          "vfx": "confirm-pulse",
+          "on": "inventory-db",
+          "size": 1.2
+        }
+      ]
+    },
+    {
+      "id": "arrive-reservation",
+      "label": "Reservation comes back",
+      "meaning": "The reservation comes back to the warehouse system with a confirming tone.",
+      "on": {
+        "arrive": "reservation"
+      },
+      "play": [
+        {
+          "sound": "system-confirm",
+          "gain": 0.58,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-stock-confirm",
+      "label": "Stock result reaches the board",
+      "meaning": "The stock result reaches the operations board with a confirming tone.",
+      "on": {
+        "arrive": "stock-confirm"
+      },
+      "play": [
+        {
+          "sound": "system-confirm",
+          "gain": 0.57,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-fleet-status",
+      "label": "Fleet status reaches the board",
+      "meaning": "The robots' status reaches the operations board with a soft signal.",
+      "on": {
+        "arrive": "fleet-status"
+      },
+      "play": [
+        {
+          "sound": "system-signal",
+          "gain": 0.48,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-pick-task",
+      "label": "Pick tasks reach fleet control",
+      "meaning": "The pick tasks reach fleet control: a soft signal and a green ring show it has accepted them.",
+      "on": {
+        "arrive": "pick-task"
+      },
+      "play": [
+        {
+          "sound": "system-signal",
+          "gain": 0.57,
+          "vary": false
+        },
+        {
+          "vfx": "confirm-pulse",
+          "on": "fleet-controller",
+          "size": 1.2
+        }
+      ]
+    },
+    {
+      "id": "arrive-pick-report",
+      "label": "Pick report comes back",
+      "meaning": "A robot's pick report comes back to the warehouse system with a confirming tone.",
+      "on": {
+        "arrive": "pick-report"
+      },
+      "play": [
+        {
+          "sound": "system-confirm",
+          "gain": 0.58,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-label-report",
+      "label": "Label report reaches the system",
+      "meaning": "The printer's label report reaches the warehouse system with a soft signal.",
+      "on": {
+        "arrive": "label-report"
+      },
+      "play": [
+        {
+          "sound": "system-signal",
+          "gain": 0.45,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-pack-report",
+      "label": "Packing A reports to the system",
+      "meaning": "Packing station A's report reaches the warehouse system with a confirming tone.",
+      "on": {
+        "arrive": "pack-report"
+      },
+      "play": [
+        {
+          "sound": "system-confirm",
+          "gain": 0.58,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-pack-report-b",
+      "label": "Packing B reports to the system",
+      "meaning": "Packing station B's report reaches the warehouse system with a confirming tone.",
+      "on": {
+        "arrive": "pack-report-b"
+      },
+      "play": [
+        {
+          "sound": "system-confirm",
+          "gain": 0.58,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-reroute-order",
+      "label": "Reroute reaches the system",
+      "meaning": "Maya's reroute reaches the warehouse system: a firm signal and a green ring show it has been accepted.",
+      "on": {
+        "arrive": "reroute-order"
+      },
+      "play": [
+        {
+          "sound": "system-signal",
+          "gain": 0.7,
+          "vary": false
+        },
+        {
+          "vfx": "confirm-pulse",
+          "on": "wms",
+          "size": 1.2
+        }
+      ]
+    },
+    {
+      "id": "arrive-handoff-confirm",
+      "label": "Dock handoff reaches the system",
+      "meaning": "The dock's handoff evidence reaches the warehouse system with a firm confirming tone.",
+      "on": {
+        "arrive": "handoff-confirm"
+      },
+      "play": [
+        {
+          "sound": "system-confirm",
+          "gain": 0.69,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-ship-notice",
+      "label": "Shipping notice reaches the carrier",
+      "meaning": "The shipping notice reaches the carrier's system: a soft signal and a green ring show it has been received.",
+      "on": {
+        "arrive": "ship-notice"
+      },
+      "play": [
+        {
+          "sound": "system-signal",
+          "gain": 0.55,
+          "vary": false
+        },
+        {
+          "vfx": "confirm-pulse",
+          "on": "shipping-provider",
+          "size": 1.2
+        }
+      ]
+    },
+    {
+      "id": "arrive-provider-confirm",
+      "label": "Carrier confirms to the system",
+      "meaning": "The carrier's confirmation reaches the warehouse system with a confirming tone.",
+      "on": {
+        "arrive": "provider-confirm"
+      },
+      "play": [
+        {
+          "sound": "system-confirm",
+          "gain": 0.64,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "arrive-final-results",
+      "label": "Closing results reach the board",
+      "meaning": "The carrier's closing results reach the operations board with a firm confirming tone.",
+      "on": {
+        "arrive": "final-results"
+      },
+      "play": [
+        {
+          "sound": "system-confirm",
+          "gain": 0.72,
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "reserved-count",
+      "label": "Reserved count reaches 97",
+      "meaning": "When the readout's reserved count jumps to 97, the operations board brightens and a confirming tone sounds there.",
+      "on": {
+        "series": "reserved",
+        "reaches": 97
+      },
+      "play": [
+        {
+          "vfx": "screen-glow",
+          "on": "ops-dashboard",
+          "lift": -0.57,
+          "size": 0.9
+        },
+        {
+          "sound": "system-confirm",
+          "gain": 0.4,
+          "from": "ops-dashboard",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "out-of-stock-count",
+      "label": "Out-of-stock count reaches 3",
+      "meaning": "When three lines come back out of stock, a red ring spreads from the inventory database that could not reserve them.",
+      "on": {
+        "series": "backordered",
+        "reaches": 3
+      },
+      "play": [
+        {
+          "vfx": "fault-pulse",
+          "on": "inventory-db",
+          "size": 1.2
+        }
+      ]
+    },
+    {
+      "id": "delayed-count-up",
+      "label": "Delayed count goes up",
+      "meaning": "When the readout's delayed count rises to 1, the operations board gives a soft signal.",
+      "on": {
+        "series": "delayed",
+        "reaches": 1
+      },
+      "play": [
+        {
+          "sound": "system-signal",
+          "gain": 0.45,
+          "from": "ops-dashboard",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "fulfilled-count-falls",
+      "label": "Fulfilled count falls",
+      "meaning": "When the readout's count of fulfilled orders falls, a red ring spreads from the operations board so the drop is noticed.",
+      "on": {
+        "series": "orders-fulfilled",
+        "falls": 75
+      },
+      "play": [
+        {
+          "vfx": "fault-pulse",
+          "on": "ops-dashboard",
+          "size": 1.4
+        }
+      ]
+    },
+    {
+      "id": "robot-fault-reaches-board",
+      "label": "Fault shows on the status view",
+      "meaning": "A moment after the robot shorts out, a red ring spreads from the operations board and it gives a signal: the fault has reached the control room.",
+      "on": {
+        "after": "mobile-robot/short-circuit"
+      },
+      "wait": 0.8,
+      "play": [
+        {
+          "vfx": "fault-pulse",
+          "on": "ops-dashboard",
+          "size": 1.4
+        },
+        {
+          "sound": "system-signal",
+          "gain": 0.5,
+          "from": "ops-dashboard",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "maya-gets-alert",
+      "label": "Alert reaches Maya",
+      "meaning": "A beat after the board shows the fault, an alert chimes at Maya's station, and she has to decide what to do.",
+      "on": {
+        "after": "robot-fault-reaches-board"
+      },
+      "wait": 0.9,
+      "play": [
+        {
+          "sound": "notify-chime",
+          "gain": 0.4,
+          "from": "maya",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "truck-settles",
+      "label": "Dust settles at the door",
+      "meaning": "A moment after the truck's air brakes let go, the dust at its door settles.",
+      "on": {
+        "after": "delivery-truck/dock-air-brake"
+      },
+      "wait": 0.4,
+      "play": [
+        {
+          "vfx": "dust-puff",
+          "size": 1.5
+        }
+      ]
+    },
+    {
+      "id": "carrier-confirms",
+      "label": "Carrier confirms the truck",
+      "meaning": "Soon after the truck has settled, the shipping provider's system answers with a green ring and a confirming tone.",
+      "on": {
+        "after": "truck-settles"
+      },
+      "wait": 0.9,
+      "play": [
+        {
+          "vfx": "confirm-pulse",
+          "on": "shipping-provider",
+          "size": 1.2
+        },
+        {
+          "sound": "system-confirm",
+          "gain": 0.45,
+          "from": "shipping-provider",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "option-another-robot",
+      "label": "Priority dispatch shows at station A",
+      "meaning": "When Maya sends another robot, station A's screen changes to the priority dispatch and brightens as it does, with a soft signal.",
+      "on": {
+        "choice": "recover-robot",
+        "option": "use-another-robot"
+      },
+      "play": [
+        {
+          "vfx": "screen-glow",
+          "on": "packing-a",
+          "face": "status-screen"
+        },
+        {
+          "sound": "system-signal",
+          "gain": 0.4,
+          "from": "packing-a",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "option-send-person",
+      "label": "Bin released to Jorge",
+      "meaning": "When Maya sends a person, the robot's bin is released with the catch of a latch so Jorge can lift it off.",
+      "on": {
+        "choice": "recover-robot",
+        "option": "send-a-person"
+      },
+      "play": [
+        {
+          "sound": "metal-latch",
+          "gain": 0.4,
+          "from": "robot-7",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "option-delay",
+      "label": "Deadline missed",
+      "meaning": "When Maya delays the order, a red ring spreads from the urgent parcel and a low alert sounds on the board: it has missed its deadline.",
+      "on": {
+        "choice": "recover-robot",
+        "option": "delay-the-order"
+      },
+      "play": [
+        {
+          "vfx": "fault-pulse",
+          "on": "urgent-parcel",
+          "size": 0.9
+        },
+        {
+          "sound": "robot-fault",
+          "gain": 0.35,
+          "from": "ops-dashboard",
+          "vary": false
+        }
+      ]
+    },
+    {
+      "id": "board-fills",
+      "label": "Closing numbers fill the board",
+      "meaning": "As the closing chapter starts and the board's numbers change to the final counts, the operations board brightens.",
+      "on": {
+        "chapter": "final-dashboard"
+      },
+      "play": [
+        {
+          "vfx": "screen-glow",
+          "on": "ops-dashboard",
+          "lift": -0.57,
+          "size": 0.9
+        }
+      ]
+    },
+    {
+      "id": "lena-tapes",
+      "label": "Lena presses the tape down",
+      "meaning": "As Lena's forearm presses the tape along the box, the tape's slide and click are heard where she stands.",
+      "on": {
+        "mark": "press",
+        "action": "run",
+        "thing": "lena"
+      },
+      "play": [
+        {
+          "sound": "packing-tape",
+          "gain": 0.5
+        }
+      ]
+    },
+    {
+      "id": "wall-damper-click",
+      "label": "Wall damper clicks",
+      "meaning": "Each time a wall bay's ventilation damper begins its slow cycle, a faint latch click is heard, as it was before.",
+      "on": {
+        "mark": "start",
+        "action": "run",
+        "object": "industrial-wall-bay"
+      },
+      "play": [
+        {
+          "sound": "metal-latch",
+          "gain": 0.13
+        }
+      ]
+    },
+    {
+      "id": "window-sash-click",
+      "label": "Window sash clicks",
+      "meaning": "Each time a window bay's top sash begins its slow cycle, a faint latch click is heard, as it was before.",
+      "on": {
+        "mark": "start",
+        "action": "run",
+        "object": "industrial-window-bay"
+      },
+      "play": [
+        {
+          "sound": "metal-latch",
+          "gain": 0.12
+        }
+      ]
+    }
+  ]
+}
