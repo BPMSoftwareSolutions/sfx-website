@@ -13,7 +13,7 @@
  *   node designs/infographic-layer/scripts/video.mjs <infographic> <out.mp4|out.gif|out.mov> [--theme light|dark] [--width 1920] [--height 1080]
  *                                                    [--fps 30] [--lead 2] [--tail 1.5] [--captions] [--camera follow|still] [--flows one|all]
  *                                                    [--speed 1] [--trace <id>] [--encoder ffmpeg|filmcraft] [--filmcraft <filmcraft-cli>]
- *                                                    [--keep <dir> | --frames <dir>]
+ *                                                    [--keep <dir> | --frames <dir>] [--cycle]
  *
  *   --flows     its flows one at a time or all at once, as the page's switch plays them (default: as its time opens)
  *   --trace     that one trace alone, as the page opened at ?trace=<id> with its tour off plays it: the film as long as the trace, not the tour
@@ -24,6 +24,9 @@
  *   --encoder   who makes the film from the frames (default ffmpeg; .mov is FilmCraft's only)
  *   --keep      film the frames into this folder (made empty first) and keep them, so another encoding needs no filming
  *   --frames    make the film from frames filmed before with --keep, at the --fps they were filmed at, without Chrome
+ *   --cycle     one loop of a time that plays every flow at once and loops (time.together and time.loop): Play, the opening played unfilmed, then
+ *               exactly one cycle (from the end of the opening to the end of the time) filmed with no lead or tail, so a GIF of it loops without a
+ *               seam wherever every looping action's length divides the cycle
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -41,9 +44,10 @@ const theme = option('--theme', 'light'), width = Number(option('--width', '1920
 const lead = Number(option('--lead', '2')), tail = Number(option('--tail', '1.5')), captions = flag('--captions'), camera = option('--camera', 'follow');
 const speed = Number(option('--speed', '1')), only = option('--trace', '');
 const flows = option('--flows', ''), together = ({ all: true, one: false })[flows];
+const cycle = flag('--cycle');
 const encoder = option('--encoder', 'ffmpeg'), filmcraft = option('--filmcraft', process.env.FILMCRAFT_CLI ?? ''), keep = option('--keep', ''), filmed = option('--frames', '');
 const [id, out] = args;
-if (!id || !out) { console.error('usage: video.mjs <infographic> <out.mp4|out.gif|out.mov> [--theme light|dark] [--width 1920] [--height 1080] [--fps 30] [--lead 2] [--tail 1.5] [--captions] [--camera follow|still] [--flows one|all] [--speed 1] [--trace <id>] [--encoder ffmpeg|filmcraft] [--filmcraft <filmcraft-cli>] [--keep <dir> | --frames <dir>]'); process.exit(2); }
+if (!id || !out) { console.error('usage: video.mjs <infographic> <out.mp4|out.gif|out.mov> [--theme light|dark] [--width 1920] [--height 1080] [--fps 30] [--lead 2] [--tail 1.5] [--captions] [--camera follow|still] [--flows one|all] [--speed 1] [--trace <id>] [--encoder ffmpeg|filmcraft] [--filmcraft <filmcraft-cli>] [--keep <dir> | --frames <dir>] [--cycle]'); process.exit(2); }
 if (!['follow', 'still'].includes(camera)) { console.error(`--camera ${camera}: follow or still`); process.exit(2); }
 if (flows && together === undefined) { console.error(`--flows ${flows}: one or all`); process.exit(2); }
 if (!['ffmpeg', 'filmcraft'].includes(encoder)) { console.error(`--encoder ${encoder}: ffmpeg or filmcraft`); process.exit(2); }
@@ -61,6 +65,7 @@ const option1 = only ? time.options.find((/** @type {any} */ o) => o.id === only
 if (only && !option1) { console.error(`--trace ${only}: none of ${id}'s traces (${time.options.map((/** @type {any} */ o) => o.id).join(', ')})`); process.exit(2); }
 const P1 = option1 ? /** @type {any} */ (globalThis).SFXTimeline.make(time.scene, time.settings).path({ [time.scene.choices[0].id]: only }) : null;
 const seconds = P1 ? P1.played(option1.to) - P1.played(option1.from) : time.scene.time.seconds;
+if (cycle && !(X.together && time.scene.time.loop)) { console.error(`--cycle: ${id} does not play every flow at once on a loop (time.together and time.loop, or --flows all)`); process.exit(2); }
 const ground = /** @type {string[]} */ (lookOf(L, X.ig?.look ?? L.infographics[id].look, theme).tokens.canvas.background)[1];
 
 // The stepped clock: the page's time stands still until the tool moves it a frame on, and every animation frame it asked for then runs at once.
@@ -106,13 +111,25 @@ try {
   // It opens on the whole (Fit, which hands the camera to the viewer), follows once Play is pressed (unless the camera is still), and pauses on the
   // whole after the last trace.
   await press('data-ig-tool="fit"');
-  for (let k = 0; k < at(1); k++) await page.evaluate(tick);
-  for (let f = 0; f < total; f++) {
-    if (f === play) await press('data-ig-time="play"', ...(camera === 'follow' ? ['data-ig-time="follow"'] : []));
-    if (f === stop) await press('data-ig-time="play"', 'data-ig-tool="fit"');
-    await page.evaluate(tick);
-    await page.screenshot(path.join(frames, `f${String(f).padStart(5, '0')}.png`));
-    if (f % (fps * 5) === 0) console.log(`${(f / fps).toFixed(0)} s of ${(total / fps).toFixed(1)} s`);
+  if (cycle) {
+    // One loop at steady state: playing (Play pressed only when the page does not play on its own), past the opening, then one cycle filmed.
+    if (await page.evaluate(`document.querySelector('[data-ig-time="play"]').getAttribute('aria-pressed')`) !== 'true') await press('data-ig-time="play"');
+    for (let k = 0; k < at(time.opened + 0.5); k++) await page.evaluate(tick);
+    const loop = at(seconds - time.opened);
+    for (let f = 0; f < loop; f++) {
+      await page.evaluate(tick);
+      await page.screenshot(path.join(frames, `f${String(f).padStart(5, '0')}.png`));
+    }
+    console.log(`one cycle: ${loop} frames, ${(loop / fps).toFixed(2)} s`);
+  } else {
+    for (let k = 0; k < at(1); k++) await page.evaluate(tick);
+    for (let f = 0; f < total; f++) {
+      if (f === play) await press('data-ig-time="play"', ...(camera === 'follow' ? ['data-ig-time="follow"'] : []));
+      if (f === stop) await press('data-ig-time="play"', 'data-ig-tool="fit"');
+      await page.evaluate(tick);
+      await page.screenshot(path.join(frames, `f${String(f).padStart(5, '0')}.png`));
+      if (f % (fps * 5) === 0) console.log(`${(f / fps).toFixed(0)} s of ${(total / fps).toFixed(1)} s`);
+    }
   }
   if (page.errors.length) console.error(`the page said: ${page.errors.join(' | ')}`);
   await page.close();

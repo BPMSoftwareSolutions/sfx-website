@@ -16,7 +16,7 @@
  */
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, artworkUsed, effectsOf, linesOf, waysOf, modelOf, MODEL_SCRIPT } from './layer.mjs';
+import { ROOT, artworkUsed, effectsOf, linesOf, waysOf, passagePlanes, modelOf, MODEL_SCRIPT } from './layer.mjs';
 import { usesSolids } from './solids.mjs';
 import { galleryId, kindsOf } from './gallery.mjs';
 
@@ -161,7 +161,7 @@ ${c.options.map((/** @type {any} */ o) => `          <label><input type="radio" 
     solid: { ...(scene.lighting ? { ...light, key: { ...light.key, direction: scene.lighting.direction, shadow: scene.lighting.shadow ?? light.key.shadow },
       exposure: scene.lighting.exposure ?? light.exposure, fill: scene.lighting.fill ?? light.fill } : light), ...(finishes ? { finishes } : {}) }
   } : {}) } };
-  const data = { scene, types, spatial, voice, artwork, sound, ways: waysOf(L, scene), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
+  const data = { scene, types, spatial, voice, artwork, sound, ways: waysOf(L, scene), ...(scene.passages ? { planes: passagePlanes(scene) } : {}), layer: { pick, flow, say, motion, direction, pacing, follow, labels, print, time, dots, arrows, layout, words: { clock: W.clock, idle: W.idle, said: W.said, chapter: W.chapter, units: W.units, speed: W.speed } } };
   const labeled = scene.things.filter((/** @type {any} */ t) => t.label);
   const says = scene.tracks.some((/** @type {any} */ x) => x.say !== undefined);
   // A scene's lines: its captions, said or printed as said (a print track marked said, words on a face that Captions puts away too).

@@ -229,6 +229,44 @@
       },
       "description": "Everything that stands in the scene, in the order it is drawn."
     },
+    "passages": {
+      "type": "array", "minItems": 1,
+      "description": "When a moving thing on the named way crosses the station's world-coordinate plane, play the listed responses together. Each traversal has its own identity. Responses may select a particular mover.",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["station", "axis", "along", "responses"],
+        "properties": {
+          "station": { "$ref": "#/$defs/id", "x-ref": "things" },
+          "axis": { "enum": ["x", "y", "z"], "description": "The world axis normal to the plane through the stationary thing's origin." },
+          "along": { "$ref": "#/$defs/along" },
+          "responses": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object", "additionalProperties": false, "required": ["act", "action"],
+                  "properties": {
+                    "act": { "$ref": "#/$defs/id", "x-ref": "things" },
+                    "action": { "$ref": "#/$defs/id", "x-ref": { "actionOfThing": "act" } },
+                    "mover": { "$ref": "#/$defs/id", "x-ref": "things" }
+                  }
+                },
+                {
+                  "type": "object", "additionalProperties": false, "required": ["print", "face"],
+                  "oneOf": [{ "required": ["show"] }, { "required": ["asset"] }],
+                  "properties": {
+                    "print": { "$ref": "#/$defs/id", "x-ref": "things" },
+                    "face": { "$ref": "#/$defs/id", "x-ref": { "printableFaceOfThing": "print" } },
+                    "show": { "$ref": "#/$defs/print" },
+                    "asset": { "$ref": "#/$defs/id", "x-ref": "artwork" },
+                    "mover": { "$ref": "#/$defs/id", "x-ref": "things" }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
     "effects": {
       "type": "array",
       "minItems": 1,
@@ -912,6 +950,29 @@
       }
     },
     "opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+    "along": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "thing",
+        "way"
+      ],
+      "properties": {
+        "thing": {
+          "$ref": "#/$defs/id",
+          "x-ref": "things",
+          "description": "The thing whose way it is: a road, a conveyor."
+        },
+        "way": {
+          "$ref": "#/$defs/id",
+          "x-ref": {
+            "wayOfThing": "thing"
+          },
+          "description": "One of the ways that thing's type lists (a lane), followed first point to last, where the thing stands."
+        }
+      },
+      "description": "A way of another thing it moves along, start to end, facing the way it goes: named, never written as coordinates. Either this or path."
+    },
     "effectClip": { "$ref": "#/$defs/id", "x-ref": "effectClips", "description": "A reusable sound from the retained effects catalog." },
     "path": {
       "type": "object",
@@ -1154,29 +1215,7 @@
               "x-ref": "paths",
               "description": "The path of the scene's own it moves along, start to end, facing the way it goes. Either this or along."
             },
-            "along": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "thing",
-                "way"
-              ],
-              "properties": {
-                "thing": {
-                  "$ref": "#/$defs/id",
-                  "x-ref": "things",
-                  "description": "The thing whose way it is: a road, a conveyor."
-                },
-                "way": {
-                  "$ref": "#/$defs/id",
-                  "x-ref": {
-                    "wayOfThing": "thing"
-                  },
-                  "description": "One of the ways that thing's type lists (a lane), followed first point to last, where the thing stands."
-                }
-              },
-              "description": "A way of another thing it moves along, start to end, facing the way it goes: named, never written as coordinates. Either this or path."
-            },
+            "along": { "$ref": "#/$defs/along" },
             "start": {
               "$ref": "#/$defs/start"
             },

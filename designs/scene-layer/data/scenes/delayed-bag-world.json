@@ -394,7 +394,26 @@
    ],
    "facing": 14,
    "label": "Camera detection",
-   "scale": 1.2
+   "scale": 1.2,
+   "faces": {
+    "panel": {
+     "ground": "dark",
+     "lines": [
+      {
+       "text": "CAM   /   04",
+       "height": 0.29,
+       "color": "warn",
+       "weight": 800
+      },
+      {
+       "text": "AWAITING CASE",
+       "height": 0.21,
+       "color": "white",
+       "weight": 600
+      }
+     ]
+    }
+   }
   },
   {
    "id": "nn-belt",
@@ -1291,6 +1310,413 @@
    "start": 68
   }
  ],
+ "passages": [
+  {
+   "station": "search-belt",
+   "axis": "z",
+   "along": {
+    "thing": "belt",
+    "way": "leg-1"
+   },
+   "responses": [
+    {
+     "act": "search-belt",
+     "action": "run"
+    },
+    {
+     "act": "route",
+     "action": "run"
+    }
+   ]
+  },
+  {
+   "station": "logic-scanner",
+   "axis": "z",
+   "along": {
+    "thing": "belt",
+    "way": "leg-1"
+   },
+   "responses": [
+    {
+     "act": "logic-scanner",
+     "action": "run"
+    },
+    {
+     "act": "rules",
+     "action": "run"
+    }
+   ]
+  },
+  {
+   "station": "scan-arch",
+   "axis": "z",
+   "along": {
+    "thing": "belt",
+    "way": "leg-2"
+   },
+   "responses": [
+    {
+     "act": "scan-arch",
+     "action": "run"
+    },
+    {
+     "act": "probability",
+     "action": "run"
+    },
+    {
+     "print": "class-scanner",
+     "face": "plate",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "TAG READ",
+        "height": 0.29,
+        "color": "warn",
+        "weight": 800
+       },
+       {
+        "text": "TRANSFER   /   L04",
+        "height": 0.21,
+        "color": "white",
+        "weight": 600
+       }
+      ]
+     }
+    },
+    {
+     "print": "class-scanner",
+     "face": "plate",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "TAG 417",
+        "height": 0.32,
+        "color": "warn",
+        "weight": 800
+       },
+       {
+        "text": "READ   /   L04",
+        "height": 0.32,
+        "color": "white",
+        "weight": 600
+       }
+      ]
+     },
+     "mover": "hero"
+    }
+   ]
+  },
+  {
+   "station": "class-scanner",
+   "axis": "z",
+   "along": {
+    "thing": "belt",
+    "way": "leg-3"
+   },
+   "responses": [
+    {
+     "act": "class-scanner",
+     "action": "run"
+    },
+    {
+     "act": "xray",
+     "action": "run"
+    },
+    {
+     "print": "xray",
+     "face": "screen",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "CASE SCANNED",
+        "height": 0.29,
+        "color": "warn",
+        "weight": 800
+       },
+       {
+        "text": "TRANSFER   /   04",
+        "height": 0.21,
+        "color": "white",
+        "weight": 600
+       }
+      ]
+     }
+    },
+    {
+     "print": "xray",
+     "face": "screen",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "CONNECTION MISSED",
+        "height": 0.29,
+        "color": "warn",
+        "weight": 800
+       },
+       {
+        "text": "CUTOFF   21:39      SCAN   21:42",
+        "height": 0.2,
+        "color": "white",
+        "weight": 600
+       }
+      ]
+     },
+     "mover": "hero"
+    }
+   ]
+  },
+  {
+   "station": "nn-belt",
+   "axis": "z",
+   "along": {
+    "thing": "belt",
+    "way": "leg-3"
+   },
+   "responses": [
+    {
+     "act": "nn-belt",
+     "action": "run"
+    },
+    {
+     "act": "camera",
+     "action": "run"
+    },
+    {
+     "act": "detection",
+     "action": "run"
+    },
+    {
+     "print": "detection",
+     "face": "panel",
+     "mover": "hero",
+     "asset": "screen-detection-panel"
+    },
+    {
+     "print": "detection",
+     "face": "panel",
+     "mover": "olive",
+     "asset": "suitcase-olive"
+    },
+    {
+     "print": "detection",
+     "face": "panel",
+     "mover": "steel",
+     "asset": "suitcase-steel"
+    },
+    {
+     "print": "detection",
+     "face": "panel",
+     "mover": "graphite",
+     "asset": "suitcase-graphite"
+    },
+    {
+     "print": "detection",
+     "face": "panel",
+     "mover": "olive-2",
+     "asset": "suitcase-olive"
+    },
+    {
+     "print": "detection",
+     "face": "panel",
+     "mover": "steel-2",
+     "asset": "suitcase-steel"
+    }
+   ]
+  },
+  {
+   "station": "drive-panel-4",
+   "axis": "z",
+   "along": {
+    "thing": "belt",
+    "way": "leg-4"
+   },
+   "responses": [
+    {
+     "act": "drive-panel-4",
+     "action": "run"
+    },
+    {
+     "act": "tracking",
+     "action": "run"
+    },
+    {
+     "print": "drive-panel-4",
+     "face": "plate",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "CASE RECEIVED",
+        "height": 0.29,
+        "color": "warn",
+        "weight": 800
+       },
+       {
+        "text": "TAKEAWAY   /   04",
+        "height": 0.21,
+        "color": "white",
+        "weight": 600
+       }
+      ]
+     }
+    },
+    {
+     "print": "drive-panel-4",
+     "face": "plate",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "TAG 417",
+        "height": 0.3,
+        "color": "warn",
+        "weight": 800
+       },
+       {
+        "text": "LOAD PENDING",
+        "height": 0.29,
+        "color": "white",
+        "weight": 600
+       }
+      ]
+     },
+     "mover": "hero"
+    },
+    {
+     "print": "tracking",
+     "face": "reply-4",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "TRANSFER   /   04",
+        "height": 0.29,
+        "color": "warn",
+        "weight": 800
+       },
+       {
+        "text": "CASE RECEIVED",
+        "height": 0.21,
+        "color": "white",
+        "weight": 600
+       }
+      ]
+     }
+    },
+    {
+     "print": "tracking",
+     "face": "reply-4",
+     "show": {
+      "ground": "dark",
+      "lines": [
+       {
+        "text": "TAG 417   /   LAST SCAN",
+        "height": 0.29,
+        "color": "warn",
+        "weight": 800
+       },
+       {
+        "text": "21:42     TRANSFER LINE 04",
+        "height": 0.2,
+        "color": "white",
+        "weight": 600
+       },
+       {
+        "text": "AWAITING LOAD CONFIRMATION",
+        "height": 0.2,
+        "color": "white",
+        "weight": 600
+       }
+      ]
+     },
+     "mover": "hero"
+    }
+   ]
+  },
+  {
+   "station": "post",
+   "axis": "z",
+   "along": {
+    "thing": "belt",
+    "way": "leg-4"
+   },
+   "responses": [
+    {
+     "act": "post",
+     "action": "run"
+    }
+   ]
+  },
+  {
+   "station": "lm-belt",
+   "axis": "z",
+   "along": {
+    "thing": "belt",
+    "way": "leg-4"
+   },
+   "responses": [
+    {
+     "act": "lm-belt",
+     "action": "run"
+    }
+   ]
+  }
+ ],
+ "effects": [
+  {
+   "object": "fg-winding-belt",
+   "action": "run",
+   "clip": "conveyor-rollers",
+   "mode": "loop",
+   "gain": 0.62
+  },
+  {
+   "object": "transfer-tunnel",
+   "action": "run",
+   "clip": "metal-latch",
+   "mode": "hit",
+   "gain": 0.67
+  },
+  {
+   "object": "belt-photo-eye",
+   "action": "run",
+   "clip": "system-signal",
+   "mode": "hit",
+   "gain": 0.94
+  },
+  {
+   "object": "tag-reader-portal",
+   "action": "run",
+   "clip": "system-confirm",
+   "mode": "hit",
+   "gain": 1
+  },
+  {
+   "object": "ops-workstation",
+   "action": "run",
+   "clip": "notify-chime",
+   "mode": "hit",
+   "gain": 0.86
+  },
+  {
+   "object": "machine-vision-camera",
+   "action": "run",
+   "clip": "robot-servo",
+   "mode": "hit",
+   "gain": 0.63
+  },
+  {
+   "object": "fg-tracking-screen",
+   "action": "run",
+   "clip": "system-confirm",
+   "mode": "hit",
+   "gain": 0.78
+  }
+ ],
  "tracks": [
   {
    "shot": [
@@ -1484,90 +1910,6 @@
    "act": "floor",
    "action": "run",
    "start": 4.5,
-   "repeat": "loop"
-  },
-  {
-   "act": "search-belt",
-   "action": "run",
-   "start": 8.6,
-   "repeat": "once"
-  },
-  {
-   "act": "route",
-   "action": "run",
-   "start": 9.4,
-   "repeat": "once"
-  },
-  {
-   "act": "logic-scanner",
-   "action": "run",
-   "start": 18,
-   "repeat": "once"
-  },
-  {
-   "act": "rules",
-   "action": "run",
-   "start": 18,
-   "repeat": "once"
-  },
-  {
-   "act": "scan-arch",
-   "action": "run",
-   "start": 31,
-   "repeat": "once"
-  },
-  {
-   "act": "probability",
-   "action": "run",
-   "start": 32.6,
-   "repeat": "once"
-  },
-  {
-   "act": "class-scanner",
-   "action": "run",
-   "start": 38.4,
-   "repeat": "once"
-  },
-  {
-   "act": "xray",
-   "action": "run",
-   "start": 39,
-   "repeat": "once"
-  },
-  {
-   "act": "camera",
-   "action": "run",
-   "start": 52.4,
-   "repeat": "once"
-  },
-  {
-   "act": "nn-belt",
-   "action": "run",
-   "start": 52,
-   "repeat": "once"
-  },
-  {
-   "act": "detection",
-   "action": "run",
-   "start": 55.2,
-   "repeat": "once"
-  },
-  {
-   "act": "lm-belt",
-   "action": "run",
-   "start": 60.4,
-   "repeat": "once"
-  },
-  {
-   "act": "tracking",
-   "action": "run",
-   "start": 61.6,
-   "repeat": "once"
-  },
-  {
-   "act": "post",
-   "action": "run",
-   "start": 63,
    "repeat": "loop"
   },
   {
@@ -1767,50 +2109,6 @@
    "easing": "linear"
   },
   {
-   "print": "xray",
-   "face": "screen",
-   "start": 39,
-   "show": {
-    "ground": "dark",
-    "lines": [
-     {
-      "text": "CONNECTION MISSED",
-      "height": 0.29,
-      "color": "warn",
-      "weight": 800
-     },
-     {
-      "text": "CUTOFF   21:39      SCAN   21:42",
-      "height": 0.2,
-      "color": "white",
-      "weight": 600
-     }
-    ]
-   }
-  },
-  {
-   "print": "class-scanner",
-   "face": "plate",
-   "start": 32.5,
-   "show": {
-    "ground": "dark",
-    "lines": [
-     {
-      "text": "TAG 417",
-      "height": 0.32,
-      "color": "warn",
-      "weight": 800
-     },
-     {
-      "text": "READ   /   L04",
-      "height": 0.32,
-      "color": "white",
-      "weight": 600
-     }
-    ]
-   }
-  },
-  {
    "move": "olive-2",
    "along": {
     "thing": "belt",
@@ -1899,56 +2197,6 @@
    "start": 18.303,
    "seconds": 23,
    "action": "run"
-  },
-  {
-   "print": "drive-panel-4",
-   "face": "plate",
-   "start": 62,
-   "show": {
-    "ground": "dark",
-    "lines": [
-     {
-      "text": "TAG 417",
-      "height": 0.3,
-      "color": "warn",
-      "weight": 800
-     },
-     {
-      "text": "LOAD PENDING",
-      "height": 0.29,
-      "color": "white",
-      "weight": 600
-     }
-    ]
-   }
-  },
-  {
-   "print": "tracking",
-   "face": "reply-4",
-   "start": 65,
-   "show": {
-    "ground": "dark",
-    "lines": [
-     {
-      "text": "TAG 417   /   LAST SCAN",
-      "height": 0.29,
-      "color": "warn",
-      "weight": 800
-     },
-     {
-      "text": "21:42     TRANSFER LINE 04",
-      "height": 0.2,
-      "color": "white",
-      "weight": 600
-     },
-     {
-      "text": "AWAITING LOAD CONFIRMATION",
-      "height": 0.2,
-      "color": "white",
-      "weight": 600
-     }
-    ]
-   }
   }
  ],
  "camera": {

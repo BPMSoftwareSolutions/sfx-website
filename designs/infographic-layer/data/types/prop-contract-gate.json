@@ -120,7 +120,7 @@
   "actions": {
    "run": {
     "label": "Held to the contract: some sent back, the rest land the same",
-    "seconds": 2.6,
+    "seconds": 2.4,
     "keys": [
      {
       "at": 0,

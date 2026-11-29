@@ -147,10 +147,10 @@
     {"id": "contract--use", "object": "neon-arrow", "from": "contract", "to": "use", "route": [[1416, 2529], [1536, 2529]]}
   ],
   "flows": [
-    {"id": "agents", "label": "Every agent works through the same invariants, and the product lands the same", "rest": 2.6, "steps": [
+    {"id": "agents", "label": "Every agent works through the same invariants, and the product lands the same", "rest": 2.4127, "steps": [
       ["claude--invariants", "codex--invariants", "opencode--invariants", "qwen--invariants", "gemini--invariants", "next--invariants"],
       ["invariants--infographics", "invariants--spatial", "invariants--films", "invariants--workbench", "invariants--learning", "invariants--posters"]]},
-    {"id": "loop", "label": "The agent loop: a model's answer is data, held to its contract until it holds", "rest": 2.6, "steps": [["answers--gate"], ["gate--lands"]]},
+    {"id": "loop", "label": "The agent loop: a model's answer is data, held to its contract until it holds", "rest": 1.4179, "steps": [["answers--gate"], ["gate--lands"]]},
     {"id": "swap", "label": "Swap the model: a new model is a new provider, never a rewrite", "rest": 2.6, "steps": [["card-1-title--swap"]]},
     {"id": "scale", "label": "Scale by data: a new scene, poster or film is JSON the engine draws", "rest": 2.6, "steps": [["card-2-title--scale"]]},
     {"id": "stable", "label": "Stable by construction: contracts decide what ships", "rest": 2.6, "steps": [["card-3-title--stable"]]},
@@ -160,9 +160,9 @@
     {"act": "gate", "action": "run", "start": 0, "repeat": "loop"},
     {"act": "engine", "action": "run", "start": 0, "repeat": "loop"},
     {"act": "answers-1", "action": "run", "start": 0, "repeat": "loop"},
-    {"act": "answers-2", "action": "run", "start": 0.7, "repeat": "loop"},
-    {"act": "answers-3", "action": "run", "start": 1.4, "repeat": "loop"},
-    {"act": "answers-4", "action": "run", "start": 2.1, "repeat": "loop"},
+    {"act": "answers-2", "action": "run", "start": 0.6, "repeat": "loop"},
+    {"act": "answers-3", "action": "run", "start": 1.2, "repeat": "loop"},
+    {"act": "answers-4", "action": "run", "start": 1.8, "repeat": "loop"},
 
     {"shot": ["agents-head", "next-maker", "invariants", "products-head", "posters-kind"], "start": 0, "fixed": true, "glide": 0.8, "trace": "agents"},
     {"act": "claude", "action": "pulse", "start": 0.0, "repeat": "loop"},
@@ -220,5 +220,5 @@
     {"act": "banner", "action": "run", "start": 0.8, "repeat": "once", "trace": "method"}
   ],
   "direction": {"rules": [{"on": "flow", "zoom": 0.85, "glide": 0.6, "hold": 0.4}]},
-  "time": {"autoplay": false, "loop": false, "captions": true}
+  "time": {"together": true, "loop": true, "autoplay": true, "captions": true}
 }

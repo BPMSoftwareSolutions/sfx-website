@@ -28,9 +28,9 @@ export function resolveEdition(production, edition, layer = loadLayer()) {
   const profile = checked('profile', json(profileFile), profileFile);
   const scene = structuredClone(layer.scenes[production.scene]);
   if (!scene) throw new Error('Unknown source scene ' + production.scene);
-  if (scene.model || scene.effects || scene.tracks.some((t) => t.sound))
+  if (scene.model || scene.tracks.some((t) => t.sound))
     throw new Error(
-      'This renderer accepts authored spatial timelines with speech. Model runs and effect tracks need their own audio/time mapping.'
+      'This renderer accepts authored spatial timelines with speech. Model runs and standalone sound tracks need their own audio/time mapping.'
     );
   const duration = scene.time.seconds,
     range = edition.range ?? { from: 0, to: duration };

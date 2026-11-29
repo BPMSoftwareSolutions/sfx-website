@@ -13,6 +13,8 @@ export async function recorder({ width, height, fps, videoBitrate, captureCodec,
     direction: settings.direction,
     pacing: settings.pacing,
     ways: data.ways,
+    planes: data.planes,
+    effects: data.sound.clips,
     types: data.types,
     voice: {
       gap: voice.gap,

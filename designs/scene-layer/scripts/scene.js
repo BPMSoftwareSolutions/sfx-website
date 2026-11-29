@@ -28,7 +28,7 @@ const RUNNING = (() => {
 	SC.time.seconds = Math.max(1, (to - from) / SC.model.pace);
 	return { R, M, run, from, to, pace: SC.model.pace, words: SC.model.words };
 })();
-const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing, ways: D.ways, types: TY, effects: FX.clips,
+const TIME = window.SFXTimeline.make(SC, { turnSeconds: LY.motion.turnSeconds, dwell: LY.flow.dwell, arrive: LY.flow.arrive, say: LY.say, direction: LY.direction, pacing: LY.pacing, ways: D.ways, planes: D.planes, types: TY, effects: FX.clips,
 	voice: { gap: VO.gap, rate: VO.rate, seconds: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.seconds])), open: Object.fromEntries(Object.entries(VO.clips).map(([i, c]) => [i, c.open])) } });
 const VIEWS = Object.assign({}, SP.camera.presets, Object.fromEntries((SC.views || []).map((v) => [v.id, { tilt: v.tilt, azimuth: v.azimuth }])));
 const RAD = Math.PI / 180;
@@ -551,7 +551,7 @@ class Scene extends GL {
 				for (const f of type.faces || []) {
 					const key = t.id + '|' + f.id, timed = st.printing[key];
 					// The thing's own binding, else what its type always wears there (a figure's emblem), unless the face is printed.
-					const print = timed?.show ?? t.faces?.[f.id], art = t.artwork?.[f.id] ?? (!print && f.artwork ? { asset: f.artwork } : undefined);
+					const print = timed?.show ?? t.faces?.[f.id], art = timed?.asset ? { asset: timed.asset } : t.artwork?.[f.id] ?? (!print && f.artwork ? { asset: f.artwork } : undefined);
 					if (!print && !art) continue;
 					// A face a light joint carries shows as much as the joint's value, as the joint's parts do (a screen's layer lighting).
 					const light = f.joint ? type.rig.joints.find((j) => j.id === f.joint && j.type === 'light') : null;

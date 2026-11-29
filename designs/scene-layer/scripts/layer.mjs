@@ -254,13 +254,21 @@ export const waysOf = (L, scene) => {
   return out;
 };
 
+/** Coordinate of each stationary sensing plane in world space, including its mounting transform.
+ * @param {any} scene @returns {number[]} */
+export function passagePlanes(scene) {
+  const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
+  return (scene.passages ?? []).map((/** @type {any} */ p) =>
+    toWorld(things, p.station, [0, 0, 0])[['x', 'y', 'z'].indexOf(p.axis)]);
+}
+
 /** A scene's time, as its page plays it: the layer's motion, flow, line, direction and pacing, the ways its moves follow, the room each spoken line's
  * clip takes, and how open a mouth saying it is, moment by moment. @param {Layer} L @param {any} scene */
 export const timeOf = (L, scene) => {
   const spoken = linesOf(L, scene).filter((l) => l.clip), clip = (/** @type {any} */ l) => l.clip;
   return TIMELINE.make(scene, {
     turnSeconds: L.layer.motion.turnSeconds, dwell: L.layer.flow.dwell, arrive: L.layer.flow.arrive, say: L.layer.say, direction: L.layer.direction, pacing: L.layer.pacing,
-    ways: waysOf(L, scene), types: L.catalog, effects: effectsOf(L, scene),
+    ways: waysOf(L, scene), planes: passagePlanes(scene), types: L.catalog, effects: effectsOf(L, scene),
     voice: { gap: L.layer.voice.gap, rate: L.layer.voice.open.rate, seconds: Object.fromEntries(spoken.map((l) => [l.i, clip(l).seconds])), open: Object.fromEntries(spoken.map((l) => [l.i, clip(l).open])) },
   });
 };
@@ -491,6 +499,7 @@ export function artworkBytes(digest) {
 /** @param {any} scene */
 export const artworkUsed = (scene, catalog = {}) => new Set([...scene.things.flatMap((/** @type {any} */ t) =>
   Object.values(t.artwork ?? {}).map((/** @type {any} */ f) => f.asset)),
+  ...(scene.passages ?? []).flatMap((/** @type {any} */ p) => p.responses.map((/** @type {any} */ r) => r.asset).filter(Boolean)),
   // and what the scene's types wear on their own faces (a provider's emblem on its figure)
   ...scene.objects.flatMap((/** @type {string} */ o) => (catalog[o]?.faces ?? []).filter((/** @type {any} */ f) => f.artwork).map((/** @type {any} */ f) => f.artwork))]);
 
@@ -808,6 +817,11 @@ export function problems(L, id) {
   // What a thing stands on never leads back to it, and a thing that moves on the scene's own points (a path, a go) stands on nothing.
   const things = new Map(scene.things.map((/** @type {any} */ t) => [t.id, t]));
   const moving = new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.move, x.go]).filter(Boolean));
+  for (const p of scene.passages ?? []) {
+    for (let t = things.get(p.station); t; t = things.get(t.on)) {
+      if (moving.has(t.id)) out.push(`${file}: passage station ${p.station} moves with ${t.id}; a sensing plane must be stationary`);
+    }
+  }
   for (const t of scene.things) {
     for (const face of Object.keys(t.artwork ?? {})) {
       if (Object.hasOwn(t.faces ?? {}, face)) out.push(`${file} /things/${t.id}: ${face} has both text and artwork`);

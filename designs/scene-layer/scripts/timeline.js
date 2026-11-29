@@ -55,6 +55,19 @@ const along = (path, s) => {
 	const a = P[i - 1], b = P[i], seg = L[i] - L[i - 1], k = seg ? (d - L[i - 1]) / seg : 0;
 	return { at: lerp(a, b, k), facing: heading(a, b) };
 };
+/* The distance along a polyline where it reaches a sensing plane. An endpoint belongs to the
+ * incoming segment, so two adjacent segments cannot acknowledge the same passage twice. */
+function planeCrossings(path, axis, level) {
+	const crossings = [];
+	for (let i = 1; i < path.points.length; i++) {
+		const from = path.points[i - 1][axis], to = path.points[i][axis];
+		if (!((from < level && level <= to) || (from > level && level >= to))) continue;
+		const fraction = (level - from) / (to - from);
+		const distance = path.lengths[i - 1] + fraction * (path.lengths[i] - path.lengths[i - 1]);
+		crossings.push(distance / path.total);
+	}
+	return crossings;
+}
 const unique = (list) => Array.from(new Set(list));
 
 function make(scene, settings) {
@@ -92,6 +105,11 @@ function make(scene, settings) {
 		on.set(key, list);
 	}
 	const tracks = scene.tracks.map((x, i) => Object.assign({ i }, x)).sort((a, b) => a.start - b.start || a.i - b.i);
+	// Geometry belongs to the station and the way. A move provides the clock and the identity.
+	const stations = (scene.passages || []).map((p, i) => {
+		const route = paths.get('way:' + p.along.thing + '/' + p.along.way);
+		return { ...p, fractions: route ? planeCrossings(route, ['x', 'y', 'z'].indexOf(p.axis), S.planes[i]) : [] };
+	});
 	const choices = scene.choices || [];
 	const series = (scene.series || []).map((s) => ({ id: s.id, values: s.values.slice().sort((a, b) => a[0] - b[0]) }));
 	const chapters = (scene.chapters || []).slice().sort((a, b) => a.start - b.start);
@@ -108,6 +126,28 @@ function make(scene, settings) {
 		const offPath = (p) => { let a = p; for (const [f, t] of skips) { if (f <= a + EPS) a += t - f; else break; } return a; };
 		const length = onPath(scene.time.seconds);
 		const on = tracks.filter((x) => !off(x.start));
+		const passages = [];
+		if (stations.length) {
+			const movements = on.filter((x) => x.move || x.go);
+			for (const move of movements) {
+				if (!move.along) continue;
+				const next = movements.find((x) => x !== move && (x.start > move.start || (x.start === move.start && x.i > move.i)) && (x.move || x.go) === move.move);
+				for (const [index, station] of stations.entries()) {
+					if (move.along.thing !== station.along.thing || move.along.way !== station.along.way) continue;
+					for (const [crossing, fraction] of station.fractions.entries()) {
+						const start = move.start + move.seconds * fraction;
+						if (start > scene.time.seconds || off(start) || (next && start > next.start + EPS)) continue;
+						const key = 'passage/' + move.i + '/' + index + '/' + crossing;
+						passages.push({ station: station.station, mover: move.move, start, key });
+						for (const [r, response] of station.responses.entries()) {
+							if (!response.mover || response.mover === move.move) on.push({ ...response, start, i: key + '/' + r });
+						}
+					}
+				}
+			}
+			on.sort((a, b) => a.start - b.start);
+			passages.sort((a, b) => a.start - b.start);
+		}
 		const chaptersOn = chapters.filter((c) => !off(c.start));
 		// The pacing: each stretch of the path plays at its rate, the time before the first chapter at the scene's pace.
 		let pieces = [];
@@ -231,6 +271,7 @@ function make(scene, settings) {
 			played,
 			chapters: chaptersOn.map((c) => ({ id: c.id, title: c.title, start: played(c.start) })),
 			stops: choices.map((c) => ({ choice: c, at: played(Math.min(...c.options.map((o) => o.from))) })),
+			passages,
 			clashes,
 			overruns,
 			at(a) {
@@ -242,7 +283,7 @@ function make(scene, settings) {
 					// nowhere would divide by its length of nothing.
 					const run = Math.max(0, a - x.start);
 					if (x.print !== undefined) {
-						printing[x.print + '|' + x.face] = Object.assign({ track: x.i, show: x.show }, x.words !== undefined ? { words: x.words } : {}, x.said ? { said: true } : {});
+						printing[x.print + '|' + x.face] = Object.assign({ track: x.i, show: x.show, asset: x.asset }, x.words !== undefined ? { words: x.words } : {}, x.said ? { said: true } : {});
 					} else if (x.fade !== undefined || x.tween !== undefined) {
 						// An artwork's fade, by its face; a thing's channel (show, rise, draw), by its name: each where the latest on the path leaves it.
 						const u = Math.min(1, run / x.seconds);
