@@ -1623,7 +1623,8 @@
         "listHeading",
         "play",
         "pedestal",
-        "floor"
+        "floor",
+        "shot"
       ],
       "properties": {
         "title": {
@@ -1654,6 +1655,36 @@
           "type": "number",
           "minimum": 0,
           "maximum": 60
+        },
+        "shot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "zoom",
+            "glide",
+            "lead"
+          ],
+          "properties": {
+            "zoom": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 5,
+              "description": "How much closer than a frame of its pedestal the camera comes for each effect."
+            },
+            "glide": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30,
+              "description": "How long the camera takes to come from one effect to the next, in seconds."
+            },
+            "lead": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10,
+              "description": "How long before an effect plays the camera starts coming to it, in seconds."
+            }
+          },
+          "description": "How the camera comes to each effect in turn, close enough to judge it: a shot of the director's for each, locked while it plays."
         },
         "rest": {
           "type": "number",

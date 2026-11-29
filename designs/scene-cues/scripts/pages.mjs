@@ -724,10 +724,12 @@ function galleryOf(L, D) {
   const step = Math.max(1, ...fx.map(([, e]) => seconds(e))) + G.gap;
   const round = (/** @type {number} */ v) => Math.round(v * 1000) / 1000;
   const things = fx.map(([id, e], i) => ({ id: `${G.pedestal}-${id}`, object: G.pedestal, at: [round(((i % G.row) - (cols - 1) / 2) * G.spacing[0]), 0, round((Math.floor(i / G.row) - (rows - 1) / 2) * G.spacing[1])], label: /** @type {any} */ (e).label }));
+  // The camera comes to each effect in turn, close enough to judge it, a little before it plays, and holds there while it plays (a locked shot).
+  const shots = things.map((t, i) => ({ shot: [t.id], view: G.view, start: round(Math.max(0, i * step + 0.5 - G.shot.lead)), seconds: round(step), fixed: true, glide: G.shot.glide, zoom: G.shot.zoom }));
   const scene = {
     $schema: '../../contracts/scene.draft.schema.json', id: G.sceneId, title: D.page.gallery.title, about: G.sceneAbout, source: { description: G.sourceDescription },
     objects: [G.floor, G.pedestal], things: [{ id: 'floor', object: G.floor, at: [0, 0, 0], ground: true }, ...things],
-    time: { seconds: round(n * step + G.rest), loop: true, autoplay: true }, tracks: [], camera: { view: G.view, frame: things.map((t) => t.id) },
+    time: { seconds: round(n * step + G.rest), loop: true, autoplay: true }, tracks: shots, camera: { view: G.view, frame: things.map((t) => t.id) },
   };
   const sheet = {
     $schema: '../../contracts/cues.draft.schema.json', scene: G.sceneId, about: G.sceneAbout,

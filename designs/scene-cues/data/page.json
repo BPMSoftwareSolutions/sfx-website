@@ -423,6 +423,11 @@
     "pedestalThing": "Pedestal",
     "cueMeaning": "{label}: {meaning}",
     "gap": 0.8,
+    "shot": {
+      "zoom": 1.15,
+      "glide": 0.6,
+      "lead": 0.7
+    },
     "rest": 1.5,
     "row": 9,
     "spacing": [
