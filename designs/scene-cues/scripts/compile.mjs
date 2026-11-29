@@ -169,8 +169,8 @@ export function withCues(sceneId, edits = null, { L: givenL, D: givenD } = {}) {
   }
 
   // ----- every trigger's references resolved
-  const sayTracks = scene0.tracks.map((/** @type {any} */ x, /** @type {number} */ i) => ({ x, i })).filter((/** @type {any} */ t) => t.x.say !== undefined)
-    .sort((/** @type {any} */ u, /** @type {any} */ v) => u.x.start - v.x.start || u.i - v.i);
+  const sayTracks = scene0.tracks.map((/** @type {any} */ x, /** @type {number} */ i) => ({ x, i })).filter((/** @type {any} */ t) => t.x.say !== undefined);
+  if (sayTracks.every((/** @type {any} */ t) => t.x.start !== undefined)) sayTracks.sort((/** @type {any} */ u, /** @type {any} */ v) => u.x.start - v.x.start || u.i - v.i);
   const sets = {
     stations: new Set((scene0.passages ?? []).map((/** @type {any} */ p) => p.station)),
     links: new Map((scene0.links ?? []).map((/** @type {any} */ l) => [l.id, l])),

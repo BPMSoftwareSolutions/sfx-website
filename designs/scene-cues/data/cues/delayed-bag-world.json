@@ -14,6 +14,15 @@
       ]
     },
     {
+      "id": "infeed-route-receipt",
+      "label": "Infeed 04 receives the case",
+      "meaning": "As the case crosses the open reader, its monitor acknowledges the scan and begins tracing a route to the gate.",
+      "on": { "cross": "infeed-reader" },
+      "play": [
+        { "sound": "system-signal", "gain": 0.65, "from": "infeed-reader" }
+      ]
+    },
+    {
       "id": "second-bag-lands",
       "label": "A second bag joins the infeed",
       "meaning": "Where the second bag appears at the start of the belt, it lands with a hollow thump and a little dust.",
@@ -52,7 +61,7 @@
       "id": "estimate-takes-the-read",
       "label": "Estimate takes the read",
       "meaning": "A beat after the read is confirmed, the probability screen brightens as its update lamps dip and the likely spot starts to move.",
-      "on": { "after": "tag-reader-portal/read-confirmed" },
+      "on": { "mark": "read", "thing": "scan-arch", "action": "run" },
       "wait": 1.66,
       "play": [{ "vfx": "screen-glow", "on": "probability", "face": "screen" }]
     },

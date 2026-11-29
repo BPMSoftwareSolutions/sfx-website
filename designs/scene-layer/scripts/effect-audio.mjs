@@ -3,11 +3,12 @@
 import fs from 'node:fs';
 import { effectsOf, soundBytes, timeOf } from './layer.mjs';
 
-export function writeEffectStem(file, { layer, scene, edition, profile }, mix, rate) {
-  const clock = timeOf(layer, scene);
+export function writeEffectStem(file, { layer, scene, edition, profile, cuePlan, cueAudio }, mix, rate) {
+  const base = timeOf(layer, scene);
+  const clock = cuePlan ? cueAudio.clock(base) : base;
   const clips = new Map();
-  for (const [id, clip] of Object.entries(effectsOf(layer, scene))) {
-    const wav = soundBytes(clip);
+  for (const [id, clip] of Object.entries(cuePlan?.clips ?? effectsOf(layer, scene))) {
+    const wav = cuePlan ? cueAudio.bytes(id, clip) : soundBytes(clip);
     if (!wav) throw new Error('Invalid effect recording: ' + id);
     const samples = new Float32Array((wav.length - 44) / 2);
     for (let i = 0; i < samples.length; i++) samples[i] = wav.readInt16LE(44 + i * 2) / 32768;
@@ -17,7 +18,7 @@ export function writeEffectStem(file, { layer, scene, edition, profile }, mix, r
   let level = policy.volume;
   const smoothing = 1 - Math.exp(-1 / (rate * policy.fade));
   const cuts = clock.choices.flatMap(c => c.options.flatMap(o => [o.from, o.to]));
-  const edges = scene.tracks.flatMap(t => [t.start, t.start + (t.seconds ?? 0)]);
+  const edges = scene.tracks.filter(t => t.start !== undefined).flatMap(t => [t.start, t.start + (t.seconds ?? 0)]);
   const selected = edition.choices ?? {};
   const fd = fs.openSync(file, 'wx');
   try {
@@ -29,10 +30,12 @@ export function writeEffectStem(file, { layer, scene, edition, profile }, mix, r
       const sections = [...new Set([span.from, ...cutsHere, span.to])].sort((a, b) => a - b);
       for (let section = 1; section < sections.length; section++) {
         const from = sections[section - 1], to = sections[section];
-        const path = clock.path(clock.editorialChoices(from, selected));
+        const choices = clock.editorialChoices(from, selected);
+        const path = clock.path(choices);
+        const firings = cuePlan ? cueAudio.firings(base.path(choices)).flatMap(f => f.aEnd === undefined ? [f.a] : [f.a, f.aEnd]) : [];
         const begin = film(from), end = film(to);
         const times = [begin, end];
-        for (const a of [...edges, ...path.passages.map(p => p.start)]) if (from < a && a < to) times.push(film(a));
+        for (const a of [...edges, ...firings, ...path.passages.map(p => p.start)]) if (from < a && a < to) times.push(film(a));
         for (const cue of mix.cues) {
           const stop = cue.at + cue.seconds;
           if (cue.at > begin && cue.at < end) times.push(cue.at);

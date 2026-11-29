@@ -89,11 +89,11 @@ function paceAt(P, scene, a) {
 function occurrences(P, scene, wanted) {
 	if (!wanted.size) return [];
 	const off = offOf(P, scene), total = P.seconds;
-	const says = scene.tracks.map((x, i) => ({ x, i })).filter(({ x }) => x.say !== undefined);
+	const says = P.narration.map(x => ({ x, i: x.i }));
 	const grid = [];
 	const steps = Math.max(1, Math.ceil(total / SAMPLE));
 	for (let i = 0; i <= steps; i++) grid.push(total * i / steps);
-	for (const x of scene.tracks) {
+	for (const x of [...scene.tracks.filter(x => x.say === undefined), ...P.narration]) {
 		if (off(x.start)) continue;
 		grid.push(P.played(x.start));
 		if (x.seconds) grid.push(P.played(x.start + x.seconds));
@@ -178,7 +178,6 @@ function firings(P, scene, types, plan) {
 		all.push(f);
 		return f;
 	};
-	const say = scene.tracks.map((x, i) => ({ x, i })).filter(({ x }) => x.say !== undefined).sort((u, v) => u.x.start - v.x.start || u.i - v.i);
 	for (const cue of order) {
 		made.set(cue.key, []);
 		const t = cue.on;
@@ -208,8 +207,8 @@ function firings(P, scene, types, plan) {
 		} else if (t.kind === 'arrive') {
 			scene.tracks.forEach((x, i) => { if (x.flow && x.flow.includes(t.link) && !off(x.start)) fire(cue, 'arrive', P.played(x.start + x.seconds), t.to, 'f' + i, {}); });
 		} else if (t.kind === 'line') {
-			const hitLine = say[t.line - 1];
-			if (hitLine && !off(hitLine.x.start)) fire(cue, 'line', P.played(hitLine.x.start), hitLine.x.who || null, 'l' + t.line, {});
+			const line = P.narration.find(x => x.i === t.track);
+			if (line) fire(cue, 'line', P.played(line.start), line.who || null, 'l' + t.line, {});
 		} else if (t.kind === 'chapter') {
 			const c = P.chapters.find((x) => x.id === t.chapter);
 			if (c) fire(cue, 'chapter', c.start, null, 'ch', {});

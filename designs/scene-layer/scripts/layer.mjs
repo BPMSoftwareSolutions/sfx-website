@@ -838,6 +838,8 @@ export function problems(L, id) {
   }
   // Every track, chapter and value is on the scene's time; every option's span is, and no two spans overlap.
   scene.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
+    if (x.say && x.on && (!(scene.passages ?? []).some((/** @type {any} */ p) => p.station === x.on.cross) || !moving.has(x.on.mover)))
+      out.push(`${file} /tracks/${i}: the line needs a passage station and a moving thing`);
     if (x.start > T) out.push(`${file} /tracks/${i}: it starts at ${x.start}, after the scene's ${T} seconds`);
     if (x.fade && x.start + x.seconds > T) out.push(`${file} /tracks/${i}: the artwork fade ends after the scene's ${T} seconds`);
     if (x.tween && x.start + x.seconds > T) out.push(`${file} /tracks/${i}: the tween of ${x.tween}'s ${x.channel} ends after the scene's ${T} seconds`);
@@ -856,10 +858,10 @@ export function problems(L, id) {
   const timeline = timeOf(L, scene);
   if (!out.length) {
     const finite = (/** @type {any} */ v) => (Array.isArray(v) ? v.every(finite) : typeof v === 'number' ? Number.isFinite(v) : v && typeof v === 'object' ? Object.values(v).every(finite) : true);
-    const edges = [...new Set(scene.tracks.flatMap((/** @type {any} */ x) => [x.start, x.start + (x.seconds ?? 0)]).concat([0, T]))];
+    const edges = [...new Set(scene.tracks.filter((/** @type {any} */ x) => x.start !== undefined).flatMap((/** @type {any} */ x) => [x.start, x.start + (x.seconds ?? 0)]).concat([0, T]))];
     for (const picked of everyPath(scene.choices ?? [])) {
       const P = timeline.path(picked), name = Object.values(picked).join(', ') || 'its one path', wrong = [];
-      const boundaries = edges.concat(P.passages.map((p) => p.start));
+      const boundaries = edges.concat(P.passages.map((p) => p.start), P.narration.flatMap((line) => [line.start, line.start + line.seconds]));
       const moments = [...new Set(boundaries.flatMap((m) => [m - 1e-10, m, m + 1e-10]).filter((m) => m >= 0 && m <= T))].sort((a, b) => a - b);
       for (const m of moments) {
         const st = P.at(m);

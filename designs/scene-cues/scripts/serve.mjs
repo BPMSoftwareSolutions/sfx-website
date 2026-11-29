@@ -19,7 +19,7 @@ import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, SCENE_LAYER } from './design.mjs';
 import { artworkBytes, loadArtwork, loadSound, soundBytes as layerSoundBytes } from '../../scene-layer/scripts/layer.mjs';
 import { modelBytes } from '../../scene-layer/scripts/solids.mjs';
-import { BASE, changePage, galleryPage, inspectorPage, reviewPage, scenePage, soundBytes } from './pages.mjs';
+import { BASE, changePage, filmPage, galleryPage, inspectorPage, reviewPage, scenePage, soundBytes } from './pages.mjs';
 
 const LAYER = '/designs/scene-layer/';
 /** @type {Record<string, string>} */
@@ -65,8 +65,8 @@ const answerWith = (res, r) => (r.location ? send(res, r.status, TEXT, '', { loc
 /** The theme the person chose: the cookie. @param {http.IncomingMessage} req */
 const themeOf = (req) => /(?:^|;\s*)sc-theme=(dark|light)/.exec(req.headers.cookie ?? '')?.[1];
 
-/** @param {http.IncomingMessage} req @param {http.ServerResponse} res */
-async function answer(req, res) {
+/** @param {http.IncomingMessage} req @param {http.ServerResponse} res @param {{ L: any, plan: any } | null} film */
+async function answer(req, res, film) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, TEXT, 'GET only');
   let url, p;
   try { url = new URL(req.url ?? '/', 'http://127.0.0.1'); p = decodeURIComponent(url.pathname); } catch { return send(res, 400, TEXT, 'bad address'); }
@@ -84,6 +84,7 @@ async function answer(req, res) {
   if (p.startsWith(`${BASE}scenes/`)) {
     const [id, tail] = p.slice(`${BASE}scenes/`.length).split('/');
     const given = { edit: q.get('edit'), choose: q.get('choose') ?? undefined, t: q.get('t') ?? undefined, cue: q.get('cue') ?? undefined, fire: q.get('fire') ?? undefined, theme };
+    if (film && tail === undefined && id === film.plan.scene) return send(res, 200, HTML, filmPage(film, id));
     if (tail === undefined) return answerWith(res, await scenePage(id, { ...given, path: url.pathname, search: q }));
     if (tail === 'inspector') return answerWith(res, await inspectorPage(id, given));
     if (tail === 'change') return answerWith(res, await changePage(id, { ...Object.fromEntries(q), ...(theme ? { theme } : {}) }));
@@ -119,11 +120,11 @@ async function answer(req, res) {
   return send(res, 404, TEXT, 'not found');
 }
 
-/** A server on this machine, on a port (0: any free one). @param {number} port @returns {Promise<{url: string, close: () => Promise<void>}>} */
-export function start(port) {
+/** A server on this machine, on a port (0: any free one). @param {number} port @param {{ L: any, plan: any } | null} [film] @returns {Promise<{url: string, close: () => Promise<void>}>} */
+export function start(port, film = null) {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
-      answer(req, res).catch((e) => { console.error(e); if (!res.headersSent) send(res, 500, TEXT, String(/** @type {any} */ (e)?.stack ?? e)); else res.end(); });
+      answer(req, res, film).catch((e) => { console.error(e); if (!res.headersSent) send(res, 500, TEXT, String(/** @type {any} */ (e)?.stack ?? e)); else res.end(); });
     });
     server.on('error', reject);
     server.listen(port, '127.0.0.1', () => {

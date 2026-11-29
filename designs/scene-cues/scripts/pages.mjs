@@ -207,7 +207,7 @@ function triggerWords(X, n, on) {
     }
     case 'cross': return fill(T.cross.says, { mover: on.mover ? n.thingName(on.mover) : T.cross.anyMover, station: n.thingName(on.station) });
     case 'arrive': { const l = (scene.links ?? []).find((/** @type {any} */ k) => k.id === on.link); return fill(T.arrive.says, { link: l?.label ?? on.link }); }
-    case 'line': { const x = scene.tracks.filter((/** @type {any} */ k) => k.say !== undefined).sort((/** @type {any} */ a, /** @type {any} */ b) => a.start - b.start)[on.line - 1]; return fill(T.line.says, { n: on.line, text: x ? String(x.say).slice(0, 80) : '' }); }
+    case 'line': { const x = scene.tracks[on.track]; return fill(T.line.says, { n: on.line, text: x ? String(x.say).slice(0, 80) : '' }); }
     case 'chapter': return fill(T.chapter.says, { chapter: (scene.chapters ?? []).find((/** @type {any} */ c) => c.id === on.chapter)?.title ?? on.chapter });
     case 'option': { const c = (scene.choices ?? []).find((/** @type {any} */ k) => k.id === on.choice); return fill(T.choice.says, { option: c?.options.find((/** @type {any} */ o) => o.id === on.option)?.label ?? on.option, choice: c?.ask ?? on.choice }); }
     case 'series': { const s = (scene.series ?? []).find((/** @type {any} */ k) => k.id === on.series); return fill(on.reaches !== undefined ? T.series.reaches : T.series.falls, { series: s?.label ?? on.series, value: on.reaches ?? on.falls }); }
@@ -501,7 +501,7 @@ function mixRules(X) {
   return `<ul class="sc-lines">${line('rolloff', { near: w(M.rolloff.near), far: w(M.rolloff.far), floor: pct(W, M.rolloff.floor), step: num(M.rolloff.step) })}${line('limit', { n: M.limit.perClip })}${line('vary', { gain: pct(W, M.vary.gain), rate: fill(u.rate, { value: num(M.vary.rate * 100, 1) }) })}</ul>`;
 }
 
-/** The figure and everything the plan needs in the page. @param {Built} X @param {string} id */
+/** The figure and everything the plan needs in the page. @param {{ L: any, plan: any }} X @param {string} id */
 function figureWith(X, id) {
   const { figure, data, scripts } = figureOf(X.L, id);
   const clips = Object.fromEntries(Object.entries(X.plan.clips ?? {}).map(([c, k]) => [c, { file: /** @type {any} */ (k).file, seconds: /** @type {any} */ (k).seconds }]));
@@ -513,6 +513,13 @@ function figureWith(X, id) {
   const at = scripts.findIndex((s) => s.endsWith('timeline.js'));
   const ordered_ = [...scripts.slice(0, at + 1), `${BASE}scripts/cues.js`, ...scripts.slice(at + 1), `${BASE}scripts/sheet.js`];
   return { figure, data: `${merged}\n<script type="application/json" data-sc-plan>${json(X.plan)}</script>`, scripts: ordered_ };
+}
+
+// The same figure and cue plan in the export tab, including the edition's own tracks and placements.
+/** @param {{L: any, plan: any}} source @param {string} id */
+export function filmPage(source, id) {
+  const { figure, data, scripts } = figureWith(source, id);
+  return shell(load(), {}, { title: source.L.scenes[id].title, crumbs: [], css: [LAYER + 'styles/scene.css'], body: figure, data, scripts });
 }
 
 /** The choices of the scene as links: one path at a time. @param {Built} X @param {string} id @param {{ edit?: string | null }} q */

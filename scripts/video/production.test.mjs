@@ -86,6 +86,35 @@ test('an interrupted or excluded trip cannot trigger the reader', () => {
   assert.ok(interrupted.at(when).effects.every(c => c.thing !== scanner.station));
 });
 
+test('the narration, first monitor and cue sheet follow the same case when its belt timing changes', () => {
+  const film = readProduction('designs/ai-evolution-films/productions/delayed-bag.json');
+  const plan = resolveEdition(film, film.editions[0], layer);
+  const { scene, cuePlan } = plan;
+  const line = scene.tracks.find(t => t.say && t.on?.cross === 'infeed-reader');
+  const move = scene.tracks.find(t => t.move === line.on.mover && t.along?.way === 'leg-1');
+  const receipt = cuePlan.cues.find(c => c.on.station === line.on.cross && c.play.some(r => r.kind === 'sound'));
+
+  function inspect() {
+    const clock = timeOf(plan.layer, scene);
+    const path = clock.path();
+    const hit = path.passages.find(p => p.mover === line.on.mover && p.station === line.on.cross);
+    const speech = path.narration.filter(t => t.say === line.say);
+    assert.deepEqual(speech.map(t => t.start), [hit.start]);
+    assert.equal(path.at(hit.start - 0.01).pose.route.action, 'standby');
+    assert.equal(path.at(hit.start + 0.01).pose.route.action, 'run');
+    const fired = globalThis.SFXCues.firings(path, scene, plan.layer.catalog, cuePlan);
+    assert.ok(fired.some(f => f.cue === receipt.key && f.a === hit.start));
+    return hit.start;
+  }
+  const first = inspect();
+  move.start += 2;
+  assert.equal(inspect(), first + 2);
+  scene.tracks.push({ go: move.move, to: [0, 0, 0], speed: 1, start: first });
+  const path = timeOf(plan.layer, scene).path();
+  assert.ok(path.passages.some(p => p.station === line.on.cross && p.mover !== line.on.mover));
+  assert.ok(path.narration.every(t => t.say !== line.say));
+});
+
 test('excluded branch footage contributes no film time, chapter duration or speech', () => {
   const selected = source.choices[0];
   const alternate = selected.options.find(option => option.id !== selected.chosen);

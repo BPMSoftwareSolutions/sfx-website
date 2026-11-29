@@ -201,6 +201,8 @@ A `passages` entry ties a station to a named way. Its `axis` defines the world-c
 
 In [The Delayed Bag](data/scenes/delayed-bag-world.json), the tag reader starts the probability display and plays its confirmation tone. At the camera, the photo-eye, camera mechanism and detection display respond to the same passing case. Tag 417 has its own missed-connection result and tracking receipt. The film exporter reads these cues from the same timeline as the interactive player.
 
+A narrator can follow a particular case through that same passage. A `say` track with `"on": {"cross": "infeed-reader", "mover": "hero"}` starts on that case’s first crossing of the reader on the selected path. Another case can operate the reader while the narration waits. The film uses the resolved crossing for its recorded line and captions. When a scene has a Scene Cues sheet, the export plays that sheet’s visual effects and recordings on the same clock.
+
 A passage can also direct a camera move. Its `zoomBy` response multiplies the current shot's magnification, reaching full strength at the crossing. Its `lead`, `hold` and `release` durations shape the approach, reading time and return. These follow the same selected path as the scanner, including when the film stretches a passage for speech.
 
 The warehouse binds boots, motors, latches, packing equipment and system tones to its existing actions and links. **Sound effects** controls that mix independently of **Voice**. Playback and effects follow the same clock. The player pauses the effects with the scene, positions them in stereo across the view, and lowers them under dialogue.

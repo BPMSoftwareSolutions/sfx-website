@@ -5,6 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { validators } from './generated/video.js';
 import { loadLayer, problems } from '../../designs/scene-layer/scripts/layer.mjs';
 
+import { withCues } from '../../designs/scene-cues/scripts/compile.mjs';
+import { load as loadCues } from '../../designs/scene-cues/scripts/design.mjs';
+
 export const here = path.dirname(fileURLToPath(import.meta.url));
 export const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 export function checked(kind, value, file) {
@@ -91,7 +94,12 @@ export function resolveEdition(production, edition, layer = loadLayer()) {
   const thumbnail = edition.thumbnail ? { at: edition.thumbnail.at, card: cardOf(edition.thumbnail, settings.thumbnail.card) } : null;
   if (thumbnail && !ranges.some((r) => r.from <= thumbnail.at && thumbnail.at < r.to))
     throw new Error('Thumbnail second outside the selected footage at ' + thumbnail.at);
-  return { production: production.id, edition, profile, scene, ranges, layer, card, thumbnail };
+  const plan = { production: production.id, edition, profile, scene, ranges, layer, card, thumbnail };
+  const design = loadCues();
+  if (!Object.hasOwn(design.cues, scene.id)) return plan;
+  const compiled = withCues(scene.id, null, { L: { ...layer, scenes: { ...layer.scenes, [scene.id]: scene } }, D: design });
+  if (compiled.found.length) throw new Error(compiled.found.join('\n'));
+  return { ...plan, scene: compiled.scene, layer: compiled.L, cuePlan: compiled.plan };
 }
 
 // Convert a chapter or shot boundary to film time, including voice holds and removed branches.

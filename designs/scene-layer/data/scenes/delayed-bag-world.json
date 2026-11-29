@@ -376,7 +376,7 @@
        "weight": 800
       },
       {
-       "text": "TAG 417     •     AWAITING READ",
+       "text": "CONNECTION CHECK     •     READY",
        "height": 0.2,
        "color": "white",
        "weight": 600
@@ -2048,16 +2048,22 @@
    "seconds": 8
   },
   {
-   "say": "Search compares the conveyor routes. Which open path can carry this bag to the next departure?",
+   "say": "The infeed sees the bag. Follow the line on the monitor to the open gate.",
    "by": "Baggage operations",
-   "start": 9,
-   "seconds": 8
+   "seconds": 8,
+   "on": {
+    "cross": "infeed-reader",
+    "mover": "hero"
+   }
   },
   {
-   "say": "Logic checks the tag against the routing rules. The original flight is closed, so its gate drops out.",
+   "say": "The next sensor starts the logic check. The red cross rules out the closed gate.",
    "by": "Baggage operations",
-   "start": 17,
-   "seconds": 8
+   "seconds": 8,
+   "on": {
+    "cross": "logic-scanner",
+    "mover": "hero"
+   }
   },
   {
    "say": "The tag reader has a narrow window. A missing read leaves more than one possible location.",
@@ -2066,19 +2072,31 @@
    "seconds": 6
   },
   {
-   "say": "Probability changes with new evidence. A tag read here makes this lane the more likely location.",
+   "say": "The reader confirms tag four seventeen. This lane is now the most probable location.",
    "by": "Baggage operations",
-   "start": 31,
-   "seconds": 8
+   "seconds": 8,
+   "on": {
+    "cross": "scan-arch",
+    "mover": "hero"
+   }
   },
   {
-   "say": "Classification compares elapsed time with the connection window. This bag falls in the delayed group.",
+   "say": "Classification compares the scan time with the connection cutoff.",
    "by": "Baggage operations",
-   "start": 39,
-   "seconds": 8
+   "start": 38.3,
+   "seconds": 4
   },
   {
-   "say": "A second sensor offers a different clue. Watch the yellow shell enter the camera’s field of view.",
+   "say": "The scan is three minutes late. This bag missed its connection.",
+   "by": "Baggage operations",
+   "on": {
+    "cross": "class-scanner",
+    "mover": "hero"
+   },
+   "seconds": 4
+  },
+  {
+   "say": "Watch the yellow shell enter the camera’s field of view.",
    "by": "Baggage operations",
    "start": 47,
    "seconds": 6
@@ -2086,14 +2104,20 @@
   {
    "say": "A neural network detects the suitcase in the image. Its color alone cannot identify the passenger.",
    "by": "Baggage operations",
-   "start": 53,
-   "seconds": 8
+   "seconds": 8,
+   "on": {
+    "cross": "nn-belt",
+    "mover": "hero"
+   }
   },
   {
    "say": "A language model drafts the update from the tracking record. The transfer scan is confirmed. Loading is still pending.",
    "by": "Baggage operations",
-   "start": 61,
-   "seconds": 8
+   "seconds": 8,
+   "on": {
+    "cross": "drive-panel-4",
+    "mover": "hero"
+   }
   },
   {
    "say": "The passenger can now be told where the bag was last seen. The next loading scan will tell us more.",
@@ -2330,27 +2354,32 @@
   {
    "act": "route",
    "action": "standby",
-   "start": 0
+   "start": 0,
+   "repeat": "once"
   },
   {
    "act": "rules",
    "action": "standby",
-   "start": 0
+   "start": 0,
+   "repeat": "once"
   },
   {
    "act": "probability",
    "action": "standby",
-   "start": 0
+   "start": 0,
+   "repeat": "once"
   },
   {
    "act": "detection",
    "action": "standby",
-   "start": 0
+   "start": 0,
+   "repeat": "once"
   },
   {
    "act": "tracking",
    "action": "standby",
-   "start": 0
+   "start": 0,
+   "repeat": "once"
   }
  ],
  "camera": {

@@ -10,6 +10,7 @@ import { parseArgs } from 'node:util';
 import { pathToFileURL } from 'node:url';
 import { launch } from '../../designs/sidefx-learning-studio-spatial-v05/scripts/chrome-pipe.mjs';
 import { start } from '../../designs/scene-layer/scripts/serve.mjs';
+import { start as startCueServer } from '../../designs/scene-cues/scripts/serve.mjs';
 import { ROOT, loadLayer } from '../../designs/scene-layer/scripts/layer.mjs';
 import { readProduction, resolveEdition, checked, here, json, settings } from './plan.mjs';
 import { toolchain, fileHash, digest, run, requireEncoders } from './tools.mjs';
@@ -34,10 +35,10 @@ async function validatedDelivery(dir, key) {
   return receipt;
 }
 
-async function openCapture({ scene, edition, profile, card }, chain) {
+async function openCapture({ scene, edition, profile, card, layer, cuePlan }, chain) {
   let server, browser;
   try {
-    server = await start(0, scene);
+    server = cuePlan ? await startCueServer(0, { L: layer, plan: cuePlan }) : await start(0, scene);
     browser = await launch({
       webgl: true,
       executable: chain.chrome,
@@ -131,7 +132,7 @@ export async function produce(
   const { scene, edition, profile, ranges, layer, card } = plan;
   const spoken = edition.narration.mode === 'spoken';
   const chain = toolchain(spoken);
-  requireEncoders(profile, spoken || Boolean(scene.effects?.length));
+  requireEncoders(profile, spoken || Boolean(plan.cuePlan || scene.effects?.length));
   mkdir(work);
   const scratch = fs.mkdtempSync(path.join(work, 'worker-'));
   const clips = speechDir ?? path.join(work, 'speech', digest(chain.versions.filmcraft ?? 'silent'));
@@ -139,7 +140,7 @@ export async function produce(
   mkdir(deliveryRoot);
   let capture, stage;
   try {
-    const narration = prepareNarration(scene, clips, { ...edition, ranges, work: scratch });
+    const narration = prepareNarration(scene, clips, { ...edition, ranges, layer, work: scratch });
     const mix = mixSceneEffects(plan, narration, scratch);
     const frames = Math.ceil(mix.seconds * profile.fps);
     capture = await openCapture(plan, chain);
@@ -147,6 +148,7 @@ export async function produce(
     const { width, height, fps, videoBitrate, captureCodec } = profile;
     const pictureInputs = createHash('sha256')
       .update(source)
+      .update(JSON.stringify(plan.cuePlan ?? null))
       .update(recorder.toString())
       .update(openCapture.toString())
       .update(

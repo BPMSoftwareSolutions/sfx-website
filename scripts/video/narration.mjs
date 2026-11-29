@@ -4,9 +4,10 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { cliOf, loadSuite } from '../../designs/craft-suite/scripts/suite.mjs';
-import { ROOT, DESIGN, clipFile } from '../../designs/scene-layer/scripts/layer.mjs';
+import { ROOT, DESIGN, clipFile, loadLayer, timeOf, soundBytes } from '../../designs/scene-layer/scripts/layer.mjs';
 
 import { settings } from './plan.mjs';
+import { soundBytes as cueBytes } from '../../designs/scene-cues/scripts/pages.mjs';
 import { writeEffectStem } from '../../designs/scene-layer/scripts/effect-audio.mjs';
 
 const film = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/content/learning-world-film.json'), 'utf8'));
@@ -111,9 +112,20 @@ function subtitlesFor(cues) {
   return blocks.join('\n');
 }
 
+// An edition can run successive alternatives or select a single branch. Read lines from the same selected footage as the picture.
+function sceneLines(scene, options) {
+  if (!scene.tracks.some(t => t.say && t.on)) return scene.tracks.filter(t => t.say);
+  const clock = timeOf(options.layer ?? loadLayer(), scene);
+  const edges = [...new Set([0, ...clock.choices.flatMap(c => c.options.flatMap(o => [o.from, o.to])), scene.time.seconds])].sort((a, b) => a - b);
+  return edges.slice(0, -1).flatMap((from, i) => {
+    const path = clock.path(clock.editorialChoices(from, options.choices ?? {}));
+    return path.narration.filter(line => from <= line.start && line.start < edges[i + 1]);
+  });
+}
+
 function cueList(scene, dir, options) {
   if (options.narration?.mode === 'silent') return [];
-  const lines = options.narration?.lines ?? scene.tracks.filter((t) => t.say);
+  const lines = options.narration?.lines ?? sceneLines(scene, options);
   const tracks = lines
     .filter((t) => !options.ranges || options.ranges.some((r) => t.start >= r.from && t.start < r.to))
     .sort((a, b) => a.start - b.start);
@@ -256,11 +268,17 @@ export function prepareNarration(scene, dir, options = {}) {
 // Mix the retained scene recordings under the narration after its final spans are known.
 // A silent narration edition may still carry the sounds of its world.
 export function mixSceneEffects(plan, mix, work) {
-  if (!plan.scene.effects?.length) return mix;
+  if (!plan.cuePlan && !plan.scene.effects?.length) return mix;
   const rate = film.sequence.sampleRate;
   const stem = path.join(work, 'effects.f32');
   const program = path.join(work, 'program.wav');
-  writeEffectStem(stem, plan, mix, rate);
+  const { cuePlan, layer, scene } = plan;
+  const cueAudio = cuePlan && {
+    clock: base => globalThis.SFXCues.wrap(base, scene, { types: layer.catalog }, cuePlan),
+    firings: path => globalThis.SFXCues.firings(path, scene, layer.catalog, cuePlan),
+    bytes: (id, clip) => layer.sound[id] ? soundBytes(layer.sound[id]) : cueBytes(path.basename(clip.file, '.wav'))
+  };
+  writeEffectStem(stem, { ...plan, cueAudio }, mix, rate);
   const inputs = ['-f', 'f32le', '-ar', String(rate), '-ac', '1', '-i', stem];
   if (mix.audio) inputs.push('-i', mix.audio);
   const filters = mix.audio ? ['amix=inputs=2:normalize=0:duration=first'] : [];
