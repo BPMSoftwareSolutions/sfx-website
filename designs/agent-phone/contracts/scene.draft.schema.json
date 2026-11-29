@@ -60,7 +60,7 @@
     "block": {
       "oneOf": [
         { "$ref": "#/$defs/sheet" }, { "$ref": "#/$defs/bars" }, { "$ref": "#/$defs/file" }, { "$ref": "#/$defs/reconcile" }, { "$ref": "#/$defs/approval" },
-        { "$ref": "#/$defs/payment" }, { "$ref": "#/$defs/terms" }, { "$ref": "#/$defs/checklist" }, { "$ref": "#/$defs/poll" }, { "$ref": "#/$defs/event" }, { "$ref": "#/$defs/route" }
+        { "$ref": "#/$defs/payment" }, { "$ref": "#/$defs/terms" }, { "$ref": "#/$defs/checklist" }, { "$ref": "#/$defs/poll" }, { "$ref": "#/$defs/event" }, { "$ref": "#/$defs/route" }, { "$ref": "#/$defs/status" }
       ]
     },
     "sheet": {
@@ -83,6 +83,22 @@
         "from": { "$ref": "#/$defs/id", "description": "The sheet it reads." },
         "group": { "enum": ["owner", "status"] }, "stack": { "enum": ["owner", "status"] }, "measure": { "enum": ["arr"] },
         "fallback": { "$ref": "#/$defs/text" }
+      }
+    },
+    "status": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "id", "title", "reference", "state", "states", "milestones", "fallback"],
+      "properties": {
+        "kind": { "const": "status" }, "id": { "$ref": "#/$defs/id" }, "title": { "$ref": "#/$defs/text" },
+        "milestones": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/text" } },
+        "reference": { "$ref": "#/$defs/text" }, "state": { "$ref": "#/$defs/id" }, "fallback": { "$ref": "#/$defs/text" },
+        "states": { "type": "object", "minProperties": 1, "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": {
+          "type": "object", "additionalProperties": false, "required": ["label", "detail", "tone", "glyph", "confirmed", "rows"],
+          "properties": {
+            "confirmed": { "type": "integer", "minimum": 0 },
+            "label": { "$ref": "#/$defs/text" }, "detail": { "$ref": "#/$defs/text" }, "tone": { "$ref": "#/$defs/tone" }, "glyph": { "$ref": "#/$defs/id" },
+            "rows": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["label","value"], "properties": { "label": { "$ref": "#/$defs/text" }, "value": { "$ref": "#/$defs/text" } } } }
+          }
+        } }
       }
     },
     "file": {

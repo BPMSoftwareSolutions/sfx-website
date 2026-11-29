@@ -1,6 +1,10 @@
 {
   "$schema": "../contracts/kinds.draft.schema.json",
   "kinds": {
+    "status": {
+      "name": "Status card", "about": "A single live card that changes when a new event is confirmed.",
+      "glyph": "route", "tone": "info", "words": {}
+    },
     "sheet": {
       "name": "Sheet",
       "about": "The table itself, not a link to it. Sort it in the thread, or open every row.",

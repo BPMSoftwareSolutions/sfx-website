@@ -10,9 +10,9 @@
     "$schema": { "type": "string" },
     "kinds": {
       "type": "object", "additionalProperties": false,
-      "required": ["sheet", "bars", "file", "reconcile", "approval", "payment", "terms", "checklist", "poll", "event", "route"],
+      "required": ["sheet", "bars", "file", "reconcile", "approval", "payment", "terms", "checklist", "poll", "event", "route", "status"],
       "properties": {
-        "sheet": { "$ref": "#/$defs/kind" }, "bars": { "$ref": "#/$defs/kind" }, "file": { "$ref": "#/$defs/kind" }, "reconcile": { "$ref": "#/$defs/kind" }, "approval": { "$ref": "#/$defs/kind" }, "payment": { "$ref": "#/$defs/kind" },
+        "status": { "$ref": "#/$defs/kind" }, "sheet": { "$ref": "#/$defs/kind" }, "bars": { "$ref": "#/$defs/kind" }, "file": { "$ref": "#/$defs/kind" }, "reconcile": { "$ref": "#/$defs/kind" }, "approval": { "$ref": "#/$defs/kind" }, "payment": { "$ref": "#/$defs/kind" },
         "terms": { "$ref": "#/$defs/kind" }, "checklist": { "$ref": "#/$defs/kind" }, "poll": { "$ref": "#/$defs/kind" }, "event": { "$ref": "#/$defs/kind" }, "route": { "$ref": "#/$defs/kind" }
       }
     }

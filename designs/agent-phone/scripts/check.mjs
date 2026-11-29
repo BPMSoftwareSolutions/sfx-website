@@ -78,7 +78,7 @@ for (const [id, s] of Object.entries(scenes)) report(`data/scenes/${id}.json hol
 }
 
 // ------------------------------------------------------------------ scenes
-const STATEFUL = { reconcile: 'state', approval: 'state', payment: 'state', checklist: 'state', route: 'state' };
+const STATEFUL = { status: 'state', reconcile: 'state', approval: 'state', payment: 'state', checklist: 'state', route: 'state' };
 /** Inline controls a kind draws for itself (not in its actions), and the options they take. @type {Record<string, (d: any) => string[] | null>} */
 const INLINE = { poll: (d) => d.options.map((/** @type {any} */ o) => o.id), event: () => Object.keys(kinds.event.states), bars: () => null };
 const INLINE_ACTION = { poll: 'vote', event: 'rsvp', bars: 'pick' };
@@ -115,7 +115,8 @@ for (const [id, s] of Object.entries(scenes)) {
       if (/** @type {number} */ (at.get(b.block)) > i) found.push(`${where}: acts on ${b.block} before it is sent`);
       if (b.kind === 'update') {
         if (!(d.kind in STATEFUL)) found.push(`${where}: a ${d.kind} does not change`);
-        state(d.kind, b.state, where);
+        if (d.kind === 'status') { if (!Object.hasOwn(d.states, b.state)) found.push(`${where}: unknown status ${b.state}`); }
+        else state(d.kind, b.state, where);
         if (d.kind === 'approval') {
           const n = d.steps.findIndex((/** @type {any} */ x) => x.id === b.state), was = stepAt.get(d.id) ?? d.steps.findIndex((/** @type {any} */ x) => x.id === d.state);
           if (n <= was) found.push(`${where}: ${d.id} goes back to ${b.state}`);
@@ -149,7 +150,13 @@ for (const [id, s] of Object.entries(scenes)) {
   }
   for (const d of blocks.values()) {
     const where = `${d.kind} ${d.id}`;
-    if (STATEFUL[/** @type {keyof typeof STATEFUL} */ (d.kind)]) state(d.kind, d.state, where);
+    if (d.kind === 'status') {
+      if (!Object.hasOwn(d.states, d.state)) found.push(`${where}: unknown initial status ${d.state}`);
+      for (const s of Object.values(d.states)) {
+        if (!glyphs[s.glyph]) found.push(`${where}: unknown status glyph ${s.glyph}`);
+        if (s.confirmed > d.milestones.length) found.push(`${where}: more milestones confirmed than declared`);
+      }
+    } else if (STATEFUL[/** @type {keyof typeof STATEFUL} */ (d.kind)]) state(d.kind, d.state, where);
     for (const a of d.actions ?? []) { if (a.becomes) state(d.kind, a.becomes, `${where} ${a.id}`); if (a.to) who(a.to, `${where} ${a.id}`); }
     if (d.kind === 'sheet') {
       for (const r of d.rows) { who(r.owner, where); if (!d.statuses[r.status]) found.push(`${where}: no status ${r.status}`); }

@@ -1,0 +1,137 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "baggage",
+  "name": "Baggage claim",
+  "headline": [
+    "Where is my",
+    "checked bag?"
+  ],
+  "side": "left",
+  "channel": "imessage",
+  "thread": {
+    "title": "Bag updates",
+    "avatars": [
+      "ace"
+    ],
+    "self": "you",
+    "clock": "9:42"
+  },
+  "review": "transfer",
+  "beats": [
+    {
+      "kind": "message",
+      "from": "you",
+      "text": "Where is my checked bag?",
+      "note": "Delivered"
+    },
+    {
+      "kind": "ui",
+      "id": "waiting",
+      "from": "ace",
+      "block": {
+        "kind": "status",
+        "id": "claim",
+        "title": "Baggage claim",
+        "reference": "BAG TAG 417",
+        "state": "waiting",
+        "states": {
+          "waiting": {
+            "label": "Awaiting scan",
+            "detail": "We’ll update this card when we locate your bag.",
+            "tone": "neutral",
+            "glyph": "clock",
+            "rows": [
+              {
+                "label": "Last scan",
+                "value": "Pending"
+              },
+              {
+                "label": "Pickup belt",
+                "value": "Unassigned"
+              }
+            ],
+            "confirmed": 0
+          },
+          "located": {
+            "label": "Tag located",
+            "detail": "Your bag tag was read in the transfer hall.",
+            "tone": "good",
+            "glyph": "pin",
+            "rows": [
+              {
+                "label": "Last scan",
+                "value": "Transfer hall"
+              },
+              {
+                "label": "Pickup belt",
+                "value": "Unassigned"
+              }
+            ],
+            "confirmed": 1
+          },
+          "delayed": {
+            "label": "Connection missed",
+            "detail": "Your bag reached the scanner after the cutoff.",
+            "tone": "warn",
+            "glyph": "clock",
+            "rows": [
+              {
+                "label": "Connection cutoff",
+                "value": "9:39 PM"
+              },
+              {
+                "label": "Bag scanned",
+                "value": "9:42 PM"
+              }
+            ],
+            "confirmed": 1
+          },
+          "transfer": {
+            "label": "Transfer confirmed",
+            "detail": "Your bag was last scanned on transfer line 04.",
+            "tone": "info",
+            "glyph": "route",
+            "rows": [
+              {
+                "label": "Loading",
+                "value": "Pending"
+              },
+              {
+                "label": "Pickup belt",
+                "value": "Unassigned"
+              }
+            ],
+            "confirmed": 2
+          }
+        },
+        "fallback": "Bag tag 417. Awaiting a scan.",
+        "milestones": [
+          "Tag read",
+          "Transfer",
+          "Loaded"
+        ]
+      }
+    },
+    {
+      "kind": "update",
+      "id": "located",
+      "block": "claim",
+      "state": "located",
+      "fallback": "Tag located. Your bag tag was read in the transfer hall."
+    },
+    {
+      "kind": "update",
+      "id": "delayed",
+      "block": "claim",
+      "state": "delayed",
+      "fallback": "Connection missed. Your bag reached the scanner after the cutoff."
+    },
+    {
+      "kind": "update",
+      "id": "transfer",
+      "block": "claim",
+      "state": "transfer",
+      "fallback": "Transfer confirmed. Your bag was last scanned on transfer line 04."
+    }
+  ]
+}

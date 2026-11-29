@@ -18,7 +18,8 @@ export function writeEffectStem(file, { layer, scene, edition, profile, cuePlan,
   let level = policy.volume;
   const smoothing = 1 - Math.exp(-1 / (rate * policy.fade));
   const cuts = clock.choices.flatMap(c => c.options.flatMap(o => [o.from, o.to]));
-  const edges = scene.tracks.filter(t => t.start !== undefined).flatMap(t => [t.start, t.start + (t.seconds ?? 0)]);
+  // A viewport insert changes only the picture; it introduces no sample boundary in the sound.
+  const edges = scene.tracks.filter(t => t.start !== undefined && !t.insert).flatMap(t => [t.start, t.start + (t.seconds ?? 0)]);
   const selected = edition.choices ?? {};
   const fd = fs.openSync(file, 'wx');
   try {

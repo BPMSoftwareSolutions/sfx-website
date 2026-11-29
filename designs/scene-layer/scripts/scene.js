@@ -606,6 +606,10 @@ class Scene extends GL {
 	/* The labels shown: all of them when there are no more than the layer's budget, else the things the camera's focus frames with the one picked and
 	 * the one followed, up to the budget; each over its thing at its type's label height, hidden off the canvas. */
 	afterPaint() {
+		for (const slot of SC.inserts || []) {
+			const cue = this.state.inserts[slot.id];
+			if (cue) this.drawInsert(slot, cue);
+		}
 		const cache = new Map(), B = LY.labels.budget, focus = this.state.focus, frame = focus ? focus.frame : SC.camera.frame;
 		let shown = null;
 		if (this.labels.size > B) {
@@ -629,6 +633,24 @@ class Scene extends GL {
 			if (off) continue;
 			el.style.setProperty('--sl-x', p.x.toFixed(1)); el.style.setProperty('--sl-y', p.y.toFixed(1)); el.style.setProperty('--sl-z', String(Math.max(1, Math.round(10000 - p.depth * 10))));
 		}
+	}
+	// A retained image in viewport space, drawn onto the same canvas the player and film capture.
+	drawInsert(slot, cue) {
+		const url = D.artwork[cue.asset], source = this.artwork.get(url);
+		const fit = Math.min(this.height * slot.height / source.height, this.width * slot.width / source.width);
+		const w = source.width * fit, h = source.height * fit, pad = this.width * slot.margin;
+		const x = slot.side === 'left' ? pad : this.width - pad - w, y = (this.height - h) / 2;
+		const opacity = slot.fade ? smoothstep(Math.min(1, cue.elapsed / slot.fade, cue.remaining / slot.fade)) : 1;
+		if (this.soft) {
+			const ctx = this.ctx;
+			ctx.save(); ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); ctx.globalAlpha = opacity;
+			ctx.drawImage(source, x, y, w, h); ctx.restore(); return;
+		}
+		const gl = this.gl, depth = gl.isEnabled(gl.DEPTH_TEST);
+		gl.disable(gl.DEPTH_TEST);
+		const m = model([(2 * x + w) / this.width - 1, 1 - (2 * y + h) / this.height, 0], [2 * w / this.width, 2 * h / this.height, 1]);
+		this.image(url, source, m, opacity, null, true);
+		if (depth) gl.enable(gl.DEPTH_TEST);
 	}
 	/* The software painter approximates perspective with affine triangles on the projected plane. */
 	queueImage(source, m, opacity, tiles) {
@@ -671,7 +693,7 @@ class Scene extends GL {
 		});
 	}
 	/* An image on the unit square facing +z, placed by its matrix and uploaded once under its key. */
-	image(key, source, m, opacity = 1, tiles = null) {
+	image(key, source, m, opacity = 1, tiles = null, viewport = false) {
 		if (opacity === 0) return;
 		if (this.soft) return this.queueImage(source, m, opacity, tiles);
 		const gl = this.gl;
@@ -696,7 +718,7 @@ class Scene extends GL {
 			gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 			im.textures.set(key, tex);
 		} else gl.bindTexture(gl.TEXTURE_2D, tex);
-		gl.uniform1i(im.loc.uImage, 0); gl.uniformMatrix4fv(im.loc.uMVP, false, mul(this.vp, m));
+		gl.uniform1i(im.loc.uImage, 0); gl.uniformMatrix4fv(im.loc.uMVP, false, viewport ? m : mul(this.vp, m));
 		gl.uniform2fv(im.loc.uTiles, tiles ?? [1, 1]);
 		gl.uniform1f(im.loc.uRepeat, tiles ? 1 : 0);
 		gl.uniform1f(im.loc.uOpacity, opacity);

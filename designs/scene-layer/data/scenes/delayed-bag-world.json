@@ -2380,6 +2380,39 @@
    "action": "standby",
    "start": 0,
    "repeat": "once"
+  },
+  {
+   "insert": "passenger-phone-right",
+   "asset": "baggage-waiting",
+   "seconds": 4.85,
+   "start": 3.45
+  },
+  {
+   "insert": "passenger-phone-right",
+   "asset": "baggage-located",
+   "seconds": 6.1,
+   "on": {
+    "cross": "scan-arch",
+    "mover": "hero"
+   }
+  },
+  {
+   "insert": "passenger-phone",
+   "asset": "baggage-delayed",
+   "seconds": 20.5,
+   "on": {
+    "cross": "class-scanner",
+    "mover": "hero"
+   }
+  },
+  {
+   "insert": "passenger-phone",
+   "asset": "baggage-transfer",
+   "seconds": 15.8,
+   "on": {
+    "cross": "drive-panel-4",
+    "mover": "hero"
+   }
   }
  ],
  "camera": {
@@ -2391,5 +2424,23 @@
    "post",
    "camera"
   ]
- }
+ },
+ "inserts": [
+  {
+   "id": "passenger-phone",
+   "side": "left",
+   "height": 0.88,
+   "width": 0.26,
+   "margin": 0.012,
+   "fade": 0.26
+  },
+  {
+   "id": "passenger-phone-right",
+   "side": "right",
+   "height": 0.88,
+   "width": 0.26,
+   "margin": 0.012,
+   "fade": 0.26
+  }
+ ]
 }

@@ -100,6 +100,26 @@
       "sha256": "960d6d33801f9fe49c0564d6454aa96496b73a1d8df4fa9ff827299fa00528bf",
       "description": "Troweled concrete with exposed fines, rubber wheel marks and patches of abrasion, tiled at the scale of a floor slab.",
       "producer": "OpenAI ImageGen"
+    },
+    "baggage-delayed": {
+      "sha256": "2ccc0abd409a5eaa91cb22684d174e5416165e94f9d0dab83036833455b64501",
+      "description": "Passenger handset displaying the delayed state of bag tag 417.",
+      "producer": "Agent Phone / baggage / delayed (scripts/handset.mjs)"
+    },
+    "baggage-located": {
+      "sha256": "e5154c729bbd02f96b8f4c75620bc10a151d40f41867af5392102db59e57fef8",
+      "description": "Passenger handset displaying the located state of bag tag 417.",
+      "producer": "Agent Phone / baggage / located (scripts/handset.mjs)"
+    },
+    "baggage-transfer": {
+      "sha256": "3aecae099ee6aac5d507a16699566bc32867b0808b557cc5d68cd28921c74879",
+      "description": "Passenger handset displaying the transfer state of bag tag 417.",
+      "producer": "Agent Phone / baggage / transfer (scripts/handset.mjs)"
+    },
+    "baggage-waiting": {
+      "sha256": "c935105c49c2dcbcd9b7b80d2e59101a39d8867fc8d207f2b0354565420984d3",
+      "description": "Passenger handset displaying the waiting state of bag tag 417.",
+      "producer": "Agent Phone / baggage / waiting (scripts/handset.mjs)"
     }
   }
 }

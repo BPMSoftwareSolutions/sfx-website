@@ -95,9 +95,14 @@ export async function launch({ webgl = false, args = [], executable = chromePath
         /** A key as a person presses it (keyDown or keyUp, to whatever has the focus): trusted input. */
         async key(kind, key) { await call('Input.dispatchKeyEvent', { type: kind, key, code: key, windowsVirtualKeyCode: { Enter: 13, ' ': 32 }[key] ?? 0 }); },
         async mouse(kind, x, y) { await call('Input.dispatchMouseEvent', { type: kind, x, y, button: kind === 'mouseMoved' ? 'none' : 'left', buttons: kind === 'mousePressed' ? 1 : 0, clickCount: kind === 'mouseMoved' ? 0 : 1 }); },
-        async screenshot(file) {
-          const { data } = await call('Page.captureScreenshot', { format: 'png' });
-          writeFileSync(file, Buffer.from(data, 'base64'));
+        async screenshot(file, { transparent = false } = {}) {
+          if (transparent) await call('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+          try {
+            const { data } = await call('Page.captureScreenshot', { format: 'png' });
+            writeFileSync(file, Buffer.from(data, 'base64'));
+          } finally {
+            if (transparent) await call('Emulation.setDefaultBackgroundColorOverride', {});
+          }
         },
         close: () => send('Target.closeTarget', { targetId }).catch(() => {}),
       };

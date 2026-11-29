@@ -108,6 +108,26 @@ function bars(c) {
 }
 
 /** @param {any} c */
+function status(c) {
+  const d = c.def;
+  let state = d.state;
+  return {
+    draw() {
+      const s = d.states[state];
+      put(c.body,
+        head(c, { glyph: c.kind.glyph, tone: c.kind.tone, title: d.title, meta: d.reference }),
+        h('div', { class: ['ap-status-result', tn(s.tone)] },
+          h('span', { class: 'ap-status-mark' }, glyph(s.glyph)),
+          h('strong', { text: s.label }), h('p', { text: s.detail })),
+        h('ol', { class: ['ap-steps', 'ap-status-steps', tn(s.tone)] }, d.milestones.map((label, i) =>
+          h('li', { class: [i < s.confirmed && 'is-done'] }, h('i'), h('span', { text: label })))),
+        h('div', { class: 'ap-status-facts' }, s.rows.map(r => kv(r.label, r.value))));
+    },
+    set(next) { state = next; this.draw(); c.scrollDown(); },
+  };
+}
+
+/** @param {any} c */
 function file(c) {
   const d = c.def;
   return {
@@ -386,4 +406,4 @@ function route(c) {
 }
 
 /** Every kind of reply, by the name its data gives. */
-export const KINDS = /** @type {Record<string, (c: any) => any>} */ ({ sheet, bars, file, reconcile, approval, payment, terms, checklist, poll, event, route });
+export const KINDS = /** @type {Record<string, (c: any) => any>} */ ({ sheet, bars, file, status, reconcile, approval, payment, terms, checklist, poll, event, route });

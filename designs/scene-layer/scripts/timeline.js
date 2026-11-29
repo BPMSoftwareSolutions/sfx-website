@@ -105,7 +105,7 @@ function make(scene, settings) {
 		on.set(key, list);
 	}
 	const indexed = scene.tracks.map((x, i) => Object.assign({ i }, x));
-	const crossingLines = indexed.filter(x => x.say !== undefined && x.on);
+	const crossingTracks = indexed.filter(x => x.on);
 	const tracks = indexed.filter(x => x.start !== undefined).sort((a, b) => a.start - b.start || a.i - b.i);
 	// Geometry belongs to the station and the way. A move provides the clock and the identity.
 	const stations = (scene.passages || []).map((p, i) => {
@@ -151,9 +151,9 @@ function make(scene, settings) {
 				}
 			}
 			passages.sort((a, b) => a.start - b.start);
-			for (const line of crossingLines) {
-				const event = passages.find(p => p.station === line.on.cross && p.mover === line.on.mover);
-				if (event) on.push({ ...line, start: event.start });
+			for (const track of crossingTracks) {
+				const event = passages.find(p => p.station === track.on.cross && p.mover === track.on.mover);
+				if (event) on.push({ ...track, start: event.start });
 			}
 			on.sort((a, b) => a.start - b.start);
 		}
@@ -286,14 +286,17 @@ function make(scene, settings) {
 			clashes,
 			overruns,
 			at(a) {
-				const place = {}, pose = {}, over = {}, dots = [], lit = new Set(), reached = new Set(), active = new Set(), values = {}, opacity = {}, printing = {}, effects = [], now = played(a);
+				const place = {}, pose = {}, over = {}, dots = [], lit = new Set(), reached = new Set(), active = new Set(), values = {}, opacity = {}, printing = {}, inserts = {}, effects = [], now = played(a);
 				let caption = null, chapter = null, said = -Infinity, voice = null, sounded = -Infinity;
 				for (const x of on) {
 					if (x.start > a + EPS) break;
 					// A moment a hair before a start (where a played clock's sums land) counts as the start: never a time before it, which a move that goes
 					// nowhere would divide by its length of nothing.
 					const run = Math.max(0, a - x.start);
-					if (x.print !== undefined) {
+					if (x.insert !== undefined) {
+						if (run < x.seconds) inserts[x.insert] = { asset: x.asset, elapsed: inserts[x.insert]?.elapsed ?? run, remaining: x.seconds - run };
+						else delete inserts[x.insert];
+					} else if (x.print !== undefined) {
 						printing[x.print + '|' + x.face] = Object.assign({ track: x.i, show: x.show, asset: x.asset }, x.words !== undefined ? { words: x.words } : {}, x.said ? { said: true } : {});
 					} else if (x.fade !== undefined || x.tween !== undefined) {
 						// An artwork's fade, by its face; a thing's channel (show, rise, draw), by its name: each where the latest on the path leaves it.
@@ -380,7 +383,7 @@ function make(scene, settings) {
 					}
 					focus.zoom *= factor;
 				}
-				return { place, pose, over, voice, effects, dots, lit, reached, active, caption, chapter, focus, values, opacity, printing, now };
+				return { place, pose, over, voice, effects, dots, lit, reached, active, caption, chapter, focus, values, opacity, printing, inserts, now };
 			},
 		};
 		kept.set(key, P);

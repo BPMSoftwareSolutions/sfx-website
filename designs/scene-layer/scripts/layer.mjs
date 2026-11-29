@@ -499,6 +499,7 @@ export function artworkBytes(digest) {
 /** @param {any} scene */
 export const artworkUsed = (scene, catalog = {}) => new Set([...scene.things.flatMap((/** @type {any} */ t) =>
   Object.values(t.artwork ?? {}).map((/** @type {any} */ f) => f.asset)),
+  ...scene.tracks.filter((/** @type {any} */ t) => t.insert).map((/** @type {any} */ t) => t.asset),
   ...(scene.passages ?? []).flatMap((/** @type {any} */ p) => p.responses.map((/** @type {any} */ r) => r.asset).filter(Boolean)),
   // and what the scene's types wear on their own faces (a provider's emblem on its figure)
   ...scene.objects.flatMap((/** @type {string} */ o) => (catalog[o]?.faces ?? []).filter((/** @type {any} */ f) => f.artwork).map((/** @type {any} */ f) => f.artwork))]);
@@ -838,8 +839,8 @@ export function problems(L, id) {
   }
   // Every track, chapter and value is on the scene's time; every option's span is, and no two spans overlap.
   scene.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
-    if (x.say && x.on && (!(scene.passages ?? []).some((/** @type {any} */ p) => p.station === x.on.cross) || !moving.has(x.on.mover)))
-      out.push(`${file} /tracks/${i}: the line needs a passage station and a moving thing`);
+    if (x.on && (!(scene.passages ?? []).some((/** @type {any} */ p) => p.station === x.on.cross) || !moving.has(x.on.mover)))
+      out.push(`${file} /tracks/${i}: the track needs a passage station and a moving thing`);
     if (x.start > T) out.push(`${file} /tracks/${i}: it starts at ${x.start}, after the scene's ${T} seconds`);
     if (x.fade && x.start + x.seconds > T) out.push(`${file} /tracks/${i}: the artwork fade ends after the scene's ${T} seconds`);
     if (x.tween && x.start + x.seconds > T) out.push(`${file} /tracks/${i}: the tween of ${x.tween}'s ${x.channel} ends after the scene's ${T} seconds`);

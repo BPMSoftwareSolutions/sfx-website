@@ -4,7 +4,7 @@ Ace is the agent on the phone. It already texts, joins group threads and makes c
 
 This is a design. It never ships.
 
-## The five scenes
+## The scenes
 
 Each scene is a slide in the style of the product's own: a headline beside the phone.
 
@@ -15,6 +15,7 @@ Each scene is a slide in the style of the product's own: a headline beside the p
 | 3 | It keeps the terms on screen as it talks | Phone call | The call's terms, filled in as they are said; after the call, the next steps, ready to share |
 | 4 | It lets the group decide in the thread | Messages, group | A poll with each voter's face, then the booked dinner, dated by the poll's winner |
 | 5 | It shows you the way, not just the time | Messages, one to one | A map with the route, when to leave, the closure it avoids; share the ETA or set a reminder |
+| 6 | Where is my checked bag? | Messages, one to one | A passenger’s claim card follows tag 417 from its first confirmed read to a missed connection and a transfer receipt. Loading and the pickup belt stay pending. |
 
 Each reply also has a plain-text version. **As text** (review page) and **Text only** (prototype) show the same conversation with each reply sent as that text. A call has no text-only version.
 
@@ -35,7 +36,7 @@ The prototype plays a scene. When it's your turn, the control you need pulses an
 
 Its address takes:
 
-- `scene=renewals|vendor|call|dinner|route`
+- `scene=renewals|vendor|call|dinner|route|baggage`
 - `text=1`: text only
 - `at=<beat id>`: start from there (each scene's `review` beat is one)
 - `play=0`: start paused
@@ -66,7 +67,7 @@ node designs/agent-phone/scripts/look.mjs <out-dir> [--only review,kinds,scenes,
 The scenes are data. The renderers draw only what the data says.
 
 - `data/scenes/<id>.json`: a scene's beats: messages, replies, later updates to a reply, votes, lines of a call, and your turns. Every reply has a `kind`, its own data and its plain-text `fallback`.
-- `data/kinds.json`: the eleven kinds of reply (sheet, chart, file, invoice check, approval, payment, live terms, next steps, poll, event, route), with their words, states and marks.
+- `data/kinds.json`: the kinds of reply (sheet, chart, file, invoice check, approval, payment, live terms, next steps, poll, event, route, status card), with their words, states and marks.
 - `data/channels.json`: Messages, WhatsApp and a call: each one's look, how it frames a reply (a card, a bubble with reply buttons, a panel) and its colours in light and dark.
 - `data/look.json`: the device, the page, tone and map colours, Ace's orb, and the prototype's timing.
 - `data/people.json`, `data/glyphs.json`, `data/story.json`: who's who, every icon, and the pages' words.
@@ -74,6 +75,14 @@ The scenes are data. The renderers draw only what the data says.
 - `js/facts.js`: every number, computed from the data: totals, the change, the balance, a poll's count, a route's times. A message names a fact as `{check.delta}` or `{q3.count:!lost}`, so the words and the UI always agree. The check uses the same code.
 
 Replies refer to each other rather than copying: the chart reads the sheet, the approval reads the invoice line, the payment reads the balance, and the event reads the poll's winner.
+
+## Handset artwork for films
+
+The exporter draws the same handset as the prototype at the named beats and keeps its transparent background. The Delayed Bag uses the four resulting images as scene artwork. Its scan events choose which one the passenger sees.
+
+```sh
+node designs/agent-phone/scripts/handset.mjs baggage /tmp/baggage-handset waiting located delayed transfer
+```
 
 ## Where it came from
 
