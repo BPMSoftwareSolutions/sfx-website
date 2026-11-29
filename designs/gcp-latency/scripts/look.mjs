@@ -5,7 +5,7 @@
  * images, never the design's). Hover and clicks use the browser's own mouse, never events fired at an element. Prints each file with what the page
  * shows then, and anything the page threw. A walk, not a check: the owner's eye judges it. Exit 1 when a page threw.
  *
- *   node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,probes,probe-error,probe-fixture,verify,phone] [--theme dark|light|both] [--width 1440] [--height 900]
+ *   node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,probes,probe-error,probe-fixture,control,control-none,control-phone,verify,phone] [--theme dark|light|both] [--width 1440] [--height 900]
  *
  *   CHROME    the Chrome executable (default: Google Chrome in /Applications on a Mac)
  */
@@ -23,7 +23,7 @@ const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const only = option('--only')?.split(','), theme = option('--theme'), width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const out = args[0];
-if (!out) { console.error('usage: node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,probes,probe-error,probe-fixture,verify,phone] [--theme dark|light|both] [--width 1440] [--height 900]'); process.exit(2); }
+if (!out) { console.error('usage: node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,probes,probe-error,probe-fixture,control,control-none,control-phone,verify,phone] [--theme dark|light|both] [--width 1440] [--height 900]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
 
 const DRAWN = `!!document.querySelector('.gl-tabs') || !!document.querySelector('.gl-review')`;
@@ -86,6 +86,19 @@ const LOOKS = [
     await point(page, '.gl-probe-item[href*="health"]', true); await page.until(`location.hash.includes('health') && !!document.querySelector('.gl-pe-ok')`, 20000);
     await point(page, '[data-act="probe-run"]', true); await page.until(`!!document.querySelector('.gl-state-build')`, 20000); await page.sleep(200); await shot('request');
   } },
+  { name: 'control', themes: ['dark', 'light'], address: 'prototype.html#case=settlement-closing-hour&tab=control', async take(page, shot) {
+    await page.until(`!!document.querySelector('.gl-round')`, 20000); await shot();
+    await point(page, '.gl-round-waiting .gl-btn-primary', true); await page.until(`document.querySelectorAll('.gl-round').length === 2`, 20000); await page.sleep(300);
+    await page.evaluate(`document.getElementById('round-2').scrollIntoView({ block: 'center' })`); await page.sleep(200); await shot('approved');
+    await point(page, '#round-1 .gl-round-plan summary', true); await shot('plan');
+    await point(page, '.gl-seg-links a[href*="within-limits"]', true); await page.until(`location.hash.includes('within-limits') && !!document.querySelector('.gl-round-waiting')`, 20000); await page.sleep(300);
+    await page.evaluate(`document.querySelector('.gl-round-waiting').scrollIntoView({ block: 'center' })`); await page.sleep(200); await shot('budget');
+    await point(page, '.gl-round-waiting .gl-btn-primary', true); await page.until(`!!document.querySelector('.gl-round-holds')`, 20000); await page.sleep(300); await shot('holds');
+    await point(page, '[data-chart="controller"] .gl-plot'); await shot('chart');
+    await page.evaluate(`document.querySelector('.gl-ctl-moves').scrollIntoView({ block: 'center' })`); await page.sleep(200); await point(page, '.gl-ctl-move .gl-lever-label'); await shot('moves');
+  } },
+  { name: 'control-none', themes: ['dark'], address: 'prototype.html#case=compute-api-404&tab=control', async take(page, shot) { await shot(); } },
+  { name: 'control-phone', themes: ['dark'], w: 390, address: 'prototype.html#case=settlement-closing-hour&tab=control&mode=within-limits&approved=1', async take(page, shot) { await page.until(`!!document.querySelector('.gl-round-holds')`, 20000); await shot(); await page.evaluate(`document.getElementById('round-4').scrollIntoView({ block: 'start' })`); await page.sleep(200); await shot('round'); } },
   { name: 'verify', themes: ['dark'], address: 'prototype.html#case=compute-api-404&tab=verify', async take(page, shot) { await shot(); } },
   { name: 'phone', themes: ['dark'], w: 390, address: 'prototype.html#case=settlement-closing-hour&tab=path', async take(page, shot) { await shot(); } },
 ];

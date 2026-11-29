@@ -4,7 +4,7 @@
   'use strict';
   const BASE = '/designs/gcp-latency/';
   const PAGE = document.body.dataset.page;
-  const TABS = ['path', 'findings', 'change', 'probes', 'verify'];
+  const TABS = ['path', 'findings', 'change', 'probes', 'verify', 'control'];
   const S = { reviewViews: [], words: {}, cases: [], view: null, catalogue: null, methods: null, language: null, marks: {}, sel: null, plan: 0, palette: false, error: null, extra: {}, pe: null };
 
   // ---- words, escaping, glyphs
@@ -78,7 +78,7 @@
     app.innerHTML = `${top(v)}
       <div class="gl-shell">
         <aside class="gl-side" aria-label="${esc(word('side.title'))}">${side(v)}</aside>
-        <main class="gl-main" id="gl-main">${head(v)}${tabs(v, tab)}<section class="gl-panel" role="tabpanel" id="gl-tab-${tab}" aria-labelledby="gl-tabbtn-${tab}">${({ path: pathTab, findings: findingsTab, change: changeTab, probes: probesTab, verify: verifyTab })[tab](v, h)}</section></main>
+        <main class="gl-main" id="gl-main">${head(v)}${tabs(v, tab)}<section class="gl-panel" role="tabpanel" id="gl-tab-${tab}" aria-labelledby="gl-tabbtn-${tab}">${({ path: pathTab, findings: findingsTab, change: changeTab, probes: probesTab, verify: verifyTab, control: controlTab })[tab](v, h)}</section></main>
         <aside class="gl-drawer" aria-label="${esc(word('drawer.title'))}">${drawer(v)}</aside>
       </div>${S.palette ? palette(v) : ''}`;
     wire();
@@ -126,7 +126,7 @@
   }
 
   function tabs(v, tab) {
-    const counts = { path: Object.keys(v.path.hops).length, findings: v.findings.length, change: Object.keys(v.set ?? {}).length || (v.levers.length ? v.levers.length : 0), probes: v.probes.length, verify: v.verify.length };
+    const counts = { path: Object.keys(v.path.hops).length, findings: v.findings.length, change: Object.keys(v.set ?? {}).length || (v.levers.length ? v.levers.length : 0), probes: v.probes.length, verify: v.verify.length, control: v.controller ? v.controller.rounds.length : 0 };
     return `<div class="gl-tabs" role="tablist" aria-label="${esc(word('tabs.label'))}">${TABS.map((t, i) => `<a role="tab" id="gl-tabbtn-${t}" class="gl-tab${t === tab ? ' is-on' : ''}" aria-selected="${t === tab}" aria-controls="gl-tab-${t}" href="#${new URLSearchParams({ ...readHash(), tab: t })}" aria-keyshortcuts="${i + 1}">${glyph(word(`tab.${t}.glyph`))}<span>${esc(word(`tab.${t}`))}</span><span class="gl-count">${counts[t]}</span></a>`).join('')}</div>`;
   }
 
@@ -261,8 +261,11 @@
       ${p99 ? chartCard(v, p99) : ''}
       <table class="gl-table gl-costs"><thead><tr><th scope="col">${esc(word('cost.title'))}</th><th scope="col" class="gl-num">${esc(word('cost.now'))}</th><th scope="col" class="gl-num">${esc(word('cost.set'))}</th><th scope="col">${esc(word('cost.unit'))}</th></tr></thead><tbody>${costs}</tbody></table>`;
   }
+  function diffFiles(files) {
+    return files.map((f) => `<div class="gl-diff"><div class="gl-diff-head">${glyph(f.tool === 'apigee-bundle' ? 'file' : 'braces')}<code>${esc(f.file)}</code><span class="gl-muted">${esc(word(`iac.tool.${f.tool}`))}</span></div><pre class="gl-code" tabindex="0">${f.lines.map((l) => `<span class="gl-line gl-line-${l.kind}"><span class="gl-sign" aria-hidden="true">${l.kind === 'del' ? '−' : l.kind === 'add' ? '+' : ' '}</span>${esc(l.text)}</span>`).join('')}</pre></div>`).join('');
+  }
   function iacBlock(v) {
-    const files = v.iac.files.map((f) => `<div class="gl-diff"><div class="gl-diff-head">${glyph(f.tool === 'apigee-bundle' ? 'file' : 'braces')}<code>${esc(f.file)}</code><span class="gl-muted">${esc(word(`iac.tool.${f.tool}`))}</span></div><pre class="gl-code" tabindex="0">${f.lines.map((l) => `<span class="gl-line gl-line-${l.kind}"><span class="gl-sign" aria-hidden="true">${l.kind === 'del' ? '−' : l.kind === 'add' ? '+' : ' '}</span>${esc(l.text)}</span>`).join('')}</pre></div>`).join('');
+    const files = diffFiles(v.iac.files);
     return `<div class="gl-section"><div class="gl-section-head"><h2>${glyph('revision')}${esc(word('iac.title'))}</h2><p>${esc(word('iac.lead', { revision: v.iac.revision ?? '' }))}</p></div>${files}</div>`;
   }
   function planBlock(v) {
@@ -294,6 +297,65 @@
     }).join('');
     return `<div class="gl-section-head gl-verify-lead"><p>${esc(word(v.basis === 'observed' ? 'verify.lead.observed' : 'verify.lead.model'))}</p></div>${items}
       <div class="gl-section gl-observe"><h2>${glyph('refresh')}${esc(word('observe.title'))}</h2><p>${esc(word('observe.lead'))}</p><button type="button" class="gl-btn" disabled aria-describedby="gl-observe-why">${glyph('refresh')}${esc(word('observe.button'))}</button><p class="gl-muted" id="gl-observe-why">${esc(word('observe.why'))}</p></div>`;
+  }
+  // ---- Controller: the case's controller, what it holds and may change, and its rounds as they ran
+  function controlTab(v) {
+    const k = v.controller;
+    if (!k) {
+      const other = S.cases.find((c) => c.controller);
+      return `<div class="gl-section gl-nochange"><div class="gl-section-head"><h2>${glyph('loop')}${esc(word('control.none.title'))}</h2><p>${esc(word('control.none.lead'))}</p></div>
+        ${other ? `<a class="gl-btn" href="#${new URLSearchParams({ case: other.id, tab: 'control' })}">${glyph('loop')}${esc(word('control.none.see', { title: other.title }))}</a>` : ''}</div>`;
+    }
+    const chart = { ...k.chart, ownEvidence: true };
+    S.extra[chart.id] = chart;
+    const here = (extra = {}) => `#${new URLSearchParams({ case: v.id, tab: 'control', mode: k.mode, ...extra })}`;
+    const modes = ['each', 'within-limits'].map((m) => `<a href="#${new URLSearchParams({ case: v.id, tab: 'control', mode: m })}" aria-pressed="${k.mode === m}">${esc(word(`control.mode.${m}`))}</a>`).join('');
+    const budget = k.budget ? tip(`<span class="gl-ctl-fact" tabindex="0">${glyph('gauge')}${esc(word('control.budget', { most: k.budget.text }))}</span>`, `<b>${esc(word('control.budget.title'))}</b><span>${esc(word('control.budget.about'))}</span><span class="gl-tip-value">${esc(k.budget.from)} → ${esc(k.budget.to)}</span>`) : '';
+    const head = `<div class="gl-section gl-ctl-head"><div class="gl-section-head"><h2>${glyph('loop')}${esc(k.title)}</h2><p>${esc(k.about)}</p></div>
+      <div class="gl-ctl-facts"><span class="gl-ctl-fact">${glyph('calendar')}${esc(k.cadence)}</span>
+        <div class="gl-seg gl-seg-links" role="group" aria-label="${esc(word('control.mode'))}">${modes}</div>${budget}</div>
+      <p class="gl-ctl-outcome gl-ctl-${esc(k.outcome)}">${glyph(word(`control.state.${k.outcome}.glyph`))}${esc(word(`control.outcome.${k.outcome}`, { n: k.rounds.length }))}</p></div>`;
+    const rounds = `<div class="gl-section"><div class="gl-section-head gl-ctl-rounds-head"><h2>${glyph('timeline')}${esc(word('control.rounds'))}</h2><p>${esc(word(`control.roundsLead.${k.mode}`))}</p>
+        ${k.approved ? `<a class="gl-btn gl-btn-ghost" href="${here()}">${glyph('restart')}${esc(word('control.restart'))}</a>` : ''}</div>
+      <ol class="gl-rounds">${k.rounds.map((r) => roundCard(v, k, r, here)).join('')}</ol></div>`;
+    const plot = `<div class="gl-section"><div class="gl-section-head"><h2>${glyph('trend')}${esc(word('control.chartTitle'))}</h2><p>${esc(word('control.chartLead'))}</p></div>${chartCard(v, chart)}</div>`;
+    const moveOf = (id) => k.moves.find((m) => m.lever === id);
+    const targets = `<div class="gl-section"><div class="gl-section-head"><h2>${glyph('target')}${esc(word('control.targets'))}</h2><p>${esc(word('control.targetsLead'))}</p></div>
+      <ul class="gl-ctl-list">${k.targets.map((t) => `<li>${glyph(S.language.sources[t.kind]?.glyph ?? 'flask')}<div><a href="#${new URLSearchParams({ case: v.id, tab: 'probes', probe: t.probe })}"><b>${esc(t.title)}</b></a> <code>${esc(t.probe)}</code>
+        ${(t.read?.expects ?? []).map((e) => `<span class="gl-read ${e.holds ? 'is-good' : 'is-bad'}">${glyph(e.holds ? 'check-circle' : 'alert')}<code>expect ${esc(e.expect)}</code><b>${esc(e.value)}</b></span>`).join('')}</div></li>`).join('')}</ul></div>`;
+    const causes = `<div class="gl-section"><div class="gl-section-head"><h2>${glyph('finding')}${esc(word('control.causes'))}</h2><p>${esc(word('control.causesLead'))}</p></div>
+      <ul class="gl-ctl-list">${k.causes.map((c) => `<li>${tileOf(v.path.hops[c.hop], 'gl-tile-sm')}<div><b>${esc(c.title)}</b> <span class="gl-muted">${esc(c.hopName)}</span>
+        <span class="gl-ctl-cause ${c.stands ? 'is-bad' : c.stood ? 'is-good' : ''}">${esc(word(c.stands ? 'control.cause.stands' : c.stood ? 'control.cause.gone' : 'control.cause.never'))}</span>
+        <span class="gl-ctl-levers">${c.levers.length ? c.levers.map((id) => { const m = moveOf(id); return tip(`<span class="gl-ctl-lever" tabindex="0">${glyph(m.glyph)}</span>`, `<b>${esc(m.label)}</b><span>${esc(m.hopName)}</span><span class="gl-tip-value">${esc([m.step, m.limit].filter(Boolean).join(' · '))}</span>`); }).join('') : `<span class="gl-muted">${esc(word('control.cause.outside'))}</span>`}</span></div></li>`).join('')}</ul></div>`;
+    const pct = (m, x) => (((x - m.span.lo) / (m.span.hi - m.span.lo || 1)) * 100).toFixed(1);
+    const moves = `<div class="gl-section"><div class="gl-section-head"><h2>${glyph('sliders')}${esc(word('control.moves'))}</h2><p>${esc(word('control.movesLead'))}</p></div>
+      <div class="gl-ctl-moves">${k.moves.map((m) => `<div class="gl-ctl-move${m.moved ? ' is-moved' : ''}">
+        <div class="gl-ctl-move-head">${tip(`<span class="gl-lever-label" tabindex="0">${glyph(m.glyph)}${esc(m.label)}</span>`, `<b>${esc(m.label)}</b><span>${esc(m.about)}</span>`)}<span class="gl-muted">${esc(m.hopName)}</span></div>
+        <p class="gl-ctl-rule">${glyph(word(`control.toward.${m.toward}.glyph`))}${esc([m.step, m.limit].filter(Boolean).join(' · '))}</p>
+        <div class="gl-ctl-span" role="img" aria-label="${esc(word('control.move.aria', { label: m.label, from: m.from, to: m.to, limit: m.limit }))}" style="--from:${pct(m, m.span.from)}%;--to:${pct(m, m.span.to)}%;--limit:${pct(m, m.span.limit)}%"><span class="gl-ctl-span-run"></span><span class="gl-ctl-span-limit"></span><span class="gl-ctl-span-dot is-from"></span><span class="gl-ctl-span-dot is-to"></span></div>
+        <p class="gl-ctl-values">${m.moved ? `<s>${esc(m.from)}</s>${glyph('arrow-right')}<b>${esc(m.to)}</b>` : `<span>${esc(m.from)}</span>`}</p></div>`).join('')}</div></div>`;
+    const tail = `<div class="gl-ctl-grid"><div class="gl-section"><div class="gl-section-head"><h2>${glyph('digest')}${esc(word('control.cost'))}</h2><p>${esc(word('control.costLead'))}</p></div>
+        <ul class="gl-ctl-cost"><li>${glyph('check-circle')}<span>${esc(k.cost.hold)}</span></li><li>${glyph('flight')}<span>${esc(k.cost.change)}</span></li><li>${glyph('database')}<span>${esc(k.cost.kept)}</span></li></ul></div>
+      <div class="gl-section"><div class="gl-section-head"><h2>${glyph('braces')}${esc(word('control.asData'))}</h2><p>${esc(word('control.asDataLead'))}</p></div>${codeCopy(k.code)}<h4>${esc(word('drawer.run'))}</h4>${codeCopy(k.tool)}</div></div>`;
+    return `${head}${rounds}${plot}<div class="gl-ctl-grid">${targets}${causes}</div>${moves}${tail}`;
+  }
+  /** One round: what it read, what it decided and why, the plan by its digest, who approved it, and what it cost. */
+  function roundCard(v, k, r, here) {
+    const steps = ['read', 'decide', 'plan', 'approve', 'apply'];
+    const at = { holds: 1, stuck: 2, waiting: 3, applied: 5 }[r.state];
+    const stepper = r.plan ? `<ol class="gl-steps">${steps.map((s, i) => `<li class="${i < at ? 'is-done' : i === at ? 'is-now' : ''}">${glyph(word(`control.step.${s}.glyph`))}<span>${esc(word(`control.step.${s}`))}</span></li>`).join('')}</ol>` : '';
+    const reads = r.reads.flatMap((x) => x.expects.map((e) => `<span class="gl-read ${e.holds ? 'is-good' : 'is-bad'}">${glyph(e.holds ? 'check-circle' : 'alert')}<span>${esc(x.title)}</span><b>${esc(e.value)}</b><code>${esc(e.expect)}</code></span>`)).join('');
+    const changes = r.changes.length ? `<h4>${esc(word('control.round.decided'))}</h4><ul class="gl-round-changes">${r.changes.map((ch) => `<li>${glyph(ch.glyph)}<span class="gl-round-what"><b>${esc(ch.label)}</b> <span class="gl-muted">${esc(ch.hopName)}</span><span class="gl-round-why">${esc(word('control.round.because', { causes: ch.causes.map((c) => c.title).join('; ') }))}</span></span><span class="gl-num"><s>${esc(ch.fromText)}</s>${glyph('arrow-right')}<b>${esc(ch.toText)}</b></span></li>`).join('')}</ul>` : '';
+    const notes = [...r.spent.map((x) => `<li>${glyph('lock')}<span>${esc(word('control.round.spent', { title: x.title }))}</span></li>`), ...r.outside.map((x) => `<li>${glyph('info')}<span>${esc(word('control.round.outside', { title: x.title, hop: x.hopName }))}</span></li>`)].join('');
+    const plan = r.plan ? `<details class="gl-round-plan"><summary>${glyph('revision')}${esc(word('control.round.plan', { digest: r.plan.digest.slice(0, 12), n: r.plan.resources.length }))}</summary><ul class="gl-round-resources">${r.plan.resources.map((a) => `<li><code>${esc(a)}</code></li>`).join('')}</ul>${diffFiles(r.plan.files)}</details>` : '';
+    const fill = { digest: r.plan?.digest.slice(0, 12) ?? '', from: r.spend, to: r.spendAfter ?? '', most: k.budget?.text ?? '', every: k.every };
+    const said = r.state === 'applied' && r.overBudget ? word('control.say.applied.budget', fill) : r.state === 'applied' ? word(`control.say.applied.${r.by}`, fill) : r.state === 'waiting' && r.overBudget ? word('control.say.waiting.budget', fill) : word(`control.say.${r.state}`, fill);
+    const says = `<p class="gl-round-say">${glyph(word(`control.state.${r.state}.glyph`))}<span>${esc(said)}</span></p>`;
+    const actions = r.state === 'waiting' ? `<div class="gl-plan-actions"><a class="gl-btn gl-btn-primary" href="${here({ approved: k.next })}">${glyph('key')}${esc(word('control.approve'))}</a>${r.settings ? `<a class="gl-btn" href="#${new URLSearchParams({ case: v.id, tab: 'change' })}&${esc(r.settings)}">${glyph('sliders')}${esc(word('control.openChange'))}</a>` : ''}</div>` : '';
+    return `<li class="gl-round gl-round-${esc(r.state)}" id="round-${r.n}">
+      <header class="gl-round-head"><span class="gl-round-n">${r.n}</span><div><b>${esc(word('control.round.label', { n: r.n }))}</b><span class="gl-muted">${esc(r.when)}</span></div><span class="gl-verdict gl-v-${esc(word(`control.state.${r.state}.tone`))}">${glyph(word(`control.state.${r.state}.glyph`))}${esc(word(`control.state.${r.state}`))}</span></header>
+      ${stepper}<div class="gl-round-reads">${reads}</div>${changes}${notes ? `<ul class="gl-round-notes">${notes}</ul>` : ''}${plan}${says}${actions}
+      <p class="gl-round-cost">${glyph('digest')}${esc(r.cost.text)}</p></li>`;
   }
   /** A probe's text, drawn from the parser's own tokens, errors underlined. */
   function paintCode(text, tokens = [], errors = []) {
@@ -535,18 +597,24 @@
     const catalogue = products.map(([, p]) => `<div class="gl-product">${tileOf(p)}<div><b>${esc(p.title)}</b><span class="gl-muted">${esc(S.catalogue.families[p.family].label)}</span><p>${esc(p.role)}</p>
       <ul class="gl-product-list">${Object.values(p.signals).map((s) => `<li>${tip(`<code tabindex="0">${esc(s.metric)}</code>`, `<b>${esc(s.label)}</b><span>${esc(s.about)}</span>`)}</li>`).join('')}</ul>
       ${Object.keys(p.levers).length ? `<ul class="gl-product-levers">${Object.values(p.levers).map((l) => tip(`<li tabindex="0">${glyph(l.glyph)}${esc(l.label)}</li>`, `<b>${esc(l.label)}</b><span>${esc(l.about)}</span><code>${esc(l.iac.tool === 'apigee-bundle' ? `${l.iac.file} · ${l.iac.element}` : `${l.iac.resource}.${l.iac.attribute}`)}</code>`)).join('')}</ul>` : ''}</div></div>`).join('');
+    const ctl = S.reviewViews.find((v) => v.controller);
+    const controller = ctl ? `<section class="gl-section" id="controller"><div class="gl-section-head"><h2>${glyph('loop')}${esc(word('review.controller'))}</h2><p>${esc(word('review.controllerLead'))}</p></div>
+      <div class="gl-review-ctl"><div><b>${esc(ctl.controller.title)}</b><p class="gl-muted">${esc(ctl.controller.cadence)} · ${esc(word(`control.mode.${ctl.controller.mode}`))}</p></div>
+        <ul class="gl-ctl-list">${ctl.controller.causes.map((c) => `<li>${tileOf(ctl.path.hops[c.hop], 'gl-tile-sm')}<div><b>${esc(c.title)}</b> <span class="gl-muted">${esc(c.hopName)}</span><span class="gl-ctl-levers">${c.levers.map((id) => { const m = ctl.controller.moves.find((x) => x.lever === id); return tip(`<span class="gl-ctl-lever" tabindex="0">${glyph(m.glyph)}</span>`, `<b>${esc(m.label)}</b><span>${esc(m.hopName)}</span><span class="gl-tip-value">${esc([m.step, m.limit].filter(Boolean).join(' · '))}</span>`); }).join('') || `<span class="gl-muted">${esc(word('control.cause.outside'))}</span>`}</span></div></li>`).join('')}</ul>
+        <a class="gl-btn gl-btn-primary" href="${BASE}prototype.html#${new URLSearchParams({ case: ctl.id, tab: 'control' })}">${glyph('play')}${esc(word('review.tryController'))}</a></div></section>` : '';
     const methods = Object.values(S.methods).map((m) => `<li>${glyph(m.glyph)}<div><b>${esc(m.label)}</b><span class="gl-basis gl-basis-${m.basis === 'observed' ? 'observed' : 'fixture'}">${esc(word(`review.method.${m.basis}`))}</span><p>${esc(m.rule)}</p></div></li>`).join('');
     return `<main class="gl-review">
       <section class="gl-hero"><p class="gl-kicker">${esc(word('review.kicker'))}</p><h1>${esc(word('review.title'))}</h1><p class="gl-lede">${esc(word('review.lede'))}</p>
         <div class="gl-hero-actions"><a class="gl-btn gl-btn-primary" href="${BASE}prototype.html#case=compute-api-404&tab=findings">${glyph('play')}${esc(word('review.tryObserved'))}</a><a class="gl-btn" href="${BASE}prototype.html#case=settlement-closing-hour&tab=change">${glyph('sliders')}${esc(word('review.tryChange'))}</a></div></section>
       <section class="gl-section"><div class="gl-section-head"><h2>${glyph('loop')}${esc(word('review.loop'))}</h2><p>${esc(word('review.loopLead'))}</p></div><ol class="gl-loop">${loop}</ol></section>
+      ${controller}
       <section class="gl-section"><div class="gl-section-head"><h2>${glyph('stopwatch')}${esc(word('review.cases'))}</h2><p>${esc(word('review.casesLead'))}</p></div><ul class="gl-review-cases">${cases}</ul></section>
       <section class="gl-section"><div class="gl-section-head"><h2>${glyph('catalog')}${esc(word('review.catalogue'))}</h2><p>${esc(word('review.catalogueLead'))}</p></div><div class="gl-products">${catalogue}</div></section>
       <section class="gl-section" id="probes"><div class="gl-section-head"><h2>${glyph('braces')}${esc(word('review.probes'))}</h2><p>${esc(word('review.probesLead'))}</p></div>
         <div class="gl-review-probes">${S.reviewViews.flatMap((v) => Object.keys(S.language.sources).map((k) => v.probes.find((p) => p.kind === k)).filter(Boolean).map((p) => probeBlock(v, p))).join('')}</div>
         <details class="gl-reference"><summary>${glyph('info')}${esc(word('probe.reference'))}</summary>${reference()}</details></section>
       <section class="gl-section"><div class="gl-section-head"><h2>${glyph('flask')}${esc(word('review.methods'))}</h2><p>${esc(word('review.methodsLead'))}</p></div><ul class="gl-methods">${methods}</ul></section>
-      <section class="gl-section"><div class="gl-section-head"><h2>${glyph('blocks')}${esc(word('review.build'))}</h2></div><ul class="gl-build">${['estate', 'probes', 'plan', 'layer', 'contracts'].map((k) => `<li>${glyph(word(`review.build.${k}.glyph`))}<p>${esc(word(`review.build.${k}`))}</p></li>`).join('')}</ul></section>
+      <section class="gl-section"><div class="gl-section-head"><h2>${glyph('blocks')}${esc(word('review.build'))}</h2></div><ul class="gl-build">${['estate', 'probes', 'plan', 'controller', 'layer', 'contracts'].map((k) => `<li>${glyph(word(`review.build.${k}.glyph`))}<p>${esc(word(`review.build.${k}`))}</p></li>`).join('')}</ul></section>
     </main>`;
   }
 

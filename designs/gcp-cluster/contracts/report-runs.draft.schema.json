@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/gcp-cluster/report-runs.draft.schema.json",
+  "title": "The retained report runs the GCP cluster research measures (draft)",
+  "description": "Runs named by id only, each read where it is retained. Nothing of a run is copied here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["capabilityId", "runs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "capabilityId": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["runId", "found"],
+        "properties": {
+          "runId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+          "found": { "enum": ["run-accounts", "composition-lifecycle", "evidence-store"] }
+        }
+      }
+    }
+  }
+}

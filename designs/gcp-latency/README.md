@@ -48,9 +48,11 @@ node designs/gcp-latency/scripts/gcp-api-traffic.mjs <export.csv | export.zip> .
 node designs/gcp-latency/scripts/run-probe.mjs compute-api-404 --probe probe-404 --run  one of a case's probes, run
 node designs/gcp-latency/scripts/run-probe.mjs compute-api-404 my.probe --run          a probe from a file, or - for standard input
 node designs/gcp-latency/scripts/run-probe.mjs settlement-closing-hour --all            every probe of a case
+node designs/gcp-latency/scripts/run-controller.mjs settlement-closing-hour            the controller's rounds, until one waits for you
+node designs/gcp-latency/scripts/run-controller.mjs settlement-closing-hour --mode within-limits --approved 1   applying within its limits, one approval given
 ```
 
-Check the design. This takes about 7 seconds and needs no browser, estate or network:
+Check the design. This takes about 5 seconds and needs no browser, estate or network:
 
 ```
 node designs/gcp-latency/scripts/check.mjs
@@ -59,7 +61,7 @@ node designs/gcp-latency/scripts/check.mjs
 See it as a person does: screenshots, with hover and clicks made by the browser's own mouse.
 
 ```
-node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,verify,phone] [--theme dark|light|both]
+node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixture,change,plan,probes,probe-error,probe-fixture,control,control-none,control-phone,verify,phone] [--theme dark|light|both]
 ```
 
 ## What the prototype shows
@@ -83,6 +85,7 @@ node designs/gcp-latency/scripts/look.mjs <out-dir> [--only review,observed,fixt
   - Use the proposal, or move any setting. The effect shows at once: the p99 before and after, each finding whose verdict moved, the p99 over the day, and the cost in vCPU-hours a day.
   - Below that, the change as code (HCL and the proxy bundle's XML) and the plan: plan, approve the digest, apply, verify.
 - **Probes:** the case's probes, and an editor for writing one: highlighted as the parser reads it, each error underlined at its place with what it expects, what may be written at the caret, Google's requests, and the OpenTofu that keeps it. Run (⌘↵) shows what it read, what its methods found, and whether each expectation holds.
+- **Controller:** the case's controller, if it has one: what it holds, the causes it watches, the settings it may move and how far, and its rounds one a day. Each round reads, decides, plans, and is approved or applied within limits; Approve and apply moves it on a round. See [A controller](#a-controller).
 - **Verify:** what must move after the apply, the metric to read, and what counts as fixed. For the observed case, the two probes that settle who calls (the export by credential, and the audit logs), ready to copy or open in Probes.
 
 ## Probes, in a structured language
@@ -143,6 +146,22 @@ Your case has eight probes:
 
 The fixture has six: the p99 at the load balancer (kept as an alert), warm instances, the pods' CPU, the ledger's connections, the slowest traces, and a three-region request kept as an uptime check.
 
+## A controller
+
+A case can declare a controller (`controller` in its file, held by the case contract). It runs the loop the pages already show: read, decide, plan, approve, apply, and the next read is the check. Nothing in it is code. It is the case's own probes, findings and settings, with limits:
+
+- **What it holds:** `targets`, probes of the case with expectations. A round holds when every expectation holds.
+- **The causes it watches:** `causes`, findings of the case, each held by its own formula. When a target does not hold, each cause that stands moves the first of its settings the controller may move that is not at its limit, one step. A cause with no such setting is named in the round as outside its reach.
+- **What it may change:** `moves`, settings of the model: which way (`up` or `down`), the step (a ranged setting) or one option at a time, and the limit (`most` or `least`, inside the catalogue's range). Every move goes one way toward a limit, so its rounds always end: every target holds, a round waits for you, or nothing left may move.
+- **When it applies:** `approve`. `each` waits for you to approve every plan, by its digest. `within-limits` applies a plan inside the limits at once, unless it raises the case's costs past `budget`, which waits for you whichever way it applies.
+- **How often:** `every`, in the probe language's durations. The fixture's controller reads the day just ended at midnight, after the closing hour.
+
+The fixture's controller holds the objective (`p99`) and the ledger's connections (`ledger`). Approving each plan, p99 at closing goes 2,238 ms, 1,768, 1,504, 1,066, 803, then 744 ms on the sixth day, which holds. Applying within limits, rounds 1 to 3 apply themselves and round 4 waits: it would raise the warm instances and pods from 226 to 274 vCPU-hours a day, past the budget of 250. The client's network (38 ms) stands in every round and is named as outside its reach.
+
+A first design held a third target, `pods-cpu` (`expect max < 0.8`). The autoscaler targets 80% of the request, so once it has pods enough it holds the CPU at 0.80, the line itself. The saturation finding resolves while that probe keeps failing, and the controller was left with a failing target and no cause standing. A target an autoscaler holds at its own line is the autoscaler's, not the controller's.
+
+Each round keeps references only: its reads' values by probe, its changes by setting, its plan by digest. The plan's document stays with the estate and the series stay where they are read.
+
 ## The two investigations
 
 Two pages first, as AGENTS.md asks for a heavy visual. Every other investigation is data under the same contract.
@@ -190,7 +209,7 @@ Every contract is a draft in `contracts/`. A draft is not registered in the app.
 | --- | --- | --- |
 | `data/catalogue.json` | `catalogue.draft.schema.json` | Products: each product's signals (metric type, resource, kind, unit), known causes and settings (OpenTofu resource and attribute, or Apigee bundle file and element, with range or options). Also each metric kind's aligner and reducer, and each monitored resource's filter. Metric names were checked against Google's metrics lists on 2026-11-27. |
 | `data/methods.json` | `methods.draft.schema.json` | How it reasons: timer period, level shift, stopped or started, calls behind a median, one slow call, steady latency, where the time goes, cold starts, saturated pods, connections past the limit, cache misses at the tail, against the objective. Each has its rule, policy values and command. |
-| `data/cases/<id>.json` | `case.draft.schema.json` | One investigation: path, evidence (exports by digest, or a model), its probes, charts, findings with their formulas, proposal, verification. |
+| `data/cases/<id>.json` | `case.draft.schema.json` | One investigation: path, evidence (exports by digest, or a model), its probes, charts, findings with their formulas, proposal, verification, and a fixture's controller. |
 | `data/probe-language.json` | `language.draft.schema.json` | The probe language: sources, clauses and their order, aligners and reducers (with their API names and what each follows), operators, durations, units, stats, phases, regions, methods, keeps, each monitored resource's labels, log and trace fields, and a template for each source. |
 | A probe's structured form | `probe.draft.schema.json` | What a probe's text reads as, and prints back from. |
 | `data/panel.json` | `panel.draft.schema.json` | Every word the pages say that is not a case's or the catalogue's. `app.js` and the engine hold none; `check.mjs` proves every word looked up is declared and every word declared is looked up. |
@@ -200,6 +219,7 @@ Code (prototype only):
 - `scripts/engine.mjs`, the engine;
 - `scripts/probe.mjs`, the probe language: parser, printer, compiler, suggestions, keep-as-code, and the methods probes and findings share;
 - `scripts/run-probe.mjs`, probes from the command line;
+- `scripts/run-controller.mjs`, a controller's rounds from the command line;
 - `scripts/common.mjs`, the shared words and formats;
 - `scripts/gcp-api-traffic.mjs`, the export reader;
 - `scripts/serve.mjs`, `scripts/investigate.mjs`, `scripts/check.mjs` and `scripts/look.mjs`;
@@ -217,6 +237,7 @@ It reuses, by reference and unchanged:
 - **A product:** add it to `data/catalogue.json` with its signals, causes and settings. Its settings name the OpenTofu resource and attribute, or the bundle file and element.
 - **An investigation:** add a `data/cases/<id>.json`. An observed one names its exports by file and SHA-256, and the probes that made them. A fixture declares its model. Each finding names its methods and the formula that holds it.
 - **A method's threshold:** change its policy in `data/methods.json`.
+- **A controller:** add `controller` to a fixture's case: its targets, the causes it watches, the settings it may move and their limits, how it applies, and a budget. `check.mjs` holds every reference and runs it round by round in both ways.
 
 Run `check.mjs`. If a case needs code, the engine is missing a generic piece. Add it once, for every case.
 
@@ -230,7 +251,9 @@ Run `check.mjs`. If a case needs code, the engine is missing a generic piece. Ad
 - **Running a probe (build).** One estate run per Run, as the person, keeping what it read by digest. Its cost grows with the probe's window and series, not with views. Typing never runs anything.
 - **Observing again (build).** One estate run, admitted as the person, that runs the case's probes and keeps the series by digest. The cost grows with the window and the number of series, not with the number of views.
 - **Changing (build).** One `plan-gcp-infrastructure` run per plan. One `apply-gcp-infrastructure-plan` run for the approved digest.
-- **`check.mjs`.** About 5 seconds. It computes 36 views and reads, prints, compiles and runs 14 probes and 4 templates.
+- **A controller's view.** 13 KB for one round, 28 KB for six, most of it the chart's day for each round: about 140 ms the first time, 20 ms after. A model's run at the same settings is kept for the life of a load, so rounds and views share it.
+- **A controller's round (build).** A round where everything holds is one estate run per target (2 here). A round that changes something adds one plan and, once approved, one apply (4 here). It keeps at most 627 bytes: about 223 KB for a year of daily rounds. Viewing its rounds admits nothing.
+- **`check.mjs`.** About 5 seconds. It computes 44 views (8 of them the controller's, approved round by round in both ways) and reads, prints, compiles and runs 14 probes and 4 templates.
 
 ## What the build adds
 
@@ -242,6 +265,9 @@ Run `check.mjs`. If a case needs code, the engine is missing a generic piece. Ad
 - **The change runs through the capabilities that already plan and apply `infra/gcp-integration`.** They are `plan-gcp-infrastructure` and `apply-gcp-infrastructure-plan`, with answers under `infrastructure-plan.v1`. The owner approves a plan's digest, and only that saved plan is applied.
   - The fixture's settings include Kubernetes resources (the HPA, a Deployment's requests) and an Apigee bundle.
   - Whether the estate's plan carries the kubernetes provider and a bundle is checked against the capability at the build. If it does not, the change draws what it cannot plan.
+- **A controller runs on a schedule you authorize once.** Each round is planned work, carried out and landed: its declared intent is the controller in the case, its authorization the schedule and each approval, its plan the estate's saved plan by digest, and its landing the next round's read, with what stood outside its reach recorded as a deviation. Each read, plan and apply is an estate run kept by digest; viewing the rounds admits none. A round past its budget, or with a target its moves cannot reach, comes back to you.
+  - The view pages its rounds: the latest page (a week), with holding rounds in a row drawn as one ("held Dec 2 to Dec 9") and the chart drawing the rounds on that page. A view's size is bounded by its page, not by how long the controller has run.
+  - Scaling back down is not designed yet. The fixture's controller only moves toward its limits, so it never gives back capacity when the load falls. A move back needs a margin and a hold time, so that it does not swing between two settings.
 - **The pages become a workspace of the workspace layer.** The path, the p99 breakdown, the change as code and the plan become generic parts for every workspace, and the charts become its series kind.
 - **Contracts are registered before the build.** The catalogue, the methods, a case and the view are registered in `contracts/manifest.json`, and the facts the observation tests measure on the rendered pages are pinned, so a build that draws otherwise is red.
 
@@ -252,4 +278,5 @@ Run `check.mjs`. If a case needs code, the engine is missing a generic piece. Ad
 - **Two filters to confirm.** The load balancer's filter uses `backend_target_name`. The Apigee metrics are beta in Google's list. Both are checked against a real project at the build.
 - **Not run in the design.** Logs, traces and requests can't run here: there are no logs, traces or network to read. Their compiled requests and their code are checked; their results are not.
 - **PromQL is approximate.** It is written by rule from Cloud Monitoring's naming. It is checked against a real project at the build, as the filters are.
+- **Scaling back down.** See what the build adds: a controller that only raises capacity never gives it back.
 - **No Spatial view.** The path is drawn Flat only. A Spatial path (each hop standing, the p99 request walking it) is a next design if wanted.

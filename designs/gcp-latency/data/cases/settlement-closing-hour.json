@@ -566,6 +566,26 @@
     },
     "why": "The three largest spans at 21:00 are the cold start, the queue at the pods and the callout. Seven instances at two vCPU are what the closing load needs, so none starts cold; pods of a whole vCPU at a 60% target leave each under 0.6 of its CPU; an hour's cache keeps misses under one in a hundred, which is what the p99 needs. Connections stay under the ledger's limit."
   },
+  "controller": {
+    "title": "Hold settlement under 800 ms at closing",
+    "about": "Once a day it reads the day just ended with two of this case's probes: the objective, and the ledger's connections, so that fixing one never breaks the other. When one does not hold, every cause below that stands moves one setting one step, within the limits set here, and the change is planned for you to approve. The next day's read says whether it worked.",
+    "every": "1d",
+    "targets": ["p99", "ledger"],
+    "causes": ["cold-starts", "pods-saturated", "callout-tail", "connections", "client-network"],
+    "approve": "each",
+    "moves": {
+      "run-min": { "toward": "up", "step": 2, "most": 10 },
+      "run-boost": { "toward": "up" },
+      "run-cpu": { "toward": "up", "most": 2 },
+      "gke-max": { "toward": "up", "step": 4, "most": 20 },
+      "gke-target": { "toward": "down", "step": 10, "least": 50 },
+      "gke-cpu": { "toward": "up", "most": 1 },
+      "profile-ttl": { "toward": "up", "most": 3600 },
+      "run-pool": { "toward": "down", "step": 2, "least": 4 },
+      "sql-max": { "toward": "up", "step": 50, "most": 200 }
+    },
+    "budget": { "most": 250, "unit": "vCPU-hours a day" }
+  },
   "charts": [
     {
       "id": "p99",

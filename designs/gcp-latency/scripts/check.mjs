@@ -13,6 +13,8 @@
  *   - every export a case names is there with the SHA-256 it names;
  *   - every view: at the case's settings, at its proposal, and with each setting at its least and most (or each option), it holds the view contract,
  *     has no problem, and fills every placeholder; the same settings give the same view, byte for byte;
+ *   - a controller's references: its targets are metric probes with expectations, its causes findings, its moves the model's settings within their
+ *     ranges and of a cause it watches, its budget in the costs' unit; and its views, approved round by round in both ways, hold the view contract;
  *   - the words: every key app.js and the engine look up is declared in data/panel.json, and every key declared is looked up;
  *   - the pages carry no inline script or style of their own.
  */
@@ -162,6 +164,31 @@ for (const [id, c] of Object.entries(D.cases)) {
     if (!C.model.signals[C.model.objective.signal]) found.push(`objective: no signal ${C.model.objective.signal}`);
     for (const [k] of Object.entries(C.proposal?.levers ?? {})) if (!C.model.levers[k]) found.push(`proposal: no setting ${k}`);
   }
+  if (C.controller) {
+    const K = C.controller;
+    if (!C.model) found.push('controller: a controller moves a model\'s settings, and this case has no model');
+    for (const t of K.targets) {
+      const p = C.probes?.[t] ? parse(C.probes[t], D.language, D.catalogue).probe : null;
+      if (!p) found.push(`controller: no probe ${t}`);
+      else if (p.source.kind !== 'metric' || !p.expect?.length) found.push(`controller: target ${t} is not a metric probe with an expectation`);
+    }
+    for (const fid of K.causes) if (!C.findings.some((/** @type {any} */ x) => x.id === fid)) found.push(`controller: no finding ${fid}`);
+    for (const [lid, m] of Object.entries(K.moves)) {
+      const M = /** @type {any} */ (m);
+      const b = C.model?.levers[lid];
+      if (!b) { found.push(`controller: no setting ${lid}`); continue; }
+      const l = D.catalogue.products[C.path.hops[b.hop].product].levers[b.lever];
+      const ends = l.options ? [Math.min(...l.options.map(Number)), Math.max(...l.options.map(Number))] : [l.range.min, l.range.max];
+      if (l.options && l.options.some((/** @type {any} */ o) => typeof o !== 'number')) found.push(`controller: ${lid} takes words, not numbers, so it has no way up or down`);
+      if (l.options && M.step !== undefined) found.push(`controller: ${lid} is a setting of options, which moves one option, not a step`);
+      for (const k of ['least', 'most']) if (M[k] !== undefined && (M[k] < ends[0] || M[k] > ends[1])) found.push(`controller: ${lid}'s ${k} ${M[k]} is outside its range ${ends[0]} to ${ends[1]}`);
+      if (M.least !== undefined && M.most !== undefined && M.least > M.most) found.push(`controller: ${lid}'s least is above its most`);
+      const limit = M.toward === 'up' ? M.most ?? ends[1] : M.least ?? ends[0];
+      if (M.toward === 'up' ? limit < b.value : limit > b.value) found.push(`controller: ${lid} is at ${b.value}, already past its limit ${limit}`);
+      if (!C.findings.some((/** @type {any} */ x) => K.causes.includes(x.id) && (x.levers ?? []).includes(lid))) found.push(`controller: ${lid} is no lever of a cause it watches, so it never moves`);
+    }
+    if (K.budget) for (const x of C.model?.costs ?? []) if (x.unit !== K.budget.unit) found.push(`controller: the cost ${x.label} is in ${x.unit}, not the budget's ${K.budget.unit}`);
+  }
   report(`${id}: every reference`, found);
 }
 
@@ -213,7 +240,8 @@ for (const [id, c] of Object.entries(D.cases)) {
 }
 
 // Every view: at the case's settings, its proposal, and each setting at its ends or options. Each holds the view contract, has no problem, and is the
-// same when asked again.
+// same when asked again of a second load, which computes everything afresh (the engine keeps a model's runs for the life of a load).
+const D2 = load();
 for (const [id, c] of Object.entries(D.cases)) {
   const C = /** @type {any} */ (c);
   /** @type {Record<string, string>[]} */
@@ -230,9 +258,35 @@ for (const [id, c] of Object.entries(D.cases)) {
     const v = viewOf(D, id, s);
     if (!V.view(v)) found.push(...errorsOf(V.view, `${where}: view`));
     for (const p of /** @type {any} */ (v).problems) found.push(`${where}: ${p}`);
-    if (JSON.stringify(v) !== JSON.stringify(viewOf(D, id, s))) found.push(`${where}: a second view is not the same`);
+    if (JSON.stringify(v) !== JSON.stringify(viewOf(D2, id, s))) found.push(`${where}: a second view is not the same`);
   }
   report(`${id}: ${sets.length} views hold the view contract, with no problem, the same each time`, found);
+}
+
+// Every controller, in each way it applies, approved round by round until no round waits: each view holds the view contract, has no problem, and
+// is the same when asked again; every round but the last applied, and the last holds, waits or has nothing left to move.
+for (const [id, c] of Object.entries(D.cases)) {
+  const C = /** @type {any} */ (c);
+  if (!C.controller) continue;
+  /** @type {string[]} */
+  const found = [];
+  let views = 0;
+  for (const mode of ['each', 'within-limits']) {
+    for (let approved = 0; ; approved += 1) {
+      const s = { mode, approved: String(approved) };
+      const v = /** @type {any} */ (viewOf(D, id, s));
+      views += 1;
+      const where = `${mode}, ${approved} approved`;
+      if (!V.view(v)) found.push(...errorsOf(V.view, `${where}: view`));
+      for (const p of v.problems) found.push(`${where}: ${p}`);
+      if (JSON.stringify(v) !== JSON.stringify(viewOf(D2, id, s))) found.push(`${where}: a second view is not the same`);
+      const k = v.controller;
+      if (k.rounds.slice(0, -1).some((/** @type {any} */ r) => r.state !== 'applied')) found.push(`${where}: a round before the last did not apply`);
+      if (k.next === null) break;
+      if (approved > k.rounds.length + 1) { found.push(`${where}: approving does not move the rounds on`); break; }
+    }
+  }
+  report(`${id}: its controller, ${views} views, approved round by round in both ways, hold the view contract`, found);
 }
 
 // The words: every key looked up is declared, every key declared is looked up.

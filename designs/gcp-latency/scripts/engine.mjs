@@ -232,8 +232,22 @@ function iacOf(D, c, now, set) {
   return { files: out, plan: text ? { contractId: 'infrastructure-plan.v1', status: 'PLANNED', workspace: say(D, 'plan.workspace'), planDigest: digest, resource_changes: changes, fixture: true } : null };
 }
 
-/** A fixture's model run at a set of lever values: every signal, the busiest point, and the facts every formula and template may name. @param {any} D @param {any} c @param {Record<string, number | string>} set */
+/** @type {WeakMap<any, Map<string, any>>} */
+const runs = new WeakMap();
+/**
+ * A fixture's model run at a set of lever values: every signal, the busiest point, and the facts every formula and template may name. The model is
+ * pure, so a run at the same values is kept for the life of what load() read, and read, never changed, by whoever asks for it.
+ * @param {any} D @param {any} c @param {Record<string, number | string>} set
+ */
 function run(D, c, set) {
+  if (!runs.has(D)) runs.set(D, new Map());
+  const kept = /** @type {Map<string, any>} */ (runs.get(D));
+  const key = `${c.id}:${JSON.stringify(Object.keys(set).sort().map((k) => [k, String(set[k])]))}`;
+  if (!kept.has(key)) kept.set(key, runOnce(D, c, set));
+  return kept.get(key);
+}
+/** @param {any} D @param {any} c @param {Record<string, number | string>} set */
+function runOnce(D, c, set) {
   const m = c.model;
   /** @type {string[]} */
   const problems = [];
@@ -270,6 +284,184 @@ function run(D, c, set) {
   const spans = m.spans.map((/** @type {any} */ sp) => ({ hop: sp.hop, label: sp.label, cause: sp.cause ?? null, signal: sp.signal ?? null, ms: value(sp) }));
   const costs = (m.costs ?? []).map((/** @type {any} */ x) => { const v = Number(evaluate(x.value, (n) => (facts[n] ? facts[n].value : undefined))); return { label: x.label, unit: x.unit, about: x.about, value: v, text: fmt(v, 0) }; });
   return { S, peak, start, step: load.step, facts, spans, costs, problems };
+}
+
+/** A fixture's findings at a run of its model: each held by its own formula over the run's facts, its verdict and words following. @param {any} D @param {any} c @param {any} R @param {string[]} problems */
+function findingsOf(D, c, R, problems) {
+  return c.findings.map((/** @type {any} */ f) => {
+    const facts = { ...R.facts };
+    for (const [k, x] of Object.entries(f.facts ?? {})) { const v = Number(evaluate(/** @type {any} */ (x).value, (n) => (facts[n] ? facts[n].value : undefined))); facts[k] = { value: v, text: `${fmt(v, /** @type {any} */ (x).digits ?? 0)}${/** @type {any} */ (x).unit ?? ''}` }; }
+    const holds = holdsOf(f.holds, facts, (m) => problems.push(`${f.id}: ${m}`));
+    return { id: f.id, hop: f.hop, verdict: holds ? f.verdict : f.otherwise, holds, title: holds ? f.title : f['title-otherwise'] ?? f.title,
+      claim: fill(holds ? f.claim : f['claim-otherwise'] ?? f.claim, facts, (m) => problems.push(`${f.id}: ${m}`)), holdsRule: f.holds,
+      methods: [f.method], source: f.source ?? null, decision: f.decision ?? null, open: f.open ?? null, levers: f.levers ?? [], charts: f.charts ?? [] };
+  });
+}
+
+/**
+ * A setting's next value one step toward where the controller moves it, inside the catalogue's range and the controller's own limits; null when it
+ * is at its limit. A setting of options steps to the next option; a ranged one by its step.
+ * @param {any} lever the catalogue's lever @param {{ toward: 'up' | 'down', step?: number, least?: number, most?: number }} move @param {number} v
+ */
+function stepOf(lever, move, v) {
+  const up = move.toward === 'up';
+  const lo = Math.max(lever.range?.min ?? -Infinity, move.least ?? -Infinity), hi = Math.min(lever.range?.max ?? Infinity, move.most ?? Infinity);
+  let next;
+  if (lever.options) {
+    const opts = /** @type {number[]} */ ([...lever.options]).sort((a, b) => a - b);
+    next = up ? opts.find((o) => o > v) : [...opts].reverse().find((o) => o < v);
+    if (next === undefined) return null;
+  } else next = v + (up ? 1 : -1) * (move.step ?? lever.range.step);
+  next = Math.min(hi, Math.max(lo, next));
+  return (up ? next > v : next < v) ? next : null;
+}
+
+/**
+ * A fixture's controller (the case's `controller`), run round by round from the case's settings. Each round reads its target probes at the
+ * settings then in force. When one does not hold, each cause it watches that stands (a finding that holds) moves the first of its settings the
+ * controller may move, one step, within its limits; the round plans that change, and the change is applied when it is approved, or, when the
+ * controller applies within its limits, at once unless it passes the budget. Rounds go on until every target holds, nothing left can move, or a
+ * round waits for a person. Every move goes one way toward a limit, so the rounds end.
+ * @param {any} D @param {any} c @param {Record<string, string>} query `approved` (how many plans the person approved) and `mode`
+ * @param {string[]} problems
+ */
+export function controlOf(D, c, query, problems) {
+  const k = c.controller;
+  if (!k) return null;
+  const L = D.language;
+  const mode = query.mode === 'each' || query.mode === 'within-limits' ? query.mode : k.approve;
+  const approved = Math.max(0, Math.floor(Number(query.approved ?? 0)) || 0);
+  const every = (() => { const m = /^(\d+)(s|m|h|d)$/.exec(k.every); return m ? Number(m[1]) * L.durations[m[2]] : 86400; })();
+  const start = Object.fromEntries(Object.entries(c.model.levers).map(([id, b]) => [id, /** @type {any} */ (b).value]));
+  const words = (/** @type {string} */ id, /** @type {number | string} */ v) => { const { lever } = leverOf(D, c, id); return `${leverWords(D, lever, v)}${lever.unit && lever.iac.format !== 'bool' ? ` ${lever.unit}` : ''}`; };
+  const spendOf = (/** @type {any} */ R) => R.costs.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.value, 0);
+  /** A target probe read at a set of settings: whether its expectations hold, each with its value, and the series it read. */
+  const readOf = (/** @type {string} */ id, /** @type {Record<string, number | string>} */ set) => {
+    const r = runProbe(D, c.id, c.probes[id], true, Object.fromEntries(Object.entries(set).map(([x, v]) => [x, String(v)])));
+    const res = r.result;
+    if (res?.state !== 'ran') { problems.push(`controller: target ${id} did not run (${res?.state ?? 'no probe'})`); return { probe: id, title: r.probe?.title ?? id, holds: false, expects: [], series: null }; }
+    return { probe: id, title: r.probe.title, holds: res.expects.length > 0 && res.expects.every((/** @type {any} */ e) => e.holds), expects: res.expects.map((/** @type {any} */ e) => ({ expect: e.expect, value: e.value, holds: e.holds })), series: res.series[0] };
+  };
+  /** @type {any[]} */
+  const rounds = [];
+  let set = { ...start }, asked = 0;
+  for (let n = 1; ; n += 1) {
+    const at = new Date(Date.parse(c.asOf) + (n - 1) * every * 1000).toISOString();
+    const reads = k.targets.map((/** @type {string} */ id) => readOf(id, set));
+    const R = run(D, c, set);
+    problems.push(...R.problems);
+    const findings = findingsOf(D, c, R, problems);
+    const base = { n, at, when: moment(at), reads: reads.map(({ series, ...x }) => x), spend: spendOf(R) };
+    const line = reads[0].series;
+    if (reads.every((r) => r.holds)) { rounds.push({ ...base, line, state: 'holds', causes: [], changes: [], spent: [], outside: [], plan: null, spendAfter: null, overBudget: false, by: null }); break; }
+    // Each cause that stands moves the first of its settings the controller may move and that is not at its limit; a setting another cause moved
+    // this round is that cause's move too.
+    /** @type {any[]} */
+    const changes = [];
+    const causes = [], spent = [], outside = [];
+    const next = { ...set };
+    for (const fid of k.causes) {
+      const f = findings.find((/** @type {any} */ x) => x.id === fid);
+      if (!f?.holds) continue;
+      causes.push({ finding: f.id, title: f.title, hop: f.hop });
+      const mine = f.levers.filter((/** @type {string} */ l) => k.moves[l]);
+      if (!mine.length) { outside.push({ finding: f.id, title: f.title, hop: f.hop }); continue; }
+      const shared = mine.find((/** @type {string} */ l) => changes.some((x) => x.lever === l));
+      if (shared) { changes.find((x) => x.lever === shared).causes.push({ finding: f.id, title: f.title }); continue; }
+      const l = mine.find((/** @type {string} */ x) => stepOf(leverOf(D, c, x).lever, k.moves[x], Number(next[x])) !== null);
+      if (!l) { spent.push({ finding: f.id, title: f.title, hop: f.hop }); continue; }
+      const { lever, b } = leverOf(D, c, l);
+      const to = /** @type {number} */ (stepOf(lever, k.moves[l], Number(next[l])));
+      next[l] = to;
+      changes.push({ lever: l, label: lever.label, glyph: lever.glyph, hop: b.hop, toward: k.moves[l].toward, from: set[l], to, fromText: words(l, set[l]), toText: words(l, to), causes: [{ finding: f.id, title: f.title }] });
+    }
+    if (!changes.length) { rounds.push({ ...base, line, state: 'stuck', causes, changes, spent, outside, plan: null, spendAfter: null, overBudget: false, by: null }); break; }
+    const after = run(D, c, next);
+    const spendAfter = spendOf(after);
+    // Past the budget is a change that raises the spend beyond it; a change that spends no more is not.
+    const overBudget = Boolean(k.budget) && spendAfter > k.budget.most && spendAfter > base.spend;
+    const iac = iacOf(D, c, set, next);
+    const needs = mode === 'each' || overBudget;
+    if (needs) asked += 1;
+    const ok = !needs || asked <= approved;
+    rounds.push({ ...base, line, state: ok ? 'applied' : 'waiting', causes, changes, spent, outside, overBudget, by: needs ? 'person' : 'controller', spendAfter, next,
+      plan: { digest: /** @type {any} */ (iac.plan).planDigest, resources: /** @type {any} */ (iac.plan).resource_changes.map((/** @type {any} */ r) => r.address), files: iac.files } });
+    if (!ok) break;
+    set = next;
+  }
+  return { mode, approved, rounds, start, set };
+}
+
+/**
+ * What a page draws of a fixture's controller: its declaration in words, its rounds as they ran, a chart of its first target on each round's day,
+ * and what a round costs: the estate runs it admits and the bytes it keeps. A round keeps the plan by its digest and each read by its probe, never
+ * the plan's document or the series read (AGENTS.md rule 13). Null when the case declares no controller.
+ * @param {any} D @param {any} c @param {Record<string, string>} query @param {string[]} problems @param {any[]} probes the view's probes
+ */
+function controllerView(D, c, query, problems, probes) {
+  const k = c.controller;
+  if (!k) return null;
+  const K = /** @type {any} */ (controlOf(D, c, query, problems));
+  const last = K.rounds.at(-1);
+  const hopName = (/** @type {string} */ h) => c.path.hops[h].name;
+  const words = (/** @type {string} */ id, /** @type {number | string} */ v) => { const { lever } = leverOf(D, c, id); return `${leverWords(D, lever, v)}${lever.unit && lever.iac.format !== 'bool' ? ` ${lever.unit}` : ''}`; };
+  const unit = k.budget?.unit ?? '';
+  const spendText = (/** @type {number} */ v) => say(D, 'control.spend', { v: fmt(v), unit });
+  const startFindings = findingsOf(D, c, run(D, c, K.start), problems);
+  const Rnow = run(D, c, K.set);
+  const nowFindings = findingsOf(D, c, Rnow, problems);
+  /** The round as it is kept: its reads by probe, its changes by setting, its plan by digest. */
+  const kept = (/** @type {any} */ r) => ({ n: r.n, at: r.at, state: r.state, by: r.by, reads: r.reads.map((/** @type {any} */ x) => ({ probe: x.probe, holds: x.holds, values: x.expects.map((/** @type {any} */ e) => e.value) })),
+    changes: r.changes.map((/** @type {any} */ x) => ({ lever: x.lever, from: x.from, to: x.to, causes: x.causes.map((/** @type {any} */ y) => y.finding) })), plan: r.plan ? { digest: r.plan.digest, resources: r.plan.resources } : null });
+  const bytes = (/** @type {any} */ r) => Buffer.byteLength(JSON.stringify(kept(r)));
+  const runsOf = (/** @type {any} */ r) => k.targets.length + (r.plan ? 1 : 0) + (r.state === 'applied' ? 1 : 0);
+  const rounds = K.rounds.map((/** @type {any} */ r) => ({
+    n: r.n, at: r.at, when: r.when, state: r.state, by: r.by, overBudget: r.overBudget,
+    reads: r.reads.map((/** @type {any} */ x) => ({ ...x, title: probes.find((p) => p.id === x.probe)?.title ?? x.title })),
+    causes: r.causes.map((/** @type {any} */ x) => ({ ...x, hopName: hopName(x.hop) })),
+    changes: r.changes.map((/** @type {any} */ x) => ({ lever: x.lever, label: x.label, glyph: x.glyph, hop: x.hop, hopName: hopName(x.hop), toward: x.toward, fromText: x.fromText, toText: x.toText, causes: x.causes })),
+    spent: r.spent.map((/** @type {any} */ x) => ({ ...x, hopName: hopName(x.hop) })), outside: r.outside.map((/** @type {any} */ x) => ({ ...x, hopName: hopName(x.hop) })),
+    spend: spendText(r.spend), spendAfter: r.spendAfter === null ? null : spendText(r.spendAfter),
+    plan: r.plan ? { digest: r.plan.digest, resources: r.plan.resources, files: r.plan.files } : null,
+    settings: r.next ? Object.entries(r.next).filter(([id, v]) => String(K.start[id]) !== String(v)).map(([id, v]) => `${encodeURIComponent(id)}=${encodeURIComponent(String(v))}`).join('&') : null,
+    cost: { runs: runsOf(r), bytes: bytes(r), text: say(D, 'control.round.cost', { runs: runsOf(r), bytes: fmt(bytes(r)) }) },
+  }));
+  const tone = (/** @type {number} */ i) => (i === 0 ? 'bad' : i < K.rounds.length - 1 ? 'info' : last.state === 'holds' ? 'good' : 'warn');
+  const first = K.rounds[0].line;
+  const chart = { id: 'controller', title: say(D, 'control.chart', { probe: rounds[0].reads[0].title }), hop: null, unit: first?.unit ?? '', metric: null, probe: k.targets[0], reads: null,
+    lines: K.rounds.map((/** @type {any} */ r, /** @type {number} */ i) => ({ label: say(D, 'control.round.label', { n: r.n }), tone: tone(i), values: r.line?.values ?? [] })),
+    after: null, second: null, marks: [], threshold: c.model.objective ? { value: c.model.objective.ms, label: c.model.objective.label } : null };
+  const most = Math.max(...rounds.map((/** @type {any} */ r) => r.cost.bytes));
+  const year = most * 365;
+  return {
+    title: k.title, about: k.about, every: k.every, mode: K.mode, approved: K.approved, outcome: last.state,
+    cadence: say(D, 'control.cadence', { every: k.every, at: moment(c.asOf).replace(/^\w+ \d+, /, '') }),
+    targets: k.targets.map((/** @type {string} */ id) => { const p = probes.find((x) => x.id === id); return { probe: id, title: p?.title ?? id, kind: p?.kind ?? null, read: last.reads.find((/** @type {any} */ x) => x.probe === id) ?? null }; }),
+    causes: k.causes.map((/** @type {string} */ fid) => {
+      const f = c.findings.find((/** @type {any} */ x) => x.id === fid);
+      const was = startFindings.find((/** @type {any} */ x) => x.id === fid), now = nowFindings.find((/** @type {any} */ x) => x.id === fid);
+      return { finding: fid, title: f.title, hop: f.hop, hopName: hopName(f.hop), stood: was.holds, stands: now.holds, levers: (f.levers ?? []).filter((/** @type {string} */ l) => k.moves[l]) };
+    }),
+    moves: Object.entries(k.moves).map(([id, m]) => {
+      const { lever, b } = leverOf(D, c, id);
+      const mv = /** @type {any} */ (m);
+      const lo = Math.max(lever.range?.min ?? -Infinity, mv.least ?? -Infinity), hi = Math.min(lever.range?.max ?? Infinity, mv.most ?? Infinity);
+      const ends = lever.options ? [Math.min(...lever.options), Math.max(...lever.options)] : [lever.range.min, lever.range.max];
+      return { lever: id, label: lever.label, about: lever.about, glyph: lever.glyph, hop: b.hop, hopName: hopName(b.hop), toward: mv.toward,
+        // An on-off setting is turned one way once; a setting of options moves one option; a ranged one by its step, each to its limit.
+        step: lever.iac.format === 'bool' ? say(D, 'control.move.switch', { v: words(id, mv.toward === 'up' ? 1 : 0) }) : lever.options ? say(D, 'control.move.option') : say(D, 'control.move.step', { step: words(id, mv.step ?? lever.range.step) }),
+        limit: lever.iac.format === 'bool' ? '' : say(D, mv.toward === 'up' ? 'control.move.most' : 'control.move.least', { v: words(id, mv.toward === 'up' ? Math.min(hi, ends[1]) : Math.max(lo, ends[0])) }),
+        from: words(id, K.start[id]), to: words(id, K.set[id]), moved: String(K.start[id]) !== String(K.set[id]),
+        span: { lo: ends[0], hi: ends[1], from: Number(K.start[id]), to: Number(K.set[id]), limit: mv.toward === 'up' ? Math.min(hi, ends[1]) : Math.max(lo, ends[0]) } };
+    }),
+    budget: k.budget ? { most: k.budget.most, unit, text: spendText(k.budget.most), from: spendText(K.rounds[0].spend), to: spendText(Rnow.costs.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.value, 0)) } : null,
+    rounds, chart,
+    next: last.state === 'waiting' ? K.approved + 1 : null,
+    cost: { reads: k.targets.length, hold: say(D, 'control.cost.hold', { runs: k.targets.length }), change: say(D, 'control.cost.change', { runs: k.targets.length + 2 }),
+      kept: say(D, 'control.cost.kept', { bytes: fmt(most), year: fmt(year / 1024, 0) }) },
+    code: JSON.stringify(k, null, 2),
+    tool: `node designs/gcp-latency/scripts/run-controller.mjs ${c.id}`,
+  };
 }
 
 /**
@@ -530,7 +722,7 @@ export function viewOf(D, id, query = {}) {
     const probes = Object.entries(c.probes).map(([k, t]) => probeView(D, c, k, /** @type {string} */ (t)));
     const axis = { kind: 'time', at: axisAt, labels: axisAt.map((iso) => moment(iso)) };
     return { ...base, problems, axis, observed: { by: c.observed.by, exports }, probes, path: { columns: c.path.columns, hops, edges }, waterfall: null, findings, charts,
-      levers: [], proposal: null, iac: null, costs: [], verify: c.verify, tool: 'node designs/gcp-latency/scripts/gcp-api-traffic.mjs ' + Object.values(c.observed.exports).map((/** @type {any} */ x) => `"${x.file}"`).join(' ') };
+      levers: [], proposal: null, iac: null, costs: [], verify: c.verify, controller: null, tool: 'node designs/gcp-latency/scripts/gcp-api-traffic.mjs ' + Object.values(c.observed.exports).map((/** @type {any} */ x) => `"${x.file}"`).join(' ') };
   }
 
   // A fixture: the model now, and at the levers the address sets.
@@ -548,15 +740,7 @@ export function viewOf(D, id, query = {}) {
   const changed = Object.keys(now).some((k) => String(now[k]) !== String(set[k]));
   const A = run(D, c, now), B = changed ? run(D, c, set) : A;
   problems.push(...A.problems, ...(changed ? B.problems : []));
-  const findingsAt = (/** @type {any} */ R) => c.findings.map((/** @type {any} */ f) => {
-    const facts = { ...R.facts };
-    for (const [k, x] of Object.entries(f.facts ?? {})) { const v = Number(evaluate(/** @type {any} */ (x).value, (n) => (facts[n] ? facts[n].value : undefined))); facts[k] = { value: v, text: `${fmt(v, /** @type {any} */ (x).digits ?? 0)}${/** @type {any} */ (x).unit ?? ''}` }; }
-    const holds = holdsOf(f.holds, facts, (m) => problems.push(`${f.id}: ${m}`));
-    return { id: f.id, hop: f.hop, verdict: holds ? f.verdict : f.otherwise, holds, title: holds ? f.title : f['title-otherwise'] ?? f.title,
-      claim: fill(holds ? f.claim : f['claim-otherwise'] ?? f.claim, facts, (m) => problems.push(`${f.id}: ${m}`)), holdsRule: f.holds,
-      methods: [f.method], source: f.source ?? null, decision: f.decision ?? null, open: f.open ?? null, levers: f.levers ?? [], charts: f.charts ?? [] };
-  });
-  const fA = findingsAt(A), fB = changed ? findingsAt(B) : fA;
+  const fA = findingsOf(D, c, A, problems), fB = changed ? findingsOf(D, c, B, problems) : fA;
   const findings = fB.map((/** @type {any} */ f, /** @type {number} */ i) => ({ ...f, was: changed && fA[i].verdict !== f.verdict ? { verdict: fA[i].verdict, title: fA[i].title } : null }));
   const x = A.S[Object.keys(c.model.signals)[0]].series.map((/** @type {number} */ _, /** @type {number} */ i) => ({ at: clockOf(A.start + i * A.step), label: clockOf(A.start + i * A.step) }));
   const lineOf = (/** @type {any} */ R, /** @type {any} */ l) => ({ label: l.label, tone: l.tone, values: R.S[l.from.signal]?.series ?? [] });
@@ -593,6 +777,7 @@ export function viewOf(D, id, query = {}) {
   return { ...base, problems, axis, observed: null, probes, path: { columns: c.path.columns, hops, edges }, changed,
     waterfall: { at: x[A.peak].label, objective: c.model.objective, now: wA, set: changed ? wB : null },
     findings, charts, levers, proposal: c.proposal ? { ...c.proposal, query: proposalQuery } : null, iac, costs, verify: c.verify,
+    controller: controllerView(D, c, query, problems, probes),
     set: Object.fromEntries(Object.keys(now).filter((k) => String(now[k]) !== String(set[k])).map((k) => [k, set[k]])),
     tool: `node designs/gcp-latency/scripts/investigate.mjs ${c.id}` };
 }
@@ -604,6 +789,6 @@ export function casesOf(D) {
     /** @type {Record<string, number>} */
     const tally = {};
     for (const f of v.findings) tally[f.verdict] = (tally[f.verdict] ?? 0) + 1;
-    return { id, title: v.title, service: v.service, project: v.project, basis: v.basis, basisWords: v.basisWords, symptom: v.symptom, tally, problems: v.problems.length };
+    return { id, title: v.title, service: v.service, project: v.project, basis: v.basis, basisWords: v.basisWords, symptom: v.symptom, tally, problems: v.problems.length, controller: Boolean(D.cases[id].controller) };
   });
 }

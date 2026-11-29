@@ -760,6 +760,112 @@
         "description": "A probe in the probe language, in its canonical text (check.mjs holds that it prints back the same)."
       },
       "description": "The case's probes, by id. Every query the case makes is one: an export names the probe that made it, a chart and a verification the probe that reads them."
+    },
+    "controller": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "about",
+        "every",
+        "targets",
+        "causes",
+        "approve",
+        "moves"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/words"
+        },
+        "about": {
+          "$ref": "#/$defs/words"
+        },
+        "every": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(m|h|d)$",
+          "description": "How often a round runs, in the probe language's durations."
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Probes of this case, each with an expectation, read every round. A round holds when all their expectations hold."
+        },
+        "causes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "Findings of this case, in the order they move. When a target does not hold, each that holds moves the first of its levers named under moves that is not at its limit."
+        },
+        "approve": {
+          "enum": [
+            "each",
+            "within-limits"
+          ],
+          "description": "each: every plan waits for a person. within-limits: a plan inside the moves' limits and the budget is applied at once."
+        },
+        "moves": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/id"
+          },
+          "description": "The levers of this case's model it may move: which way, by how much, and how far.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "toward"
+            ],
+            "properties": {
+              "toward": {
+                "enum": [
+                  "up",
+                  "down"
+                ]
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "A ranged lever's step; its catalogue step when absent. A lever of options moves one option."
+              },
+              "least": {
+                "type": "number"
+              },
+              "most": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "most",
+            "unit"
+          ],
+          "properties": {
+            "most": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The unit every cost of the model is in."
+            }
+          },
+          "description": "The model's costs added up: a change that would raise them past most waits for a person."
+        }
+      },
+      "description": "A fixture's controller: once every period it reads its target probes, and when one does not hold each cause that stands moves one lever one step within its limits; the change is planned and approved, or applied within limits. Every move goes one way toward a limit, so its rounds end."
     }
   },
   "allOf": [

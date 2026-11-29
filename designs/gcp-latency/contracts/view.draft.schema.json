@@ -28,7 +28,8 @@
     "costs",
     "verify",
     "tool",
-    "asOf"
+    "asOf",
+    "controller"
   ],
   "$defs": {
     "id": {
@@ -241,6 +242,751 @@
         },
         "warnings": {
           "type": "array"
+        }
+      }
+    },
+    "chart": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "hop",
+        "unit",
+        "metric",
+        "probe",
+        "lines",
+        "marks",
+        "threshold",
+        "second"
+      ],
+      "properties": {
+        "lines": {
+          "$ref": "#/$defs/lines"
+        },
+        "after": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/lines"
+            }
+          ]
+        },
+        "reads": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/probe"
+            }
+          ]
+        },
+        "marks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "index",
+              "label"
+            ]
+          }
+        },
+        "threshold": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "second": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "probe": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "probe",
+        "title",
+        "holds",
+        "expects"
+      ],
+      "properties": {
+        "probe": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string"
+        },
+        "holds": {
+          "type": "boolean"
+        },
+        "expects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expect",
+              "value",
+              "holds"
+            ],
+            "properties": {
+              "expect": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              },
+              "holds": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "round": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "n",
+        "at",
+        "when",
+        "state",
+        "by",
+        "overBudget",
+        "reads",
+        "causes",
+        "changes",
+        "spent",
+        "outside",
+        "spend",
+        "spendAfter",
+        "plan",
+        "settings",
+        "cost"
+      ],
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+        },
+        "when": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "holds",
+            "applied",
+            "waiting",
+            "stuck"
+          ]
+        },
+        "by": {
+          "enum": [
+            "person",
+            "controller",
+            null
+          ]
+        },
+        "overBudget": {
+          "type": "boolean"
+        },
+        "reads": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/read"
+          }
+        },
+        "causes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finding",
+              "title",
+              "hop",
+              "hopName"
+            ],
+            "properties": {
+              "finding": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "hopName": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lever",
+              "label",
+              "glyph",
+              "hop",
+              "hopName",
+              "toward",
+              "fromText",
+              "toText",
+              "causes"
+            ],
+            "properties": {
+              "lever": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string"
+              },
+              "glyph": {
+                "type": "string"
+              },
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "hopName": {
+                "type": "string"
+              },
+              "toward": {
+                "enum": [
+                  "up",
+                  "down"
+                ]
+              },
+              "fromText": {
+                "type": "string"
+              },
+              "toText": {
+                "type": "string"
+              },
+              "causes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "finding",
+                    "title"
+                  ],
+                  "properties": {
+                    "finding": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "spent": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finding",
+              "title",
+              "hop",
+              "hopName"
+            ],
+            "properties": {
+              "finding": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "hopName": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "outside": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finding",
+              "title",
+              "hop",
+              "hopName"
+            ],
+            "properties": {
+              "finding": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "hopName": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "spend": {
+          "type": "string"
+        },
+        "spendAfter": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plan": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "digest",
+                "resources",
+                "files"
+              ],
+              "properties": {
+                "digest": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "resources": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "files": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "file",
+                      "tool",
+                      "lines"
+                    ],
+                    "properties": {
+                      "file": {
+                        "type": "string"
+                      },
+                      "tool": {
+                        "enum": [
+                          "opentofu",
+                          "apigee-bundle"
+                        ]
+                      },
+                      "lines": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "kind",
+                            "text"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "enum": [
+                                "same",
+                                "del",
+                                "add"
+                              ]
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "settings": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runs",
+            "bytes",
+            "text"
+          ],
+          "properties": {
+            "runs": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "text": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "controller": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "about",
+        "every",
+        "mode",
+        "approved",
+        "outcome",
+        "cadence",
+        "targets",
+        "causes",
+        "moves",
+        "budget",
+        "rounds",
+        "chart",
+        "next",
+        "cost",
+        "code",
+        "tool"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "about": {
+          "type": "string"
+        },
+        "every": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "each",
+            "within-limits"
+          ]
+        },
+        "approved": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outcome": {
+          "enum": [
+            "holds",
+            "waiting",
+            "stuck"
+          ]
+        },
+        "cadence": {
+          "type": "string"
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "probe",
+              "title",
+              "kind",
+              "read"
+            ],
+            "properties": {
+              "probe": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "read": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/$defs/read"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "causes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finding",
+              "title",
+              "hop",
+              "hopName",
+              "stood",
+              "stands",
+              "levers"
+            ],
+            "properties": {
+              "finding": {
+                "$ref": "#/$defs/id"
+              },
+              "title": {
+                "type": "string"
+              },
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "hopName": {
+                "type": "string"
+              },
+              "stood": {
+                "type": "boolean"
+              },
+              "stands": {
+                "type": "boolean"
+              },
+              "levers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        },
+        "moves": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lever",
+              "label",
+              "about",
+              "glyph",
+              "hop",
+              "hopName",
+              "toward",
+              "step",
+              "limit",
+              "from",
+              "to",
+              "moved",
+              "span"
+            ],
+            "properties": {
+              "lever": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string"
+              },
+              "about": {
+                "type": "string"
+              },
+              "glyph": {
+                "type": "string"
+              },
+              "hop": {
+                "$ref": "#/$defs/id"
+              },
+              "hopName": {
+                "type": "string"
+              },
+              "toward": {
+                "enum": [
+                  "up",
+                  "down"
+                ]
+              },
+              "step": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "string"
+              },
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              },
+              "moved": {
+                "type": "boolean"
+              },
+              "span": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "lo",
+                  "hi",
+                  "from",
+                  "to",
+                  "limit"
+                ],
+                "properties": {
+                  "lo": {
+                    "type": "number"
+                  },
+                  "hi": {
+                    "type": "number"
+                  },
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  },
+                  "limit": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "budget": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "most",
+                "unit",
+                "text",
+                "from",
+                "to"
+              ],
+              "properties": {
+                "most": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              }
+            }
+          ]
+        },
+        "rounds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/round"
+          }
+        },
+        "chart": {
+          "$ref": "#/$defs/chart"
+        },
+        "next": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "The approvals to ask for to approve the round that waits; null when none waits."
+        },
+        "cost": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reads",
+            "hold",
+            "change",
+            "kept"
+          ],
+          "properties": {
+            "reads": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "hold": {
+              "type": "string"
+            },
+            "change": {
+              "type": "string"
+            },
+            "kept": {
+              "type": "string"
+            }
+          }
+        },
+        "code": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
         }
       }
     }
@@ -538,73 +1284,7 @@
     "charts": {
       "type": "array",
       "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "title",
-          "hop",
-          "unit",
-          "metric",
-          "probe",
-          "lines",
-          "marks",
-          "threshold",
-          "second"
-        ],
-        "properties": {
-          "lines": {
-            "$ref": "#/$defs/lines"
-          },
-          "after": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/$defs/lines"
-              }
-            ]
-          },
-          "reads": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/$defs/probe"
-              }
-            ]
-          },
-          "marks": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "required": [
-                "at",
-                "index",
-                "label"
-              ]
-            }
-          },
-          "threshold": {
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "second": {
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "probe": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        }
+        "$ref": "#/$defs/chart"
       }
     },
     "levers": {
@@ -678,6 +1358,17 @@
     },
     "asOf": {
       "type": "string"
+    },
+    "controller": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/controller"
+        }
+      ],
+      "description": "The case's controller, run from the case's settings with the approvals the address gives (approved, mode); null when the case declares none."
     }
   }
 }

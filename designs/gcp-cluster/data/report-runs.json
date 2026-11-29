@@ -1,0 +1,14 @@
+{
+  "$schema": "../contracts/report-runs.draft.schema.json",
+  "$comment": "The retained runs that generated an executive financial report, named by id only: each is read where it is retained (its output through the SideFX API, its run account in the site's store), never copied. Found 2026-11-29 in the site's run accounts (content/run-accounts) and the composition lifecycle's record (docs/composition-lifecycle.md 2.8, 2.9).",
+  "capabilityId": "generate-executive-financial-report",
+  "runs": [
+    { "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6", "found": "run-accounts" },
+    { "runId": "7955274c-2678-a7ed-7bff-ba223d0e9344", "found": "run-accounts" },
+    { "runId": "519e707b-30de-51ab-71c1-597184021f3c", "found": "run-accounts" },
+    { "runId": "f47b064d-9bca-6df5-da07-606b130ac75b", "found": "run-accounts" },
+    { "runId": "34193871-4572-f179-b63c-a192a3714ebc", "found": "run-accounts" },
+    { "runId": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1", "found": "run-accounts" },
+    { "runId": "4c7a4a4b-f666-0d7c-db86-60ce14fca3b7", "found": "composition-lifecycle" }
+  ]
+}
