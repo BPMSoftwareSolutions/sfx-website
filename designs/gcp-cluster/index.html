@@ -64,8 +64,46 @@
   .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
   .small { font-size: 12.5px; color: var(--muted); }
+  a { color: var(--accent); }
+  .card b + span { display: block; }
+  .table-scroll, .diagram-scroll { max-width: 100%; overflow-x: auto; }
+  .diagram-scroll svg { min-width: 980px; }
+  .table-scroll:focus-visible, .diagram-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .scroll-hint { display: none; }
+  .fork { text-align: center; padding: clamp(12px, 3vw, 32px); }
+  .fork-body { max-width: 640px; margin-inline: auto; }
+  .flow-node { padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; line-height: 1.4; }
+  .flow-node strong, .flow-node span { display: block; }
+  .flow-node span { margin-top: 4px; font-size: 13px; color: var(--muted); }
+  .flow-end { max-width: 26em; margin-inline: auto; }
+  .branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
+  .branches .flow-node { border-top: 3px solid var(--gcp); }
+  .branches code { overflow-wrap: anywhere; }
+  .fork-lines, .join-lines { height: 28px; position: relative; color: var(--gcp); }
+  .fork-lines::before, .join-lines::before { content: ""; position: absolute; left: 50%; top: 0; height: 50%; border-left: 2px solid; }
+  .fork-lines::after, .join-lines::after { content: ""; position: absolute; top: 50%; bottom: 0; left: calc(25% - 3px); right: calc(25% - 3px); border: 2px solid; border-bottom: 0; }
+  .join-lines { transform: rotate(180deg); }
+  .fork figcaption { max-width: 66ch; margin: 14px auto 0; }
+  @media (max-width: 1054px) {
+    .scroll-hint { display: block; margin: 0 0 6px; }
+  }
+  @media (max-width: 900px) {
+    main { padding: 20px 16px 48px; overflow-wrap: anywhere; }
+    .two, .grid3 { grid-template-columns: minmax(0, 1fr); }
+    .bar span { display: none; }
+    .table-scroll table { min-width: 54rem; }
+    .table-scroll :is(td, th):first-child { position: sticky; left: 0; background: var(--bg); border-right: 1px solid var(--line); }
+    .table-scroll thead th:first-child { background: var(--panel); z-index: 1; }
+    .row-cards, .row-cards tbody, .row-cards tr, .row-cards td { display: block; }
+    .row-cards thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    .row-cards tr { padding: 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 8px; }
+    .row-cards td { padding: 0; border: 0; }
+    .row-cards td:first-child { font-weight: 600; }
+    .row-cards td[data-label] { margin-top: 8px; }
+    .row-cards td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .tag { white-space: normal; }
+  }
 </style>
 </head>
 <body>
@@ -73,7 +111,7 @@
 
 <header>
   <h1>SideFX from Azure to GCP: the executive financial report first</h1>
-  <p class="sub">The architecture today, the architecture on GCP, and what the evidence of past report runs says. Research draft, 2026-11-29. Nothing here is decided until you say so.</p>
+  <p class="sub">Migration research · 29 November 2026. Cluster sizing and the submission-to-delivery latency SLO are open pending measurements under load.</p>
 </header>
 
 <nav class="toc">
@@ -100,18 +138,18 @@
   <p>SideFX's own architecture (Scenario-Driven Architecture, SDA) already names its layers and says where Kubernetes fits. This document uses its terms on one side and Kubernetes' terms on the other.</p>
   <blockquote>“Business architecture and infrastructure architecture meet without merging. Kubernetes is authoritative for the desired and observed physical state of admitted provider deployments. It is not authoritative for capabilities, obligations, outcomes, or promised experiences. SDA is authoritative for meaning and proof. It does not replace Kubernetes scheduling, health, networking, scaling, or resource lifecycle.”<cite>scenario-driven-architecture, docs/enterprise-capability-operating-system.md</cite></blockquote>
 
-  <table>
+  <table class="row-cards">
     <thead><tr><th>SideFX layer</th><th>What it owns</th><th>The Kubernetes counterpart</th><th>Today <span class="tag azure">Azure</span></th><th>Future <span class="tag gcp">GCP</span></th></tr></thead>
     <tbody>
-      <tr><td><b>Semantic control plane</b> (the estate)</td><td>What a capability means: declarations, contracts, authoring</td><td>None. etcd keeps the cluster's desired <i>physical</i> state only, never a capability's meaning</td><td>Azure SQL <code>sidefx</code> (Standard S3, 100 DTU, East US): more than 800 declarations, the estate's compiler and writer</td><td>Cloud SQL <span class="tag open">engine open</span></td></tr>
-      <tr><td><b>Admission</b></td><td>Who may start a run, with what input; idempotency</td><td>kube-apiserver and its admission control, which admit <i>Pods</i>, never runs</td><td><code>sfx-api</code>: <code>POST /sfx/v1/runs</code> with an Idempotency-Key, on App Service</td><td><code>sfx-api</code> on GKE or Cloud Run behind a Google load balancer <span class="tag open">open</span></td></tr>
-      <tr><td><b>Orchestration and dispatch</b></td><td>The order of a capability's steps, and its calls to other capabilities</td><td>Controllers keep the declared count of Pods; kube-scheduler picks a node for each Pod. Neither knows a scenario's steps</td><td>Inside the kernel: the report's 18 operations in declared order, 6 of them dispatches to other capabilities</td><td>The kernel still orders the steps; a dispatch can land in another pod</td></tr>
-      <tr><td><b>Scenario Kernel attempt</b></td><td>One capability invocation, executed atomically</td><td>A Pod: containers run together on one node by the kubelet and the container runtime</td><td>The installed C# kernel, resident in the API host process</td><td>Kernel pods. One attempt stays inside one pod (SDA: “Keep the Scenario Kernel atomic”)</td></tr>
-      <tr><td><b>Providers</b></td><td>The bounded mechanics a step calls</td><td>Deployments and Services for long-running providers, Jobs for bounded work</td><td>The report's steps are T-SQL procedures run <i>inside</i> the estate database (<code>analysis.finance_executive_report_*</code>); <code>scrape-web-page</code> (Yahoo chart); the model, <code>deepseek-flash</code> (external)</td><td>Provider pods per kind of work; calls to the model and to Yahoo leave the cluster</td></tr>
-      <tr><td><b>Capacity</b></td><td>Where work physically runs</td><td>A Node: a VM with <i>capacity</i> and <i>allocatable</i>. The scheduler places a Pod only where the sum of requests fits. Node pools group like nodes</td><td>One App Service plan, P0v3 (1 vCPU, 4 GB), <b>one worker</b>, East US 2, shared by five apps: the production website, two staging sites, <code>sfx-api-test</code> and a lab API</td><td>GKE node pools sized for each kind of work; the cluster autoscaler adds nodes when Pods are pending</td></tr>
-      <tr><td><b>Health</b></td><td>Whether a machine may receive work</td><td>Node heartbeats: status updates and one Lease per node in <code>kube-node-lease</code>. The node controller marks an unreachable node <code>Ready=Unknown</code> and evicts its Pods after 5 minutes by default. Pod probes</td><td>App Service Always On and <code>/healthz</code></td><td>Kubelet heartbeats and probes. SDA: “<code>Ready=True</code> means the physical provider is eligible to receive work … It does not mean any scenario obligation is satisfied.”</td></tr>
-      <tr><td><b>Scaling</b></td><td>How much capacity is running</td><td>HorizontalPodAutoscaler and KEDA for Pods; the cluster autoscaler for nodes</td><td>None: one worker</td><td>Pods scale on work in flight; nodes scale on pending Pods <span class="tag open">signal open</span></td></tr>
-      <tr><td><b>Evidence spine</b></td><td>The immutable record of what happened and why</td><td>Events, logs and metrics are physical testimony only, never semantic closure</td><td>Azure SQL <code>sfx-identity</code> (serverless, 0.5 to 1 vCore, pauses after 60 minutes idle, East US): <code>evidence.run</code>, <code>evidence.run_completion</code>, the run traces</td><td>Moves with the databases. Kubernetes observations are added as physical evidence</td></tr>
+      <tr><td><b>Semantic control plane</b> (the estate)</td><td data-label="What it owns">What a capability means: declarations, contracts, authoring</td><td data-label="The Kubernetes counterpart">None. etcd keeps the cluster's desired <i>physical</i> state only, never a capability's meaning</td><td data-label="Today Azure">Azure SQL <code>sidefx</code> (Standard S3, 100 DTU, East US): more than 800 declarations, the estate's compiler and writer</td><td data-label="Future GCP">Cloud SQL <span class="tag open">engine open</span></td></tr>
+      <tr><td><b>Admission</b></td><td data-label="What it owns">Who may start a run, with what input; idempotency</td><td data-label="The Kubernetes counterpart">kube-apiserver and its admission control, which admit <i>Pods</i>, never runs</td><td data-label="Today Azure"><code>sfx-api</code>: <code>POST /sfx/v1/runs</code> with an Idempotency-Key, on App Service</td><td data-label="Future GCP"><code>sfx-api</code> on GKE or Cloud Run behind a Google load balancer <span class="tag open">open</span></td></tr>
+      <tr><td><b>Orchestration and dispatch</b></td><td data-label="What it owns">The order of a capability's steps, and its calls to other capabilities</td><td data-label="The Kubernetes counterpart">Controllers keep the declared count of Pods; kube-scheduler picks a node for each Pod. Neither knows a scenario's steps</td><td data-label="Today Azure">Inside the kernel: the report's 18 operations in declared order, 6 of them dispatches to other capabilities</td><td data-label="Future GCP">The kernel still orders the steps; a dispatch can land in another pod</td></tr>
+      <tr><td><b>Scenario Kernel attempt</b></td><td data-label="What it owns">One capability invocation, executed atomically</td><td data-label="The Kubernetes counterpart">A Pod: containers run together on one node by the kubelet and the container runtime</td><td data-label="Today Azure">The installed C# kernel, resident in the API host process</td><td data-label="Future GCP">Kernel pods. One attempt stays inside one pod (SDA: “Keep the Scenario Kernel atomic”)</td></tr>
+      <tr><td><b>Providers</b></td><td data-label="What it owns">The bounded mechanics a step calls</td><td data-label="The Kubernetes counterpart">Deployments and Services for long-running providers, Jobs for bounded work</td><td data-label="Today Azure">The report's steps are T-SQL procedures run <i>inside</i> the estate database (<code>analysis.finance_executive_report_*</code>); <code>scrape-web-page</code> (Yahoo chart); the model, <code>deepseek-flash</code> (external)</td><td data-label="Future GCP">Provider pods per kind of work; calls to the model and to Yahoo leave the cluster</td></tr>
+      <tr><td><b>Capacity</b></td><td data-label="What it owns">Where work physically runs</td><td data-label="The Kubernetes counterpart">A Node: a VM with <i>capacity</i> and <i>allocatable</i>. The scheduler places a Pod only where the sum of requests fits. Node pools group like nodes</td><td data-label="Today Azure">One App Service plan, P0v3 (1 vCPU, 4 GB), <b>one worker</b>, East US 2, shared by five apps: the production website, two staging sites, <code>sfx-api-test</code> and a lab API. The report-serving staging API’s plan is unknown.</td><td data-label="Future GCP">GKE can add nodes for unschedulable pods. Pool layout and capacity are open pending load measurements.</td></tr>
+      <tr><td><b>Health</b></td><td data-label="What it owns">Whether a machine may receive work</td><td data-label="The Kubernetes counterpart">Node heartbeats: status updates and one Lease per node in <code>kube-node-lease</code>. The node controller marks an unreachable node <code>Ready=Unknown</code> and evicts its Pods after 5 minutes by default. Pod probes</td><td data-label="Today Azure">App Service Always On and <code>/healthz</code></td><td data-label="Future GCP">Kubelet heartbeats and probes. SDA: “<code>Ready=True</code> means the physical provider is eligible to receive work … It does not mean any scenario obligation is satisfied.”</td></tr>
+      <tr><td><b>Scaling</b></td><td data-label="What it owns">How much capacity is running</td><td data-label="The Kubernetes counterpart">HorizontalPodAutoscaler and KEDA for Pods; the cluster autoscaler for nodes</td><td data-label="Today Azure">One worker on the inventoried plan. Staging API scaling is unknown.</td><td data-label="Future GCP">Pods scale on work in flight; nodes scale on pending Pods <span class="tag open">signal open</span></td></tr>
+      <tr><td><b>Evidence spine</b></td><td data-label="What it owns">The immutable record of what happened and why</td><td data-label="The Kubernetes counterpart">Events, logs and metrics are physical testimony only, never semantic closure</td><td data-label="Today Azure">Azure SQL <code>sfx-identity</code> (serverless, 0.5 to 1 vCore, pauses after 60 minutes idle, East US): <code>evidence.run</code>, <code>evidence.run_completion</code>, the run traces</td><td data-label="Future GCP">Moves with the databases. Kubernetes observations are added as physical evidence</td></tr>
     </tbody>
   </table>
 
@@ -125,6 +163,8 @@
   <h2>3. How a report runs today</h2>
 
   <figure>
+    <p class="scroll-hint small">Scroll across to explore the diagram.</p>
+    <div class="diagram-scroll" role="region" aria-label="Azure architecture diagram" tabindex="0">
     <svg viewBox="0 0 980 400" role="img" aria-label="Today on Azure: one kernel process runs every step of a report, one at a time">
       <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
       <rect class="zone azure" x="10" y="28" width="470" height="362" rx="10"/>
@@ -139,8 +179,8 @@
       <text x="38" y="148" class="muted">≈10 s before the report</text>
 
       <rect class="box" x="210" y="70" width="255" height="300" rx="6"/>
-      <text x="222" y="92" class="title">sfx-api host (App Service plan)</text>
-      <text x="222" y="110" class="muted">P0v3: 1 vCPU, 4 GB, one worker, five apps</text>
+      <text x="222" y="92" class="title">Staging sfx-api host</text>
+      <text x="222" y="110" class="muted">App Service plan and worker size unknown</text>
       <rect class="box" x="224" y="122" width="227" height="38" rx="5"/>
       <text x="236" y="146">Admission: POST /sfx/v1/runs</text>
       <rect class="box" x="224" y="172" width="227" height="184" rx="5"/>
@@ -151,8 +191,8 @@
       <text x="236" y="264" class="muted">→ 8–9 review → 10 reviewer → 11 render</text>
       <text x="236" y="280" class="muted">→ 12–13 validate → 14 finish → 15 dispatch</text>
       <text x="236" y="296" class="muted">→ 16 deliver → 17 dispatch → 18 return</text>
-      <text x="236" y="322">Nothing overlaps: 0 of 130 executions</text>
-      <text x="236" y="340" class="muted">in the longest run</text>
+      <text x="236" y="322">No overlap among 130 recorded spans</text>
+      <text x="236" y="340" class="muted">within the longest sampled run</text>
 
       <path class="edge" d="M176,115 L222,140"/>
 
@@ -187,31 +227,35 @@
       <path class="edge" d="M451,340 L604,360"/>
       <text x="488" y="112" class="muted">to East US</text>
     </svg>
-    <figcaption>Every step runs one after another in one kernel process on one shared worker. Ten of the eighteen steps are procedures that run inside the estate database, which is in a different Azure region from the compute.</figcaption>
+    </div>
+    <figcaption>The declaration orders 18 steps in sequence. Ten run as SQL in the estate database in East US. The staging API endpoint is in East US 2. Its hosting plan was outside the inventory.</figcaption>
   </figure>
 
-  <h3>The evidence: every retained report run</h3>
-  <p>There are seven runs, holding nine report executions, between 2026-11-12 and 2026-11-17, all with the model <code>deepseek-flash</code>. Five runs carry the report's own timestamps and model receipts, which split the report into phases.</p>
+  <h3>What the seven retained staging runs show</h3>
+  <p>The sample covers nine report executions from 12–17 November 2026. Six run accounts supply eight report invocation spans. The ninth duration comes from the report’s own start and delivery timestamps. Five runs include phase timings and model receipts for <code>deepseek-flash</code>.</p>
 
   <div class="grid3">
-    <div class="card"><b class="num">0</b><span>executions that ever overlapped, in any run (0 of 6, 0 of 18, 0 of 130)</span></div>
-    <div class="card"><b class="num">≈ 50 s</b><span>median report, one at a time (nine executions: 46 to 51 s typical; 62 s and 89 s outliers)</span></div>
-    <div class="card"><b class="num">22–27 s</b><span>before the first model call: half of every report, and the only place where parallel work can be found</span></div>
+    <div class="card"><b class="num">50.1 s</b><span>Median of the nine durations displayed below, across both timing methods.</span></div>
+    <div class="card"><b class="num">89.4 s</b><span>Sample p95 by nearest rank. With nine observations this selects the slowest execution.</span></div>
+    <div class="card"><b class="num">22–27 s</b><span>Before the analyst call in four of the five timed reports. The fifth took 46 s to reach it.</span></div>
   </div>
 
   <div class="bars">
+    <p><b>Before and after the model calls</b> · Run <code>321bffd5</code>, report clock</p>
     <div class="bar" title="A typical report (run 321bffd5): 24.2 s before the analyst, 11.0 s analyst, 0.4 s, 10.4 s reviewer, 1.7 s to deliver">
-      <div class="a" style="width:50.8%">steps 1–6: 24.2 s</div>
-      <div class="m" style="width:23.1%">analyst 11.0 s</div>
+      <div class="a" style="width:50.8%"><span>steps 1–6: 24.2 s</span></div>
+      <div class="m" style="width:23.1%"><span>analyst 11.0 s</span></div>
       <div class="g" style="width:0.8%"></div>
-      <div class="m" style="width:21.8%">reviewer 10.4 s</div>
+      <div class="m" style="width:21.8%"><span>reviewer 10.4 s</span></div>
       <div class="d" style="width:3.5%"></div>
     </div>
-    <div class="legend"><span><i style="background:#8e5bd0"></i>prepare, analyze, identify, scrape, compose</span><span><i style="background:#d0663a"></i>model calls</span><span><i style="background:#7a8290"></i>review compose</span><span><i style="background:#2e8b57"></i>render, validate, retain, deliver (1–3 s)</span></div>
+    <div class="legend"><span><i style="background:#8e5bd0"></i>24.2 s before analyst</span><span><i style="background:#d0663a"></i>11.0 s analyst and 10.4 s reviewer</span><span><i style="background:#7a8290"></i>0.4 s between calls</span><span><i style="background:#2e8b57"></i>1.7 s to generate and deliver</span></div>
   </div>
 
+  <p class="scroll-hint small">Scroll across for phase timings and model tokens.</p>
+  <div class="table-scroll" role="region" aria-label="Retained report timings" tabindex="0">
   <table>
-    <thead><tr><th>Run</th><th>Objective</th><th class="n">OV3 turns</th><th class="n">Whole run</th><th class="n">Report</th><th class="n">Steps 1–6</th><th class="n">Analyst</th><th class="n">Reviewer</th><th class="n">Deliver</th><th class="n">Reviewer tokens out</th></tr></thead>
+    <thead><tr><th>Run</th><th>Objective</th><th class="n">OV3 turns</th><th class="n">Whole run</th><th class="n">Report duration</th><th class="n">Steps 1–6 (s)</th><th class="n">Analyst (s)</th><th class="n">Reviewer (s)</th><th class="n">Delivery (s)</th><th class="n">Reviewer tokens out</th></tr></thead>
     <tbody>
       <tr><td><code>94573e62</code></td><td>MSFT, 2026-11-12</td><td class="n">1</td><td class="n">63.7 s</td><td class="n">48.7 s</td><td class="n">22.6</td><td class="n">10.7</td><td class="n">10.7</td><td class="n">2.9</td><td class="n">2,212</td></tr>
       <tr><td><code>7955274c</code></td><td>MSFT, 2026-11-16</td><td class="n">32</td><td class="n">223.8 s</td><td class="n">50.1, 62.1 s</td><td class="n" colspan="5">the output carries no report result</td></tr>
@@ -219,23 +263,40 @@
       <tr><td><code>f47b064d</code></td><td>AVGO, 2026-11-16</td><td class="n">1</td><td class="n">56.4 s</td><td class="n">45.9 s</td><td class="n">22.3</td><td class="n">10.2</td><td class="n">10.8</td><td class="n">1.7</td><td class="n">2,439</td></tr>
       <tr><td><code>34193871</code></td><td>MSFT, 2026-11-16</td><td class="n">4</td><td class="n">75.5 s</td><td class="n">51.1 s</td><td class="n">27.1</td><td class="n">10.8</td><td class="n">10.9</td><td class="n">1.1</td><td class="n">2,600</td></tr>
       <tr><td><code>321bffd5</code></td><td>AVGO, 2026-11-17</td><td class="n">1</td><td class="n">63.1 s</td><td class="n">48.3 s</td><td class="n">24.2</td><td class="n">11.0</td><td class="n">10.4</td><td class="n">1.6</td><td class="n">2,315</td></tr>
-      <tr><td><code>4c7a4a4b</code></td><td>AVGO, 2026-11-17 (promoted v14)</td><td class="n">4</td><td class="n">—</td><td class="n">89.4 s</td><td class="n">46.0</td><td class="n">11.3</td><td class="n">28.5</td><td class="n">3.1</td><td class="n"><b>8,192</b> (the cap)</td></tr>
+      <tr><td><code>4c7a4a4b</code></td><td>AVGO, 2026-11-17 (promoted v14, report clock)</td><td class="n">4</td><td class="n">—</td><td class="n">89.4 s</td><td class="n">46.0</td><td class="n">11.3</td><td class="n">28.5</td><td class="n">3.1</td><td class="n"><b>8,192</b> (the cap)</td></tr>
     </tbody>
   </table>
-  <p class="small">Recompute this table with <code>node designs/gcp-cluster/scripts/report-timings.mjs</code> (about 20 seconds; it reads each run where it is retained and keeps no copy).</p>
+  </div>
+  <p><b>What the clocks include.</b> For <code>321bffd5</code>, the invocation span was 48.32 s, the report’s own start to delivery was 47.63 s, and the whole run from admission to end was 63.09 s. The last row, <code>4c7a4a4b</code>, has only the report’s own clock. The proposed user-facing measurement starts at submission and includes any time spent waiting for admission or capacity.</p>
+  <p class="small">Recompute the timing rows with <code>node designs/gcp-cluster/scripts/report-timings.mjs</code>.</p>
 </section>
 
 <section id="concurrency">
   <h2>4. Where concurrency belongs</h2>
 
-  <div class="finding">
-    <h4>Across reports: nothing has ever run at the same time</h4>
-    <p>Reports for different tickers are independent, so they can all run at once. No run so far has tested that. Today every report would share one 1-vCPU worker and one S3 database. On GKE, each report is its own kernel attempt in its own pod, and many pods run across nodes.</p>
-  </div>
+  <h3>Today the company lookup waits for the financial analysis</h3>
+  <p>Step 2 fetches the financial analysis. Step 3 saves its answer in SQL session state, then builds the Yahoo request from the ticker alone. Step 4 runs that lookup. Step 5 reads the saved analysis and the lookup result to compose the analyst’s evidence.</p>
 
-  <div class="finding go">
-    <h4>Inside a report: two fetches that wait on each other for no reason</h4>
-    <p>Step 2 dispatches <code>analyze-financial-position</code>. Step 4 dispatches <code>scrape-web-page</code> for the Yahoo chart, which gives the company's name and exchange. The second fetch needs only the ticker, not the first one's answer, yet it waits for it. Run side by side, the report saves the shorter of the two. Confirming this needs the step timings (section 9). Making them run side by side is a fork in the capability's declaration, not a cluster setting.</p>
+  <h3 id="fork-join">Proposed fork and join for one report</h3>
+  <figure class="fork" aria-labelledby="fork-join">
+    <div class="fork-body">
+      <div class="flow-node flow-end"><strong>Prepare the AVGO report</strong><span>Start both fetches concurrently. Each carries the same run ID and report attempt ID.</span></div>
+      <div class="fork-lines" aria-hidden="true"></div>
+      <div class="branches">
+        <div class="flow-node"><strong>Financial analysis</strong><code>analyze-financial-position</code><span>Use the ticker and requested scenario count. Return a reference to the analysis.</span></div>
+        <div class="flow-node"><strong>Company lookup</strong><code>scrape-web-page</code><span>Use the ticker to fetch the Yahoo chart. Return a reference to the company name and exchange.</span></div>
+      </div>
+      <div class="join-lines" aria-hidden="true"></div>
+      <div class="flow-node flow-end"><strong>Join both results for this attempt</strong><span>Match each reference to its branch and parent attempt. Once both arrive, compose the analyst’s evidence for AVGO.</span></div>
+      <p><strong>Analyst → Reviewer → Delivery</strong></p>
+    </div>
+    <figcaption>The two fetches can run on different pods or SQL connections. Each returns to its parent by ID, so two submissions for the same ticker keep their results separate. A missing branch leaves the join incomplete.</figcaption>
+  </figure>
+  <p><b>What would prove it?</b> For the same attempt, the later fetch must start before the earlier fetch finishes. The join must follow both completions, and the delivered report must use the matching analysis and company identity. Record the branch times and the joined references to measure the saving.</p>
+
+  <div class="finding open">
+    <h4>Across reports, concurrent capacity is unmeasured</h4>
+    <p>Six retained run accounts show no overlap among the execution spans recorded within each account. The seventh run has report timestamps only. A paired submission on staging can show whether distinct report attempts overlap and how long each person waits.</p>
   </div>
 
   <div class="finding open">
@@ -252,6 +313,8 @@
 <section id="future">
   <h2>5. The future state on GCP</h2>
   <figure>
+    <p class="scroll-hint small">Scroll across to explore the diagram.</p>
+    <div class="diagram-scroll" role="region" aria-label="GCP architecture diagram" tabindex="0">
     <svg viewBox="0 0 980 460" role="img" aria-label="Future on GCP: a GKE cluster with a managed control plane and node pools, data in the same region">
       <defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
       <rect class="zone gcp" x="10" y="20" width="790" height="430" rx="10"/>
@@ -276,10 +339,10 @@
 
       <rect class="box" x="204" y="170" width="160" height="120" rx="5"/>
       <text x="216" y="190" class="title">Kernel pool</text>
-      <text x="216" y="210">One report attempt</text>
-      <text x="216" y="226">per pod, many at once</text>
+      <text x="216" y="210">Atomic attempts</text>
+      <text x="216" y="226">can run across pods</text>
       <text x="216" y="246" class="muted">kernel orders the steps</text>
-      <text x="216" y="262" class="muted">pods scale on reports in flight</text>
+      <text x="216" y="262" class="muted">scaling signal open</text>
 
       <rect class="box" x="378" y="170" width="154" height="120" rx="5"/>
       <text x="390" y="190" class="title">Provider pool</text>
@@ -296,7 +359,7 @@
 
       <rect class="zone open" x="40" y="372" width="492" height="52" rx="5"/>
       <text x="52" y="392" class="title">Open: Autopilot or Standard, one pool or one per kind</text>
-      <text x="52" y="410" class="muted">decided by the concurrency test, not in advance</text>
+      <text x="52" y="410" class="muted">pool size and count await measurements at peak and sustained load</text>
 
       <rect class="box" x="566" y="54" width="220" height="70" rx="6"/>
       <rect class="zone open" x="566" y="54" width="220" height="70" rx="6"/>
@@ -337,7 +400,8 @@
       <path class="edge" d="M532,214 L818,230"/>
       <text x="600" y="203" class="muted">egress</text>
     </svg>
-    <figcaption>Dashed outlines are choices the research decides. Kubernetes places and scales the pods; the estate and the kernel still decide what runs and in what order. The data sits in the same region as the compute.</figcaption>
+    </div>
+    <figcaption>Kubernetes places the pods. The capability declares the <a href="#fork-join">two fetches and their join</a>. The proposed region keeps data close to compute. Cluster mode, pool layout and capacity remain open pending load measurements.</figcaption>
   </figure>
 </section>
 
@@ -349,89 +413,89 @@
   <p class="small">Status as the official docs state it, read on 2026-11-29 (Kubernetes docs v1.37, GKE, Kueue, JobSet and KEDA docs). “Not labelled” means the page gives no stage; check it again before a design depends on it.</p>
 
   <h3>Run work at the same time</h3>
-  <table>
+  <table class="row-cards">
     <thead><tr><th>Feature</th><th>Status</th><th>What SideFX could do with it</th><th>SideFX keeps</th></tr></thead>
     <tbody>
-      <tr><td><b>Jobs</b>, Indexed Jobs, success and failure policies</td><td class="st small" data-f="jobs">Stable: Indexed Jobs since 1.24, Pod failure policy since 1.31</td><td>A report attempt as a bounded Job; a batch of tickers as one Indexed Job, one index per ticker, all at once</td><td>A Job that completes is physical testimony, not the report's outcome</td></tr>
-      <tr><td><b>JobSet</b></td><td class="st small" data-f="jobset">API v1alpha2</td><td>A report's forked fetches (<code>analyze-financial-position</code> beside <code>scrape-web-page</code>) as jobs that start together and succeed or fail as one</td><td>The fork is declared in the capability; JobSet only runs it</td></tr>
-      <tr><td><b>Kueue</b>: ClusterQueue, LocalQueue, fair sharing</td><td class="st small" data-f="kueue">API v1beta2</td><td>Physical admission under SideFX's admission: a run admitted by <code>sfx-api</code> waits in a queue until the cluster has room, with quotas and fair shares per team or tenant</td><td>Which runs are admitted at all stays with <code>sfx-api</code></td></tr>
-      <tr><td><b>KEDA</b> ScaledJob; HPA on external metrics</td><td class="st small" data-f="keda">KEDA API v1alpha1; HPA autoscaling/v2 stable, scale-to-zero on external metrics beta since 1.37</td><td>Kernel pods scale on reports in flight or waiting, not on CPU, since a report mostly waits on the model</td><td>—</td></tr>
-      <tr><td><b>PriorityClass</b> and preemption</td><td class="st small" data-f="priority">Stable since 1.14</td><td>A report a person is waiting on goes ahead of a batch; batch work yields when capacity is short</td><td>What counts as urgent is declared, not set by hand in the cluster</td></tr>
+      <tr><td><b>Jobs</b>, Indexed Jobs, success and failure policies</td><td class="st small" data-f="jobs" data-label="Status">Stable: Indexed Jobs since 1.24, Pod failure policy since 1.31</td><td data-label="What SideFX could do with it">A report attempt as a bounded Job; a batch of tickers as one Indexed Job, one index per ticker, all at once</td><td data-label="SideFX keeps">A Job that completes is physical testimony, not the report's outcome</td></tr>
+      <tr><td><b>JobSet</b></td><td class="st small" data-f="jobset" data-label="Status">API v1alpha2</td><td data-label="What SideFX could do with it">Group the two fetch jobs for a report attempt. Use their execution spans to verify overlap.</td><td data-label="SideFX keeps">The capability declares the fork and joins the two results for its own attempt.</td></tr>
+      <tr><td><b>Kueue</b>: ClusterQueue, LocalQueue, fair sharing</td><td class="st small" data-f="kueue" data-label="Status">API v1beta2</td><td data-label="What SideFX could do with it">Physical admission under SideFX's admission: a run admitted by <code>sfx-api</code> waits in a queue until the cluster has room, with quotas and fair shares per team or tenant</td><td data-label="SideFX keeps">Which runs are admitted at all stays with <code>sfx-api</code></td></tr>
+      <tr><td><b>KEDA</b> ScaledJob; HPA on external metrics</td><td class="st small" data-f="keda" data-label="Status">KEDA API v1alpha1; HPA autoscaling/v2 stable, scale-to-zero on external metrics beta since 1.37</td><td data-label="What SideFX could do with it">Compare queue depth, reports in flight and CPU as scaling signals under load.</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>PriorityClass</b> and preemption</td><td class="st small" data-f="priority" data-label="Status">Stable since 1.14</td><td data-label="What SideFX could do with it">A report a person is waiting on goes ahead of a batch; batch work yields when capacity is short</td><td data-label="SideFX keeps">What counts as urgent is declared, not set by hand in the cluster</td></tr>
     </tbody>
   </table>
 
   <h3>Place work where it runs best</h3>
-  <table>
+  <table class="row-cards">
     <thead><tr><th>Feature</th><th>Status</th><th>What SideFX could do with it</th><th>SideFX keeps</th></tr></thead>
     <tbody>
-      <tr><td><b>Custom ComputeClasses</b> (GKE)</td><td class="st small" data-f="computeclass">GKE 1.30.3 and later, Autopilot and Standard</td><td>Each kind of work declares the machine it wants, with fallbacks (for example Spot first, then on-demand), and GKE makes the nodes</td><td>Which provider a step uses</td></tr>
-      <tr><td><b>Node auto-provisioning</b>, <b>Autopilot</b> (GKE)</td><td class="st small" data-f="nap">Autopilot: production, with an SLA. Node pools made per ComputeClass from GKE 1.33.3</td><td>No node pools managed by hand: pending pods bring the nodes they need</td><td>—</td></tr>
-      <tr><td><b>Topology spread</b>, affinity, taints and tolerations</td><td class="st small" data-f="topology">Newer fields beta since 1.26 and 1.27; the core is not labelled on the page</td><td>Reports spread across zones, so a zone's failure loses only a part; providers placed near the database</td><td>—</td></tr>
-      <tr><td><b>In-place Pod resize</b></td><td class="st small" data-f="resize">Stable since 1.35</td><td>A running attempt gets more CPU or memory without a restart</td><td>—</td></tr>
-      <tr><td><b>GPU and TPU node pools</b>, <b>DRA</b>, <b>GKE Inference Gateway</b></td><td class="st small" data-f="inference">DRA stable since 1.35; GPU and TPU pools not labelled; Inference Gateway latency routing in Preview</td><td>A model served inside the cluster, in the same region, routed with model-aware load balancing. That is an experiment against the 21 s of model time in every report</td><td>Which model a step calls is the declaration's provider binding</td></tr>
+      <tr><td><b>Custom ComputeClasses</b> (GKE)</td><td class="st small" data-f="computeclass" data-label="Status">GKE 1.30.3 and later, Autopilot and Standard</td><td data-label="What SideFX could do with it">Each kind of work declares the machine it wants, with fallbacks (for example Spot first, then on-demand), and GKE makes the nodes</td><td data-label="SideFX keeps">Which provider a step uses</td></tr>
+      <tr><td><b>Node auto-provisioning</b>, <b>Autopilot</b> (GKE)</td><td class="st small" data-f="nap" data-label="Status">Autopilot: production, with an SLA. Node pools made per ComputeClass from GKE 1.33.3</td><td data-label="What SideFX could do with it">No node pools managed by hand: pending pods bring the nodes they need</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>Topology spread</b>, affinity, taints and tolerations</td><td class="st small" data-f="topology" data-label="Status">Newer fields beta since 1.26 and 1.27; the core is not labelled on the page</td><td data-label="What SideFX could do with it">Reports spread across zones, so a zone's failure loses only a part; providers placed near the database</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>In-place Pod resize</b></td><td class="st small" data-f="resize" data-label="Status">Stable since 1.35</td><td data-label="What SideFX could do with it">A running attempt gets more CPU or memory without a restart</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>GPU and TPU node pools</b>, <b>DRA</b>, <b>GKE Inference Gateway</b></td><td class="st small" data-f="inference" data-label="Status">DRA stable since 1.35; GPU and TPU pools not labelled; Inference Gateway latency routing in Preview</td><td data-label="What SideFX could do with it">A model served inside the cluster, in the same region, routed with model-aware load balancing. That is an experiment against the roughly 21 s of model time in four of the five reports with receipts</td><td data-label="SideFX keeps">Which model a step calls is the declaration's provider binding</td></tr>
     </tbody>
   </table>
 
   <h3>Extend the control plane with SideFX's own APIs</h3>
-  <table>
+  <table class="row-cards">
     <thead><tr><th>Feature</th><th>Status</th><th>What SideFX could do with it</th><th>SideFX keeps</th></tr></thead>
     <tbody>
-      <tr><td><b>CustomResourceDefinitions</b> and an operator</td><td class="st small" data-f="crd">API v1 (apiextensions.k8s.io/v1)</td><td>SDA's proposed resources: <code>SdaProvider</code>, <code>SdaProviderProfile</code>, <code>SdaProviderDeployment</code> and <code>SdaCapabilityRelease</code>. Each names an admitted provider or release <b>by digest</b>, and an operator reconciles it into Deployments, Jobs and Services with status conditions (<code>Accepted</code>, <code>SupplyChainVerified</code>, …, <code>Ready</code>)</td><td>The estate stays the authority; the resources are immutable projections, never an editable copy</td></tr>
-      <tr><td><b>API aggregation</b></td><td class="st small" data-f="aggregation">Not labelled on the page</td><td>The estate's reads (the catalogue, a run's state) answered through the Kubernetes API, so <code>kubectl</code> and cluster tools see SideFX beside the pods, without the cluster storing them</td><td>The answers come from the estate, read in place</td></tr>
-      <tr><td><b>Scheduler plugins</b> or a second scheduler</td><td class="st small" data-f="scheduler">Scheduling framework stable since 1.19</td><td>Placement that knows SideFX: a node near the data a step reads, or a node with a warm kernel</td><td>Only <i>where</i>; never <i>which</i> provider (SDA: Kubernetes must not “select an unadmitted provider”)</td></tr>
+      <tr><td><b>CustomResourceDefinitions</b> and an operator</td><td class="st small" data-f="crd" data-label="Status">API v1 (apiextensions.k8s.io/v1)</td><td data-label="What SideFX could do with it">SDA's proposed resources: <code>SdaProvider</code>, <code>SdaProviderProfile</code>, <code>SdaProviderDeployment</code> and <code>SdaCapabilityRelease</code>. Each names an admitted provider or release <b>by digest</b>, and an operator reconciles it into Deployments, Jobs and Services with status conditions (<code>Accepted</code>, <code>SupplyChainVerified</code>, …, <code>Ready</code>)</td><td data-label="SideFX keeps">The estate stays the authority; the resources are immutable projections, never an editable copy</td></tr>
+      <tr><td><b>API aggregation</b></td><td class="st small" data-f="aggregation" data-label="Status">Not labelled on the page</td><td data-label="What SideFX could do with it">The estate's reads (the catalogue, a run's state) answered through the Kubernetes API, so <code>kubectl</code> and cluster tools see SideFX beside the pods, without the cluster storing them</td><td data-label="SideFX keeps">The answers come from the estate, read in place</td></tr>
+      <tr><td><b>Scheduler plugins</b> or a second scheduler</td><td class="st small" data-f="scheduler" data-label="Status">Scheduling framework stable since 1.19</td><td data-label="What SideFX could do with it">Placement that knows SideFX: a node near the data a step reads, or a node with a warm kernel</td><td data-label="SideFX keeps">Only <i>where</i>; never <i>which</i> provider (SDA: Kubernetes must not “select an unadmitted provider”)</td></tr>
       <tr><td colspan="4" class="small"><b>A tension to test, not settle:</b> SDA says the Kubernetes API “does not … create one custom resource per business execution”, and Kubernetes advises against custom resources for high-volume records. Jobs and Kueue workloads are objects per run. The concurrency test measures the rate at which that holds.</td></tr>
     </tbody>
   </table>
 
   <h3>Enforce SideFX's laws where workloads are admitted</h3>
-  <table>
+  <table class="row-cards">
     <thead><tr><th>Feature</th><th>Status</th><th>What SideFX could do with it</th><th>SideFX keeps</th></tr></thead>
     <tbody>
-      <tr><td><b>ValidatingAdmissionPolicy</b> (CEL), <b>MutatingAdmissionPolicy</b></td><td class="st small" data-f="vap">Validating stable since 1.30; Mutating stable since 1.36</td><td>The cluster refuses a pod whose image is not pinned by digest (SDA forbids “mutable image tags as authority”) or that carries no provider admission receipt; it stamps every pod with its run, capability and provider identities</td><td>The receipt is issued by the estate's admission</td></tr>
-      <tr><td><b>Config Sync</b> (GKE); policies as ValidatingAdmissionPolicy or OPA Gatekeeper</td><td class="st small" data-f="policy">Config Sync not labelled. Policy Controller deprecated 2026-11-12, support ends 2027-12-31</td><td>The cluster's desired state and its policies kept in this repository and synced, so a change to the cluster is a reviewed commit</td><td>—</td></tr>
-      <tr><td><b>Workload Identity Federation</b> (GKE)</td><td class="st small" data-f="wif">Not labelled on the page; one VPC Service Controls integration in Preview</td><td>Each provider pod signs in as itself to Cloud SQL and Secret Manager, with no secret in a row or a variable</td><td>—</td></tr>
-      <tr><td><b>NetworkPolicy</b>, <b>Gateway API</b></td><td class="st small" data-f="network">Gateway API v1 kinds stable (GatewayClass, Gateway, HTTPRoute, GRPCRoute)</td><td>Default deny: a provider reaches only what it is bound to. One gateway in front of <code>sfx-api</code> and the website</td><td>—</td></tr>
+      <tr><td><b>ValidatingAdmissionPolicy</b> (CEL), <b>MutatingAdmissionPolicy</b></td><td class="st small" data-f="vap" data-label="Status">Validating stable since 1.30; Mutating stable since 1.36</td><td data-label="What SideFX could do with it">The cluster refuses a pod whose image is not pinned by digest (SDA forbids “mutable image tags as authority”) or that carries no provider admission receipt; it stamps every pod with its run, capability and provider identities</td><td data-label="SideFX keeps">The receipt is issued by the estate's admission</td></tr>
+      <tr><td><b>Config Sync</b> (GKE); policies as ValidatingAdmissionPolicy or OPA Gatekeeper</td><td class="st small" data-f="policy" data-label="Status">Config Sync not labelled. Policy Controller deprecated 2026-11-12, support ends 2027-12-31. <a href="https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller">Google’s deprecation notice</a></td><td data-label="What SideFX could do with it">The cluster's desired state and its policies kept in this repository and synced, so a change to the cluster is a reviewed commit</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>Workload Identity Federation</b> (GKE)</td><td class="st small" data-f="wif" data-label="Status">Not labelled on the page; one VPC Service Controls integration in Preview</td><td data-label="What SideFX could do with it">A provider pod can use its workload identity for Secret Manager. For Cloud SQL for SQL Server, Google IAM covers instance and backup operations. SQL queries require a supported database login, such as a SQL Server account or Active Directory. <a href="https://docs.cloud.google.com/sql/docs/sqlserver/iam-authentication">Cloud SQL authentication</a></td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>NetworkPolicy</b>, <b>Gateway API</b></td><td class="st small" data-f="network" data-label="Status">Gateway API v1 kinds stable (GatewayClass, Gateway, HTTPRoute, GRPCRoute)</td><td data-label="What SideFX could do with it">Default deny: a provider reaches only what it is bound to. One gateway in front of <code>sfx-api</code> and the website</td><td data-label="SideFX keeps">—</td></tr>
     </tbody>
   </table>
 
   <h3>Observe, recover and reach further</h3>
-  <table>
+  <table class="row-cards">
     <thead><tr><th>Feature</th><th>Status</th><th>What SideFX could do with it</th><th>SideFX keeps</th></tr></thead>
     <tbody>
-      <tr><td><b>Managed Service for Prometheus</b>, Cloud Trace, Kubernetes Events</td><td class="st small" data-f="observe">Not labelled on the page</td><td>Pod, node and queue signals added to the evidence spine as physical evidence of each run</td><td>A healthy pod never closes an obligation</td></tr>
-      <tr><td><b>Image streaming</b> (GKE)</td><td class="st small" data-f="streaming">GKE 1.30.1 and later on COS containerd</td><td>Pods start before the whole image is pulled, which matters if each report starts its own pod</td><td>—</td></tr>
-      <tr><td><b>Fleet</b>, <b>multi-cluster Gateway</b>, <b>Backup for GKE</b></td><td class="st small" data-f="fleet">Not labelled on the page</td><td>More than one region later, and the cluster's state restorable</td><td>Where work may go stays with the release's policy</td></tr>
+      <tr><td><b>Managed Service for Prometheus</b>, Cloud Trace, Kubernetes Events</td><td class="st small" data-f="observe" data-label="Status">Not labelled on the page</td><td data-label="What SideFX could do with it">Pod, node and queue signals added to the evidence spine as physical evidence of each run</td><td data-label="SideFX keeps">A healthy pod never closes an obligation</td></tr>
+      <tr><td><b>Image streaming</b> (GKE)</td><td class="st small" data-f="streaming" data-label="Status">GKE 1.30.1 and later on COS containerd</td><td data-label="What SideFX could do with it">Pods start before the whole image is pulled, which matters if each report starts its own pod</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>Fleet</b>, <b>multi-cluster Gateway</b>, <b>Backup for GKE</b></td><td class="st small" data-f="fleet" data-label="Status">Not labelled on the page</td><td data-label="What SideFX could do with it">More than one region later, and the cluster's state restorable</td><td data-label="SideFX keeps">Where work may go stays with the release's policy</td></tr>
     </tbody>
   </table>
 
   <h3>Beyond the cluster, in Google Cloud</h3>
-  <table>
+  <table class="row-cards">
     <thead><tr><th>Service</th><th>What SideFX could do with it</th><th>SideFX keeps</th></tr></thead>
     <tbody>
-      <tr><td><b>Pub/Sub</b>, <b>Cloud Tasks</b></td><td>A durable queue between admission and the kernel pods, the “durable orchestration” of SDA's execution plane</td><td>The run record stays the estate's</td></tr>
-      <tr><td><b>Vertex AI</b> (Gemini and partner models)</td><td>A model lane in the same region, compared with <code>deepseek-flash</code> on time, tokens and the report's validation</td><td>The model is a provider bound by the declaration</td></tr>
-      <tr><td><b>Cloud SQL</b> (SQL Server), <b>AlloyDB</b>, <b>Spanner</b></td><td>The estate and the evidence store. SQL Server keeps the T-SQL as written; the others are a larger move to weigh by capacity under concurrency</td><td>The declarations and their meaning</td></tr>
-      <tr><td><b>Cloud Run</b></td><td>The website and any stateless API with no cluster to run</td><td>—</td></tr>
-      <tr><td><b>Cloud Workflows</b></td><td>Only as something that calls a capability by reference. Rewriting the report's 18 steps as a workflow would copy the capability, which composition by reference forbids</td><td>The steps and their order</td></tr>
+      <tr><td><b>Pub/Sub</b>, <b>Cloud Tasks</b></td><td data-label="What SideFX could do with it">A durable queue between admission and the kernel pods, the “durable orchestration” of SDA's execution plane</td><td data-label="SideFX keeps">The run record stays the estate's</td></tr>
+      <tr><td><b>Vertex AI</b> (Gemini and partner models)</td><td data-label="What SideFX could do with it">A model lane in the same region, compared with <code>deepseek-flash</code> on time, tokens and the report's validation</td><td data-label="SideFX keeps">The model is a provider bound by the declaration</td></tr>
+      <tr><td><b>Cloud SQL</b> (SQL Server), <b>AlloyDB</b>, <b>Spanner</b></td><td data-label="What SideFX could do with it">The estate and the evidence store. Compare T-SQL compatibility, database login options and throughput under concurrent load for each engine</td><td data-label="SideFX keeps">The declarations and their meaning</td></tr>
+      <tr><td><b>Cloud Run</b></td><td data-label="What SideFX could do with it">The website and any stateless API with no cluster to run</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>Cloud Workflows</b></td><td data-label="What SideFX could do with it">Only as something that calls a capability by reference. Rewriting the report's 18 steps as a workflow would copy the capability, which composition by reference forbids</td><td data-label="SideFX keeps">The steps and their order</td></tr>
     </tbody>
   </table>
 </section>
 
 <section id="transition">
   <h2>7. Azure to GCP, piece by piece</h2>
-  <table>
+  <table class="row-cards">
     <thead><tr><th>Today <span class="tag azure">Azure</span></th><th>Future <span class="tag gcp">GCP</span></th><th>Still open</th><th>What decides it</th></tr></thead>
     <tbody>
-      <tr><td>App Service plan <code>ASP-sidefxgroup-ad2e</code>: P0v3, one worker, East US 2, five apps</td><td>GKE node pools; Cloud Run where a site needs no cluster</td><td>Autopilot or Standard; pools per kind of work</td><td>The concurrency test (section 9)</td></tr>
-      <tr><td><code>sfx-api</code> container (from ACR) on App Service; the kernel resident in it</td><td><code>sfx-api</code> pods and kernel pods on GKE</td><td>A long-running kernel pool, or a Job per attempt</td><td>Start-up time against report time, measured</td></tr>
-      <tr><td>Azure SQL <code>sidefx</code>: Standard S3, 100 DTU, East US</td><td>Cloud SQL</td><td>SQL Server (the procedures move as written) or another engine</td><td>The estate's T-SQL, and capacity under concurrency</td></tr>
-      <tr><td>Azure SQL <code>sfx-identity</code>: serverless, 0.5 to 1 vCore, auto-pause 60 min</td><td>Cloud SQL</td><td>The same engine question</td><td>Evidence write rate under concurrency</td></tr>
-      <tr><td>Storage <code>sfxweb878efc24</code> (blobs, tables) and <code>sfxdesktop878efc24</code></td><td>Cloud Storage</td><td>Where the table-shaped documents go</td><td>What the website reads and writes</td></tr>
-      <tr><td>Container registry <code>bpmaiengineacr</code> (Basic, East US)</td><td>Artifact Registry</td><td>—</td><td>—</td></tr>
-      <tr><td>Key Vault, user-assigned managed identities, Entra tokens to SQL</td><td>Secret Manager, Workload Identity, IAM</td><td>How people sign in</td><td>The identity design</td></tr>
-      <tr><td>Application Insights, Log Analytics</td><td>Cloud Monitoring, Logging, Trace</td><td>—</td><td>—</td></tr>
-      <tr><td>App Service certificates for <code>sidefx.io</code></td><td>Certificate Manager and a Google load balancer</td><td>—</td><td>—</td></tr>
-      <tr><td>Compute in East US 2, databases in East US: every database call crosses regions</td><td>Compute and data in one region</td><td>Which region</td><td>Where the users and the model provider are</td></tr>
+      <tr><td>App Service plan <code>ASP-sidefxgroup-ad2e</code>: P0v3, one worker, East US 2, five apps</td><td data-label="Future GCP">GKE node pools; Cloud Run where a site needs no cluster</td><td data-label="Still open">Autopilot or Standard; pools per kind of work</td><td data-label="What decides it">The concurrency test (section 9)</td></tr>
+      <tr><td><code>sfx-api</code> container (from ACR) on App Service; the kernel resident in it</td><td data-label="Future GCP"><code>sfx-api</code> pods and kernel pods on GKE</td><td data-label="Still open">A long-running kernel pool, or a Job per attempt</td><td data-label="What decides it">Start-up time against report time, measured</td></tr>
+      <tr><td>Azure SQL <code>sidefx</code>: Standard S3, 100 DTU, East US</td><td data-label="Future GCP">Cloud SQL</td><td data-label="Still open">SQL Server or another engine, and how each provider signs in</td><td data-label="What decides it">Procedure compatibility, database authentication and performance under load</td></tr>
+      <tr><td>Azure SQL <code>sfx-identity</code>: serverless, 0.5 to 1 vCore, auto-pause 60 min</td><td data-label="Future GCP">Cloud SQL</td><td data-label="Still open">The same engine question</td><td data-label="What decides it">Evidence write rate under concurrency</td></tr>
+      <tr><td>Storage <code>sfxweb878efc24</code> (blobs, tables) and <code>sfxdesktop878efc24</code></td><td data-label="Future GCP">Cloud Storage</td><td data-label="Still open">Where the table-shaped documents go</td><td data-label="What decides it">What the website reads and writes</td></tr>
+      <tr><td>Container registry <code>bpmaiengineacr</code> (Basic, East US)</td><td data-label="Future GCP">Artifact Registry</td><td data-label="Still open">—</td><td data-label="What decides it">—</td></tr>
+      <tr><td>Key Vault, user-assigned managed identities, Entra tokens to SQL</td><td data-label="Future GCP">Secret Manager, Workload Identity, IAM</td><td data-label="Still open">How people and workloads authenticate to each database</td><td data-label="What decides it">The chosen engine’s supported login methods</td></tr>
+      <tr><td>Application Insights, Log Analytics</td><td data-label="Future GCP">Cloud Monitoring, Logging, Trace</td><td data-label="Still open">—</td><td data-label="What decides it">—</td></tr>
+      <tr><td>App Service certificates for <code>sidefx.io</code></td><td data-label="Future GCP">Certificate Manager and a Google load balancer</td><td data-label="Still open">—</td><td data-label="What decides it">—</td></tr>
+      <tr><td>Compute in East US 2, databases in East US: every database call crosses regions</td><td data-label="Future GCP">Compute and data in one region</td><td data-label="Still open">Which region</td><td data-label="What decides it">Where the users and the model provider are</td></tr>
     </tbody>
   </table>
   <p class="small">Read from Azure on 2026-11-29 (resource list, App Service plans, SQL databases; read-only). The staging API that served the report runs (<code>sidefx-staging-…eastus2-01.azurewebsites.net</code>) is not in the subscription this machine reads, so its plan is not shown. The kernel's residency in the API host is as sfx-api's host SLA was recorded on 2026-11-12.</p>
@@ -439,27 +503,28 @@
 
 <section id="slos">
   <h2>8. SLOs from the evidence</h2>
-  <p>Today's numbers are the baseline. The targets are proposals for your decision. SDA asks for layered SLOs rather than one availability figure, so each target names the layer it measures.</p>
-  <table>
-    <thead><tr><th>Layer</th><th>What is measured</th><th>Today (evidence)</th><th>Proposed target</th></tr></thead>
+  <p>The latency clock starts when a person submits a report and stops when the delivered report is available. It includes queue time. The historical runs give us internal timings. We need measurements on this clock at the intended load before setting a latency objective.</p>
+  <table class="row-cards">
+    <thead><tr><th>Layer</th><th>What to measure</th><th>Evidence today</th><th>Objective or next decision</th></tr></thead>
     <tbody>
-      <tr><td>Concurrency</td><td>N reports admitted together: each one's time, compared with one report alone</td><td><span class="tag warn">never measured</span> no two runs ever overlapped</td><td>Each finishes within 10% of one report alone, up to the design load N</td></tr>
-      <tr><td>One report</td><td>Report start to delivered</td><td>Median ≈ 50 s; typical 46–51 s; 62 s and 89 s outliers</td><td>p95 no slower than today (≈ 51 s), and faster by the shorter fetch once the two fetches run side by side</td></tr>
-      <tr><td>Model lane</td><td>Each model call's time and tokens</td><td>10–11 s each; one reviewer answer hit the 8,192-token cap and took 28.5 s</td><td>No answer reaches the token cap</td></tr>
-      <tr><td>Evidence</td><td>Every finished run's step timings readable</td><td><span class="tag warn">failing</span> the API's events read returns 502 for every run tried on 2026-11-29</td><td>Every run readable, every time</td></tr>
+      <tr><td>Concurrency and capacity</td><td data-label="What to measure">Actual overlap between report attempts, completed reports per hour, queue wait and resource use.</td><td data-label="Evidence today">The retained sample has no controlled concurrent submissions.</td><td data-label="Objective or next decision"><span class="tag open">Sizing open</span> Measure the peak burst and sustained demand, then compare pod, database and model capacity under both loads.</td></tr>
+      <tr><td>Report latency</td><td data-label="What to measure">Submission to delivery, per report, including queue time.</td><td data-label="Evidence today">The internal median is 50.1 s and the nearest-rank sample p95 is 89.4 s across two timing methods. Submission-to-delivery p95 is unknown.</td><td data-label="Objective or next decision"><span class="tag open">Latency SLO open</span> Choose a target after repeated measurements on the same clock under the intended load.</td></tr>
+      <tr><td>Model lane</td><td data-label="What to measure">Each model call's time and tokens</td><td data-label="Evidence today">10–11 s each; one reviewer answer hit the 8,192-token cap and took 28.5 s</td><td data-label="Objective or next decision">No answer reaches the token cap</td></tr>
+      <tr><td>Evidence</td><td data-label="What to measure">Every finished run's step timings readable</td><td data-label="Evidence today"><span class="tag warn">failing</span> the retained events read returned HTTP 502 for run <code>321bffd5</code> on 2026-11-29</td><td data-label="Objective or next decision">Every run readable, every time</td></tr>
     </tbody>
   </table>
 </section>
 
 <section id="open">
   <h2>9. What is open</h2>
-  <table>
+  <table class="row-cards">
     <thead><tr><th>Item</th><th>Why it matters</th><th>What it needs</th></tr></thead>
     <tbody>
-      <tr><td>The step timings inside steps 1–6</td><td>They show how long each fetch takes, and so how much running them side by side saves</td><td>The API's events read is returning 502. The other path is the evidence store, which needs a firewall rule for this machine's IP on the SQL server <code>bpmsoftwaresolutions</code>. <b>Your yes</b></td></tr>
-      <tr><td>The design load</td><td>It sets N in the concurrency SLO, and so the size of the cluster</td><td><b>Your number:</b> how many reports at once, or per hour</td></tr>
-      <tr><td>A concurrency baseline on Azure today</td><td>It shows where today's stack breaks: the worker, the database or the model's rate limit</td><td>N reports admitted together on staging, which costs N report runs (two model calls each). <b>Your yes</b></td></tr>
-      <tr><td>The database engine on GCP</td><td>The report's steps are T-SQL inside the estate database</td><td>A decision once the capacity under concurrency is known</td></tr>
+      <tr><td>Step timings</td><td data-label="Why it matters">Measure each fetch in the serial run to estimate the time available to save.</td><td data-label="What it needs">The retained events read for <code>321bffd5</code> returned HTTP 502. Azure SQL rejected this machine’s IP. A temporary single-IP firewall rule requires approval. Use an identity with database-enforced read-only access for the evidence query. The helper’s keyword filter cannot enforce that permission.</td></tr>
+      <tr><td>Design load</td><td data-label="Why it matters">A burst determines how many people wait together. Sustained demand determines how much work must finish each hour.</td><td data-label="What it needs">Supply both the peak simultaneous submissions and the sustained reports per hour.</td></tr>
+      <tr><td>First Azure comparison</td><td data-label="Why it matters">Establish whether two report attempts actually overlap and what each user experiences.</td><td data-label="What it needs">On approval, submit one report alone, then two together on staging. Record each submission, execution start and finish, delivery and report identity. Compare queue wait and elapsed time. Budget three report runs and six expected model calls.</td></tr>
+      <tr><td>Cluster sizing and latency SLO</td><td data-label="Why it matters">The first pair can demonstrate overlap. Sizing and tail latency depend on how the system behaves as load continues.</td><td data-label="What it needs">Repeat at the intended burst and sustained rates on the GCP candidate. Measure queue growth, pod and database utilization, model throttling and submission-to-delivery p95 before choosing capacity or a target.</td></tr>
+      <tr><td>Database engine and login</td><td data-label="Why it matters">The report executes T-SQL and its providers need database access.</td><td data-label="What it needs">Test procedure compatibility, the provider’s database login, and estate and evidence throughput under concurrency.</td></tr>
     </tbody>
   </table>
 </section>
@@ -468,7 +533,7 @@
   <h2>Sources</h2>
   <ul class="small">
     <li>The capability's declaration: <code>generate-executive-financial-report</code>, version 4952561, read 2026-11-16 (<code>flight-work/frontier-avgo-repair-20261116/work/closure/generate-executive-financial-report.contract-125397.json</code>): 18 operations, no forks.</li>
-    <li>What each step does: the procedures <code>analysis.finance_executive_report_step</code> and <code>_finish</code> as the estate holds them (<code>…/closure/preflight-finance-report-sources.json</code>).</li>
+    <li>The retained procedures show which values prepare, identify and compose read and write. <a href="../../flight-work/frontier-avgo-repair-20261116/work/closure/preflight-finance-report-sources.json">Financial report procedure source</a></li>
     <li>The runs: <a href="data/report-runs.json">data/report-runs.json</a>, each read through <code>sfx-api run &lt;id&gt; --json</code> and its run account in the site's store; <a href="scripts/report-timings.mjs">scripts/report-timings.mjs</a>.</li>
     <li>SideFX's architecture: <code>scenario-driven-architecture/docs/enterprise-capability-operating-system.md</code> (the defining rule, the plane responsibilities, “Keep the Scenario Kernel atomic”, what Kubernetes must never decide, layered SLOs).</li>
     <li>Kubernetes: <a href="https://kubernetes.io/docs/concepts/architecture/">Cluster Architecture</a> and <a href="https://kubernetes.io/docs/concepts/architecture/nodes/">Nodes</a>.</li>
