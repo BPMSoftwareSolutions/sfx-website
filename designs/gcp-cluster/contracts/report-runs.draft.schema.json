@@ -20,7 +20,10 @@
         "required": ["runId", "found"],
         "properties": {
           "runId": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
-          "found": { "enum": ["run-accounts", "composition-lifecycle", "evidence-store"] }
+          "found": {
+            "description": "Where the run was found. staging-baseline: submitted straight to the capability on staging to measure it (README, the staging baseline); such a run keeps no run account.",
+            "enum": ["run-accounts", "composition-lifecycle", "evidence-store", "staging-baseline"]
+          }
         }
       }
     }

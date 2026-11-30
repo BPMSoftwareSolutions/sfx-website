@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/report-runs.draft.schema.json",
-  "$comment": "The retained runs that generated an executive financial report, named by id only: each is read where it is retained (its output through the SideFX API, its run account in the site's store), never copied. Found 2026-11-29 in the site's run accounts (content/run-accounts) and the composition lifecycle's record (docs/composition-lifecycle.md 2.8, 2.9).",
+  "$comment": "The retained runs that generated an executive financial report, named by id only: each is read where it is retained (its output through the SideFX API, its run account in the site's store), never copied. Found 2026-11-29 in the site's run accounts (content/run-accounts) and the composition lifecycle's record (docs/composition-lifecycle.md 2.8, 2.9). The last three are the staging baseline of 2026-11-29: one report alone, then two submitted 26 ms apart, each straight to the capability.",
   "capabilityId": "generate-executive-financial-report",
   "runs": [
     { "runId": "94573e62-be18-41c2-e323-8a39bb79d7a6", "found": "run-accounts" },
@@ -9,6 +9,9 @@
     { "runId": "f47b064d-9bca-6df5-da07-606b130ac75b", "found": "run-accounts" },
     { "runId": "34193871-4572-f179-b63c-a192a3714ebc", "found": "run-accounts" },
     { "runId": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1", "found": "run-accounts" },
-    { "runId": "4c7a4a4b-f666-0d7c-db86-60ce14fca3b7", "found": "composition-lifecycle" }
+    { "runId": "4c7a4a4b-f666-0d7c-db86-60ce14fca3b7", "found": "composition-lifecycle" },
+    { "runId": "f8807ce4-407a-4a1b-bec8-3c235f29f88f", "found": "staging-baseline" },
+    { "runId": "102e6dd3-2910-415b-8512-69767a2926de", "found": "staging-baseline" },
+    { "runId": "8de5b103-bd97-46fc-b56c-3bb135f72943", "found": "staging-baseline" }
   ]
 }
