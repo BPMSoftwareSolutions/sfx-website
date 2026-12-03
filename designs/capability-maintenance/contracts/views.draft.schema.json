@@ -585,9 +585,10 @@
     "request",
     "junction",
     "support",
-    "rejection"
+    "rejection",
+    "event"
    ],
-   "description": "A kind of part the dot's route visits; a drawing's node or anchor says which kind it is (contracts/circuit.draft.schema.json)."
+   "description": "A kind of part the dot's route visits or that waits on the run (the scenario's own event); a drawing's node or anchor says which kind it is (contracts/circuit.draft.schema.json)."
   },
   "visit": {
    "type": "object",
@@ -627,14 +628,29 @@
     "next",
     "fail",
     "leave",
-    "end"
+    "end",
+    "hold",
+    "sample",
+    "own",
+    "input",
+    "waits"
    ],
-   "description": "The route the last run's dot takes through the view, as the parts it visits: entering; on each step of the run, out to what the step calls and back; on to the next step; at the step that failed; and leaving when the run completed or ending when it failed. Each hop goes along the wire the drawing declares between the two parts; scripts/circuit.mjs refuses a route that asks for a part the drawing lacks or a hop no wire draws.",
+   "description": "The route the last run's dot takes through the view, as the parts it visits: entering; on each step of the run, out to what the step calls and back; on to the next step; at the step that failed; and leaving when the run completed or ending when it failed. Each hop goes along the wire the drawing declares between the two parts; each part is lit as the dot passes it (current, busy, then what it did); scripts/circuit.mjs refuses a route that asks for a part the drawing lacks or a hop no wire draws.",
    "properties": {
     "speed": {
      "type": "number",
      "exclusiveMinimum": 0,
      "description": "How fast the dot moves, in the drawing's units a second."
+    },
+    "hold": {
+     "type": "number",
+     "minimum": 0,
+     "description": "How long, in seconds, the dot rests where the run ended, every part showing what it did, before the run plays again."
+    },
+    "sample": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "How finely the dot's way is read for the part under it, in the drawing's units."
     },
     "enter": {
      "type": "array",
@@ -671,6 +687,30 @@
      "items": {
       "$ref": "#/$defs/visit"
      }
+    },
+    "own": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts whose completion is their own (a step, the capability): once passed, each is done or failed as the run's steps it takes part in were."
+    },
+    "input": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts that are the run's input: once passed, each shows the input observed."
+    },
+    "waits": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts that wait on the whole run, as the platform holds the scenario's own event: busy from the dot's start until the outcome returns, then done or failed as the run ended."
     }
    }
   }

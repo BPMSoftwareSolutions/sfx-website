@@ -231,7 +231,10 @@ export async function check(root = DESIGN) {
   const ownSheets = /** @type {string[]} */ (L.layer.styles.filter((/** @type {string} */ s) => s.startsWith(L.base)));
   const ownCss = new Set(ownSheets.flatMap((s) => [...cssClasses(sheet(s))]));
   const loaded = new Set(L.layer.styles.filter((/** @type {string} */ s) => !s.startsWith(L.base)).flatMap((/** @type {string} */ s) => [...cssClasses(sheet(s))]));
-  const drawn = new Set([...own, ...others].flatMap((text) => [...renderedClasses(text)]));
+  // A class an SVG animation sets on its part's own clock (animate attributeName="class": a circuit's part lit as the dot passes) is drawn too.
+  const animatedClasses = (/** @type {string} */ text) => [...text.matchAll(/<animate\b[^>]*\battributeName="class"[^>]*>/g)]
+    .flatMap((m) => (/\bvalues="([^"]*)"/.exec(m[0])?.[1] ?? '').split(/[;\s]+/).filter(Boolean));
+  const drawn = new Set([...own, ...others].flatMap((text) => [...renderedClasses(text), ...animatedClasses(text)]));
   const toggled = new Set(L.hooks.toggledClasses.map((/** @type {any} */ t) => t.class));
   const styleFindings = [];
   for (const c of ownCss) if (!drawn.has(c) && !toggled.has(c)) styleFindings.push(`${ownSheets.join(', ')} styles .${c}, which no page draws and the runtime does not toggle`);

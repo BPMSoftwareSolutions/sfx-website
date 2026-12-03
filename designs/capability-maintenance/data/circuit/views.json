@@ -91,6 +91,8 @@
    },
    "trace": {
     "speed": 1600,
+    "hold": 2.5,
+    "sample": 2,
     "enter": [
      {
       "part": "given"
@@ -130,7 +132,16 @@
       "part": "then"
      }
     ],
-    "end": []
+    "end": [],
+    "own": [
+     "operation"
+    ],
+    "input": [
+     "given"
+    ],
+    "waits": [
+     "event"
+    ]
    }
   },
   "blueprint": {
@@ -190,6 +201,8 @@
    },
    "trace": {
     "speed": 1600,
+    "hold": 2.5,
+    "sample": 2,
     "enter": [
      {
       "part": "given"
@@ -229,7 +242,16 @@
       "part": "then"
      }
     ],
-    "end": []
+    "end": [],
+    "own": [
+     "operation"
+    ],
+    "input": [
+     "given"
+    ],
+    "waits": [
+     "event"
+    ]
    }
   },
   "node": {
@@ -284,6 +306,8 @@
    },
    "trace": {
     "speed": 900,
+    "hold": 2.5,
+    "sample": 2,
     "enter": [
      {
       "part": "callers",
@@ -322,6 +346,13 @@
       "reached": true,
       "into": true
      }
+    ],
+    "own": [
+     "node"
+    ],
+    "input": [],
+    "waits": [
+     "event"
     ]
    }
   },
@@ -394,6 +425,8 @@
    },
    "trace": {
     "speed": 1300,
+    "hold": 2.5,
+    "sample": 2,
     "enter": [
      {
       "part": "request"
@@ -436,6 +469,15 @@
       "into": true,
       "optional": true
      }
+    ],
+    "own": [
+     "junction"
+    ],
+    "input": [
+     "request"
+    ],
+    "waits": [
+     "event"
     ]
    }
   }

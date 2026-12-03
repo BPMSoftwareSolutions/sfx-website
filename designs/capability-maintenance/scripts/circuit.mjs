@@ -1,9 +1,10 @@
 // @ts-check
 /**
- * Each capability's scenario circuit, laid out in the three ways the console shows it (data/circuit/views.json: the scenario circuit blueprint, the
+ * Each capability's scenario circuit, laid out in the four ways the console shows it (data/circuit/views.json: the scenario circuit blueprint wide and in rows, the
  * capability node and the SideFX node language), with what each of its components opens into. It writes view data only
  * (contracts/circuit.draft.schema.json): every frame, wire, word, node and popup placed by number, every color a tone the stylesheet names, every
- * node a link one level deeper. The console's workspace draws it with one block (data/blocks/circuit.json); nothing here names a capability.
+ * node a link one level deeper, and the last run's dot with each part lit as it passes and left lit behind it, as the platform's live circuit
+ * lights it (traceOf, lightsOf). The console's workspace draws it with one block (data/blocks/circuit.json); nothing here names a capability.
  *
  *   node designs/capability-maintenance/scripts/circuit.mjs            lay out every capability data/capabilities holds; write data/circuits/<id>.json
  *   node designs/capability-maintenance/scripts/circuit.mjs --check    lay them out and say whether what is written is what they make, writing nothing
@@ -65,7 +66,7 @@ const keyOf = (/** @type {string} */ at, /** @type {number} [n] */ n) => `${at}-
 function drawing(cap, view) {
   const G = V.views[view];
   /** @type {any} */
-  const d = { frames: [], wires: [], words: [], nodes: [], anchors: [], here: {}, trace: null };
+  const d = { frames: [], wires: [], words: [], nodes: [], anchors: [], here: {}, trace: null, lights: [] };
   /** @type {any[]} */
   const pending = [];
   const light = (/** @type {string} */ key, /** @type {string} */ id) => { const h = (d.here[key] ??= key === 'circuit-1' ? {} : { circuit: 'cm-focus' }); h[id] = 'cm-at'; };
@@ -170,15 +171,17 @@ function middleOf(node) {
 /**
  * The last run's route through one view's drawing, from the view's route in data/circuit/views.json (trace): the parts the dot visits entering, on
  * each step of the run (out to what the step calls and back), on to the next step, at the step that failed, and leaving or ending. Each part is
- * found by its kind and the step it takes part in; each hop goes along the wire the drawing declares between the two parts, and inside a node the
- * dot passes its middle. A route that asks for a part the drawing lacks, or a hop no wire draws, is refused: the dot never goes where nothing is drawn.
+ * found by its kind and the step it takes part in; each hop goes along the wire the drawing declares between the two parts, and the dot starts
+ * inside the part it enters from and passes through the middle of every node it visits. A route that asks for a part the drawing lacks, or a hop no wire draws, is refused: the dot never goes where nothing is drawn.
  * @param {string} view @param {any} d @param {any} run @param {{ state: string, failedAt: number }} R @param {number} N
  */
 function traceOf(view, d, run, R, N) {
   if (!run) return null;
   const T = V.views[view].trace, failed = R.state === 'failed', last = failed ? Math.max(0, R.failedAt) + 1 : N;
-  /** @type {{ id: string, into: boolean }[]} */
+  /** @type {{ id: string, into: boolean, at: number }[]} */
   const visits = [];
+  /** Each step's out-and-back, as visits: from the part it leaves (the one that calls) to the part it comes back to. @type {number[][]} */
+  const calls = [];
   const visit = (/** @type {any} */ v, /** @type {number} */ step) => {
     const s = v.step === 'next' ? step + 1 : step;
     const found = [...d.nodes.filter((/** @type {any} */ n) => n.part === v.part && (!n.steps || n.steps.includes(s)) && (!v.reached || n.reached)), ...d.anchors.filter((/** @type {any} */ a) => a.part === v.part)];
@@ -186,12 +189,14 @@ function traceOf(view, d, run, R, N) {
     if (found.length !== 1) throw new Error(`${view}: the dot's route asks for the ${v.part} of step ${s}, and the drawing has ${found.length}`);
     const prev = visits[visits.length - 1];
     if (prev?.id === found[0].id) { prev.into ||= Boolean(v.into); return; }
-    visits.push({ id: found[0].id, into: Boolean(v.into) });
+    visits.push({ id: found[0].id, into: Boolean(v.into), at: 0 });
   };
   for (const v of T.enter) visit(v, 1);
   for (let s = 1; s <= last; s++) {
     if (failed && s === last) { for (const v of T.fail) visit(v, s); break; }
+    const from = visits.length - 1;
     for (const v of T.step) visit(v, s);
+    calls.push([from, visits.length - 1]);
     if (s < N) for (const v of T.next) visit(v, s);
   }
   for (const v of failed ? T.end : T.leave) visit(v, last);
@@ -199,21 +204,118 @@ function traceOf(view, d, run, R, N) {
   const byId = new Map(d.nodes.map((/** @type {any} */ n) => [n.id, n]));
   /** @type {number[][]} */
   const pts = [];
-  const add = (/** @type {number[]} */ q) => { const z = pts[pts.length - 1]; if (!z || z[0] !== q[0] || z[1] !== q[1]) pts.push(q); };
+  let length = 0;
+  const add = (/** @type {number[]} */ q) => { const z = pts[pts.length - 1]; if (!z || z[0] !== q[0] || z[1] !== q[1]) { if (z) length += Math.hypot(q[0] - z[0], q[1] - z[1]); pts.push(q); } };
   for (let k = 0; k < visits.length - 1; k++) {
     const a = visits[k].id, b = visits[k + 1].id;
     const out = d.wires.find((/** @type {any} */ w) => w.from === a && w.to === b), back = out ? null : d.wires.find((/** @type {any} */ w) => w.from === b && w.to === a);
     if (!out && !back) throw new Error(`${view}: no wire joins ${a} and ${b}, so the dot cannot go that way`);
-    const way = out ? pointsOf(out.d) : pointsOf(back.d).reverse(), z = pts[pts.length - 1];
-    if (z && byId.has(a) && (z[0] !== way[0][0] || z[1] !== way[0][1])) add(middleOf(byId.get(a)));
+    const way = out ? pointsOf(out.d) : pointsOf(back.d).reverse();
+    // The route starts inside the part it enters from, and passes through the middle of every part it visits on the way: a provider holds the dot
+    // between its call going out and coming back, as the platform's live circuit draws it.
+    if (byId.has(a)) add(middleOf(byId.get(a)));
+    visits[k].at = length;
     way.forEach(add);
   }
   const end = visits[visits.length - 1];
   if (end?.into && byId.has(end.id)) add(middleOf(byId.get(end.id)));
   if (pts.length < 2) return null;
-  let length = 0;
-  for (let k = 1; k < pts.length; k++) length += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
-  return { d: `M${pts.map(([x, y]) => `${r1(x)} ${r1(y)}`).join('L')}`, dur: `${r1(Math.max(1, length / T.speed))}s`, class: `cm-dot cm-k-${V.tones[view][failed ? 'failure' : 'success']}` };
+  if (end) end.at = length;
+  // Within one step's out-and-back, a part the dot visits twice called out and waits for the answer between the two: the step itself while its
+  // provider answers, the call box between. Busy is the route's, never guessed from the drawing.
+  /** @type {Map<string, number[][]>} */
+  const busy = new Map();
+  for (const [i0, i1] of calls) for (let k = i0; k <= i1; k++) {
+    const m = visits.findIndex((v, j) => j > k && j <= i1 && v.id === visits[k].id);
+    if (m > k && byId.has(visits[k].id)) busy.set(visits[k].id, [...(busy.get(visits[k].id) ?? []), [visits[k].at, visits[m].at]]);
+  }
+  // The dot moves at the view's speed, then rests where the run ended for the view's hold before the run plays again.
+  const moving = Math.max(1, length / T.speed), total = moving + T.hold, f = Math.round((moving / total) * 1e4) / 1e4;
+  const trace = { d: `M${pts.map(([x, y]) => `${r1(x)} ${r1(y)}`).join('L')}`, dur: `${r1(total)}s`, keyPoints: '0;1;1', keyTimes: `0;${f};1`, class: `cm-dot cm-k-${V.tones[view][failed ? 'failure' : 'success']}`,
+    // What the dot has passed stays lit behind it: the same route drawn up to the dot, on the dot's clock, and held whole while the run's end shows.
+    trail: { class: `cm-run-trail cm-k-${V.tones[view][failed ? 'failure' : 'success']}`, offsets: '1;0;0' } };
+  return { trace, lights: lightsOf(view, d, pts, length, f, busy, R, N, end?.into ? end.id : null) };
+}
+
+/** Whether a point stands inside a node's hit shape (a box, a circle or a polygon). @param {any} h @param {number[]} p */
+function within(h, [x, y]) {
+  if (h.w !== undefined) return x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h;
+  if (h.r !== undefined) return Math.hypot(x - h.cx, y - h.cy) <= h.r;
+  const q = String(h.points).split(' ').map((s) => s.split(',').map(Number));
+  let inside = false;
+  for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > y) !== (q[j][1] > y) && x < ((q[j][0] - q[i][0]) * (y - q[i][1])) / (q[j][1] - q[i][1]) + q[i][0]) inside = !inside;
+  return inside;
+}
+/** How much of the drawing a hit shape covers, so the innermost of two shapes under the dot is the smaller. @param {any} h */
+function areaOf(h) {
+  if (h.w !== undefined) return h.w * h.h;
+  if (h.r !== undefined) return Math.PI * h.r * h.r;
+  const q = String(h.points).split(' ').map((s) => s.split(',').map(Number));
+  return Math.abs(q.reduce((t, p, i) => t + p[0] * q[(i + 1) % q.length][1] - q[(i + 1) % q.length][0] * p[1], 0)) / 2;
+}
+
+/**
+ * Each part of the circuit lit as the dot passes through it, as the platform's live circuit lights it: current while it is the innermost part under
+ * the dot (on a wire nothing is current, and current wins over busy); busy while it waits on what it called, as the route's steps say (a step
+ * while its provider answers, the call box between; the scenario's own event, the parts the view's trace says wait, from start to end); then, once passed, what it did in the run: done or failed where the completion is
+ * its own (the view's trace names those parts), input where it is the run's input, and visited otherwise; the part the run ends in takes the run's
+ * end. Every state is decided here from the drawing's geometry and the run, and drawn as one class a time on the dot's own clock.
+ * @param {string} view @param {any} d @param {number[][]} pts @param {number} length @param {number} moving the share of the clock the dot moves
+ * @param {Map<string, number[][]>} busy each part's waits, along the route @param {{ state: string, failedAt: number, of: Function }} R @param {number} N
+ * @param {string | null} endId
+ */
+function lightsOf(view, d, pts, length, moving, busy, R, N, endId) {
+  const T = V.views[view].trace, step = T.sample;
+  const parts = d.nodes.filter((/** @type {any} */ n) => n.part && n.hit).map((/** @type {any} */ n) => ({ n, area: areaOf(n.hit) }));
+  /** @type {{ id: string, from: number, to: number }[]} */
+  const stops = [];
+  let at = 0;
+  for (let k = 1; k < pts.length; k++) {
+    const [x0, y0] = pts[k - 1], [x1, y1] = pts[k], seg = Math.hypot(x1 - x0, y1 - y0);
+    for (let s = k === 1 ? 0 : step; s <= seg; s += step) {
+      const p = [x0 + ((x1 - x0) * s) / (seg || 1), y0 + ((y1 - y0) * s) / (seg || 1)], here = at + s;
+      let best = null;
+      for (const c of parts) if (within(c.n.hit, p) && (!best || c.area < best.area)) best = c;
+      if (!best) continue;
+      const z = stops[stops.length - 1];
+      if (z && z.id === best.n.id && here - z.to <= step * 1.5) z.to = here; else stops.push({ id: best.n.id, from: here, to: here });
+    }
+    at += seg;
+  }
+  /** @type {Map<string, { current: number[][], busy: number[][] }>} */
+  const of = new Map();
+  for (const s of stops) {
+    const o = of.get(s.id) ?? { current: [], busy: busy.get(s.id) ?? [] };
+    o.current.push([s.from, s.to]);
+    of.set(s.id, o);
+  }
+  // The scenario's own event waits on the whole run: busy from the dot's start until the outcome returns, as the platform holds its boundary's event.
+  for (const c of parts) if (T.waits.includes(c.n.part)) {
+    const o = of.get(c.n.id) ?? { current: [], busy: [] };
+    o.busy.push([0, length]);
+    of.set(c.n.id, o);
+  }
+  const failed = R.state === 'failed', stepState = (/** @type {number} */ s) => (failed && s === R.failedAt + 1 ? 'failed' : R.state === 'completed' || s <= R.failedAt ? 'done' : 'idle');
+  const phaseOf = (/** @type {any} */ n) => {
+    if (n.id === endId || T.waits.includes(n.part)) return failed ? 'failed' : 'done';
+    const steps = n.steps ?? Array.from({ length: N }, (_, i) => i + 1);
+    if (T.own.includes(n.part)) { const s = steps.map(stepState); return s.includes('failed') ? 'failed' : s.every((x) => x === 'done') ? 'done' : 'visited'; }
+    return T.input.includes(n.part) ? 'input' : 'visited';
+  };
+  const byId = new Map(d.nodes.map((/** @type {any} */ n) => [n.id, n]));
+  const timeOf = (/** @type {number} */ x) => Math.round(Math.min(1, (x / length) * moving) * 1e4) / 1e4;
+  return [...of.entries()].map(([id, o]) => {
+    const n = byId.get(id), phase = phaseOf(n), first = Math.min(...o.current.map((c) => c[0]), ...o.busy.map((b) => b[0]));
+    const cuts = [...new Set([0, ...o.current.flat(), ...o.busy.flat(), length].map(timeOf))].sort((a, b) => a - b);
+    /** @type {{ t: number, state: string }[]} */
+    const run = [];
+    for (let k = 0; k < cuts.length; k++) {
+      const mid = k < cuts.length - 1 ? (cuts[k] + cuts[k + 1]) / 2 : 1, x = (mid / moving) * length;
+      const state = mid > moving ? phase : o.current.some(([a, b]) => x >= a && x <= b) ? 'current' : o.busy.some(([a, b]) => x >= a && x < b) ? 'busy' : x < first ? 'idle' : phase;
+      if (run[run.length - 1]?.state !== state) run.push({ t: cuts[k], state });
+    }
+    return { hit: n.hit, values: run.map((r) => (r.state === 'idle' ? 'cm-lt' : `cm-lt cm-lt-${r.state}`)).join(';'), keyTimes: run.map((r) => r.t).join(';') };
+  });
 }
 
 /** The scenario circuit blueprint. @param {any} cap @param {any} runs */
@@ -294,7 +396,7 @@ function blueprint(cap, runs) {
   const evw = Math.min(ww - 400, 70 + wide(ev, T.name));
   const evx = wx + ww / 2 - evw / 2;
   A.node({
-    id: 'event', label: ev, cls: A.tone('when'), box: [evx, top + 10, evw, 40], at: 'event',
+    id: 'event', part: 'event', label: ev, cls: A.tone('when'), box: [evx, top + 10, evw, 40], at: 'event',
     shapes: [A.rect([evx, top + 10, evw, 40], 'cm-s cm-s-ghost', 20), ...(F.event ? [A.badge(evx + evw - 4, top + 12, F.event.tone).shape] : [])],
     glyphs: [A.g('event', evx + 12, top + 18, 24, A.tone('when')), ...(F.event ? [A.badge(evx + evw - 4, top + 12, F.event.tone).glyph] : [])],
     words: [A.t(evx + 44, top + 37, fit(ev, evw - 56, T.name), T.name, `cm-w-name ${A.tone('when')}`)],
@@ -561,7 +663,7 @@ function wideView(cap, runs) {
   const ev = cap.scenario.event?.id ?? cap.id;
   const evw = Math.min(ww - 200, 90 + wide(ev, T.event)), evx = wx + ww / 2 - evw / 2, evy = wy + G.event.y - G.event.height / 2;
   A.node({
-    id: 'event', label: ev, cls: A.tone('when'), box: [evx, evy, evw, G.event.height], at: 'event',
+    id: 'event', part: 'event', label: ev, cls: A.tone('when'), box: [evx, evy, evw, G.event.height], at: 'event',
     shapes: [A.rect([evx, evy, evw, G.event.height], 'cm-s cm-s-plate', G.event.height / 2), ...(F.event ? [A.badge(evx + evw - 4, evy + 2, F.event.tone).shape] : [])],
     glyphs: [A.g('event', evx + 18, evy + 11, 28, A.tone('when')), ...(F.event ? [A.badge(evx + evw - 4, evy + 2, F.event.tone).glyph] : [])],
     words: [A.t(evx + 56, evy + 35, fit(ev, evw - 72, T.event), T.event, `cm-w-title ${A.tone('when')}`)],
@@ -725,7 +827,7 @@ function nodeView(cap, runs, consoles) {
     const by = ny + G.node.head + 14 + i * (G.node.box + G.node.gap), bx = nx + 34, bw = nw - 68, tile = G.node.tile;
     const lines = wrap(String(value ?? '—'), bw - tile - 70, T.name, 2);
     A.node({
-      id: `box-${tone}`, label: String(value ?? kicker), cls: A.tone(/** @type {string} */ (tone)), box: [bx, by, bw, G.node.box], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
+      id: `box-${tone}`, ...(at === 'event' ? { part: 'event' } : {}), label: String(value ?? kicker), cls: A.tone(/** @type {string} */ (tone)), box: [bx, by, bw, G.node.box], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
       ...(at === 'outcome' ? { lights: cap.then.variants.map((/** @type {any} */ _v, /** @type {number} */ j) => keyOf('outcome', j + 1)).slice(1) } : at === 'given' ? { lights: cap.given.fields.map((/** @type {any} */ _f, /** @type {number} */ j) => keyOf('field', j + 1)) } : {}),
       shapes: [A.rect([bx, by, bw, G.node.box], 'cm-s cm-s-plate', 14), A.rect([bx + 18, by + (G.node.box - tile) / 2, tile, tile], 'cm-s cm-s-tile', 12),
         ...(at === 'event' && F.event ? [A.badge(bx + bw - 4, by + 4, F.event.tone).shape] : [])],
@@ -846,7 +948,7 @@ function language(cap, runs) {
   [['input', 'I', W.input, cap.given.contract, 'given', undefined], ['event', 'E', W.event, cap.scenario.event?.id, 'event', undefined], ['outcome', 'O', W.outcome, cap.then.contract, 'outcome', 1]].forEach(([tone, letter, kicker, value, at, n], i) => {
     const y = rowsTop + i * (J.row + 6);
     A.node({
-      id: `row-${tone}`, label: String(value ?? kicker), cls: A.tone(/** @type {string} */ (tone)), box: [rx0, y, rw, J.row], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
+      id: `row-${tone}`, ...(at === 'event' ? { part: 'event' } : {}), label: String(value ?? kicker), cls: A.tone(/** @type {string} */ (tone)), box: [rx0, y, rw, J.row], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
       shapes: [A.rect([rx0, y, rw, J.row], 'cm-s cm-s-plate', 8), A.rect([rx0 + 8, y + 8, J.row - 16, J.row - 16], 'cm-s cm-s-tile', 6), ...(at === 'event' && F.event ? [A.badge(rx0 + rw - 4, y + 4, F.event.tone).shape] : [])],
       glyphs: at === 'event' && F.event ? [A.badge(rx0 + rw - 4, y + 4, F.event.tone).glyph] : [],
       words: [A.t(rx0 + J.row / 2, y + J.row / 2 + 10, /** @type {string} */ (letter), 28, 'cm-w-letter cm-mid'), A.t(rx0 + J.row + 6, y + 22, /** @type {string} */ (kicker), T.tiny, `cm-w-kicker ${A.tone(/** @type {string} */ (tone))}`),
@@ -1236,7 +1338,7 @@ function build() {
     };
     // Every view's dot from its route: the same walk over each drawing's declared wires.
     const run = runs.runs[0] ?? null, R = runOf(cap, run);
-    for (const [view, d] of Object.entries(docs[id].views)) d.trace = traceOf(view, d, run, R, cap.authority.operations.length);
+    for (const [view, d] of Object.entries(docs[id].views)) { const t = traceOf(view, d, run, R, cap.authority.operations.length); d.trace = t?.trace ?? null; d.lights = t?.lights ?? []; }
     for (const [key, c] of Object.entries(docs[id].components)) if (c.code && !GRAMMARS.has(c.code.language)) throw new Error(`${id} ${key}: no source grammar is named ${c.code.language}`);
     // Every link a level draws (a tile, a step of its trail, an action, the one before or after it) opens a level that is laid out.
     const C_ = docs[id].components, keyOfTo = (/** @type {string} */ t) => { const m = /^at=([a-z]+)(?:&n=([0-9]+))?$/.exec(t); return m ? `${m[1]}-${m[2] ?? 1}` : t; };

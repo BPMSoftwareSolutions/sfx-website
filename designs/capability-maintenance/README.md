@@ -53,9 +53,22 @@ The toolbar over the circuit picks the view, the capability and the catalogue or
 | Capability node (`look=node`) | The capability as one node with its input, event and outcome, its state, evidence and details. The capabilities that call it are above, the providers it binds beside it, the database authority to its left and its outcomes below. | [reference/capability-node.png](reference/capability-node.png) |
 | SideFX node language (`look=language`) | The capability as a junction: the incoming request, provider support, the database authority, the success terminal with its result, and the failure terminals on the rejection path. | [reference/sidefx-node-language.png](reference/sidefx-node-language.png) |
 
-A dot replays the last run in every view, step by step. Each step goes out from its operation through its port or call box to the provider that answers it, then back the same way, before the run moves on. A failed run stops at the operation where it failed (in the node and language views it then goes to the end it reached). The dot is hidden when the reader asks for reduced motion.
+A dot replays the last run in every view, step by step. Each step goes out from its operation through its port or call box to the provider that answers it, then back the same way, before the run moves on. A failed run stops at the operation where it failed (in the node and language views it then goes to the end it reached). The dot, its lights and its trail are hidden when the reader asks for reduced motion.
 
 The route is data, not drawing code. Each view's `trace` in [views.json](data/circuit/views.json) names the parts the dot visits: entering, on each step, on to the next step, at a failed step, and leaving or ending, along with its speed. In each drawing, every wire records the two parts it joins, and every node records its kind of part and the steps it takes part in. One walk in [scripts/circuit.mjs](scripts/circuit.mjs) (`traceOf`) follows those wires for every view. It refuses to generate a route that asks for a part the drawing lacks, or a hop that no wire draws, so the dot never goes where nothing is drawn. The owner, 2026-12-02, on a dot that ran along the operations only: “It flows through the live circuit without going up through the provider bindings/ports/slots.” And: “Make sure this shit is contract-driven and not bespoke or hardcoded.”
+
+Each part lights as the dot passes, by the platform's live circuit's rules (sfx-platform `live-circuit/circuit/traversal.js`, read as reference and never linked):
+
+- **Current:** the innermost part under the dot (white outline and glow). On a wire, nothing is current.
+- **Busy:** a part waiting on what it called (dashed blue). That is a step while its provider answers, the call box between, and the scenario's own event from the start until the outcome returns.
+- **What it did, once passed:**
+  - green for a step that completed, red for one that failed;
+  - violet for a call box or provider it went through;
+  - gold for the input.
+- **Kept lit:** a passed part stays lit, and the route behind the dot stays lit along its own wires. You can see at a glance which way the run went.
+- **The end:** the run's end holds for a moment before the replay starts again.
+
+None of this is drawn by hand. Each view's `trace` names its parts whose completion is their own (`own`), its input (`input`), what waits on the whole run (`waits`), the hold and the sampling step. `lightsOf` in [scripts/circuit.mjs](scripts/circuit.mjs) works each part's states out of the drawing's geometry and the run, as one class at a time on the dot's own clock. It also reads busy from the route's own steps, never by guessing from the picture. The owner, 2026-12-03: “let's take a look at sfx-platform, and how the live circuit lights up each component as data passes through. Are you telling me that you don't see that or that it's not obvious in the code?” And: “you don't see that components remain lit to give the user that's observing indication that the path for a specific component has been passed?”
 
 ## The levels
 
@@ -101,8 +114,8 @@ The design adds 11 block types in [data/blocks](data/blocks), each a `cm-` part 
 
 - **Capture:** one read-only batch for the whole catalogue, plus one batch per capability. In the build, the same reads run when a page is opened, under the same contracts. Opening a page starts no estate run.
 - **Stored:** the catalogue is 149 KB for 866 rows (about 170 bytes a row). A capability is 27 KB for the 18-operation report and 16 KB for v12, growing with its operations and versions. The runs, by contrast, name their evidence and never copy it.
-- **Laid out:** a circuit document is 340 KB for the 18-operation report and 216 KB for v12, four views each, with every level's tiles. Most of it is the popups' words. It grows with the operations, since every view draws each one. It is computed from the capability document, so the build can lay it out when the page is asked for and keep nothing.
-- **A page:** the console is about 154 KB on the wide blueprint or in rows, 78 KB in the node or language view, 155 KB with an operation open, 159 KB on the change set and 162 KB on the estate's rules, the fullest level. Only the view shown and the level open are on the page; the flow's figure is the infographic layer's own page in a frame, so it adds nothing to it. The catalogue is about 147 KB, and most of that is the 866 group members inside collapsed details. A queue page never holds more than 40 rows, whatever the size of its queue.
+- **Laid out:** a circuit document is 367 KB for the 18-operation report and 218 KB for v12, four views each, with every level's tiles. Most of it is the popups' words; the lights are about 9 KB a view. It grows with the operations, since every view draws each one. It is computed from the capability document, so the build can lay it out when the page is asked for and keep nothing.
+- **A page:** the console is about 172 KB on the wide blueprint or in rows, 82 to 85 KB in the node or language view, 174 KB with an operation open, 178 KB on the change set and 181 KB on the estate's rules, the fullest level. Lighting the parts and the trail added about 18 KB to a wide page and 4 KB to a node page, and no script: the browser plays them. Only the view shown and the level open are on the page; the flow's figure is the infographic layer's own page in a frame, so it adds nothing to it. The catalogue is about 147 KB, and most of that is the 866 group members inside collapsed details. A queue page never holds more than 40 rows, whatever the size of its queue.
 
 ## What the workspace layer gained
 
@@ -110,7 +123,8 @@ These additions are generic, for every design built on the layer:
 
 - `documents` in a layer's `data/layer.json`: folders of JSON that a design's workspaces read, each held to a named draft contract by the loader and allowed by the file check.
 - The tags `caption`, `textarea`, `progress` and `meter`, and the attributes `rows`, `readonly`, `required`, `maxlength`, `low`, `high` and `optimum`, in the block contract.
-- The SVG tags (`svg`, `g`, `rect`, `circle`, `line`, `path`, `polygon`, `text`, `tspan`, `use`, `foreignObject`, `animateMotion`, `defs`, `marker` and gradients) and their geometry attributes, in the block contract, so a block can draw a diagram whose every node is a link.
+- The SVG tags (`svg`, `g`, `rect`, `circle`, `line`, `path`, `polygon`, `text`, `tspan`, `use`, `foreignObject`, `animateMotion`, `animate`, `defs`, `marker` and gradients) and their geometry attributes, in the block contract, so a block can draw a diagram whose every node is a link. With `animate`, a part can change its class on a clock from data: the lights are drawn this way.
+- The stylesheet check counts the classes an `animate` puts on a part (`attributeName="class"`) as drawn.
 - `reference/` is a folder a design may keep: the owner's example images the design is drawn to.
 - A choice input may say `set: link`: set only by the page's own links (a part of a drawing opened by a click) and never drawn as a select, so it is not held to a select's twelve options.
 - An input may not take a name the design server keeps for itself (`theme`, `view`, `trace` …): the workspace contract refuses it, and the server reads the same list.

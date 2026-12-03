@@ -393,7 +393,8 @@
     "box",
     "width",
     "height",
-    "anchors"
+    "anchors",
+    "lights"
    ],
    "properties": {
     "box": {
@@ -483,12 +484,34 @@
        "required": [
         "d",
         "dur",
-        "class"
+        "class",
+        "trail"
        ],
        "properties": {
         "d": {
          "type": "string",
          "pattern": "^M[0-9.MVHL -]+$"
+        },
+        "trail": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "class",
+          "offsets"
+         ],
+         "properties": {
+          "class": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9 -]*$",
+           "maxLength": 200
+          },
+          "offsets": {
+           "type": "string",
+           "pattern": "^[0-9.]+(;[0-9.]+)*$",
+           "description": "The trail's dash offsets on the dot's key times, over a path of length 1: 1 is none of the route drawn, 0 all of it."
+          }
+         },
+         "description": "The route the dot has passed, lit behind it and held whole at the run's end, as the platform keeps the observed route drawn."
         },
         "dur": {
          "type": "string",
@@ -498,6 +521,14 @@
          "type": "string",
          "pattern": "^[a-z][a-z0-9 -]*$",
          "maxLength": 200
+        },
+        "keyPoints": {
+         "type": "string",
+         "pattern": "^[0-9.]+(;[0-9.]+)*$"
+        },
+        "keyTimes": {
+         "type": "string",
+         "pattern": "^[0-9.]+(;[0-9.]+)*$"
         }
        }
       }
@@ -531,6 +562,33 @@
        },
        "part": {
         "$ref": "#/$defs/part"
+       }
+      }
+     }
+    },
+    "lights": {
+     "type": "array",
+     "description": "Each part the dot passes, lit on the dot's own clock as the platform's live circuit lights it: its shape, the class it takes at each moment (cm-lt, then current, busy, done, failed, input or visited) and when, as shares of the clock.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "hit",
+       "values",
+       "keyTimes"
+      ],
+      "properties": {
+       "hit": {
+        "type": "object",
+        "description": "The part's hit shape: a box, a circle or a polygon."
+       },
+       "values": {
+        "type": "string",
+        "pattern": "^cm-lt( cm-lt-(current|busy|done|failed|input|visited))?(;cm-lt( cm-lt-(current|busy|done|failed|input|visited))?)*$"
+       },
+       "keyTimes": {
+        "type": "string",
+        "pattern": "^0(;(0|1|0?\\.[0-9]+))*$"
        }
       }
      }
@@ -883,9 +941,10 @@
     "request",
     "junction",
     "support",
-    "rejection"
+    "rejection",
+    "event"
    ],
-   "description": "A kind of part on the dot's route (data/circuit/views.json trace)."
+   "description": "A kind of part on the dot's route, or one that waits on the run (data/circuit/views.json trace)."
   }
  }
 }
