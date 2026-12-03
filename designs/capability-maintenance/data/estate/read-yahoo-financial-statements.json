@@ -1,0 +1,414 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "read-yahoo-financial-statements",
+ "read": {
+  "at": "2026-12-03T09:24:29.600Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "read-yahoo-financial-statements",
+ "siblings": [],
+ "name": "Read yahoo financial statements",
+ "emblem": null,
+ "catalogue": {
+  "tooling": true,
+  "inquiries": [
+   "Read the financial statements of this ticker.",
+   "Get the balance sheet, income statement and cash flow of a stock.",
+   null
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b",
+  "bytes": 1632
+ },
+ "document": "sha256:a9e39d7028cb1cb53fb0708b281d2367aecedd0b3e5b54a9fc2ecaefb6bfef1d",
+ "words": {
+  "actor": "caller",
+  "intent": "Read a ticker's balance sheet, income statement and cash flow from Yahoo Finance the way the StockScout YahooFinanceWebScraper.Financials does - scrape the three statement pages through scrape-web-page and parse each into its periods and its rows by label, one value per period, with the scraped page's testimony",
+  "outcome": "financial-statements.v1 with the status (STATEMENTS_READ, PARTIAL or NO_STATEMENTS), the ticker, and each statement's periods, rows, unit, HTTP status, URL and response hash",
+  "experience": {
+   "id": "read-yahoo-financial-statements.v1",
+   "actor": "caller",
+   "promise": "Read a ticker's balance sheet, income statement and cash flow from Yahoo Finance the way the StockScout YahooFinanceWebScraper.Financials does - scrape the three statement pages through scrape-web-page and parse each into its periods and its rows by label, one value per period, with the scraped page's testimony"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/read-yahoo-financial-statements.feature",
+   "digest": "sha256:e7e53c3b191c2c0ff376108f12eada2bed825fa869d63ebadee201e0d4efb5d1",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "read-yahoo-financial-statements",
+  "namespace": "owner:sha256:98c4b0a3ced9d2db6bbf43d8a11a1d3755583e047b23e61e7f358dffb4dd3fc7",
+  "name": "Read yahoo financial statements",
+  "digest": "sha256:7f2770b557884027bb1a4c9065ee07cd4d4531aea2fd14c2b1da288c42fdd2c4",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "a ticker and the general-purpose scraper"
+   },
+   {
+    "keyword": "When",
+    "text": "each statement page is scraped and parsed into periods and rows"
+   },
+   {
+    "keyword": "Then",
+    "text": "the three statements with their testimony and a named status"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "read-yahoo-financial-statements"
+   },
+   {
+    "kind": "event",
+    "value": "read-yahoo-financial-statements-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "read-yahoo-financial-statements.v1"
+   },
+   {
+    "kind": "input",
+    "value": "read-yahoo-financial-statements-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "read-yahoo-financial-statements-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "read-yahoo-financial-statements-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "financial-statements.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "read-yahoo-financial-statements"
+   },
+   {
+    "kind": "scenario",
+    "value": "read-yahoo-financial-statements"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 1,
+  "event": {
+   "id": "read-yahoo-financial-statements-requested",
+   "responsibility": "each statement page is scraped and parsed into periods and rows",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "read-yahoo-financial-statements-request.v1",
+  "output": "financial-statements.v1",
+  "cli": "read-yahoo-financial-statements-request.v1"
+ },
+ "authority": {
+  "id": "read-yahoo-financial-statements.v1",
+  "version": 124444,
+  "digest": "sha256:4c510c7c310d7a54d225e059c9d123ac8cc2c051b817be064ef39999d231ead9",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "read-yahoo-financial-statements.prepare",
+    "name": "prepare",
+    "port": "read-yahoo-financial-statements-prepare-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:609aa0849173cb38f005fafa9fadddd50140b643d439af531dba810955872cdf",
+    "namespace": "sidefx:capability:read-yahoo-financial-statements",
+    "config": "EXEC analysis.finance_statements_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 2,
+    "id": "read-yahoo-financial-statements.scrape-balance-sheet",
+    "name": "scrape-balance-sheet",
+    "port": "read-yahoo-financial-statements-dispatch-port",
+    "platform": "sda-node-consumer-runtime.v1",
+    "kind": "other",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sk-node-platform",
+    "digest": "sha256:8c1346d9e7753f9500a21453e8e91a4c034afcfa25be538d194b90137531cb64",
+    "namespace": "sidefx:capability:read-yahoo-financial-statements",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "read-yahoo-financial-statements.keep-balance-sheet",
+    "name": "keep-balance-sheet",
+    "port": "read-yahoo-financial-statements-keep-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:2b63ed65227858110856f0dc636819a4f215858b2a39490df6ca1e67c33e9f68",
+    "namespace": "sidefx:capability:read-yahoo-financial-statements",
+    "config": "EXEC analysis.finance_statements_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'keep';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 4,
+    "id": "read-yahoo-financial-statements.scrape-financials",
+    "name": "scrape-financials",
+    "port": "read-yahoo-financial-statements-dispatch-port",
+    "platform": "sda-node-consumer-runtime.v1",
+    "kind": "other",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sk-node-platform",
+    "digest": "sha256:8c1346d9e7753f9500a21453e8e91a4c034afcfa25be538d194b90137531cb64",
+    "namespace": "sidefx:capability:read-yahoo-financial-statements",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 5,
+    "id": "read-yahoo-financial-statements.keep-financials",
+    "name": "keep-financials",
+    "port": "read-yahoo-financial-statements-keep-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:2b63ed65227858110856f0dc636819a4f215858b2a39490df6ca1e67c33e9f68",
+    "namespace": "sidefx:capability:read-yahoo-financial-statements",
+    "config": "EXEC analysis.finance_statements_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'keep';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 6,
+    "id": "read-yahoo-financial-statements.scrape-cash-flow",
+    "name": "scrape-cash-flow",
+    "port": "read-yahoo-financial-statements-dispatch-port",
+    "platform": "sda-node-consumer-runtime.v1",
+    "kind": "other",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sk-node-platform",
+    "digest": "sha256:8c1346d9e7753f9500a21453e8e91a4c034afcfa25be538d194b90137531cb64",
+    "namespace": "sidefx:capability:read-yahoo-financial-statements",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 7,
+    "id": "read-yahoo-financial-statements.return",
+    "name": "return",
+    "port": "read-yahoo-financial-statements-return-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:80631fcef85debcb7ae5f5cf261d9d267c484a38958ce40890002034070ba939",
+    "namespace": "sidefx:capability:read-yahoo-financial-statements",
+    "config": "EXEC analysis.finance_statements_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'return';",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4952546,
+   "n": 1,
+   "digest": "sha256:94ee84ba63b0ef586c789a9537f39eff0d6ffa3dbacdcc42f633739143760508",
+   "current": false,
+   "scenario": 114030,
+   "authority": 124444,
+   "operations": 7,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952547,
+   "n": 2,
+   "digest": "sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b",
+   "current": true,
+   "scenario": 114030,
+   "authority": 124444,
+   "operations": 7,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "read-yahoo-financial-statements",
+  "digest": "sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b",
+  "newest": true,
+  "newest-digest": "sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 4,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "operations": 3,
+   "emblem": "sk-node-platform",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "read-yahoo-financial-statements-request.v1",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "then": {
+  "contract": "financial-statements.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "terminal": true,
+    "classification": "success"
+   },
+   {
+    "id": "STATEMENTS_READ",
+    "terminal": true,
+    "classification": "success"
+   },
+   {
+    "id": "PARTIAL",
+    "terminal": true,
+    "classification": "failure"
+   },
+   {
+    "id": "NO_STATEMENTS",
+    "terminal": true,
+    "classification": "failure"
+   }
+  ],
+  "statuses": [
+   "STATEMENTS_READ",
+   "PARTIAL",
+   "NO_STATEMENTS"
+  ]
+ },
+ "neighbours": {},
+ "calls": [],
+ "dispatches": 0,
+ "dependents": [],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": true
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": false
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "offered",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "filled",
+   "missing"
+  ],
+  "words": "definition-only",
+  "label": "newest",
+  "silent": "none",
+  "skill": "none",
+  "filled": 5,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": true,
+  "inquiry-3": false,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": true
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 7,
+  "versions": 2,
+  "providers": 2,
+  "callers": 0,
+  "family": 0,
+  "unfilled": 6
+ }
+}

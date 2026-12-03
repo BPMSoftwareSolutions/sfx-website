@@ -421,7 +421,6 @@
       "grid",
       "chip",
       "pin",
-      "mini",
       "fit"
      ],
      "properties": {
@@ -496,7 +495,7 @@
        }
       ]
      },
-     "description": "The estate view: a chip for each capability the run executed, in a grid, each holding its scenario circuit blueprint in miniature; its width comes from its columns, so it declares none. grid, chip, pin and mini lay the chips out; fit says how the canvas fits the chips shown so far (its margin, and how long each widening takes, in seconds)."
+     "description": "The estate view: a chip for each capability the run executed, in a grid, each holding its scenario circuit blueprint (the wide view's drawing of it, at the chip's scale); its width comes from its columns, so it declares none. grid, chip and pin lay the chips out; fit says how the canvas fits the chips shown so far (its margin, and how long each widening takes, in seconds)."
     }
    }
   },

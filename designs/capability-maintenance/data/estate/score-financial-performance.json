@@ -1,0 +1,350 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "score-financial-performance",
+ "read": {
+  "at": "2026-12-03T09:24:15.208Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "score-financial-performance",
+ "siblings": [],
+ "name": "Score financial performance",
+ "emblem": null,
+ "catalogue": {
+  "tooling": true,
+  "inquiries": [
+   "Score the financial performance of this ticker.",
+   "What is the FPA score and grade of this stock?",
+   "Is this stock overvalued against its DCF intrinsic value?"
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:380a22c538db85cff53eeade464be951481cff4e8f044a76cf403c1782d0308e",
+  "bytes": 1872
+ },
+ "document": "sha256:f4d96662f8cc94cec80e7f8f42d7b1e90dc0aa43bc05220d563ffd71d25f0872",
+ "words": {
+  "actor": "caller",
+  "intent": "Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at an 8% WACC and a 2.5% terminal growth), and weigh liquidity, leverage, profitability, growth, valuation, efficiency, stability and cash flow into a total and a letter grade, with the owner-approved deviations from the reference reported beside the reference values",
+  "outcome": "fpa-score.v1 with the status (SCORED, PARTIAL or NO_EVIDENCE), the score out of 7.75, the grade, every component, the overvaluation penalty, the DCF and its assumptions, the reference deviations and the sourced inputs",
+  "experience": {
+   "id": "score-financial-performance.v1",
+   "actor": "caller",
+   "promise": "Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at an 8% WACC and a 2.5% terminal growth), and weigh liquidity, leverage, profitability, growth, valuation, efficiency, stability and cash flow into a total and a letter grade, with the owner-approved deviations from the reference reported beside the reference values"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/score-financial-performance.feature",
+   "digest": "sha256:ec7f951d23e45e0fd8dae3b9e66e819d6109ccf55d05b752c5ca55b25106b5d9",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "score-financial-performance",
+  "namespace": "owner:sha256:dc34702d841f23652e432af0e69bc5c8564e40b46da51f0000a7ffa78ca3e626",
+  "name": "Score financial performance",
+  "digest": "sha256:865572209c20b88235c1ca413134d0abdb12647ae218b43ab194021128d3d355",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "a ticker"
+   },
+   {
+    "keyword": "When",
+    "text": "the financial position is normalized, valued by the DCF and weighed into the FPA score"
+   },
+   {
+    "keyword": "Then",
+    "text": "the score, the grade, the components, the DCF and the sourced inputs"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "score-financial-performance"
+   },
+   {
+    "kind": "event",
+    "value": "score-financial-performance-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "score-financial-performance.v1"
+   },
+   {
+    "kind": "input",
+    "value": "score-financial-performance-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "score-financial-performance-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "score-financial-performance-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "fpa-score.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "score-financial-performance"
+   },
+   {
+    "kind": "scenario",
+    "value": "score-financial-performance"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 1,
+  "event": {
+   "id": "score-financial-performance-requested",
+   "responsibility": "the financial position is normalized, valued by the DCF and weighed into the FPA score",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "score-financial-performance-request.v1",
+  "output": "fpa-score.v1",
+  "cli": "score-financial-performance-request.v1"
+ },
+ "authority": {
+  "id": "score-financial-performance.v1",
+  "version": 124448,
+  "digest": "sha256:5e0d0200868649a7b04af67c0902e6a797932b6e8f1093d3285045bb16e7e9db",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "score-financial-performance.prepare",
+    "name": "prepare",
+    "port": "score-financial-performance-prepare-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:400e5d1f2d9b0b09f0ca2106deeedc1b5fe15260e364bffee7f3079f2ddf8e60",
+    "namespace": "sidefx:capability:score-financial-performance",
+    "config": "EXEC analysis.finance_fpa_score_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 2,
+    "id": "score-financial-performance.normalize",
+    "name": "normalize",
+    "port": "score-financial-performance-dispatch-port",
+    "platform": "sda-node-consumer-runtime.v1",
+    "kind": "other",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sk-node-platform",
+    "digest": "sha256:31e1b6321c8e21770b03c6c8a21c9d0c1d61f949a81f189547c2dba4a3799d75",
+    "namespace": "sidefx:capability:score-financial-performance",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "score-financial-performance.return",
+    "name": "return",
+    "port": "score-financial-performance-return-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:599974c059443e359c9dbf0dbb7ccfde5ae1fa1a5f2bb07490d5352e25b344a9",
+    "namespace": "sidefx:capability:score-financial-performance",
+    "config": "EXEC analysis.finance_fpa_score_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'return';",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4952550,
+   "n": 1,
+   "digest": "sha256:0c6370e1073e437dfd15ef9b9f2426f4a4bb18d77bb222fdaf687f0c02b89e55",
+   "current": false,
+   "scenario": 114034,
+   "authority": 124448,
+   "operations": 3,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952551,
+   "n": 2,
+   "digest": "sha256:380a22c538db85cff53eeade464be951481cff4e8f044a76cf403c1782d0308e",
+   "current": true,
+   "scenario": 114034,
+   "authority": 124448,
+   "operations": 3,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "score-financial-performance",
+  "digest": "sha256:380a22c538db85cff53eeade464be951481cff4e8f044a76cf403c1782d0308e",
+  "newest": true,
+  "newest-digest": "sha256:380a22c538db85cff53eeade464be951481cff4e8f044a76cf403c1782d0308e"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "sk-node-platform",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "score-financial-performance-request.v1",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "then": {
+  "contract": "fpa-score.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "terminal": true,
+    "classification": "success"
+   },
+   {
+    "id": "SCORED",
+    "terminal": true,
+    "classification": "success"
+   },
+   {
+    "id": "PARTIAL",
+    "terminal": true,
+    "classification": "failure"
+   },
+   {
+    "id": "NO_EVIDENCE",
+    "terminal": true,
+    "classification": "failure"
+   }
+  ],
+  "statuses": [
+   "SCORED",
+   "PARTIAL",
+   "NO_EVIDENCE"
+  ]
+ },
+ "neighbours": {},
+ "calls": [],
+ "dispatches": 0,
+ "dependents": [],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": true
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": true
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "offered",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "filled",
+   "filled"
+  ],
+  "words": "definition-only",
+  "label": "newest",
+  "silent": "none",
+  "skill": "none",
+  "filled": 6,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": true,
+  "inquiry-3": true,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": true
+ },
+ "counts": {
+  "holding": 8,
+  "checks": 9,
+  "operations": 3,
+  "versions": 2,
+  "providers": 2,
+  "callers": 0,
+  "family": 0,
+  "unfilled": 5
+ }
+}

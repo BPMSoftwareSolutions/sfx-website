@@ -1,0 +1,407 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "fetch-finance15-module",
+ "read": {
+  "at": "2026-12-03T09:24:25.509Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "fetch-finance15-module",
+ "siblings": [],
+ "name": "Fetch finance15 module",
+ "emblem": null,
+ "catalogue": {
+  "tooling": false,
+  "inquiries": [
+   "Fetch one fundamentals module of this ticker from yahoo-finance15.",
+   "Show the provider testimony, endpoint digest and response hash of this finance15 module fetch.",
+   "Why did this finance15 module fetch fail in transport, and where did the provider redirect?"
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:642a82d168cff9337869f80c898ce75053045afa181529563f94cfcbfd40e857",
+  "bytes": 1595
+ },
+ "document": "sha256:ae93be22002be8fc5805586dcfbe58748b8d75804e166930f6ebe5f43b9b0c7f",
+ "words": {
+  "actor": "caller",
+  "intent": "Fetch one fundamentals module of one ticker from rapidapi/yahoo-finance15 (GET api/v1/markets/stock/modules, the endpoint the StockScout YahooFinanceService calls) through the RAPID_API_KEY vault credential, returning the parsed response with its provider testimony, or the named transport failure with the provider's redirect location",
+  "outcome": "The provider response is returned with its binding, endpoint digest and response hash; transport failure is explicit with the redirect location",
+  "experience": {
+   "id": "fetch-finance15-module.v1",
+   "actor": "caller",
+   "promise": "Fetch one fundamentals module of one ticker from rapidapi/yahoo-finance15 (GET api/v1/markets/stock/modules, the endpoint the StockScout YahooFinanceService calls) through the RAPID_API_KEY vault credential, returning the parsed response with its provider testimony, or the named transport failure with the provider's redirect location"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/fetch-finance15-module.feature",
+   "digest": "sha256:2eeb88709e4c32b101d867b01ba700add871ced46f76b94c5d7012a877c66d43",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "fetch-finance15-module",
+  "namespace": "owner:sha256:274b1139f6f898e3c63c556d57cdecde9e08c315233d5db97e4509536c27e9b2",
+  "name": "Fetch finance15 module",
+  "digest": "sha256:7e0bd5d3ddd39885b23db610d934fa6ef2fd45c63f6837f4dcda9cf834987047",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "the estate-native http-exchange capability and the RAPID_API_KEY vault credential are configured"
+   },
+   {
+    "keyword": "When",
+    "text": "the named HTTP capability receives the module request and performs its vault-held credential exchange"
+   },
+   {
+    "keyword": "Then",
+    "text": "the parsed provider response with its testimony, or the explicit transport failure"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "fetch-finance15-module"
+   },
+   {
+    "kind": "event",
+    "value": "fetch-finance15-module-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "fetch-finance15-module.v1"
+   },
+   {
+    "kind": "input",
+    "value": "fetch-finance15-module-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "fetch-finance15-module-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "fetch-finance15-module-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "fetch-finance15-module-result.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "fetch-finance15-module"
+   },
+   {
+    "kind": "scenario",
+    "value": "fetch-finance15-module"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 2,
+  "event": {
+   "id": "fetch-finance15-module-requested",
+   "responsibility": "the named HTTP capability receives the module request and performs its vault-held credential exchange",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "fetch-finance15-module-request.v1",
+  "output": "fetch-finance15-module-result.v1",
+  "cli": "fetch-finance15-module-request.v1"
+ },
+ "authority": {
+  "id": "fetch-finance15-module.v1",
+  "version": 124438,
+  "digest": "sha256:47f9ce813f53b07ee13290640f67a4c033bd6595c55d2e732860e7a7fc115959",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "fetch-finance15-module.prepare-credential",
+    "name": "prepare-credential",
+    "port": "fetch-finance15-module-prepare-credential",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:d1d72e8f3d96d84cf8d59938f65a4aabb9cfcb0dea22463440dadad6e888a79a",
+    "namespace": "sidefx:capability:fetch-finance15-module",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"literal\",\n        \"value\": \"RAPID_API_KEY\"\n      },\n      \"invocationIdentity\": {\n        \"op\": \"literal\",\n        \"value\": \"fetch-finance15-module\"\n      },\n      \"requestingCapabilityId\": {\n        \"op\": \"literal\",\n        \"value\": \"fetch-finance15-module\"\n      },\n      \"endpointAuthorityDigest\": {\n        \"op\": \"literal\",\n        \"value\": \"sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\"\n      },\n      \"effectScope\": {\n        \"op\": \"literal\",\n        \"value\": \"ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY\"\n      },\n      \"effectLineage\": {\n        \"op\": \"array\",\n        \"items\": [\n          {\n            \"op\": \"path\",\n            \"from\": \"input\",\n            \"path\": \"\"\n          }\n        ]\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 2,
+    "id": "fetch-finance15-module.bind-credential",
+    "name": "bind-credential",
+    "port": "fetch-finance15-module-bind-credential",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:3910060fd0f4094dee6ffe6d63a919b0b8b1b9eb8a60fdefdf75644ac2235757",
+    "namespace": "sidefx:capability:fetch-finance15-module",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"credentialReference\"\n      },\n      \"invocationIdentity\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"invocationIdentity\"\n      },\n      \"requestingCapabilityId\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"requestingCapabilityId\"\n      },\n      \"endpointAuthorityDigest\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"endpointAuthorityDigest\"\n      },\n      \"effectScope\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"effectScope\"\n      },\n      \"effectLineage\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"effectLineage\"\n      },\n      \"opaqueBindingId\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"credentialReference\"\n      },\n      \"credentialInjectionRuleId\": {\n        \"op\": \"literal\",\n        \"value\": \"rapidapi-x-rapidapi-key.v1\"\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "fetch-finance15-module.prepare-request",
+    "name": "prepare-request",
+    "port": "fetch-finance15-module-prepare-request",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": "http-exchange",
+    "dispatch": null,
+    "emblem": "http-exchange",
+    "digest": "sha256:1414d19d3841452046fd5a52b833392850eec29e1f1b33bc6b27c681e9871943",
+    "namespace": "sidefx:capability:fetch-finance15-module",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"http-exchange\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"http-exchange\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"value\": \"json\"\n      },\n      \"dispatchRequest\": {\n        \"op\": \"object\",\n        \"fields\": {\n          \"method\": {\n            \"op\": \"literal\",\n            \"value\": \"GET\"\n          },\n          \"url\": {\n            \"op\": \"format\",\n            \"template\": \"https://yahoo-finance15.p.rapidapi.com/api/v1/markets/stock/modules?ticker={ticker}&module={module}\",\n            \"values\": {\n              \"ticker\": {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"effectLineage.0.ticker\"\n              },\n              \"module\": {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"effectLineage.0.module\"\n              }\n            }\n          },\n          \"credentialReference\": {\n            \"op\": \"path\",\n            \"from\": \"input\",\n            \"path\": \"credentialReference\"\n          },\n          \"credentialHeader\": {\n            \"op\": \"literal\",\n            \"value\": \"X-RapidAPI-Key\"\n          },\n          \"safeHeaderName\": {\n            \"op\": \"literal\",\n            \"value\": \"x-rapidapi-host\"\n          },\n          \"safeHeaderValue\": {\n            \"op\": \"literal\",\n            \"value\": \"yahoo-finance15.p.rapidapi.com\"\n          },\n          \"context\": {\n            \"op\": \"object\",\n            \"fields\": {\n              \"invocationIdentity\": {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"invocationIdentity\"\n              },\n              \"requestingCapabilityId\": {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"requestingCapabilityId\"\n              },\n              \"endpointAuthorityDigest\": {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"endpointAuthorityDigest\"\n              },\n              \"effectScope\": {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"effectScope\"\n              },\n              \"effectLineage\": {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"effectLineage\"\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 4,
+    "id": "fetch-finance15-module.exchange",
+    "name": "exchange",
+    "port": "fetch-finance15-module-exchange",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:13fd67b373c4377cb29c366391351a1ab69724f786ba810ffface3987f1e1027",
+    "namespace": "sidefx:capability:fetch-finance15-module",
+    "config": "{\n  \"providerId\": \"ScenarioKernel.NodePlatform\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 5,
+    "id": "fetch-finance15-module.result",
+    "name": "result",
+    "port": "fetch-finance15-module-result",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:2c91c251f607b8606a7654d6e7e92b472d1cb219233196eb23f9bf5a41e45a91",
+    "namespace": "sidefx:capability:fetch-finance15-module",
+    "config": "{\n  \"expression\": {\n    \"op\": \"if\",\n    \"when\": {\n      \"op\": \"equals\",\n      \"left\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"result.disposition\"\n      },\n      \"right\": {\n        \"op\": \"literal\",\n        \"value\": \"completed\"\n      }\n    },\n    \"then\": {\n      \"op\": \"object\",\n      \"fields\": {\n        \"status\": {\n          \"op\": \"literal\",\n          \"value\": \"FETCHED\"\n        },\n        \"providerId\": {\n          \"op\": \"literal\",\n          \"value\": \"rapidapi/yahoo-finance15\"\n        },\n        \"bindingId\": {\n          \"op\": \"literal\",\n          \"value\": \"rapidapi-yahoo-finance15-stock-modules.v1\"\n        },\n        \"endpointAuthorityDigest\": {\n          \"op\": \"literal\",\n          \"value\": \"sha256:a818e9d78f9227befe68aefc5baa76a4eeb777746211e8b4ca25a02c2d1844fc\"\n        },\n        \"httpStatus\": {\n          \"op\": \"path\",\n          \"from\": \"input\",\n          \"path\": \"result.httpStatus\"\n        },\n        \"responseBodyHash\": {\n          \"op\": \"path\",\n          \"from\": \"input\",\n          \"path\": \"result.responseBodyHash\"\n        },\n        \"response\": {\n          \"op\": \"parse-json\",\n          \"value\": {\n            \"op\": \"base64-decode-utf8\",\n            \"value\": {\n              \"op\": \"path\",\n              \"from\": \"input\",\n              \"path\": \"result.responseBodyBytes\"\n            }\n          }\n        }\n      }\n    },\n    \"else\": {\n      \"op\": \"object\",\n      \"fields\": {\n        \"status\": {\n          \"op\": \"literal\",\n          \"value\": \"FAILED\"\n        },\n        \"code\": {\n          \"op\": \"literal\",\n          \"value\": \"FUNDAMENTALS_PROVIDER_UNAVAILABLE\"\n        },\n        \"providerId\": {\n          \"op\": \"literal\",\n          \"value\": \"rapidapi/yahoo-finance15\"\n        },\n        \"disposition\": {\n          \"op\": \"path\",\n          \"from\": \"input\",\n          \"path\": \"result.disposition\"\n        },\n        \"httpStatus\": {\n          \"op\": \"path\",\n          \"from\": \"input\",\n          \"path\": \"result.httpStatus\"\n        },\n        \"location\": {\n          \"op\": \"path\",\n          \"from\": \"input\",\n          \"path\": \"result.allowedResponseHeaders.location\"\n        }\n      }\n    }\n  }\n}",
+    "language": "plain"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4952537,
+   "n": 1,
+   "digest": "sha256:72e2f576d1cc724c35ae4486bf1a7ec1e085d84617a09d3e624d6bf5020edd6c",
+   "current": false,
+   "scenario": 114023,
+   "authority": 124438,
+   "operations": 5,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952538,
+   "n": 2,
+   "digest": "sha256:96358b84c751a96cd3343c59913b1e380a48e0ac04209e1afdbb0f9609a4db38",
+   "current": false,
+   "scenario": 114023,
+   "authority": 124438,
+   "operations": 5,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952541,
+   "n": 3,
+   "digest": "sha256:05dcf4d6e4322840ae3b7c9dcd42ae78add4c8da25099131df01b000f13399c3",
+   "current": false,
+   "scenario": 114023,
+   "authority": 124438,
+   "operations": 5,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952545,
+   "n": 4,
+   "digest": "sha256:642a82d168cff9337869f80c898ce75053045afa181529563f94cfcbfd40e857",
+   "current": true,
+   "scenario": 114618,
+   "authority": 124438,
+   "operations": 5,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "fetch-finance15-module",
+  "digest": "sha256:e73abcedcc2bf39547b05041fb8ef341dfa3452ea6b916f0407ff906d67ab4fa",
+  "newest": false,
+  "newest-digest": "sha256:642a82d168cff9337869f80c898ce75053045afa181529563f94cfcbfd40e857"
+ },
+ "providers": [
+  {
+   "id": "http-exchange",
+   "name": "Declared HTTP exchange (capability provider)",
+   "role": "capability",
+   "operations": 1,
+   "emblem": "http-exchange",
+   "declared": true
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "sk-node-platform",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "fetch-finance15-module-request.v1",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "module",
+    "type": "enum",
+    "required": true
+   }
+  ]
+ },
+ "then": {
+  "contract": "fetch-finance15-module-result.v1",
+  "variants": [
+   {
+    "id": "FETCHED",
+    "terminal": true,
+    "classification": "success"
+   },
+   {
+    "id": "FAILED",
+    "terminal": true,
+    "classification": "failure"
+   }
+  ],
+  "statuses": [
+   "FETCHED",
+   "FAILED"
+  ]
+ },
+ "neighbours": {
+  "http-exchange": {
+   "input": "http-exchange-request.v1",
+   "event": "http-exchange-requested",
+   "output": "http-exchange-result.v1",
+   "emblem": "http-exchange"
+  }
+ },
+ "calls": [
+  "http-exchange"
+ ],
+ "dispatches": 1,
+ "dependents": [],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": false
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": true
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "withheld",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "filled",
+   "filled"
+  ],
+  "words": "definition-only",
+  "label": "stale",
+  "silent": "none",
+  "skill": "none",
+  "filled": 5,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": true,
+  "inquiry-3": true,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": false
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 5,
+  "versions": 4,
+  "providers": 2,
+  "callers": 0,
+  "family": 0,
+  "unfilled": 6
+ }
+}

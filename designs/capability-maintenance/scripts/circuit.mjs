@@ -1,7 +1,8 @@
 // @ts-check
 /**
- * Each capability's scenario circuit, laid out in the four ways the console shows it (data/circuit/views.json: the scenario circuit blueprint wide and in rows, the
- * capability node and the SideFX node language), with what each of its components opens into. It writes view data only
+ * Each capability's scenario circuit, laid out in the five ways the console shows it (data/circuit/views.json: the scenario circuit blueprint wide and in rows, the
+ * capability node, the SideFX node language, and the last run across the estate, a chip holding each executed capability's blueprint), with what each
+ * of its components opens into. It writes view data only
  * (contracts/circuit.draft.schema.json): every frame, wire, word, node and popup placed by number, every color a tone the stylesheet names, every
  * node a link one level deeper, and the last run's dot with each part lit as it passes and left lit behind it, as the platform's live circuit
  * lights it (traceOf, lightsOf). The console's workspace draws it with one block (data/blocks/circuit.json); nothing here names a capability.
@@ -9,7 +10,7 @@
  *   node designs/capability-maintenance/scripts/circuit.mjs            lay out every capability data/capabilities holds; write data/circuits/<id>.json
  *   node designs/capability-maintenance/scripts/circuit.mjs --check    lay them out and say whether what is written is what they make, writing nothing
  *
- * It reads data/capabilities/<id>.json (the estate, as scripts/capture.mjs read it), data/runs/<id>.json and data/work/<id>.json (what is recorded of
+ * It reads data/capabilities/<id>.json and data/estate/<id>.json (the estate, as scripts/capture.mjs read it), data/runs/<id>.json and data/work/<id>.json (what is recorded of
  * its runs and its change set), data/circuit/views.json and data/console/console.json (every word). No estate call, no network, deterministic.
  */
 import fs from 'node:fs';
@@ -69,6 +70,8 @@ function drawing(cap, view) {
   const d = { frames: [], wires: [], words: [], nodes: [], anchors: [], here: {}, trace: null, lights: [] };
   /** @type {any[]} */
   const pending = [];
+  // The popups still to lay out, kept with the drawing (not written): the estate view lays a blueprint's popups out again at its chip's scale.
+  Object.defineProperty(d, 'pending', { value: pending });
   const light = (/** @type {string} */ key, /** @type {string} */ id) => { const h = (d.here[key] ??= key === 'circuit-1' ? {} : { circuit: 'cm-focus' }); h[id] = 'cm-at'; };
   const api = {
     G, d,
@@ -80,8 +83,8 @@ function drawing(cap, view) {
      * that joins no parts belongs to (its pins). @param {string} path @param {string} cls @param {string} [from] @param {string} [to] @param {string} [card]
      */
     wire(path, cls, from, to, card) { d.wires.push({ d: path, class: `cm-wire ${cls}`, ...(from && to ? { from, to } : {}), ...(card ? { card } : {}) }); },
-    /** A point wires meet that is no node (a junction, a bus, a panel's edge, a chip's pin), named for the dot's route. @param {string} id @param {string} part @param {string} [card] */
-    anchor(id, part, card) { d.anchors.push({ id, part, ...(card ? { card } : {}) }); },
+    /** A point wires meet that is no node (a junction, a bus, a panel's edge, a chip's pin), named for the dot's route; to, a pin's card it leads to. @param {string} id @param {string} part @param {string} [card] @param {string} [to] */
+    anchor(id, part, card, to) { d.anchors.push({ id, part, ...(card ? { card } : {}), ...(to ? { to } : {}) }); },
     word(/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ text, /** @type {number} */ size, /** @type {string} */ cls) { d.words.push({ x: r1(x), y: r1(y), text, size, class: `cm-w ${cls}` }); },
     /**
      * A node: its parts, then what it says on hover or focus, then where it opens (at, n) if anywhere.
@@ -195,9 +198,9 @@ function traceOf(view, d, run, R, N, executions) {
   const visits = [];
   /** Each step's out-and-back, as visits: from the part it leaves (the one that calls) to the part it comes back to. @type {number[][]} */
   const calls = [];
-  const visit = (/** @type {any} */ v, /** @type {number} */ step, /** @type {string} [card] */ card) => {
+  const visit = (/** @type {any} */ v, /** @type {number} */ step, /** @type {string} [card] */ card, /** @type {string} [to] */ to) => {
     const s = v.step === 'next' ? step + 1 : step;
-    const found = [...d.nodes.filter((/** @type {any} */ n) => n.part === v.part && (card === undefined || n.card === card) && (!n.steps || n.steps.includes(s)) && (!v.reached || n.reached)), ...d.anchors.filter((/** @type {any} */ a) => a.part === v.part && (card === undefined || a.card === undefined || a.card === card))];
+    const found = [...d.nodes.filter((/** @type {any} */ n) => n.part === v.part && (card === undefined || n.card === card) && (!n.steps || n.steps.includes(s)) && (!v.reached || n.reached)), ...d.anchors.filter((/** @type {any} */ a) => a.part === v.part && (card === undefined || a.card === undefined || a.card === card) && (to === undefined || a.to === undefined || a.to === to))];
     if (!found.length && v.optional) return;
     if (found.length !== 1) throw new Error(`${view}: the dot's route asks for the ${v.part} of step ${s}${card ? ` in ${card}` : ''}, and the drawing has ${found.length}`);
     const prev = visits[visits.length - 1];
@@ -217,9 +220,10 @@ function traceOf(view, d, run, R, N, executions) {
         for (const k of ops[s - 1].calls ?? []) {
           const from = visits.length - 1, child = byKey.get(k);
           if (!child) throw new Error(`${view}: ${x.capability} calls execution ${k}, which the run does not hold`);
-          for (const v of T.call) visit(v, s, card);
+          const into = cardOf.get(child.capability);
+          for (const v of T.call) visit(v, s, card, into);
           if (!walk(child)) return false;
-          for (const v of T.back) visit(v, s, card);
+          for (const v of T.back) visit(v, s, card, into);
           calls.push([from, visits.length - 1]);
         }
         for (const v of T.next) visit(v, s, card);
@@ -249,9 +253,11 @@ function traceOf(view, d, run, R, N, executions) {
   const pts = [];
   let length = 0;
   const add = (/** @type {number[]} */ q) => { const z = pts[pts.length - 1]; if (!z || z[0] !== q[0] || z[1] !== q[1]) { if (z) length += Math.hypot(q[0] - z[0], q[1] - z[1]); pts.push(q); } };
+  // The estate view's chips draw their blueprints' wires themselves; the dot walks them as the drawing keeps them in its own units (routes).
+  const ways = [...d.wires, ...(d.routes ?? [])];
   for (let k = 0; k < visits.length - 1; k++) {
     const a = visits[k].id, b = visits[k + 1].id;
-    const out = d.wires.find((/** @type {any} */ w) => w.from === a && w.to === b), back = out ? null : d.wires.find((/** @type {any} */ w) => w.from === b && w.to === a);
+    const out = ways.find((/** @type {any} */ w) => w.from === a && w.to === b), back = out ? null : ways.find((/** @type {any} */ w) => w.from === b && w.to === a);
     if (!out && !back) throw new Error(`${view}: no wire joins ${a} and ${b}, so the dot cannot go that way`);
     const way = out ? pointsOf(out.d) : pointsOf(back.d).reverse();
     // The route starts inside the part it enters from, and passes through the middle of every part it visits on the way: a provider holds the dot
@@ -286,8 +292,8 @@ function traceOf(view, d, run, R, N, executions) {
   // Through the run's calls, each card stands hidden until the dot first reaches it, and so does every wire into it: each circuit appears as it is
   // invoked, its chip, its parts and its own wires at once, a call when the dot first takes it. Under each, what its execution has reached shows in
   // turn, and the canvas widens to fit every card shown so far.
-  /** Where along the route each part of a card reached later appears. @type {Map<string, number>} */
-  const shown = new Map();
+  /** Where along the route each part of a card reached later appears, and where each card's execution last returned. @type {Map<string, number>} */
+  const shown = new Map(), returned = new Map();
   if (T.through === 'calls') {
     const timeOf = (/** @type {number} */ x) => Math.round(Math.min(1, (x / length) * f) * 1e4) / 1e4;
     /** Shown from a to b on the clock (b null: to the end; a null: never). @param {number | null} a @param {number | null} b */
@@ -301,14 +307,14 @@ function traceOf(view, d, run, R, N, executions) {
     const anchors = new Map(d.anchors.map((/** @type {any} */ a) => [a.id, a]));
     const cardOfPart = (/** @type {string} */ id) => byId.get(id)?.card ?? anchors.get(id)?.card;
     /** @type {Map<string, number>} */
-    const reached = new Map(), firstStep = new Map(), lastReturn = new Map();
+    const reached = new Map(), firstStep = new Map(), lastReturn = returned;
     for (const v of visits) {
       const n = byId.get(v.id), c = cardOfPart(v.id);
       if (c && !reached.has(c)) reached.set(c, v.at);
       if (n?.part === 'operation' && !firstStep.has(c)) firstStep.set(c, v.at);
       if (n?.part === 'then') lastReturn.set(c, v.at);
     }
-    for (const x of [...d.frames, ...d.nodes]) { const a = between(timeOf(reached.get(x.card) ?? 0), null); if (a) x.appear = a; }
+    for (const x of [...d.frames, ...d.nodes, ...(d.chips ?? [])]) { const a = between(timeOf(reached.get(x.card) ?? 0), null); if (a) x.appear = a; }
     for (const n of d.nodes) if (n.appear) shown.set(n.id, /** @type {number} */ (reached.get(n.card)));
     for (const w of d.wires) {
       const a = w.card ?? cardOfPart(w.from), b = w.card ?? cardOfPart(w.to);
@@ -342,7 +348,7 @@ function traceOf(view, d, run, R, N, executions) {
     if (keys.length && keys[keys.length - 1][0] < 1) keys.push([1, keys[keys.length - 1][1]]);
     if (keys.length > 1) trace.fit = { values: keys.map((k) => k[1]).join(';'), keyTimes: keys.map((k) => Math.round(k[0] * 1e4) / 1e4).join(';') };
   }
-  return { trace, lights: lightsOf(view, d, pts, length, f, busy, R, N, shown) };
+  return { trace, lights: lightsOf(view, d, pts, length, f, busy, R, N, shown, returned) };
 }
 
 /** Each capability of a run's executions and its card, in the order the run first reached it. @param {any[]} X */
@@ -357,16 +363,18 @@ function executionsOf(cap, ex) {
 
 /**
  * The last run across the estate, as the platform's live estate view draws it: every capability the run executed is a chip, pins along its edges,
- * holding its own scenario circuit blueprint in miniature (Given; the pages of its operations, the providers each page calls above them; Then), lit
- * as the run passes through it; under it, what its execution has reached (input received, event observed with the outcome pending, the outcome
- * returned) and how many times the run executed it. The chips stand in a grid in the order the run first reached them; each invocation the run made
- * is an arrow from the caller's chip to the chip it invoked, along the gutters between them. The dot follows the run's calls from chip to chip,
- * each chip appears as the dot first reaches it, and the canvas widens to fit every chip shown so far (traceOf).
- * @param {any} cap @param {any} runs @param {any} ex data/executions/<capability>.json, where kept
- * @param {Map<string, any>} decls the declarations captured for the console, by capability
+ * holding its scenario circuit blueprint (the console's own drawing of it, wideView, placed in the chip at the chip's scale), lit as the run passes
+ * through it; under it, what its execution has reached (input received, event observed with the outcome pending, the outcome returned) and how many
+ * times the run executed it. The chips stand in a grid in the order the run first reached them; each invocation is an arrow out of the pin above the
+ * provider that made it, along the gutters, into the chip it invoked. The dot follows the run's calls from blueprint to blueprint, each chip appears as
+ * the dot first reaches it, and the canvas widens to fit every chip shown so far (traceOf).
+ * @param {any} cap @param {any} runs @param {any} ex the last run's executions, where read (data/runs, the run's executions)
+ * @param {Map<string, any>} decls every capability's declaration the console or the estate view keeps (data/capabilities, data/estate)
+ * @param {(c: string) => any} runsOf a capability's runs: its own where kept, else its execution in this run
+ * @param {Set<string>} consoles the capabilities this console is built for
  */
-function estateView(cap, runs, ex, decls) {
-  const A = drawing(cap.id, 'estate'), { G } = A, T = G.text, C = G.chip, M = G.mini, Pn = G.pin, run = runs.runs[0] ?? null;
+function estateView(cap, runs, ex, decls, runsOf, consoles) {
+  const A = drawing(cap.id, 'estate'), { G } = A, T = G.text, C = G.chip, Pn = G.pin, run = runs.runs[0] ?? null;
   const X = executionsOf(cap, ex), cardOf = cardsOf(X), caps = [...cardOf.keys()], byKey = new Map(X.map((/** @type {any} */ x) => [x.key, x]));
   const firstOf = (/** @type {string} */ c) => X.find((/** @type {any} */ x) => x.capability === c);
   const count = (/** @type {string} */ c) => X.filter((/** @type {any} */ x) => x.capability === c).length;
@@ -374,18 +382,18 @@ function estateView(cap, runs, ex, decls) {
   /** @type {Map<string, { from: string, to: string }>} */
   const pairs = new Map();
   for (const x of X) for (const o of x.operations) for (const k of o.calls ?? []) { const to = byKey.get(k).capability; pairs.set(`${x.capability} ${to}`, { from: x.capability, to }); }
+  // Each capability's blueprint, drawn as its console draws it.
+  const blueprints = new Map(caps.map((c) => {
+    const d = decls.get(c) && asRan(decls.get(c), firstOf(c), byKey, decls);
+    if (!d) throw new Error(`estate: ${c} ran in ${run?.short ?? 'the run'} and no declaration of it is kept; capture it: node designs/capability-maintenance/scripts/capture.mjs --into data/estate ${c}`);
+    const D = wideView(d, runsOf(c));
+    Object.defineProperty(D, 'decl', { value: d });
+    return [c, D];
+  }));
+  const pw = C.width - 2 * C.pad, kOf = (/** @type {string} */ c) => pw / blueprints.get(c).width;
+  const sizeOf = (/** @type {string} */ c) => ({ h: C.pad + C.head + C.sub + blueprints.get(c).height * kOf(c) + C.foot + C.pad });
 
-  // Each chip's size: its blueprint's pages, or its Given or Then where those run longer.
-  const rowH = M.provider + M.bus + M.cell + M.rowGap;
-  const sizeOf = (/** @type {string} */ c) => {
-    const ops = firstOf(c).operations, pages = Math.max(1, Math.ceil(ops.length / M.page)), d = decls.get(c);
-    const list = (/** @type {number} */ n) => M.plate + n * (M.field + M.fieldGap) + 2 * M.inner;
-    const lanes = Math.max(pages * rowH + M.inner, list(d?.given.fields.length ?? 0), list(d?.then.variants.length ?? 0));
-    const mini = M.head + lanes + M.inner;
-    return { lanes, mini, h: C.pad + C.head + C.sub + mini + C.foot + C.pad };
-  };
-  // The grid, in the order the run first reached each capability; gutters wide enough for the arrows each carries.
-  // As many columns as make the grid nearest the screen's shape (grid aspect), every chip the run reached on it at the end.
+  // As many columns as make the grid nearest the screen's shape (grid aspect).
   const shapeOf = (/** @type {number} */ n) => {
     const rh = Array.from({ length: Math.ceil(caps.length / n) }, (_, r) => Math.max(...caps.slice(r * n, r * n + n).map((c) => sizeOf(c).h)) + G.grid.gapY + Pn.length);
     return Math.abs(Math.log((n * (C.width + G.grid.gapX)) / rh.reduce((a, b) => a + b, 0) / G.grid.aspect));
@@ -402,154 +410,144 @@ function estateView(cap, runs, ex, decls) {
   const width = colX(cols - 1) + C.width + G.edge, height = rowTop(rows - 1) + rowHeight[rows - 1] + Pn.length + G.edge;
 
   // The run, over the canvas.
-  A.word(G.edge, G.head, fill(W['estate-head'], { id: run?.short ?? '—', x: X.length, c: caps.length }), T.title, `cm-w-title ${A.tone('flow')}`);
-  A.word(G.edge, G.head + T.title + 8, ex?.run.ms === null || !ex ? W['estate-untimed'] : fill(W['estate-timed'], { s: r1(ex.run.ms / 1000) }), T.small, 'cm-w-small');
+  A.word(G.edge, G.head, fill(W[X.length === 1 ? 'estate-head-one' : 'estate-head'], { id: run?.short ?? '—', x: X.length, c: caps.length }), T.title, `cm-w-title ${A.tone('flow')}`);
+  A.word(G.edge, G.head + T.title + 8, !ex ? W['estate-own'] : ex.ms === null ? W['estate-untimed'] : fill(W['estate-timed'], { s: r1(ex.ms / 1000) }), T.small, 'cm-w-small');
 
-  const own = new Map(cap.authority.operations.map((/** @type {any} */ o, /** @type {number} */ i) => [o.name, i + 1]));
-  const ended = run?.state === 'failed' ? W['run-failed'] : run ? W['run-completed'] : W.unobserved;
-  /** Where each chip's ports stand, for the arrows between them. @type {Map<string, { out: number[], in: number[] }>} */
+  /** Where each chip's pins stand, for the arrows between them: an out pin for each capability it invokes, its in pin. @type {Map<string, { out: Map<string, number[]>, in: number[] }>} */
   const ports = new Map();
   /** @type {{ card: string, kind: string, word: any }[]} */
   const status = [];
+  /** @type {any[]} */
+  const chips = [];
+  /** The wires the dot takes inside the blueprints, in the estate's own units: walked, never drawn (the chips draw them). @type {any[]} */
+  const routes = [];
   for (const c of caps) {
-    const card = /** @type {string} */ (cardOf.get(c)), i = card.slice(5), me = c === cap.id, d = decls.get(c);
-    const { r, c: k } = at(c), x0 = colX(k), y0 = rowTop(r), { lanes, mini, h } = sizeOf(c);
-    const tone = A.tone(me ? 'this' : 'capability'), ops = firstOf(c).operations, N = ops.length;
+    const card = /** @type {string} */ (cardOf.get(c)), i = card.slice(5), me = c === cap.id, D = blueprints.get(c), d = D.decl, k = kOf(c);
+    const { r, c: kc } = at(c), x0 = colX(kc), y0 = rowTop(r), { h } = sizeOf(c);
+    const tone = A.tone(me ? 'this' : 'capability'), console = me || consoles.has(c);
     // The chip: its package, its pins, its name and where it opens.
     A.frame([x0, y0, C.width, h], `cm-f-chip ${tone}`, C.rx, card);
     let pins = '';
     for (let px = x0 + Pn.inset; px <= x0 + C.width - Pn.inset; px += Pn.every) pins += `M${r1(px)} ${r1(y0)}V${r1(y0 - Pn.length)}M${r1(px)} ${r1(y0 + h)}V${r1(y0 + h + Pn.length)}`;
     A.wire(pins, `cm-w-pins ${tone}`, undefined, undefined, card);
-    const opens = me ? { at: 'boundary' } : decls.has(c) ? { href: `?cap=${c}` } : {};
     const callers = X.filter((/** @type {any} */ e) => e.capability === c && e.parent !== null).map((/** @type {any} */ e) => `${byKey.get(e.parent).capability} · ${e.by}`);
-    const hx = x0 + C.pad, hw = C.width - 2 * C.pad, inspect = me || decls.has(c);
+    const hx = x0 + C.pad, inspect = console ? wide(W['estate-inspect'], T.small) + 16 : 0;
     A.node({
-      id: `card-${i}`, card, label: c, cls: tone, box: [hx, y0 + C.pad, hw, C.head + C.sub], ...opens,
-      shapes: [A.rect([hx, y0 + C.pad, hw, C.head + C.sub], 'cm-s cm-s-bare', 10)],
-      glyphs: me && cap.emblem ? [] : [A.g('capability', hx, y0 + C.pad + 6, 26, tone)],
-      marks: me && cap.emblem ? [A.m(cap.emblem, hx, y0 + C.pad + 4, 30)] : [],
-      words: [A.t(hx + 36, y0 + C.pad + 26, fit(c, hw - 36 - (inspect ? wide(W['estate-inspect'], T.small) + 16 : 0), T.name), T.name, `cm-w-title ${tone}`),
-        ...(inspect ? [A.t(hx + hw, y0 + C.pad + 24, W['estate-inspect'], T.small, `cm-w-small cm-end ${tone}`)] : []),
+      id: `card-${i}`, card, label: c, cls: tone, box: [hx, y0 + C.pad, pw, C.head + C.sub], ...(me ? { at: 'boundary' } : console ? { href: `?cap=${c}` } : {}),
+      shapes: [A.rect([hx, y0 + C.pad, pw, C.head + C.sub], 'cm-s cm-s-bare', 10)],
+      glyphs: d.emblem ? [] : [A.g('capability', hx, y0 + C.pad + 6, 26, tone)],
+      marks: d.emblem ? [A.m(d.emblem, hx, y0 + C.pad + 4, 30)] : [],
+      words: [A.t(hx + 38, y0 + C.pad + 26, fit(c, pw - 38 - inspect, T.name), T.name, `cm-w-title ${tone}`),
+        ...(inspect ? [A.t(hx + pw, y0 + C.pad + 24, W['estate-inspect'], T.small, `cm-w-small cm-end ${tone}`)] : []),
         A.t(hx, y0 + C.pad + C.head + C.sub - 8, W['estate-trace'], T.tiny, 'cm-w-tiny')],
-      pop: [c, fill(W['estate-executions'], { n: count(c), id: run?.short ?? '—', ops: N }), callers.length ? fill(W['estate-by'], { list: [...new Set(callers)].slice(0, 4).join(', ') }) : W['estate-root'],
-        ...(me ? [W['estate-this']] : decls.has(c) ? [] : [W['estate-not-captured']])],
+      pop: [c, fill(W['estate-executions'], { n: count(c), id: run?.short ?? '—', ops: d.authority.operations.length }), callers.length ? fill(W['estate-by'], { list: [...new Set(callers)].slice(0, 4).join(', ') }) : W['estate-root'],
+        ...(d.ran ? [fill(W['estate-ran'], d.ran)] : []), ...(me ? [W['estate-this']] : console ? [] : [W['estate-not-captured']])],
     });
 
-    // Its scenario circuit blueprint, in miniature.
-    const px = x0 + C.pad, py = y0 + C.pad + C.head + C.sub, pw = C.width - 2 * C.pad, bt = py + M.head;
-    A.frame([px, py, pw, mini], `cm-f-mini ${tone}`, 10, card);
-    A.node({
-      id: `mini-${i}`, card, label: fill(W['estate-mini'], { cap: c }), cls: tone, box: [px, py, pw, M.head - 4], ...(me ? { at: 'circuit' } : decls.has(c) ? { href: `?cap=${c}&look=blueprint` } : {}),
-      shapes: [A.rect([px + 1, py + 1, pw - 2, M.head - 6], 'cm-s cm-s-band', 9)],
-      words: [A.t(px + M.inner, py + 16, W['estate-blueprint'], T.mini, `cm-w-head ${tone}`), A.t(px + M.inner, py + 30, fit(c, pw - 2 * M.inner, T.mini), T.mini, 'cm-w-tiny')],
-      pop: [fill(W['estate-mini'], { cap: c }), fill(W['estate-pages'], { n: N, p: Math.max(1, Math.ceil(N / M.page)) })],
-    });
-    const gx = px + M.inner, gw = M.side, tx = px + pw - M.inner - M.side, wx = gx + gw + M.gap, ww = tx - M.gap - wx, mid = bt + lanes / 2;
-    A.frame([wx, bt, ww, lanes], `cm-f-lane ${A.tone('when')}`, 8, card);
-    const list = (/** @type {any[]} */ items, /** @type {number} */ lx, /** @type {string} */ k) => items.flatMap((/** @type {any} */ f, /** @type {number} */ n) => {
-      const y = bt + M.inner + M.plate + n * (M.field + M.fieldGap);
-      return [{ shape: A.rect([lx + 6, y, gw - 12, M.field], `cm-s cm-s-pill ${A.tone(k)}`, M.field / 2), word: A.t(lx + 12, y + M.field - 4, fit(f.name ?? f.id, gw - 24, T.mini), T.mini, 'cm-w-tiny') }];
-    });
-    const fields = list(d?.given.fields ?? [], gx, 'input'), variants = list(d?.then.variants ?? [], tx, 'outcome');
-    A.node({
-      id: `given-${i}`, part: 'given', card, label: fill(W['estate-input'], { cap: c }), cls: A.tone('input'), box: [gx, bt, gw, lanes], ...(me ? { at: 'given' } : {}),
-      shapes: [A.rect([gx, bt, gw, lanes], 'cm-s cm-s-plate', 8), ...fields.map((f) => f.shape)],
-      glyphs: [A.g('given', gx + 6, bt + M.inner, 14, A.tone('input'))],
-      words: [A.t(gx + 24, bt + M.inner + 12, W.input, T.mini, `cm-w-head ${A.tone('input')}`), ...fields.map((f) => f.word)],
-      pop: [fill(W['estate-input'], { cap: c }), d ? fill(W.fields, { n: d.given.fields.length, r: d.given.fields.filter((/** @type {any} */ f) => f.required).length }) : W['estate-no-shape'], ended],
-    });
-    A.node({
-      id: `then-${i}`, part: 'then', card, label: fill(W['estate-outcome'], { cap: c }), cls: A.tone('outcome'), box: [tx, bt, gw, lanes], ...(me ? { at: 'outcome', n: 1 } : {}),
-      shapes: [A.rect([tx, bt, gw, lanes], 'cm-s cm-s-plate', 8), ...variants.map((f) => f.shape)],
-      glyphs: [A.g('outcome', tx + 6, bt + M.inner, 14, A.tone('outcome'))],
-      words: [A.t(tx + 24, bt + M.inner + 12, W.outcome, T.mini, `cm-w-head ${A.tone('outcome')}`), ...variants.map((f) => f.word)],
-      pop: [fill(W['estate-outcome'], { cap: c }), d ? d.then.variants.map((/** @type {any} */ v) => v.id).join(', ') : W['estate-no-shape'], ended],
-    });
-
-    // The pages of its operations, each with the providers it calls above it.
-    const cw = (ww - 2 * M.inner - (M.page - 1) * M.cellGap) / M.page;
-    const cellX = (/** @type {number} */ n) => wx + M.inner + (n % M.page) * (cw + M.cellGap);
-    const rowY = (/** @type {number} */ n) => bt + M.inner + Math.floor(n / M.page) * rowH;
-    const cellY = (/** @type {number} */ n) => rowY(n) + M.provider + M.bus, cy = (/** @type {number} */ n) => cellY(n) + M.cell / 2;
-    // The gap between the lanes carries two wires: the last step into Then, and nearer Then the bus up to the out pin.
-    const xr = tx - M.gap / 3, xt = tx - (2 * M.gap) / 3;
-    for (let p = 0; p * M.page < N; p++) {
-      const page = ops.slice(p * M.page, p * M.page + M.page), ry = rowY(p * M.page);
-      const pids = [...new Set(page.map((/** @type {any} */ o) => o.port ?? o.id))];
-      const kw = (ww - 2 * M.inner - (pids.length - 1) * M.cellGap) / pids.length;
-      pids.forEach((pid, j) => {
-        const x = wx + M.inner + j * (kw + M.cellGap), served = page.filter((/** @type {any} */ o) => (o.port ?? o.id) === pid), id = `prov-${i}-${p + 1}-${j + 1}`;
-        const steps = served.map((/** @type {any} */ o) => ops.indexOf(o) + 1), calls = served.some((/** @type {any} */ o) => o.role === 'call');
-        A.node({
-          id, part: 'provider', steps, card, label: pid, cls: A.tone(calls ? 'call' : 'provider'), box: [x, ry, kw, M.provider],
-          shapes: [A.rect([x, ry, kw, M.provider], 'cm-s cm-s-plate', 6)],
-          glyphs: [A.g(calls ? 'invocation' : 'provider', x + 4, ry + M.provider / 2 - 6, 12, A.tone(calls ? 'call' : 'provider'))],
-          words: [A.t(x + 19, ry + M.provider / 2 + 3.5, fit(pid, kw - 23, T.mini), T.mini, 'cm-w-tiny')],
-          pop: [pid, fill(W['estate-provider'], { list: steps.join(', ') })],
-        });
-        served.forEach((/** @type {any} */ o, /** @type {number} */ m) => {
-          const n = ops.indexOf(o), ax = x + ((m + 1) * kw) / (served.length + 1);
-          A.wire(`M${r1(cellX(n) + cw / 2)} ${r1(cellY(n))}V${r1(ry + M.provider + M.bus / 2)}H${r1(ax)}V${r1(ry + M.provider)}`, `cm-w-arrow cm-w-mini ${A.tone('provider')}`, `op-${i}-${n + 1}`, id);
-        });
-        // A provider that invokes other capabilities reaches them through the chip's out pin, up the gap between its lanes.
-        if (calls) A.wire(`M${r1(x + kw / 2)} ${r1(ry)}V${r1(p ? ry - M.rowGap / 4 : bt + M.inner / 2)}H${r1(xr)}V${r1(y0)}`, `cm-w-bus ${A.tone('call')}`, id, `out-${i}`);
-      });
-      page.forEach((/** @type {any} */ o, /** @type {number} */ c1) => {
-        const n = p * M.page + c1, x = cellX(n), y = cellY(n), call = o.role === 'call';
-        const called = (o.calls ?? []).map((/** @type {string} */ key) => byKey.get(key).capability);
-        A.node({
-          id: `op-${i}-${n + 1}`, part: 'operation', steps: [n + 1], card, label: `${n + 1} · ${o.id}`, cls: A.tone(call ? 'call' : 'operation'), box: [x, y, cw, M.cell],
-          ...(me && own.has(o.id) ? { at: 'operation', n: own.get(o.id) } : {}),
-          shapes: [A.rect([x, y, cw, M.cell], 'cm-s cm-s-cell', 6)],
-          glyphs: [A.g(call ? 'invocation' : 'own-step', x + cw - 14, y + M.cell / 2 - 6, 12, A.tone(call ? 'call' : 'operation'))],
-          words: [A.t(x + 5, y + M.cell / 2 + 3.5, fit(`${n + 1} ${o.id}`, cw - 22, T.mini), T.mini, 'cm-w-tiny')],
-          pop: [`${n + 1} · ${o.id}`, ...(o.port ? [fill(W['pop-port'], { v: o.port })] : []), call ? fill(W['estate-calls'], { list: [...new Set(called)].join(', ') }) : W['estate-step']],
-        });
-        if (n + 1 < N) {
-          if (c1 < page.length - 1) A.wire(`M${r1(x + cw)} ${r1(cy(n))}H${r1(cellX(n + 1))}`, `cm-w-arrow cm-w-mini ${A.tone('flow')}`, `op-${i}-${n + 1}`, `op-${i}-${n + 2}`);
-          else A.wire(`M${r1(x + cw)} ${r1(cy(n))}H${r1(wx + ww - 4)}V${r1(ry + rowH - M.rowGap / 2)}H${r1(wx + 4)}V${r1(cy(n + 1))}H${r1(cellX(n + 1))}`, `cm-w-arrow cm-w-mini ${A.tone('flow')}`, `op-${i}-${n + 1}`, `op-${i}-${n + 2}`);
-        }
-      });
+    // Its scenario circuit blueprint, as its console draws it, at the chip's scale: drawn in its own units, every part of it a part of the estate
+    // here (its hit, its popup, its light and its link where it has a console), and every wire of it walked by the dot.
+    const px = x0 + C.pad, py = y0 + C.pad + C.head + C.sub, sh = D.height * k;
+    const X1 = (/** @type {number} */ x) => r1(px + x * k), Y1 = (/** @type {number} */ y) => r1(py + y * k), S1 = (/** @type {number} */ s) => r1(s * k);
+    chips.push({ card, x: r1(px), y: r1(py), w: r1(pw), h: r1(sh), box: D.box, frames: D.frames, words: D.words,
+      wires: D.wires.map((/** @type {any} */ w) => ({ d: w.d, class: w.class })),
+      nodes: D.nodes.map((/** @type {any} */ n) => ({ class: n.class, shapes: n.shapes, glyphs: n.glyphs, marks: n.marks, words: n.words })) });
+    const named = (/** @type {string} */ id) => `c${i}-${id}`;
+    const scaled = (/** @type {any} */ s) => (s.w !== undefined ? { ...s, x: X1(s.x), y: Y1(s.y), w: S1(s.w), h: S1(s.h), rx: S1(s.rx ?? 0) }
+      : s.r !== undefined ? { ...s, cx: X1(s.cx), cy: Y1(s.cy), r: S1(s.r) }
+        : { ...s, points: String(s.points).split(' ').map((q) => q.split(',').map(Number)).map(([x, y]) => `${X1(x)},${Y1(y)}`).join(' ') });
+    const entry = new Map(D.pending.map((/** @type {any} */ p) => [p.node, p]));
+    /** @type {Map<string, any>} */
+    const stand = new Map();
+    for (const n of D.nodes) {
+      const keep = console && n.href, p = entry.get(n);
+      const node = { id: named(n.id), label: n.label, class: n.class, card, stand: true, shapes: [], glyphs: [], marks: [], words: [], hit: scaled(n.hit),
+        ...(n.part ? { part: n.part, ...(n.steps ? { steps: n.steps } : {}), ...(n.reached ? { reached: true } : {}), ...(n.end ? { end: n.end } : {}) } : {}),
+        ...(keep ? { href: n.href } : {}) };
+      A.d.nodes.push(node);
+      stand.set(n.id, node);
+      const [bx, by, bw, bh] = p.box;
+      A.d.pending.push({ node, box: [X1(bx), Y1(by), S1(bw), S1(bh)], lines: p.lines, open: Boolean(keep && p.open) });
     }
-    if (N) {
-      A.wire(`M${r1(gx + gw)} ${r1(mid)}H${r1(gx + gw + M.gap / 2)}V${r1(cy(0))}H${r1(cellX(0))}`, `cm-w-arrow cm-w-mini ${A.tone('flow')}`, `given-${i}`, `op-${i}-1`);
-      A.wire(`M${r1(cellX(N - 1) + cw)} ${r1(cy(N - 1))}H${r1(xt)}V${r1(mid)}H${r1(tx)}`, `cm-w-arrow cm-w-mini ${A.tone('flow')}`, `op-${i}-${N}`, `then-${i}`);
-    } else A.wire(`M${r1(gx + gw)} ${r1(mid)}H${r1(tx)}`, `cm-w-arrow cm-w-mini ${A.tone('flow')}`, `given-${i}`, `then-${i}`);
+    if (me) for (const [key, hh] of Object.entries(D.here)) for (const [id, v] of Object.entries(/** @type {Record<string, string>} */ (hh))) (A.d.here[key] ??= {})[stand.has(id) ? named(id) : id] = v;
+    for (const a of D.anchors) A.anchor(named(a.id), a.part, card);
+    for (const w of D.wires) if (w.from && w.to) routes.push({ d: `M${pointsOf(w.d).map(([x, y]) => `${X1(x)} ${Y1(y)}`).join('L')}`, from: named(w.from), to: named(w.to) });
 
-    // Its pins: calls leave through the out pin on its top edge; an invocation enters at its left edge and its answer goes back out the same way.
-    A.anchor(`out-${i}`, 'port-out', card);
+    // Its pins: each capability it invokes leaves through a pin over the provider that invokes it; an invocation enters at its left edge, into its
+    // Given, and its answer goes from its Then back out the same way.
+    const box = (/** @type {string} */ id) => { const hh = stand.get(id).hit; return hh.w !== undefined ? [hh.x, hh.y, hh.w, hh.h] : [hh.cx - hh.r, hh.cy - hh.r, 2 * hh.r, 2 * hh.r]; };
+    // What each of its steps reached in the run (a provider may dispatch to a capability named only at run time): a pin over the provider that
+    // made the call, for each capability it reached.
+    /** @type {Map<number, Set<string>>} */
+    const reachedBy = new Map();
+    for (const x of X) if (x.capability === c) x.operations.forEach((/** @type {any} */ o, /** @type {number} */ j) => {
+      for (const key of o.calls ?? []) reachedBy.set(j + 1, (reachedBy.get(j + 1) ?? new Set()).add(byKey.get(key).capability));
+    });
+    const out = new Map();
+    for (const n of D.nodes) {
+      if (n.part !== 'provider' || !n.steps) continue;
+      const [bx, by, bw] = box(n.id);
+      for (const to of new Set(n.steps.flatMap((/** @type {number} */ st) => [...(reachedBy.get(st) ?? [])]))) {
+        const jb = /** @type {string} */ (cardOf.get(to)).slice(5), slot = [...out.keys()].length;
+        if (!out.has(to)) { out.set(to, [r1(bx + bw / 2 + (slot % 3 - 1) * Pn.every), y0]); A.anchor(`out-${i}-${jb}`, 'port-out', card, `card-${jb}`); }
+        A.wire(`M${r1(out.get(to)[0])} ${r1(by)}V${r1(y0)}`, `cm-w-bus ${A.tone('call')}`, named(n.id), `out-${i}-${jb}`);
+      }
+    }
+    const [gx, gy, , gh] = box('given'), [tx, ty, tw, th] = box('then'), gmid = r1(gy + gh / 2);
     if (callers.length) {
       A.anchor(`in-${i}`, 'port-in', card);
-      A.wire(`M${r1(x0)} ${r1(mid)}H${r1(gx)}`, `cm-w-arrow cm-w-mini ${A.tone('call')}`, `in-${i}`, `given-${i}`);
-      A.wire(`M${r1(tx + gw / 2)} ${r1(bt + lanes)}V${r1(py + mini + 7)}H${r1(x0 + C.pad / 2)}V${r1(mid)}H${r1(x0)}`, `cm-w-return cm-dashed ${A.tone('return')}`, `then-${i}`, `in-${i}`);
+      A.wire(`M${r1(x0)} ${gmid}H${r1(gx)}`, `cm-w-arrow cm-w-port ${A.tone('call')}`, `in-${i}`, named('given'));
+      A.wire(`M${r1(tx + tw)} ${r1(ty + th / 2)}H${r1(x0 + C.width - C.pad / 2)}V${r1(py + sh + 8)}H${r1(x0 + C.pad / 2)}V${gmid}H${r1(x0)}`, `cm-w-return cm-dashed ${A.tone('return')}`, named('then'), `in-${i}`);
     }
-    ports.set(c, { out: [xr, y0], in: [x0, mid] });
+    ports.set(c, { out, in: [x0, gmid] });
 
     // What its execution has reached, and how many times the run executed it.
-    const fy = py + mini + 26;
+    const fy = py + sh + 30;
     for (const kind of ['received', 'pending', 'returned']) { A.word(px, fy, W[`estate-${kind}`], T.small, `cm-w-small cm-w-${kind}`); status.push({ card, kind, word: A.d.words[A.d.words.length - 1] }); }
     A.node({
       id: `foot-${i}`, card, label: c, cls: tone, box: [px, fy + 8, pw, 24],
       shapes: [A.rect([px, fy + 8, pw, 24], 'cm-s cm-s-bare', 6)],
       words: [A.t(px, fy + 26, count(c) === 1 ? W['estate-distinct-1'] : fill(W['estate-distinct'], { n: count(c) }), T.small, 'cm-w-small cm-w-quiet')],
-      pop: [fill(W['estate-distinct'], { n: count(c) }), callers.length ? fill(W['estate-by'], { list: [...new Set(callers)].slice(0, 4).join(', ') }) : W['estate-root']],
+      pop: [count(c) === 1 ? W['estate-distinct-1'] : fill(W['estate-distinct'], { n: count(c) }), callers.length ? fill(W['estate-by'], { list: [...new Set(callers)].slice(0, 4).join(', ') }) : W['estate-root']],
     });
   }
 
-  // Each invocation, out of the caller's pin, along the gutter over its row and down the gutter left of the chip it invoked, into that chip.
+  // Each invocation, out of the pin over the provider that made it, along the gutter over its row and down the gutter left of the chip it invoked.
   const hUsed = Array(rows).fill(0), vUsed = Array(cols).fill(0);
   for (const { from, to } of pairs.values()) {
-    const a = /** @type {{ out: number[], in: number[] }} */ (ports.get(from)), b = /** @type {{ out: number[], in: number[] }} */ (ports.get(to));
+    const a = /** @type {any} */ (ports.get(from)), b = /** @type {any} */ (ports.get(to)), o = a.out.get(to);
     const ra = at(from).r, cb = at(to).c, ia = /** @type {string} */ (cardOf.get(from)).slice(5), ib = /** @type {string} */ (cardOf.get(to)).slice(5);
+    if (!o) throw new Error(`estate: ${from} invoked ${to} in the run, and its blueprint draws no provider for it`);
     const yl = rowTop(ra) - Pn.length - G.grid.lane * (1 + hUsed[ra]++), xl = colX(cb) - G.grid.lane * (1 + vUsed[cb]++);
-    A.wire(`M${r1(a.out[0])} ${r1(a.out[1])}V${r1(yl)}H${r1(xl)}V${r1(b.in[1])}H${r1(b.in[0])}`, `cm-w-arrow cm-w-call ${A.tone('call')}`, `out-${ia}`, `in-${ib}`);
+    A.wire(`M${r1(o[0])} ${r1(o[1])}V${r1(yl)}H${r1(xl)}V${r1(b.in[1])}H${r1(b.in[0])}`, `cm-w-arrow cm-w-call ${A.tone('call')}`, `out-${ia}-${ib}`, `in-${ib}`);
   }
   A.finish(width, height);
   A.d.class = 'cm-fit cm-dots';
-  A.d.status = status;
+  A.d.chips = chips;
+  Object.defineProperty(A.d, 'routes', { value: routes, enumerable: false });
+  Object.defineProperty(A.d, 'status', { value: status, enumerable: false, configurable: true });
   return A.d;
 }
 
+
+/**
+ * A capability's declaration as one of the run's executions of it ran: where the run executed operations other than its current declaration's,
+ * the blueprint draws what ran, each operation the declaration still has as declared, each call bound to the capability it reached, and each other
+ * operation on the port the run bound it through, with the provider the declaration binds that port to. ran says how many ran, and how many the
+ * declaration now has. @param {any} decl @param {any} x @param {Map<string, any>} byKey @param {Map<string, any>} decls
+ */
+function asRan(decl, x, byKey, decls) {
+  const ops = decl.authority.operations;
+  if (x.operations.map((/** @type {any} */ o) => o.id).join(' ') === ops.map((/** @type {any} */ o) => o.name).join(' ')) return decl;
+  const byName = new Map(ops.map((/** @type {any} */ o) => [o.name, o]));
+  const operations = x.operations.map((/** @type {any} */ o, /** @type {number} */ i) => {
+    const callee = o.calls?.length ? byKey.get(o.calls[0]).capability : null, same = byName.get(o.id);
+    if (same) return same;
+    const like = ops.find((/** @type {any} */ p) => p.platform === o.port);
+    return { ordinal: i + 1, id: `${decl.id}.${o.id}`, name: o.id, port: o.port ?? like?.platform, platform: o.port ?? like?.platform, kind: like?.kind ?? (callee ? 'invocation' : 'statement'),
+      provider: like?.provider ?? like?.calls ?? callee ?? o.port, ...(like?.dispatch ? { dispatch: like.dispatch } : {}), emblem: like?.emblem ?? (callee ? decls.get(callee)?.emblem ?? null : null) };
+  });
+  return { ...decl, authority: { ...decl.authority, operations }, ran: { ran: operations.length, now: ops.length } };
+}
 
 /** Whether a point stands inside a node's hit shape (a box, a circle or a polygon). @param {any} h @param {number[]} p */
 function within(h, [x, y]) {
@@ -579,8 +577,9 @@ function areaOf(h) {
  * @param {string} view @param {any} d @param {number[][]} pts @param {number} length @param {number} moving the share of the clock the dot moves
  * @param {Map<string, number[][]>} busy each part's waits, along the route @param {{ state: string, failedAt: number, of: Function }} R @param {number} N
  * @param {Map<string, number>} [shown] where along the route a part appears, on a card the run reaches later: nothing lights it before then
+ * @param {Map<string, number>} [returned] where along the route each card's execution returned: its event waits until then, its outcome lights then
  */
-function lightsOf(view, d, pts, length, moving, busy, R, N, shown = new Map()) {
+function lightsOf(view, d, pts, length, moving, busy, R, N, shown = new Map(), returned = new Map()) {
   const T = V.views[view].trace, step = T.sample;
   const parts = d.nodes.filter((/** @type {any} */ n) => n.part && n.hit).map((/** @type {any} */ n) => ({ n, area: areaOf(n.hit) }));
   // Only a part on the route is ever under the dot: the boundary it passes over (a field its wire crosses, a row inside the junction) lights by its phase.
@@ -605,7 +604,7 @@ function lightsOf(view, d, pts, length, moving, busy, R, N, shown = new Map()) {
   const entry = (/** @type {string} */ id) => { const o = of.get(id) ?? { current: [], busy: busy.get(id) ?? [] }; of.set(id, o); return o; };
   for (const s of stops) entry(s.id).current.push([s.from, s.to]);
   // The scenario's own event waits on the whole run: busy from the dot's start until the outcome returns, as the platform holds its boundary's event.
-  for (const c of parts) if (T.waits.includes(c.n.part)) entry(c.n.id).busy.push([0, length]);
+  for (const c of parts) if (T.waits.includes(c.n.part)) entry(c.n.id).busy.push([shown.get(c.n.id) ?? 0, returned.get(c.n.card) ?? length]);
   // The boundary lights whether or not the dot crosses it: the input and its fields from admission, the outcome and the end reached when it returns.
   for (const c of parts) if ([...T.input, ...T.fields, ...T.returns].includes(c.n.part)) entry(c.n.id);
   const failed = R.state === 'failed', stepState = (/** @type {number} */ s) => (failed && s === R.failedAt + 1 ? 'failed' : R.state === 'completed' || s <= R.failedAt ? 'done' : 'idle');
@@ -624,7 +623,7 @@ function lightsOf(view, d, pts, length, moving, busy, R, N, shown = new Map()) {
   };
   // When each part takes its phase: the input from admission, the outcome when the run returns, every other part once the dot first reaches it.
   const litAt = (/** @type {any} */ n, /** @type {{ current: number[][], busy: number[][] }} */ o) =>
-    T.input.includes(n.part) || T.fields.includes(n.part) || T.waits.includes(n.part) ? 0 : T.returns.includes(n.part) ? length : Math.min(...o.current.map((c) => c[0]), ...o.busy.map((b) => b[0]));
+    T.input.includes(n.part) || T.fields.includes(n.part) || T.waits.includes(n.part) ? 0 : T.returns.includes(n.part) ? returned.get(n.card) ?? length : Math.min(...o.current.map((c) => c[0]), ...o.busy.map((b) => b[0]));
   const byId = new Map(d.nodes.map((/** @type {any} */ n) => [n.id, n]));
   const timeOf = (/** @type {number} */ x) => Math.round(Math.min(1, (x / length) * moving) * 1e4) / 1e4;
   return [...of.entries()].filter(([id, o]) => o.current.length || o.busy.length || phaseOf(byId.get(id))).map(([id, o]) => {
@@ -658,7 +657,7 @@ function blueprint(cap, runs) {
   const laneBottom = Math.max(rowY(pages) + 50, listTop + cap.given.fields.length * pillStep + 16, listTop + (cap.then.variants.length + 1) * pillStep + 16);
   const obsTop = laneBottom + G.observe.gap, height = obsTop + G.observe.height + G.inset + 18;
   const providerIndex = (/** @type {string} */ pid) => cap.providers.findIndex((/** @type {any} */ p) => p.id === pid);
-  const pidOf = (/** @type {any} */ o) => o.provider ?? o.calls;
+  const pidOf = (/** @type {any} */ o) => o.provider ?? o.calls ?? o.platform;
 
   // The boundary, its lanes and the band its runs stand in.
   A.frame([G.inset, G.inset, width - 2 * G.inset, height - 2 * G.inset], `cm-f-boundary ${A.tone('boundary')}`, 22);
@@ -754,7 +753,7 @@ function blueprint(cap, runs) {
       const port = String(o.port ?? '').replace(`${cap.id}-`, '');
       const platform = C.platforms[o.kind]?.label ?? o.platform;
       const lines = [fill(W['op-pop'], { n: i + 1, name: o.name }), fill(W['pop-port'], { v: o.port }), fill(W['pop-provider'], { v: pidOf(o) }), fill(W['pop-platform'], { v: platform }),
-        s.state === 'done' && s.ms !== undefined && s.ms !== null ? fill(W['pop-time'], { v: secondsOf(s.ms), id: run.short }) : s.state === 'failed' ? fill(W['pop-failed'], { id: run.short, code: run.failure?.code }) : run ? fill(W['pop-unreached'], { id: run.short }) : W.unobserved];
+        s.state === 'done' ? (s.ms !== undefined && s.ms !== null ? fill(W['pop-time'], { v: secondsOf(s.ms), id: run.short }) : fill(W['pop-done'], { id: run.short })) : s.state === 'failed' ? fill(W['pop-failed'], { id: run.short, code: run.failure?.code }) : run ? fill(W['pop-unreached'], { id: run.short }) : W.unobserved];
       A.node({
         id: `port-${i + 1}`, part: 'call', steps: [i + 1], label: o.port, cls: A.tone('port'), box: [x, portY, cw, G.row.portHeight], at: 'operation', n: i + 1,
         shapes: [A.rect([x, portY, cw, G.row.portHeight], 'cm-s cm-s-ghost', 10)],
@@ -827,7 +826,7 @@ function blueprint(cap, runs) {
   let rx = gx + 18 + wide(W.observe, T.head) * 1.2 + 36;
   if (!runs.runs.length) A.word(rx, obsTop + 76, W.unobserved, T.name, 'cm-w-name cm-w-quiet');
   for (const ru of runs.runs) {
-    const words = ru.state === 'completed' ? fill(W['run-completed'], { id: ru.short, s: ru.seconds }) : fill(W['run-failed'], { id: ru.short, op: ru.failure?.operation });
+    const words = ru.state === 'completed' ? fill(W[ru.seconds === undefined || ru.seconds === null ? 'run-completed-untimed' : 'run-completed'], { id: ru.short, s: ru.seconds }) : fill(W['run-failed'], { id: ru.short, op: ru.failure?.operation });
     const w = Math.max(G.observe.chip, wide(words, T.name) + 70);
     A.node({
       id: `run-${ru.short}`, label: words, cls: `${A.tone(ru.state === 'completed' ? 'success' : 'failure')}`, box: [rx, obsTop + 30, w, 56], at: 'observe',
@@ -853,7 +852,7 @@ function wideView(cap, runs) {
   const A = drawing(cap.id, 'wide'), { G } = A, T = G.text;
   const ops = cap.authority.operations, N = ops.length, P = V.page, pages = Math.max(1, Math.ceil(N / P));
   const run = runs.runs[0] ?? null, R = runOf(cap, run), F = findingsOf(cap, run);
-  const pidOf = (/** @type {any} */ o) => o.provider ?? o.calls;
+  const pidOf = (/** @type {any} */ o) => o.provider ?? o.calls ?? o.platform;
   const providerIndex = (/** @type {string} */ pid) => cap.providers.findIndex((/** @type {any} */ p) => p.id === pid);
   const C1 = G.cell, CL = G.call, PV = G.provider;
 
@@ -1006,7 +1005,7 @@ function wideView(cap, runs) {
     const x = opX[i], y = opY, w = C1.width, h = C1.height, s = R.of(o, i), r = Math.floor(i / P);
     const platform = C.platforms[o.kind]?.label ?? o.platform;
     const lines = [fill(W['op-pop'], { n: i + 1, name: o.name }), fill(W['pop-port'], { v: o.port }), fill(W['pop-provider'], { v: pidOf(o) }), fill(W['pop-platform'], { v: platform }),
-      s.state === 'done' && s.ms !== undefined && s.ms !== null ? fill(W['pop-time'], { v: secondsOf(s.ms), id: run.short }) : s.state === 'failed' ? fill(W['pop-failed'], { id: run.short, code: run.failure?.code }) : run ? fill(W['pop-unreached'], { id: run.short }) : W.unobserved];
+      s.state === 'done' ? (s.ms !== undefined && s.ms !== null ? fill(W['pop-time'], { v: secondsOf(s.ms), id: run.short }) : fill(W['pop-done'], { id: run.short })) : s.state === 'failed' ? fill(W['pop-failed'], { id: run.short, code: run.failure?.code }) : run ? fill(W['pop-unreached'], { id: run.short }) : W.unobserved];
     const name = wrap(o.name, w - C1.ordinal - 16, T.name, 2);
     const parts = /** @type {any} */ ({
       shapes: [A.rect([x, y, w, h], `cm-s cm-s-cell cm-run-${s.state}`, 12), A.rect([x, y, C1.ordinal, h], 'cm-s cm-s-ordinal', 12)],
@@ -1061,7 +1060,7 @@ function wideView(cap, runs) {
   let rx = gx + 18 + wide(W.observe, T.head) * 1.2 + 36;
   if (!runs.runs.length) A.word(rx, obsTop + 70, W.unobserved, T.name, 'cm-w-name cm-w-quiet');
   for (const ru of runs.runs) {
-    const words = ru.state === 'completed' ? fill(W['run-completed'], { id: ru.short, s: ru.seconds }) : fill(W['run-failed'], { id: ru.short, op: ru.failure?.operation });
+    const words = ru.state === 'completed' ? fill(W[ru.seconds === undefined || ru.seconds === null ? 'run-completed-untimed' : 'run-completed'], { id: ru.short, s: ru.seconds }) : fill(W['run-failed'], { id: ru.short, op: ru.failure?.operation });
     const w = Math.max(G.observe.chip, wide(words, T.name) + 70);
     A.node({
       id: `run-${ru.short}`, label: words, cls: `${A.tone(ru.state === 'completed' ? 'success' : 'failure')}`, box: [rx, obsTop + 30, w, 56], at: 'observe',
@@ -1407,7 +1406,7 @@ function components(cap, runs, work) {
   const trail = (/** @type {any[]} */ steps) => [{ glyph: 'route', label: cap.id, to: to('circuit') }, ...steps];
   /** @param {string} key @param {any} c */
   const put = (key, c) => { out[key] = { facts: [], actions: [], ...c, trail: trail(c.trail ?? []) }; };
-  const pidOf = (/** @type {any} */ o) => o.provider ?? o.calls;
+  const pidOf = (/** @type {any} */ o) => o.provider ?? o.calls ?? o.platform;
 
   put('circuit-1', {
     kind: 'circuit', title: cap.id, glyph: 'route', tone: 'quiet', emblem: cap.emblem, trail: [],
@@ -1647,19 +1646,33 @@ function components(cap, runs, work) {
   return out;
 }
 
+/**
+ * Each capability's runs, as the estate view's chips draw them: its own where the console keeps them, else its executions in this run, completed as
+ * the run did, untimed where the read kept no times. @param {any} runs the console's capability's own @param {any} ex @param {Set<string>} consoles
+ */
+const runsFor = (runs, ex, consoles) => (/** @type {string} */ c) => {
+  if (consoles.has(c)) return load(`data/runs/${c}.json`);
+  const run = runs.runs[0];
+  if (!run) return { runs: [] };
+  const n = (ex?.executions ?? []).filter((/** @type {any} */ x) => x.capability === c).length;
+  return { runs: [{ id: run.id, short: run.short, state: run.state, how: fill(W['estate-how'], { n, id: run.short }), seconds: null, operations: {}, ...(run.failure ? { failure: run.failure } : {}) }] };
+};
+
 /** Every capability's circuit, laid out. */
 function build() {
   const ids = fs.readdirSync(path.join(DESIGN, 'data/capabilities')).filter((n) => n.endsWith('.json')).map((n) => n.replace(/\.json$/, '')).sort();
   /** @type {Record<string, any>} */
   const docs = {};
-  /** The declarations captured for the console, by capability: the estate view draws their Given and Then. */
-  const decls = new Map(ids.map((id) => [id, load(`data/capabilities/${id}.json`)]));
+  // Every declaration kept, the console's and those the estate view's chips draw (data/estate), by capability.
+  const extra = fs.existsSync(path.join(DESIGN, 'data/estate')) ? fs.readdirSync(path.join(DESIGN, 'data/estate')).filter((n) => n.endsWith('.json')).map((n) => n.replace(/\.json$/, '')) : [];
+  const decls = new Map([...extra.map((id) => [id, load(`data/estate/${id}.json`)]), ...ids.map((id) => [id, load(`data/capabilities/${id}.json`)])]);
+  const consoles = new Set(ids);
   for (const id of ids) {
     const cap = load(`data/capabilities/${id}.json`), runs = load(`data/runs/${id}.json`), work = load(`data/work/${id}.json`);
-    const ex = fs.existsSync(path.join(DESIGN, `data/executions/${id}.json`)) ? load(`data/executions/${id}.json`) : null;
+    const ex = runs.runs[0]?.executions ?? null;
     docs[id] = {
       $schema: '../../contracts/circuit.draft.schema.json', capability: id, read: cap.read, tool: 'designs/capability-maintenance/scripts/circuit.mjs',
-      views: { wide: wideView(cap, runs), blueprint: blueprint(cap, runs), node: nodeView(cap, runs, ids), language: language(cap, runs), estate: estateView(cap, runs, ex, decls) },
+      views: { wide: wideView(cap, runs), blueprint: blueprint(cap, runs), node: nodeView(cap, runs, ids), language: language(cap, runs), estate: estateView(cap, runs, ex, decls, runsFor(runs, ex, consoles), consoles) },
       components: components(cap, runs, work),
     };
     // Every view's dot from its route: the same walk over each drawing's declared wires.

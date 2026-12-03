@@ -1,0 +1,327 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "read-dsl-authoring-fingerprint",
+ "read": {
+  "at": "2026-12-03T09:24:53.299Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "read-dsl-authoring-fingerprint",
+ "siblings": [],
+ "name": "Read dsl authoring fingerprint",
+ "emblem": "read-dsl-authoring-fingerprint",
+ "catalogue": {
+  "tooling": true,
+  "inquiries": [
+   null,
+   null,
+   null
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:34ee055f361db0caa50e5ca262771f28870e58fb9f5794b9d50229854725882b",
+  "bytes": 1543
+ },
+ "document": "sha256:92a04b7c657160a84be0fbe12ea3afc41e2f248e9587bd15063d659f3fabbe01",
+ "words": {
+  "actor": "caller",
+  "intent": "Report, for every capability authored through capability-from-dsl, whether it still carries the authoring fingerprint (no label, the scaffold transformation, a terminal outcome reusing the capability identity, a terminal outcome without a terminal variant) and the retained source to re-author it from",
+  "outcome": "A count-paired list of fingerprinted capabilities with one flag per finding and the latest retained source digest",
+  "experience": {
+   "id": "read-dsl-authoring-fingerprint.v1",
+   "actor": "caller",
+   "promise": "Report, for every capability authored through capability-from-dsl, whether it still carries the authoring fingerprint (no label, the scaffold transformation, a terminal outcome reusing the capability identity, a terminal outcome without a terminal variant) and the retained source to re-author it from"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/read-dsl-authoring-fingerprint.feature",
+   "digest": "sha256:9642b9c54206a5bd5f6e6cdb53414bece0c4114bb838a9a4dd2cf4ecf32cbda5",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "read-dsl-authoring-fingerprint",
+  "namespace": "owner:sha256:adadc19d22101ebfbe02e852c805a71634670c3420f02e1f6e1ff975c318d017",
+  "name": "Read dsl authoring fingerprint",
+  "digest": "sha256:60efbb6e493f9278a4e9d26e940c56330fd34b15b8b50065547711d52bef9aca",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "the selected estate and an optional capability identity"
+   },
+   {
+    "keyword": "When",
+    "text": "every capability with a retained DSL source is read for the four authoring findings from base tables"
+   },
+   {
+    "keyword": "Then",
+    "text": "the fingerprinted capabilities return with counts, flags and the source to re-author from"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "read-dsl-authoring-fingerprint"
+   },
+   {
+    "kind": "event",
+    "value": "read-dsl-authoring-fingerprint-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "read-dsl-authoring-fingerprint.v1"
+   },
+   {
+    "kind": "input",
+    "value": "read-dsl-authoring-fingerprint-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "read-dsl-authoring-fingerprint-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "read-dsl-authoring-fingerprint-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "read-dsl-authoring-fingerprint-result.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "read-dsl-authoring-fingerprint"
+   },
+   {
+    "kind": "scenario",
+    "value": "read-dsl-authoring-fingerprint"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 1,
+  "event": {
+   "id": "read-dsl-authoring-fingerprint-requested",
+   "responsibility": "every capability with a retained DSL source is read for the four authoring findings from base tables",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "read-dsl-authoring-fingerprint-request.v1",
+  "output": "read-dsl-authoring-fingerprint-result.v1",
+  "cli": "read-dsl-authoring-fingerprint-request.v1"
+ },
+ "authority": {
+  "id": "read-dsl-authoring-fingerprint.v1",
+  "version": 124261,
+  "digest": "sha256:17cce7548e00a9fbcb375e96786ef2e6767c6acd443694e306afa99af73fab38",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "read-dsl-authoring-fingerprint.read",
+    "name": "read",
+    "port": "read-dsl-authoring-fingerprint-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:ab9dc2e4560e5f426d0bea53a891f3cb33b1ec5b4e2caa5b8a3093d7d9e56512",
+    "namespace": "sidefx:capability:read-dsl-authoring-fingerprint",
+    "config": "EXEC analysis.read_dsl_authoring_fingerprint @input=@input,@estate_model_pk=@estate_model_pk;",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4942360,
+   "n": 1,
+   "digest": "sha256:b8b494b4b2b82f127dc06e25360a1d3b85299e76d0b09a89c15ed2d30fff66ed",
+   "current": false,
+   "scenario": 113786,
+   "authority": 124261,
+   "operations": 1,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4942361,
+   "n": 2,
+   "digest": "sha256:34ee055f361db0caa50e5ca262771f28870e58fb9f5794b9d50229854725882b",
+   "current": true,
+   "scenario": 113786,
+   "authority": 124261,
+   "operations": 1,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "read-dsl-authoring-fingerprint",
+  "digest": "sha256:34ee055f361db0caa50e5ca262771f28870e58fb9f5794b9d50229854725882b",
+  "newest": true,
+  "newest-digest": "sha256:34ee055f361db0caa50e5ca262771f28870e58fb9f5794b9d50229854725882b"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "read-dsl-authoring-fingerprint-request.v1",
+  "fields": [
+   {
+    "name": "capabilityId",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "then": {
+  "contract": "read-dsl-authoring-fingerprint-result.v1",
+  "variants": [
+   {
+    "id": "READ",
+    "terminal": true,
+    "classification": "success"
+   }
+  ],
+  "statuses": []
+ },
+ "neighbours": {
+  "generate-executive-financial-report-v12": {
+   "input": "generate-executive-financial-report-v12-request.v1",
+   "event": "generate-executive-financial-report-v12-requested",
+   "output": "generate-executive-financial-report-v12-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v13": {
+   "input": "generate-executive-financial-report-v13-request.v1",
+   "event": "generate-executive-financial-report-v13-requested",
+   "output": "generate-executive-financial-report-v13-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v15": {
+   "input": "generate-executive-financial-report-v15-request.v1",
+   "event": "generate-executive-financial-report-v15-requested",
+   "output": "generate-executive-financial-report-v15-result.v1",
+   "emblem": null
+  }
+ },
+ "calls": [],
+ "dispatches": 0,
+ "dependents": [
+  {
+   "capability": "generate-executive-financial-report-v12",
+   "port": "generate-executive-financial-report-v12-c15-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v13",
+   "port": "generate-executive-financial-report-v13-c15-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c15-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c15-request-port"
+  }
+ ],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": true
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": false
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "offered",
+  "debt": "clear",
+  "inquiries": [
+   "missing",
+   "missing",
+   "missing"
+  ],
+  "words": "definition-only",
+  "label": "newest",
+  "silent": "none",
+  "skill": "none",
+  "filled": 3,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": false,
+  "inquiry-2": false,
+  "inquiry-3": false,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": true
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 1,
+  "versions": 2,
+  "providers": 1,
+  "callers": 4,
+  "family": 0,
+  "unfilled": 8
+ }
+}

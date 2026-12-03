@@ -1,0 +1,675 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "ask-model",
+ "read": {
+  "at": "2026-12-03T09:24:05.639Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "ask-model",
+ "siblings": [],
+ "name": "Ask model",
+ "emblem": "ask-model",
+ "catalogue": {
+  "tooling": false,
+  "inquiries": [
+   "Ask the selected model this governed request.",
+   null,
+   null
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:5655ca41bf388d1068932c2b8188a0fb81d39484cc752c4f0f42daf4b883256a",
+  "bytes": 2265
+ },
+ "document": "sha256:a0151869652607679b9df0af3a9565472d285e9e06eac302e6793e0cd3e594cf",
+ "words": {
+  "actor": "caller",
+  "intent": "Ask the selected model provider one governed model request through our own providers: the estate database resolves the provider from the declared rows of sidefx:model-providers (the request modelProvider, else the MODEL_SELECTION of its modelRole or requestId, else default) and writes the request in that provider dialect (statement of sql/inspect/model-providers/00-compose-model-request.sql); http-exchange sends it with the provider vault credential; the estate database reads the answer into governed model response evidence (statement of sql/inspect/model-providers/01-normalize-model-response.sql)",
+  "outcome": "governed-model-response-evidence.v1 with the disposition (MODEL_RESPONSE_OBTAINED, RESPONSE_FORMAT_NOT_SATISFIED, MODEL_RESPONSE_EMPTY, PROVIDER_RATE_LIMITED, PROVIDER_UNAUTHORIZED, PROVIDER_UNAVAILABLE or PROVIDER_REQUEST_REJECTED), the response text and structured value, the token usage, the resolved provider and model, and the receipt with the request lineage",
+  "experience": {
+   "id": "ask-model.v1",
+   "actor": "caller",
+   "promise": "Ask the selected model provider one governed model request through our own providers: the estate database resolves the provider from the declared rows of sidefx:model-providers (the request modelProvider, else the MODEL_SELECTION of its modelRole or requestId, else default) and writes the request in that provider dialect (statement of sql/inspect/model-providers/00-compose-model-request.sql); http-exchange sends it with the provider vault credential; the estate database reads the answer into governed model response evidence (statement of sql/inspect/model-providers/01-normalize-model-response.sql)"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/ask-model.feature",
+   "digest": "sha256:6ac2e176d86bb08b5e7b50785ea93a607b5c3f4550a9e8eb0c4d815a6eba7012",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "ask-model",
+  "namespace": "owner:sha256:f35b4bdf5712cb2de69e128ff69a274f30378f0f09dee62bb9aac1186f05a2a4",
+  "name": "Ask model",
+  "digest": "sha256:6830faaa9d2e3fbcdadc05977fd9e4a474cdf64dc11996cdb716bc266d6c8418",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "the declared model providers and selections, the provider vault credential, http-exchange, the host vault and the estate database credential"
+   },
+   {
+    "keyword": "When",
+    "text": "the provider request is composed from the selection, exchanged with the provider and its answer read"
+   },
+   {
+    "keyword": "Then",
+    "text": "the outcome is governed model response evidence naming the provider, the model, the answer and the token usage, or the disposition that names why there is no answer"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "ask-model"
+   },
+   {
+    "kind": "event",
+    "value": "ask-model-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "ask-model.v1"
+   },
+   {
+    "kind": "input",
+    "value": "ask-model-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "model-ask-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "ask-model-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "model-ask-evidence.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "ask-model"
+   },
+   {
+    "kind": "scenario",
+    "value": "ask-model"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 1,
+  "event": {
+   "id": "ask-model-requested",
+   "responsibility": "the provider request is composed from the selection, exchanged with the provider and its answer read",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "model-ask-request.v1",
+  "output": "model-ask-evidence.v1",
+  "cli": "model-ask-request.v1"
+ },
+ "authority": {
+  "id": "ask-model.v1",
+  "version": 124811,
+  "digest": "sha256:c96a2086a452956012e077e147e5c6d92f73b5ccb8a468db892cfe0bff1f9b14",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "ask-model.vault",
+    "name": "vault",
+    "port": "ask-model-vault",
+    "platform": "sfx-vault-host-read-port.v1",
+    "kind": "other",
+    "provider": "sfx-vault-file-host",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-vault-file-host",
+    "digest": "sha256:b6be0a85fb70ef4edc52eb035fdf99e1f661a40e19e10e8ea71ee609f456687e",
+    "namespace": "sidefx:capability:ask-model",
+    "config": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 2,
+    "id": "ask-model.credential",
+    "name": "credential",
+    "port": "ask-model-credential",
+    "platform": "sfx-estate-credential-port.v1",
+    "kind": "other",
+    "provider": "sfx-estate-database-credential",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-estate-database-credential",
+    "digest": "sha256:ec26d84bdc87de93c345834d761aa6005c1918e4120833dfc64be93460c9ddfe",
+    "namespace": "sidefx:capability:ask-model",
+    "config": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "ask-model.open",
+    "name": "open",
+    "port": "ask-model-open",
+    "platform": "sfx-vault-reference-carry-port.v1",
+    "kind": "other",
+    "provider": "sfx-vault-secret-service-reference-carry",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-vault-secret-service-reference-carry",
+    "digest": "sha256:9c9bec1286170d8274866e358278d5ab77d84aa67cc1d16c0155f0f9675693cc",
+    "namespace": "sidefx:capability:ask-model",
+    "config": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 4,
+    "id": "ask-model.compose",
+    "name": "compose",
+    "port": "ask-model-compose",
+    "platform": "sfx-estate-run-statement-port.v1",
+    "kind": "statement",
+    "provider": "sfx-estate-database-run-statement",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-estate-database-run-statement",
+    "digest": "sha256:71fc07f132acdbdc8dd33722c854e4a07a47f5b5f4e10ad1aed3e427dd52a0a7",
+    "namespace": "sidefx:capability:ask-model",
+    "config": "-- 00-compose-model-request: the provider request of one ask-model call (swappable model providers). The model provider is\n-- the request's modelProvider when it names one, else the MODEL_SELECTION of its role (modelRole, else requestId), else\n-- MODEL_SELECTION default; providers and selections are the declared rows of sidefx:model-providers, so a swap is one row.\n-- The governed request {requestId, requestLineage, modelRequest {interaction.messages [{role, content}], responsePolicy\n-- {format, schema, maximumOutputTokens, temperature}}} is written in the provider dialect: openai-chat-completions\n-- (messages, response_format json_object, max_tokens, temperature) or gemini-generate-content (systemInstruction,\n-- contents, generationConfig); the provider requestDefaults (data, such as thinking disabled) join the body. A json format\n-- adds a system instruction to answer with one JSON object, with the schema when one is given. The result is the\n-- http-exchange dispatch (generic-capability-invocation.v1): POST to the provider endpoint with its vault credential,\n-- header and prefix, the body, and the request facts as context.modelRequestFacts. Read-only; the statement of the\n-- compose step of ask-model, run by sfx-estate-database run-statement.\nSET NOCOUNT ON;\nDECLARE @e bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1);\nDECLARE @defs TABLE(kind nvarchar(64) COLLATE DATABASE_DEFAULT,id nvarchar(400) COLLATE DATABASE_DEFAULT,sem nvarchar(max));\nINSERT @defs(kind,id,sem)\nSELECT x.object_kind,x.declared_id,JSON_QUERY(x.body,N'$.semantics') FROM (\n SELECT CONVERT(nvarchar(64),so.object_kind) COLLATE DATABASE_DEFAULT AS object_kind,CONVERT(nvarchar(400),so.declared_id) COLLATE DATABASE_DEFAULT AS declared_id,\n  CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) AS body,\n  ROW_NUMBER() OVER (PARTITION BY so.semantic_object_pk ORDER BY d.semantic_object_definition_pk DESC) AS rn\n FROM model.semantic_object so JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk\n JOIN model.semantic_object_definition d ON d.semantic_object_pk=so.semantic_object_pk\n JOIN model.estate_definition ed ON ed.semantic_object_definition_pk=d.semantic_object_definition_pk AND ed.estate_model_pk=@e\n JOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk\n WHERE n.namespace_id=N'sidefx:model-providers') x WHERE x.rn=1;\nDECLARE @role nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,N'$.modelRole'),N''),NULLIF(JSON_VALUE(@input,N'$.requestId'),N''),N'default');\nDECLARE @pid nvarchar(400)=COALESCE(NULLIF(JSON_VALUE(@input,N'$.modelProvider'),N''),\n (SELECT JSON_VALUE(sem,N'$.modelProviderId') FROM @defs WHERE kind=N'MODEL_SELECTION' AND id=@role),\n (SELECT JSON_VALUE(sem,N'$.modelProviderId') FROM @defs WHERE kind=N'MODEL_SELECTION' AND id=N'default'));\nDECLARE @p nvarchar(max)=(SELECT sem FROM @defs WHERE kind=N'MODEL_PROVIDER' AND id=@pid);\nIF @p IS NULL\nBEGIN\n DECLARE @missing nvarchar(2048)=N'MODEL_PROVIDER_NOT_DECLARED: '+ISNULL(@pid,N'no MODEL_SELECTION for '+@role+N' or default');\n THROW 51000,@missing,1;\nEND;\nDECLARE @dialect nvarchar(100)=JSON_VALUE(@p,N'$.dialect');\nDECLARE @mr nvarchar(max)=ISNULL(JSON_QUERY(@input,N'$.modelRequest'),N'{}');\nDECLARE @fmt nvarchar(40)=LOWER(ISNULL(JSON_VALUE(@mr,N'$.responsePolicy.format'),N'text'));\nDECLARE @schema nvarchar(max)=JSON_QUERY(@mr,N'$.responsePolicy.schema');\nDECLARE @maxTok int=TRY_CONVERT(int,TRY_CONVERT(float,JSON_VALUE(@mr,N'$.responsePolicy.maximumOutputTokens')));\nDECLARE @temp decimal(4,2)=TRY_CONVERT(decimal(4,2),TRY_CONVERT(float,JSON_VALUE(@mr,N'$.responsePolicy.temperature')));\n-- A reply the caller already rendered (renderedAnswer, provider dialect estate-rendered-reply) needs no model:\n-- skip-provider-exchange hands it back as the response body, so the evidence is read the same way.\nIF @dialect=N'estate-rendered-reply'\nBEGIN\n SELECT (SELECT N'skip-provider-exchange' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'skip-provider-exchange' AS executionScenario,N'json' AS inputType,\n   JSON_QUERY((SELECT JSON_QUERY((SELECT 200 AS httpStatus,(SELECT [value] FROM OPENJSON(@input) WHERE [key]=N'renderedAnswer') AS responseBodyText,\n      JSON_QUERY((SELECT JSON_VALUE(@input,N'$.requestId') AS requestId,JSON_QUERY(@input,N'$.requestLineage') AS requestLineage,@role AS role,\n       @pid AS modelProviderId,@dialect AS dialect,JSON_VALUE(@p,N'$.model') AS model,@fmt AS format,\n       CONVERT(varchar(33),SYSUTCDATETIME(),127)+'Z' AS startedAt FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS modelRequestFacts\n     FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS context FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS dispatchRequest\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;\n RETURN;\nEND;\nDECLARE @msgs TABLE(o int,role nvarchar(20),content nvarchar(max));\nINSERT @msgs(o,role,content)\nSELECT CONVERT(int,m.[key]),LOWER(ISNULL(JSON_VALUE(m.[value],N'$.role'),N'user')),COALESCE(c.content,JSON_QUERY(m.[value],N'$.content'))\nFROM OPENJSON(@mr,N'$.interaction.messages') m CROSS APPLY OPENJSON(m.[value]) WITH (content nvarchar(max) N'$.content') c;\nDECLARE @sep nvarchar(4)=NCHAR(10)+NCHAR(10);\nDECLARE @system nvarchar(max)=(SELECT STRING_AGG(content,@sep) WITHIN GROUP (ORDER BY o) FROM @msgs WHERE role=N'system');\nIF @fmt=N'json'\nBEGIN\n DECLARE @rule nvarchar(max)=N'Respond with exactly one JSON object and nothing else'\n  +CASE WHEN @schema IS NOT NULL THEN N'; it must conform to this JSON schema: '+@schema ELSE N'' END+N'.';\n SET @system=CASE WHEN @system IS NULL THEN @rule ELSE @system+NCHAR(10)+NCHAR(10)+@rule END;\nEND;\nDECLARE @body nvarchar(max);\nIF @dialect=N'openai-chat-completions'\nBEGIN\n DECLARE @om nvarchar(max)=(SELECT q.role,q.content FROM (\n   SELECT -1 AS o,N'system' AS role,@system AS content WHERE @system IS NOT NULL\n   UNION ALL SELECT o,CASE role WHEN N'model' THEN N'assistant' ELSE role END,content FROM @msgs WHERE role<>N'system') q\n  ORDER BY q.o FOR JSON PATH);\n SET @body=(SELECT JSON_VALUE(@p,N'$.model') AS model,JSON_QUERY(@om) AS messages,\n   JSON_QUERY(CASE WHEN @fmt=N'json' THEN N'{\"type\":\"json_object\"}' END) AS response_format,\n   @maxTok AS max_tokens,@temp AS temperature FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\nEND\nELSE IF @dialect=N'gemini-generate-content'\nBEGIN\n DECLARE @gc nvarchar(max)=(SELECT q.role,JSON_QUERY((SELECT q.content AS [text] FOR JSON PATH)) AS parts FROM (\n   SELECT o,CASE role WHEN N'assistant' THEN N'model' WHEN N'model' THEN N'model' ELSE N'user' END AS role,content FROM @msgs WHERE role<>N'system') q\n  ORDER BY q.o FOR JSON PATH);\n SET @body=(SELECT JSON_QUERY(CASE WHEN @system IS NOT NULL THEN (SELECT JSON_QUERY((SELECT @system AS [text] FOR JSON PATH)) AS parts FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) END) AS systemInstruction,\n   JSON_QUERY(@gc) AS contents,\n   JSON_QUERY((SELECT @maxTok AS maxOutputTokens,@temp AS temperature,CASE WHEN @fmt=N'json' THEN N'application/json' END AS responseMimeType FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS generationConfig\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\nEND\nELSE\nBEGIN\n DECLARE @nodialect nvarchar(2048)=N'MODEL_DIALECT_NOT_DECLARED: '+ISNULL(@dialect,N'(none)')+N' for '+@pid;\n THROW 51000,@nodialect,1;\nEND;\n-- The provider requestDefaults join the body set-based (a member the defaults name replaces the composed one).\nDECLARE @defaults nvarchar(max)=ISNULL(JSON_QUERY(@p,N'$.requestDefaults'),N'{}');\nSET @body=(SELECT N'{'+STRING_AGG(CONVERT(nvarchar(max),N'\"'+STRING_ESCAPE(x.k,'json')+N'\":'\n  +CASE x.t WHEN 1 THEN N'\"'+STRING_ESCAPE(x.v,'json')+N'\"' WHEN 0 THEN N'null' ELSE x.v END),N',')+N'}'\n FROM (SELECT d.[key] AS k,d.[value] AS v,d.[type] AS t FROM OPENJSON(@defaults) d\n  UNION ALL SELECT b.[key],b.[value],b.[type] FROM OPENJSON(@body) b\n   WHERE NOT EXISTS(SELECT 1 FROM OPENJSON(@defaults) d2 WHERE d2.[key]=b.[key])) x);\n-- The exchange is the http-exchange dispatch ask-system-one proved: http-exchange opens the provider credential from the\n-- host vault and joins it to the declared header; the request facts ride as context and return merged into its result.\nSELECT (SELECT N'http-exchange' AS executionTarget,N'sidefx:capabilities' AS executionNamespace,N'http-exchange' AS executionScenario,N'json' AS inputType,\n  JSON_QUERY((SELECT N'POST' AS method,JSON_VALUE(@p,N'$.endpoint') AS url,JSON_VALUE(@p,N'$.credentialReference') AS credentialReference,\n   JSON_VALUE(@p,N'$.credentialHeader') AS credentialHeader,ISNULL(JSON_VALUE(@p,N'$.credentialPrefix'),N'') AS credentialPrefix,\n   N'application/json' AS accept,N'application/json' AS mediaType,@body AS body,\n   JSON_QUERY((SELECT JSON_QUERY((SELECT JSON_VALUE(@input,N'$.requestId') AS requestId,JSON_QUERY(@input,N'$.requestLineage') AS requestLineage,\n      @role AS role,@pid AS modelProviderId,@dialect AS dialect,JSON_VALUE(@p,N'$.model') AS model,@fmt AS format,\n      CONVERT(varchar(33),SYSUTCDATETIME(),127)+'Z' AS startedAt FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS modelRequestFacts\n     FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS context\n   FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS dispatchRequest\n FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;\n",
+    "language": "sql"
+   },
+   {
+    "ordinal": 5,
+    "id": "ask-model.exchange",
+    "name": "exchange",
+    "port": "ask-model-exchange",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "http-exchange",
+    "calls": "http-exchange",
+    "dispatch": null,
+    "emblem": "http-exchange",
+    "digest": "sha256:f1c02445173ff4f9251718af26196a5e8d81a10e062fd942dbf87d971891bc38",
+    "namespace": "sidefx:capability:ask-model",
+    "config": "{\n  \"providerId\": \"http-exchange\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 6,
+    "id": "ask-model.answer-vault",
+    "name": "answer-vault",
+    "port": "ask-model-answer-vault",
+    "platform": "sfx-vault-host-read-port.v1",
+    "kind": "other",
+    "provider": "sfx-vault-file-host",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-vault-file-host",
+    "digest": "sha256:ba91bc6976f550293347b1386b18fba3a3fa28a043fd73f7cc3a7e21b91141d0",
+    "namespace": "sidefx:capability:ask-model",
+    "config": "{\n  \"providerId\": \"sfx-vault-file-host\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 7,
+    "id": "ask-model.answer-credential",
+    "name": "answer-credential",
+    "port": "ask-model-answer-credential",
+    "platform": "sfx-estate-credential-port.v1",
+    "kind": "other",
+    "provider": "sfx-estate-database-credential",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-estate-database-credential",
+    "digest": "sha256:b6263402b74093746275ac975ce9729e5cb1f92faa376db12c08ee3510ccc3b5",
+    "namespace": "sidefx:capability:ask-model",
+    "config": "{\n  \"providerId\": \"sfx-estate-database-credential\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-estate-database\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 8,
+    "id": "ask-model.answer-open",
+    "name": "answer-open",
+    "port": "ask-model-answer-open",
+    "platform": "sfx-vault-reference-carry-port.v1",
+    "kind": "other",
+    "provider": "sfx-vault-secret-service-reference-carry",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-vault-secret-service-reference-carry",
+    "digest": "sha256:6ea81fade3f0fa44f1551c44ab1dc94567bca392e1550c20e1f3b651bd7891ac",
+    "namespace": "sidefx:capability:ask-model",
+    "config": "{\n  \"providerId\": \"sfx-vault-secret-service-reference-carry\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-secret-service\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 9,
+    "id": "ask-model.normalize",
+    "name": "normalize",
+    "port": "ask-model-normalize",
+    "platform": "sfx-estate-run-statement-port.v1",
+    "kind": "statement",
+    "provider": "sfx-estate-database-run-statement",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-estate-database-run-statement",
+    "digest": "sha256:7a3680a099d30b3b988e44eeab674da5943ff3646366c82153eef4d9bbb1fc63",
+    "namespace": "sidefx:capability:ask-model",
+    "config": "-- 01-normalize-model-response: the governed model response evidence of one ask-model call, read from the http-exchange\n-- result the dispatch returns under result {httpStatus, responseBodyText, modelRequestFacts}, the facts being those the\n-- compose step recorded (requestId, requestLineage, role, modelProviderId, dialect, model, format, startedAt). The answer\n-- text is read in the provider dialect\n-- (openai-chat-completions: choices[0].message.content and usage prompt/completion/cache-hit tokens;\n-- gemini-generate-content: the candidate parts and usageMetadata); a fenced JSON answer is unfenced. The disposition names\n-- the outcome: MODEL_RESPONSE_OBTAINED, RESPONSE_FORMAT_NOT_SATISFIED (json asked, no JSON object), MODEL_RESPONSE_EMPTY,\n-- PROVIDER_RATE_LIMITED (429), PROVIDER_UNAUTHORIZED (401 or 403), PROVIDER_UNAVAILABLE (5xx) or\n-- PROVIDER_REQUEST_REJECTED (any other status, with the body as detail). The evidence carries response and\n-- normalizedResponse {format, text, structuredValue, finishReason}, usage {inputTokens, outputTokens, cachedInputTokens},\n-- resolvedProvider, resolvedModel and receipt {requestId, requestLineage, modelProviderId, model, httpStatus, usage,\n-- startedAt, completedAt}, the fields the governed model callers read. Read-only; the statement of the normalize step of\n-- ask-model, run by sfx-estate-database run-statement.\nSET NOCOUNT ON;\nDECLARE @r nvarchar(max)=ISNULL(JSON_QUERY(@input,N'$.result'),N'{}');\nDECLARE @req nvarchar(max)=ISNULL(JSON_QUERY(@r,N'$.modelRequestFacts'),N'{}');\nDECLARE @http int=TRY_CONVERT(int,TRY_CONVERT(float,JSON_VALUE(@r,N'$.httpStatus')));\nDECLARE @body nvarchar(max)=(SELECT [value] FROM OPENJSON(@r) WHERE [key]=N'responseBodyText');\nDECLARE @dialect nvarchar(100)=JSON_VALUE(@req,N'$.dialect'),@fmt nvarchar(40)=ISNULL(JSON_VALUE(@req,N'$.format'),N'text');\nDECLARE @text nvarchar(max),@finish nvarchar(100),@model nvarchar(200),@in int,@out int,@cached int;\nIF ISJSON(@body)=1 AND @dialect=N'openai-chat-completions'\n SELECT @text=(SELECT c.content FROM OPENJSON(@body,N'$.choices[0].message') WITH (content nvarchar(max) N'$.content') c),\n  @finish=JSON_VALUE(@body,N'$.choices[0].finish_reason'),@model=JSON_VALUE(@body,N'$.model'),\n  @in=TRY_CONVERT(int,JSON_VALUE(@body,N'$.usage.prompt_tokens')),@out=TRY_CONVERT(int,JSON_VALUE(@body,N'$.usage.completion_tokens')),\n  @cached=TRY_CONVERT(int,COALESCE(JSON_VALUE(@body,N'$.usage.prompt_cache_hit_tokens'),JSON_VALUE(@body,N'$.usage.prompt_tokens_details.cached_tokens')));\nIF ISJSON(@body)=1 AND @dialect=N'gemini-generate-content'\n SELECT @text=(SELECT STRING_AGG(CONVERT(nvarchar(max),p.t),N'') FROM OPENJSON(@body,N'$.candidates[0].content.parts') WITH (t nvarchar(max) N'$.text') p),\n  @finish=JSON_VALUE(@body,N'$.candidates[0].finishReason'),@model=JSON_VALUE(@body,N'$.modelVersion'),\n  @in=TRY_CONVERT(int,JSON_VALUE(@body,N'$.usageMetadata.promptTokenCount')),@out=TRY_CONVERT(int,JSON_VALUE(@body,N'$.usageMetadata.candidatesTokenCount')),\n  @cached=TRY_CONVERT(int,JSON_VALUE(@body,N'$.usageMetadata.cachedContentTokenCount'));\n-- A rendered reply (estate-rendered-reply, returned by skip-provider-exchange) is the answer itself; no model ran.\nIF @dialect=N'estate-rendered-reply'\n SELECT @text=@body,@finish=N'stop',@model=N'rendered-reply',@in=0,@out=0,@cached=0;\nDECLARE @ws nvarchar(4)=NCHAR(32)+NCHAR(9)+NCHAR(10)+NCHAR(13);\nSET @text=NULLIF(TRIM(@ws FROM @text),N'');\nIF @fmt=N'json' AND @text IS NOT NULL AND ISJSON(@text)=0 AND LEFT(@text,3)=N'```' AND CHARINDEX(NCHAR(10),@text)>0\nBEGIN\n DECLARE @unfenced nvarchar(max)=SUBSTRING(@text,CHARINDEX(NCHAR(10),@text)+1,LEN(@text));\n SET @unfenced=TRIM(@ws FROM @unfenced);\n IF RIGHT(@unfenced,3)=N'```' SET @unfenced=TRIM(@ws FROM LEFT(@unfenced,LEN(@unfenced)-3));\n IF ISJSON(@unfenced)=1 SET @text=@unfenced;\nEND;\nDECLARE @disp nvarchar(60)=CASE\n WHEN @http BETWEEN 200 AND 299 AND @text IS NOT NULL AND (@fmt<>N'json' OR ISJSON(@text)=1) THEN N'MODEL_RESPONSE_OBTAINED'\n WHEN @http BETWEEN 200 AND 299 AND @text IS NOT NULL THEN N'RESPONSE_FORMAT_NOT_SATISFIED'\n WHEN @http BETWEEN 200 AND 299 THEN N'MODEL_RESPONSE_EMPTY'\n WHEN @http=429 THEN N'PROVIDER_RATE_LIMITED'\n WHEN @http IN (401,403) THEN N'PROVIDER_UNAUTHORIZED'\n WHEN @http>=500 THEN N'PROVIDER_UNAVAILABLE'\n ELSE N'PROVIDER_REQUEST_REJECTED' END;\nDECLARE @resp nvarchar(max)=(SELECT @fmt AS format,@text AS [text],JSON_QUERY(CASE WHEN @fmt=N'json' AND ISJSON(@text)=1 THEN @text END) AS structuredValue,\n @finish AS finishReason FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\nDECLARE @usage nvarchar(max)=(SELECT @in AS inputTokens,@out AS outputTokens,@cached AS cachedInputTokens FOR JSON PATH,WITHOUT_ARRAY_WRAPPER);\nDECLARE @resolved nvarchar(200)=COALESCE(@model,JSON_VALUE(@req,N'$.model'));\nSELECT (SELECT N'governed-model-response-evidence.v1' AS carrierType,@disp AS disposition,JSON_VALUE(@req,N'$.requestId') AS requestId,\n  1 AS attemptCount,CONVERT(bit,0) AS acceptanceClaimed,JSON_VALUE(@req,N'$.modelProviderId') AS resolvedProvider,@resolved AS resolvedModel,\n  JSON_VALUE(@req,N'$.role') AS role,JSON_QUERY(@resp) AS response,JSON_QUERY(@resp) AS normalizedResponse,JSON_QUERY(@usage) AS usage,\n  JSON_QUERY((SELECT JSON_VALUE(@req,N'$.requestId') AS requestId,JSON_QUERY(@req,N'$.requestLineage') AS requestLineage,\n    JSON_VALUE(@req,N'$.modelProviderId') AS modelProviderId,@resolved AS model,@http AS httpStatus,JSON_QUERY(@usage) AS usage,\n    JSON_VALUE(@req,N'$.startedAt') AS startedAt,CONVERT(varchar(33),SYSUTCDATETIME(),127)+'Z' AS completedAt\n   FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS receipt,\n  CASE WHEN @disp<>N'MODEL_RESPONSE_OBTAINED' THEN LEFT(ISNULL(@body,N''),2000) END AS detail\n FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;\n",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4992979,
+   "n": 1,
+   "digest": "sha256:99853c0ba9ddf7bb66b6789ae891084f339a3d59e5e9fb3ddea0e939bee8b867",
+   "current": false,
+   "scenario": 114387,
+   "authority": 124811,
+   "operations": 9,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4992980,
+   "n": 2,
+   "digest": "sha256:5655ca41bf388d1068932c2b8188a0fb81d39484cc752c4f0f42daf4b883256a",
+   "current": true,
+   "scenario": 114387,
+   "authority": 124811,
+   "operations": 9,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "ask-model",
+  "digest": "sha256:5655ca41bf388d1068932c2b8188a0fb81d39484cc752c4f0f42daf4b883256a",
+  "newest": true,
+  "newest-digest": "sha256:5655ca41bf388d1068932c2b8188a0fb81d39484cc752c4f0f42daf4b883256a"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-host",
+   "name": "Host vault file read (declared dependency provider)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sfx-vault-file-host",
+   "declared": true
+  },
+  {
+   "id": "sfx-estate-database-credential",
+   "name": "Estate database credential (declared dependency provider)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sfx-estate-database-credential",
+   "declared": true
+  },
+  {
+   "id": "sfx-vault-secret-service-reference-carry",
+   "name": "Vault credential reference carry (declared dependency provider)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sfx-vault-secret-service-reference-carry",
+   "declared": true
+  },
+  {
+   "id": "sfx-estate-database-run-statement",
+   "name": "Estate database statement of the port binding (declared dependency provider)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sfx-estate-database-run-statement",
+   "declared": true
+  },
+  {
+   "id": "http-exchange",
+   "name": "Declared HTTP exchange (capability provider)",
+   "role": "capability",
+   "operations": 1,
+   "emblem": "http-exchange",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "model-ask-request.v1",
+  "fields": [
+   {
+    "name": "requestId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "requestLineage",
+    "type": "array",
+    "required": false
+   },
+   {
+    "name": "modelRequest",
+    "type": "object",
+    "required": true
+   },
+   {
+    "name": "modelRole",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "modelProvider",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "then": {
+  "contract": "model-ask-evidence.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "terminal": true,
+    "classification": "success"
+   }
+  ],
+  "statuses": []
+ },
+ "neighbours": {
+  "design-feature-gherkin": {
+   "input": "design-altitude-request.v1",
+   "event": "design-feature-gherkin-requested",
+   "output": "design-element-fragment.v1",
+   "emblem": null
+  },
+  "design-intent-and-scope": {
+   "input": "design-altitude-request.v1",
+   "event": "design-intent-and-scope-requested",
+   "output": "design-element-fragment.v1",
+   "emblem": null
+  },
+  "design-providers-and-bindings": {
+   "input": "design-altitude-request.v1",
+   "event": "design-providers-and-bindings-requested",
+   "output": "design-element-fragment.v1",
+   "emblem": null
+  },
+  "design-scenario-contracts": {
+   "input": "design-altitude-request.v1",
+   "event": "design-scenario-contracts-requested",
+   "output": "design-element-fragment.v1",
+   "emblem": null
+  },
+  "design-topology-and-verification": {
+   "input": "design-altitude-request.v1",
+   "event": "design-topology-and-verification-requested",
+   "output": "design-element-fragment.v1",
+   "emblem": null
+  },
+  "compose-design-element": {
+   "input": "design-element-request.v1",
+   "event": "compose-design-element-requested",
+   "output": "design-element-fragment.v1",
+   "emblem": null
+  },
+  "compose-implementation-design": {
+   "input": "implementation-design-request.v1",
+   "event": "compose-implementation-design-requested",
+   "output": "implementation-design-request.v1",
+   "emblem": null
+  },
+  "draft-capability-from-spec": {
+   "input": "capability-draft-request.v1",
+   "event": "draft-capability-from-spec-requested",
+   "output": "capability-draft-result.v1",
+   "emblem": null
+  },
+  "draft-object-revision-from-spec": {
+   "input": "object-revision-draft-request.v1",
+   "event": "draft-object-revision-from-spec-requested",
+   "output": "object-revision-draft-result.v1",
+   "emblem": null
+  },
+  "generate-estate-markdown-report": {
+   "input": "estate-report-request.v1",
+   "event": "generate-estate-markdown-report-requested",
+   "output": "estate-markdown-report.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report": {
+   "input": "executive-financial-report-request.v3",
+   "event": "generate-executive-financial-report-requested",
+   "output": "executive-financial-report.v1",
+   "emblem": "generate-executive-financial-report"
+  },
+  "generate-executive-financial-report-v12": {
+   "input": "generate-executive-financial-report-v12-request.v1",
+   "event": "generate-executive-financial-report-v12-requested",
+   "output": "generate-executive-financial-report-v12-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v13": {
+   "input": "generate-executive-financial-report-v13-request.v1",
+   "event": "generate-executive-financial-report-v13-requested",
+   "output": "generate-executive-financial-report-v13-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v15": {
+   "input": "generate-executive-financial-report-v15-request.v1",
+   "event": "generate-executive-financial-report-v15-requested",
+   "output": "generate-executive-financial-report-v15-result.v1",
+   "emblem": null
+  },
+  "pursue-objective": {
+   "input": "objective-pursuit-request.v1",
+   "event": "pursue-objective-requested",
+   "output": "objective-pursuit-request.v1",
+   "emblem": null
+  },
+  "request-capability-from-objective-v5": {
+   "input": "objective-pursuit-request.v1",
+   "event": "request-capability-from-objective-v5-requested",
+   "output": "objective-pursuit-request.v1",
+   "emblem": null
+  },
+  "analyze-financial-position-modules": {
+   "input": "simulation-analysis-request.v1",
+   "event": "analyze-financial-position-modules-requested",
+   "output": "financial-evidence-snapshot.v1",
+   "emblem": null
+  },
+  "propose-capability-circuit-chunked": {
+   "input": "spec-chunk-proposal.v1",
+   "event": "propose-capability-circuit-chunked-requested",
+   "output": "spec-chunk-proposal.v1",
+   "emblem": null
+  },
+  "propose-capability-circuit": {
+   "input": "circuit-proposal-request.v1",
+   "event": "propose-capability-circuit-requested",
+   "output": "circuit-proposal.v1",
+   "emblem": null
+  },
+  "http-exchange": {
+   "input": "http-exchange-request.v1",
+   "event": "http-exchange-requested",
+   "output": "http-exchange-result.v1",
+   "emblem": "http-exchange"
+  }
+ },
+ "calls": [
+  "http-exchange"
+ ],
+ "dispatches": 0,
+ "dependents": [
+  {
+   "capability": "design-feature-gherkin",
+   "port": "altitude-compose-port"
+  },
+  {
+   "capability": "design-intent-and-scope",
+   "port": "altitude-compose-port"
+  },
+  {
+   "capability": "design-providers-and-bindings",
+   "port": "altitude-compose-port"
+  },
+  {
+   "capability": "design-scenario-contracts",
+   "port": "altitude-compose-port"
+  },
+  {
+   "capability": "design-topology-and-verification",
+   "port": "altitude-compose-port"
+  },
+  {
+   "capability": "compose-design-element",
+   "port": "design-element-compose-port"
+  },
+  {
+   "capability": "compose-implementation-design",
+   "port": "design-element-compose-port"
+  },
+  {
+   "capability": "draft-capability-from-spec",
+   "port": "draft-capability-from-spec-compose-model-port"
+  },
+  {
+   "capability": "draft-object-revision-from-spec",
+   "port": "draft-object-revision-from-spec-compose-model-port"
+  },
+  {
+   "capability": "generate-estate-markdown-report",
+   "port": "estate-report-compose-port"
+  },
+  {
+   "capability": "generate-executive-financial-report",
+   "port": "generate-executive-financial-report-compose-model-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v12",
+   "port": "generate-executive-financial-report-v12-c4-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v13",
+   "port": "generate-executive-financial-report-v13-c4-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c4-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c4-request-port"
+  },
+  {
+   "capability": "pursue-objective",
+   "port": "pursue-objective-compose-model-port"
+  },
+  {
+   "capability": "request-capability-from-objective-v5",
+   "port": "request-capability-from-objective-v5-compose-model-port"
+  },
+  {
+   "capability": "analyze-financial-position-modules",
+   "port": "sim-model-compose"
+  },
+  {
+   "capability": "propose-capability-circuit-chunked",
+   "port": "spec-chunk-compose-port"
+  },
+  {
+   "capability": "propose-capability-circuit",
+   "port": "spec-compose"
+  }
+ ],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": true
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": false
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "withheld",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "missing",
+   "missing"
+  ],
+  "words": "definition-only",
+  "label": "newest",
+  "silent": "none",
+  "skill": "none",
+  "filled": 4,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": false,
+  "inquiry-3": false,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": true
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 9,
+  "versions": 2,
+  "providers": 5,
+  "callers": 20,
+  "family": 0,
+  "unfilled": 7
+ }
+}

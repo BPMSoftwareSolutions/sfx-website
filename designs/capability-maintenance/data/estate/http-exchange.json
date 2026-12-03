@@ -1,0 +1,851 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "http-exchange",
+ "read": {
+  "at": "2026-12-03T09:24:00.528Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "http-exchange",
+ "siblings": [
+  "http-exchange-public"
+ ],
+ "name": "Http exchange",
+ "emblem": "http-exchange",
+ "catalogue": {
+  "tooling": false,
+  "inquiries": [
+   "Call this API with my stored key.",
+   null,
+   null
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:978b486f47d989cca4cb06b750bf2e434f7a46b992c12e012f68b7636f7adbad",
+  "bytes": 2018
+ },
+ "document": "sha256:2ffb55fd931139a4d5a290ab9652de788d57a42aacf934a1ca0813ced687af1a",
+ "words": {
+  "actor": "caller",
+  "intent": "Exchange one HTTP request that carries a credential with an endpoint: the credential is named by reference, released inside the graph by read-vault-credential from the host vault and injected as the declared header (with an optional prefix such as Bearer), and the request is exchanged through the declared mechanic sfx-http-exchange-port.v1 whose provider is the DEPENDENCY http-client; the estate-native replacement of the kernel-shipped governed HTTP exchange and its credential binding",
+  "outcome": "http-exchange-result.v1 EXCHANGED for a 2xx status or HTTP_ERROR otherwise, with the status, content type, body text, base64 body bytes, body hash and the allowed response headers (content-type, retry-after, location); a vault failure is refused as VAULT_CREDENTIAL_FAILED; the credential value never enters the run input or result",
+  "experience": {
+   "id": "http-exchange.v1",
+   "actor": "caller",
+   "promise": "Exchange one HTTP request that carries a credential with an endpoint: the credential is named by reference, released inside the graph by read-vault-credential from the host vault and injected as the declared header (with an optional prefix such as Bearer), and the request is exchanged through the declared mechanic sfx-http-exchange-port.v1 whose provider is the DEPENDENCY http-client; the estate-native replacement of the kernel-shipped governed HTTP exchange and its credential binding"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/http-exchange.feature",
+   "digest": "sha256:c8b768c9508d5572cd78c235da75b09cc7bc49f17ab9f77d42cdf3bb13df8be1",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "http-exchange",
+  "namespace": "owner:sha256:c937ff2421500bede8f75d89c6431f9b84a88682690b75e36902f55b82611060",
+  "name": "Http exchange",
+  "digest": "sha256:00d08ae0f2ba0647ecccdf50c33af79ccecc780f631416e601d6007ed520e58b",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "read-vault-credential is bound to the provider port http-exchange-credential and the mechanic sfx-http-exchange-port.v1 is bound to the DEPENDENCY http-client"
+   },
+   {
+    "keyword": "When",
+    "text": "the credential is released and the request is exchanged with the endpoint"
+   },
+   {
+    "keyword": "Then",
+    "text": "the response returns with its status, headers and body, and the members of the caller context"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "http-exchange"
+   },
+   {
+    "kind": "event",
+    "value": "http-exchange-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "http-exchange.v1"
+   },
+   {
+    "kind": "input",
+    "value": "http-exchange-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "http-exchange-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "http-exchange-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "http-exchange-result.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "http-exchange"
+   },
+   {
+    "kind": "scenario",
+    "value": "http-exchange"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 2,
+  "event": {
+   "id": "http-exchange-requested",
+   "responsibility": "the credential is released and the request is exchanged with the endpoint",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "http-exchange-request.v1",
+  "output": "http-exchange-result.v1",
+  "cli": "http-exchange-request.v1"
+ },
+ "authority": {
+  "id": "http-exchange.v1",
+  "version": 124521,
+  "digest": "sha256:35a39a325a292eed567802ac4ced1a35d764103b21802dce7f17d567bd1fdbd4",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "http-exchange.credential-request",
+    "name": "credential-request",
+    "port": "http-exchange-credential-request",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:064b2649502be00cfcb0c33d3e45362f4802dcf95c8d79a8e42ab488f776c8ad",
+    "namespace": "sidefx:capability:http-exchange",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"credentialReference\"\n      },\n      \"source\": {\n        \"op\": \"literal\",\n        \"value\": \"vault\"\n      },\n      \"storeLocator\": {\n        \"op\": \"literal\",\n        \"value\": \"%LOCALAPPDATA%\\\\sfx\\\\vault\"\n      },\n      \"context\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"\"\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 2,
+    "id": "http-exchange.credential",
+    "name": "credential",
+    "port": "http-exchange-credential",
+    "platform": "sfx-vault-reference-read-port.v1",
+    "kind": "other",
+    "provider": "sfx-vault-file-reference",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-vault-file-reference",
+    "digest": "sha256:07dbae00ca698999c52102a74e74c410193c85904ae42b73e7526f2b41ca75f0",
+    "namespace": "sidefx:capability:http-exchange",
+    "config": "{\n  \"providerId\": \"sfx-vault-file-reference\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "http-exchange.assign",
+    "name": "assign",
+    "port": "http-exchange-assign",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:6beeed4ffd4d06fcce2fd206b4155763b8431486a06bb6bba6867fd1e5683dda",
+    "namespace": "sidefx:capability:http-exchange",
+    "config": "IF JSON_VALUE(@input,N'$.credentialReference') IS NULL OR JSON_QUERY(@input,N'$.vault') IS NULL BEGIN DECLARE @m nvarchar(2048)=LEFT(N'VAULT_CREDENTIAL_REFERENCE_MISSING: '+ISNULL(JSON_VALUE(@input,N'$.code'),N'no credential reference'),2048); THROW 51000,@m,1; END; DECLARE @c nvarchar(max)=JSON_QUERY(@input,N'$.context'),@b nvarchar(max); SELECT @b=b FROM OPENJSON(@c) WITH (b nvarchar(max) N'$.body'); SELECT (SELECT JSON_VALUE(@c,N'$.method') AS method,JSON_VALUE(@c,N'$.url') AS url,JSON_VALUE(@c,N'$.credentialHeader') AS headerName,ISNULL(JSON_VALUE(@c,N'$.credentialPrefix'),N'') AS headerPrefix,ISNULL(JSON_VALUE(@c,N'$.safeHeaderName'),N'Accept') AS safeHeaderName,ISNULL(JSON_VALUE(@c,N'$.safeHeaderValue'),ISNULL(JSON_VALUE(@c,N'$.accept'),N'*/*')) AS safeHeaderValue,ISNULL(@b,N'') AS body,ISNULL(JSON_VALUE(@c,N'$.mediaType'),N'application/json') AS mediaType,JSON_QUERY(@c,N'$.context') AS context,JSON_QUERY(@input,N'$.vault') AS vault,JSON_VALUE(@input,N'$.keyReference') AS keyReference,JSON_VALUE(@input,N'$.keyService') AS keyService,JSON_VALUE(@input,N'$.credentialReference') AS credentialReference FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value;",
+    "language": "sql"
+   },
+   {
+    "ordinal": 4,
+    "id": "http-exchange.exchange",
+    "name": "exchange",
+    "port": "http-exchange-exchange",
+    "platform": "sfx-http-vault-exchange-port.v1",
+    "kind": "other",
+    "provider": "http-client-vault-exchange",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "http-client-vault-exchange",
+    "digest": "sha256:1c1975d607dd12b973f2b6c00d25544406c6f0a0d96fb4fcc272125716f10f15",
+    "namespace": "sidefx:capability:http-exchange",
+    "config": "{\n  \"providerId\": \"http-client-vault-exchange\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"http-client\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 5,
+    "id": "http-exchange.return",
+    "name": "return",
+    "port": "http-exchange-return",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:5887950774eb744dca4b6e7a17972777f01693776e75f303a6080b566f354a7d",
+    "namespace": "sidefx:capability:http-exchange",
+    "config": "DECLARE @s int=TRY_CONVERT(int,JSON_VALUE(@input,N'$.status')); DECLARE @body nvarchar(max),@h nvarchar(max),@ch nvarchar(max); SELECT @body=b,@h=h,@ch=c FROM OPENJSON(@input) WITH (b nvarchar(max) N'$.body',h nvarchar(max) N'$.headers',c nvarchar(max) N'$.contentHeaders'); DECLARE @bytes varbinary(max)=CONVERT(varbinary(max),CONVERT(varchar(max),ISNULL(@body,N'') COLLATE Latin1_General_100_BIN2_UTF8)); DECLARE @l TABLE(n nvarchar(200),v nvarchar(max)); INSERT @l SELECT LOWER(LTRIM(RTRIM(LEFT(x,CHARINDEX(N':',x)-1)))),LTRIM(RTRIM(SUBSTRING(x,CHARINDEX(N':',x)+1,4000))) FROM (SELECT REPLACE(value,NCHAR(13),N'') AS x FROM STRING_SPLIT(ISNULL(@h,N'')+NCHAR(10)+ISNULL(@ch,N''),NCHAR(10))) s WHERE CHARINDEX(N':',x)>1; DECLARE @ok bit=CASE WHEN @s BETWEEN 200 AND 299 THEN 1 ELSE 0 END; DECLARE @out nvarchar(max)=(SELECT CASE WHEN @ok=1 THEN N'EXCHANGED' ELSE N'HTTP_ERROR' END AS status,CASE WHEN @ok=1 THEN N'completed' ELSE N'http-error' END AS disposition,@s AS httpStatus,(SELECT TOP 1 v FROM @l WHERE n=N'content-type') AS contentType,@body AS responseBodyText,CAST(N'' AS xml).value('xs:base64Binary(sql:variable(\"@bytes\"))','varchar(max)') AS responseBodyBytes,N'sha256:'+LOWER(CONVERT(char(64),HASHBYTES('SHA2_256',@bytes),2)) AS responseBodyHash,JSON_QUERY((SELECT (SELECT TOP 1 v FROM @l WHERE n=N'content-type') AS [content-type],(SELECT TOP 1 v FROM @l WHERE n=N'retry-after') AS [retry-after],(SELECT TOP 1 v FROM @l WHERE n=N'location') AS location FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES)) AS allowedResponseHeaders FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES); DECLARE @ctx nvarchar(max)=JSON_QUERY(@input,N'$.context'); IF @ctx IS NOT NULL AND LEFT(LTRIM(@ctx),1)=N'{' BEGIN DECLARE @keep TABLE(k nvarchar(400)); INSERT @keep VALUES(N'status'),(N'disposition'),(N'httpStatus'),(N'contentType'),(N'responseBodyText'),(N'responseBodyBytes'),(N'responseBodyHash'),(N'allowedResponseHeaders'); SELECT @out=JSON_MODIFY(@out,N'$.\"'+c.[key]+N'\"',JSON_QUERY(c.[value])) FROM OPENJSON(@ctx) c WHERE c.[type] IN (4,5) AND c.[key] COLLATE DATABASE_DEFAULT NOT IN (SELECT k FROM @keep); SELECT @out=JSON_MODIFY(@out,N'$.\"'+c.[key]+N'\"',c.[value]) FROM OPENJSON(@ctx) c WHERE c.[type]=1 AND c.[key] COLLATE DATABASE_DEFAULT NOT IN (SELECT k FROM @keep); SELECT @out=JSON_MODIFY(@out,N'$.\"'+c.[key]+N'\"',TRY_CONVERT(float,c.[value])) FROM OPENJSON(@ctx) c WHERE c.[type]=2 AND c.[key] COLLATE DATABASE_DEFAULT NOT IN (SELECT k FROM @keep); SELECT @out=JSON_MODIFY(@out,N'$.\"'+c.[key]+N'\"',CONVERT(bit,CASE WHEN c.[value]=N'true' THEN 1 ELSE 0 END)) FROM OPENJSON(@ctx) c WHERE c.[type]=3 AND c.[key] COLLATE DATABASE_DEFAULT NOT IN (SELECT k FROM @keep); END; SELECT @out AS value;",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4952635,
+   "n": 1,
+   "digest": "sha256:baf84997a1542a97b683166ac35c57fa735a5b74873c23ea47a1ae62ac28cc66",
+   "current": false,
+   "scenario": 114108,
+   "authority": 124521,
+   "operations": 5,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952636,
+   "n": 2,
+   "digest": "sha256:978b486f47d989cca4cb06b750bf2e434f7a46b992c12e012f68b7636f7adbad",
+   "current": true,
+   "scenario": 114116,
+   "authority": 124521,
+   "operations": 5,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "http-exchange",
+  "digest": "sha256:978b486f47d989cca4cb06b750bf2e434f7a46b992c12e012f68b7636f7adbad",
+  "newest": true,
+  "newest-digest": "sha256:978b486f47d989cca4cb06b750bf2e434f7a46b992c12e012f68b7636f7adbad"
+ },
+ "providers": [
+  {
+   "id": "sfx-vault-file-reference",
+   "name": "Host vault file read by store locator (declared dependency provider)",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "sfx-vault-file-reference",
+   "declared": true
+  },
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  },
+  {
+   "id": "http-client-vault-exchange",
+   "name": "Native HTTP client with a vault-held credential (declared dependency provider)",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "http-client-vault-exchange",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "http-exchange-request.v1",
+  "fields": [
+   {
+    "name": "method",
+    "type": "enum",
+    "required": true
+   },
+   {
+    "name": "url",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "credentialReference",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "credentialHeader",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "credentialPrefix",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "safeHeaderName",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "safeHeaderValue",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "accept",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "body",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "mediaType",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "context",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "then": {
+  "contract": "http-exchange-result.v1",
+  "variants": [
+   {
+    "id": "EXCHANGED",
+    "terminal": true,
+    "classification": "success"
+   },
+   {
+    "id": "HTTP_ERROR",
+    "terminal": true,
+    "classification": "failure"
+   }
+  ],
+  "statuses": [
+   "EXCHANGED",
+   "HTTP_ERROR"
+  ]
+ },
+ "neighbours": {
+  "ask-model": {
+   "input": "model-ask-request.v1",
+   "event": "ask-model-requested",
+   "output": "model-ask-evidence.v1",
+   "emblem": "ask-model"
+  },
+  "ask-system-one": {
+   "input": "system-one-request.v1",
+   "event": "ask-system-one-requested",
+   "output": "system-one-answers.v1",
+   "emblem": "ask-system-one"
+  },
+  "dispatch-pair-demo": {
+   "input": "dispatch-pair-demo-request.v1",
+   "event": "dispatch-pair-demo-requested",
+   "output": "dispatch-pair-demo-request.v1",
+   "emblem": null
+  },
+  "resolve-equity-market-price-evidence": {
+   "input": "live-equity-price-request.v1",
+   "event": "equity-market-price-evidence-requested",
+   "output": "equity-market-price-evidence.v1",
+   "emblem": null
+  },
+  "resolve-equity-market-price-evidence-v2": {
+   "input": "live-equity-price-request.v1",
+   "event": "equity-market-price-evidence-requested",
+   "output": "equity-market-price-evidence.v1",
+   "emblem": null
+  },
+  "authoring-altitude-model-stubs": {
+   "input": "authoring-altitude-model-stubs-request.v1",
+   "event": "altitude-1-feature-parse-requested",
+   "output": "altitude-11-alignment-evaluation-output.v1",
+   "emblem": null
+  },
+  "capture-estate-live-observation": {
+   "input": "capture-estate-live-observation-request.v1",
+   "event": "capture-estate-live-observation-requested",
+   "output": "estate-live-observation-capture.v1",
+   "emblem": null
+  },
+  "fetch-finance15-module": {
+   "input": "fetch-finance15-module-request.v1",
+   "event": "fetch-finance15-module-requested",
+   "output": "fetch-finance15-module-result.v1",
+   "emblem": null
+  },
+  "scrape-web-page": {
+   "input": "scrape-web-page-request.v1",
+   "event": "scrape-web-page-requested",
+   "output": "web-page.v1",
+   "emblem": null
+  },
+  "ui-page-provider-drilldown": {
+   "input": "ui-page-request.v1",
+   "event": "ui-page-requested",
+   "output": "ui-page.v1",
+   "emblem": null
+  },
+  "ui-region-footer": {
+   "input": "ui-region-request.v1",
+   "event": "ui-region-requested",
+   "output": "ui-region-content.v1",
+   "emblem": null
+  },
+  "ui-region-header": {
+   "input": "ui-region-request.v1",
+   "event": "ui-region-requested",
+   "output": "ui-region-content.v1",
+   "emblem": null
+  },
+  "ui-region-left-sidebar": {
+   "input": "ui-region-request.v1",
+   "event": "ui-region-requested",
+   "output": "ui-region-content.v1",
+   "emblem": null
+  },
+  "ui-region-middle": {
+   "input": "ui-region-request.v1",
+   "event": "ui-region-requested",
+   "output": "ui-region-content.v1",
+   "emblem": null
+  },
+  "ui-region-right-sidebar": {
+   "input": "ui-region-request.v1",
+   "event": "ui-region-requested",
+   "output": "ui-region-content.v1",
+   "emblem": null
+  }
+ },
+ "calls": [],
+ "dispatches": 0,
+ "dependents": [
+  {
+   "capability": "ask-model",
+   "port": "ask-model-exchange"
+  },
+  {
+   "capability": "ask-system-one",
+   "port": "ask-system-one-exchange"
+  },
+  {
+   "capability": "dispatch-pair-demo",
+   "port": "build-equity-price-exchange-request"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence",
+   "port": "build-equity-price-exchange-request"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence-v2",
+   "port": "build-equity-price-exchange-request"
+  },
+  {
+   "capability": "dispatch-pair-demo",
+   "port": "build-fallback-price-exchange-request"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence",
+   "port": "build-fallback-price-exchange-request"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence-v2",
+   "port": "build-fallback-price-exchange-request"
+  },
+  {
+   "capability": "dispatch-pair-demo",
+   "port": "build-finance15-price-exchange-request"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence",
+   "port": "build-finance15-price-exchange-request"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence-v2",
+   "port": "build-finance15-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-01-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-01-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-02-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-02-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-03-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-03-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-04-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-04-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-05-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-05-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-06-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-06-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-07-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-07-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-08-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-08-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-09-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-09-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-10-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-10-v2-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-11-price-exchange-request"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "build-sfx-providers-altitude-11-v2-price-exchange-request"
+  },
+  {
+   "capability": "capture-estate-live-observation",
+   "port": "capture-estate-live-observation-request"
+  },
+  {
+   "capability": "dispatch-pair-demo",
+   "port": "dispatch-pair-demo-build-c-exchange-request"
+  },
+  {
+   "capability": "dispatch-pair-demo",
+   "port": "dispatch-pair-demo-observe-c-exchange"
+  },
+  {
+   "capability": "fetch-finance15-module",
+   "port": "fetch-finance15-module-prepare-request"
+  },
+  {
+   "capability": "dispatch-pair-demo",
+   "port": "observe-equity-price-exchange"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence",
+   "port": "observe-equity-price-exchange"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence-v2",
+   "port": "observe-equity-price-exchange"
+  },
+  {
+   "capability": "dispatch-pair-demo",
+   "port": "observe-fallback-price-exchange"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence",
+   "port": "observe-fallback-price-exchange"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence-v2",
+   "port": "observe-fallback-price-exchange"
+  },
+  {
+   "capability": "dispatch-pair-demo",
+   "port": "observe-finance15-price-exchange"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence",
+   "port": "observe-finance15-price-exchange"
+  },
+  {
+   "capability": "resolve-equity-market-price-evidence-v2",
+   "port": "observe-finance15-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-01-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-01-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-02-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-02-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-03-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-03-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-04-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-04-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-05-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-05-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-06-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-06-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-07-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-07-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-08-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-08-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-09-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-09-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-10-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-10-v2-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-11-price-exchange"
+  },
+  {
+   "capability": "authoring-altitude-model-stubs",
+   "port": "observe-sfx-providers-altitude-11-v2-price-exchange"
+  },
+  {
+   "capability": "scrape-web-page",
+   "port": "scrape-web-page-exchange"
+  },
+  {
+   "capability": "scrape-web-page",
+   "port": "scrape-web-page-prepare-request"
+  },
+  {
+   "capability": "ui-page-provider-drilldown",
+   "port": "ui-page-provider-drilldown-invoke-provider-port"
+  },
+  {
+   "capability": "ui-page-provider-drilldown",
+   "port": "ui-page-provider-drilldown-prepare-exchange-port"
+  },
+  {
+   "capability": "ui-region-footer",
+   "port": "ui-region-footer-invoke-provider-port"
+  },
+  {
+   "capability": "ui-region-footer",
+   "port": "ui-region-footer-prepare-exchange-port"
+  },
+  {
+   "capability": "ui-region-header",
+   "port": "ui-region-header-invoke-provider-port"
+  },
+  {
+   "capability": "ui-region-header",
+   "port": "ui-region-header-prepare-exchange-port"
+  },
+  {
+   "capability": "ui-region-left-sidebar",
+   "port": "ui-region-left-sidebar-invoke-provider-port"
+  },
+  {
+   "capability": "ui-region-left-sidebar",
+   "port": "ui-region-left-sidebar-prepare-exchange-port"
+  },
+  {
+   "capability": "ui-region-middle",
+   "port": "ui-region-middle-invoke-provider-port"
+  },
+  {
+   "capability": "ui-region-middle",
+   "port": "ui-region-middle-prepare-exchange-port"
+  },
+  {
+   "capability": "ui-region-right-sidebar",
+   "port": "ui-region-right-sidebar-invoke-provider-port"
+  },
+  {
+   "capability": "ui-region-right-sidebar",
+   "port": "ui-region-right-sidebar-prepare-exchange-port"
+  }
+ ],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": true
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": false
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "withheld",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "missing",
+   "missing"
+  ],
+  "words": "definition-only",
+  "label": "newest",
+  "silent": "none",
+  "skill": "none",
+  "filled": 4,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": false,
+  "inquiry-3": false,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": true
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 5,
+  "versions": 2,
+  "providers": 3,
+  "callers": 82,
+  "family": 1,
+  "unfilled": 7
+ }
+}

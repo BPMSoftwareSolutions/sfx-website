@@ -1,6 +1,6 @@
 {
  "$schema": "../../contracts/views.draft.schema.json",
- "about": "The scenario circuit's three ways to see a capability, as data: how each view lays its parts out (in the drawing's own units), the tone each kind of part takes, the glyph each kind of thing wears, and every word a circuit says that is not the estate's own. scripts/circuit.mjs lays every capability out from these and its estate data; nothing here names a capability.",
+ "about": "The scenario circuit's five ways to see a capability, as data: how each view lays its parts out (in the drawing's own units), the tone each kind of part takes, the glyph each kind of thing wears, and every word a circuit says that is not the estate's own. scripts/circuit.mjs lays every capability out from these and its estate data; nothing here names a capability.",
  "advance": 0.57,
  "page": 7,
  "tile": 120,
@@ -520,65 +520,49 @@
   "estate": {
    "label": "In the estate",
    "glyph": "network",
-   "about": "The last run across the estate, as the platform's live estate view draws it: every capability the run executed is a chip holding its own scenario circuit blueprint, lit as the run passes through it; the chips appear as they are invoked, the canvas widening to fit them, with an arrow for every invocation between them.",
+   "about": "The last run across the estate, as the platform's live estate view draws it: every capability the run executed is a chip holding its scenario circuit blueprint, lit as the run passes through it; the chips appear as they are invoked, the canvas widening to fit them, with an arrow for every invocation between them.",
    "edge": 60,
    "top": 96,
    "head": 44,
    "grid": {
     "aspect": 1.8,
-    "gapX": 90,
-    "gapY": 64,
-    "lane": 10
+    "gapX": 110,
+    "gapY": 80,
+    "lane": 12
    },
    "chip": {
-    "width": 660,
-    "pad": 18,
-    "head": 34,
+    "width": 960,
+    "pad": 22,
+    "head": 40,
     "sub": 28,
-    "foot": 52,
-    "rx": 16
+    "foot": 60,
+    "rx": 18
    },
    "pin": {
-    "every": 18,
-    "length": 10,
-    "width": 5,
-    "inset": 40
-   },
-   "mini": {
-    "head": 40,
-    "inner": 10,
-    "side": 96,
-    "gap": 14,
-    "plate": 26,
-    "field": 16,
-    "fieldGap": 4,
-    "provider": 26,
-    "bus": 16,
-    "cell": 26,
-    "rowGap": 18,
-    "page": 5,
-    "cellGap": 6
+    "every": 22,
+    "length": 12,
+    "width": 6,
+    "inset": 44
    },
    "fit": {
     "margin": 40,
     "glide": 0.9
    },
    "text": {
-    "title": 28,
-    "name": 21,
-    "small": 15,
-    "tiny": 13,
-    "mini": 10
+    "title": 30,
+    "name": 25,
+    "small": 18,
+    "tiny": 15
    },
    "pop": {
-    "width": 420,
-    "line": 24,
-    "text": 17,
-    "pad": 14
+    "width": 560,
+    "line": 30,
+    "text": 21,
+    "pad": 18
    },
    "trace": {
     "through": "calls",
-    "speed": 5200,
+    "speed": 10000,
     "dot": 9,
     "hold": 3,
     "sample": 2,
@@ -589,20 +573,43 @@
      },
      {
       "part": "given"
+     },
+     {
+      "part": "operation"
      }
     ],
     "step": [
      {
-      "part": "operation"
+      "part": "call"
      },
      {
-      "part": "provider",
-      "optional": true
+      "part": "provider"
+     }
+    ],
+    "call": [
+     {
+      "part": "port-out"
+     }
+    ],
+    "back": [
+     {
+      "part": "port-out"
+     },
+     {
+      "part": "provider"
      }
     ],
     "next": [
      {
+      "part": "call"
+     },
+     {
       "part": "operation"
+     },
+     {
+      "part": "operation",
+      "step": "next",
+      "optional": true
      }
     ],
     "fail": [
@@ -622,27 +629,20 @@
     ],
     "end": [],
     "own": [
-     "operation",
-     "then"
+     "operation"
     ],
     "input": [
      "given"
     ],
-    "fields": [],
-    "waits": [],
-    "returns": [],
-    "call": [
-     {
-      "part": "port-out"
-     }
+    "fields": [
+     "field"
     ],
-    "back": [
-     {
-      "part": "port-out"
-     },
-     {
-      "part": "provider"
-     }
+    "waits": [
+     "event"
+    ],
+    "returns": [
+     "then",
+     "outcome"
     ]
    }
   }
@@ -731,7 +731,7 @@
   "statement": "database",
   "invocation": "connect",
   "transformation": "sparkle",
-  "other": "step",
+  "other": "layers",
   "port": "plug",
   "platform": "layers",
   "capability": "cube",
@@ -881,24 +881,21 @@
   "estate-by": "Invoked by {list}",
   "estate-root": "The run's own capability: nothing in the run invoked it",
   "estate-this": "The capability this console maintains",
-  "estate-not-captured": "Not captured for the console: only its execution in this run is drawn here",
+  "estate-not-captured": "No console of its own here: its blueprint is drawn from its declaration as the estate keeps it",
   "estate-opens": "Opens its console",
-  "estate-input": "{cap}: its input, admitted when it is invoked",
-  "estate-outcome": "{cap}: its outcome, returned to whoever invoked it",
-  "estate-calls": "Calls {list}, and waits for the answer",
-  "estate-step": "A step of its own: it calls no capability",
   "estate-inspect": "Inspect ↗",
   "estate-trace": "Execution trace · hover any part for detail",
-  "estate-blueprint": "Scenario circuit blueprint",
-  "estate-mini": "{cap}: its scenario circuit blueprint, lit as the run passes through it",
-  "estate-pages": "{n} operations on {p} pages, the providers each page calls above it",
-  "estate-no-shape": "Not captured for the console: the run read keeps no shape for it",
-  "estate-provider": "The provider port its operations {list} are bound through",
   "estate-received": "Input received",
   "estate-pending": "Event observed · outcome pending",
   "estate-returned": "Outcome returned",
   "estate-distinct": "{n} distinct executions",
-  "estate-distinct-1": "1 distinct execution"
+  "estate-distinct-1": "1 distinct execution",
+  "estate-ran": "It ran {ran} operations in this run; its current declaration has {now}: its blueprint here draws what ran",
+  "estate-how": "executed {n}× in run {id}, nested in its invocations",
+  "pop-done": "done in run {id}",
+  "run-completed-untimed": "{id} · completed",
+  "estate-head-one": "Run {id} · 1 execution of 1 capability",
+  "estate-own": "Its own blueprint as its run went: no read of the run's nested executions is kept"
  },
  "markers": [
   "white",

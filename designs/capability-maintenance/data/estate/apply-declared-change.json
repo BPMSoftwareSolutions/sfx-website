@@ -1,0 +1,510 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "apply-declared-change",
+ "read": {
+  "at": "2026-12-03T09:24:39.089Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "apply-declared-change",
+ "siblings": [],
+ "name": "Apply declared change",
+ "emblem": "apply-declared-change",
+ "catalogue": {
+  "tooling": true,
+  "inquiries": [
+   "Apply a declared change to the estate.",
+   "Create and retain a private HTML article or blog page in Content using my saved editorial design. Reuse the illustration, typeface and stylesheet in the same collection; save the page as an owned text/html artifact and give me its reference for private preview. This is the artifact-change writer.",
+   "Create an HTML page with custom CSS or inline SVG? First call read-retained-artifact with contentDigest sha256:41713e89abb7026047eabdfd0135f35cf499893ecd118337dde80d7f78b1bc5c. Its versioned input supplies both contractIds, artifact, preflight and route; bind it to this private page."
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": {
+   "report": "## Silent failures â€” apply-declared-change\n\nLaw: docs/no-silent-failure-law.md (2026-10-13). Status: unresolved.\n\n1. **Stage attribution absent (N3):** prepare, admission, install, verification\n   and receipt run as one operation; a stop or hang names no stage, and the\n   receipt exists only at completion\n   (`request-sda-declared-change-stage-observation.md`).\n2. **Terminal observations are not persisted (N2):** a failed live declared\n   change writes no `execution-observation.v1`; EA dimension 12 stays silent.\n3. **Transport losses leave no run (N6):** 502/503 or `RUN_NOT_FOUND` leaves\n   nothing to verify.",
+   "resolved": null
+  },
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:fabc4f932054d043a5db95ee26c13a203df4714620f64f6784c8bcbc6c027407",
+  "bytes": 1974
+ },
+ "document": "sha256:271e57192201a0030e9a73ed3e60e2adf1843d3fbd1429ed1f07fec487c65255",
+ "words": {
+  "actor": "caller",
+  "intent": "Execute one admitted declared change against the selected estate through the governed writer and return the mutation receipt: model.apply_declared_change runs the change as the declared-change authority sda-kernel-boot-data-access.v1 declares it (admission, admission read, verification recipe, installer in a serializable transaction, guard suspensions and grants) on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client, and analysis.fv_declared_change_receipt composes the receipt from every result set",
+  "outcome": "declared-change-receipt.v1 COMMITTED with the admission row, the installer result sets and the digests; a refused change is the named refusal",
+  "experience": {
+   "id": "apply-declared-change.v1",
+   "actor": "caller",
+   "promise": "Execute one admitted declared change against the selected estate through the governed writer and return the mutation receipt: model.apply_declared_change runs the change as the declared-change authority sda-kernel-boot-data-access.v1 declares it (admission, admission read, verification recipe, installer in a serializable transaction, guard suspensions and grants) on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client, and analysis.fv_declared_change_receipt composes the receipt from every result set"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/apply-declared-change.feature",
+   "digest": "sha256:45c946c01d5869b3315439c829b86fe5f8c904ca2709500ff6867f07f0ab61a4",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "apply-declared-change",
+  "namespace": "owner:sha256:b4969368650a997bef738f0c7e131c82b202e084035e2b9a1a539109db13a6b2",
+  "name": "Apply declared change",
+  "digest": "sha256:c126323dc4c2a19249fe3d80bb77872a73b4fb5a60de3ff5545e40b7ee8005a8",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "a declared-change.v1 envelope naming an admitted change kind and its payload"
+   },
+   {
+    "keyword": "When",
+    "text": "model.apply_declared_change runs the change on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client"
+   },
+   {
+    "keyword": "Then",
+    "text": "the declared-change receipt returns with every installer result set, or the named refusal"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "apply-declared-change"
+   },
+   {
+    "kind": "event",
+    "value": "apply-declared-change-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "apply-declared-change.v1"
+   },
+   {
+    "kind": "input",
+    "value": "apply-declared-change-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "declared-change.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "apply-declared-change-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "declared-change-receipt.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "apply-declared-change"
+   },
+   {
+    "kind": "scenario",
+    "value": "apply-declared-change"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 3,
+  "event": {
+   "id": "apply-declared-change-requested",
+   "responsibility": "model.apply_declared_change runs the change on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "declared-change.v1",
+  "output": "declared-change-receipt.v1",
+  "cli": "declared-change.v1"
+ },
+ "authority": {
+  "id": "apply-declared-change.v1",
+  "version": 124621,
+  "digest": "sha256:ec587f80ddbac48fff9f38fb5ac04323b03bd9e73127a9bc308a6debf9d1ff3a",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "apply-declared-change.request",
+    "name": "request",
+    "port": "apply-declared-change-request",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:872275ce39299a4ec2045ed016a8f0aa3f22e57e4bfd2639fe7bc12904eefaf1",
+    "namespace": "sidefx:capability:apply-declared-change",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"dataSource\": {\n        \"op\": \"literal\",\n        \"value\": \"sfx-estate-database\"\n      },\n      \"statement\": {\n        \"op\": \"literal\",\n        \"value\": \"EXEC model.apply_declared_change @input=@input;\"\n      },\n      \"resultStatement\": {\n        \"op\": \"literal\",\n        \"value\": \"SELECT analysis.fv_declared_change_receipt(@results) AS value;\"\n      },\n      \"resultColumn\": {\n        \"op\": \"literal\",\n        \"value\": \"value\"\n      },\n      \"input\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"\"\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 2,
+    "id": "apply-declared-change.data-source",
+    "name": "data-source",
+    "port": "apply-declared-change-data-source",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:72ec2938c006c133d227d2a6c35a52f6847f19e4ebcf9eebdb00544df596d6ee",
+    "namespace": "sidefx:capability:apply-declared-change",
+    "config": "DECLARE @id nvarchar(400)=JSON_VALUE(@input,N'$.dataSource'); DECLARE @estate bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1); DECLARE @d TABLE(body varchar(max) COLLATE Latin1_General_100_BIN2_UTF8); INSERT @d SELECT TOP (1) co.content_bytes FROM model.semantic_object so JOIN model.identity_namespace n ON n.namespace_pk=so.namespace_pk JOIN model.semantic_object_definition sod ON sod.semantic_object_pk=so.semantic_object_pk JOIN model.estate_definition ed ON ed.semantic_object_definition_pk=sod.semantic_object_definition_pk JOIN source.content_object co ON co.content_object_pk=sod.canonical_content_pk WHERE n.namespace_id=N'sidefx:data-sources' AND so.object_kind=N'DATA_SOURCE' AND so.declared_id=@id AND ed.estate_model_pk=@estate ORDER BY sod.semantic_object_definition_pk DESC; SELECT JSON_MODIFY(@input,N'$.dataSource',JSON_QUERY((SELECT JSON_QUERY(CONVERT(nvarchar(max),body),N'$.semantics') FROM @d))) AS value;",
+    "language": "sql"
+   },
+   {
+    "ordinal": 3,
+    "id": "apply-declared-change.credential-request",
+    "name": "credential-request",
+    "port": "apply-declared-change-credential-request",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:c56856c32ef989be76d5524f4a6b1a4ef2ba9232cc88fe4a63aa639f1e639773",
+    "namespace": "sidefx:capability:apply-declared-change",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"dataSource.connection.credentialReference\"\n      },\n      \"source\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"dataSource.connection.source\"\n      },\n      \"storeLocator\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"dataSource.connection.storeLocator\"\n      },\n      \"context\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"\"\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 4,
+    "id": "apply-declared-change.credential",
+    "name": "credential",
+    "port": "apply-declared-change-credential",
+    "platform": "sfx-vault-reference-read-port.v1",
+    "kind": "other",
+    "provider": "sfx-vault-file-reference",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sfx-vault-file-reference",
+    "digest": "sha256:243ed46d7f677e67f3a2799f12a695925481fb2e4dd888a3beb4501dd21f1dc2",
+    "namespace": "sidefx:capability:apply-declared-change",
+    "config": "{\n  \"providerId\": \"sfx-vault-file-reference\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sfx-vault-file\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 5,
+    "id": "apply-declared-change.credential-assign",
+    "name": "credential-assign",
+    "port": "apply-declared-change-credential-assign",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:d813cc32130666405dbb017f358d100f656d8163d7d4bb2325a523eecc31a0e9",
+    "namespace": "sidefx:capability:apply-declared-change",
+    "config": "IF JSON_VALUE(@input,N'$.credentialReference') IS NULL OR JSON_QUERY(@input,N'$.vault') IS NULL BEGIN DECLARE @m nvarchar(2048)=LEFT(N'VAULT_CREDENTIAL_REFERENCE_MISSING: '+ISNULL(JSON_VALUE(@input,N'$.code'),N'no credential reference'),2048); THROW 51000,@m,1; END; SELECT JSON_MODIFY(JSON_QUERY(@input,N'$.context'),N'$.dataSource.connection',JSON_QUERY((SELECT JSON_QUERY(@input,N'$.vault') AS vault,JSON_VALUE(@input,N'$.keyReference') AS keyReference,JSON_VALUE(@input,N'$.keyService') AS keyService,JSON_VALUE(@input,N'$.credentialReference') AS credentialReference FOR JSON PATH,WITHOUT_ARRAY_WRAPPER))) AS value;",
+    "language": "sql"
+   },
+   {
+    "ordinal": 6,
+    "id": "apply-declared-change.execute",
+    "name": "execute",
+    "port": "apply-declared-change-execute",
+    "platform": "sfx-sqlserver-execute-port.v1",
+    "kind": "other",
+    "provider": "sql-server-client-execute",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sql-server-client-execute",
+    "digest": "sha256:e83288192f1677201ed61254e99245f8d1c5efcd54b414676013644f02015b63",
+    "namespace": "sidefx:capability:apply-declared-change",
+    "config": "{\n  \"providerId\": \"sql-server-client-execute\",\n  \"dependency\": {\n    \"objectKind\": \"DEPENDENCY\",\n    \"namespace\": \"sidefx:dependencies\",\n    \"id\": \"sql-server-client\"\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 7,
+    "id": "apply-declared-change.result",
+    "name": "result",
+    "port": "apply-declared-change-result",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:a437be039e52a932248a6f94ce3e694138028733547081cc4ec7fb2441f942bd",
+    "namespace": "sidefx:capability:apply-declared-change",
+    "config": "{\n  \"expression\": {\n    \"op\": \"path\",\n    \"from\": \"input\",\n    \"path\": \"\"\n  }\n}",
+    "language": "plain"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4201998,
+   "n": 1,
+   "digest": "sha256:1a2b454cdd915a4283ab4ea6ab9f43bad096160f53cf1b24109724fd99a1d41d",
+   "current": false,
+   "scenario": 113248,
+   "authority": 123734,
+   "operations": 1,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4202000,
+   "n": 2,
+   "digest": "sha256:cadcba2b07fbc149050009ee21ea8ec2aecc76567ed2c42af8697f9d7dfa4b36",
+   "current": false,
+   "scenario": 113255,
+   "authority": 123734,
+   "operations": 1,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4222001,
+   "n": 3,
+   "digest": "sha256:edd02076575d3c52c7a94edcc63c4cacaebc4df57ec146508e2794f6d9dd7ff3",
+   "current": false,
+   "scenario": 114207,
+   "authority": 124621,
+   "operations": 7,
+   "added": [
+    "request",
+    "data-source",
+    "credential-request",
+    "credential",
+    "credential-assign",
+    "execute",
+    "result"
+   ],
+   "removed": [
+    "0"
+   ]
+  },
+  {
+   "pk": 4962755,
+   "n": 4,
+   "digest": "sha256:fabc4f932054d043a5db95ee26c13a203df4714620f64f6784c8bcbc6c027407",
+   "current": true,
+   "scenario": 114207,
+   "authority": 124621,
+   "operations": 7,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "apply declared change",
+  "digest": "sha256:8119e6a5be1f3880a6a499880d95314473282f55004d769459128a99e88b865c",
+  "newest": false,
+  "newest-digest": "sha256:fabc4f932054d043a5db95ee26c13a203df4714620f64f6784c8bcbc6c027407"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  },
+  {
+   "id": "sfx-vault-file-reference",
+   "name": "Host vault file read by store locator (declared dependency provider)",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "sfx-vault-file-reference",
+   "declared": true
+  },
+  {
+   "id": "sql-server-client-execute",
+   "name": "SQL Server client batch execution (declared dependency provider)",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "sql-server-client-execute",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "declared-change.v1",
+  "fields": [
+   {
+    "name": "contractId",
+    "type": "const",
+    "required": true
+   },
+   {
+    "name": "changeKind",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": true
+   }
+  ]
+ },
+ "then": {
+  "contract": "declared-change-receipt.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "terminal": true,
+    "classification": "success"
+   }
+  ],
+  "statuses": []
+ },
+ "neighbours": {
+  "capture-estate-live-observation-facts": {
+   "input": "capture-estate-live-observation-facts-request.v1",
+   "event": "capture-estate-live-observation-facts-requested",
+   "output": "capture-estate-live-observation-facts-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v12": {
+   "input": "generate-executive-financial-report-v12-request.v1",
+   "event": "generate-executive-financial-report-v12-requested",
+   "output": "generate-executive-financial-report-v12-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v13": {
+   "input": "generate-executive-financial-report-v13-request.v1",
+   "event": "generate-executive-financial-report-v13-requested",
+   "output": "generate-executive-financial-report-v13-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v15": {
+   "input": "generate-executive-financial-report-v15-request.v1",
+   "event": "generate-executive-financial-report-v15-requested",
+   "output": "generate-executive-financial-report-v15-result.v1",
+   "emblem": null
+  }
+ },
+ "calls": [],
+ "dispatches": 0,
+ "dependents": [
+  {
+   "capability": "capture-estate-live-observation-facts",
+   "port": "capture-estate-live-observation-facts-prepare"
+  },
+  {
+   "capability": "generate-executive-financial-report-v12",
+   "port": "generate-executive-financial-report-v12-c12-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v12",
+   "port": "generate-executive-financial-report-v12-c16-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v13",
+   "port": "generate-executive-financial-report-v13-c12-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v13",
+   "port": "generate-executive-financial-report-v13-c16-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c12-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c12-request-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c16-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c16-request-port"
+  }
+ ],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": false
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": true
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "offered",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "filled",
+   "filled"
+  ],
+  "words": "definition-only",
+  "label": "stale",
+  "silent": "open",
+  "skill": "none",
+  "filled": 5,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": true,
+  "inquiry-3": true,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": false
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 7,
+  "versions": 4,
+  "providers": 3,
+  "callers": 9,
+  "family": 0,
+  "unfilled": 6
+ }
+}

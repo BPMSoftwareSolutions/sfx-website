@@ -1,13 +1,13 @@
 // @ts-check
 /**
- * A run's executions as the estate kept them, for the console's estate view (contracts/executions.draft.schema.json): every capability the run
+ * A run's executions as the estate kept them, for the console's estate view (the run's executions, contracts/runs.draft.schema.json): every capability the run
  * executed (the run's own and every one a nested invocation reached, at any depth), each with the execution that invoked it and the operation that
  * made the call, when it was admitted and when it returned (milliseconds from the run's first kept event), what it returned, and its operations in
  * its graph's order, each with the port it is bound through and the calls it made. Nothing else is kept: no request, answer, payload or input value. It is a read, kept with its run id;
  * the run's evidence stays where the estate retains it.
  *
  *   node designs/capability-maintenance/scripts/read-executions.mjs <capability> <runId>
- *        read the run's retained events and write data/executions/<capability>.json, times and returns included
+ *        read the run's retained events and keep them with the run in data/runs/<capability>.json, times and returns included
  *   node designs/capability-maintenance/scripts/read-executions.mjs <capability> --structure <read.json>
  *        lay the run's executions out from a read of the run's structure the repository already keeps
  *        (designs/3d-estate-engineering/data/reads/run-<short>.json, made by that design's read-run.mjs with the same app modules): each capability's
@@ -33,11 +33,14 @@ if (!capability || !args[1]) { console.error(usage); process.exit(2); }
 
 /** @type {{ read: any, run: any, executions: any[] }} */
 const made = args[1] === '--structure' ? fromStructure(args[2]) : await fromEvents(args[1]);
-const out = { $schema: '../../contracts/executions.draft.schema.json', capability, ...made };
-const file = path.join(HERE, '..', 'data', 'executions', `${capability}.json`);
-fs.mkdirSync(path.dirname(file), { recursive: true });
-fs.writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
-console.log(`${path.relative(ROOT, file)}: ${made.executions.length} executions of ${new Set(made.executions.map((x) => x.capability)).size} capabilities, ${Math.round(fs.statSync(file).size / 1024)} KB`);
+// Kept with the run it reads, in the capability's runs (kept by hand from the repository's records): the run must be there first.
+const file = path.join(HERE, '..', 'data', 'runs', `${capability}.json`);
+const runs = JSON.parse(fs.readFileSync(file, 'utf8'));
+const kept = runs.runs.find((/** @type {any} */ r) => r.id === made.run.id);
+if (!kept) { console.error(`read-executions.mjs: ${path.relative(ROOT, file)} keeps no run ${made.run.id}; record the run there first`); process.exit(2); }
+kept.executions = { read: made.read, ms: made.run.ms, executions: made.executions };
+fs.writeFileSync(file, `${JSON.stringify(runs, null, 1)}\n`);
+console.log(`${path.relative(ROOT, file)}: run ${made.run.short}, ${made.executions.length} executions of ${new Set(made.executions.map((x) => x.capability)).size} capabilities, ${Math.round(JSON.stringify(kept.executions).length / 1024)} KB`);
 for (const x of made.executions) console.log(`  ${'  '.repeat(x.depth)}${x.capability}${x.by ? ` <- ${x.by}` : ''}${x.admitted === null ? '' : `  ${x.admitted}..${x.returned ?? '—'} ms`}${x.variant ?? x.disposition ? `  ${x.variant ?? x.disposition}` : ''}`);
 
 /**

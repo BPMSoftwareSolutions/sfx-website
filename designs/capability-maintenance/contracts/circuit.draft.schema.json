@@ -291,7 +291,6 @@
     },
     "shapes": {
      "type": "array",
-     "minItems": 1,
      "items": {
       "oneOf": [
        {
@@ -400,8 +399,35 @@
     },
     "appear": {
      "$ref": "#/$defs/appear"
+    },
+    "stand": {
+     "const": true,
+     "description": "In the estate view, a part of a chip's blueprint: the chip draws it (chips), and this is its hit, its popup, its light and its link in the estate's own units, so it draws no shapes of its own."
     }
-   }
+   },
+   "allOf": [
+    {
+     "if": {
+      "required": [
+       "stand"
+      ]
+     },
+     "then": {
+      "properties": {
+       "shapes": {
+        "maxItems": 0
+       }
+      }
+     },
+     "else": {
+      "properties": {
+       "shapes": {
+        "minItems": 1
+       }
+      }
+     }
+    }
+   ]
   },
   "drawing": {
    "type": "object",
@@ -623,6 +649,11 @@
         "type": "string",
         "pattern": "^card-[0-9]+$",
         "description": "In the estate view, the card the anchor is a pin of."
+       },
+       "to": {
+        "type": "string",
+        "pattern": "^card-[0-9]+$",
+        "description": "On a chip's out pin, the card of the capability it invokes."
        }
       }
      }
@@ -650,6 +681,111 @@
        "keyTimes": {
         "type": "string",
         "pattern": "^0(;(0|1|0?\\.[0-9]+))*$"
+       }
+      }
+     }
+    },
+    "chips": {
+     "type": "array",
+     "description": "In the estate view, each chip's scenario circuit blueprint: the wide view's drawing of the capability in its own units (box), placed at x, y in w by h, appearing with its card.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "card",
+       "x",
+       "y",
+       "w",
+       "h",
+       "box",
+       "frames",
+       "wires",
+       "words",
+       "nodes"
+      ],
+      "properties": {
+       "card": {
+        "type": "string",
+        "pattern": "^card-[0-9]+$"
+       },
+       "x": {
+        "type": "number"
+       },
+       "y": {
+        "type": "number"
+       },
+       "w": {
+        "type": "number",
+        "minimum": 0
+       },
+       "h": {
+        "type": "number",
+        "minimum": 0
+       },
+       "box": {
+        "type": "string",
+        "pattern": "^0 0 [0-9.]+ [0-9.]+$"
+       },
+       "appear": {
+        "$ref": "#/$defs/appear"
+       },
+       "frames": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/frame"
+        }
+       },
+       "wires": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "d",
+          "class"
+         ],
+         "properties": {
+          "d": {
+           "type": "string",
+           "pattern": "^M[0-9.MVHL -]+$"
+          },
+          "class": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9 -]*$",
+           "maxLength": 200
+          },
+          "from": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "description": "The node or anchor the wire leaves, where it joins two: the dot's route goes only along such wires."
+          },
+          "to": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "description": "The node or anchor the wire reaches."
+          },
+          "appear": {
+           "$ref": "#/$defs/appear"
+          },
+          "card": {
+           "type": "string",
+           "pattern": "^card-[0-9]+$",
+           "description": "In the estate view, the card a wire that joins no parts belongs to (a chip's pins)."
+          }
+         }
+        }
+       },
+       "words": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/text"
+        }
+       },
+       "nodes": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/chipNode"
+        }
        }
       }
      }
@@ -1073,6 +1209,60 @@
     }
    },
    "description": "A frame: a lane, a panel, or in the estate view the box of one card."
+  },
+  "chipNode": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "class",
+    "shapes",
+    "glyphs",
+    "marks",
+    "words"
+   ],
+   "description": "A part of a blueprint drawn in a chip: what it looks like only; its hit, popup, light and link are its stand-in among the drawing's nodes.",
+   "properties": {
+    "class": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9 -]*$",
+     "maxLength": 200
+    },
+    "shapes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/rect"
+       },
+       {
+        "$ref": "#/$defs/circle"
+       },
+       {
+        "$ref": "#/$defs/poly"
+       }
+      ]
+     }
+    },
+    "glyphs": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/glyph"
+     }
+    },
+    "marks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/mark"
+     }
+    },
+    "words": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/text"
+     }
+    }
+   }
   }
  }
 }

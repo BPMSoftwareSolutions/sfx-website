@@ -53,7 +53,1690 @@
      1.5
     ]
    },
-   "source": "designs/infographic-layer/data/infographics/generate-executive-financial-report.json"
+   "source": "designs/infographic-layer/data/infographics/generate-executive-financial-report.json",
+   "executions": {
+    "read": {
+     "runId": "321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+     "at": "2026-11-20T15:16:32.512Z",
+     "by": "designs/capability-maintenance/scripts/read-executions.mjs --structure",
+     "through": "designs/3d-estate-engineering/data/reads/run-321bffd5.json",
+     "events": 1919
+    },
+    "ms": null,
+    "executions": [
+     {
+      "key": "root",
+      "capability": "request-capability-from-objective-v3",
+      "parent": null,
+      "depth": 0,
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:8a1819bc39f30320ee7362a7cb43c9534caca5ee3f078e09ebdecef7ad987028",
+      "operations": [
+       {
+        "id": "prepare-catalogue",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "compose",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "select",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "1"
+        ]
+       },
+       {
+        "id": "prepare-variation",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "compose-model",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "model",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "3"
+        ]
+       },
+       {
+        "id": "decide",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "act",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "5"
+        ]
+       },
+       {
+        "id": "observe",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "retain",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "33"
+        ]
+       },
+       {
+        "id": "route",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "remember-prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "remember",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "34"
+        ]
+       },
+       {
+        "id": "record-prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "record",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "35"
+        ]
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "1",
+      "capability": "ask-system-one",
+      "parent": "root",
+      "depth": 1,
+      "by": "select",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:a977b6efab3a452dd4fa06f8247a599964132f904272e67c1e3e03f6fc8b108d",
+      "operations": [
+       {
+        "id": "vault",
+        "role": "step",
+        "port": "sfx-vault-host-read-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-estate-credential-port.v1"
+       },
+       {
+        "id": "open",
+        "role": "step",
+        "port": "sfx-vault-reference-carry-port.v1"
+       },
+       {
+        "id": "compose",
+        "role": "step",
+        "port": "sfx-estate-run-statement-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "2"
+        ]
+       },
+       {
+        "id": "answer-vault",
+        "role": "step",
+        "port": "sfx-vault-host-read-port.v1"
+       },
+       {
+        "id": "answer-credential",
+        "role": "step",
+        "port": "sfx-estate-credential-port.v1"
+       },
+       {
+        "id": "answer-open",
+        "role": "step",
+        "port": "sfx-vault-reference-carry-port.v1"
+       },
+       {
+        "id": "answer",
+        "role": "step",
+        "port": "sfx-estate-run-statement-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "2",
+      "capability": "http-exchange",
+      "parent": "1",
+      "depth": 2,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "3",
+      "capability": "ask-model",
+      "parent": "root",
+      "depth": 1,
+      "by": "model",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f6563ca4e5e09732a861f0743c092e8023df1cf31c57cc6144deb226d60e8751",
+      "operations": [
+       {
+        "id": "vault",
+        "role": "step",
+        "port": "sfx-vault-host-read-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-estate-credential-port.v1"
+       },
+       {
+        "id": "open",
+        "role": "step",
+        "port": "sfx-vault-reference-carry-port.v1"
+       },
+       {
+        "id": "compose",
+        "role": "step",
+        "port": "sfx-estate-run-statement-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "4"
+        ]
+       },
+       {
+        "id": "answer-vault",
+        "role": "step",
+        "port": "sfx-vault-host-read-port.v1"
+       },
+       {
+        "id": "answer-credential",
+        "role": "step",
+        "port": "sfx-estate-credential-port.v1"
+       },
+       {
+        "id": "answer-open",
+        "role": "step",
+        "port": "sfx-vault-reference-carry-port.v1"
+       },
+       {
+        "id": "normalize",
+        "role": "step",
+        "port": "sfx-estate-run-statement-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "4",
+      "capability": "http-exchange",
+      "parent": "3",
+      "depth": 2,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "5",
+      "capability": "generate-executive-financial-report",
+      "parent": "root",
+      "depth": 1,
+      "by": "act",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:d36b1ecf49b763bdc038f179057dc0b1409e43bb026ddd662b304932ced7e074",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "analyze",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "6"
+        ]
+       },
+       {
+        "id": "identify",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "scrape",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "24"
+        ]
+       },
+       {
+        "id": "compose",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "compose-model",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "model",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "26"
+        ]
+       },
+       {
+        "id": "review",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "review-compose-model",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "review-model",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "28"
+        ]
+       },
+       {
+        "id": "render",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "validate",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "validate-rules",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "finish",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "retain",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "30"
+        ]
+       },
+       {
+        "id": "deliver-prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "deliver",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "31"
+        ]
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "6",
+      "capability": "analyze-financial-position",
+      "parent": "5",
+      "depth": 2,
+      "by": "analyze",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:c3554dfdbf12f6dba55aa133c2ffb34e38f5b335601dedc4e3ec6c9e176a126f",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "score",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "7"
+        ]
+       },
+       {
+        "id": "analyze",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "7",
+      "capability": "score-financial-performance",
+      "parent": "6",
+      "depth": 3,
+      "by": "score",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:7f8966d14a49633be4d1aa2c8021a68edb16fa0c806727f444915721a19858b1",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "normalize",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "8"
+        ]
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "8",
+      "capability": "normalize-financial-position",
+      "parent": "7",
+      "depth": 4,
+      "by": "normalize",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:87f434658e92d4b3578d3f239fbcbff4435c4491442cf9e29000bd61039660c7",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "fetch-financial-data",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "9"
+        ]
+       },
+       {
+        "id": "keep-financial-data",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "fetch-statistics",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "11"
+        ]
+       },
+       {
+        "id": "keep-statistics",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "read-statements",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "13"
+        ]
+       },
+       {
+        "id": "keep-statements",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "scrape-price",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "20"
+        ]
+       },
+       {
+        "id": "keep-price",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "scrape-key-statistics",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "22"
+        ]
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "9",
+      "capability": "fetch-finance15-module",
+      "parent": "8",
+      "depth": 5,
+      "by": "fetch-financial-data",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:69ccef6b8be2d9c83803d17466eb1e5ac5b9711cff96e7933494de879fa73143",
+      "operations": [
+       {
+        "id": "prepare-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "bind-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "prepare-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "10"
+        ]
+       },
+       {
+        "id": "result",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "10",
+      "capability": "http-exchange",
+      "parent": "9",
+      "depth": 6,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "11",
+      "capability": "fetch-finance15-module",
+      "parent": "8",
+      "depth": 5,
+      "by": "fetch-statistics",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:69ccef6b8be2d9c83803d17466eb1e5ac5b9711cff96e7933494de879fa73143",
+      "operations": [
+       {
+        "id": "prepare-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "bind-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "prepare-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "12"
+        ]
+       },
+       {
+        "id": "result",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "12",
+      "capability": "http-exchange",
+      "parent": "11",
+      "depth": 6,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "13",
+      "capability": "read-yahoo-financial-statements",
+      "parent": "8",
+      "depth": 5,
+      "by": "read-statements",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:626e3caeb10b7f9720a300d8c85c9b441c4a38bb702e052d599cffd22a84a306",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "scrape-balance-sheet",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "14"
+        ]
+       },
+       {
+        "id": "keep-balance-sheet",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "scrape-financials",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "16"
+        ]
+       },
+       {
+        "id": "keep-financials",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "scrape-cash-flow",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "18"
+        ]
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "14",
+      "capability": "scrape-web-page",
+      "parent": "13",
+      "depth": 6,
+      "by": "scrape-balance-sheet",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:91b41510b1492d355d45bfb1bd24f871ef3cd48021286dd88281ff7f3db3c9d1",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "prepare-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "bind-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "prepare-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "15"
+        ]
+       },
+       {
+        "id": "extract",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "15",
+      "capability": "http-exchange",
+      "parent": "14",
+      "depth": 7,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "16",
+      "capability": "scrape-web-page",
+      "parent": "13",
+      "depth": 6,
+      "by": "scrape-financials",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:91b41510b1492d355d45bfb1bd24f871ef3cd48021286dd88281ff7f3db3c9d1",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "prepare-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "bind-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "prepare-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "17"
+        ]
+       },
+       {
+        "id": "extract",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "17",
+      "capability": "http-exchange",
+      "parent": "16",
+      "depth": 7,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "18",
+      "capability": "scrape-web-page",
+      "parent": "13",
+      "depth": 6,
+      "by": "scrape-cash-flow",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:91b41510b1492d355d45bfb1bd24f871ef3cd48021286dd88281ff7f3db3c9d1",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "prepare-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "bind-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "prepare-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "19"
+        ]
+       },
+       {
+        "id": "extract",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "19",
+      "capability": "http-exchange",
+      "parent": "18",
+      "depth": 7,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "20",
+      "capability": "scrape-web-page",
+      "parent": "8",
+      "depth": 5,
+      "by": "scrape-price",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:91b41510b1492d355d45bfb1bd24f871ef3cd48021286dd88281ff7f3db3c9d1",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "prepare-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "bind-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "prepare-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "21"
+        ]
+       },
+       {
+        "id": "extract",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "21",
+      "capability": "http-exchange",
+      "parent": "20",
+      "depth": 6,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "22",
+      "capability": "scrape-web-page",
+      "parent": "8",
+      "depth": 5,
+      "by": "scrape-key-statistics",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:91b41510b1492d355d45bfb1bd24f871ef3cd48021286dd88281ff7f3db3c9d1",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "prepare-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "bind-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "prepare-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "23"
+        ]
+       },
+       {
+        "id": "extract",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "23",
+      "capability": "http-exchange",
+      "parent": "22",
+      "depth": 6,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "24",
+      "capability": "scrape-web-page",
+      "parent": "5",
+      "depth": 2,
+      "by": "scrape",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:91b41510b1492d355d45bfb1bd24f871ef3cd48021286dd88281ff7f3db3c9d1",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "prepare-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "bind-credential",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "prepare-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "sda-node-consumer-runtime.v1",
+        "calls": [
+         "25"
+        ]
+       },
+       {
+        "id": "extract",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "25",
+      "capability": "http-exchange",
+      "parent": "24",
+      "depth": 3,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "26",
+      "capability": "ask-model",
+      "parent": "5",
+      "depth": 2,
+      "by": "model",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f6563ca4e5e09732a861f0743c092e8023df1cf31c57cc6144deb226d60e8751",
+      "operations": [
+       {
+        "id": "vault",
+        "role": "step",
+        "port": "sfx-vault-host-read-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-estate-credential-port.v1"
+       },
+       {
+        "id": "open",
+        "role": "step",
+        "port": "sfx-vault-reference-carry-port.v1"
+       },
+       {
+        "id": "compose",
+        "role": "step",
+        "port": "sfx-estate-run-statement-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "27"
+        ]
+       },
+       {
+        "id": "answer-vault",
+        "role": "step",
+        "port": "sfx-vault-host-read-port.v1"
+       },
+       {
+        "id": "answer-credential",
+        "role": "step",
+        "port": "sfx-estate-credential-port.v1"
+       },
+       {
+        "id": "answer-open",
+        "role": "step",
+        "port": "sfx-vault-reference-carry-port.v1"
+       },
+       {
+        "id": "normalize",
+        "role": "step",
+        "port": "sfx-estate-run-statement-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "27",
+      "capability": "http-exchange",
+      "parent": "26",
+      "depth": 3,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "28",
+      "capability": "ask-model",
+      "parent": "5",
+      "depth": 2,
+      "by": "review-model",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f6563ca4e5e09732a861f0743c092e8023df1cf31c57cc6144deb226d60e8751",
+      "operations": [
+       {
+        "id": "vault",
+        "role": "step",
+        "port": "sfx-vault-host-read-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-estate-credential-port.v1"
+       },
+       {
+        "id": "open",
+        "role": "step",
+        "port": "sfx-vault-reference-carry-port.v1"
+       },
+       {
+        "id": "compose",
+        "role": "step",
+        "port": "sfx-estate-run-statement-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "29"
+        ]
+       },
+       {
+        "id": "answer-vault",
+        "role": "step",
+        "port": "sfx-vault-host-read-port.v1"
+       },
+       {
+        "id": "answer-credential",
+        "role": "step",
+        "port": "sfx-estate-credential-port.v1"
+       },
+       {
+        "id": "answer-open",
+        "role": "step",
+        "port": "sfx-vault-reference-carry-port.v1"
+       },
+       {
+        "id": "normalize",
+        "role": "step",
+        "port": "sfx-estate-run-statement-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "29",
+      "capability": "http-exchange",
+      "parent": "28",
+      "depth": 3,
+      "by": "exchange",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:f5720e21411ad2b9f0b2c07feb0f48303c9c6695edc93f5397ffbb98591e2359",
+      "operations": [
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "exchange",
+        "role": "step",
+        "port": "sfx-http-vault-exchange-port.v1"
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "30",
+      "capability": "apply-declared-change",
+      "parent": "5",
+      "depth": 2,
+      "by": "retain",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:e9a36b01e3d5e7979c86de7f49f242fc680034fe5b7785580ef63e0f211b4763",
+      "operations": [
+       {
+        "id": "request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "data-source",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "credential-assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "execute",
+        "role": "step",
+        "port": "sfx-sqlserver-execute-port.v1"
+       },
+       {
+        "id": "result",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "31",
+      "capability": "download-artifact",
+      "parent": "5",
+      "depth": 2,
+      "by": "deliver",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:1b2f887c2c258d76dda461da9bdb154f4c6a1748bfa8ff9c579d44c81ffd9cf0",
+      "operations": [
+       {
+        "id": "prepare",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "deliver",
+        "role": "call",
+        "port": "generic-capability-invocation.v1",
+        "calls": [
+         "32"
+        ]
+       },
+       {
+        "id": "return",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "32",
+      "capability": "deliver-estate-artifact",
+      "parent": "31",
+      "depth": 3,
+      "by": "deliver",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:87e2c4cea767e12aed13b0bb106aac8990a6a98939b258418f102415e29c5e02",
+      "operations": [
+       {
+        "id": "build",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "deliver",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "33",
+      "capability": "apply-declared-change",
+      "parent": "root",
+      "depth": 1,
+      "by": "retain",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:e9a36b01e3d5e7979c86de7f49f242fc680034fe5b7785580ef63e0f211b4763",
+      "operations": [
+       {
+        "id": "request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "data-source",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "credential-assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "execute",
+        "role": "step",
+        "port": "sfx-sqlserver-execute-port.v1"
+       },
+       {
+        "id": "result",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "34",
+      "capability": "read-dsl-authoring-fingerprint",
+      "parent": "root",
+      "depth": 1,
+      "by": "remember",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:fa4257e3a5073203cabb5fdd847040bccd1b9c84f0d3752c20a50a23a68f63ac",
+      "operations": [
+       {
+        "id": "read",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       }
+      ]
+     },
+     {
+      "key": "35",
+      "capability": "apply-declared-change",
+      "parent": "root",
+      "depth": 1,
+      "by": "record",
+      "admitted": null,
+      "returned": null,
+      "graph": "sha256:e9a36b01e3d5e7979c86de7f49f242fc680034fe5b7785580ef63e0f211b4763",
+      "operations": [
+       {
+        "id": "request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "data-source",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "credential-request",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       },
+       {
+        "id": "credential",
+        "role": "step",
+        "port": "sfx-vault-reference-read-port.v1"
+       },
+       {
+        "id": "credential-assign",
+        "role": "step",
+        "port": "sda-embodiment-plan-port.v1"
+       },
+       {
+        "id": "execute",
+        "role": "step",
+        "port": "sfx-sqlserver-execute-port.v1"
+       },
+       {
+        "id": "result",
+        "role": "step",
+        "port": "sda-authority-transformation-port.v1"
+       }
+      ]
+     }
+    ]
+   }
   }
  ],
  "selections": [

@@ -122,6 +122,199 @@
       },
       {
        "tag": "g",
+       "when": "@drawing/chips?",
+       "class": "cm-chips",
+       "attrs": {
+        "aria-hidden": "true"
+       },
+       "children": [
+        {
+         "each": "@drawing/chips",
+         "as": "ch",
+         "tag": "svg",
+         "class": "cm-chip-view",
+         "attrs": {
+          "x": "@ch/x",
+          "y": "@ch/y",
+          "width": "@ch/w",
+          "height": "@ch/h",
+          "viewBox": "@ch/box"
+         },
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@ch/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@ch/appear/values",
+            "keyTimes": "@ch/appear/keyTimes",
+            "dur": "@drawing/trace/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          },
+          {
+           "tag": "g",
+           "class": "cm-frames",
+           "children": [
+            {
+             "each": "@ch/frames",
+             "as": "f",
+             "tag": "rect",
+             "class": "@f/class",
+             "attrs": {
+              "x": "@f/x",
+              "y": "@f/y",
+              "width": "@f/w",
+              "height": "@f/h",
+              "rx": "@f/rx"
+             },
+             "children": []
+            }
+           ]
+          },
+          {
+           "tag": "g",
+           "class": "cm-wires",
+           "children": [
+            {
+             "each": "@ch/wires",
+             "as": "w",
+             "tag": "path",
+             "class": "@w/class",
+             "attrs": {
+              "d": "@w/d"
+             },
+             "children": []
+            }
+           ]
+          },
+          {
+           "tag": "g",
+           "class": "cm-words",
+           "attrs": {
+            "aria-hidden": "true"
+           },
+           "children": [
+            {
+             "each": "@ch/words",
+             "as": "t",
+             "tag": "text",
+             "class": "@t/class",
+             "attrs": {
+              "x": "@t/x",
+              "y": "@t/y",
+              "font-size": "@t/size"
+             },
+             "children": [
+              {
+               "text": "@t/text"
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "tag": "g",
+           "class": "cm-nodes",
+           "attrs": {
+            "aria-hidden": "true"
+           },
+           "children": [
+            {
+             "each": "@ch/nodes",
+             "as": "nd",
+             "tag": "g",
+             "class": "@nd/class",
+             "children": [
+              {
+               "each": "@nd/shapes",
+               "as": "s",
+               "children": [
+                {
+                 "tag": "rect",
+                 "when": "@s/w?",
+                 "class": "@s/class",
+                 "attrs": {
+                  "x": "@s/x",
+                  "y": "@s/y",
+                  "width": "@s/w",
+                  "height": "@s/h",
+                  "rx": "@s/rx"
+                 }
+                },
+                {
+                 "tag": "circle",
+                 "when": "@s/r?",
+                 "class": "@s/class",
+                 "attrs": {
+                  "cx": "@s/cx",
+                  "cy": "@s/cy",
+                  "r": "@s/r"
+                 }
+                },
+                {
+                 "tag": "polygon",
+                 "when": "@s/points?",
+                 "class": "@s/class",
+                 "attrs": {
+                  "points": "@s/points"
+                 }
+                }
+               ]
+              },
+              {
+               "each": "@nd/glyphs",
+               "as": "g",
+               "tag": "use",
+               "class": "@g/class",
+               "attrs": {
+                "href": "#i-{@g/name}",
+                "x": "@g/x",
+                "y": "@g/y",
+                "width": "@g/size",
+                "height": "@g/size"
+               }
+              },
+              {
+               "each": "@nd/marks",
+               "as": "m",
+               "tag": "foreignObject",
+               "class": "cm-fo",
+               "attrs": {
+                "x": "@m/x",
+                "y": "@m/y",
+                "width": "@m/size",
+                "height": "@m/size"
+               },
+               "children": [
+                {
+                 "mark": "@m/asset"
+                }
+               ]
+              },
+              {
+               "each": "@nd/words",
+               "as": "t",
+               "tag": "text",
+               "class": "@t/class",
+               "attrs": {
+                "x": "@t/x",
+                "y": "@t/y",
+                "font-size": "@t/size"
+               },
+               "text": "@t/text"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
        "class": "cm-wires",
        "children": [
         {
@@ -219,101 +412,106 @@
         {
          "each": "@drawing/nodes",
          "as": "nd",
-         "tag": "g",
-         "class": [
-          "@nd/class",
-          "{@here/{@nd/id}?}"
-         ],
          "children": [
           {
-           "each": "@nd/shapes",
-           "as": "s",
+           "tag": "g",
+           "class": [
+            "@nd/class",
+            "{@here/{@nd/id}?}"
+           ],
            "children": [
             {
-             "tag": "rect",
-             "when": "@s/w?",
-             "class": "@s/class",
+             "each": "@nd/shapes",
+             "as": "s",
+             "children": [
+              {
+               "tag": "rect",
+               "when": "@s/w?",
+               "class": "@s/class",
+               "attrs": {
+                "x": "@s/x",
+                "y": "@s/y",
+                "width": "@s/w",
+                "height": "@s/h",
+                "rx": "@s/rx"
+               }
+              },
+              {
+               "tag": "circle",
+               "when": "@s/r?",
+               "class": "@s/class",
+               "attrs": {
+                "cx": "@s/cx",
+                "cy": "@s/cy",
+                "r": "@s/r"
+               }
+              },
+              {
+               "tag": "polygon",
+               "when": "@s/points?",
+               "class": "@s/class",
+               "attrs": {
+                "points": "@s/points"
+               }
+              }
+             ]
+            },
+            {
+             "each": "@nd/glyphs",
+             "as": "g",
+             "tag": "use",
+             "class": "@g/class",
              "attrs": {
-              "x": "@s/x",
-              "y": "@s/y",
-              "width": "@s/w",
-              "height": "@s/h",
-              "rx": "@s/rx"
+              "href": "#i-{@g/name}",
+              "x": "@g/x",
+              "y": "@g/y",
+              "width": "@g/size",
+              "height": "@g/size"
              }
             },
             {
-             "tag": "circle",
-             "when": "@s/r?",
-             "class": "@s/class",
+             "each": "@nd/marks",
+             "as": "m",
+             "tag": "foreignObject",
+             "class": "cm-fo",
              "attrs": {
-              "cx": "@s/cx",
-              "cy": "@s/cy",
-              "r": "@s/r"
-             }
+              "x": "@m/x",
+              "y": "@m/y",
+              "width": "@m/size",
+              "height": "@m/size"
+             },
+             "children": [
+              {
+               "mark": "@m/asset"
+              }
+             ]
             },
             {
-             "tag": "polygon",
-             "when": "@s/points?",
-             "class": "@s/class",
+             "each": "@nd/words",
+             "as": "t",
+             "tag": "text",
+             "class": "@t/class",
              "attrs": {
-              "points": "@s/points"
+              "x": "@t/x",
+              "y": "@t/y",
+              "font-size": "@t/size"
+             },
+             "text": "@t/text"
+            },
+            {
+             "tag": "animate",
+             "when": "@nd/appear?",
+             "attrs": {
+              "attributeName": "visibility",
+              "values": "@nd/appear/values",
+              "keyTimes": "@nd/appear/keyTimes",
+              "dur": "@drawing/trace/dur",
+              "calcMode": "discrete",
+              "repeatCount": "indefinite"
              }
             }
-           ]
-          },
-          {
-           "each": "@nd/glyphs",
-           "as": "g",
-           "tag": "use",
-           "class": "@g/class",
-           "attrs": {
-            "href": "#i-{@g/name}",
-            "x": "@g/x",
-            "y": "@g/y",
-            "width": "@g/size",
-            "height": "@g/size"
-           }
-          },
-          {
-           "each": "@nd/marks",
-           "as": "m",
-           "tag": "foreignObject",
-           "class": "cm-fo",
-           "attrs": {
-            "x": "@m/x",
-            "y": "@m/y",
-            "width": "@m/size",
-            "height": "@m/size"
-           },
-           "children": [
-            {
-             "mark": "@m/asset"
-            }
-           ]
-          },
-          {
-           "each": "@nd/words",
-           "as": "t",
-           "tag": "text",
-           "class": "@t/class",
-           "attrs": {
-            "x": "@t/x",
-            "y": "@t/y",
-            "font-size": "@t/size"
-           },
-           "text": "@t/text"
-          },
-          {
-           "tag": "animate",
-           "when": "@nd/appear?",
-           "attrs": {
-            "attributeName": "visibility",
-            "values": "@nd/appear/values",
-            "keyTimes": "@nd/appear/keyTimes",
-            "dur": "@drawing/trace/dur",
-            "calcMode": "discrete",
-            "repeatCount": "indefinite"
-           }
+           ],
+           "unless": "@nd/stand?"
           }
          ]
         }

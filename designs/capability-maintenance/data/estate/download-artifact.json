@@ -1,0 +1,336 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "download-artifact",
+ "read": {
+  "at": "2026-12-03T09:24:43.075Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "download-artifact",
+ "siblings": [],
+ "name": "Download artifact",
+ "emblem": null,
+ "catalogue": {
+  "tooling": true,
+  "inquiries": [
+   "Download this artifact.",
+   "Give me the workbook from my report.",
+   "Fetch the document I generated."
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157",
+  "bytes": 1370
+ },
+ "document": "sha256:1381ea2c9bd6d3d31e05be1d3ed8a2d7deb33c4fd7b5bee69347bf30c23ebfe8",
+ "words": {
+  "actor": "caller",
+  "intent": "Download one owned artifact from the store - resolve the owner's artifact by its id and deliver its bytes on the calling channel under its name and media type, where the client listener writes the file and checks it against the content digest",
+  "outcome": "artifact-download.v1 with the artifact address, the delivery disposition and the artifact-delivery-receipt.v1 the client listener turns into the file",
+  "experience": {
+   "id": "download-artifact.v1",
+   "actor": "caller",
+   "promise": "Download one owned artifact from the store - resolve the owner's artifact by its id and deliver its bytes on the calling channel under its name and media type, where the client listener writes the file and checks it against the content digest"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/download-artifact.feature",
+   "digest": "sha256:f8d88b770bff9ec406122448ad270cbd2b896be59c5afe23eca19f2362d71e83",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "download-artifact",
+  "namespace": "owner:sha256:a7124c3215b0831750e67e0e3916c8ed1577b0b613380d48687a9f38f20bb807",
+  "name": "Download artifact",
+  "digest": "sha256:552424e420808fd726a70a2cac049cfbecc19f56ac72758b044fbdccffa60fb9",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "an owner principal and one of its artifact ids"
+   },
+   {
+    "keyword": "When",
+    "text": "the artifact is resolved from the store and its bytes are delivered on stdio"
+   },
+   {
+    "keyword": "Then",
+    "text": "the artifact address and the delivery receipt for the client listener"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "download-artifact"
+   },
+   {
+    "kind": "event",
+    "value": "download-artifact-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "download-artifact.v1"
+   },
+   {
+    "kind": "input",
+    "value": "download-artifact-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "artifact-download-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "download-artifact-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "artifact-download.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "download-artifact"
+   },
+   {
+    "kind": "scenario",
+    "value": "download-artifact"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 1,
+  "event": {
+   "id": "download-artifact-requested",
+   "responsibility": "the artifact is resolved from the store and its bytes are delivered on stdio",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "artifact-download-request.v1",
+  "output": "artifact-download.v1",
+  "cli": "artifact-download-request.v1"
+ },
+ "authority": {
+  "id": "download-artifact.v1",
+  "version": 124418,
+  "digest": "sha256:970a9a3def8ab57e5af3cca191506c609296de0b591692ba786344aa75023dee",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "download-artifact.prepare",
+    "name": "prepare",
+    "port": "download-artifact-prepare-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:c5bfb70849132b78714e1c38827b95a53317f963dc04022a5bb8a63960c2dbd8",
+    "namespace": "sidefx:capability:download-artifact",
+    "config": "EXEC analysis.download_artifact_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 2,
+    "id": "download-artifact.deliver",
+    "name": "deliver",
+    "port": "download-artifact-dispatch-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:0f54676b2f5f10acef489385c5dc2b30589c309ba513a253c39b62cf238b6500",
+    "namespace": "sidefx:capability:download-artifact",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "download-artifact.return",
+    "name": "return",
+    "port": "download-artifact-return-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:924b31a938f5e9bd84e7658f4cfa33c9aa062dd4f86f2bd96713228f8557f4e1",
+    "namespace": "sidefx:capability:download-artifact",
+    "config": "EXEC analysis.download_artifact_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'return';",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4942518,
+   "n": 1,
+   "digest": "sha256:58a222af02310203fa33e8154afd1f48a206dc7dba8702dfffe347598e79d257",
+   "current": false,
+   "scenario": 114003,
+   "authority": 124418,
+   "operations": 3,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4942519,
+   "n": 2,
+   "digest": "sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157",
+   "current": true,
+   "scenario": 114003,
+   "authority": 124418,
+   "operations": 3,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "download-artifact",
+  "digest": "sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157",
+  "newest": true,
+  "newest-digest": "sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "sk-node-platform",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "artifact-download-request.v1",
+  "fields": [
+   {
+    "name": "ownerPrincipalId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "artifactId",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "then": {
+  "contract": "artifact-download.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "terminal": true,
+    "classification": "success"
+   }
+  ],
+  "statuses": []
+ },
+ "neighbours": {},
+ "calls": [],
+ "dispatches": 1,
+ "dependents": [],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": true
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": true
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "offered",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "filled",
+   "filled"
+  ],
+  "words": "definition-only",
+  "label": "newest",
+  "silent": "none",
+  "skill": "none",
+  "filled": 6,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": true,
+  "inquiry-3": true,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": true
+ },
+ "counts": {
+  "holding": 8,
+  "checks": 9,
+  "operations": 3,
+  "versions": 2,
+  "providers": 2,
+  "callers": 0,
+  "family": 0,
+  "unfilled": 5
+ }
+}

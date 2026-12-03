@@ -1,0 +1,376 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "analyze-financial-position",
+ "read": {
+  "at": "2026-12-03T09:24:10.458Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "analyze-financial-position",
+ "siblings": [
+  "analyze-financial-position-simulation",
+  "analyze-financial-position-modules",
+  "analyze-financial-position-circuit"
+ ],
+ "name": "Analyze financial position",
+ "emblem": null,
+ "catalogue": {
+  "tooling": true,
+  "inquiries": [
+   "Analyze the financial position of this ticker.",
+   "Does this stock pass the financial position checks?",
+   "What are the valuation, liquidity and leverage ratios of this company?"
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6",
+  "bytes": 1870
+ },
+ "document": "sha256:db10277e189d7f88de028178b025cdff18de13fdc5cf13dfabe03cd7c41434a4",
+ "words": {
+  "actor": "caller",
+  "intent": "Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the fallback), compute its valuation, liquidity and leverage ratios, the DCF scenario grid and its convergence, and validate it against the declared checks, with every input's source and every source attempt's testimony",
+  "outcome": "financial-analysis-result.v2 VALIDATED when the position passes every declared check (current ratio at least 1, debt to equity at most 2.5, interest coverage at least 1, a scenario band with spread), REFUSED with a finding for each failed check, NO_EVIDENCE when no source gives a market price, with the FPA score and the evidence",
+  "experience": {
+   "id": "analyze-financial-position.v1",
+   "actor": "caller",
+   "promise": "Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the fallback), compute its valuation, liquidity and leverage ratios, the DCF scenario grid and its convergence, and validate it against the declared checks, with every input's source and every source attempt's testimony"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/analyze-financial-position.feature",
+   "digest": "sha256:82c4d2f928aea3167dcdb75ca361c4ff281cc6470d8a98cee8e377c22e9c61c5",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "analyze-financial-position",
+  "namespace": "owner:sha256:d23b4ca42e59a5982efe981874599825e08c91c702726c99e11f22d20f401798",
+  "name": "Analyze financial position",
+  "digest": "sha256:71f5fcb100457f8bbd8c8d2011c576acbfe9c1c45d9c5919e709e3ccc831e5b0",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "a ticker"
+   },
+   {
+    "keyword": "When",
+    "text": "the position is normalized from fetched evidence, scored, analyzed and checked"
+   },
+   {
+    "keyword": "Then",
+    "text": "the analysis VALIDATED or REFUSED with findings, the FPA score and the evidence"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "analyze-financial-position"
+   },
+   {
+    "kind": "event",
+    "value": "analyze-financial-position-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "analyze-financial-position.v1"
+   },
+   {
+    "kind": "input",
+    "value": "analyze-financial-position-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "financial-position-request.v2"
+   },
+   {
+    "kind": "outcome",
+    "value": "analyze-financial-position-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "financial-analysis-result.v2"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "analyze-financial-position"
+   },
+   {
+    "kind": "scenario",
+    "value": "analyze-financial-position"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 2,
+  "event": {
+   "id": "analyze-financial-position-requested",
+   "responsibility": "the position is normalized from fetched evidence, scored, analyzed and checked",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "financial-position-request.v2",
+  "output": "financial-analysis-result.v2",
+  "cli": "financial-position-request.v2"
+ },
+ "authority": {
+  "id": "analyze-financial-position.v1",
+  "version": 124449,
+  "digest": "sha256:4882a279cc43e3ebb9c9b0bbae093f16dceaac321b31ddfe33f8540dfa81833a",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "analyze-financial-position.prepare",
+    "name": "prepare",
+    "port": "analyze-financial-position-prepare-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:1f7c23fb2832495fa094d70d9bb08c70c7ea7e74e8b505ff857571680bbc2f8d",
+    "namespace": "sidefx:capability:analyze-financial-position",
+    "config": "EXEC analysis.finance_position_analysis_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 2,
+    "id": "analyze-financial-position.score",
+    "name": "score",
+    "port": "analyze-financial-position-dispatch-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:43d5dbe4b20ea8c809daf5d0f137cde0107ed104f56b4e0814858458843e72c0",
+    "namespace": "sidefx:capability:analyze-financial-position",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "analyze-financial-position.analyze",
+    "name": "analyze",
+    "port": "analyze-financial-position-analyze-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:604c86da62a3aebf371a04b09040dbe84a0aea8eca735b8194b9d66a00023cbd",
+    "namespace": "sidefx:capability:analyze-financial-position",
+    "config": "EXEC analysis.finance_position_analysis_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'analyze';",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4552121,
+   "n": 1,
+   "digest": "sha256:930f36cf61b880b727dafe044c0b48ad374ff800df93f8255fe4bac36c2ddb9c",
+   "current": false,
+   "scenario": 113452,
+   "authority": 123940,
+   "operations": 6,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4552122,
+   "n": 2,
+   "digest": "sha256:233c1cdcb0be69a14487e2e3b4fec793e11197b152720950ac6c4ab190b10a76",
+   "current": false,
+   "scenario": 114035,
+   "authority": 124449,
+   "operations": 3,
+   "added": [
+    "prepare",
+    "score",
+    "analyze"
+   ],
+   "removed": [
+    "valuation",
+    "liquidity",
+    "leverage",
+    "scenarios",
+    "converge",
+    "validate"
+   ]
+  },
+  {
+   "pk": 4952552,
+   "n": 3,
+   "digest": "sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6",
+   "current": true,
+   "scenario": 114035,
+   "authority": 124449,
+   "operations": 3,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "analyze-financial-position",
+  "digest": "sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6",
+  "newest": true,
+  "newest-digest": "sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "sk-node-platform",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "financial-position-request.v2",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "scenarioCount",
+    "type": "integer",
+    "required": false
+   }
+  ]
+ },
+ "then": {
+  "contract": "financial-analysis-result.v2",
+  "variants": [
+   {
+    "id": "VALIDATED",
+    "terminal": true,
+    "classification": "success"
+   },
+   {
+    "id": "REFUSED",
+    "terminal": true,
+    "classification": "failure"
+   },
+   {
+    "id": "NO_EVIDENCE",
+    "terminal": true,
+    "classification": "failure"
+   }
+  ],
+  "statuses": [
+   "VALIDATED",
+   "REFUSED",
+   "NO_EVIDENCE"
+  ]
+ },
+ "neighbours": {},
+ "calls": [],
+ "dispatches": 1,
+ "dependents": [],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": true
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": true
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "offered",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "filled",
+   "filled"
+  ],
+  "words": "definition-only",
+  "label": "newest",
+  "silent": "none",
+  "skill": "none",
+  "filled": 6,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": true,
+  "inquiry-3": true,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": true
+ },
+ "counts": {
+  "holding": 8,
+  "checks": 9,
+  "operations": 3,
+  "versions": 3,
+  "providers": 2,
+  "callers": 0,
+  "family": 3,
+  "unfilled": 5
+ }
+}

@@ -31,8 +31,8 @@
    "contract": "designs/capability-maintenance/contracts/console.draft.schema.json"
   },
   {
-   "folder": "designs/capability-maintenance/data/executions",
-   "contract": "designs/capability-maintenance/contracts/executions.draft.schema.json"
+   "folder": "designs/capability-maintenance/data/estate",
+   "contract": "designs/capability-maintenance/contracts/capability.draft.schema.json"
   },
   {
    "folder": "designs/capability-maintenance/data/circuits",

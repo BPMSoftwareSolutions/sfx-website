@@ -1,0 +1,327 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "deliver-estate-artifact",
+ "read": {
+  "at": "2026-12-03T09:24:48.587Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "deliver-estate-artifact",
+ "siblings": [],
+ "name": "Deliver estate artifact",
+ "emblem": null,
+ "catalogue": {
+  "tooling": false,
+  "inquiries": [
+   null,
+   null,
+   null
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:23d8e1dd7faffe41baba3c4ceea3f25cd0010f899f89ce10be8d5b860c20d5df",
+  "bytes": 1583
+ },
+ "document": "sha256:aab37beb09d3c6abae824010225613ff97b192b524ac485b19e8675dcd31f3e3",
+ "words": {
+  "actor": "caller",
+  "intent": "Deliver a retained estate artifact through an authorized output surface - artifact-estate (content-addressed retention, inspect by digest) or stdio (bytes on the calling channel) - with a readback digest at delivery time and named refusals for every unavailable surface or unauthorized destination",
+  "outcome": "The artifact-delivery-receipt.v1 with surface, destinationRef, disposition DELIVERED, readbackDigest and the caller material for stdio; or a named refusal naming the missing provider or the authorized destination set",
+  "experience": {
+   "id": "deliver-estate-artifact.v1",
+   "actor": "caller",
+   "promise": "Deliver a retained estate artifact through an authorized output surface - artifact-estate (content-addressed retention, inspect by digest) or stdio (bytes on the calling channel) - with a readback digest at delivery time and named refusals for every unavailable surface or unauthorized destination"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/deliver-estate-artifact.feature",
+   "digest": "sha256:cac2ff72c2852108d392b0d244b62cd00952cde260e86aac2dffa820c9940fb9",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "deliver-estate-artifact",
+  "namespace": "owner:sha256:f675f40437d270d0163f90c2455bb0800fe774f55760670df0d3e32ee4c015b0",
+  "name": "Deliver estate artifact",
+  "digest": "sha256:250bbff07e07747f01d73069a2bb4c54025ec6036832741df2fe30ec0ab59aad",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "a retained artifact digest and a requested output surface"
+   },
+   {
+    "keyword": "When",
+    "text": "the delivery request is built against the authorized surfaces and destinations and the deliverer re-reads and re-hashes the artifact"
+   },
+   {
+    "keyword": "Then",
+    "text": "the delivery receipt returns with the readback digest and the actual destination, or a refusal names the missing provider or the authorized destinations"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "deliver-estate-artifact"
+   },
+   {
+    "kind": "event",
+    "value": "deliver-estate-artifact-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "deliver-estate-artifact.v1"
+   },
+   {
+    "kind": "input",
+    "value": "deliver-estate-artifact-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "artifact-delivery-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "deliver-estate-artifact-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "artifact-delivery-receipt.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "deliver-estate-artifact"
+   },
+   {
+    "kind": "scenario",
+    "value": "deliver-estate-artifact"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 2,
+  "event": {
+   "id": "deliver-estate-artifact-requested",
+   "responsibility": "the delivery request is built against the authorized surfaces and destinations and the deliverer re-reads and re-hashes the artifact",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "artifact-delivery-request.v1",
+  "output": "artifact-delivery-receipt.v1",
+  "cli": "artifact-delivery-request.v1"
+ },
+ "authority": {
+  "id": "deliver-estate-artifact.v1",
+  "version": 124133,
+  "digest": "sha256:9ef5dea243745b3031b49318a26f944ab3c42e57d963f4d7f0cf4ce95cd84c88",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "deliver-estate-artifact.build",
+    "name": "build",
+    "port": "artifact-output-build-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:5463c0a26a251dbf939c8ede8957f2157b725f8e604b4a62ee6f5df7bd51397e",
+    "namespace": "sidefx:capability:deliver-estate-artifact",
+    "config": "EXEC analysis.artifact_output_build_request @input=@input,@estate_model_pk=@estate_model_pk;",
+    "language": "sql"
+   },
+   {
+    "ordinal": 2,
+    "id": "deliver-estate-artifact.deliver",
+    "name": "deliver",
+    "port": "artifact-output-deliver-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:b4ff1c8bfbaa8e517d03815e21f02806717ff0766cab874df51143f5ba3a83a3",
+    "namespace": "sidefx:capability:deliver-estate-artifact",
+    "config": "EXEC analysis.artifact_output_deliver @input=@input,@estate_model_pk=@estate_model_pk;",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4902239,
+   "n": 1,
+   "digest": "sha256:3bac1d7163f6a32b3f1bf0f1b71bb051061706baf1e3b7f5baea7a6d7ca5ec7b",
+   "current": false,
+   "scenario": 113657,
+   "authority": 124133,
+   "operations": 2,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4902240,
+   "n": 2,
+   "digest": "sha256:23d8e1dd7faffe41baba3c4ceea3f25cd0010f899f89ce10be8d5b860c20d5df",
+   "current": true,
+   "scenario": 113810,
+   "authority": 124133,
+   "operations": 2,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "deliver-estate-artifact",
+  "digest": "sha256:23d8e1dd7faffe41baba3c4ceea3f25cd0010f899f89ce10be8d5b860c20d5df",
+  "newest": true,
+  "newest-digest": "sha256:23d8e1dd7faffe41baba3c4ceea3f25cd0010f899f89ce10be8d5b860c20d5df"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "artifact-delivery-request.v1",
+  "fields": [
+   {
+    "name": "artifactRef",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "surface",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "destinationRef",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "name",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "mediaType",
+    "type": "string",
+    "required": false
+   }
+  ]
+ },
+ "then": {
+  "contract": "artifact-delivery-receipt.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "terminal": true,
+    "classification": "success"
+   }
+  ],
+  "statuses": []
+ },
+ "neighbours": {},
+ "calls": [],
+ "dispatches": 0,
+ "dependents": [],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": true
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": false
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "withheld",
+  "debt": "clear",
+  "inquiries": [
+   "missing",
+   "missing",
+   "missing"
+  ],
+  "words": "definition-only",
+  "label": "newest",
+  "silent": "none",
+  "skill": "none",
+  "filled": 3,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": false,
+  "inquiry-2": false,
+  "inquiry-3": false,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": true
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 2,
+  "versions": 2,
+  "providers": 1,
+  "callers": 0,
+  "family": 0,
+  "unfilled": 8
+ }
+}

@@ -1,0 +1,390 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "scrape-web-page",
+ "read": {
+  "at": "2026-12-03T09:24:34.809Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "scrape-web-page",
+ "siblings": [],
+ "name": "Scrape web page",
+ "emblem": null,
+ "catalogue": {
+  "tooling": true,
+  "inquiries": [
+   "Scrape this web page.",
+   "Read the text and links of this URL.",
+   "Fetch this page and give me its content."
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:74dfbe04e7cc9061cc7f80c57aba06e935c093f97eacd28377aff5aa83689257",
+  "bytes": 1409
+ },
+ "document": "sha256:82d79406eae59fd90b8e9ff82e5d5b7655dc0231adac9fbbcaddeb64bcb39b0e",
+ "words": {
+  "actor": "caller",
+  "intent": "Scrape any https web page - fetch it through the governed HTTPS exchange under the scraper's own User-Agent and answer the HTTP status, content type, redirect location, title, readable text, links and response hash, with the credential binding the exchange consumed",
+  "outcome": "web-page.v1 with the status (SCRAPED or NOT_SCRAPED), the URL, HTTP status, content type, location, title, text, links, response hash and credential binding",
+  "experience": {
+   "id": "scrape-web-page.v1",
+   "actor": "caller",
+   "promise": "Scrape any https web page - fetch it through the governed HTTPS exchange under the scraper's own User-Agent and answer the HTTP status, content type, redirect location, title, readable text, links and response hash, with the credential binding the exchange consumed"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/scrape-web-page.feature",
+   "digest": "sha256:7255015367ed87d304a541e1142ecc710eeb1e75e6b20885a524f808adaaae27",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "scrape-web-page",
+  "namespace": "owner:sha256:9c55aaef127a9f701ffeedfd8fcb9be6f16b0c9fd879d9f9874add7f741472fe",
+  "name": "Scrape web page",
+  "digest": "sha256:8b0d71d9cc1510eba5260bf7c16e0a5bf5fc9f664cb2569f07e545105e84c22f",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "an https URL and the scraper User-Agent in the vault"
+   },
+   {
+    "keyword": "When",
+    "text": "the page is fetched through the governed exchange and its content is extracted"
+   },
+   {
+    "keyword": "Then",
+    "text": "the page's status, title, text and links, or the explicit failure with its credential binding"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "scrape-web-page"
+   },
+   {
+    "kind": "event",
+    "value": "scrape-web-page-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "scrape-web-page.v1"
+   },
+   {
+    "kind": "input",
+    "value": "scrape-web-page-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "scrape-web-page-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "scrape-web-page-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "web-page.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "scrape-web-page"
+   },
+   {
+    "kind": "scenario",
+    "value": "scrape-web-page"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 2,
+  "event": {
+   "id": "scrape-web-page-requested",
+   "responsibility": "the page is fetched through the governed exchange and its content is extracted",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "scrape-web-page-request.v1",
+  "output": "web-page.v1",
+  "cli": "scrape-web-page-request.v1"
+ },
+ "authority": {
+  "id": "scrape-web-page.v1",
+  "version": 124442,
+  "digest": "sha256:3ef81beeb5808e878ae530eabfd4d1fe2751e3152641a2c9560c22c32ade44f8",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "scrape-web-page.prepare",
+    "name": "prepare",
+    "port": "scrape-web-page-prepare-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:8d56a2f85c8094b7a29e0ef361164d4d6853de49e2f07904fe839efc00e6cbd8",
+    "namespace": "sidefx:capability:scrape-web-page",
+    "config": "EXEC analysis.web_page_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 2,
+    "id": "scrape-web-page.prepare-credential",
+    "name": "prepare-credential",
+    "port": "scrape-web-page-prepare-credential",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:ed60d05ee6309b79f3ebef7e90cc307f879477977cd5e62e87fcbc25ef720484",
+    "namespace": "sidefx:capability:scrape-web-page",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"credentialReference\": {\n        \"op\": \"literal\",\n        \"value\": \"SFX_WEB_USER_AGENT\"\n      },\n      \"invocationIdentity\": {\n        \"op\": \"literal\",\n        \"value\": \"scrape-web-page\"\n      },\n      \"requestingCapabilityId\": {\n        \"op\": \"literal\",\n        \"value\": \"scrape-web-page\"\n      },\n      \"endpointAuthorityDigest\": {\n        \"op\": \"literal\",\n        \"value\": \"sha256:66dfeeedabf1f022d223bd6b9f464d1ca241d6da54ab7ade5b2c7758b4e08fa8\"\n      },\n      \"effectScope\": {\n        \"op\": \"literal\",\n        \"value\": \"ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY\"\n      },\n      \"effectLineage\": {\n        \"op\": \"array\",\n        \"items\": [\n          {\n            \"op\": \"path\",\n            \"from\": \"input\",\n            \"path\": \"\"\n          }\n        ]\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "scrape-web-page.bind-credential",
+    "name": "bind-credential",
+    "port": "scrape-web-page-bind-credential",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:465d3773dab7dd26ae6cb463f8c11a72a13c95def4c4acb99df288cb8a0d8ff6",
+    "namespace": "sidefx:capability:scrape-web-page",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"disposition\": {\n        \"op\": \"literal\",\n        \"value\": \"BOUND\"\n      },\n      \"opaqueBindingId\": {\n        \"op\": \"literal\",\n        \"value\": \"SFX_WEB_USER_AGENT\"\n      },\n      \"credentialInjectionRuleId\": {\n        \"op\": \"literal\",\n        \"value\": \"web-user-agent.v1\"\n      },\n      \"effectLineage\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"effectLineage\"\n      },\n      \"invocationIdentity\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"invocationIdentity\"\n      },\n      \"requestingCapabilityId\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"requestingCapabilityId\"\n      },\n      \"endpointAuthorityDigest\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"endpointAuthorityDigest\"\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 4,
+    "id": "scrape-web-page.prepare-request",
+    "name": "prepare-request",
+    "port": "scrape-web-page-prepare-request",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": null,
+    "dispatch": null,
+    "emblem": null,
+    "digest": "sha256:308bca4bc83a1bb6b791008271a7096251a80e867fb40a98bf7eb87ccb5234e5",
+    "namespace": "sidefx:capability:scrape-web-page",
+    "config": "{\n  \"expression\": {\n    \"op\": \"let\",\n    \"bindings\": {\n      \"governed\": {\n        \"op\": \"object\",\n        \"fields\": {\n          \"requestUrl\": {\n            \"op\": \"path\",\n            \"from\": \"input\",\n            \"path\": \"effectLineage.0.url\"\n          },\n          \"method\": {\n            \"op\": \"literal\",\n            \"value\": \"GET\"\n          },\n          \"requestBodyText\": {\n            \"op\": \"literal\",\n            \"value\": \"\"\n          },\n          \"safeHeaders\": {\n            \"op\": \"literal\",\n            \"value\": {\n              \"accept\": \"text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8\"\n            }\n          },\n          \"allowedResponseHeaders\": {\n            \"op\": \"literal\",\n            \"value\": [\n              \"content-type\",\n              \"location\",\n              \"last-modified\"\n            ]\n          },\n          \"timeoutMilliseconds\": {\n            \"op\": \"literal\",\n            \"value\": 20000\n          },\n          \"maxResponseBytes\": {\n            \"op\": \"literal\",\n            \"value\": 4194304\n          },\n          \"invocationIdentity\": {\n            \"op\": \"path\",\n            \"from\": \"input\",\n            \"path\": \"invocationIdentity\"\n          },\n          \"requestingCapabilityId\": {\n            \"op\": \"path\",\n            \"from\": \"input\",\n            \"path\": \"requestingCapabilityId\"\n          },\n          \"endpointAuthorityDigest\": {\n            \"op\": \"path\",\n            \"from\": \"input\",\n            \"path\": \"endpointAuthorityDigest\"\n          },\n          \"opaqueCredentialBinding\": {\n            \"op\": \"object\",\n            \"fields\": {\n              \"bindingId\": {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"opaqueBindingId\"\n              },\n              \"credentialInjectionRuleId\": {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"credentialInjectionRuleId\"\n              }\n            }\n          },\n          \"credentialInjectionRuleId\": {\n            \"op\": \"path\",\n            \"from\": \"input\",\n            \"path\": \"credentialInjectionRuleId\"\n          },\n          \"effectScope\": {\n            \"op\": \"literal\",\n            \"value\": \"ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY\"\n          },\n          \"effectLineage\": {\n            \"op\": \"array\",\n            \"items\": [\n              {\n                \"op\": \"path\",\n                \"from\": \"input\",\n                \"path\": \"\"\n              }\n            ]\n          }\n        }\n      }\n    },\n    \"value\": {\n      \"op\": \"object\",\n      \"fields\": {\n        \"executionTarget\": {\n          \"op\": \"literal\",\n          \"value\": \"http-exchange\"\n        },\n        \"executionNamespace\": {\n          \"op\": \"literal\",\n          \"value\": \"sidefx:capabilities\"\n        },\n        \"executionScenario\": {\n          \"op\": \"literal\",\n          \"value\": \"http-exchange\"\n        },\n        \"inputType\": {\n          \"op\": \"literal\",\n          \"value\": \"json\"\n        },\n        \"dispatchRequest\": {\n          \"op\": \"object\",\n          \"fields\": {\n            \"method\": {\n              \"op\": \"path\",\n              \"from\": \"governed\",\n              \"path\": \"method\"\n            },\n            \"url\": {\n              \"op\": \"path\",\n              \"from\": \"governed\",\n              \"path\": \"requestUrl\"\n            },\n            \"body\": {\n              \"op\": \"path\",\n              \"from\": \"governed\",\n              \"path\": \"requestBodyText\"\n            },\n            \"credentialReference\": {\n              \"op\": \"literal\",\n              \"value\": \"SFX_WEB_USER_AGENT\"\n            },\n            \"credentialHeader\": {\n              \"op\": \"literal\",\n              \"value\": \"User-Agent\"\n            },\n            \"safeHeaderName\": {\n              \"op\": \"literal\",\n              \"value\": \"accept\"\n            },\n            \"safeHeaderValue\": {\n              \"op\": \"literal\",\n              \"value\": \"text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8\"\n            },\n            \"mediaType\": {\n              \"op\": \"literal\",\n              \"value\": \"application/json\"\n            },\n            \"context\": {\n              \"op\": \"path\",\n              \"from\": \"governed\",\n              \"path\": \"\"\n            }\n          }\n        }\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 5,
+    "id": "scrape-web-page.exchange",
+    "name": "exchange",
+    "port": "scrape-web-page-exchange",
+    "platform": "sda-node-consumer-runtime.v1",
+    "kind": "other",
+    "provider": "http-exchange",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "http-exchange",
+    "digest": "sha256:6657e357ca0c3cb1db8f431d12c2d19437f565607c99d4cf6d3fe28ec9957fbd",
+    "namespace": "sidefx:capability:scrape-web-page",
+    "config": "{\n  \"providerId\": \"http-exchange\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 6,
+    "id": "scrape-web-page.extract",
+    "name": "extract",
+    "port": "scrape-web-page-extract-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:807e97f6250a4ad40949f3375df536d0aae3ac4e74a62502c6cc27fd6e13b259",
+    "namespace": "sidefx:capability:scrape-web-page",
+    "config": "SET @input=COALESCE(JSON_QUERY(@input,N'$.result'),@input); EXEC analysis.web_page_scrape_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'extract';",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4952542,
+   "n": 1,
+   "digest": "sha256:4d995b49146d597e540ade52166fcaa5c9b9be9d1bac091843f9082af0bd3835",
+   "current": false,
+   "scenario": 114027,
+   "authority": 124442,
+   "operations": 6,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952543,
+   "n": 2,
+   "digest": "sha256:c6315f6e58dca089093895c681a26781c9d4bce0d0844f324480486144111fa0",
+   "current": false,
+   "scenario": 114028,
+   "authority": 124442,
+   "operations": 6,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952544,
+   "n": 3,
+   "digest": "sha256:74dfbe04e7cc9061cc7f80c57aba06e935c093f97eacd28377aff5aa83689257",
+   "current": true,
+   "scenario": 114028,
+   "authority": 124442,
+   "operations": 6,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "scrape-web-page",
+  "digest": "sha256:8b4a9de7750b9c97d98fa335d63b0904038b1563d13cd2f5c34fd6c0a3218da6",
+  "newest": false,
+  "newest-digest": "sha256:74dfbe04e7cc9061cc7f80c57aba06e935c093f97eacd28377aff5aa83689257"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 2,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  },
+  {
+   "id": "http-exchange",
+   "name": "Declared HTTP exchange (capability provider)",
+   "role": "platform",
+   "operations": 1,
+   "emblem": "http-exchange",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "scrape-web-page-request.v1",
+  "fields": [
+   {
+    "name": "url",
+    "type": "string",
+    "required": true
+   }
+  ]
+ },
+ "then": {
+  "contract": "web-page.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "terminal": true,
+    "classification": "success"
+   }
+  ],
+  "statuses": []
+ },
+ "neighbours": {},
+ "calls": [],
+ "dispatches": 0,
+ "dependents": [],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": false
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": true
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "offered",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "filled",
+   "filled"
+  ],
+  "words": "definition-only",
+  "label": "stale",
+  "silent": "none",
+  "skill": "none",
+  "filled": 5,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": true,
+  "inquiry-3": true,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": false
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 6,
+  "versions": 3,
+  "providers": 2,
+  "callers": 0,
+  "family": 0,
+  "unfilled": 6
+ }
+}
