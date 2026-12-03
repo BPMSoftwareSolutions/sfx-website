@@ -45,6 +45,18 @@
      },
      "children": [
       {
+       "tag": "animate",
+       "when": "@drawing/trace/fit?",
+       "attrs": {
+        "attributeName": "viewBox",
+        "values": "@drawing/trace/fit/values",
+        "keyTimes": "@drawing/trace/fit/keyTimes",
+        "dur": "@drawing/trace/dur",
+        "calcMode": "linear",
+        "repeatCount": "indefinite"
+       }
+      },
+      {
        "tag": "defs",
        "children": [
         {
@@ -90,7 +102,21 @@
           "width": "@f/w",
           "height": "@f/h",
           "rx": "@f/rx"
-         }
+         },
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@f/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@f/appear/values",
+            "keyTimes": "@f/appear/keyTimes",
+            "dur": "@drawing/trace/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          }
+         ]
         }
        ]
       },
@@ -105,7 +131,21 @@
          "class": "@w/class",
          "attrs": {
           "d": "@w/d"
-         }
+         },
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@w/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@w/appear/values",
+            "keyTimes": "@w/appear/keyTimes",
+            "dur": "@drawing/trace/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          }
+         ]
         }
        ]
       },
@@ -149,7 +189,23 @@
           "y": "@t/y",
           "font-size": "@t/size"
          },
-         "text": "@t/text"
+         "children": [
+          {
+           "text": "@t/text"
+          },
+          {
+           "tag": "animate",
+           "when": "@t/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@t/appear/values",
+            "keyTimes": "@t/appear/keyTimes",
+            "dur": "@drawing/trace/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          }
+         ]
         }
        ]
       },
@@ -246,6 +302,18 @@
             "font-size": "@t/size"
            },
            "text": "@t/text"
+          },
+          {
+           "tag": "animate",
+           "when": "@nd/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@nd/appear/values",
+            "keyTimes": "@nd/appear/keyTimes",
+            "dur": "@drawing/trace/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
           }
          ]
         }
@@ -341,7 +409,7 @@
        "when": "@drawing/trace?",
        "class": "@drawing/trace/class",
        "attrs": {
-        "r": "11",
+        "r": "@drawing/trace/r",
         "aria-hidden": "true"
        },
        "children": [
@@ -439,6 +507,18 @@
                "text": "@t/text"
               }
              ]
+            },
+            {
+             "tag": "animate",
+             "when": "@nd/appear?",
+             "attrs": {
+              "attributeName": "visibility",
+              "values": "@nd/appear/values",
+              "keyTimes": "@nd/appear/keyTimes",
+              "dur": "@drawing/trace/dur",
+              "calcMode": "discrete",
+              "repeatCount": "indefinite"
+             }
             }
            ]
           },
@@ -513,6 +593,18 @@
                "text": "@t/text"
               }
              ]
+            },
+            {
+             "tag": "animate",
+             "when": "@nd/appear?",
+             "attrs": {
+              "attributeName": "visibility",
+              "values": "@nd/appear/values",
+              "keyTimes": "@nd/appear/keyTimes",
+              "dur": "@drawing/trace/dur",
+              "calcMode": "discrete",
+              "repeatCount": "indefinite"
+             }
             }
            ]
           }

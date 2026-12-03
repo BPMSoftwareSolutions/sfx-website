@@ -1,0 +1,746 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "request-capability-from-objective-v3",
+ "read": {
+  "at": "2026-12-03T09:23:49.370Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "request-capability-from-objective",
+ "siblings": [
+  "request-capability-from-objective",
+  "request-capability-from-objective-fixture",
+  "request-capability-from-objective-v2",
+  "request-capability-from-objective-v4",
+  "request-capability-from-objective-v5"
+ ],
+ "name": "Request capability from objective v3",
+ "emblem": "request-capability-from-objective-v3",
+ "catalogue": {
+  "tooling": true,
+  "inquiries": [
+   "Fly the current flight plan of my agent.",
+   "What happened with my last flight, and what should I do next?",
+   "Look this up for me and tell me what you found."
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": {
+   "report": "## Silent failures â€” request-capability-from-objective-v3\n\nLaw: docs/no-silent-failure-law.md (2026-10-13). Status: unresolved.\n\n1. **False-success classification (N1):** the assessment's fixed failure sets\n   omit `PROVIDER_TIMED_OUT`, `MODEL_REQUEST_REJECTED`, `PROVIDER_REQUEST_REJECTED`,\n   `PROVIDER_AUTHENTICATION_FAILED`, `EXECUTION_CANCELLED` and\n   `INTERNAL_EXECUTION_FAILED`; the root then renders the declared `RETURNED`\n   success variant with the code surviving only in `childDisposition`.\n2. **Provider causes erased (N1):** `finishReason` (MAX_TOKENS/SAFETY/â€¦) and the\n   exchange `httpStatus` drive model rejections, but the result carries only the\n   mapped code (`summaryDisposition`) and an 86-character fallback; the\n   streamed `providerEvidence` bind drops `httpStatus`.\n3. **Terminal observations are not persisted (N2):** a failed live invocation\n   writes no `execution-observation.v1`, so EA dimension 12 stays silent and the\n   capability can read CONFORMANT after a failed run.\n4. **Transport losses leave no run (N6):** HTTP 502/503 admissions and\n   `RUN_NOT_FOUND` leave nothing to verify; idempotency is host-scoped.\n5. **Guards render message-only (N3):** step `THROW`s surface as\n   `CELL_EXECUTION_FAILED` with a message only, with no per-stage attribution;\n   the API can exit 0.\n6. **Dispatch-time revocation gate absent (N5):** the declared `is_mcp_tooling`\n   recheck is missing from the installed resolver; a tool revoked between\n   selection and dispatch still executes with no failure rendered.\n7. **Prompt-pin drift runs silently (N8):** `SYSTEM_CONSTRUCTOR_BODY_STALE` and\n   `STATIC_TEXT_*` are reported only by a separate declared read.\n8. **Child variants:** only the refusal child declares a `REFUSED` variant; an\n   unmatched return renders the `OUTCOME_VARIANT_NOT_DECLARED` defect endpoint,\n   not a domain outcome.\n9. **Display honesty (N7):** `display-observation-conformance-plan.md` is open;\n   the CLI/display can render success over a failure outcome.",
+   "resolved": null
+  },
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:d8ea216d16c4c88435f41f127f61d0026bbe87ec1b32a779af32d68666b78a11",
+  "bytes": 3344
+ },
+ "document": "sha256:af42c8eb306cf7aad18f2404b5f0ca918242377064e9e56cf402763adfae7b33",
+ "words": {
+  "actor": "caller",
+  "intent": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+  "outcome": "objective-pursuit.v1 with the actual capability result, retained request and turns, and an answer or continuation. No repeated initial ranking, pre-dispatch artifact call or post-outcome confidence vote.",
+  "experience": {
+   "id": "request-capability-from-objective-v3.v1",
+   "actor": "caller",
+   "promise": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work."
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/request-capability-from-objective-v3.feature",
+   "digest": "sha256:55d1f3b1a9db11e429ecb62b010cb0894640ce13e040dd601e99b544439e1192",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "request-capability-from-objective-v3",
+  "namespace": "owner:sha256:160197551079d87f45f906e7f8000aa66ea4d29e44fda2d71d4419242282a32d",
+  "name": "Request capability from objective v3",
+  "digest": "sha256:8d93846668f93110ee1bbfca90ddb8f3492cb39a75d2767ec834770b924c3cc5",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "a person's objective, before any model turn"
+   },
+   {
+    "keyword": "When",
+    "text": "the estate orders existing candidates deterministically and carries the original request into the turn loop"
+   },
+   {
+    "keyword": "Then",
+    "text": "the unchanged objective and supplied context reach the single System One selector; preparation makes no inference call"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "request-capability-from-objective-v3"
+   },
+   {
+    "kind": "event",
+    "value": "request-capability-from-objective-v3-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "request-capability-from-objective-v3.v1"
+   },
+   {
+    "kind": "input",
+    "value": "request-capability-from-objective-v3-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "objective-pursuit-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "request-capability-from-objective-v3-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "objective-pursuit-request.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "request-capability-from-objective-v3"
+   },
+   {
+    "kind": "scenario",
+    "value": "request-capability-from-objective-v3"
+   }
+  ],
+  "versions": 8,
+  "event": {
+   "id": "request-capability-from-objective-v3-turn-requested",
+   "responsibility": "System One selects the capability once, bounded argument variation supplies its input, and the selected capability executes directly",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "objective-pursuit-request.v1",
+  "output": "objective-pursuit-request.v1",
+  "cli": "objective-pursuit-request.v1"
+ },
+ "authority": {
+  "id": "request-capability-from-objective-v3.v1",
+  "version": 125006,
+  "digest": "sha256:7fefdafc447e995c6d21f9c6ad23f50ff02b455b9e59a8cf5db0a99e8548a352",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "request-capability-from-objective-v3.compose",
+    "name": "compose",
+    "port": "request-capability-from-objective-v3-compose-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:876a86116fa2da8ed28849eedbb7971871ee1a816baa143bd171d1ccb2944e8b",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-compose';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 2,
+    "id": "request-capability-from-objective-v3.select",
+    "name": "select",
+    "port": "request-capability-from-objective-v3-dispatch-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:3a898feb4aae4bc681622c26b603725d7ad05122f5657daf03af778c2d2bc5bf",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "request-capability-from-objective-v3.prepare-variation",
+    "name": "prepare-variation",
+    "port": "request-capability-from-objective-v3-prepare-variation-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:54bbb4e377cab5c9fe9117cd129e91ac3e99a4badc1a39713905a6643e037428",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-select';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 4,
+    "id": "request-capability-from-objective-v3.compose-model",
+    "name": "compose-model",
+    "port": "request-capability-from-objective-v3-compose-model-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:3dd561d6dbed36df5f574786d13684e8975258723d8f00fc818a33ea480fb3e0",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-variation';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 5,
+    "id": "request-capability-from-objective-v3.model",
+    "name": "model",
+    "port": "request-capability-from-objective-v3-model-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:794710972f63eff69535ee2225d093eb14b7316648dccce2b2513c0a8fca2dee",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 6,
+    "id": "request-capability-from-objective-v3.decide",
+    "name": "decide",
+    "port": "request-capability-from-objective-v3-decide-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:67ac2b0e457459e8482d979f6cdcac0531d2ea819f479a06dd1294263e38d911",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "DECLARE @i nvarchar(max)=COALESCE(JSON_QUERY(@input,N'$.result'),@input); EXEC analysis.objective_agent_step_typed_v1 @input=@i,@estate_model_pk=@estate_model_pk,@step=N'turn-plan';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 7,
+    "id": "request-capability-from-objective-v3.act",
+    "name": "act",
+    "port": "request-capability-from-objective-v3-dispatch-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:3a898feb4aae4bc681622c26b603725d7ad05122f5657daf03af778c2d2bc5bf",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 8,
+    "id": "request-capability-from-objective-v3.observe",
+    "name": "observe",
+    "port": "request-capability-from-objective-v3-observe-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:37bf40652d799e8aa98609d77f4b8c5b6f24c5de941e80ab7b01c1973e1e566e",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-observe';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 9,
+    "id": "request-capability-from-objective-v3.retain",
+    "name": "retain",
+    "port": "request-capability-from-objective-v3-dispatch-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:3a898feb4aae4bc681622c26b603725d7ad05122f5657daf03af778c2d2bc5bf",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 10,
+    "id": "request-capability-from-objective-v3.route",
+    "name": "route",
+    "port": "request-capability-from-objective-v3-route-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:61c22b16dd7b91fead9e4c086c8a96f7c3869383a02f1e6f8e6e587ab4a2b360",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "config": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-route';",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 2471422,
+   "n": 1,
+   "digest": "sha256:8ca00a8b70ebc1fdb9d52cc7ff80481c3d363befefaf6af51bf904c8757c9ed5",
+   "current": false,
+   "scenario": 102565,
+   "authority": 112979,
+   "operations": 11,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 2471423,
+   "n": 2,
+   "digest": "sha256:a4e3c7902c7cfa9835cbd292104a2f7cf20c5ced267c432b5bfbd66567483df9",
+   "current": false,
+   "scenario": 102889,
+   "authority": 124322,
+   "operations": 9,
+   "added": [
+    "discover",
+    "compose-selection",
+    "select",
+    "resolve-request",
+    "invoke",
+    "prepare-summary",
+    "compose-summary",
+    "summarize",
+    "return-result"
+   ],
+   "removed": [
+    "operation.1",
+    "operation.2",
+    "operation.3",
+    "operation.4",
+    "operation.5",
+    "operation.6",
+    "operation.7",
+    "operation.8",
+    "operation.9",
+    "operation.10",
+    "operation.11"
+   ]
+  },
+  {
+   "pk": 3361657,
+   "n": 3,
+   "digest": "sha256:bb37d5ac1d00b064149f40e7d54657ef8a01c7bea0f166b717eecfc2958bf4eb",
+   "current": false,
+   "scenario": 113918,
+   "authority": 124333,
+   "operations": 1,
+   "added": [
+    "finalize-deterministic"
+   ],
+   "removed": [
+    "discover",
+    "compose-selection",
+    "select",
+    "resolve-request",
+    "invoke",
+    "prepare-summary",
+    "compose-summary",
+    "summarize",
+    "return-result"
+   ]
+  },
+  {
+   "pk": 4942434,
+   "n": 4,
+   "digest": "sha256:364af9ed05bd105d9fb9e927d768d8fa1e228935e03e5e62f929ef6665062418",
+   "current": false,
+   "scenario": 113918,
+   "authority": 124333,
+   "operations": 1,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4942435,
+   "n": 5,
+   "digest": "sha256:fb6723b7f559db7e30bda373b3e68d4ffd83fa9976b0d496d2314c6b9e52461e",
+   "current": false,
+   "scenario": 113987,
+   "authority": 124402,
+   "operations": 5,
+   "added": [
+    "remember-prepare",
+    "remember",
+    "record-prepare",
+    "record",
+    "return"
+   ],
+   "removed": [
+    "finalize-deterministic"
+   ]
+  },
+  {
+   "pk": 4942501,
+   "n": 6,
+   "digest": "sha256:f2b43db32b4a469f0d6507afd79d36328cd2337403e8630ee87fb900395aacf8",
+   "current": false,
+   "scenario": 113987,
+   "authority": 124402,
+   "operations": 5,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4942502,
+   "n": 7,
+   "digest": "sha256:6e18c8eb53615dac553b84f0b135fde628bcd3cf3e65cf55c78e737a918cb001",
+   "current": false,
+   "scenario": 114312,
+   "authority": 124741,
+   "operations": 5,
+   "added": [
+    "routed-fly",
+    "routed-vault",
+    "routed-credential",
+    "routed-open",
+    "routed-reply"
+   ],
+   "removed": [
+    "remember-prepare",
+    "remember",
+    "record-prepare",
+    "record",
+    "return"
+   ]
+  },
+  {
+   "pk": 4962896,
+   "n": 8,
+   "digest": "sha256:042ce813de673f7330486242a27dc704161d7446b955ed1feb1b61d17aef98a3",
+   "current": false,
+   "scenario": 114312,
+   "authority": 124741,
+   "operations": 5,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4962897,
+   "n": 9,
+   "digest": "sha256:810849fa442d1edf74ee3d56ba1c262667d7159447550c53de53963486460cfc",
+   "current": false,
+   "scenario": 114314,
+   "authority": 124743,
+   "operations": 8,
+   "added": [
+    "compose",
+    "compose-model",
+    "model",
+    "decide",
+    "act",
+    "observe",
+    "retain",
+    "route"
+   ],
+   "removed": [
+    "routed-fly",
+    "routed-vault",
+    "routed-credential",
+    "routed-open",
+    "routed-reply"
+   ]
+  },
+  {
+   "pk": 4962898,
+   "n": 10,
+   "digest": "sha256:96ad4cd3c3b5be9c4e85bf2c70f94358888ac55f976ad95cf9e2497757e761fa",
+   "current": false,
+   "scenario": 114586,
+   "authority": 125004,
+   "operations": 12,
+   "added": [
+    "select",
+    "prepare-variation",
+    "retain-intent",
+    "issue"
+   ],
+   "removed": []
+  },
+  {
+   "pk": 5253186,
+   "n": 11,
+   "digest": "sha256:9a7548ae4bb49cc2334ec2d9b4945505518d11e2e88f9b0998ca3075076e2ecb",
+   "current": false,
+   "scenario": 114586,
+   "authority": 125004,
+   "operations": 12,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 5253187,
+   "n": 12,
+   "digest": "sha256:fbc78c9ff7589bb0e8352c1ddc27f7cbcae469d392a4773158c94e911082e6fd",
+   "current": false,
+   "scenario": 114588,
+   "authority": 125006,
+   "operations": 10,
+   "added": [],
+   "removed": [
+    "retain-intent",
+    "issue"
+   ]
+  },
+  {
+   "pk": 5253188,
+   "n": 13,
+   "digest": "sha256:160b0dbdc4f13b98c131eed33cd55a0adbee7fbdb93568d3f6a72e30b2814974",
+   "current": false,
+   "scenario": 114588,
+   "authority": 125006,
+   "operations": 10,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 5253189,
+   "n": 14,
+   "digest": "sha256:d8ea216d16c4c88435f41f127f61d0026bbe87ec1b32a779af32d68666b78a11",
+   "current": true,
+   "scenario": 114588,
+   "authority": 125006,
+   "operations": 10,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "Resolve one objective through the governed lane (v3)",
+  "digest": "sha256:44495a7b8445747b271e505b90cc86a1e4d190b698732a6d302a78eb0fcbe95d",
+  "newest": false,
+  "newest-digest": "sha256:d8ea216d16c4c88435f41f127f61d0026bbe87ec1b32a779af32d68666b78a11"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 6,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "operations": 4,
+   "emblem": "sk-node-platform",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "objective-pursuit-request.v1",
+  "fields": [
+   {
+    "name": "objective",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "conversationId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "contractId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "then": {
+  "contract": "objective-pursuit-request.v1",
+  "variants": [
+   {
+    "id": "CONTINUE",
+    "terminal": false,
+    "classification": "success"
+   },
+   {
+    "id": "STOP",
+    "terminal": false,
+    "classification": "success"
+   }
+  ],
+  "statuses": []
+ },
+ "neighbours": {
+  "generate-executive-financial-report-v12": {
+   "input": "generate-executive-financial-report-v12-request.v1",
+   "event": "generate-executive-financial-report-v12-requested",
+   "output": "generate-executive-financial-report-v12-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v13": {
+   "input": "generate-executive-financial-report-v13-request.v1",
+   "event": "generate-executive-financial-report-v13-requested",
+   "output": "generate-executive-financial-report-v13-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v14": {
+   "input": "generate-executive-financial-report-v14-request.v1",
+   "event": "generate-executive-financial-report-v14-requested",
+   "output": "generate-executive-financial-report-v14-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v15": {
+   "input": "generate-executive-financial-report-v15-request.v1",
+   "event": "generate-executive-financial-report-v15-requested",
+   "output": "generate-executive-financial-report-v15-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v17": {
+   "input": "generate-executive-financial-report-v17-request.v1",
+   "event": "generate-executive-financial-report-v17-requested",
+   "output": "generate-executive-financial-report-v17-result.v1",
+   "emblem": null
+  }
+ },
+ "calls": [],
+ "dispatches": 4,
+ "dependents": [
+  {
+   "capability": "generate-executive-financial-report-v12",
+   "port": "generate-executive-financial-report-v12-c1-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v13",
+   "port": "generate-executive-financial-report-v13-c1-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v14",
+   "port": "generate-executive-financial-report-v14-c1-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v14",
+   "port": "generate-executive-financial-report-v14-c1-request-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c1-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c1-request-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v17",
+   "port": "generate-executive-financial-report-v17-c1-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v17",
+   "port": "generate-executive-financial-report-v17-c1-request-port"
+  }
+ ],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": false
+  },
+  {
+   "id": "root-tags",
+   "holds": false
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": true
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "offered",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "filled",
+   "filled"
+  ],
+  "words": "definition-only",
+  "label": "stale",
+  "silent": "open",
+  "skill": "none",
+  "filled": 5,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": true,
+  "inquiry-3": true,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": false
+ },
+ "counts": {
+  "holding": 6,
+  "checks": 9,
+  "operations": 10,
+  "versions": 14,
+  "providers": 2,
+  "callers": 8,
+  "family": 5,
+  "unfilled": 6
+ }
+}

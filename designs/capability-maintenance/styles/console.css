@@ -106,6 +106,18 @@
 .cm-f-node{fill:color-mix(in srgb,var(--k) 5%,var(--bg));stroke-width:3;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--k) 55%,transparent))}
 .cm-f-panel{fill:color-mix(in srgb,var(--k) 7%,var(--bg));stroke-width:2.5;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--k) 45%,transparent))}
 .cm-f-joint{fill:var(--k);stroke:none}
+.cm-f-chip{fill:color-mix(in srgb,var(--k) 9%,var(--bg));stroke-width:2.5;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--k) 45%,transparent))}
+.cm-f-mini{fill:color-mix(in srgb,var(--bg) 70%,#000);stroke-width:1.2;stroke-opacity:.6}
+.cm-w-pins{stroke-width:5;opacity:.55}
+.cm-w-mini{stroke-width:1.3}
+.cm-w-bus{stroke-width:1.5;stroke-opacity:.8}
+.cm-w-return{stroke-width:1.3;opacity:.6}
+.cm-w-call{stroke-width:2.5;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--k) 60%,transparent))}
+.cm-w-received{fill:var(--gold)}
+.cm-w-pending{fill:var(--accent-light)}
+.cm-w-returned{fill:var(--green)}
+.cm-circuit.cm-fit{width:100%;height:calc(100vh - 190px);min-height:520px;max-height:none}
+.cm-circuit.cm-dots{background-image:radial-gradient(rgba(var(--accent-rgb),.22) 1.1px,transparent 1.6px);background-size:22px 22px}
 .cm-wire{fill:none;stroke:var(--k);stroke-width:2;stroke-linejoin:round;opacity:.85}
 .cm-w-lead{stroke-width:3.5}
 .cm-dashed{stroke-dasharray:8 7}
@@ -147,6 +159,8 @@
 .cm-s-tile{fill:color-mix(in srgb,var(--k) 22%,var(--bg-2));stroke-width:2}
 .cm-s-button{fill:var(--bg-2)}
 .cm-s-slot{fill:none;stroke:var(--line-2)}
+.cm-s-bare{fill:transparent;stroke:none}
+.cm-s-band{fill:color-mix(in srgb,var(--k) 8%,transparent);stroke:none}
 .cm-s-count{fill:var(--bg-2);stroke:var(--line-2)}
 .cm-s-row{fill:color-mix(in srgb,var(--k) 8%,var(--bg-2))}
 .cm-s-terminal{fill:color-mix(in srgb,var(--k) 9%,var(--bg));stroke-width:4;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--k) 45%,transparent))}
@@ -191,7 +205,7 @@
 .cm-lt-defect{fill:color-mix(in srgb,var(--gold) 14%,transparent);stroke:var(--gold);stroke-width:3;filter:drop-shadow(0 0 8px var(--gold))}
 .cm-lt-visited{fill:color-mix(in srgb,var(--orchid) 12%,transparent);stroke:var(--orchid);stroke-width:2.5}
 .cm-run-trail{fill:none;stroke:var(--k);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.7;stroke-dasharray:1 1;stroke-dashoffset:1;filter:drop-shadow(0 0 5px var(--k));pointer-events:none}
-@media (prefers-reduced-motion:reduce){.cm-dot,.cm-lights,.cm-run-trail{display:none}.cm-wire.cm-dashed{animation:none}}
+@media (prefers-reduced-motion:reduce){.cm-dot,.cm-lights,.cm-run-trail{display:none}:is(.cm-f,.cm-n,.cm-hit,.cm-wire){visibility:visible!important}.cm-wire.cm-dashed{animation:none}}
 
 /* Over the circuit: its three views, the capabilities, and the catalogue and change set. */
 .cm-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:4px 0 12px}

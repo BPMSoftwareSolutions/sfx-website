@@ -66,11 +66,15 @@
     {
      "id": "language",
      "label": "SideFX node language"
+    },
+    {
+     "id": "estate",
+     "label": "In the estate"
     }
    ],
    "glyph": "route",
    "placement": "inline",
-   "about": "How the circuit is drawn: the blueprint as the platform draws it, the circuit folded into rows, the capability as one node, or the SideFX node language."
+   "about": "How the circuit is drawn: the blueprint as the platform draws it, the circuit folded into rows, the capability as one node, the SideFX node language, or the last run across the estate, every capability it invoked a circuit of its own."
   },
   "at": {
    "label": "Component",

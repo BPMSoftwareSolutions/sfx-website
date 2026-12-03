@@ -11,6 +11,9 @@
  *
  *   node designs/capability-maintenance/scripts/capture.mjs [<capability> ...]   read the catalogue and each capability named (default: the two the
  *                                                                                  console is built on), and write their view data
+ *   node designs/capability-maintenance/scripts/capture.mjs --into data/estate <capability> ...
+ *        write each capability named into data/estate instead, as the estate view's chips draw it (each capability a run executed draws its own
+ *        scenario circuit blueprint there); the catalogue and the consoles are left as they are
  *
  * Signed in as your Azure CLI sign-in (`az login`), as the local proof is. Only SELECTs are sent (estate.mjs refuses anything else). A capability's
  * definitions are named by digest and read where the estate keeps them; the view data holds only what a screen draws (an id, a digest, a word, a count,
@@ -22,10 +25,12 @@ import path from 'node:path';
 import { read, ROOT } from './estate.mjs';
 
 const DESIGN = path.join(ROOT, 'designs/capability-maintenance');
-const CATALOGUE = path.join(DESIGN, 'data/catalogue'), CAPABILITIES = path.join(DESIGN, 'data/capabilities');
+const argv = process.argv.slice(2), intoAt = argv.indexOf('--into'), into = intoAt >= 0 ? argv.splice(intoAt, 2)[1] : null;
+if (into !== null && !/^data\/[a-z][a-z0-9/-]*$/.test(into)) throw new Error(`--into names a folder of the design's data: ${into}`);
+const CATALOGUE = path.join(DESIGN, 'data/catalogue'), CAPABILITIES = path.join(DESIGN, into ?? 'data/capabilities');
 const EMBLEMS = path.join(ROOT, 'designs/infographic-layer/data/emblems');
 const DEFAULT = ['generate-executive-financial-report', 'generate-executive-financial-report-v12'];
-const ids = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT;
+const ids = argv.length ? argv : DEFAULT;
 /** How many rows a page of a catalogue queue holds (data/console/console.json page). */
 const PAGE = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/console/console.json'), 'utf8')).page;
 for (const id of ids) if (!/^[a-z0-9][a-z0-9.-]*$/.test(id)) throw new Error(`not a capability id: ${id}`);
@@ -111,9 +116,9 @@ const catalogue = {
   }).map(([f, list]) => [f, { size: list.length, pages: Array.from({ length: Math.ceil(list.length / PAGE) }, (_, i) => list.slice(i * PAGE, (i + 1) * PAGE)) }])),
   groups: Object.entries(groups).sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0])).map(([id, g]) => ({ id, ...g })),
 };
-fs.mkdirSync(CATALOGUE, { recursive: true });
-fs.writeFileSync(path.join(CATALOGUE, 'catalogue.json'), `${JSON.stringify(catalogue)}\n`);
-console.log(`catalogue: ${rows.length} capabilities in ${catalogue.groups.length} groups, ${catalogue.health.attention} needing attention`);
+if (!into) fs.mkdirSync(CATALOGUE, { recursive: true });
+if (!into) fs.writeFileSync(path.join(CATALOGUE, 'catalogue.json'), `${JSON.stringify(catalogue)}\n`);
+if (!into) console.log(`catalogue: ${rows.length} capabilities in ${catalogue.groups.length} groups, ${catalogue.health.attention} needing attention`);
 
 for (const id of ids) {
   const [[cap], versions, labels, defs, events, ops, ports, callers, media, rowsOfFamily] = await read(`SET NOCOUNT ON;

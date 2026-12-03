@@ -34,7 +34,8 @@
     "wide",
     "blueprint",
     "node",
-    "language"
+    "language",
+    "estate"
    ],
    "properties": {
     "wide": {
@@ -47,6 +48,9 @@
      "$ref": "#/$defs/drawing"
     },
     "language": {
+     "$ref": "#/$defs/drawing"
+    },
+    "estate": {
      "$ref": "#/$defs/drawing"
     }
    }
@@ -107,6 +111,9 @@
      "type": "string",
      "pattern": "^[a-z][a-z0-9 -]*$",
      "maxLength": 200
+    },
+    "appear": {
+     "$ref": "#/$defs/appear"
     }
    }
   },
@@ -385,6 +392,14 @@
       "unmatched"
      ],
      "description": "On an outcome, the end it stands for: a declared success, a declared failure, or the slot for a variant nobody declared (reached, a defect)."
+    },
+    "card": {
+     "type": "string",
+     "pattern": "^card-[0-9]+$",
+     "description": "In the estate view, the card the node stands in: the circuit of one capability the run executed."
+    },
+    "appear": {
+     "$ref": "#/$defs/appear"
     }
    }
   },
@@ -418,7 +433,7 @@
     "frames": {
      "type": "array",
      "items": {
-      "$ref": "#/$defs/rect"
+      "$ref": "#/$defs/frame"
      }
     },
     "wires": {
@@ -449,6 +464,14 @@
         "type": "string",
         "pattern": "^[a-z][a-z0-9-]*$",
         "description": "The node or anchor the wire reaches."
+       },
+       "appear": {
+        "$ref": "#/$defs/appear"
+       },
+       "card": {
+        "type": "string",
+        "pattern": "^card-[0-9]+$",
+        "description": "In the estate view, the card a wire that joins no parts belongs to (a chip's pins)."
        }
       }
      }
@@ -493,7 +516,8 @@
         "d",
         "dur",
         "class",
-        "trail"
+        "trail",
+        "r"
        ],
        "properties": {
         "d": {
@@ -537,6 +561,30 @@
         "keyTimes": {
          "type": "string",
          "pattern": "^[0-9.]+(;[0-9.]+)*$"
+        },
+        "r": {
+         "type": "number",
+         "exclusiveMinimum": 0,
+         "description": "The dot's radius (data/circuit/views.json trace dot)."
+        },
+        "fit": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "values",
+          "keyTimes"
+         ],
+         "description": "In the estate view, the canvas fitting the cards shown so far: a view box held while no card appears, gliding out to take in each one as it does.",
+         "properties": {
+          "values": {
+           "type": "string",
+           "pattern": "^-?[0-9.]+ -?[0-9.]+ [0-9.]+ [0-9.]+(;-?[0-9.]+ -?[0-9.]+ [0-9.]+ [0-9.]+)+$"
+          },
+          "keyTimes": {
+           "type": "string",
+           "pattern": "^0(;(0|1|0?\\.[0-9]+))+$"
+          }
+         }
         }
        }
       }
@@ -555,7 +603,7 @@
     },
     "anchors": {
      "type": "array",
-     "description": "Points wires meet that are no node (a junction, a bus, a panel's edge), named for the dot's route.",
+     "description": "Points wires meet that are no node (a junction, a bus, a panel's edge, a chip's pin), named for the dot's route.",
      "items": {
       "type": "object",
       "additionalProperties": false,
@@ -570,6 +618,11 @@
        },
        "part": {
         "$ref": "#/$defs/part"
+       },
+       "card": {
+        "type": "string",
+        "pattern": "^card-[0-9]+$",
+        "description": "In the estate view, the card the anchor is a pin of."
        }
       }
      }
@@ -951,9 +1004,75 @@
     "support",
     "rejection",
     "event",
-    "field"
+    "field",
+    "port-in",
+    "port-out"
    ],
    "description": "A kind of part on the dot's route, or one that waits on the run (data/circuit/views.json trace)."
+  },
+  "appear": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "values",
+    "keyTimes"
+   ],
+   "properties": {
+    "values": {
+     "type": "string",
+     "pattern": "^(hidden|visible)(;(hidden|visible))+$"
+    },
+    "keyTimes": {
+     "type": "string",
+     "pattern": "^0(;(0|1|0?\\.[0-9]+))+$"
+    }
+   },
+   "description": "In the estate view, when a part shows on the dot's own clock: a card's parts hidden until the dot first reaches the card (a call between two cards, until the dot first takes it), so each circuit appears as it is invoked; what a card's execution has reached, each in its turn."
+  },
+  "frame": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "x",
+    "y",
+    "w",
+    "h",
+    "rx",
+    "class"
+   ],
+   "properties": {
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "w": {
+     "type": "number",
+     "minimum": 0
+    },
+    "h": {
+     "type": "number",
+     "minimum": 0
+    },
+    "rx": {
+     "type": "number"
+    },
+    "class": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9 -]*$",
+     "maxLength": 200
+    },
+    "card": {
+     "type": "string",
+     "pattern": "^card-[0-9]+$",
+     "description": "In the estate view, the card this frame is the box of."
+    },
+    "appear": {
+     "$ref": "#/$defs/appear"
+    }
+   },
+   "description": "A frame: a lane, a panel, or in the estate view the box of one card."
   }
  }
 }

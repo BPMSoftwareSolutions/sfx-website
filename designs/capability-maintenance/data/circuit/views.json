@@ -8,7 +8,8 @@
   "wide",
   "blueprint",
   "node",
-  "language"
+  "language",
+  "estate"
  ],
  "views": {
   "wide": {
@@ -90,7 +91,9 @@
     "pad": 14
    },
    "trace": {
+    "through": "steps",
     "speed": 1600,
+    "dot": 11,
     "hold": 2.5,
     "sample": 2,
     "enter": [
@@ -207,7 +210,9 @@
     "pad": 14
    },
    "trace": {
+    "through": "steps",
     "speed": 1600,
+    "dot": 11,
     "hold": 2.5,
     "sample": 2,
     "enter": [
@@ -319,7 +324,9 @@
     "pad": 14
    },
    "trace": {
+    "through": "steps",
     "speed": 900,
+    "dot": 11,
     "hold": 2.5,
     "sample": 2,
     "enter": [
@@ -445,7 +452,9 @@
     "pad": 14
    },
    "trace": {
+    "through": "steps",
     "speed": 1300,
+    "dot": 11,
     "hold": 2.5,
     "sample": 2,
     "enter": [
@@ -505,6 +514,135 @@
     "returns": [
      "then",
      "outcome"
+    ]
+   }
+  },
+  "estate": {
+   "label": "In the estate",
+   "glyph": "network",
+   "about": "The last run across the estate, as the platform's live estate view draws it: every capability the run executed is a chip holding its own scenario circuit blueprint, lit as the run passes through it; the chips appear as they are invoked, the canvas widening to fit them, with an arrow for every invocation between them.",
+   "edge": 60,
+   "top": 96,
+   "head": 44,
+   "grid": {
+    "aspect": 1.8,
+    "gapX": 90,
+    "gapY": 64,
+    "lane": 10
+   },
+   "chip": {
+    "width": 660,
+    "pad": 18,
+    "head": 34,
+    "sub": 28,
+    "foot": 52,
+    "rx": 16
+   },
+   "pin": {
+    "every": 18,
+    "length": 10,
+    "width": 5,
+    "inset": 40
+   },
+   "mini": {
+    "head": 40,
+    "inner": 10,
+    "side": 96,
+    "gap": 14,
+    "plate": 26,
+    "field": 16,
+    "fieldGap": 4,
+    "provider": 26,
+    "bus": 16,
+    "cell": 26,
+    "rowGap": 18,
+    "page": 5,
+    "cellGap": 6
+   },
+   "fit": {
+    "margin": 40,
+    "glide": 0.9
+   },
+   "text": {
+    "title": 28,
+    "name": 21,
+    "small": 15,
+    "tiny": 13,
+    "mini": 10
+   },
+   "pop": {
+    "width": 420,
+    "line": 24,
+    "text": 17,
+    "pad": 14
+   },
+   "trace": {
+    "through": "calls",
+    "speed": 5200,
+    "dot": 9,
+    "hold": 3,
+    "sample": 2,
+    "enter": [
+     {
+      "part": "port-in",
+      "optional": true
+     },
+     {
+      "part": "given"
+     }
+    ],
+    "step": [
+     {
+      "part": "operation"
+     },
+     {
+      "part": "provider",
+      "optional": true
+     }
+    ],
+    "next": [
+     {
+      "part": "operation"
+     }
+    ],
+    "fail": [
+     {
+      "part": "operation",
+      "into": true
+     }
+    ],
+    "leave": [
+     {
+      "part": "then"
+     },
+     {
+      "part": "port-in",
+      "optional": true
+     }
+    ],
+    "end": [],
+    "own": [
+     "operation",
+     "then"
+    ],
+    "input": [
+     "given"
+    ],
+    "fields": [],
+    "waits": [],
+    "returns": [],
+    "call": [
+     {
+      "part": "port-out"
+     }
+    ],
+    "back": [
+     {
+      "part": "port-out"
+     },
+     {
+      "part": "provider"
+     }
     ]
    }
   }
@@ -568,6 +706,20 @@
    "unmatched": "amber",
    "authority": "amber",
    "flow": "white"
+  },
+  "estate": {
+   "this": "cyan",
+   "capability": "blue",
+   "input": "gold",
+   "outcome": "green",
+   "when": "blue",
+   "provider": "blue",
+   "operation": "blue",
+   "call": "cyan",
+   "return": "cyan",
+   "flow": "white",
+   "success": "green",
+   "failure": "red"
   }
  },
  "glyphs": {
@@ -610,7 +762,8 @@
   "reference": "link",
   "any": "dots",
   "change": "difference",
-  "provider": "cluster"
+  "provider": "cluster",
+  "own-step": "play"
  },
  "words": {
   "boundary": "Capability boundary",
@@ -720,7 +873,32 @@
   "open-circuit": "Open complete execution circuit",
   "page-order": "Page {n} / {of} · operations {from} – {to} · declared order",
   "call": "{n} · {v}",
-  "outcome-of": "{v} outcome"
+  "outcome-of": "{v} outcome",
+  "estate-head": "Run {id} · {x} executions of {c} capabilities",
+  "estate-untimed": "In the order the run made its calls: when each was admitted and returned comes from reading the run's events",
+  "estate-timed": "{s} s from the first call admitted to the last answer returned",
+  "estate-executions": "Executed {n}× in run {id} · {ops} operations",
+  "estate-by": "Invoked by {list}",
+  "estate-root": "The run's own capability: nothing in the run invoked it",
+  "estate-this": "The capability this console maintains",
+  "estate-not-captured": "Not captured for the console: only its execution in this run is drawn here",
+  "estate-opens": "Opens its console",
+  "estate-input": "{cap}: its input, admitted when it is invoked",
+  "estate-outcome": "{cap}: its outcome, returned to whoever invoked it",
+  "estate-calls": "Calls {list}, and waits for the answer",
+  "estate-step": "A step of its own: it calls no capability",
+  "estate-inspect": "Inspect ↗",
+  "estate-trace": "Execution trace · hover any part for detail",
+  "estate-blueprint": "Scenario circuit blueprint",
+  "estate-mini": "{cap}: its scenario circuit blueprint, lit as the run passes through it",
+  "estate-pages": "{n} operations on {p} pages, the providers each page calls above it",
+  "estate-no-shape": "Not captured for the console: the run read keeps no shape for it",
+  "estate-provider": "The provider port its operations {list} are bound through",
+  "estate-received": "Input received",
+  "estate-pending": "Event observed · outcome pending",
+  "estate-returned": "Outcome returned",
+  "estate-distinct": "{n} distinct executions",
+  "estate-distinct-1": "1 distinct execution"
  },
  "markers": [
   "white",

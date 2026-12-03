@@ -54,11 +54,12 @@
      "wide",
      "blueprint",
      "node",
-     "language"
+     "language",
+     "estate"
     ]
    },
-   "minItems": 4,
-   "maxItems": 4,
+   "minItems": 5,
+   "maxItems": 5,
    "uniqueItems": true
   },
   "views": {
@@ -68,7 +69,8 @@
     "wide",
     "blueprint",
     "node",
-    "language"
+    "language",
+    "estate"
    ],
    "properties": {
     "wide": {
@@ -406,6 +408,95 @@
        }
       ]
      }
+    },
+    "estate": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "text",
+      "pop",
+      "trace",
+      "grid",
+      "chip",
+      "pin",
+      "mini",
+      "fit"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     },
+     "description": "The estate view: a chip for each capability the run executed, in a grid, each holding its scenario circuit blueprint in miniature; its width comes from its columns, so it declares none. grid, chip, pin and mini lay the chips out; fit says how the canvas fits the chips shown so far (its margin, and how long each widening takes, in seconds)."
     }
    }
   },
@@ -416,7 +507,8 @@
     "wide",
     "blueprint",
     "node",
-    "language"
+    "language",
+    "estate"
    ],
    "properties": {
     "wide": {
@@ -468,6 +560,22 @@
      }
     },
     "language": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    },
+    "estate": {
      "type": "object",
      "additionalProperties": {
       "enum": [
@@ -587,7 +695,9 @@
     "support",
     "rejection",
     "event",
-    "field"
+    "field",
+    "port-in",
+    "port-out"
    ],
    "description": "A kind of part the dot's route visits or that waits on the run (the scenario's own event); a drawing's node or anchor says which kind it is (contracts/circuit.draft.schema.json)."
   },
@@ -623,6 +733,7 @@
    "type": "object",
    "additionalProperties": false,
    "required": [
+    "through",
     "speed",
     "enter",
     "step",
@@ -636,7 +747,8 @@
     "input",
     "fields",
     "waits",
-    "returns"
+    "returns",
+    "dot"
    ],
    "description": "The route the last run's dot takes through the view, as the parts it visits: entering; on each step of the run, out to what the step calls and back; on to the next step; at the step that failed; and leaving when the run completed or ending when it failed. Each hop goes along the wire the drawing declares between the two parts; each part is lit as the dot passes it (current, busy, then what it did); scripts/circuit.mjs refuses a route that asks for a part the drawing lacks or a hop no wire draws.",
    "properties": {
@@ -730,6 +842,32 @@
      },
      "uniqueItems": true,
      "description": "The parts the run returns through: lit once the run returns, the outcome contract and of the outcomes only the one reached, done where it completed, failed at a declared failure, a defect where no declared variant matches."
+    },
+    "through": {
+     "enum": [
+      "steps",
+      "calls"
+     ],
+     "description": "What the dot follows: the capability's own steps, out to what each step calls and back; or the run's calls across the estate, into the card of every execution an operation reached and back (the estate view)."
+    },
+    "dot": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "The dot's radius, in the drawing's units."
+    },
+    "call": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     },
+     "description": "Through the run's calls: from the operation's provider out to the call, before the dot goes into the card it invoked."
+    },
+    "back": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     },
+     "description": "Through the run's calls: back from the call to the operation's provider, once the card it invoked has answered."
     }
    }
   }
