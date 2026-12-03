@@ -187,6 +187,8 @@
 .cm-lt-done{fill:color-mix(in srgb,var(--green) 9%,transparent);stroke:var(--green);stroke-width:2.5}
 .cm-lt-failed{fill:color-mix(in srgb,var(--danger) 16%,transparent);stroke:var(--danger);stroke-width:3}
 .cm-lt-input{fill:color-mix(in srgb,var(--gold) 8%,transparent);stroke:var(--gold);stroke-width:2.5}
+.cm-lt-context{fill:color-mix(in srgb,var(--gold) 6%,transparent);stroke:var(--gold);stroke-width:2.5;stroke-dasharray:8 6}
+.cm-lt-defect{fill:color-mix(in srgb,var(--gold) 14%,transparent);stroke:var(--gold);stroke-width:3;filter:drop-shadow(0 0 8px var(--gold))}
 .cm-lt-visited{fill:color-mix(in srgb,var(--orchid) 12%,transparent);stroke:var(--orchid);stroke-width:2.5}
 .cm-run-trail{fill:none;stroke:var(--k);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.7;stroke-dasharray:1 1;stroke-dashoffset:1;filter:drop-shadow(0 0 5px var(--k));pointer-events:none}
 @media (prefers-reduced-motion:reduce){.cm-dot,.cm-lights,.cm-run-trail{display:none}.cm-wire.cm-dashed{animation:none}}

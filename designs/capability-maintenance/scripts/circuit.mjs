@@ -81,12 +81,13 @@ function drawing(cap, view) {
     word(/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ text, /** @type {number} */ size, /** @type {string} */ cls) { d.words.push({ x: r1(x), y: r1(y), text, size, class: `cm-w ${cls}` }); },
     /**
      * A node: its parts, then what it says on hover or focus, then where it opens (at, n) if anywhere.
-     * part, steps and reached say what the node is on the dot's route: its kind of part, the run's steps it takes part in (absent: every step), and whether the last run ended there.
-     * @param {{ id: string, label: string, cls: string, box: number[], shapes: any[], glyphs?: any[], marks?: any[], words?: any[], pop: string[], at?: string, n?: number, lights?: string[], part?: string, steps?: number[], reached?: boolean }} o
+     * part, steps and reached say what the node is on the dot's route: its kind of part, the run's steps it takes part in (absent: every step), and whether the last run ended there;
+     * end, on an outcome, which end it stands for (success, failure, or the slot for a variant nobody declared).
+     * @param {{ id: string, label: string, cls: string, box: number[], shapes: any[], glyphs?: any[], marks?: any[], words?: any[], pop: string[], at?: string, n?: number, lights?: string[], part?: string, steps?: number[], reached?: boolean, end?: string }} o
      */
     node(o) {
       const node = { id: o.id, label: o.label, class: `cm-n ${o.cls}`, shapes: o.shapes, glyphs: o.glyphs ?? [], marks: o.marks ?? [], words: o.words ?? [], hit: { ...o.shapes[0], class: 'cm-hit-shape' } };
-      if (o.part) Object.assign(node, { part: o.part, ...(o.steps ? { steps: o.steps } : {}), ...(o.reached ? { reached: true } : {}) });
+      if (o.part) Object.assign(node, { part: o.part, ...(o.steps ? { steps: o.steps } : {}), ...(o.reached ? { reached: true } : {}), ...(o.end ? { end: o.end } : {}) });
       if (o.at) { /** @type {any} */ (node).href = hrefOf(cap, view, o.at, o.n); for (const k of [keyOf(o.at, o.n), ...(o.lights ?? [])]) light(k, o.id); }
       d.nodes.push(node);
       pending.push({ node, box: o.box, lines: o.pop, open: Boolean(o.at) });
@@ -234,7 +235,7 @@ function traceOf(view, d, run, R, N) {
   const trace = { d: `M${pts.map(([x, y]) => `${r1(x)} ${r1(y)}`).join('L')}`, dur: `${r1(total)}s`, keyPoints: '0;1;1', keyTimes: `0;${f};1`, class: `cm-dot cm-k-${V.tones[view][failed ? 'failure' : 'success']}`,
     // What the dot has passed stays lit behind it: the same route drawn up to the dot, on the dot's clock, and held whole while the run's end shows.
     trail: { class: `cm-run-trail cm-k-${V.tones[view][failed ? 'failure' : 'success']}`, offsets: '1;0;0' } };
-  return { trace, lights: lightsOf(view, d, pts, length, f, busy, R, N, end?.into ? end.id : null) };
+  return { trace, lights: lightsOf(view, d, pts, length, f, busy, R, N) };
 }
 
 /** Whether a point stands inside a node's hit shape (a box, a circle or a polygon). @param {any} h @param {number[]} p */
@@ -255,18 +256,21 @@ function areaOf(h) {
 }
 
 /**
- * Each part of the circuit lit as the dot passes through it, as the platform's live circuit lights it: current while it is the innermost part under
- * the dot (on a wire nothing is current, and current wins over busy); busy while it waits on what it called, as the route's steps say (a step
- * while its provider answers, the call box between; the scenario's own event, the parts the view's trace says wait, from start to end); then, once passed, what it did in the run: done or failed where the completion is
- * its own (the view's trace names those parts), input where it is the run's input, and visited otherwise; the part the run ends in takes the run's
- * end. Every state is decided here from the drawing's geometry and the run, and drawn as one class a time on the dot's own clock.
+ * Each part of the circuit lit as the dot passes through it, as the platform's live circuit lights it: current while it is the innermost part of
+ * the route under the dot (on a wire nothing is current, and current wins over busy); busy while it waits on what it called, as the route's steps say (a step
+ * while its provider answers, the call box between; the scenario's own event, the parts the view's trace says wait, from start to end); then,
+ * once passed, what it did in the run: done or failed where the completion is its own (the view's trace names those parts), visited otherwise.
+ * The boundary lights as the platform lights it, crossed by the dot or not: the input from admission, each field as its context (no run here
+ * publishes its input's shape), and the outcome with the end reached once the run returns: done, failed, or a defect where no declared variant
+ * matches. Every state is decided here from the drawing's geometry and the run, and drawn as one class a time on the dot's own clock.
  * @param {string} view @param {any} d @param {number[][]} pts @param {number} length @param {number} moving the share of the clock the dot moves
  * @param {Map<string, number[][]>} busy each part's waits, along the route @param {{ state: string, failedAt: number, of: Function }} R @param {number} N
- * @param {string | null} endId
  */
-function lightsOf(view, d, pts, length, moving, busy, R, N, endId) {
+function lightsOf(view, d, pts, length, moving, busy, R, N) {
   const T = V.views[view].trace, step = T.sample;
   const parts = d.nodes.filter((/** @type {any} */ n) => n.part && n.hit).map((/** @type {any} */ n) => ({ n, area: areaOf(n.hit) }));
+  // Only a part on the route is ever under the dot: the boundary it passes over (a field its wire crosses, a row inside the junction) lights by its phase.
+  const onRoute = new Set([...T.enter, ...T.step, ...T.next, ...T.fail, ...T.leave, ...T.end].map((/** @type {any} */ v) => v.part));
   /** @type {{ id: string, from: number, to: number }[]} */
   const stops = [];
   let at = 0;
@@ -275,7 +279,7 @@ function lightsOf(view, d, pts, length, moving, busy, R, N, endId) {
     for (let s = k === 1 ? 0 : step; s <= seg; s += step) {
       const p = [x0 + ((x1 - x0) * s) / (seg || 1), y0 + ((y1 - y0) * s) / (seg || 1)], here = at + s;
       let best = null;
-      for (const c of parts) if (within(c.n.hit, p) && (!best || c.area < best.area)) best = c;
+      for (const c of parts) if (onRoute.has(c.n.part) && within(c.n.hit, p) && (!best || c.area < best.area)) best = c;
       if (!best) continue;
       const z = stops[stops.length - 1];
       if (z && z.id === best.n.id && here - z.to <= step * 1.5) z.to = here; else stops.push({ id: best.n.id, from: here, to: here });
@@ -284,34 +288,39 @@ function lightsOf(view, d, pts, length, moving, busy, R, N, endId) {
   }
   /** @type {Map<string, { current: number[][], busy: number[][] }>} */
   const of = new Map();
-  for (const s of stops) {
-    const o = of.get(s.id) ?? { current: [], busy: busy.get(s.id) ?? [] };
-    o.current.push([s.from, s.to]);
-    of.set(s.id, o);
-  }
+  const entry = (/** @type {string} */ id) => { const o = of.get(id) ?? { current: [], busy: busy.get(id) ?? [] }; of.set(id, o); return o; };
+  for (const s of stops) entry(s.id).current.push([s.from, s.to]);
   // The scenario's own event waits on the whole run: busy from the dot's start until the outcome returns, as the platform holds its boundary's event.
-  for (const c of parts) if (T.waits.includes(c.n.part)) {
-    const o = of.get(c.n.id) ?? { current: [], busy: [] };
-    o.busy.push([0, length]);
-    of.set(c.n.id, o);
-  }
+  for (const c of parts) if (T.waits.includes(c.n.part)) entry(c.n.id).busy.push([0, length]);
+  // The boundary lights whether or not the dot crosses it: the input and its fields from admission, the outcome and the end reached when it returns.
+  for (const c of parts) if ([...T.input, ...T.fields, ...T.returns].includes(c.n.part)) entry(c.n.id);
   const failed = R.state === 'failed', stepState = (/** @type {number} */ s) => (failed && s === R.failedAt + 1 ? 'failed' : R.state === 'completed' || s <= R.failedAt ? 'done' : 'idle');
+  // The end the run reached: done where it completed, failed at a declared failure, a defect where what it returned matches no declared variant.
+  const reachedEnd = d.nodes.find((/** @type {any} */ n) => n.part === 'outcome' && n.reached);
+  const endPhase = R.state === 'completed' ? 'done' : failed ? (reachedEnd?.end === 'unmatched' ? 'defect' : 'failed') : null;
   const phaseOf = (/** @type {any} */ n) => {
-    if (n.id === endId || T.waits.includes(n.part)) return failed ? 'failed' : 'done';
+    if (T.returns.includes(n.part)) return n.part !== 'outcome' || n.reached ? endPhase : null;
+    if (T.waits.includes(n.part)) return failed ? 'failed' : 'done';
     const steps = n.steps ?? Array.from({ length: N }, (_, i) => i + 1);
     if (T.own.includes(n.part)) { const s = steps.map(stepState); return s.includes('failed') ? 'failed' : s.every((x) => x === 'done') ? 'done' : 'visited'; }
-    return T.input.includes(n.part) ? 'input' : 'visited';
+    if (T.input.includes(n.part)) return 'input';
+    // A field is claimed present only where the run published its input's shape; the runs recorded here publish none, so each is the input's context.
+    if (T.fields.includes(n.part)) return 'context';
+    return 'visited';
   };
+  // When each part takes its phase: the input from admission, the outcome when the run returns, every other part once the dot first reaches it.
+  const litAt = (/** @type {any} */ n, /** @type {{ current: number[][], busy: number[][] }} */ o) =>
+    T.input.includes(n.part) || T.fields.includes(n.part) || T.waits.includes(n.part) ? 0 : T.returns.includes(n.part) ? length : Math.min(...o.current.map((c) => c[0]), ...o.busy.map((b) => b[0]));
   const byId = new Map(d.nodes.map((/** @type {any} */ n) => [n.id, n]));
   const timeOf = (/** @type {number} */ x) => Math.round(Math.min(1, (x / length) * moving) * 1e4) / 1e4;
-  return [...of.entries()].map(([id, o]) => {
-    const n = byId.get(id), phase = phaseOf(n), first = Math.min(...o.current.map((c) => c[0]), ...o.busy.map((b) => b[0]));
-    const cuts = [...new Set([0, ...o.current.flat(), ...o.busy.flat(), length].map(timeOf))].sort((a, b) => a - b);
+  return [...of.entries()].filter(([id, o]) => o.current.length || o.busy.length || phaseOf(byId.get(id))).map(([id, o]) => {
+    const n = byId.get(id), phase = phaseOf(n) ?? 'idle', lit = litAt(n, o);
+    const cuts = [...new Set([0, lit, ...o.current.flat(), ...o.busy.flat(), length].map(timeOf))].sort((a, b) => a - b);
     /** @type {{ t: number, state: string }[]} */
     const run = [];
     for (let k = 0; k < cuts.length; k++) {
       const mid = k < cuts.length - 1 ? (cuts[k] + cuts[k + 1]) / 2 : 1, x = (mid / moving) * length;
-      const state = mid > moving ? phase : o.current.some(([a, b]) => x >= a && x <= b) ? 'current' : o.busy.some(([a, b]) => x >= a && x < b) ? 'busy' : x < first ? 'idle' : phase;
+      const state = mid > moving ? phase : o.current.some(([a, b]) => x >= a && x <= b) ? 'current' : o.busy.some(([a, b]) => x >= a && x < b) ? 'busy' : x < lit ? 'idle' : phase;
       if (run[run.length - 1]?.state !== state) run.push({ t: cuts[k], state });
     }
     return { hit: n.hit, values: run.map((r) => (r.state === 'idle' ? 'cm-lt' : `cm-lt cm-lt-${r.state}`)).join(';'), keyTimes: run.map((r) => r.t).join(';') };
@@ -383,7 +392,7 @@ function blueprint(cap, runs) {
   fields.forEach((/** @type {any} */ f, /** @type {number} */ i) => {
     const y = listTop + i * pillStep, x = gx + 30, w = gw - 60;
     A.node({
-      id: `field-${i + 1}`, label: f.name, cls: `${A.tone('given')}${f.required ? ' cm-s-required' : ''}`, box: [x, y, w, G.pill.height], at: 'field', n: i + 1,
+      id: `field-${i + 1}`, part: 'field', label: f.name, cls: `${A.tone('given')}${f.required ? ' cm-s-required' : ''}`, box: [x, y, w, G.pill.height], at: 'field', n: i + 1,
       shapes: [A.rect([x, y, w, G.pill.height], 'cm-s cm-s-pill', G.pill.height / 2), A.circle(x + 20, y + G.pill.height / 2, 6, f.required ? 'cm-s cm-s-dot' : 'cm-s cm-s-ring')],
       glyphs: [A.g(f.type, x + w - 34, y + 11, 24, 'cm-g-quiet')],
       words: [A.t(x + 36, y + 30, fit(f.name, w - 80, T.name), T.name, 'cm-w-name')],
@@ -490,7 +499,7 @@ function blueprint(cap, runs) {
     const y = listTop + i * pillStep, x = tx + 30, w = gw - 60, kind = v ? (v.classification === 'success' ? 'success' : 'failure') : 'unmatched';
     const ended = !v && run?.state === 'failed';
     A.node({
-      id: `outcome-${i + 1}`, label: v?.id ?? W.unmatched, cls: `${A.tone(kind)}${reached(v ?? {}) || ended ? ' cm-s-reached' : ''}`, box: [x, y, w, G.pill.height], at: 'outcome', n: i + 1,
+      id: `outcome-${i + 1}`, part: 'outcome', reached: reached(v ?? {}) || ended, end: kind, label: v?.id ?? W.unmatched, cls: `${A.tone(kind)}${reached(v ?? {}) || ended ? ' cm-s-reached' : ''}`, box: [x, y, w, G.pill.height], at: 'outcome', n: i + 1,
       shapes: [A.rect([x, y, w, G.pill.height], `cm-s cm-s-pill${v ? '' : ' cm-s-dashed'}`, G.pill.height / 2)],
       glyphs: [A.g(kind, x + 12, y + 11, 24, A.tone(kind))],
       words: [A.t(x + 44, y + 30, fit(v?.id ?? W.unmatched, w - 56, v ? T.name : T.small), v ? T.name : T.small, v ? 'cm-w-name' : 'cm-w-small')],
@@ -608,7 +617,7 @@ function wideView(cap, runs) {
   fields.forEach((/** @type {any} */ f, /** @type {number} */ i) => {
     const y = listTop + i * pillStep, x = gx + 30, w = gw - 60;
     A.node({
-      id: `field-${i + 1}`, label: f.name, cls: `${A.tone('given')}${f.required ? ' cm-s-required' : ''}`, box: [x, y, w, G.pill.height], at: 'field', n: i + 1,
+      id: `field-${i + 1}`, part: 'field', label: f.name, cls: `${A.tone('given')}${f.required ? ' cm-s-required' : ''}`, box: [x, y, w, G.pill.height], at: 'field', n: i + 1,
       shapes: [A.rect([x, y, w, G.pill.height], 'cm-s cm-s-pill', G.pill.height / 2), A.circle(x + 20, y + G.pill.height / 2, 6, f.required ? 'cm-s cm-s-dot' : 'cm-s cm-s-ring')],
       glyphs: [A.g(f.type, x + w - 34, y + 11, 24, 'cm-g-quiet')],
       words: [A.t(x + 36, y + 30, fit(f.name, w - 80, T.name), T.name, 'cm-w-name')],
@@ -725,7 +734,7 @@ function wideView(cap, runs) {
     const y = listTop + i * varStep, x = tx + 24, w = gw - 48, h = G.variant.height, kind = v ? (v.classification === 'success' ? 'success' : 'failure') : 'unmatched';
     const ended = !v && run?.state === 'failed';
     A.node({
-      id: `outcome-${i + 1}`, label: v?.id ?? W.unmatched, cls: `${A.tone(kind)}${reached(v ?? {}) || ended ? ' cm-s-reached' : ''}`, box: [x, y, w, h], at: 'outcome', n: i + 1,
+      id: `outcome-${i + 1}`, part: 'outcome', reached: reached(v ?? {}) || ended, end: kind, label: v?.id ?? W.unmatched, cls: `${A.tone(kind)}${reached(v ?? {}) || ended ? ' cm-s-reached' : ''}`, box: [x, y, w, h], at: 'outcome', n: i + 1,
       shapes: [A.rect([x, y, w, h], `cm-s cm-s-terminal${v ? '' : ' cm-s-dashed'}`, 12)],
       glyphs: [A.g(kind, x + 14, y + h / 2 - 12, 24, A.tone(kind))],
       words: [A.t(x + 48, y + h / 2 + 6, fit(v?.id ?? W.unmatched, w - 60, v ? T.name : T.small), v ? T.name : T.small, v ? 'cm-w-name' : 'cm-w-small')],
@@ -827,7 +836,7 @@ function nodeView(cap, runs, consoles) {
     const by = ny + G.node.head + 14 + i * (G.node.box + G.node.gap), bx = nx + 34, bw = nw - 68, tile = G.node.tile;
     const lines = wrap(String(value ?? '—'), bw - tile - 70, T.name, 2);
     A.node({
-      id: `box-${tone}`, ...(at === 'event' ? { part: 'event' } : {}), label: String(value ?? kicker), cls: A.tone(/** @type {string} */ (tone)), box: [bx, by, bw, G.node.box], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
+      id: `box-${tone}`, part: /** @type {string} */ ({ given: 'given', event: 'event', outcome: 'then' }[/** @type {string} */ (at)]), label: String(value ?? kicker), cls: A.tone(/** @type {string} */ (tone)), box: [bx, by, bw, G.node.box], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
       ...(at === 'outcome' ? { lights: cap.then.variants.map((/** @type {any} */ _v, /** @type {number} */ j) => keyOf('outcome', j + 1)).slice(1) } : at === 'given' ? { lights: cap.given.fields.map((/** @type {any} */ _f, /** @type {number} */ j) => keyOf('field', j + 1)) } : {}),
       shapes: [A.rect([bx, by, bw, G.node.box], 'cm-s cm-s-plate', 14), A.rect([bx + 18, by + (G.node.box - tile) / 2, tile, tile], 'cm-s cm-s-tile', 12),
         ...(at === 'event' && F.event ? [A.badge(bx + bw - 4, by + 4, F.event.tone).shape] : [])],
@@ -898,7 +907,7 @@ function nodeView(cap, runs, consoles) {
     A.wire(`M${sx} ${r1(ty - tr - 40)}H${r1(cx)}V${r1(ty - tr)}`, `cm-w-arrow ${A.tone(kind)}${v ? '' : ' cm-dashed'}`, 'outcomes', `outcome-${i + 1}`);
     const label = v?.id ?? W.unmatched;
     A.node({
-      id: `outcome-${i + 1}`, part: 'outcome', reached: Boolean(reached || ended), label, cls: `${A.tone(kind)}${reached || ended ? ' cm-s-reached' : ''}`, box: [cx - tr, ty - tr, 2 * tr, 2 * tr], at: 'outcome', n: i + 1,
+      id: `outcome-${i + 1}`, part: 'outcome', reached: Boolean(reached || ended), end: kind, label, cls: `${A.tone(kind)}${reached || ended ? ' cm-s-reached' : ''}`, box: [cx - tr, ty - tr, 2 * tr, 2 * tr], at: 'outcome', n: i + 1,
       shapes: [A.circle(cx, ty, tr, `cm-s cm-s-terminal${v ? '' : ' cm-s-dashed'}`)], glyphs: [A.g(kind, cx - 16, ty - 44, 32, A.tone(kind))],
       words: wrap(label, 2 * tr - 24, v ? T.small : T.tiny, 2).map((l, j) => A.t(cx, ty + 12 + j * 20, l, v ? T.small : T.tiny, 'cm-w-name cm-mid')),
       pop: [label, v ? fill(W['pop-variant'], { class: W[`class-${v.classification ?? 'failure'}`] }) : W['legend-failure-about'], ended ? fill(W['ended-unmatched'], { id: run.short, code: run.failure?.code }) : reached ? fill(W.reached, { id: run.short }) : W.unreached],
@@ -948,7 +957,7 @@ function language(cap, runs) {
   [['input', 'I', W.input, cap.given.contract, 'given', undefined], ['event', 'E', W.event, cap.scenario.event?.id, 'event', undefined], ['outcome', 'O', W.outcome, cap.then.contract, 'outcome', 1]].forEach(([tone, letter, kicker, value, at, n], i) => {
     const y = rowsTop + i * (J.row + 6);
     A.node({
-      id: `row-${tone}`, ...(at === 'event' ? { part: 'event' } : {}), label: String(value ?? kicker), cls: A.tone(/** @type {string} */ (tone)), box: [rx0, y, rw, J.row], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
+      id: `row-${tone}`, part: /** @type {string} */ ({ given: 'given', event: 'event', outcome: 'then' }[/** @type {string} */ (at)]), label: String(value ?? kicker), cls: A.tone(/** @type {string} */ (tone)), box: [rx0, y, rw, J.row], at: /** @type {string} */ (at), n: /** @type {number | undefined} */ (n),
       shapes: [A.rect([rx0, y, rw, J.row], 'cm-s cm-s-plate', 8), A.rect([rx0 + 8, y + 8, J.row - 16, J.row - 16], 'cm-s cm-s-tile', 6), ...(at === 'event' && F.event ? [A.badge(rx0 + rw - 4, y + 4, F.event.tone).shape] : [])],
       glyphs: at === 'event' && F.event ? [A.badge(rx0 + rw - 4, y + 4, F.event.tone).glyph] : [],
       words: [A.t(rx0 + J.row / 2, y + J.row / 2 + 10, /** @type {string} */ (letter), 28, 'cm-w-letter cm-mid'), A.t(rx0 + J.row + 6, y + 22, /** @type {string} */ (kicker), T.tiny, `cm-w-kicker ${A.tone(/** @type {string} */ (tone))}`),
@@ -988,7 +997,7 @@ function language(cap, runs) {
   A.word(Rr + 20, Math.min(J.y, Su.y - Su.r) - 16, W.authorized, T.tiny, `cm-w-kicker ${A.tone('flow')}`);
   if (success) {
     A.node({
-      id: 'success', part: 'outcome', reached, label: success.id, cls: `${A.tone('success')}${reached ? ' cm-s-reached' : ''}`, box: [Su.x - Su.r, Su.y - Su.r, 2 * Su.r, 2 * Su.r], at: 'outcome', n: si + 1,
+      id: 'success', part: 'outcome', reached, end: 'success', label: success.id, cls: `${A.tone('success')}${reached ? ' cm-s-reached' : ''}`, box: [Su.x - Su.r, Su.y - Su.r, 2 * Su.r, 2 * Su.r], at: 'outcome', n: si + 1,
       shapes: [A.circle(Su.x, Su.y, Su.r, 'cm-s cm-s-terminal'), A.rect([Su.x - 78, Su.y + 34, 156, 36], 'cm-s cm-s-pill', 8)],
       glyphs: [A.g('success', Su.x - 18, Su.y - Su.r + 28, 36, A.tone('success')), A.g('success', Su.x - 68, Su.y + 41, 22, A.tone('success'))],
       words: [A.t(Su.x, Su.y - 50, fit(cap.id, 2 * Su.r - 40, T.tiny), T.tiny, 'cm-w-tiny cm-mid'), A.t(Su.x, Su.y + 6, fit(success.id, 2 * Su.r - 30, T.big), T.big, 'cm-w-big cm-mid'), A.t(Su.x + 10, Su.y + 58, W.terminal, T.tiny, 'cm-w-kicker cm-mid'),
@@ -1018,7 +1027,7 @@ function language(cap, runs) {
     const cx = Fa.first + i * Fa.step, kind = v ? 'failure' : 'unmatched', label = v?.id ?? W.unmatched, ended = !v && run?.state === 'failed';
     A.wire(`M${cx} ${Fa.bus}V${Fa.y - Fa.r - 6}`, `cm-w-arrow cm-dashed ${A.tone(kind)}`, 'rejection', `failure-${n}`);
     A.node({
-      id: `failure-${n}`, part: 'outcome', reached: ended, label, cls: `${A.tone(kind)}${ended ? ' cm-s-reached' : ''}`, box: [cx - Fa.r, Fa.y - Fa.r, 2 * Fa.r, 2 * Fa.r], at: 'outcome', n,
+      id: `failure-${n}`, part: 'outcome', reached: ended, end: kind, label, cls: `${A.tone(kind)}${ended ? ' cm-s-reached' : ''}`, box: [cx - Fa.r, Fa.y - Fa.r, 2 * Fa.r, 2 * Fa.r], at: 'outcome', n,
       shapes: [A.circle(cx, Fa.y, Fa.r, `cm-s cm-s-terminal${v ? '' : ' cm-s-dashed'}`)], glyphs: [A.g(kind, cx - 16, Fa.y - Fa.r + 18, 32, A.tone(kind))],
       words: wrap(label, 2 * Fa.r - 24, v ? T.small : T.tiny, 3).map((l, j) => A.t(cx, Fa.y + 10 + j * 20, l, v ? T.small : T.tiny, `${v ? 'cm-w-name' : 'cm-w-small'} cm-mid`)),
       pop: [label, v ? fill(W['pop-variant'], { class: W['class-failure'] }) : W['legend-failure-about'], ended ? fill(W['ended-unmatched'], { id: run.short, code: run.failure?.code }) : W.unreached],

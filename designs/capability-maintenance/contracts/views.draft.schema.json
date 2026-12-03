@@ -586,7 +586,8 @@
     "junction",
     "support",
     "rejection",
-    "event"
+    "event",
+    "field"
    ],
    "description": "A kind of part the dot's route visits or that waits on the run (the scenario's own event); a drawing's node or anchor says which kind it is (contracts/circuit.draft.schema.json)."
   },
@@ -633,7 +634,9 @@
     "sample",
     "own",
     "input",
-    "waits"
+    "fields",
+    "waits",
+    "returns"
    ],
    "description": "The route the last run's dot takes through the view, as the parts it visits: entering; on each step of the run, out to what the step calls and back; on to the next step; at the step that failed; and leaving when the run completed or ending when it failed. Each hop goes along the wire the drawing declares between the two parts; each part is lit as the dot passes it (current, busy, then what it did); scripts/circuit.mjs refuses a route that asks for a part the drawing lacks or a hop no wire draws.",
    "properties": {
@@ -702,7 +705,15 @@
       "$ref": "#/$defs/part"
      },
      "uniqueItems": true,
-     "description": "The parts that are the run's input: once passed, each shows the input observed."
+     "description": "The parts that are the run's input: lit from admission as the input observed, as the platform lights its boundary's input."
+    },
+    "fields": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts that are the input's fields: lit from admission, each as present where the run published its input's shape and as the input's context where it did not."
     },
     "waits": {
      "type": "array",
@@ -711,6 +722,14 @@
      },
      "uniqueItems": true,
      "description": "The parts that wait on the whole run, as the platform holds the scenario's own event: busy from the dot's start until the outcome returns, then done or failed as the run ended."
+    },
+    "returns": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts the run returns through: lit once the run returns, the outcome contract and of the outcomes only the one reached, done where it completed, failed at a declared failure, a defect where no declared variant matches."
     }
    }
   }

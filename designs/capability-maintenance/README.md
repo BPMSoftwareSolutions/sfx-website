@@ -61,14 +61,15 @@ Each part lights as the dot passes, by the platform's live circuit's rules (sfx-
 
 - **Current:** the innermost part under the dot (white outline and glow). On a wire, nothing is current.
 - **Busy:** a part waiting on what it called (dashed blue). That is a step while its provider answers, the call box between, and the scenario's own event from the start until the outcome returns.
-- **What it did, once passed:**
-  - green for a step that completed, red for one that failed;
-  - violet for a call box or provider it went through;
-  - gold for the input.
+- **What it did, once passed:** green for a step that completed, red for one that failed; violet for a call box or provider it went through.
+- **The boundary**, whether the dot crosses it or not:
+  - **Input:** the Given contract (the node's Input row) lights gold from the run's admission.
+  - **Fields:** each field lights dashed gold. The platform marks a field this way when the run didn't publish its input's shape, and none of the runs here publish it.
+  - **Outcome:** when the run returns, Then and the end it reached light: green for a completed run, red at a declared failure. Where what came back matches no declared variant, they light amber, the platform's defect (v12).
 - **Kept lit:** a passed part stays lit, and the route behind the dot stays lit along its own wires. You can see at a glance which way the run went.
 - **The end:** the run's end holds for a moment before the replay starts again.
 
-None of this is drawn by hand. Each view's `trace` names its parts whose completion is their own (`own`), its input (`input`), what waits on the whole run (`waits`), the hold and the sampling step. `lightsOf` in [scripts/circuit.mjs](scripts/circuit.mjs) works each part's states out of the drawing's geometry and the run, as one class at a time on the dot's own clock. It also reads busy from the route's own steps, never by guessing from the picture. The owner, 2026-12-03: “let's take a look at sfx-platform, and how the live circuit lights up each component as data passes through. Are you telling me that you don't see that or that it's not obvious in the code?” And: “you don't see that components remain lit to give the user that's observing indication that the path for a specific component has been passed?”
+None of this is drawn by hand. Each view's `trace` names its parts whose completion is their own (`own`), its input (`input`) and fields (`fields`), what waits on the whole run (`waits`), what the run returns through (`returns`), the hold and the sampling step. Only a part on the route is ever under the dot. `lightsOf` in [scripts/circuit.mjs](scripts/circuit.mjs) works each part's states out of the drawing's geometry and the run, as one class at a time on the dot's own clock. It also reads busy from the route's own steps, never by guessing from the picture. The owner, 2026-12-03: “let's take a look at sfx-platform, and how the live circuit lights up each component as data passes through. Are you telling me that you don't see that or that it's not obvious in the code?” And: “you don't see that components remain lit to give the user that's observing indication that the path for a specific component has been passed?” And: “the given/input and then/output components get lit accordingly as well, right?”
 
 ## The levels
 
@@ -114,7 +115,7 @@ The design adds 11 block types in [data/blocks](data/blocks), each a `cm-` part 
 
 - **Capture:** one read-only batch for the whole catalogue, plus one batch per capability. In the build, the same reads run when a page is opened, under the same contracts. Opening a page starts no estate run.
 - **Stored:** the catalogue is 149 KB for 866 rows (about 170 bytes a row). A capability is 27 KB for the 18-operation report and 16 KB for v12, growing with its operations and versions. The runs, by contrast, name their evidence and never copy it.
-- **Laid out:** a circuit document is 367 KB for the 18-operation report and 218 KB for v12, four views each, with every level's tiles. Most of it is the popups' words; the lights are about 9 KB a view. It grows with the operations, since every view draws each one. It is computed from the capability document, so the build can lay it out when the page is asked for and keep nothing.
+- **Laid out:** a circuit document is 369 KB for the 18-operation report and 220 KB for v12, four views each, with every level's tiles. Most of it is the popups' words; the lights are about 9 KB a view. It grows with the operations, since every view draws each one. It is computed from the capability document, so the build can lay it out when the page is asked for and keep nothing.
 - **A page:** the console is about 172 KB on the wide blueprint or in rows, 82 to 85 KB in the node or language view, 174 KB with an operation open, 178 KB on the change set and 181 KB on the estate's rules, the fullest level. Lighting the parts and the trail added about 18 KB to a wide page and 4 KB to a node page, and no script: the browser plays them. Only the view shown and the level open are on the page; the flow's figure is the infographic layer's own page in a frame, so it adds nothing to it. The catalogue is about 147 KB, and most of that is the 866 group members inside collapsed details. A queue page never holds more than 40 rows, whatever the size of its queue.
 
 ## What the workspace layer gained

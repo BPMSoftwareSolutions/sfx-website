@@ -377,6 +377,14 @@
     "reached": {
      "const": true,
      "description": "The last run ended here."
+    },
+    "end": {
+     "enum": [
+      "success",
+      "failure",
+      "unmatched"
+     ],
+     "description": "On an outcome, the end it stands for: a declared success, a declared failure, or the slot for a variant nobody declared (reached, a defect)."
     }
    }
   },
@@ -568,7 +576,7 @@
     },
     "lights": {
      "type": "array",
-     "description": "Each part the dot passes, lit on the dot's own clock as the platform's live circuit lights it: its shape, the class it takes at each moment (cm-lt, then current, busy, done, failed, input or visited) and when, as shares of the clock.",
+     "description": "Each part the dot passes, lit on the dot's own clock as the platform's live circuit lights it: its shape, the class it takes at each moment (cm-lt, then current, busy, done, failed, defect, input, context or visited) and when, as shares of the clock.",
      "items": {
       "type": "object",
       "additionalProperties": false,
@@ -584,7 +592,7 @@
        },
        "values": {
         "type": "string",
-        "pattern": "^cm-lt( cm-lt-(current|busy|done|failed|input|visited))?(;cm-lt( cm-lt-(current|busy|done|failed|input|visited))?)*$"
+        "pattern": "^cm-lt( cm-lt-(current|busy|done|failed|defect|input|context|visited))?(;cm-lt( cm-lt-(current|busy|done|failed|defect|input|context|visited))?)*$"
        },
        "keyTimes": {
         "type": "string",
@@ -942,7 +950,8 @@
     "junction",
     "support",
     "rejection",
-    "event"
+    "event",
+    "field"
    ],
    "description": "A kind of part on the dot's route, or one that waits on the run (data/circuit/views.json trace)."
   }

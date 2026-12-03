@@ -139,8 +139,15 @@
     "input": [
      "given"
     ],
+    "fields": [
+     "field"
+    ],
     "waits": [
      "event"
+    ],
+    "returns": [
+     "then",
+     "outcome"
     ]
    }
   },
@@ -249,8 +256,15 @@
     "input": [
      "given"
     ],
+    "fields": [
+     "field"
+    ],
     "waits": [
      "event"
+    ],
+    "returns": [
+     "then",
+     "outcome"
     ]
    }
   },
@@ -350,9 +364,16 @@
     "own": [
      "node"
     ],
-    "input": [],
+    "input": [
+     "given"
+    ],
+    "fields": [],
     "waits": [
      "event"
+    ],
+    "returns": [
+     "then",
+     "outcome"
     ]
    }
   },
@@ -474,10 +495,16 @@
      "junction"
     ],
     "input": [
-     "request"
+     "request",
+     "given"
     ],
+    "fields": [],
     "waits": [
      "event"
+    ],
+    "returns": [
+     "then",
+     "outcome"
     ]
    }
   }
