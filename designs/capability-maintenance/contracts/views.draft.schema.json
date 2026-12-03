@@ -1,0 +1,654 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/views.draft.json",
+ "title": "The scenario circuit's four views (designs/capability-maintenance, draft)",
+ "description": "How the console draws any capability's circuit, as data: each view's layout in the drawing's own units, the tone each kind of part takes in each view, the glyph each kind of thing wears, the arrowheads' tones, each component kind's name and glyph, which of the console's sections stand beneath which component, and every word the circuit says. scripts/circuit.mjs lays capabilities out from it; nothing in it names a capability.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "advance",
+  "page",
+  "order",
+  "views",
+  "tones",
+  "glyphs",
+  "words",
+  "markers",
+  "kinds",
+  "lens"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  },
+  "advance": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 1,
+   "description": "How wide a character stands, as a share of its size, for fitting words to their room."
+  },
+  "page": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 40,
+   "description": "How many operations a row of the blueprint holds."
+  },
+  "order": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "wide",
+     "blueprint",
+     "node",
+     "language"
+    ]
+   },
+   "minItems": 4,
+   "maxItems": 4,
+   "uniqueItems": true
+  },
+  "views": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "wide",
+    "blueprint",
+    "node",
+    "language"
+   ],
+   "properties": {
+    "wide": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "text",
+      "pop",
+      "trace"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     },
+     "description": "The blueprint laid wide: its width is what its pages need, each as wide as its operations or its providers, so the view declares none."
+    },
+    "blueprint": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "width",
+      "text",
+      "pop",
+      "trace"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     }
+    },
+    "node": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "width",
+      "text",
+      "pop",
+      "trace"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     }
+    },
+    "language": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "width",
+      "text",
+      "pop",
+      "trace"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "tones": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "wide",
+    "blueprint",
+    "node",
+    "language"
+   ],
+   "properties": {
+    "wide": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    },
+    "blueprint": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    },
+    "node": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    },
+    "language": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    }
+   }
+  },
+  "glyphs": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "description": "Held to the app's glyphs by scripts/circuit.mjs, which refuses a name the sprite lacks."
+  },
+  "markers": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "blue",
+     "gold",
+     "green",
+     "violet",
+     "red",
+     "amber",
+     "cyan",
+     "white",
+     "muted"
+    ]
+   },
+   "uniqueItems": true
+  },
+  "kinds": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "glyph"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "glyph": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "lens": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[a-z]+-[0-9]+$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": {
+     "const": "on"
+    }
+   },
+   "description": "For a component (its at and n), the console's sections that stand beneath its head: its discovery, rules, lifecycle, words, contracts, flow, versions, runs or change set."
+  },
+  "words": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 600
+   }
+  }
+ },
+ "$defs": {
+  "part": {
+   "enum": [
+    "given",
+    "operation",
+    "call",
+    "provider",
+    "then",
+    "callers",
+    "node",
+    "outcomes",
+    "outcome",
+    "request",
+    "junction",
+    "support",
+    "rejection"
+   ],
+   "description": "A kind of part the dot's route visits; a drawing's node or anchor says which kind it is (contracts/circuit.draft.schema.json)."
+  },
+  "visit": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "part"
+   ],
+   "properties": {
+    "part": {
+     "$ref": "#/$defs/part"
+    },
+    "step": {
+     "const": "next",
+     "description": "The part of the next step, not the current one."
+    },
+    "reached": {
+     "const": true,
+     "description": "Only the part the last run ended at."
+    },
+    "into": {
+     "const": true,
+     "description": "The dot ends inside the part, at its middle, not at the wire's end."
+    },
+    "optional": {
+     "const": true,
+     "description": "Passed by where the drawing has none (a capability nothing calls)."
+    }
+   }
+  },
+  "route": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "speed",
+    "enter",
+    "step",
+    "next",
+    "fail",
+    "leave",
+    "end"
+   ],
+   "description": "The route the last run's dot takes through the view, as the parts it visits: entering; on each step of the run, out to what the step calls and back; on to the next step; at the step that failed; and leaving when the run completed or ending when it failed. Each hop goes along the wire the drawing declares between the two parts; scripts/circuit.mjs refuses a route that asks for a part the drawing lacks or a hop no wire draws.",
+   "properties": {
+    "speed": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "How fast the dot moves, in the drawing's units a second."
+    },
+    "enter": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "step": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "next": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "fail": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "leave": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "end": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    }
+   }
+  }
+ }
+}

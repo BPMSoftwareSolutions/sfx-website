@@ -39,8 +39,8 @@ const ig = {
   serve: await import(pathToFileURL(path.join(IG, 'serve.mjs')).href),
 };
 const HTML = 'text/html; charset=utf-8', TEXT = 'text/plain; charset=utf-8', CSS = 'text/css; charset=utf-8', JS = 'text/javascript; charset=utf-8';
-/** The members of an address that are the page's own, not the situation's. */
-const OWN = new Set(['theme', 'embed', 'flows', 'trace', 't', 'play', 'view', 'layout', 'step', 'tour', 'expand']);
+/** The members of an address that are the page's own, not the situation's: the names the workspace contract keeps from inputs. */
+const OWN = new Set(JSON.parse(fs.readFileSync(path.join(DESIGN, 'contracts/workspace.draft.schema.json'), 'utf8')).properties.inputs.propertyNames.allOf[1].not.enum);
 
 /** @param {http.ServerResponse} res @param {number} status @param {string} type @param {string | Buffer} body @param {Record<string, string>} [more] */
 const send = (res, status, type, body, more = {}) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', ...more }); res.end(body); };

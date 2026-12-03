@@ -109,6 +109,13 @@ export function loadLayer(root = DESIGN) {
       choices[id] = c;
     }
   }
+  // The documents a design keeps for its workspaces to read (layer documents): every JSON document in each folder held to the draft contract it names.
+  for (const d of /** @type {{ folder: string, contract: string }[]} */ (layer.documents ?? [])) {
+    if (!fs.existsSync(path.join(ROOT, d.folder))) { found.push(`data/layer.json documents: there is no folder ${d.folder}`); continue; }
+    if (!fs.existsSync(path.join(ROOT, d.contract))) { found.push(`data/layer.json documents: there is no contract ${d.contract}`); continue; }
+    const validate = new Ajv2020({ allErrors: true, strict: false }).compile(json(path.join(ROOT, d.contract)));
+    for (const [id, doc] of Object.entries(folder(path.join(ROOT, d.folder)))) if (!validate(doc)) found.push(...said(`${d.folder}/${id}.json`, validate.errors));
+  }
   const hooks = json(path.join(DESIGN, 'data/hooks.json'));
   if (!validators.hooks(hooks)) found.push(...said('data/hooks.json', validators.hooks.errors));
   const diagrams = new Set(fs.readdirSync(path.join(ROOT, layer.diagrams)).filter((n) => n.endsWith('.json')).map((n) => path.basename(n, '.json')));

@@ -1,0 +1,19 @@
+{
+ "$schema": "../../contracts/runs.draft.schema.json",
+ "capability": "generate-executive-financial-report-v12",
+ "runs": [
+  {
+   "id": "80fd3995",
+   "short": "80fd3995",
+   "state": "failed",
+   "how": "a declared invocation after its promotion, to compare its answer with run 321bffd5's",
+   "failure": {
+    "operation": "operation.1",
+    "code": "REQUEST_NAMED_INVOCATION_CAPABILITY_ID_MISSING:executionTarget",
+    "words": "The estate's generic-capability-invocation.v1 calls whatever capability the request names, never the capability its port names, and the request named none."
+   },
+   "source": "docs/composition-lifecycle.md"
+  }
+ ],
+ "selections": []
+}

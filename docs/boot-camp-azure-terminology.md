@@ -1,5 +1,7 @@
 # Microsoft Azure terminology for the SideFX boot camp
 
+> **SideFX's own platform is migrating fully from Azure to Google Cloud** (decided 2026-11-30, [the decision](gcp-integration/README.md#the-decision-sidefx-fully-migrates-from-azure-to-google-cloud)). The clouds in this boot camp are course material. Nothing here keeps a part of SideFX on Azure.
+
 **Microsoft documentation checked on 2026-11-12.** This companion maps the [SideFX Multi-Cloud Agentic Engineering Boot Camp](SideFX%20Multi-Cloud%20Agentic%20Engineering%20Boot%20Camp.md) to Microsoft product names, resource types, and engineering practices. Azure services listed as alternatives are options to qualify. The first comparison in the plan keeps the GCP-backed reporting provider and changes the orchestrator. SideFX owns flight admission, the promised outcome, and the evidence required to verify fulfillment.
 
 Use **Microsoft Agent Framework** for the Microsoft orchestration lab and the first comparison with OV3. Start with the .NET graph workflow for handoff and parallel specialists; Python is also supported. Use a **hosted agent in Foundry Agent Service** when the exercise needs a managed endpoint and runtime. [Agent Framework workflows](https://learn.microsoft.com/en-us/agent-framework/concepts/workflows/) · [Host Agent Framework agents in Foundry](https://learn.microsoft.com/en-us/azure/foundry/how-to/develop/framework-hosted-agents)

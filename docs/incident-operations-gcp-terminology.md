@@ -69,6 +69,8 @@ These are primarily Google SRE practices. Plan [§§3.2–3.6](incident-operatio
 
 ## Later provider verticals
 
+Cloud Storage is no longer a later vertical for SideFX itself: under the decision of 2026-11-30 it receives the website's documents and the desktop downloads from Azure. Its row below stays as vocabulary.
+
 Plan [§7.7](incident-operations-plan.md#77-what-google-cloud-provides), [LT1–LT3](incident-operations-plan.md#98-pg-and-lt-the-program-and-later). Each row describes a vocabulary the plan can use when that vertical joins.
 
 | Provider | Terms relevant to incident evidence | Google source |

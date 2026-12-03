@@ -1,0 +1,758 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "generate-executive-financial-report",
+ "read": {
+  "at": "2026-12-03T02:12:45.168Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "generate-executive-financial-report",
+ "siblings": [
+  "generate-executive-financial-report-v2",
+  "generate-executive-financial-report-v3",
+  "generate-executive-financial-report-v4",
+  "generate-executive-financial-report-v5",
+  "generate-executive-financial-report-v6",
+  "generate-executive-financial-report-v7",
+  "generate-executive-financial-report-v8",
+  "generate-executive-financial-report-v9",
+  "generate-executive-financial-report-v10",
+  "generate-executive-financial-report-v11",
+  "generate-executive-financial-report-v12",
+  "generate-executive-financial-report-v13",
+  "generate-executive-financial-report-v14",
+  "generate-executive-financial-report-v15",
+  "generate-executive-financial-report-v17"
+ ],
+ "name": "Generate executive financial report",
+ "emblem": "generate-executive-financial-report",
+ "catalogue": {
+  "tooling": true,
+  "inquiries": [
+   "Generate an executive financial report for this ticker.",
+   "Write a professional executive financial report on this company.",
+   "Prepare an executive financial performance assessment report for this stock."
+  ],
+  "debt": false,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:7d6d02f970216d424d28fb17abdd748d65505b61c2d0fc7f697534bdefb364f9",
+  "bytes": 2674
+ },
+ "document": "sha256:d175f47dce28d15ecfad476209a76f134c030e399daaa17e019e5509a701cad4",
+ "words": {
+  "actor": "caller",
+  "intent": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+  "outcome": "executive-financial-report.v1 GENERATED with the report address (artifact id, content digest), the report file authored through author-workspace-file into the request's workspace with its delivery receipt, and the model testimony; PARTIAL when the model gives no narrative; NOT_RETAINED when the report is not stored",
+  "experience": {
+   "id": "generate-executive-financial-report.v1",
+   "actor": "caller",
+   "promise": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/generate-executive-financial-report.feature",
+   "digest": "sha256:3bdea6fc61716d3dc02845b9cf1dbd03070c7f7705ccb2cd6d51f5a443bee53f",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "generate-executive-financial-report",
+  "namespace": "owner:sha256:3a8661d2b26d054a3fc2a35a5e038b6c42345c2a3e1f5e964a614809f53dce04",
+  "name": "Generate executive financial report",
+  "digest": "sha256:611a2d4814d334825183dacab63b412d3e9f8067091827943e6eb64cc07dfabf",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "a ticker"
+   },
+   {
+    "keyword": "When",
+    "text": "the position is analyzed from fetched evidence, the company is named, the governed model writes the commentary and the report is rendered and retained"
+   },
+   {
+    "keyword": "Then",
+    "text": "the executive financial report in markdown, retained as an owned artifact and delivered on the calling channel, with the model testimony"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "generate-executive-financial-report"
+   },
+   {
+    "kind": "event",
+    "value": "generate-executive-financial-report-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "generate-executive-financial-report.v1"
+   },
+   {
+    "kind": "input",
+    "value": "generate-executive-financial-report-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "executive-financial-report-request.v3"
+   },
+   {
+    "kind": "outcome",
+    "value": "generate-executive-financial-report-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "executive-financial-report.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "generate-executive-financial-report"
+   },
+   {
+    "kind": "scenario",
+    "value": "generate-executive-financial-report"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 4,
+  "event": {
+   "id": "generate-executive-financial-report-requested",
+   "responsibility": "the position is analyzed from fetched evidence, the company is named, the governed model writes the commentary and the report is rendered and retained",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "executive-financial-report-request.v3",
+  "output": "executive-financial-report.v1",
+  "cli": "executive-financial-report-request.v3"
+ },
+ "authority": {
+  "id": "generate-executive-financial-report.v1",
+  "version": 124456,
+  "digest": "sha256:9362c5070c90a3b54b517862042f959b33c5d30c18e5810dab8f2842817eb5ea",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "generate-executive-financial-report.prepare",
+    "name": "prepare",
+    "port": "generate-executive-financial-report-prepare-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:b08f4a9b240d5ee84fc1dc9f31306b83b8b5baad254cdca639b12cf896af4fbf",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "EXEC analysis.finance_executive_report_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 2,
+    "id": "generate-executive-financial-report.analyze",
+    "name": "analyze",
+    "port": "generate-executive-financial-report-dispatch-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:a2acc931a545a8286ddfd42d9e9539d21dd2d35c6a9089bcb08cceb9f8b8938a",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "generate-executive-financial-report.identify",
+    "name": "identify",
+    "port": "generate-executive-financial-report-identify-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:02ba04f0be0a09c053cbd33954b9fe3f40d622bfaa5d1e98ec60a2813d10a4b6",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "EXEC analysis.finance_executive_report_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'identify';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 4,
+    "id": "generate-executive-financial-report.scrape",
+    "name": "scrape",
+    "port": "generate-executive-financial-report-dispatch-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:a2acc931a545a8286ddfd42d9e9539d21dd2d35c6a9089bcb08cceb9f8b8938a",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 5,
+    "id": "generate-executive-financial-report.compose",
+    "name": "compose",
+    "port": "generate-executive-financial-report-compose-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:6cec9abc57200d90858bb6ec695032851f5abc5f5eb5353618550af3a2a3f1d6",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "EXEC analysis.finance_executive_report_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'compose';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 6,
+    "id": "generate-executive-financial-report.compose-model",
+    "name": "compose-model",
+    "port": "generate-executive-financial-report-compose-model-port",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": "ask-model",
+    "dispatch": null,
+    "emblem": "ask-model",
+    "digest": "sha256:caa14962fe6558c2788b29e272780dc0e8f2ed8d395db41f4e792bdf1320a737",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"ask-model\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"ask-model\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"value\": \"json\"\n      },\n      \"dispatchRequest\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"\"\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 7,
+    "id": "generate-executive-financial-report.model",
+    "name": "model",
+    "port": "generate-executive-financial-report-model-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:7512984c1974f33ecee71de84eebb6bc618f76183ff4f81596c800e89867538f",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 8,
+    "id": "generate-executive-financial-report.review",
+    "name": "review",
+    "port": "generate-executive-financial-report-review-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:f540be9c95345a15bbea251b17107a923fafd14f2a2656fe816e43f2f1f24c58",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "DECLARE @i nvarchar(max)=CASE WHEN JSON_VALUE(@input,N'$.result.carrierType')=N'governed-model-response-evidence.v1' THEN JSON_QUERY(@input,N'$.result') ELSE @input END; EXEC analysis.finance_executive_report_review @input=@i,@estate_model_pk=@estate_model_pk;",
+    "language": "sql"
+   },
+   {
+    "ordinal": 9,
+    "id": "generate-executive-financial-report.review-compose-model",
+    "name": "review-compose-model",
+    "port": "generate-executive-financial-report-compose-model-port",
+    "platform": "sda-authority-transformation-port.v1",
+    "kind": "transformation",
+    "provider": null,
+    "calls": "ask-model",
+    "dispatch": null,
+    "emblem": "ask-model",
+    "digest": "sha256:caa14962fe6558c2788b29e272780dc0e8f2ed8d395db41f4e792bdf1320a737",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "{\n  \"expression\": {\n    \"op\": \"object\",\n    \"fields\": {\n      \"executionTarget\": {\n        \"op\": \"literal\",\n        \"value\": \"ask-model\"\n      },\n      \"executionNamespace\": {\n        \"op\": \"literal\",\n        \"value\": \"sidefx:capabilities\"\n      },\n      \"executionScenario\": {\n        \"op\": \"literal\",\n        \"value\": \"ask-model\"\n      },\n      \"inputType\": {\n        \"op\": \"literal\",\n        \"value\": \"json\"\n      },\n      \"dispatchRequest\": {\n        \"op\": \"path\",\n        \"from\": \"input\",\n        \"path\": \"\"\n      }\n    }\n  }\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 10,
+    "id": "generate-executive-financial-report.review-model",
+    "name": "review-model",
+    "port": "generate-executive-financial-report-model-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:7512984c1974f33ecee71de84eebb6bc618f76183ff4f81596c800e89867538f",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 11,
+    "id": "generate-executive-financial-report.render",
+    "name": "render",
+    "port": "generate-executive-financial-report-render-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:0c086110428e8d449f41b79c62150bf628d2e879211b8e4b5726a102165aa63e",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "DECLARE @i nvarchar(max)=CASE WHEN JSON_VALUE(@input,N'$.result.carrierType')=N'governed-model-response-evidence.v1' THEN JSON_QUERY(@input,N'$.result') ELSE @input END; EXEC analysis.finance_executive_report_render @input=@i,@estate_model_pk=@estate_model_pk;",
+    "language": "sql"
+   },
+   {
+    "ordinal": 12,
+    "id": "generate-executive-financial-report.validate",
+    "name": "validate",
+    "port": "generate-executive-financial-report-validate-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:c233861c64558bc583bbd1a257cbbbbfcba51599ec5bef3199ab777dfb5869c6",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "EXEC analysis.finance_executive_report_validate @input=@input,@estate_model_pk=@estate_model_pk;",
+    "language": "sql"
+   },
+   {
+    "ordinal": 13,
+    "id": "generate-executive-financial-report.validate-rules",
+    "name": "validate-rules",
+    "port": "generate-executive-financial-report-validate-rules-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:25e05df7e899621b995ad7b199d258e2ae8cba6d520d062e4c43e514935defa2",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "EXEC analysis.finance_executive_report_validate_rules @input=@input,@estate_model_pk=@estate_model_pk;",
+    "language": "sql"
+   },
+   {
+    "ordinal": 14,
+    "id": "generate-executive-financial-report.finish",
+    "name": "finish",
+    "port": "generate-executive-financial-report-finish-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:1101ece57f82d8d04ba618cb3d206836e05822ee98b6a33d51b001534a61b072",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "EXEC analysis.finance_executive_report_finish @input=@input,@estate_model_pk=@estate_model_pk;",
+    "language": "sql"
+   },
+   {
+    "ordinal": 15,
+    "id": "generate-executive-financial-report.retain",
+    "name": "retain",
+    "port": "generate-executive-financial-report-dispatch-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:a2acc931a545a8286ddfd42d9e9539d21dd2d35c6a9089bcb08cceb9f8b8938a",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 16,
+    "id": "generate-executive-financial-report.deliver-prepare",
+    "name": "deliver-prepare",
+    "port": "generate-executive-financial-report-deliver-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:5feb31dfcca96b43d50df47c4ea280ef1fadddfe003b8deb0879d444eb8fdaa2",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "EXEC analysis.finance_executive_report_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'deliver';",
+    "language": "sql"
+   },
+   {
+    "ordinal": 17,
+    "id": "generate-executive-financial-report.deliver",
+    "name": "deliver",
+    "port": "generate-executive-financial-report-dispatch-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ScenarioKernel.NodePlatform",
+    "calls": null,
+    "dispatch": "executionTarget",
+    "emblem": "sk-node-platform",
+    "digest": "sha256:a2acc931a545a8286ddfd42d9e9539d21dd2d35c6a9089bcb08cceb9f8b8938a",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "{\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"requestPath\": \"dispatchRequest\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\",\n  \"providerId\": \"ScenarioKernel.NodePlatform\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 18,
+    "id": "generate-executive-financial-report.return",
+    "name": "return",
+    "port": "generate-executive-financial-report-return-port",
+    "platform": "sda-embodiment-plan-port.v1",
+    "kind": "statement",
+    "provider": "sda-declared-read-graph-provider.v1",
+    "calls": null,
+    "dispatch": null,
+    "emblem": "sda-declared-read-graph-provider-v1",
+    "digest": "sha256:4acc00033a266895f045f6424041518045148eaf8ccee9af3b6fc7afbb30faa2",
+    "namespace": "sidefx:capability:generate-executive-financial-report",
+    "config": "EXEC analysis.finance_executive_report_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'return';",
+    "language": "sql"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 4952553,
+   "n": 1,
+   "digest": "sha256:561888c7fab19b12bc167fcb88e2ca261f8e70637e11ac392431f926cdf475d7",
+   "current": false,
+   "scenario": 114037,
+   "authority": 124451,
+   "operations": 11,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952554,
+   "n": 2,
+   "digest": "sha256:d8cf92179d66cd3809217fa061cccdbc6f7efba60ca78f21b77e12ca464debd5",
+   "current": false,
+   "scenario": 114038,
+   "authority": 124452,
+   "operations": 13,
+   "added": [
+    "deliver-prepare",
+    "deliver"
+   ],
+   "removed": []
+  },
+  {
+   "pk": 4952555,
+   "n": 3,
+   "digest": "sha256:9a99645590c766470a6dc95e3bfc25b902bca57e501c48cdca57c705362a90cb",
+   "current": false,
+   "scenario": 114042,
+   "authority": 124455,
+   "operations": 16,
+   "added": [
+    "review",
+    "review-compose-model",
+    "review-model"
+   ],
+   "removed": []
+  },
+  {
+   "pk": 4952559,
+   "n": 4,
+   "digest": "sha256:6cbfd56f3dc597114b5abb0f2797c9643464467b9fec556c2325d39c7c5f85fc",
+   "current": false,
+   "scenario": 114042,
+   "authority": 124455,
+   "operations": 16,
+   "added": [],
+   "removed": []
+  },
+  {
+   "pk": 4952560,
+   "n": 5,
+   "digest": "sha256:d4a4cfdb4c6dfe510fda18708a185fc40a4fdebeb0393ea6484f045c927c3b66",
+   "current": false,
+   "scenario": 114043,
+   "authority": 124456,
+   "operations": 18,
+   "added": [
+    "validate",
+    "validate-rules"
+   ],
+   "removed": []
+  },
+  {
+   "pk": 4952561,
+   "n": 6,
+   "digest": "sha256:7d6d02f970216d424d28fb17abdd748d65505b61c2d0fc7f697534bdefb364f9",
+   "current": true,
+   "scenario": 114043,
+   "authority": 124456,
+   "operations": 18,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "generate-executive-financial-report",
+  "digest": "sha256:455f2fa45b129a0993492d352796293d897b9b7695f44c1b3420c95fc1e278fd",
+  "newest": false,
+  "newest-digest": "sha256:7d6d02f970216d424d28fb17abdd748d65505b61c2d0fc7f697534bdefb364f9"
+ },
+ "providers": [
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "name": "Declared Read Graph Provider (query runner)",
+   "role": "platform",
+   "operations": 10,
+   "emblem": "sda-declared-read-graph-provider-v1",
+   "declared": true
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform",
+   "name": "ScenarioKernel.NodePlatform",
+   "role": "platform",
+   "operations": 6,
+   "emblem": "sk-node-platform",
+   "declared": true
+  },
+  {
+   "id": "ask-model",
+   "name": "Ask Model (capability provider)",
+   "role": "capability",
+   "operations": 2,
+   "emblem": "ask-model",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "executive-financial-report-request.v3",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "scenarioCount",
+    "type": "integer",
+    "required": false
+   },
+   {
+    "name": "ownerPrincipalId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "workspaceId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "rulesDigest",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "trial",
+    "type": "boolean",
+    "required": false
+   }
+  ]
+ },
+ "then": {
+  "contract": "executive-financial-report.v1",
+  "variants": [
+   {
+    "id": "GENERATED",
+    "terminal": true,
+    "classification": "success"
+   },
+   {
+    "id": "PARTIAL",
+    "terminal": true,
+    "classification": "failure"
+   },
+   {
+    "id": "NOT_RETAINED",
+    "terminal": true,
+    "classification": "failure"
+   }
+  ],
+  "statuses": [
+   "GENERATED",
+   "PARTIAL",
+   "NOT_RETAINED"
+  ]
+ },
+ "neighbours": {
+  "generate-executive-financial-report-v12": {
+   "input": "generate-executive-financial-report-v12-request.v1",
+   "event": "generate-executive-financial-report-v12-requested",
+   "output": "generate-executive-financial-report-v12-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v13": {
+   "input": "generate-executive-financial-report-v13-request.v1",
+   "event": "generate-executive-financial-report-v13-requested",
+   "output": "generate-executive-financial-report-v13-result.v1",
+   "emblem": null
+  },
+  "generate-executive-financial-report-v15": {
+   "input": "generate-executive-financial-report-v15-request.v1",
+   "event": "generate-executive-financial-report-v15-requested",
+   "output": "generate-executive-financial-report-v15-result.v1",
+   "emblem": null
+  },
+  "ask-model": {
+   "input": "model-ask-request.v1",
+   "event": "ask-model-requested",
+   "output": "model-ask-evidence.v1",
+   "emblem": "ask-model"
+  }
+ },
+ "calls": [
+  "ask-model"
+ ],
+ "dispatches": 6,
+ "dependents": [
+  {
+   "capability": "generate-executive-financial-report-v12",
+   "port": "generate-executive-financial-report-v12-c5-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v13",
+   "port": "generate-executive-financial-report-v13-c5-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c5-port"
+  },
+  {
+   "capability": "generate-executive-financial-report-v15",
+   "port": "generate-executive-financial-report-v15-c5-request-port"
+  }
+ ],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": false
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": true
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "offered",
+  "debt": "clear",
+  "inquiries": [
+   "filled",
+   "filled",
+   "filled"
+  ],
+  "words": "definition-only",
+  "label": "stale",
+  "silent": "none",
+  "skill": "none",
+  "filled": 5,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": true,
+  "inquiry-2": true,
+  "inquiry-3": true,
+  "debt": true,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": false
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 18,
+  "versions": 6,
+  "providers": 3,
+  "callers": 4,
+  "family": 15,
+  "unfilled": 6
+ },
+ "tabs": {
+  "capability-words": {
+   "count": 4,
+   "tone": "warn"
+  },
+  "capability-discovery": {
+   "count": 1,
+   "tone": "warn"
+  },
+  "capability-flow": {
+   "count": 18,
+   "tone": "quiet"
+  },
+  "capability-versions": {
+   "count": 6,
+   "tone": "danger"
+  },
+  "capability-rules": {
+   "count": 2,
+   "tone": "danger"
+  },
+  "capability-reach": {
+   "count": 4,
+   "tone": "quiet"
+  }
+ }
+}

@@ -1,5 +1,10 @@
 # GCP integration: how the MVP is realized
 
+> **Written before the decision of 2026-11-30.** SideFX fully migrates from Azure to Google Cloud: everything that
+> runs on Azure moves, and nothing stays ([the decision](README.md#the-decision-sidefx-fully-migrates-from-azure-to-google-cloud)). Where this document keeps a part of SideFX on
+> Azure, makes a move wait for a trigger, or treats Google Cloud as an addition or a learning investment, the
+> decision replaces it. The migration plan is [designs/gcp-cluster](../../designs/gcp-cluster/index.html).
+
 **Status:** proposal, 2026-11-11, written with the fifth revision of the
 [implementation plan](implementation-plan.md). Nothing in it is declared, provisioned or qualified
 yet. This repository's [README architecture rules](../../README.md#architecture-rules),

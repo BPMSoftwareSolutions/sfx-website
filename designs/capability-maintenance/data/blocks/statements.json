@@ -1,0 +1,76 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "statements",
+ "label": "Statements",
+ "meaning": "The statements a declaration runs, in order: each numbered, its glyph and name, what it does for this change set in a word and a tone (writes, unchanged, reads), what it writes, and whether the design adds it.",
+ "slots": {
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "id": "text",
+    "glyph": "value",
+    "writes": "text",
+    "effect": "value",
+    "word": "text",
+    "designed": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "ol",
+   "class": "cm-statements",
+   "children": [
+    {
+     "tag": "li",
+     "class": "cm-stmt cm-effect-{@s/effect}",
+     "children": [
+      {
+       "tag": "span",
+       "class": "cm-stmt-n",
+       "text": "@n"
+      },
+      {
+       "tag": "div",
+       "class": "cm-stmt-main",
+       "children": [
+        {
+         "tag": "span",
+         "class": "cm-stmt-title",
+         "children": [
+          {
+           "icon": "@s/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "code",
+           "text": "@s/id"
+          },
+          {
+           "tag": "span",
+           "class": "cm-badge cm-effect-badge",
+           "text": "@s/word"
+          },
+          {
+           "tag": "span",
+           "class": "cm-badge cm-tone-accent",
+           "text": "@s/designed",
+           "when": "@s/designed"
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "text": "@s/writes"
+        }
+       ]
+      }
+     ],
+     "each": "@items",
+     "as": "s"
+    }
+   ]
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 <!doctype html>
-<!-- PROTOTYPE ONLY (designs/gcp-cluster): a design never ships. The review page of the Azure-to-GCP transition, its first workload the executive financial report. -->
+<!-- PROTOTYPE ONLY (designs/gcp-cluster): a design never ships. The plan of SideFX's full migration from Azure to Google Cloud. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>SideFX from Azure to GCP: the executive financial report first</title>
+<title>SideFX moves from Azure to Google Cloud: the migration plan</title>
 <style>
   :root {
     --bg: #ffffff; --panel: #f6f7f9; --ink: #16181d; --muted: #5b6270; --line: #d9dde3; --accent: #1a73e8;
@@ -128,38 +128,50 @@
 <main>
 
 <header>
-  <h1>SideFX from Azure to GCP: the executive financial report first</h1>
-  <p class="sub">Migration research · 29 November 2026, reviewed the same day against each retained run's own events, the estate database's load and the kernel's source. Cluster sizing and the submission-to-delivery latency SLO are open pending measurements under load.</p>
+  <h1>SideFX moves from Azure to Google Cloud</h1>
+  <p class="sub">The migration plan · decided 30 November 2026. Everything SideFX runs on Azure moves to Google Cloud, and Azure is left with nothing of it. The evidence was read on 29 and 30 November: each retained run's own events, the estate database's load, the kernel's source and Azure's own inventory.</p>
 </header>
 
 <nav class="toc">
-  <a href="#review">What the review found</a>
+  <a href="#decision">The decision</a>
+  <a href="#review">What the evidence asks of the target</a>
   <a href="#goal">1. What we are doing</a>
   <a href="#language">2. One vocabulary</a>
   <a href="#today">3. How a report runs today</a>
   <a href="#inside">Inside one report</a>
   <a href="#concurrency">4. Where concurrency belongs</a>
   <a href="#staging-baseline">Staging baseline</a>
-  <a href="#future">5. The future state on GCP</a>
-  <a href="#on-gcp">Already on Google Cloud</a>
+  <a href="#future">5. The target on Google Cloud</a>
+  <a href="#on-gcp">What stands there today</a>
   <a href="#explore">6. What the control plane can do</a>
-  <a href="#transition">7. Azure to GCP, piece by piece</a>
-  <a href="#slos">8. SLOs from the evidence</a>
-  <a href="#open">9. The order of work, and what is open</a>
+  <a href="#transition">7. Every piece, and where it lands</a>
+  <a href="#slos">8. The bar, by layer</a>
+  <a href="#open">9. The order of the migration</a>
   <a href="#sources">Sources</a>
 </nav>
 
+<section id="decision">
+  <h2>The decision</h2>
+  <blockquote>“We need to fully migrate from Azure to GCP. There should be no confusion in this request, and no ambiguity moving forward. The documentation and analysis should not cause any confusion or lead to any ambiguity as well.”<cite>The owner, 2026-11-30</cite></blockquote>
+  <div class="grid3">
+    <div class="card"><b>Everything moves</b><span>All 37 resources on Azure are named in <a href="#transition">section 7</a>, each with the one place it lands, or the reason it is deleted.</span></div>
+    <div class="card"><b>Nothing stays</b><span>The migration is finished when Azure holds nothing of SideFX and those resources are deleted.</span></div>
+    <div class="card"><b>It is not conditional</b><span>No finding and no measurement reopens it. A finding changes how a piece moves or how it is sized.</span></div>
+  </div>
+  <p>This page says three kinds of thing and keeps them apart. <b>Decided:</b> where each piece lands and in what order (sections 5, 7 and 9). <b>Measured on Google Cloud:</b> the numbers that set sizes and objectives, each with the step that measures it and what it sets (section 9). <b>Evidence:</b> how SideFX runs on Azure today, read from Azure and from retained runs (sections 3, 4 and 7).</p>
+</section>
+
 <section id="review">
-  <h2>What the review found</h2>
-  <p>This plan was reviewed on 29 November against evidence it had not used yet: each step's own timing in five reports, the estate database's load while reports ran, what each delivered report says about itself, the kernel's source, and what already stands on Google Cloud. <b>A cluster will not, by itself, make reports concurrent or fast.</b> Most of what decides that can be fixed and measured before anything moves.</p>
+  <h2>What the evidence asks of the target</h2>
+  <p>The retained runs were read on 29 November: each step's own timing in five reports, the estate database's load while reports ran, what each delivered report says about itself, and the kernel's source. They set how the target is built and which fixes the report gets. The fixes do not wait for the migration and do not hold it. <b>None of them is a condition on moving.</b></p>
 
   <div class="finding">
-    <h4>1. The time is not where the plan's fork is</h4>
-    <p>The fork this plan proposed saves about one second of a 50-second report. A report spends about 21 s in two model calls when its reviewer is healthy, and today about 14 s in the kernel between steps, 9 s in the estate database handling four scraped pages and 4 to 6 s on eight fetches made one after another. <a href="#inside">Inside one report</a></p>
+    <h4>1. Where a report's time goes</h4>
+    <p>A report spends about 21 s in two model calls when its reviewer is healthy, and today about 14 s in the kernel between steps, 9 s in the estate database handling four scraped pages and 4 to 7 s on eight fetches made one after another. <a href="#inside">Inside one report</a></p>
   </div>
   <div class="finding">
     <h4>2. One report already loads the estate database</h4>
-    <p>With one report at a time, the database's busiest minute averaged 17% to 95% of its 100 DTU and peaked at 99%. A handful of reports at once would fill it, wherever the pods run. <a href="#database-ceiling">The database ceiling</a></p>
+    <p>With one report at a time, the database's busiest minute averaged 17% to 95% of its 100 DTU and peaked at 99%. On Google Cloud it lands on four times that capacity. <a href="#database-ceiling">The database ceiling</a></p>
   </div>
   <div class="finding">
     <h4>3. The reviewer failed in three of the last four reports</h4>
@@ -167,24 +179,25 @@
   </div>
   <div class="finding">
     <h4>4. Every report whose result is retained, all eight, was delivered with its analysis refused</h4>
-    <p>The statement pages return no statements, six inputs are missing and the DCF is empty: 12 to 16 failed validation checks in every report. A latency objective set on these reports would time a degraded one. <a href="#outcome">What each report delivered</a></p>
+    <p>The statement pages return no statements, six inputs are missing and the DCF is empty: 12 to 16 failed validation checks in every report. <a href="#outcome">What each report delivered</a></p>
   </div>
-  <div class="finding open">
-    <h4>5. More pods mean more reports at once only after two things are settled</h4>
-    <p>Each API host feeds one kernel process, and it keeps run records, idempotency keys and events in its own memory. A second replica needs a way back to the replica that holds a run, and a clean drain. <a href="#scale-out">What more than one worker needs</a></p>
+  <div class="finding">
+    <h4>5. Each API host feeds one kernel process</h4>
+    <p>It also keeps run records, idempotency keys and events in its own memory. So the report API lands as one worker, as it runs today, and the second worker follows once a run is kept where every worker reads it. <a href="#scale-out">What more than one worker needs</a></p>
   </div>
   <div class="finding go">
-    <h4>6. SideFX can already overlap declared branches, and a cluster already stands</h4>
-    <p>The kernel has run declared branches concurrently since 21 September, witnessed live on 16 October; this report's declaration does not use it. An Autopilot cluster has stood in us-east4 since 12 November, empty. <a href="#declared-concurrency">The mechanism</a> · <a href="#on-gcp">Already on Google Cloud</a></p>
+    <h4>6. SideFX can already overlap declared branches, and Google Cloud is already stood up</h4>
+    <p>The kernel has run declared branches concurrently since 21 September, witnessed live on 16 October; this report's declaration does not use it. An Autopilot cluster has stood in us-east4 since 12 November, empty: the migration lands in that project and region. <a href="#declared-concurrency">The mechanism</a> · <a href="#on-gcp">What stands there today</a></p>
   </div>
-  <p>The <a href="#order">order of work</a> follows from these: cut what one report costs, size the database, settle how a worker holds a run, then measure on the cluster.</p>
+  <p>Findings 1, 3 and 4 are the report's own fixes. Findings 2 and 5 size the target. Both have their place in <a href="#open">section 9</a>.</p>
 </section>
 
 <section id="goal">
   <h2>1. What we are doing</h2>
-  <p>SideFX moves from Azure to Google Cloud. The first workload to move is <code>generate-executive-financial-report</code>. It runs on a GKE cluster so that <b>work that can run in parallel actually runs concurrently</b>: many reports at once across pods and nodes, and the independent steps inside one report at the same time.</p>
-  <p>The two are decided in different places. How many reports run at once is capacity: kernel workers, and the estate database they all share. Which steps of one report overlap is the capability's own declaration, run inside one kernel.</p>
-  <blockquote>“We want to ultimately transition from Azure to GCP.”<br>“Most effective means ensuring that workloads that need to run in parallel actually run concurrently.”<br>“I think we need to review the evidence runs of previous reports that were generated to truly assess the SLOs we're trying to achieve.”<cite>The owner, 2026-11-29</cite></blockquote>
+  <p>SideFX fully migrates from Azure to Google Cloud. Six live workloads and their identities, two databases, two storage accounts, one registry, one vault, the code signing account, the pipelines' identities, the certificates and the monitoring all move. On Google Cloud they run on GKE and Cloud SQL in one region, so that <b>work that can run in parallel actually runs concurrently</b>: many reports at once across pods and nodes, and the independent steps inside one report at the same time.</p>
+  <p>The two kinds of concurrency are decided in different places. How many reports run at once is capacity: kernel workers, and the estate database they all share. Which steps of one report overlap is the capability's own declaration, run inside one kernel.</p>
+  <p><code>generate-executive-financial-report</code> is the workload this plan measures, on Azure today and on Google Cloud as each piece lands, because one report exercises the database, the kernel, the outside fetches and the model.</p>
+  <blockquote>“Most effective means ensuring that workloads that need to run in parallel actually run concurrently.”<br>“I think we need to review the evidence runs of previous reports that were generated to truly assess the SLOs we're trying to achieve.”<cite>The owner, 2026-11-29</cite></blockquote>
 </section>
 
 <section id="language">
@@ -195,14 +208,14 @@
   <table class="row-cards">
     <thead><tr><th>SideFX layer</th><th>What it owns</th><th>The Kubernetes counterpart</th><th>Today <span class="tag azure">Azure</span></th><th>Future <span class="tag gcp">GCP</span></th></tr></thead>
     <tbody>
-      <tr><td><b>Semantic control plane</b> (the estate)</td><td data-label="What it owns">What a capability means: declarations, contracts, authoring</td><td data-label="The Kubernetes counterpart">None. etcd keeps the cluster's desired <i>physical</i> state only, never a capability's meaning</td><td data-label="Today Azure">Azure SQL <code>sidefx</code> (Standard S3, 100 DTU, East US): more than 800 declarations, the estate's compiler and writer</td><td data-label="Future GCP">Cloud SQL for SQL Server, the one engine there that runs the estate's T-SQL as written <span class="tag open">size open</span></td></tr>
-      <tr><td><b>Admission</b></td><td data-label="What it owns">Who may start a run, with what input; idempotency</td><td data-label="The Kubernetes counterpart">kube-apiserver and its admission control, which admit <i>Pods</i>, never runs</td><td data-label="Today Azure">The website uses <code>POST /sfx/v1/runs</code>. The direct staging baseline used <code>POST /v1/runs</code> with an idempotency key.</td><td data-label="Future GCP"><code>sfx-api</code> on GKE or Cloud Run behind a Google load balancer <span class="tag open">open</span></td></tr>
+      <tr><td><b>Semantic control plane</b> (the estate)</td><td data-label="What it owns">What a capability means: declarations, contracts, authoring</td><td data-label="The Kubernetes counterpart">None. etcd keeps the cluster's desired <i>physical</i> state only, never a capability's meaning</td><td data-label="Today Azure">Azure SQL <code>sidefx</code> (Standard S3, 100 DTU, East US): more than 800 declarations, the estate's compiler and writer</td><td data-label="Future GCP">Cloud SQL for SQL Server 2025, the one engine there that runs the estate's T-SQL as written. It lands at 4 vCPU, four times today's capacity</td></tr>
+      <tr><td><b>Admission</b></td><td data-label="What it owns">Who may start a run, with what input; idempotency</td><td data-label="The Kubernetes counterpart">kube-apiserver and its admission control, which admit <i>Pods</i>, never runs</td><td data-label="Today Azure">The website uses <code>POST /sfx/v1/runs</code>. The direct staging baseline used <code>POST /v1/runs</code> with an idempotency key.</td><td data-label="Future GCP">The same operations, served from GKE behind one Gateway</td></tr>
       <tr><td><b>Orchestration and dispatch</b></td><td data-label="What it owns">The order of a capability's steps, and its calls to other capabilities</td><td data-label="The Kubernetes counterpart">Controllers keep the declared count of Pods; kube-scheduler picks a node for each Pod. Neither knows a scenario's steps</td><td data-label="Today Azure">Inside the kernel: the report's 18 operations in declared order, 6 of them dispatches to other capabilities. The kernel can also run a declared group of branches concurrently (<a href="#declared-concurrency">since 21 September</a>); this declaration is a plain sequence, so nothing overlaps</td><td data-label="Future GCP">The same. The kernel orders the steps and overlaps the branches a declaration marks concurrent, inside the one attempt. A called capability runs in the caller's kernel process and database session, not in another pod</td></tr>
       <tr><td><b>Scenario Kernel attempt</b></td><td data-label="What it owns">One capability invocation, executed atomically</td><td data-label="The Kubernetes counterpart">A Pod: containers run together on one node by the kubelet and the container runtime</td><td data-label="Today Azure">On staging, the API supervisor sends requests to a long-lived kernel child process. The paired reports shared PID 1949.</td><td data-label="Future GCP">Worker pods that host the kernel. One attempt stays inside one worker: SDA's “Keep the Scenario Kernel atomic” (“one in-process scenario attempt”). Its state lives in its one database session, so it cannot move to another pod part-way</td></tr>
-      <tr><td><b>Providers</b></td><td data-label="What it owns">The bounded mechanics a step calls</td><td data-label="The Kubernetes counterpart">Deployments and Services for long-running providers, Jobs for bounded work</td><td data-label="Today Azure">The report's steps are T-SQL procedures run <i>inside</i> the estate database (<code>analysis.finance_executive_report_*</code>); <code>scrape-web-page</code> (Yahoo chart); the model, <code>deepseek-flash</code> (external)</td><td data-label="Future GCP">Providers that are code, in the worker or in pods of their own. This report has one candidate: handling a fetched page (hash, encode, extract), which the estate database does today in SQL at about 9 s a report. Calls to the model, RapidAPI and Yahoo leave the cluster</td></tr>
-      <tr><td><b>Capacity</b></td><td data-label="What it owns">Where work physically runs</td><td data-label="The Kubernetes counterpart">A Node: a VM with <i>capacity</i> and <i>allocatable</i>. The scheduler places a Pod only where the sum of requests fits. Node pools group like nodes</td><td data-label="Today Azure">One App Service plan, P0v3 (1 vCPU, 4 GB), <b>one worker</b>, East US 2, shared by five apps: the production website, two staging sites, <code>sfx-api-test</code> and a lab API. The report-serving API is the production website’s staging slot on this same plan.</td><td data-label="Future GCP">An Autopilot cluster <a href="#on-gcp">already stands in us-east4</a>, empty. GKE adds a node for pods that do not fit, which takes 80 to 120 s, so a burst needs capacity held warm. Mode, layout and size stay open pending load measurements.</td></tr>
+      <tr><td><b>Providers</b></td><td data-label="What it owns">The bounded mechanics a step calls</td><td data-label="The Kubernetes counterpart">Deployments and Services for long-running providers, Jobs for bounded work</td><td data-label="Today Azure">The report's steps are T-SQL procedures run <i>inside</i> the estate database (<code>analysis.finance_executive_report_*</code>); <code>scrape-web-page</code> (Yahoo chart); the model, <code>deepseek-flash</code> (external)</td><td data-label="Future GCP">At landing, the same providers as today. Fix 3 (section 9) moves this report’s page handling (hash, encode, extract) out of SQL, where it costs about 9 s a report, into provider code that runs in the worker. Calls to the model, RapidAPI and Yahoo leave the cluster</td></tr>
+      <tr><td><b>Capacity</b></td><td data-label="What it owns">Where work physically runs</td><td data-label="The Kubernetes counterpart">A Node: a VM with <i>capacity</i> and <i>allocatable</i>. The scheduler places a Pod only where the sum of requests fits. Node pools group like nodes</td><td data-label="Today Azure">One App Service plan, P0v3 (1 vCPU, 4 GB), <b>one worker</b>, East US 2, shared by five apps: the production website, two staging sites, <code>sfx-api-test</code> and a lab API. The report-serving API is the production website’s staging slot on this same plan.</td><td data-label="Future GCP">An Autopilot cluster <a href="#on-gcp">already stands in us-east4</a>, empty. GKE adds a node for pods that do not fit, which takes 80 to 120 s, so capacity is held warm. The number of workers is set by the load test in section 9.</td></tr>
       <tr><td><b>Health</b></td><td data-label="What it owns">Whether a machine may receive work</td><td data-label="The Kubernetes counterpart">Node heartbeats: status updates and one Lease per node in <code>kube-node-lease</code>. The node controller marks an unreachable node <code>Ready=Unknown</code> and evicts its Pods after 5 minutes by default. Pod probes</td><td data-label="Today Azure">App Service Always On and <code>/healthz</code></td><td data-label="Future GCP">Kubelet heartbeats and probes for pods. SDA gives a provider deployment a condition of its own: “<code>Ready=True</code> means the physical provider is eligible to receive work … It does not mean any scenario obligation is satisfied.”</td></tr>
-      <tr><td><b>Scaling</b></td><td data-label="What it owns">How much capacity is running</td><td data-label="The Kubernetes counterpart">HorizontalPodAutoscaler and KEDA for Pods; the cluster autoscaler for nodes</td><td data-label="Today Azure">The staging slot shares the plan’s one worker. Its resident client queued the paired report requests.</td><td data-label="Future GCP">Workers scale on a work signal: runs in flight and the oldest waiting run. SDA: “not CPU alone”. These pods wait on I/O; the CPU that fills is the database's. Nodes scale on pending pods <span class="tag open">targets open</span></td></tr>
+      <tr><td><b>Scaling</b></td><td data-label="What it owns">How much capacity is running</td><td data-label="The Kubernetes counterpart">HorizontalPodAutoscaler and KEDA for Pods; the cluster autoscaler for nodes</td><td data-label="Today Azure">The staging slot shares the plan’s one worker. Its resident client queued the paired report requests.</td><td data-label="Future GCP">Workers scale on a work signal: runs in flight and the oldest waiting run. SDA: “not CPU alone”. These pods wait on I/O; the CPU that fills is the database's. Nodes scale on pending pods. The targets are set by the load test in section 9</td></tr>
       <tr><td><b>Evidence spine</b></td><td data-label="What it owns">The immutable record of what happened and why</td><td data-label="The Kubernetes counterpart">Events, logs and metrics are physical testimony only, never semantic closure</td><td data-label="Today Azure">Azure SQL <code>sfx-identity</code> (serverless, 0.5 to 1 vCore, pauses after 60 minutes idle, East US): <code>evidence.run</code>, <code>evidence.run_completion</code>, the run traces</td><td data-label="Future GCP">Moves with the databases. Kubernetes observations are added as physical evidence</td></tr>
     </tbody>
   </table>
@@ -321,7 +334,7 @@
     </tbody>
   </table>
   </div>
-  <p><b>What the clocks include.</b> For <code>321bffd5</code>, the invocation span was 48.32 s, the report’s own start to delivery was 47.63 s, and the whole run from admission to end was 63.09 s. The last row, <code>4c7a4a4b</code>, has only the report’s own clock. The proposed user-facing measurement starts at submission and includes any time spent waiting for admission or capacity.</p>
+  <p><b>What the clocks include.</b> For <code>321bffd5</code>, the invocation span was 48.32 s, the report’s own start to delivery was 47.63 s, and the whole run from admission to end was 63.09 s. The last row, <code>4c7a4a4b</code>, has only the report’s own clock. The plan’s report clock (section 8) starts at submission and includes any time spent waiting for admission or capacity.</p>
   <p class="small">Recompute the timing rows with <code>node designs/gcp-cluster/scripts/report-timings.mjs</code>.</p>
 
   <h3 id="inside">Inside one report: where the seconds go</h3>
@@ -430,16 +443,16 @@
   </details>
 
   <h3 id="scale-out">What more than one worker needs</h3>
-  <p>The queue above is one kernel process per API host, by the transport's own design: one request in on a pipe, one result out, in order. More reports at once therefore means more kernel processes: several in a host, or more hosts. The host and kernel source says what each choice meets. It was read in the SDA checkout of 12 October on this machine; the staging release pins a later commit, so each row is to be confirmed there.</p>
+  <p>The queue above is one kernel process per API host, by the transport's own design: one request in on a pipe, one result out, in order. More reports at once therefore means more kernel processes. On Google Cloud that is more worker pods, each one host and its one kernel. The host and kernel source says what each choice meets. It was read in the SDA checkout of 12 October on this machine; the staging release pins a later commit, and each row is confirmed against that commit before the second worker is added (section 9).</p>
   <table class="row-cards">
     <thead><tr><th>What</th><th>How it is today</th><th>What it needs before a second replica</th></tr></thead>
     <tbody>
-      <tr><td>Kernels per host</td><td data-label="How it is today">One resident kernel, requests queued first in, first out, with no limit on the wait. The other declared delivery starts a kernel process for each run: runs overlap, and each pays its start.</td><td data-label="What it needs before a second replica">A choice: several resident kernels in a host, a kernel for each run, or one kernel to a pod and more pods. None changes the kernel's protocol. Serving two requests inside one kernel process would.</td></tr>
-      <tr><td>Where a run lives</td><td data-label="How it is today">Run records, idempotency keys, events and output are held in the host process's memory, within bounds on events and runs kept. A restart loses them.</td><td data-label="What it needs before a second replica">A store the replicas share, or a route back to the replica that admitted a run. Without one, a read of a run, its events or its stream answers “not found” on every other replica.</td></tr>
+      <tr><td>Kernels per host</td><td data-label="How it is today">One resident kernel, requests queued first in, first out, with no limit on the wait. The other declared delivery starts a kernel process for each run: runs overlap, and each pays its start.</td><td data-label="What it needs before a second replica">One kernel to a pod, and more pods. That changes nothing in the kernel or its protocol. The other ways (several kernels in a host, a kernel for each run, two requests inside one kernel) each change the host or the kernel.</td></tr>
+      <tr><td>Where a run lives</td><td data-label="How it is today">Run records, idempotency keys, events and output are held in the host process's memory, within bounds on events and runs kept. A restart loses them.</td><td data-label="What it needs before a second replica">A store every replica reads. Without one, a read of a run, its events or its stream answers “not found” on every other replica.</td></tr>
       <tr><td>Idempotency</td><td data-label="How it is today">The key is looked up in that same memory.</td><td data-label="What it needs before a second replica">A retry that lands on another replica starts a second report. The key has to be kept where every replica reads it.</td></tr>
       <tr><td>Stopping a pod</td><td data-label="How it is today">On a stop signal the host ends its kernel and exits within a second. A run in flight is gone, with no final record.</td><td data-label="What it needs before a second replica">A drain: stop admitting, finish the run in hand, then exit. On GKE that is a termination grace period longer than the longest run; Autopilot allows up to 600 s.</td></tr>
       <tr><td>“Executing”</td><td data-label="How it is today">A queued run is marked started the moment it is queued, so its state cannot tell waiting from running.</td><td data-label="What it needs before a second replica">A time for “handed to a kernel”. Queue wait is then a number, and the scaling signal has something true to read.</td></tr>
-      <tr><td>The model-write lock</td><td data-label="How it is today">Every run holds the estate's <code>sidefx:model-write</code> lock in shared mode for its whole length, about 50 s. Reports do not block each other on it; a report's own retain takes it in update mode for a fraction of a second.</td><td data-label="What it needs before a second replica">A test with writers. Anything that takes the lock exclusively waits for every running report and gives up at its timeout (30 s in the kernel's own statements), so with reports always in flight a migration may never find its gap.</td></tr>
+      <tr><td>The model-write lock</td><td data-label="How it is today">Every run holds the estate's <code>sidefx:model-write</code> lock in shared mode for its whole length, about 50 s. Reports do not block each other on it; a report's own retain takes it in update mode for a fraction of a second.</td><td data-label="What it needs before a second replica">A test with writers. Anything that takes the lock exclusively waits for every running report and gives up at its timeout (30 s in the kernel's own statements), so with reports always in flight a schema change to the estate may never find its gap.</td></tr>
     </tbody>
   </table>
 
@@ -449,16 +462,17 @@
     <li><b>A handful of reports fills it.</b> On the quieter days one report's busiest minute averaged 17% to 32%; on 29 November, 42% to 79%. By those figures the database is full at three to six reports at once on a quiet day, and at one or two on a day like the 29th. Microsoft's rule of thumb puts 100 Standard DTU at about one vCore.</li>
     <li><b>A full database slows the report.</b> Run <code>4c7a4a4b</code> took 46 s to reach its analyst, against 22 to 27 s, in a minute when the database averaged 95%.</li>
     <li><b>Most of one report's SQL is page handling.</b> Of the 10 to 14 s of SQL steps in a report, 9 to 12 s is the four scraped pages, and the kernel's own reads of each called capability add 6.5 s more today (<a href="#inside">above</a>). Taking the pages out of SQL removes most of what a report costs the database, which raises the ceiling more than a larger tier does.</li>
-    <li><b>The same number sizes Cloud SQL.</b> A minute also holds whatever else ran in it, so these are a floor and a ceiling, not the report's exact cost. The exact cost of a report (CPU seconds, log written, workers) is in the database's own query statistics, which this machine cannot read today.</li>
+    <li><b>The same number sizes Cloud SQL.</b> A minute also holds whatever else ran in it, so these are a floor and a ceiling, not the report's exact cost. The exact cost of a report (CPU seconds, log written, workers) is read from Cloud SQL's own query statistics at step 4 (section 9).</li>
   </ul>
   <p class="small">Recompute with <code>node designs/gcp-cluster/scripts/database-load.mjs</code>. The evidence store, <code>sfx-identity</code>, stayed under 2% throughout and did not pause: something connects to it every five minutes.</p>
 
   <h3>Today the company lookup waits for the financial analysis</h3>
   <p>Step 2 fetches the financial analysis. Step 3 saves its answer in SQL session state, then builds the Yahoo request from the ticker alone. Step 4 runs that lookup. Step 5 reads the saved analysis and the lookup result to compose the analyst’s evidence.</p>
-  <p>The paired traces put both fetches after each report’s start. From nested invocation to returned outcome, financial analysis took 23.393 s for AVGO and 23.845 s for MSFT (cursors 12–1203 in each run). The subsequent company lookup took 1.263 s and 1.144 s respectively (cursors 1208–1363). These timings put the proposed fork inside the report, downstream of the queue that delayed MSFT.</p>
+  <p>The paired traces put both fetches after each report’s start. From nested invocation to returned outcome, financial analysis took 23.393 s for AVGO and 23.845 s for MSFT (cursors 12–1203 in each run). The subsequent company lookup took 1.263 s and 1.144 s respectively (cursors 1208–1363). These timings put this fork inside the report, downstream of the queue that delayed MSFT.</p>
   <p>So this fork is worth about 1.2 s of a report, the length of its shorter branch, and the lookup fetches the same Yahoo chart address the analysis fetched a few seconds earlier. The 23.4 s of the financial analysis is where the time is. <a href="#inside">Its steps are timed above</a>: seven fetches one after another, and the pages' handling in SQL.</p>
 
-  <h3 id="fork-join">The fork this plan proposed first</h3>
+  <h3 id="fork-join">The fork this plan drew first: not declared</h3>
+  <p>It is not declared. Fix 4 (<a href="#fixes">section 9</a>) declares the analysis’s seven fetches and drops this lookup, which fetches a chart the analysis already has.</p>
   <figure class="fork" aria-labelledby="fork-join">
     <div class="fork-body">
       <div class="flow-node flow-end"><strong>Prepare the AVGO report</strong><span>Start both fetches concurrently. Each carries the same run ID and report attempt ID.</span></div>
@@ -507,7 +521,7 @@
       <tr><td>Branches that only read or exchange</td><td data-label="What the kernel does with it">Overlaps their network waits. All of an attempt's SQL stays one statement at a time on its one session.</td><td data-label="What it does not do">Check that branches are safe to overlap: no step is marked “serial only”. The author keeps writes out of them.</td></tr>
     </tbody>
   </table>
-  <p class="small">Read in the kernel source (the SDA checkout of 12 October) and its design, <code>scenario-driven-architecture/docs/declaration-controlled-concurrency-design-2026-09-21.md</code>. The live witness is recorded in <code>sfx-embody/docs/request-sda-concurrent-dispatch-live-serialization.md</code>, closed 16 October. Confirm that the staging release's kernel has the feature before authoring against it.</p>
+  <p class="small">Read in the kernel source (the SDA checkout of 12 October) and its design, <code>scenario-driven-architecture/docs/declaration-controlled-concurrency-design-2026-09-21.md</code>. The live witness is recorded in <code>sfx-embody/docs/request-sda-concurrent-dispatch-live-serialization.md</code>, closed 16 October. That the deployed kernel carries the feature is the first thing fix 4 reads, before the declaration is authored.</p>
 
   <div class="finding open">
     <h4>What must stay in order</h4>
@@ -516,22 +530,22 @@
 
   <div class="finding">
     <h4>The ceilings pods do not lift</h4>
-    <p>Adding pods adds kernel capacity and nothing else. The estate database is the first ceiling: one report at a time already takes a sixth to most of it (<a href="#database-ceiling">above</a>). The second is the model provider's rate limit. The third is the data sources: every report makes two RapidAPI calls and six Yahoo requests, so ten reports at once are sixty Yahoo requests from one address within seconds. None has been measured under concurrency, and each has to be, before the move and after it.</p>
+    <p>Adding pods adds kernel capacity and nothing else. The estate database is the first ceiling: one report at a time already takes a sixth to most of it (<a href="#database-ceiling">above</a>). The second is the model provider's rate limit. The third is the data sources: every report makes two RapidAPI calls and six Yahoo requests, so ten reports at once are sixty Yahoo requests from one address within seconds. None has been measured under concurrency. What a report costs the database and what the data sources accept are measured at step 4, and the model provider’s limit in the load test after landing (section 9).</p>
   </div>
 </section>
 
 <section id="future">
-  <h2>5. The future state on GCP</h2>
+  <h2>5. The target on Google Cloud</h2>
   <figure>
     <p class="scroll-hint small">Scroll across to explore the diagram.</p>
-    <div class="diagram-scroll" role="region" aria-label="GCP architecture diagram" tabindex="0">
-    <svg viewBox="0 0 980 460" role="img" aria-label="Future on GCP: a GKE cluster with a managed control plane and node pools, data in the same region">
+    <div class="diagram-scroll" role="region" aria-label="The target on Google Cloud" tabindex="0">
+    <svg viewBox="0 0 980 460" role="img" aria-label="The target on Google Cloud: the six workloads on the Autopilot cluster sfx-production, proved first on sfx-development; one Cloud SQL instance, Cloud Storage and Firestore, in one region">
       <defs><marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>
       <rect class="zone gcp" x="10" y="20" width="790" height="430" rx="10"/>
-      <text x="22" y="40" class="title">Google Cloud, one region for compute and data</text>
+      <text x="22" y="40" class="title">Google Cloud · project sidefx-514513 · us-east4</text>
 
       <rect class="box gcp" x="26" y="54" width="520" height="382" rx="8"/>
-      <text x="38" y="74" class="title">GKE cluster</text>
+      <text x="38" y="74" class="title">GKE Autopilot cluster sfx-production</text>
 
       <rect class="box" x="40" y="84" width="492" height="74" rx="5"/>
       <text x="52" y="102" class="title">Control plane (Google-managed)</text>
@@ -540,61 +554,58 @@
       <text x="52" y="152" class="muted">places pods, keeps their count, watches node heartbeats; knows nothing of a report</text>
 
       <rect class="box" x="40" y="170" width="150" height="120" rx="5"/>
-      <rect class="zone open" x="40" y="170" width="150" height="120" rx="5"/>
-      <text x="52" y="190" class="title">sfx-api pods</text>
-      <text x="52" y="210">Admission</text>
-      <text x="52" y="228" class="muted">Idempotency-Key</text>
-      <text x="52" y="246" class="muted">run records and events:</text>
-      <text x="52" y="262" class="muted">shared, or routed back</text>
-      <text x="52" y="280" class="muted">to the pod that has them</text>
+      <text x="52" y="190" class="title">Website and sites</text>
+      <text x="52" y="210">website · frontend</text>
+      <text x="52" y="226">content · lab service</text>
+      <text x="52" y="246" class="muted">one Deployment each,</text>
+      <text x="52" y="262" class="muted">behind the one Gateway</text>
 
       <rect class="box" x="204" y="170" width="160" height="120" rx="5"/>
-      <text x="216" y="190" class="title">Kernel workers</text>
-      <text x="216" y="210">One report in a kernel:</text>
-      <text x="216" y="226">N kernels, N at once</text>
-      <text x="216" y="246" class="muted">declared branches</text>
-      <text x="216" y="262" class="muted">overlap inside one</text>
-      <text x="216" y="280" class="muted">scale on runs in flight</text>
+      <text x="216" y="190" class="title">API and kernel workers</text>
+      <text x="216" y="210">sfx-api · sfx-platform</text>
+      <text x="216" y="226">one report in a kernel:</text>
+      <text x="216" y="242">N workers, N at once</text>
+      <text x="216" y="262" class="muted">declared branches</text>
+      <text x="216" y="278" class="muted">overlap inside one</text>
 
       <rect class="box" x="378" y="170" width="154" height="120" rx="5"/>
       <text x="390" y="190" class="title">Provider code</text>
       <text x="390" y="210">Page handling out of</text>
       <text x="390" y="226">SQL: hash, encode,</text>
       <text x="390" y="242">extract</text>
-      <text x="390" y="262" class="muted">in the worker, or in</text>
-      <text x="390" y="276" class="muted">pods of its own</text>
+      <text x="390" y="262" class="muted">runs in the worker</text>
+      <text x="390" y="278" class="muted">(fix 3, section 9)</text>
 
       <rect class="box" x="40" y="302" width="492" height="58" rx="5"/>
-      <text x="52" y="322" class="title">Nodes (node pools)</text>
+      <text x="52" y="322" class="title">Nodes (Autopilot)</text>
       <text x="52" y="340">kubelet · container runtime · heartbeats (Lease per node) · capacity, allocatable</text>
-      <text x="52" y="354" class="muted">the cluster autoscaler adds a node when pods are pending</text>
+      <text x="52" y="354" class="muted">capacity is held warm: a new node takes 80 to 120 s to boot</text>
 
-      <rect class="zone open" x="40" y="372" width="492" height="52" rx="5"/>
-      <text x="52" y="392" class="title">Stands today: Autopilot cluster sfx-development, us-east4, empty</text>
-      <text x="52" y="410" class="muted">mode, layout and size stay open until the load is measured</text>
+      <rect class="box" x="40" y="372" width="492" height="52" rx="5"/>
+      <text x="52" y="392" class="title">Cluster sfx-development stands today, empty</text>
+      <text x="52" y="410" class="muted">every piece is run and proved there first, then lands on sfx-production</text>
 
       <rect class="box" x="566" y="54" width="220" height="70" rx="6"/>
-      <rect class="zone open" x="566" y="54" width="220" height="70" rx="6"/>
-      <text x="578" y="74" class="title">Cloud SQL: estate</text>
-      <text x="578" y="92">The first ceiling: every worker</text>
-      <text x="578" y="108">shares it. SQL Server (T-SQL)</text>
+      <text x="578" y="74" class="title">Cloud SQL for SQL Server 2025</text>
+      <text x="578" y="92">estate (sidefx) and evidence</text>
+      <text x="578" y="108">(sfx-identity): one instance</text>
 
       <rect class="box" x="566" y="134" width="220" height="46" rx="6"/>
-      <text x="578" y="153" class="title">Cloud SQL: evidence</text>
-      <text x="578" y="170" class="muted">runs, completions, traces</text>
+      <text x="578" y="153" class="title">Firestore</text>
+      <text x="578" y="170" class="muted">the website's leads</text>
 
       <rect class="box" x="566" y="240" width="220" height="46" rx="6"/>
       <text x="578" y="259" class="title">Cloud Storage</text>
-      <text x="578" y="276" class="muted">the website's documents</text>
+      <text x="578" y="276" class="muted">documents; desktop downloads</text>
 
       <rect class="box" x="566" y="296" width="220" height="56" rx="6"/>
       <text x="578" y="315" class="title">Artifact Registry, Secret</text>
-      <text x="578" y="331" class="title">Manager, IAM</text>
-      <text x="578" y="346" class="muted">images, secrets, workload identity</text>
+      <text x="578" y="331" class="title">Manager, IAM, Cloud KMS</text>
+      <text x="578" y="346" class="muted">images, secrets, identity, signing</text>
 
       <rect class="box" x="566" y="362" width="220" height="74" rx="6"/>
-      <text x="578" y="381" class="title">Website and workbench</text>
-      <text x="578" y="399">Cloud Run or GKE</text>
+      <text x="578" y="381" class="title">Gateway and certificates</text>
+      <text x="578" y="399">sidefx.io and the API hosts</text>
       <text x="578" y="417" class="muted">Cloud Monitoring, Logging, Trace</text>
 
       <rect class="box" x="820" y="160" width="150" height="40" rx="6"/>
@@ -612,38 +623,53 @@
       <text x="600" y="203" class="muted">egress</text>
     </svg>
     </div>
-    <figcaption>Kubernetes places and counts the worker pods. Which steps of a report overlap is the capability's <a href="#fetch-fork">declaration</a>, run inside one kernel. Every worker shares the estate database, which is the first thing to size. The proposed region keeps data close to compute. Cluster mode, layout and capacity remain open pending load measurements.</figcaption>
+    <figcaption>Kubernetes places and counts the pods. Which steps of a report overlap is the capability's <a href="#fetch-fork">declaration</a>, run inside one kernel. Every worker shares the one database, so it lands with four times today's capacity. Compute and data sit in one region.</figcaption>
   </figure>
 
-  <h3 id="on-gcp">Already on Google Cloud</h3>
-  <p>An environment was applied on 12 November by the earlier integration program and has not been recorded since. These are facts on the ground, not decisions: each choice in them stays open until this plan's own measurements settle it. They were read from the repository's records, not from Google Cloud today.</p>
+  <h3 id="decisions">What is decided, and why</h3>
   <table class="row-cards">
-    <thead><tr><th>What</th><th>As recorded on 12 November</th><th>What it means here</th></tr></thead>
+    <thead><tr><th>Decision</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td>Project and region</td><td data-label="As recorded on 12 November"><code>sidefx-514513</code>, us-east4 (Northern Virginia)</td><td data-label="What it means here">The same metro as Azure's East US and East US 2. No official latency figure exists between them: measure the round trip from a pod before relying on it.</td></tr>
-      <tr><td>Cluster</td><td data-label="As recorded on 12 November"><code>sfx-development</code>: Autopilot, GKE 1.36.4, private nodes, reached through its DNS-based endpoint. Created in 4 min 17 s</td><td data-label="What it means here">The concurrency test has somewhere to run. Standard mode would be a replacement, not an edit.</td></tr>
-      <tr><td>What runs in it</td><td data-label="As recorded on 12 November">Nothing. The first workload was only ever inspected, never created</td><td data-label="What it means here">An idle Autopilot cluster drops to no nodes after three hours, so a first pod waits for a node to boot.</td></tr>
-      <tr><td>How it changes</td><td data-label="As recorded on 12 November">The estate's <code>plan-gcp-infrastructure</code> and <code>apply-gcp-infrastructure-plan</code>, as a flight the owner approves by the saved plan's digest. OpenTofu in <code>infra/gcp-integration/</code></td><td data-label="What it means here">Cluster and database changes go out the same way, as the next revision. Objects inside the cluster have no declared route yet.</td></tr>
-      <tr><td>Not there yet</td><td data-label="As recorded on 12 November">The Cloud SQL, Artifact Registry, Secret Manager, Cloud Run, Pub/Sub and Monitoring APIs are not enabled. No workload identity exists, and the infrastructure account cannot create one</td><td data-label="What it means here">Each is a step before the test, and the identity one needs an owner grant.</td></tr>
-      <tr><td>Budget</td><td data-label="As recorded on 12 November">An alert at 100 USD on the project</td><td data-label="What it means here">A SQL Server instance alone passes it: the licence is billed for at least four cores, about 380 USD a month at Standard edition before compute.</td></tr>
+      <tr><td>Project <code>sidefx-514513</code>, region us-east4.</td><td data-label="Why">The environment stands there, and it is the same metro as the two Azure regions the data leaves: the shortest path for every copy.</td></tr>
+      <tr><td>Every workload runs on GKE Autopilot. Production is the cluster <code>sfx-production</code>; <code>sfx-development</code>, which stands, is where each piece is run and proved first.</td><td data-label="Why">These workloads wait on I/O, and Autopilot bills the pods, not idle nodes. One platform means one way to deploy, one identity model and one Gateway. A cluster named development does not carry production.</td></tr>
+      <tr><td>One Cloud SQL for SQL Server 2025 instance holds both databases, <code>sidefx</code> and <code>sfx-identity</code>, with a standby in a second zone. Workloads reach it on a private address. A person’s machine reaches it only through the Cloud SQL Auth Proxy, which Google authorizes by that person’s identity; no network address is authorized. It lands at 4 vCPU.</td><td data-label="Why">SQL Server is the one engine on Google Cloud that runs the estate's T-SQL as written, and 2025 carries every compatibility level Azure SQL uses. Four vCPU is the licence's minimum and four times the one vCore of today's 100 DTU.</td></tr>
+      <tr><td>Each workload and each person signs in to the database with a SQL Server login of their own. Its password is in Secret Manager, readable only by that workload's or that person's Google identity.</td><td data-label="Why">Cloud SQL for SQL Server takes no Google IAM login for queries, and Entra is Microsoft's. Nobody types a password: a Google sign-in fetches one's own login.</td></tr>
+      <tr><td>Documents move to Cloud Storage, one bucket for each Azure container. The <code>leads</code> table moves to Firestore.</td><td data-label="Why">The website already reads and writes both over plain HTTPS: objects with a condition on their version, and small records by key. Both have a direct equivalent.</td></tr>
+      <tr><td>Each cluster has one Gateway, a global external Application Load Balancer. Production's serves sidefx.io, the API hosts and the desktop downloads, with Google-managed certificates. Development's serves the same workloads on test names.</td><td data-label="Why">The certificates are issued ahead by DNS authorization, so the cutover has no gap in TLS. Every <code>azurewebsites.net</code> host becomes a name under sidefx.io.</td></tr>
+      <tr><td>Images move to Artifact Registry, secrets to Secret Manager, the pipelines to Workload Identity Federation with no stored key, and code signing to a Cloud KMS key with a publicly trusted certificate.</td><td data-label="Why">Each is the direct counterpart, and none needs a credential kept in a repository.</td></tr>
+      <tr><td>Everything is created through the estate's <code>plan-gcp-infrastructure</code> and <code>apply-gcp-infrastructure-plan</code>, from OpenTofu in <code>infra/gcp-integration/</code>, each plan approved by its digest.</td><td data-label="Why">It is the route that built what stands, and its last plan of the running environment showed no changes.</td></tr>
     </tbody>
   </table>
-  <p class="small">Records: <code>docs/gcp-integration/records/</code>. The earlier program kept the kernel and both databases on Azure; the owner's direction of 29 November, to move to Google Cloud in the end, replaces that scope.</p>
 
-  <h3 id="first-shape">The first shape to measure</h3>
-  <p>Not a decision: the smallest arrangement whose numbers settle the open ones.</p>
+  <h3 id="on-gcp">What stands on Google Cloud today</h3>
+  <p>An environment was applied on 12 November by the earlier integration program. It is where the migration lands. It was read from the repository's records, not from Google Cloud today.</p>
+  <table class="row-cards">
+    <thead><tr><th>What</th><th>As recorded on 12 November</th><th>In the migration</th></tr></thead>
+    <tbody>
+      <tr><td>Project and region</td><td data-label="As recorded on 12 November"><code>sidefx-514513</code>, us-east4 (Northern Virginia)</td><td data-label="In the migration">Kept.</td></tr>
+      <tr><td>Cluster</td><td data-label="As recorded on 12 November"><code>sfx-development</code>: Autopilot, GKE 1.36.4, private nodes, reached through its DNS-based endpoint. Created in 4 min 17 s</td><td data-label="In the migration">Kept, as the place each piece is run and proved first. <code>sfx-production</code> is a second cluster of the same OpenTofu.</td></tr>
+      <tr><td>What runs in it</td><td data-label="As recorded on 12 November">Nothing. The first workload was only ever inspected, never created</td><td data-label="In the migration">The migration's workloads are its first. An idle Autopilot cluster drops to no nodes after three hours, so capacity is held warm.</td></tr>
+      <tr><td>How it changes</td><td data-label="As recorded on 12 November">The estate's <code>plan-gcp-infrastructure</code> and <code>apply-gcp-infrastructure-plan</code>, as a flight the owner approves by the saved plan's digest</td><td data-label="In the migration">Every piece of the target is created this way, as the next revisions. The workloads' own objects in the cluster are declared in the same OpenTofu.</td></tr>
+      <tr><td>Not enabled yet</td><td data-label="As recorded on 12 November">The Cloud SQL, Artifact Registry, Secret Manager, Certificate Manager, Firestore, Storage Transfer and Monitoring APIs. No workload identity exists, and the infrastructure account has no role that creates one</td><td data-label="In the migration">Step 1 enables them. The grant that lets the infrastructure account create identities is the owner's own step.</td></tr>
+      <tr><td>Budget</td><td data-label="As recorded on 12 November">An alert at 100 USD on the project</td><td data-label="In the migration">Raised in step 1, before anything is provisioned. The SQL Server licence alone is about 380 USD a month: it is billed for at least four cores.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Records: <code>docs/gcp-integration/records/</code>. The earlier program planned to keep the kernel and both databases on Azure. The decision of 30 November replaces that: they move.</p>
+
+  <h3 id="workloads">How the workloads run</h3>
   <ul>
-    <li><b>Warm workers.</b> A Deployment of worker pods, each an API host and its kernel, on the cluster that stands. A new node takes 80 to 120 s to boot, so a burst is met by capacity already held: a minimum number of workers, and low-priority placeholder pods that real workers displace (5 s from pending to running in Google's own test).</li>
-    <li><b>Scaling on runs in flight</b>, read from each worker, with autoscaling too slow to help inside a burst shorter than about 30 s. The count of workers is capped at what the database carries.</li>
-    <li><b>A way back to the worker that holds a run</b>, until run state is shared: a cookie that names the pod, which survives scaling where client-address affinity does not.</li>
-    <li><b>A drain longer than a run.</b> No Spot pods for workers: they get 25 s.</li>
+    <li><b>Six Deployments, one for each workload on Azure today</b>, each with a Google service account of its own, behind the one Gateway. Each lands with one replica, as it runs today.</li>
+    <li><b>The report API lands as one worker:</b> one host and its one kernel, as on Azure. The second worker is added once run records, idempotency keys and events are kept where every worker reads them (<a href="#scale-out">section 4</a>). Until then a second replica would answer “not found” for a run the first admitted.</li>
+    <li><b>Capacity is held warm.</b> A new node takes 80 to 120 s to boot, so a burst is met by capacity already held: a minimum number of workers, and low-priority placeholder pods that real workers displace (5 s from pending to running in Google's own test).</li>
+    <li><b>With the second worker, workers scale on runs in flight</b>, read from each worker, and never past what the database carries. Autoscaling is too slow to help inside a burst shorter than about 30 s: the held capacity carries the burst.</li>
+    <li><b>A stopping worker finishes the run in hand</b> once its host drains, which comes with the second worker (<a href="#after">section 9</a>): a termination grace period longer than the longest run. Until then the one worker is restarted only between runs. No Spot pods are used: they get 25 s.</li>
   </ul>
-  <p>Three numbers decide among the options: the database's load with two and with four reports at once; the time from a submission to its first step when a burst lands on held capacity, on a fresh node, and on a Job per run; and how many runs one worker pod can carry.</p>
 </section>
 
 <section id="explore">
   <h2>6. What the GCP and Kubernetes control plane can do for SideFX</h2>
-  <p>The scope stays open. A cluster can do far more than place pods. Its control plane can be extended with SideFX's own APIs, can enforce SideFX's laws where workloads are admitted, and can queue, place and scale work by policy. Each row says what a feature is in Kubernetes or GKE terms, what SideFX could do with it, and the line SideFX keeps: what has to remain the estate's.</p>
+  <p>The migration uses a small part of the control plane: Deployments, one Gateway with Google-managed certificates, Workload Identity Federation, placeholder pods by PriorityClass, NetworkPolicy and Managed Service for Prometheus. A HorizontalPodAutoscaler reading a gauge from each worker is added with the second worker. This section is the rest: what SideFX can do with the control plane once it runs here. None of it is a condition of the migration.</p>
+  <p>A cluster can do far more than place pods. Its control plane can be extended with SideFX's own APIs, can enforce SideFX's laws where workloads are admitted, and can queue, place and scale work by policy. Each row says what a feature is in Kubernetes or GKE terms, what SideFX could do with it, and the line SideFX keeps: what has to remain the estate's.</p>
   <blockquote>“Yeah, we definitely don't want to limit our scope at this point. We need to expand and explore what we can achieve in the GCP/K8 control plane.”<cite>The owner, 2026-11-29</cite></blockquote>
 
   <p class="small">Status as the official docs state it, read on 2026-11-29 (Kubernetes docs v1.37, GKE, Kueue, JobSet and KEDA docs). “Not labelled” means the page gives no stage; check it again before a design depends on it.</p>
@@ -655,7 +681,7 @@
       <tr><td><b>Jobs</b>, Indexed Jobs, success and failure policies</td><td class="st small" data-f="jobs" data-label="Status">Stable: Indexed Jobs since 1.24, Pod failure policy since 1.31</td><td data-label="What SideFX could do with it">A report attempt as a bounded Job; a batch of tickers as one Indexed Job, one index per ticker, as many at once as the database carries. Each Job pays a pod's start, so it is measured against a warm worker</td><td data-label="SideFX keeps">A Job that completes is physical testimony, not the report's outcome</td></tr>
       <tr><td><b>JobSet</b></td><td class="st small" data-f="jobset" data-label="Status">API v1alpha2</td><td data-label="What SideFX could do with it">Group the worker Jobs of one batch: a set of tickers started and finished together. A report's own branches are not Jobs. They overlap inside one kernel.</td><td data-label="SideFX keeps">The capability declares its branches and their join.</td></tr>
       <tr><td><b>Kueue</b>: ClusterQueue, LocalQueue, fair sharing</td><td class="st small" data-f="kueue" data-label="Status">API v1beta2</td><td data-label="What SideFX could do with it">Physical admission under SideFX's admission: a run admitted by <code>sfx-api</code> waits in a queue until the cluster has room, with quotas and fair shares per team or tenant. It queues pods, so it helps once a run is a pod of its own; today a run waits inside the API host, before anything the cluster can see. Its plainest use here is a cap on reports in flight, to protect the database</td><td data-label="SideFX keeps">Which runs are admitted at all stays with <code>sfx-api</code></td></tr>
-      <tr><td><b>KEDA</b> ScaledJob; HPA on external metrics</td><td class="st small" data-f="keda" data-label="Status">KEDA API v1alpha1; HPA autoscaling/v2 stable, scale-to-zero on external metrics beta since 1.37</td><td data-label="What SideFX could do with it">Scale workers on runs in flight and the oldest waiting run. CPU is the wrong signal: these pods wait on I/O, and scaling to zero works only on object and external metrics. GKE's own autoscaler can read a gauge from each pod (Preview on the cluster's 1.36, GA on 1.37), so KEDA may not be needed.</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>KEDA</b> ScaledJob; HPA on external metrics</td><td class="st small" data-f="keda" data-label="Status">KEDA API v1alpha1; HPA autoscaling/v2 stable, scale-to-zero on external metrics beta since 1.37</td><td data-label="What SideFX could do with it">Scale workers on runs in flight and the oldest waiting run. CPU is the wrong signal: these pods wait on I/O, and scaling to zero works only on object and external metrics. GKE's own autoscaler reads a gauge from each pod, so KEDA is not used. That reading is generally available from GKE 1.37, which the clusters run before the second worker is added.</td><td data-label="SideFX keeps">—</td></tr>
       <tr><td><b>PriorityClass</b> and preemption</td><td class="st small" data-f="priority" data-label="Status">Stable since 1.14</td><td data-label="What SideFX could do with it">A report a person is waiting on goes ahead of a batch; batch work yields when capacity is short</td><td data-label="SideFX keeps">What counts as urgent is declared, not set by hand in the cluster</td></tr>
     </tbody>
   </table>
@@ -689,8 +715,8 @@
     <tbody>
       <tr><td><b>ValidatingAdmissionPolicy</b> (CEL), <b>MutatingAdmissionPolicy</b></td><td class="st small" data-f="vap" data-label="Status">Validating stable since 1.30; Mutating stable since 1.36</td><td data-label="What SideFX could do with it">The cluster refuses a pod whose image is not pinned by digest (SDA forbids “mutable image tags as authority”) or that carries no provider admission receipt; it stamps every pod with its run, capability and provider identities</td><td data-label="SideFX keeps">The receipt is issued by the estate's admission</td></tr>
       <tr><td><b>Config Sync</b> (GKE); policies as ValidatingAdmissionPolicy or OPA Gatekeeper</td><td class="st small" data-f="policy" data-label="Status">Config Sync not labelled. Policy Controller deprecated 2026-11-12, support ends 2027-12-31; GKE 1.39 and later do not support it, so ValidatingAdmissionPolicy is the route. <a href="https://docs.cloud.google.com/kubernetes-engine/docs/deprecations/policy-controller">Google’s deprecation notice</a></td><td data-label="What SideFX could do with it">The cluster's desired state and its policies kept in this repository and synced, so a change to the cluster is a reviewed commit</td><td data-label="SideFX keeps">—</td></tr>
-      <tr><td><b>Workload Identity Federation</b> (GKE)</td><td class="st small" data-f="wif" data-label="Status">Not labelled on the page; one VPC Service Controls integration in Preview</td><td data-label="What SideFX could do with it">A provider pod can use its workload identity for Secret Manager. For Cloud SQL for SQL Server, Google IAM covers instance and backup operations. SQL queries require a database login: a SQL Server account, Active Directory, or Microsoft Entra ID on SQL Server 2022 and later. Whether a pod's federated identity can sign in that way is not documented and has to be tried. <a href="https://docs.cloud.google.com/sql/docs/sqlserver/iam-authentication">Cloud SQL authentication</a> · <a href="https://docs.cloud.google.com/sql/docs/sqlserver/integration-with-microsoft-entra-id">Entra ID integration</a></td><td data-label="SideFX keeps">—</td></tr>
-      <tr><td><b>NetworkPolicy</b>, <b>Gateway API</b></td><td class="st small" data-f="network" data-label="Status">Gateway API standard channel: GatewayClass, Gateway, HTTPRoute, and GRPCRoute since v1.1</td><td data-label="What SideFX could do with it">Default deny: a provider reaches only what it is bound to. One gateway in front of <code>sfx-api</code> and the website. The environment's recorded rule is no ingress and no load balancer, so a gateway is a revision the owner approves</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>Workload Identity Federation</b> (GKE)</td><td class="st small" data-f="wif" data-label="Status">Not labelled on the page; one VPC Service Controls integration in Preview</td><td data-label="What SideFX could do with it">A provider pod can use its workload identity for Secret Manager. For Cloud SQL for SQL Server, Google IAM covers instance and backup operations. SQL queries require a database login. The migration uses SQL Server logins, each kept in Secret Manager and readable only by its own workload or person. Entra sign-in stays behind with Azure. <a href="https://docs.cloud.google.com/sql/docs/sqlserver/iam-authentication">Cloud SQL authentication</a> · <a href="https://docs.cloud.google.com/sql/docs/sqlserver/integration-with-microsoft-entra-id">Entra ID integration</a></td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>NetworkPolicy</b>, <b>Gateway API</b></td><td class="st small" data-f="network" data-label="Status">Gateway API standard channel: GatewayClass, Gateway, HTTPRoute, and GRPCRoute since v1.1</td><td data-label="What SideFX could do with it">Default deny: a provider reaches only what it is bound to. One Gateway in front of the website, the APIs and the downloads, which the migration creates. The development environment was applied with no ingress and no load balancer; the migration declares a Gateway in each environment, development's for step 4 and production's for the cutover</td><td data-label="SideFX keeps">—</td></tr>
     </tbody>
   </table>
 
@@ -708,87 +734,171 @@
   <table class="row-cards">
     <thead><tr><th>Service</th><th>What SideFX could do with it</th><th>SideFX keeps</th></tr></thead>
     <tbody>
-      <tr><td><b>Pub/Sub</b>, <b>Cloud Tasks</b></td><td data-label="What SideFX could do with it">Cloud Tasks hands one run to one worker at a controlled rate; Pub/Sub announces an event to several consumers. Either can sit between admission and the workers. Neither is SDA's “durable orchestration” by itself, which also keeps the run's state and the record that stops a duplicate</td><td data-label="SideFX keeps">The run record stays the estate's</td></tr>
+      <tr><td><b>Pub/Sub</b>, <b>Cloud Tasks</b></td><td data-label="What SideFX could do with it">Not used by the migration: admission hands a run to a worker as it does today. Later, Cloud Tasks hands one run to one worker at a controlled rate; Pub/Sub announces an event to several consumers. Either can sit between admission and the workers. Neither is SDA's “durable orchestration” by itself, which also keeps the run's state and the record that stops a duplicate</td><td data-label="SideFX keeps">The run record stays the estate's</td></tr>
       <tr><td><b>Vertex AI</b> (Gemini and partner models)</td><td data-label="What SideFX could do with it">A model lane in the same region, compared with <code>deepseek-flash</code> on time, tokens and the report's validation</td><td data-label="SideFX keeps">The model is a provider bound by the declaration</td></tr>
-      <tr><td><b>Cloud SQL</b> (SQL Server), <b>AlloyDB</b>, <b>Spanner</b></td><td data-label="What SideFX could do with it">The estate and the evidence store. Only Cloud SQL for SQL Server runs the estate's T-SQL as written: AlloyDB and Cloud SQL for PostgreSQL offer no T-SQL layer, and Spanner holds no stored procedures of yours. Another engine means rewriting every procedure. What is left to compare is size, edition and login under concurrent load</td><td data-label="SideFX keeps">The declarations and their meaning</td></tr>
-      <tr><td><b>Cloud Run</b></td><td data-label="What SideFX could do with it">The website and any stateless API with no cluster to run. Not the report API as it stands: a run goes on after its request returns and lives in the instance's memory, where Cloud Run's scaling cannot see it and an idle instance can be stopped</td><td data-label="SideFX keeps">—</td></tr>
+      <tr><td><b>Cloud SQL</b> (SQL Server), <b>AlloyDB</b>, <b>Spanner</b></td><td data-label="What SideFX could do with it">Cloud SQL for SQL Server is the estate's and the evidence store's database: the one engine that runs the estate's T-SQL as written. AlloyDB and Cloud SQL for PostgreSQL offer no T-SQL layer, and Spanner holds no stored procedures of yours, so they are not part of the migration</td><td data-label="SideFX keeps">The declarations and their meaning</td></tr>
+      <tr><td><b>Cloud Run</b></td><td data-label="What SideFX could do with it">Not used by the migration: every workload runs on GKE Autopilot. It does not fit the report API as it stands: a run goes on after its request returns and lives in the instance's memory, where Cloud Run's scaling cannot see it and an idle instance can be stopped</td><td data-label="SideFX keeps">—</td></tr>
       <tr><td><b>Cloud Workflows</b></td><td data-label="What SideFX could do with it">Only as something that calls a capability by reference. Rewriting the report's 18 steps as a workflow would copy the capability, which composition by reference forbids</td><td data-label="SideFX keeps">The steps and their order</td></tr>
     </tbody>
   </table>
 </section>
 
 <section id="transition">
-  <h2>7. Azure to GCP, piece by piece</h2>
+  <h2>7. Every piece on Azure, and where it lands</h2>
+  <p>Read from Azure on 30 November 2026: one subscription, four resource groups, 37 resources. Every one of them is in a row below. Everything that runs there is SideFX’s. The rest has nothing running behind it.</p>
+  <p>This inventory is kept true until Azure is empty. A resource added to Azure before the cutover is added to this table the same day (<code>docs/deploy.md</code>).</p>
+
+  <h3 id="lands">What runs, and where it lands</h3>
   <table class="row-cards">
-    <thead><tr><th>Today <span class="tag azure">Azure</span></th><th>Future <span class="tag gcp">GCP</span></th><th>Still open</th><th>What decides it</th></tr></thead>
+    <thead><tr><th>On Azure today</th><th>On Google Cloud</th><th>How it moves</th><th>What proves it</th></tr></thead>
     <tbody>
-      <tr><td>App Service plan <code>ASP-sidefxgroup-ad2e</code>: P0v3, one worker, East US 2, five apps</td><td data-label="Future GCP">GKE node pools; Cloud Run where a site needs no cluster</td><td data-label="Still open">Whether the Autopilot cluster that stands carries it, or a Standard one replaces it</td><td data-label="What decides it">The concurrency test (section 9)</td></tr>
-      <tr><td>The staging <code>sidefx/sfx-platform</code> image from ACR contains the report API and its resident kernel child process.</td><td data-label="Future GCP"><code>sfx-api</code> pods and kernel pods on GKE</td><td data-label="Still open">Warm workers or a Job for each run; how many kernels a pod holds; where a run's state lives</td><td data-label="What decides it">Start-up time against report time, measured. SDA has the provider's profile declare the choice</td></tr>
-      <tr><td>Azure SQL <code>sidefx</code>: Standard S3, 100 DTU, East US</td><td data-label="Future GCP">Cloud SQL for SQL Server</td><td data-label="Still open">Its size and edition, and how a workload signs in. The move itself is offline: Google's migration service does not list Azure SQL Database as a source, so it is an export and an import</td><td data-label="What decides it">What one report costs the database, at the design load. An inventory of the live procedures. A timed trial export and import</td></tr>
-      <tr><td>Azure SQL <code>sfx-identity</code>: serverless, 0.5 to 1 vCore, auto-pause 60 min (it did not pause on 29 November: a connection every five minutes keeps it up)</td><td data-label="Future GCP">Cloud SQL</td><td data-label="Still open">The same engine question</td><td data-label="What decides it">Evidence write rate under concurrency</td></tr>
-      <tr><td>Storage <code>sfxweb878efc24</code> (blobs, tables) and <code>sfxdesktop878efc24</code></td><td data-label="Future GCP">Cloud Storage</td><td data-label="Still open">Where the table-shaped documents go</td><td data-label="What decides it">What the website reads and writes</td></tr>
-      <tr><td>Container registry <code>bpmaiengineacr</code> (Basic, East US)</td><td data-label="Future GCP">Artifact Registry</td><td data-label="Still open">—</td><td data-label="What decides it">—</td></tr>
-      <tr><td>Key Vault, user-assigned managed identities, Entra tokens to SQL</td><td data-label="Future GCP">Secret Manager, Workload Identity, IAM</td><td data-label="Still open">How people and workloads authenticate to each database. Cloud SQL for SQL Server takes no Google IAM login for queries</td><td data-label="What decides it">The chosen engine’s supported login methods</td></tr>
-      <tr><td>Application Insights, Log Analytics</td><td data-label="Future GCP">Cloud Monitoring, Logging, Trace</td><td data-label="Still open">—</td><td data-label="What decides it">—</td></tr>
-      <tr><td>App Service certificates for <code>sidefx.io</code></td><td data-label="Future GCP">Certificate Manager and a Google load balancer</td><td data-label="Still open">—</td><td data-label="What decides it">—</td></tr>
-      <tr><td>Compute in East US 2, databases in East US: every database call crosses regions</td><td data-label="Future GCP">Compute and data in one region</td><td data-label="Still open">Which region, and whether compute moves before the database. The cluster that stands is in us-east4, the same metro as both Azure regions</td><td data-label="What decides it">Where the users and the model provider are; and the measured round trip from a us-east4 pod to the estate database, times the SQL calls in a report</td></tr>
+      <tr><td>App Service plan <code>ASP-sidefxgroup-ad2e</code>: P0v3, one worker, East US 2, carrying all six workloads</td><td data-label="On Google Cloud">GKE Autopilot cluster <code>sfx-production</code></td><td data-label="How it moves">Nothing is copied. The cluster is created from OpenTofu.</td><td data-label="What proves it">A plan of the running environment shows no changes.</td></tr>
+      <tr><td><code>sidefx</code>: the production website, sidefx.io and www.sidefx.io (image <code>sidefx/website</code>; 33,838 requests in 30 days)</td><td data-label="On Google Cloud">Deployment <code>website</code></td><td data-label="How it moves">The same image, by digest. Its storage, sign-in and settings change in this repository first (<a href="#repository">below</a>).</td><td data-label="What proves it">Its health reports the deployed commit; one walk of the site; a lead saved and read back.</td></tr>
+      <tr><td><code>sidefx/staging</code> slot: the report API and its resident kernel (image <code>sidefx/sfx-platform</code>; 16,539 requests)</td><td data-label="On Google Cloud">Deployment of workers</td><td data-label="How it moves">The same image, by digest.</td><td data-label="What proves it">A report generated through it; the paired baseline repeated, no slower than Azure.</td></tr>
+      <tr><td><code>sfx-api-test</code>: the API host (image <code>sfx-api</code>; 116,988 requests)</td><td data-label="On Google Cloud">Deployment</td><td data-label="How it moves">The same image, by digest.</td><td data-label="What proves it">Sign-in, the session read and the estate reads answer as recorded.</td></tr>
+      <tr><td><code>sidefx-web-staging</code> (image <code>sidefx/sfx-frontend</code>; 70,223 requests)</td><td data-label="On Google Cloud">Deployment</td><td data-label="How it moves">The same image, by digest.</td><td data-label="What proves it">Its health, and one walk.</td></tr>
+      <tr><td><code>sidefx-content-staging</code> (image <code>sfx-content</code>; 7,730 requests)</td><td data-label="On Google Cloud">Deployment</td><td data-label="How it moves">The same image, by digest.</td><td data-label="What proves it">Its health, and one walk.</td></tr>
+      <tr><td><code>bpm-sidefx-lab-api</code> (image <code>sidefx/lab-service</code>; 8,696 requests)</td><td data-label="On Google Cloud">Deployment</td><td data-label="How it moves">The same image, by digest.</td><td data-label="What proves it">Its health, and one call.</td></tr>
+      <tr><td>The managed identity each of the six workloads signs in with (part of each app, not a resource of its own)</td><td data-label="On Google Cloud">A Google service account for each workload, bound through Workload Identity</td><td data-label="How it moves">Created new, with only the roles that workload uses.</td><td data-label="What proves it">Each workload reads its bucket, its secret and its database, and is refused another’s.</td></tr>
+      <tr><td>Azure SQL database <code>sidefx</code>: the estate (Standard S3, 100 DTU, 3.7 GB)</td><td data-label="On Google Cloud">Database <code>sidefx</code> on the Cloud SQL for SQL Server 2025 instance</td><td data-label="How it moves">A consistent copy is exported as a BACPAC and imported with SqlPackage. Google’s migration service does not take Azure SQL Database as a source, so the final copy is made with writes stopped.</td><td data-label="What proves it">Every procedure compiles; row counts and a checksum for each table are equal; collation and compatibility level are the source’s; a report is generated against it.</td></tr>
+      <tr><td>Azure SQL database <code>sfx-identity</code>: identity and run evidence (serverless, 0.5 to 1 vCore, 14.9 GB)</td><td data-label="On Google Cloud">Database <code>sfx-identity</code> on the same instance</td><td data-label="How it moves">The same way, alongside the estate.</td><td data-label="What proves it">Row counts and checksums are equal; a retained run reads back with its digests.</td></tr>
+      <tr><td>SQL server <code>bpmsoftwaresolutions</code>: Entra sign-in, and a public address behind six firewall rules</td><td data-label="On Google Cloud">SQL Server logins in Secret Manager; a private address for the workloads, and the Cloud SQL Auth Proxy for a person’s machine</td><td data-label="How it moves">Logins are created new. Entra users are dropped from the copy before the export: they have no counterpart.</td><td data-label="What proves it">Each workload and each person connects with a login of their own; no network address is authorized on the instance.</td></tr>
+      <tr><td>Storage <code>sfxweb878efc24</code>, container <code>content</code>: the website’s documents (77.5 MB with the table)</td><td data-label="On Google Cloud">A Cloud Storage bucket</td><td data-label="How it moves">Storage Transfer Service: one full copy, then repeated runs that carry only what changed, and a last run at the freeze.</td><td data-label="What proves it">The service’s own checksums; object count and bytes are equal.</td></tr>
+      <tr><td>Storage <code>sfxweb878efc24</code>, table <code>leads</code>: form submissions</td><td data-label="On Google Cloud">A Firestore collection, one document for each lead</td><td data-label="How it moves">No managed path exists for a table. The website’s own tooling reads every entity and writes it.</td><td data-label="What proves it">Entity count equals document count; every lead reads back equal.</td></tr>
+      <tr><td>Storage <code>sfxdesktop878efc24</code>, containers <code>desktop</code> and <code>desktop-catalog</code>: the desktop downloads (23.7 GB, public)</td><td data-label="On Google Cloud">Cloud Storage buckets behind the Gateway, public to read</td><td data-label="How it moves">Storage Transfer Service, the same way. The address the desktop application reads its catalog from is read in its own repository in step 3, and a desktop release that reads the new address ships before the cutover.</td><td data-label="What proves it">Counts and bytes are equal; each installer downloads with the same SHA-256; no supported desktop version reads an Azure address.</td></tr>
+      <tr><td>Trusted Signing account <code>sfxdesktop878efc24</code>: code signing for the desktop application</td><td data-label="On Google Cloud">A Cloud KMS key in an HSM, with a code signing certificate from a public certificate authority</td><td data-label="How it moves">Nothing is copied. A new certificate is issued for the new key. It has the longest lead time of any piece, so it is ordered in step 1.</td><td data-label="What proves it">A signed build verifies on Windows against the new certificate.</td></tr>
+      <tr><td>Container registry <code>bpmaiengineacr</code>: nine repositories</td><td data-label="On Google Cloud">An Artifact Registry repository in us-east4</td><td data-label="How it moves">Copied image by image. The pipelines then push there.</td><td data-label="What proves it">Each deployed image has the same digest in both registries.</td></tr>
+      <tr><td>Key Vault <code>aiengine-kv-20260406</code>: 17 secrets</td><td data-label="On Google Cloud">Secret Manager</td><td data-label="How it moves">Each is read once and created new. A secret that exists only to reach Azure is retired, not copied. No value is written to this repository.</td><td data-label="What proves it">Each workload reads its secret; the hashes of the two values are equal.</td></tr>
+      <tr><td>GitHub identities <code>sfx-website-github-production</code>, <code>sfx-platform-github-staging</code> and <code>sfx-providers-github-ui</code></td><td data-label="On Google Cloud">A Workload Identity Federation provider for GitHub, conditioned on each repository</td><td data-label="How it moves">Created new. No key is stored.</td><td data-label="What proves it">A pipeline run from each repository pushes an image and deploys; a run from any other repository is refused.</td></tr>
+      <tr><td>Certificates for sidefx.io and www.sidefx.io</td><td data-label="On Google Cloud">Google-managed certificates in Certificate Manager, on the Gateway</td><td data-label="How it moves">Issued ahead by DNS authorization, before any traffic moves. The Azure certificates are not copied.</td><td data-label="What proves it">Each host answers over TLS at the Gateway’s address before the DNS records change.</td></tr>
+      <tr><td>Application Insights <code>sidefx-staging</code> and Log Analytics <code>sidefx-staging-monitor</code>: no request recorded in 30 days</td><td data-label="On Google Cloud">Cloud Logging, Cloud Monitoring with Managed Service for Prometheus, Cloud Trace</td><td data-label="How it moves">Nothing is copied. GKE collects each container’s output and the system’s metrics with no change.</td><td data-label="What proves it">Each workload’s log lines and metrics are readable.</td></tr>
+      <tr><td>The DNS of sidefx.io, hosted outside Azure</td><td data-label="On Google Cloud">Stays where it is hosted</td><td data-label="How it moves">Its records change to the Gateway’s address at the cutover, after their time-to-live has been lowered.</td><td data-label="What proves it">The names resolve to Google Cloud, and Azure’s logs show no request.</td></tr>
     </tbody>
   </table>
-  <p class="small">Read from Azure on 2026-11-29 (resource list, App Service plans, SQL databases; read-only). Looking up <code>az webapp show -g sidefx_group -n sidefx --slot staging</code> matched the baseline hostname and identified its plan as <code>ASP-sidefxgroup-ad2e</code>. The slot and plan each report one worker. The trace and release source identify the software queue that serialized these runs.</p>
+
+  <h3 id="deleted">Nothing runs behind these: deleted with the rest in step 6</h3>
+  <table class="row-cards">
+    <thead><tr><th>On Azure today</th><th>Why nothing moves</th></tr></thead>
+    <tbody>
+      <tr><td>Container Apps environment <code>ai-engine-env</code> and job <code>ai-engine-cicd</code></td><td data-label="Why nothing moves">A manual job, last run on 24 May 2026. Its image is copied with the registry.</td></tr>
+      <tr><td>Managed identities <code>bpmaisolutions-id-9034</code> and <code>bpmsoftwaresolut-id-9b84</code></td><td data-label="Why nothing moves">GitHub identities of two other repositories. Nothing of theirs runs in the subscription.</td></tr>
+      <tr><td>Application Insights <code>seekinsight</code>, <code>bpmaisolutions</code> and <code>bpmsoftwaresolutions</code>, and the action group “Application Insights Smart Detection”</td><td data-label="Why nothing moves">No request recorded in 30 days.</td></tr>
+      <tr><td>Log Analytics workspaces <code>workspace-oftwareolutionsm7Qi</code> and <code>workspace-oftwareolutionsmdPd</code>, and the two default workspaces</td><td data-label="Why nothing moves">Nothing running feeds them.</td></tr>
+      <tr><td>Certificates <code>loga-app.io-markdown-viewer</code> and <code>www.loga-app.io-markdown-viewer</code></td><td data-label="Why nothing moves">No app is behind them.</td></tr>
+      <tr><td>SQL database <code>master</code></td><td data-label="Why nothing moves">The server’s own. It goes with the server.</td></tr>
+    </tbody>
+  </table>
+  <p class="small">The 37, counted: one plan, five apps and one slot; one SQL server and three databases; two storage accounts; one signing account; one registry; one vault; five identities; four certificates; four Application Insights components and one action group; five workspaces; one Container Apps environment and one job. Read with <code>az resource list</code> on 2026-11-30; requests from each app’s own metric over 30 days.</p>
+
+  <h3 id="repository">What changes in this repository</h3>
+  <p>The website talks to Azure over plain HTTPS and its own database client, with no cloud SDK, and every Azure value is pinned by a contract. The first eight rows are changes to code and to a contract, made before the website runs on the cluster in step 4. Each contract takes a new version through the bump tool. The local proof, the documents and this design’s tools change at the cutover in step 5. The Bicep templates and the rest of the Azure code are removed in step 6 and not before: until the cutover they are what production runs on.</p>
+  <table class="row-cards">
+    <thead><tr><th>Today</th><th>On Google Cloud</th></tr></thead>
+    <tbody>
+      <tr><td>Tokens from the App Service managed identity, and from <code>az</code> on a person’s machine (<code>src/store/azure-auth.js</code>)</td><td data-label="On Google Cloud">The GKE metadata server through Workload Identity, and the person’s <code>gcloud</code> sign-in.</td></tr>
+      <tr><td>Leads in Azure Table storage (<code>src/store/table.js</code>)</td><td data-label="On Google Cloud">Firestore, one document for each lead. A retried save that finds its document already there has succeeded, as today.</td></tr>
+      <tr><td>Documents in Azure Blob storage, written on a condition on the ETag (<code>src/store/content/blob.js</code>)</td><td data-label="On Google Cloud">Cloud Storage, written on a condition on the object’s generation.</td></tr>
+      <tr><td>Estate database sign-in with an Entra token, over the repository’s own TDS client (<code>src/lib/tds.js</code>)</td><td data-label="On Google Cloud">A SQL Server login of the workload’s or the person’s own, through the Cloud SQL Auth Proxy. The client already has the login path.</td></tr>
+      <tr><td>Settings named for Azure and App Service (<code>contracts/env.schema.json</code>, <code>src/config.js</code>)</td><td data-label="On Google Cloud">Settings that name the bucket, the Firestore database and the project.</td></tr>
+      <tr><td>The readiness kinds <code>azure-table</code> and <code>azure-blob</code>, and the release gate on them</td><td data-label="On Google Cloud">The kinds for Firestore and Cloud Storage, checked by the cluster’s readiness probe.</td></tr>
+      <tr><td>The request headers of App Service’s front end: the client address and the disguised host</td><td data-label="On Google Cloud">The load balancer’s forwarded address, with its hop count set in the Deployment.</td></tr>
+      <tr><td>The pipeline: Azure sign-in, a build in the Azure registry, App Service (<code>.github/workflows/ci-cd.yml</code>, <code>scripts/deploy-container.ps1</code>)</td><td data-label="On Google Cloud">Workload Identity Federation, Artifact Registry, and a rollout on the cluster.</td></tr>
+      <tr><td>Bicep templates and their deploy scripts (<code>infra/*.bicep</code>, <code>scripts/deploy.ps1</code>, <code>azure.yaml</code>)</td><td data-label="On Google Cloud">Removed. OpenTofu in <code>infra/gcp-integration/</code> is the only infrastructure source.</td></tr>
+      <tr><td>The local proof: an <code>az</code> sign-in to the estate database (<code>scripts/proof/local.mjs</code>, <code>.env.proof</code>)</td><td data-label="On Google Cloud">A <code>gcloud</code> sign-in, which fetches the owner’s own database login and opens the Cloud SQL Auth Proxy to the instance. The owner still types no password.</td></tr>
+      <tr><td>Documents that describe Azure as the platform, and the public privacy page, which names Microsoft Azure as host</td><td data-label="On Google Cloud">Rewritten at the cutover: <code>README.md</code>, <code>docs/deploy.md</code>, <code>docs/cms.md</code>, <code>docs/architecture.md</code>, <code>docs/sdlc.md</code>, <code>docs/testing.md</code>, <code>docs/sfx-api-integration-plan.md</code>, <code>docs/authoring-flight-foundation.md</code>, <code>AGENTS.md</code> and <code>src/content/pages/privacy.json</code>.</td></tr>
+      <tr><td>This design’s own tools, which read Azure through <code>az</code></td><td data-label="On Google Cloud">The same reads against Cloud SQL, Cloud Storage and Cloud Monitoring.</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="slos">
-  <h2>8. SLOs from the evidence</h2>
-  <p>The latency clock starts when a person submits a report and stops when the delivered report is available. It includes queue time. The historical runs give us internal timings. We need measurements on this clock at the intended load before setting a latency objective.</p>
-  <p>SDA asks for separate objectives by layer: “A single platform-availability percentage would hide the distinction between physical readiness and semantic delivery.” The rows follow that. What the report delivered comes first, then each thing that makes it late.</p>
+  <h2>8. The bar, by layer</h2>
+  <p>A report’s clock starts when a person submits it and stops when the delivered report is available. It includes queue time.</p>
+  <p><b>The migration’s bar is parity:</b> on Google Cloud, nothing is slower or less complete than the same thing measured on Azure. A piece that measures short is fixed on Google Cloud and measured again before step 5; it is never a reason to keep it on Azure. Each objective past parity is set from the measurement named in its row. SDA asks for separate objectives by layer: “A single platform-availability percentage would hide the distinction between physical readiness and semantic delivery.”</p>
   <table class="row-cards">
-    <thead><tr><th>Layer</th><th>What to measure</th><th>Evidence today</th><th>Objective or next decision</th></tr></thead>
+    <thead><tr><th>Layer</th><th>On Azure today</th><th>The bar at landing</th><th>What sets the objective after</th></tr></thead>
     <tbody>
-      <tr><td>What the report delivered</td><td data-label="What to measure">Of the reports delivered, how many had a validated analysis and an applied review.</td><td data-label="Evidence today"><span class="tag warn">failing</span> None of eight validated; five of eight were reviewed. <a href="#outcome">What each report delivered</a></td><td data-label="Objective or next decision">Every delivered report validated and reviewed, or saying plainly why not. Restore the statements source before a latency target is set.</td></tr>
-      <tr><td>Report latency</td><td data-label="What to measure">Submission to delivery, per report, including queue time.</td><td data-label="Evidence today">Staging submission to delivery was 150.50 s for solo AVGO, 67.47 s for paired AVGO and 140.29 s for paired MSFT. The earlier 89.4 s sample p95 uses internal timings. The earlier integration program proposed delivery within 120 s of admission for 95% of requests; two of these three would miss it.</td><td data-label="Objective or next decision"><span class="tag open">Latency SLO open</span> Choose a target after repeated measurements on the same clock under the intended load.</td></tr>
-      <tr><td>Queue wait</td><td data-label="What to measure">Submission to the report's first step.</td><td data-label="Evidence today">3.2 s and 4.8 s with nothing ahead; 71.57 s behind one report.</td><td data-label="Objective or next decision">No report waits behind another at the design burst. It needs the time a run is handed to a kernel.</td></tr>
-      <tr><td>First report after idle</td><td data-label="What to measure">The same clock, for the first report after an idle period.</td><td data-label="Evidence today">150.50 s against 67.47 s: one SQL step waited 50 s, and two RapidAPI calls took 33 s against about 2 s.</td><td data-label="Objective or next decision">Find what the SQL step waited on. On GKE, hold a warm worker: a fresh node adds 80 to 120 s.</td></tr>
-      <tr><td>Model lane</td><td data-label="What to measure">Each model call's time, its tokens and how it ended.</td><td data-label="Evidence today"><span class="tag warn">failing</span> Analyst 10 to 13 s. Reviewer about 10.5 s until 17 November, 19.6 to 28.5 s since; three of eight ran to the 8,192-token cap and were not applied. <a href="#model-lane">The model lane</a></td><td data-label="Objective or next decision">No answer reaches the cap. Declare the maximum output, and make the reviewer's answer a bounded list of corrections.</td></tr>
-      <tr><td>Estate database</td><td data-label="What to measure">Its load while reports run: for one report, and at the design concurrency.</td><td data-label="Evidence today">With one report at a time, its busiest minute averaged 17% to 95% and peaked at 99%. <a href="#database-ceiling">The database ceiling</a></td><td data-label="Objective or next decision"><span class="tag open">Sizing open</span> Headroom at the design burst. Measure with two and with four reports at once.</td></tr>
-      <tr><td>Concurrency and capacity</td><td data-label="What to measure">Actual overlap between report attempts, completed reports per hour, queue wait and resource use.</td><td data-label="Evidence today">The <a href="#resident-queue">resident delivery queue</a> served both reports sequentially on one kernel. Generation overlap was 0.00 s.</td><td data-label="Objective or next decision"><span class="tag open">Sizing open</span> Measure the peak burst and sustained demand, then compare pod, database and model capacity under both loads.</td></tr>
-      <tr><td>Data sources</td><td data-label="What to measure">Each fetch's time and status, and how many a minute each source allows.</td><td data-label="Evidence today">Eight fetches a report, 4 to 7 s on the network. The statement pages answer 200 and yield no statements.</td><td data-label="Objective or next decision">Limits unknown. Read RapidAPI's quota, and try Yahoo from the cluster's address before relying on it.</td></tr>
-      <tr><td>Evidence</td><td data-label="What to measure">Every finished run's step timings readable.</td><td data-label="Evidence today"><span class="tag warn">failing</span> Events are read from the API host's memory. The three runs of 29 November page in full, 1,633 events each; the CLI's own events read fails on them (“Invalid API event page”), and run <code>321bffd5</code> answers HTTP 502.</td><td data-label="Objective or next decision">Every run readable, every time, from a store that outlives the host.</td></tr>
+      <tr><td>What the report delivered</td><td data-label="On Azure today"><span class="tag warn">failing</span> None of eight validated; five of eight were reviewed. <a href="#outcome">What each report delivered</a></td><td data-label="The bar at landing">A report is generated and delivered with its receipt, and its validation runs the same 41 checks.</td><td data-label="What sets the objective after">The report’s own fixes (<a href="#fixes">section 9</a>): every delivered report validated and reviewed.</td></tr>
+      <tr><td>Report latency</td><td data-label="On Azure today">Submission to delivery: 67.47 s warm, 150.50 s for the first after idle, 140.29 s behind another report. The earlier integration program’s proposed 120 s for 95% of requests, which two of these three would have missed, is replaced by the objective set at step 4.</td><td data-label="The bar at landing">No slower than 67.47 s warm, on the same clock.</td><td data-label="What sets the objective after">Twenty reports in a row on Google Cloud, at step 4. Their 95th percentile is the first objective.</td></tr>
+      <tr><td>Queue wait</td><td data-label="On Azure today">Submission to the report’s first step: 3.2 s and 4.8 s with nothing ahead; 71.57 s behind one report.</td><td data-label="The bar at landing">The same. One worker lands, so a second report waits for the first.</td><td data-label="What sets the objective after">Two reports submitted together overlap, once the second worker is in (<a href="#after">section 9</a>).</td></tr>
+      <tr><td>First report after idle</td><td data-label="On Azure today">150.50 s: one SQL step waited 50 s, and two RapidAPI calls took 33 s against about 2 s.</td><td data-label="The bar at landing">No slower than 150.50 s.</td><td data-label="What sets the objective after">A warm worker is held. The first report after an hour idle is timed at step 4.</td></tr>
+      <tr><td>Model lane</td><td data-label="On Azure today"><span class="tag warn">failing</span> Analyst 10 to 13 s. Reviewer about 10.5 s until 17 November, 19.6 to 28.5 s since; three of eight ran to the 8,192-token cap and were not applied. <a href="#model-lane">The model lane</a></td><td data-label="The bar at landing">The same model and the same two calls.</td><td data-label="What sets the objective after">Fix 1: no answer reaches the cap.</td></tr>
+      <tr><td>Estate database</td><td data-label="On Azure today">With one report at a time, its busiest minute averaged 17% to 95% of about one vCore and peaked at 99%. <a href="#database-ceiling">The database ceiling</a></td><td data-label="The bar at landing">4 vCPU: four times the capacity.</td><td data-label="What sets the objective after">What one report costs Cloud SQL, read from its query statistics at step 4. It sets how many reports may run at once.</td></tr>
+      <tr><td>Reports at once</td><td data-label="On Azure today">No two reports overlapped: 0.00 s. <a href="#resident-queue">One kernel served them in turn.</a></td><td data-label="The bar at landing">The same: one worker.</td><td data-label="What sets the objective after">The load test after landing: the most that run at once with none slower than one alone.</td></tr>
+      <tr><td>Data sources</td><td data-label="On Azure today">Eight fetches a report, 4 to 7 s on the network. The statement pages answer 200 and yield no statements.</td><td data-label="The bar at landing">The same eight fetches answer from Google Cloud’s address.</td><td data-label="What sets the objective after">How many fetches a minute each source accepts from that address, read at step 4.</td></tr>
+      <tr><td>Evidence</td><td data-label="On Azure today"><span class="tag warn">failing</span> Events are read from the API host’s memory. The three runs of 29 November page in full, 1,633 events each; the CLI’s own events read fails on them (“Invalid API event page”), and run <code>321bffd5</code> answers HTTP 502.</td><td data-label="The bar at landing">Every run’s output reads back, as today.</td><td data-label="What sets the objective after">With the second worker: every run’s events readable from a store that outlives the host.</td></tr>
     </tbody>
   </table>
 </section>
 
 <section id="open">
-  <h2>9. The order of work, and what is open</h2>
-  <h3 id="order">The order of work</h3>
-  <p>Each step is measured before the next begins. The first four need no cluster and change no host: they are the capability's own declaration and SQL, proved on staging as it stands.</p>
+  <h2>9. The order of the migration</h2>
+  <h3 id="order">Six steps</h3>
+  <p>Each step ends with its proof. Azure keeps serving until step 5, when its apps stop, and nothing on it is deleted until step 6. So every step before the cutover can be run again.</p>
   <ol class="order">
-    <li><b>Bound the reviewer's answer.</b> Three of the last four reports lost 13 to 18 s to it and went out unreviewed. Proof: no answer ends at the cap, and every report says its review was applied.</li>
-    <li><b>Restore what the report is for.</b> The statements source yields nothing, so every analysis is refused. Latency is then measured on a report that validates.</li>
-    <li><b>Take page handling out of SQL, and stop fetching what is only a fallback.</b> 9 to 12 s a report, and most of what a report costs the database. Proof: the same pages and the same digests, with the return and extract steps in milliseconds.</li>
-    <li><b>Declare the seven fetches concurrent</b>, with the mechanism the kernel has. 3 to 5 s. Proof: overlapping fetches in one run's own testimony.</li>
-    <li><b>Size the database</b> from what a report then costs it, on Azure first, with two and with four reports at once. The same figure sizes Cloud SQL.</li>
-    <li><b>Settle how a worker holds a run:</b> kernels to a pod, where run state and idempotency live, and the drain.</li>
-    <li><b>Then measure on the cluster that stands</b>, at the design burst and the sustained rate, and set the sizing and the latency objective from those numbers.</li>
+    <li><b>Foundation.</b> In <code>sidefx-514513</code>, us-east4: the APIs enabled, the production cluster, the Cloud SQL instance, the buckets, the Firestore database, the Artifact Registry repository, Secret Manager, the workload and pipeline identities, the Gateway and its certificates, and the budget raised. All of it as OpenTofu revisions through the estate’s plan and apply. The code signing certificate is ordered. Proof: a plan of the running environment shows no changes.</li>
+    <li><b>Images.</b> The nine repositories are copied to Artifact Registry. This repository’s pipeline is changed here (<a href="#repository">section 7</a>); the pipelines that build the other images are changed in their own repositories. All push to Artifact Registry before step 4. Proof: each deployed image has the same digest in both registries.</li>
+    <li><b>Data, first copy.</b> With Azure still serving: both databases are exported from consistent copies and imported to Cloud SQL, the three containers are copied by Storage Transfer Service, and the leads table and the secrets are carried over. Proof: every procedure compiles, and row counts, checksums and object counts are equal. The import is timed.</li>
+    <li><b>Workloads.</b> The six workloads run on <code>sfx-development</code> against the copies, reached through that cluster's own Gateway on test names. The production Gateway, with the certificates for the real names already issued, takes traffic only at the cutover. The desktop build signs with the Cloud KMS key and its new certificate. The time-to-live of the DNS address records is lowered. This repository’s changes are in (<a href="#repository">section 7</a>). Proof: each workload’s health and one walk; a report generated through Google Cloud; the paired baseline repeated on the same clock, no slower than Azure; a signed desktop build that verifies on Windows.</li>
+    <li><b>Cutover, in one window.</b> The Azure apps stop. The final database import, the last storage run and the final copy of the leads table are made and checked. The workloads start on <code>sfx-production</code>. The DNS records change to the Gateway’s address, and the pipelines deploy to Google Cloud only. Proof: the site, the APIs and a report answer from Google Cloud. Until step 6 the way back is the DNS records: Azure stands as it was when it stopped.</li>
+    <li><b>Azure removed.</b> Seven days after the cutover, once a restore from a Cloud SQL backup has been proved: all 37 resources are deleted, and this repository’s Azure code, templates and documents go with them. Seven days is as far back as each Azure database can be restored to today. Proof: Azure lists no resource, and no supported desktop version reads an Azure address.</li>
   </ol>
-  <p>With its reviewer healthy, a report today is about 50 s; steps 3 and 4 take that to about 37 s. What remains is the two model calls, about 21 s, and the kernel's own time between steps, 14 s today against 3 to 7 s on 16 November, which is the next thing to look into. Each figure is measured on the serial report; the sum is an estimate until a run shows it.</p>
 
-  <h3>What is open</h3>
+  <h3 id="owner">What only the owner does</h3>
+  <ul>
+    <li><b>Approves each plan by its digest.</b> That is the route’s own approval; nothing is applied without it.</li>
+    <li><b>Makes one grant</b> in step 1, so the infrastructure account can create the identities. It has no such role today.</li>
+    <li><b>Sets the project’s budget</b> in step 1. Its alert stands at 100 USD.</li>
+    <li><b>Obtains the code signing certificate</b> from a public certificate authority, which validates the owner’s identity.</li>
+    <li><b>Changes the DNS records</b> of sidefx.io at their host: one record for each certificate’s authorization in step 1, the address records’ time-to-live lowered in step 4, and the address records in step 5.</li>
+  </ul>
+
+  <h3 id="fixes">The report’s own fixes</h3>
+  <p>Four changes make the report correct and faster. They are changes to the capability’s declaration and SQL, which live in the estate database and move with it, and for fix 3 to provider code as well. They are not migration steps: they do not wait for the migration, and the migration does not wait for them.</p>
+  <ol class="order">
+    <li><b>Bound the reviewer’s answer.</b> Three of the last four reports lost 13 to 18 s to it and went out unreviewed. Proof: no answer ends at the cap, and every report says its review was applied.</li>
+    <li><b>Restore the statements source.</b> It yields nothing, so every analysis is refused. Proof: a report whose analysis validates.</li>
+    <li><b>Take page handling out of SQL, and fetch the two fallback pages only when they are needed.</b> 9 to 12 s a report, and most of what a report costs the database. Proof: the same pages and the same digests, with the return and extract steps in milliseconds.</li>
+    <li><b>Declare the analysis’s seven fetches concurrent, and drop the report’s own second fetch of the chart.</b> The kernel already has the mechanism. 3 to 5 s. Proof: overlapping fetches in one run’s own testimony.</li>
+  </ol>
+  <p>With its reviewer healthy, a report today is about 50 s; fixes 3 and 4 take that to about 37 s. What remains is the two model calls, about 21 s, and the kernel’s own time between steps. Each figure is measured on the serial report; the sum is an estimate, measured by the first report run with fixes 3 and 4 in.</p>
+
+  <h3 id="after">After landing: more than one report at once</h3>
+  <ol class="order">
+    <li><b>Keep a run where every worker reads it, and finish the run in hand before stopping.</b> Run records, idempotency keys and events leave the host’s memory, and the host drains (<a href="#scale-out">section 4</a>). Both are changes to the report API’s host (image <code>sidefx/sfx-platform</code>), made in that image’s own repository.</li>
+    <li><b>Add the second worker.</b> Proof: two reports submitted together overlap.</li>
+    <li><b>Run the load test.</b> On Google Cloud: one, two, four and eight reports at once. It sets the last number in the table below.</li>
+  </ol>
+
+  <h3 id="measured">What is measured on Google Cloud, and what each number sets</h3>
+  <p>None of these decides whether a piece moves. Each sets a size or an objective.</p>
   <table class="row-cards">
-    <thead><tr><th>Item</th><th>Why it matters</th><th>What it needs</th></tr></thead>
+    <thead><tr><th>Measurement</th><th>Step</th><th>What the number sets</th></tr></thead>
     <tbody>
-      <tr><td>Saving from a fork</td><td data-label="Why it matters">The serial traces time every fetch. The first fork's shorter branch took 1.263 s for AVGO and 1.144 s for MSFT. Forking the seven fetches inside the analysis is worth 3 to 5 s.</td><td data-label="What it needs">Declare the <a href="#fetch-fork">seven-fetch fork</a>, then read the branch intervals from the run's own testimony. The paired baseline used the serial declaration.</td></tr>
-      <tr><td>What the slow SQL step waited on</td><td data-label="Why it matters">In the first report after idle, <code>score-financial-performance.return</code> took 50.13 s with the database's CPU low.</td><td data-label="What it needs">The database's own wait and blocking record for 16:11 UTC on 29 November. It needs a read from inside the database.</td></tr>
-      <tr><td>The kernel's time between steps</td><td data-label="Why it matters">3 to 7 s a report on 16 November, about 14 s on 29 November, for the same 674 steps and 27 called capabilities.</td><td data-label="What it needs">A comparison of the two releases. 6.5 s of it today is each call reading its authority and execution definition from the database again.</td></tr>
-      <tr><td>The reviewer's longer answers</td><td data-label="Why it matters">Same rules, same model name and temperature 0, yet its answer went from about 2,400 tokens to 8,192 on 17 November, and was 4,462 to 8,192 on 29 November.</td><td data-label="What it needs">Whether the provider's model behind the name changed, and whether it can be pinned.</td></tr>
-      <tr><td>Session state with two reports at once</td><td data-label="Why it matters">The report's SQL keeps its state under fixed key names with no run in them. That is safe only if the store belongs to the connection.</td><td data-label="What it needs">Read how the state is stored before two kernels run reports together. Its definition is not retained in this repository.</td></tr>
-      <tr><td>The database's exact cost of a report</td><td data-label="Why it matters">Azure's metric is by the minute. Sizing needs CPU seconds, log written and workers for one report.</td><td data-label="What it needs">The database's query statistics. Azure SQL rejects this machine's address; a temporary single-address firewall rule needs the owner's approval, with an identity the database holds to reading.</td></tr>
-      <tr><td>Design load</td><td data-label="Why it matters">A burst determines how many people wait together. Sustained demand determines how much work must finish each hour.</td><td data-label="What it needs">Supply both the peak simultaneous submissions and the sustained reports per hour.</td></tr>
-      <tr><td>Exact queue duration</td><td data-label="Why it matters">The <a href="#resident-queue">paired trace</a> identifies the resident client as the serialization point. Its 68.975 s interval also includes time before the first kernel observation.</td><td data-label="What it needs">For a future comparison, timestamp enqueue and the write to the kernel for each run. Those two markers would measure queue residence directly.</td></tr>
-      <tr><td>Cluster sizing and latency SLO</td><td data-label="Why it matters">The measured pair ran its reports sequentially. Sizing and tail latency still depend on repeated bursts and sustained load.</td><td data-label="What it needs">Repeat at the intended burst and sustained rates on the GCP candidate. Measure queue growth, pod and database utilization, model throttling and submission-to-delivery p95 before choosing capacity or a target.</td></tr>
-      <tr><td>Database edition and login</td><td data-label="Why it matters">The report executes T-SQL, so the engine is SQL Server unless every procedure is rewritten. Its providers need a database login, and Cloud SQL takes none from Google IAM.</td><td data-label="What it needs">An inventory of the live procedures against Cloud SQL's limits; a login proved from a pod; estate and evidence throughput under concurrency.</td></tr>
-      <tr><td>Data source limits</td><td data-label="Why it matters">Each report makes two RapidAPI calls and six Yahoo requests. Ten reports at once make sixty Yahoo requests within seconds from one address.</td><td data-label="What it needs">RapidAPI's quota for the plan in use, and a trial from the cluster's own address.</td></tr>
-      <tr><td>Writers under load</td><td data-label="Why it matters">Every running report holds the model-write lock in shared mode. An exclusive writer waits for all of them and gives up at its timeout.</td><td data-label="What it needs">A migration or declaration attempted while reports run continuously.</td></tr>
-      <tr><td>Budget</td><td data-label="Why it matters">The project's alert is 100 USD. A SQL Server instance's licence alone is about 380 USD a month.</td><td data-label="What it needs">Prices recorded for us-east4 before anything is provisioned, and the budget the owner sets for the test.</td></tr>
+      <tr><td>The time to export and import both databases, 18.6 GB together</td><td data-label="Step">3</td><td data-label="What the number sets">The length of the cutover window.</td></tr>
+      <tr><td>The paired baseline, repeated on Google Cloud on the same clock</td><td data-label="Step">4</td><td data-label="What the number sets">Parity. The workloads land at or under Azure’s 67.47 s.</td></tr>
+      <tr><td>What one report costs Cloud SQL, from its query statistics</td><td data-label="Step">4</td><td data-label="What the number sets">How many reports may run at once on 4 vCPU. The instance is resized when demand passes that.</td></tr>
+      <tr><td>Twenty reports in a row, submission to delivery</td><td data-label="Step">4</td><td data-label="What the number sets">The first latency objective: their 95th percentile.</td></tr>
+      <tr><td>The first report after an hour idle</td><td data-label="Step">4</td><td data-label="What the number sets">The capacity held warm at landing: the one worker and its placeholder pods.</td></tr>
+      <tr><td>The fetches a minute RapidAPI and Yahoo accept from the cluster’s address</td><td data-label="Step">4</td><td data-label="What the number sets">The cap on fetches, which the load test keeps under.</td></tr>
+      <tr><td>How many model calls at once the provider accepts</td><td data-label="Step">After landing</td><td data-label="What the number sets">With the database’s figure, the cap on reports in flight.</td></tr>
+      <tr><td>One, two, four and eight reports at once</td><td data-label="Step">After landing</td><td data-label="What the number sets">The workers’ ceiling and the autoscaler’s target: the most that run at once with none slower than one alone.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="read">What is read on the way, and where</h3>
+  <table class="row-cards">
+    <thead><tr><th>What</th><th>Read from</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td>Which live procedures need a change to run on Cloud SQL</td><td data-label="Read from">The modules in the imported copy: each one is compiled, and one that fails is changed</td><td data-label="When">Step 3</td></tr>
+      <tr><td>How the report’s SQL keeps its state: its keys carry no run, which is safe only if the store belongs to the connection</td><td data-label="Read from">The definition of <code>analysis.put_session_text</code> in the imported copy</td><td data-label="When">Step 3, before a second worker</td></tr>
+      <tr><td>Which workload reads each of the 17 secrets</td><td data-label="Read from">Key Vault’s own access record</td><td data-label="When">Step 1</td></tr>
+      <tr><td>The address the desktop application reads its catalog and downloads from</td><td data-label="Read from">The desktop application’s own repository</td><td data-label="When">Step 3</td></tr>
+      <tr><td>What the 50-second SQL step waited on</td><td data-label="Read from">Cloud SQL’s wait statistics, when a first report after idle is timed</td><td data-label="When">Step 4</td></tr>
+      <tr><td>Why the kernel’s time between steps went from 3 to 7 s on 16 November to about 14 s</td><td data-label="Read from">The two releases, compared in the kernel’s own repository</td><td data-label="When">With the second worker</td></tr>
+      <tr><td>Why the reviewer’s answers grew under the same rules and the same model name</td><td data-label="Read from">The provider’s model behind the name</td><td data-label="When">With fix 1</td></tr>
+      <tr><td>That the deployed host and kernel behave as the source of 12 October does: one kernel to a host, a run kept in memory, the model-write lock</td><td data-label="Read from">The source the staging release pins</td><td data-label="When">Before the second worker</td></tr>
+      <tr><td>How a writer fares while every running report holds the model-write lock</td><td data-label="Read from">A declaration attempted during the load test</td><td data-label="When">After landing</td></tr>
     </tbody>
   </table>
 </section>
@@ -801,13 +911,14 @@
     <li>The runs: <a href="data/report-runs.json">data/report-runs.json</a>, each read through <code>sfx-api run &lt;id&gt; --json</code> and its run account in the site's store; <a href="scripts/report-timings.mjs">scripts/report-timings.mjs</a>.</li>
     <li>SideFX's architecture: <code>scenario-driven-architecture/docs/enterprise-capability-operating-system.md</code> (the defining rule, the plane responsibilities, “Keep the Scenario Kernel atomic”, what Kubernetes must never decide, layered SLOs).</li>
     <li>Kubernetes: <a href="https://kubernetes.io/docs/concepts/architecture/">Cluster Architecture</a> and <a href="https://kubernetes.io/docs/concepts/architecture/nodes/">Nodes</a>.</li>
-    <li>Azure as it stands: <code>az resource list</code>, <code>az appservice plan list</code>, <code>az sql db list</code>, read 2026-11-29.</li>
+    <li>Azure as it stands, read 2026-11-30 (read-only): <code>az resource list</code> for all 37 resources; each app's image and its request count over 30 days; the registry's repositories; the vault's secret count; the identities' federated subjects; each storage account's containers, tables and size; each database's size and restore reach; the server's sign-in mode.</li>
     <li>Each step's timing: the events of run <code>519e707b</code>, kept in <code>flight-work/frontier-avgo-delivery-20261116/work/diagnose/actual-events.json</code>, and the events of the three runs of 29 November, read from the staging API; <a href="scripts/step-timings.mjs">scripts/step-timings.mjs</a> and <a href="scripts/run-events.mjs">scripts/run-events.mjs</a>.</li>
     <li>The estate database's load: Azure Monitor's per-minute DTU metric for <code>sidefx</code>; <a href="scripts/database-load.mjs">scripts/database-load.mjs</a>.</li>
     <li>The retained T-SQL of the report, its render step, the normalizer and the HTTP exchange's return step: <code>flight-work/frontier-avgo-repair-20261116/work/</code> (<code>source/</code>, <code>closure-v4/</code>).</li>
     <li>The kernel's concurrency: <code>scenario-driven-architecture/docs/declaration-controlled-concurrency-design-2026-09-21.md</code> and the scheduler, session and resident delivery source beside it (checkout of 2026-10-12); the live witness, <code>sfx-embody/docs/request-sda-concurrent-dispatch-live-serialization.md</code> (closed 2026-10-16).</li>
     <li>Scaling and layered objectives in SDA: <code>scenario-driven-architecture/docs/architecture-at-scale-and-enterprise-evolution.md</code> and the layered SLOs of <code>enterprise-capability-operating-system.md</code>.</li>
-    <li>What stands on Google Cloud: <code>docs/gcp-integration/records/</code> and <code>infra/gcp-integration/</code> (2026-11-12).</li>
+    <li>What stands on Google Cloud: <code>docs/gcp-integration/records/</code> and <code>infra/gcp-integration/</code> (2026-11-12). The decision itself: <code>docs/gcp-integration/README.md</code>.</li>
+    <li>How each piece moves, read 2026-11-30: <a href="https://docs.cloud.google.com/storage-transfer/docs/source-microsoft-azure">Storage Transfer Service from Azure Blob Storage</a>, <a href="https://docs.cloud.google.com/sql/docs/sqlserver/import-export">Cloud SQL for SQL Server import and export</a> (BACPAC), <a href="https://docs.cloud.google.com/database-migration/docs/supported-databases">Database Migration Service sources</a>, <a href="https://docs.cloud.google.com/artifact-registry/docs/docker/migrate-external-containers">copying images to Artifact Registry</a>, <a href="https://docs.cloud.google.com/secret-manager/docs/secret-manager-managed-csi-component">Secret Manager on GKE</a>, <a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines">Workload Identity Federation for pipelines</a>, <a href="https://docs.cloud.google.com/certificate-manager/docs/domain-authorization">Certificate Manager DNS authorization</a>, <a href="https://docs.cloud.google.com/sql/docs/sqlserver/connect-kubernetes-engine">Cloud SQL from GKE</a> and <a href="https://docs.cloud.google.com/kms/docs/reference/cng-signtool">code signing with Cloud KMS</a>.</li>
     <li>Google Cloud and Microsoft, read 2026-11-29: <a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/capacity-provisioning">capacity provisioning on Autopilot</a> (node boot time, placeholder pods), <a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview">Autopilot overview</a> (scale to no nodes), <a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-upgrades-autopilot">Autopilot upgrades</a> (grace periods), <a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/configure-gateway-resources">Gateway session affinity</a>, <a href="https://docs.cloud.google.com/run/docs/about-instance-autoscaling">Cloud Run autoscaling</a>, <a href="https://docs.cloud.google.com/sql/docs/sqlserver/editions-intro">Cloud SQL for SQL Server editions</a>, <a href="https://cloud.google.com/sql/pricing">Cloud SQL pricing</a> (licence per core, four-core minimum), <a href="https://docs.cloud.google.com/database-migration/docs/sqlserver/scenario-overview">Database Migration Service sources</a>, and Microsoft's <a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/migrate-dtu-to-vcore">DTU to vCore guidance</a>.</li>
   </ul>
 </section>

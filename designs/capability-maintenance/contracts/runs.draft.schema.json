@@ -1,0 +1,205 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/runs.draft.json",
+ "title": "A capability's runs and selections, as its console draws them (designs/capability-maintenance, draft)",
+ "description": "The runs of one capability and the objectives OV3 chose a capability for, as the repository records them: each names its run by id and the file that records it, never a run's evidence copied. Runs are not in the estate database; in the build the console reads them through the SideFX API's existing evidence operations under this contract, and a run's operations and times are its events'.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "capability",
+  "runs",
+  "selections"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "../../contracts/runs.draft.schema.json"
+  },
+  "capability": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The capability, the file's own name."
+  },
+  "runs": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "short",
+     "state",
+     "how",
+     "source"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f-]+$"
+     },
+     "short": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+     },
+     "state": {
+      "enum": [
+       "completed",
+       "failed",
+       "not-fulfilled"
+      ]
+     },
+     "how": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "How it was started, in words."
+     },
+     "seconds": {
+      "type": "number",
+      "minimum": 0
+     },
+     "steps": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "operations": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "additionalProperties": {
+       "type": "number",
+       "minimum": 0
+      },
+      "description": "Each operation the run executed, by its name, and how many milliseconds it took, in the order it ran."
+     },
+     "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "labels",
+       "seconds"
+      ],
+      "properties": {
+       "labels": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80
+        }
+       },
+       "seconds": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "number",
+         "minimum": 0
+        }
+       },
+       "designed": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "number",
+         "minimum": 0
+        },
+        "description": "The seconds each stage takes as designed to run at once, where a design estimates it."
+       }
+      },
+      "description": "The run's stages as the infographic of its flow groups them, a list each, for a chart: their names, their seconds and, where a design estimates them, their seconds as designed."
+     },
+     "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "operation",
+       "code",
+       "words"
+      ],
+      "properties": {
+       "operation": {
+        "type": "string"
+       },
+       "code": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]+(:[A-Za-z0-9_.-]+)?$"
+       },
+       "words": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600
+       }
+      }
+     },
+     "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "description": "The repository file that records the run."
+     },
+     "ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The operations' milliseconds together: the scale each operation's time is drawn against."
+     }
+    }
+   }
+  },
+  "selections": {
+   "type": "array",
+   "maxItems": 200,
+   "description": "Objectives OV3 chose a capability for, where the capability, or one of its family, was the one meant: what it picked, in which run, and what came of it.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "objective",
+     "picked",
+     "run",
+     "outcome",
+     "why",
+     "source"
+    ],
+    "properties": {
+     "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "picked": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "run": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+     },
+     "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+     }
+    }
+   }
+  }
+ }
+}

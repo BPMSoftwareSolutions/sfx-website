@@ -1,3 +1,8 @@
+> **Written before the decision of 2026-11-30.** SideFX fully migrates from Azure to Google Cloud: everything that
+> runs on Azure moves, and nothing stays ([the decision](README.md#the-decision-sidefx-fully-migrates-from-azure-to-google-cloud)). Where this document keeps a part of SideFX on
+> Azure, makes a move wait for a trigger, or treats Google Cloud as an addition or a learning investment, the
+> decision replaces it. The migration plan is [designs/gcp-cluster](../../designs/gcp-cluster/index.html).
+
 **Yes. That is the right shift—and it changes what the implementation plan should optimize for.**
 
 I over-centered the earlier discussion on building a provider-readiness and deployment-assessment subsystem. Your objective is broader and more directly connected to the work you described:

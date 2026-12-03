@@ -1,0 +1,159 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "versions",
+ "label": "Versions",
+ "meaning": "Every version, newest first: its number, digest, whether the estate points at it, how many operations it runs and what it added or removed against the one before, and what can be done with it.",
+ "slots": {
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "n": "text",
+    "digest": "text",
+    "current": "flag",
+    "state": "text",
+    "tone": "value",
+    "glyph": "value",
+    "operations": "text",
+    "changed": "text",
+    "added": "list",
+    "removed": "list",
+    "point": "text",
+    "point-href": "text",
+    "compare": "text",
+    "compare-href": "text"
+   }
+  },
+  "added-word": {
+   "kind": "text",
+   "required": true
+  },
+  "removed-word": {
+   "kind": "text",
+   "required": true
+  }
+ },
+ "parts": [
+  {
+   "tag": "ol",
+   "class": "cm-versions",
+   "children": [
+    {
+     "tag": "li",
+     "class": "cm-version cm-tone-{@v/tone}",
+     "children": [
+      {
+       "tag": "span",
+       "class": "cm-version-n",
+       "text": "@v/n"
+      },
+      {
+       "tag": "div",
+       "class": "cm-version-main",
+       "children": [
+        {
+         "tag": "div",
+         "class": "cm-version-head",
+         "children": [
+          {
+           "tag": "code",
+           "class": "cm-digest",
+           "text": "@v/digest"
+          },
+          {
+           "tag": "span",
+           "class": "cm-badge cm-tone-{@v/tone}",
+           "children": [
+            {
+             "icon": "@v/glyph",
+             "size": "xs"
+            },
+            {
+             "text": "@v/state"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "class": "cm-muted",
+         "text": "@v/operations"
+        },
+        {
+         "tag": "p",
+         "class": "cm-version-change",
+         "children": [
+          {
+           "tag": "span",
+           "class": "cm-field-k",
+           "text": "@added-word"
+          },
+          {
+           "tag": "code",
+           "class": "cm-chip-code",
+           "text": "@x",
+           "each": "@v/added",
+           "as": "x"
+          }
+         ],
+         "when": "@v/added"
+        },
+        {
+         "tag": "p",
+         "class": "cm-version-change",
+         "children": [
+          {
+           "tag": "span",
+           "class": "cm-field-k",
+           "text": "@removed-word"
+          },
+          {
+           "tag": "code",
+           "class": "cm-chip-code",
+           "text": "@x",
+           "each": "@v/removed",
+           "as": "x"
+          }
+         ],
+         "when": "@v/removed"
+        },
+        {
+         "tag": "p",
+         "class": "cm-muted",
+         "text": "@v/changed",
+         "when": "@v/changed"
+        }
+       ]
+      },
+      {
+       "tag": "nav",
+       "class": "cm-version-actions",
+       "children": [
+        {
+         "tag": "a",
+         "class": "cm-btn cm-btn-ghost",
+         "attrs": {
+          "href": "@v/compare-href"
+         },
+         "text": "@v/compare"
+        },
+        {
+         "tag": "a",
+         "class": "cm-btn cm-btn-ghost",
+         "attrs": {
+          "href": "@v/point-href"
+         },
+         "text": "@v/point"
+        }
+       ],
+       "unless": "@v/current"
+      }
+     ],
+     "each": "@items",
+     "as": "v"
+    }
+   ]
+  }
+ ]
+}

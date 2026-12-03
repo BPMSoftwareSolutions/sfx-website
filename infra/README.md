@@ -1,4 +1,8 @@
-# infra/: fresh environments only
+# infra/: the Azure templates, removed in the migration's last step
+
+> **SideFX is moving off Azure** (decided 2026-11-30, [the decision](../docs/gcp-integration/README.md#the-decision-sidefx-fully-migrates-from-azure-to-google-cloud)). No new
+> environment is stood up from these templates. They are removed in the migration's last step. A new environment is
+> an OpenTofu revision in [gcp-integration/](gcp-integration/).
 
 These Bicep templates provision a **new, code-based** App Service environment (`rg-<environmentName>`):
 

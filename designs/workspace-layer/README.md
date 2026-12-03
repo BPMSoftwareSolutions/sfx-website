@@ -126,6 +126,16 @@ The owner, 2026-11-23: “We need to map: situation, configuration, user experie
 - **A view tells its key drivers.** The owner, 2026-11-24: “Likewise, when hovering over a telemetry card, a tool-tip of key drivers should pop up (key situations and configurations).” A type whose parts carry `data-ws-impact` is a view; in its scope the layer also sets `@drivers`, the controls that reach it with their labels and kinds, the most direct first, which the dashboard's tile draws as a tooltip on hover or focus. The look's `--focus` shows it.
 - **The situation gained the availability objective** (an input of the stack workspace, 99.9, 99.95 or 99.99 %), which the store decision reads and the dashboard's SLO arithmetic reads, so the objective is declared once; and the telemetry decision carries its sampling step.
 
+## A design's own documents: the capability console
+
+The [capability console](../capability-maintenance/README.md) is a third design on the layer. It manages each declared capability of the estate from its scenario circuit, every node a link one level deeper, plus a catalogue of all of them. What it reads are documents it captured from the estate, held under its own draft contracts. It added these generic pieces:
+
+- **`documents`** in a layer's `data/layer.json`: folders of JSON its workspaces read (`{ folder, contract }`). The loader holds every document in each folder to the named contract, and the file check lets the folder stand in `data/`.
+- **Form and measure tags** in the block contract: `caption`, `textarea`, `progress` and `meter`, with the attributes `rows`, `readonly`, `required`, `maxlength`, `low`, `high` and `optimum`.
+- **SVG** in the block contract: the tags `svg`, `g`, `rect`, `circle`, `line`, `path`, `polygon`, `text`, `tspan`, `use`, `foreignObject`, `animateMotion`, `defs`, `marker` and the gradients, with their geometry attributes. A block can then draw a diagram from laid-out data, each node an `a` that opens it, its popup shown on hover or focus, and the app's glyphs drawn by `use` from the page's sprite. A class token that is a reference with a template inside it is written as a template, `{@here/{@nd/id}?}`; a bare `@here/{@nd/id}?` is read as a path.
+- **`reference/`** may stand in a design's folder: the owner's example images that the design is drawn to.
+- **The theme switch's words** are the layer's `themes` labels, so the words check now counts them as declared.
+
 ## A candidate's values reach the formulas
 
 The owner, 2026-11-24: “I also need the ability to change the topology so that I can [have] flexible ways of getting a healthy score.” A candidate in a catalog of choices may carry `values` (a scaling factor, a share, a factor), and the picked candidate's values stand in formulas as `{<decision>-<name>}` over the option's own, so a candidate the person chooses changes the math and the signals as the suggested one would. A topology is then decisions like any other: suggested from the situation, chosen on the right, carried by the address, reaching every level.

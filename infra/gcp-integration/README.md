@@ -48,7 +48,10 @@ Rules (first plan, "Credential and disclosure rules"):
   prefix `environments/development` (environment.json).
 - The provider's credential is not here: the estate's plan and apply capabilities supply it from the vault.
 - No workload is exposed to the internet: no ingress, no load balancer; nodes are private and reach Google
-  APIs through Private Google Access.
+  APIs through Private Google Access. This holds for the development environment as applied on
+  2026-11-12. The migration (decided 2026-11-30) declares one Gateway in each environment: development's for the
+  trial on test names, and production's for sidefx.io, the API hosts and the downloads
+  ([the plan](../../designs/gcp-cluster/index.html)).
 - The Kubernetes objects of owner bootstrap step 2 (the namespace, the assessor and its role, the subject workload
   and the assessor's token Secret) are not here: they create the credential the declared route then uses, so an
   owner runbook applies them ([scripts/gcp-integration/bootstrap/](../../scripts/gcp-integration/bootstrap/)).

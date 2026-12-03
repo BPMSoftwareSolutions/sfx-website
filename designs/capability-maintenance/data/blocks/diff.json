@@ -1,0 +1,120 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "diff",
+  "label": "Change list",
+  "meaning": "Each edit of a change set: what it changes with its glyph, the value before struck through and the value after, and why.",
+  "slots": {
+    "before-word": {
+      "kind": "text",
+      "required": true
+    },
+    "after-word": {
+      "kind": "text",
+      "required": true
+    },
+    "empty": {
+      "kind": "text"
+    },
+    "edits": {
+      "kind": "list",
+      "fields": {
+        "field": "text",
+        "glyph": "value",
+        "before": "text",
+        "after": "text",
+        "because": "text",
+        "href": "text",
+        "tab": "text"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "ul",
+      "class": "cm-diff",
+      "children": [
+        {
+          "tag": "li",
+          "class": "cm-edit",
+          "children": [
+            {
+              "tag": "div",
+              "class": "cm-edit-head",
+              "children": [
+                {
+                  "icon": "@e/glyph",
+                  "size": "sm"
+                },
+                {
+                  "tag": "strong",
+                  "text": "@e/field"
+                },
+                {
+                  "tag": "a",
+                  "class": "cm-edit-tab",
+                  "attrs": {
+                    "href": "@e/href"
+                  },
+                  "text": "@e/tab",
+                  "when": "@e/href"
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "class": "cm-edit-values",
+              "children": [
+                {
+                  "tag": "div",
+                  "class": "cm-edit-before",
+                  "children": [
+                    {
+                      "tag": "span",
+                      "class": "cm-field-k",
+                      "text": "@before-word"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-edit-old",
+                      "text": "@e/before"
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "class": "cm-edit-after",
+                  "children": [
+                    {
+                      "tag": "span",
+                      "class": "cm-field-k",
+                      "text": "@after-word"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-edit-new",
+                      "text": "@e/after"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "p",
+              "class": "cm-edit-because",
+              "text": "@e/because"
+            }
+          ],
+          "each": "@edits",
+          "as": "e"
+        }
+      ],
+      "when": "@edits"
+    },
+    {
+      "tag": "p",
+      "class": "cm-muted",
+      "text": "@empty",
+      "unless": "@edits"
+    }
+  ]
+}

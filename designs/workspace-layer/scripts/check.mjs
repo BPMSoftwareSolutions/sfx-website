@@ -173,15 +173,15 @@ export async function check(root = DESIGN) {
   for (const t of L.layer.themes.list) others.push(await reviewOf(L, { theme: t.id, figures: F }));
   others.push(refusedOf(L, Object.keys(L.workspaces)[0] ?? 'none', ['a finding']));
 
-  // Nothing exists for a workspace but its data: the design holds its README, contracts (this layer's), data, tools, runtime and stylesheets, and no
-  // page or page data.
-  const kept = new Set(['README.md', 'contracts', 'data', 'scripts', 'styles']);
+  // Nothing exists for a workspace but its data: the design holds its README, contracts (this layer's), data, tools, runtime and stylesheets, the
+  // owner's examples it is drawn to (reference/), and no page or page data.
+  const kept = new Set(['README.md', 'contracts', 'data', 'scripts', 'styles', 'reference']);
   const fileFindings = [];
   for (const name of fs.readdirSync(root)) if (!kept.has(name)) fileFindings.push(`${name}: the design keeps no page or page data; every page is built when it is asked for`);
   for (const name of fs.readdirSync(path.join(root, 'scripts'))) if (!/\.(mjs|js)$/.test(name)) fileFindings.push(`scripts/${name}: not a tool or the runtime`);
   for (const name of fs.readdirSync(path.join(root, 'styles'))) if (!name.endsWith('.css')) fileFindings.push(`styles/${name}: not a stylesheet`);
   if (fs.existsSync(path.join(root, 'contracts'))) for (const name of fs.readdirSync(path.join(root, 'contracts'))) if (!/\.draft\.schema\.json$/.test(name)) fileFindings.push(`contracts/${name}: not a draft contract`);
-  const dirs = /** @type {string[]} */ ([].concat(L.layer.blocks, L.layer.workspaces, L.layer.choices));
+  const dirs = /** @type {string[]} */ ([].concat(L.layer.blocks, L.layer.workspaces, L.layer.choices, (L.layer.documents ?? []).map((/** @type {any} */ d) => d.folder)));
   const dataKept = new Set([...dirs.filter((d) => d.startsWith(`${rel}/data/`)).map((d) => path.basename(d)), 'layer.json', ...(root === DESIGN ? ['hooks.json'] : [])]);
   for (const name of fs.readdirSync(path.join(root, 'data'))) if (!dataKept.has(name)) fileFindings.push(`data/${name}: no contract holds it`);
   for (const dir of dirs) if (fs.existsSync(path.join(ROOT, dir))) for (const name of fs.readdirSync(path.join(ROOT, dir))) if (!name.endsWith('.json')) fileFindings.push(`${dir}/${name}: not a JSON document under its contract`);
@@ -250,6 +250,8 @@ export async function check(root = DESIGN) {
   const layerWords = new Set();
   const gather = (/** @type {any} */ v) => { if (typeof v === 'string') layerWords.add(v); else if (v && typeof v === 'object') Object.values(v).forEach(gather); };
   gather(L.words);
+  // The theme switch's words are the layer's themes, declared there (data/layer.json themes).
+  gather(L.layer.themes.list.map((/** @type {any} */ t) => t.label));
   const wordFindings = [];
   let said = 0;
   for (const id of holding) {

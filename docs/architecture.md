@@ -114,7 +114,7 @@ What counts as a boundary (all of these need a contract):
 | **Content and design** | every content file, design tokens, editor bundles, client DOM hooks |
 | **Delivery** | settings across Dockerfile, deploy script, Bicep and CI; health and build identity |
 
-The deployment changes only when how the site is built, shipped or verified changes. A feature that needs infrastructure once (a role, a storage container, an app setting) gets it once, directly in Azure, and the feature's doc records it. The deployment gains no step and no check for it ([deploy.md](deploy.md#what-changes-the-deployment)).
+The deployment changes only when how the site is built, shipped or verified changes. A feature that needs infrastructure once (a role, a storage container, an app setting) gets it once, directly in Azure until the cutover to Google Cloud, and the feature's doc records it. The deployment gains no step and no check for it ([deploy.md](deploy.md#what-changes-the-deployment)).
 
 How a contract is enforced:
 - **At runtime** whenever data crosses a trust or process boundary: inputs, policy, content and settings at startup, storage reads and writes, external responses. Validators are generated from the schema; none are hand-written.
@@ -800,7 +800,7 @@ test/                             policy and register: docs/testing.md
 2. Prefill: one implementation, slug semantics, and contact's `role` renamed to `position`; reconcile the two tests (D2).
 3. Production storage: fail readiness (and the deploy) unless the store is `azure-table` (D3).
 4. Release gate: `deploy-container.ps1` runs `node --test` first (D4).
-5. Mark the Bicep as fresh-environment only in `infra/README`, or align it to the container model (D5).
+5. Mark the Bicep as fresh-environment only in `infra/README`, or align it to the container model (D5). Since 2026-11-30 it is neither: the Bicep is removed when the move to Google Cloud completes.
 
 **Phase 1: JSON Schema contracts become the enforcement layer** (done; the JSDoc types are hand-written rather than generated, section 7.5)
 1. Add Ajv as a devDependency. Add `contracts/manifest.json`, the generic contract suite, `assertContract()`, and `scripts/contracts/generate.mjs`, with CI steps for regenerate-and-diff and `npm ci`.

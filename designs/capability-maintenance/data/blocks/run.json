@@ -1,0 +1,148 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "run",
+  "label": "Run",
+  "meaning": "A run of a capability: its state in a word and a tone, its id, how it was started, how long it took and in how many steps, where it failed with the estate's own code and words, and the file that records it.",
+  "slots": {
+    "id": {
+      "kind": "text",
+      "required": true
+    },
+    "state": {
+      "kind": "text",
+      "required": true
+    },
+    "tone": {
+      "kind": "value",
+      "required": true
+    },
+    "glyph": {
+      "kind": "value",
+      "required": true
+    },
+    "how": {
+      "kind": "text"
+    },
+    "facts": {
+      "kind": "list",
+      "fields": {
+        "label": "text",
+        "value": "text"
+      }
+    },
+    "failed-at": {
+      "kind": "text"
+    },
+    "code": {
+      "kind": "text"
+    },
+    "words": {
+      "kind": "text"
+    },
+    "source-word": {
+      "kind": "text"
+    },
+    "source": {
+      "kind": "text"
+    }
+  },
+  "parts": [
+    {
+      "tag": "article",
+      "class": "cm-run cm-tone-{@tone}",
+      "children": [
+        {
+          "tag": "header",
+          "class": "cm-run-head",
+          "children": [
+            {
+              "tag": "span",
+              "class": "cm-badge cm-tone-{@tone}",
+              "children": [
+                {
+                  "icon": "@glyph",
+                  "size": "xs"
+                },
+                {
+                  "text": "@state"
+                }
+              ]
+            },
+            {
+              "tag": "code",
+              "class": "cm-run-id",
+              "text": "@id"
+            }
+          ]
+        },
+        {
+          "tag": "p",
+          "class": "cm-muted",
+          "text": "@how",
+          "when": "@how"
+        },
+        {
+          "tag": "dl",
+          "class": "cm-facts",
+          "children": [
+            {
+              "tag": "div",
+              "class": "cm-fact",
+              "children": [
+                {
+                  "tag": "dt",
+                  "text": "@f/label"
+                },
+                {
+                  "tag": "dd",
+                  "text": "@f/value"
+                }
+              ],
+              "each": "@facts",
+              "as": "f"
+            }
+          ],
+          "when": "@facts"
+        },
+        {
+          "tag": "div",
+          "class": "cm-run-failure",
+          "children": [
+            {
+              "tag": "strong",
+              "text": "@failed-at"
+            },
+            {
+              "tag": "code",
+              "text": "@code"
+            },
+            {
+              "tag": "p",
+              "text": "@words"
+            }
+          ],
+          "when": "@code"
+        },
+        {
+          "tag": "p",
+          "class": "cm-run-source",
+          "children": [
+            {
+              "tag": "span",
+              "class": "cm-muted",
+              "text": "@source-word"
+            },
+            {
+              "text": " "
+            },
+            {
+              "tag": "code",
+              "text": "@source"
+            }
+          ],
+          "when": "@source"
+        }
+      ]
+    }
+  ]
+}

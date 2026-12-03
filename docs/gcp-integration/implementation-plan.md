@@ -1,5 +1,10 @@
 # GCP integration: implementation plan
 
+> **Written before the decision of 2026-11-30.** SideFX fully migrates from Azure to Google Cloud: everything that
+> runs on Azure moves, and nothing stays ([the decision](README.md#the-decision-sidefx-fully-migrates-from-azure-to-google-cloud)). Where this document keeps a part of SideFX on
+> Azure, makes a move wait for a trigger, or treats Google Cloud as an addition or a learning investment, the
+> decision replaces it. The migration plan is [designs/gcp-cluster](../../designs/gcp-cluster/index.html).
+
 **Status:** proposal, fifth revision, 2026-11-11. Nothing in it is declared, provisioned or qualified
 yet. This repository's [README architecture rules](../../README.md#architecture-rules),
 [architecture.md](../architecture.md) and the build plan,
@@ -732,6 +737,10 @@ The program also keeps the shift's measures. It sets no target for them.
 | Did the work become reusable? | The effort for the next comparable provider | After the MVP |
 
 ## Not in this plan
+
+> **Replaced on 2026-11-30.** SideFX fully migrates from Azure to Google Cloud ([the decision](README.md#the-decision-sidefx-fully-migrates-from-azure-to-google-cloud)). The
+> runtime kernel and the API host move to GKE, the estate database and the identity database move to Cloud SQL, and
+> production moves. The first, second and last items below no longer hold.
 
 - Running the runtime kernel on GKE. Kernel delivery belongs to sfx-api.
 - Moving the estate database or the identity database to Google Cloud, or onto a managed engine

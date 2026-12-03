@@ -1,5 +1,10 @@
 # Deploying SideFX to Azure
 
+> **SideFX is moving to Google Cloud** (decided 2026-11-30; [the plan](../designs/gcp-cluster/index.html)). This
+> guide describes production as it runs until the cutover, and is rewritten then. Until the cutover, anything set up
+> in Azure for a feature is added to the plan's inventory (its section 7) the same day, so that it moves with the
+> rest. After the cutover, one-time setup is done in Google Cloud. No new environment is stood up on Azure.
+
 The site is a zero-runtime-dependency Node.js app: `server.js`, `package.json`, `src/` and `public/`. The production image has no `node_modules`.
 
 **Every push to `main` deploys.** A change that shows in the app is proven locally first, by the owner, with `node scripts/proof/local.mjs`, and then pushed once ([sdlc.md](sdlc.md)).
@@ -23,7 +28,7 @@ Every environment variable the app reads is defined in [`contracts/env.schema.js
 
 The deployment runs on every release: the CI workflow, `scripts/deploy-container.ps1` and its tests, `scripts/deploy.ps1`, `infra/*.bicep` and the `Dockerfile`. It changes only when how the site is built, shipped or verified changes.
 
-A feature that needs infrastructure once (a role, a storage container, an app setting) gets it once, directly in Azure. The feature's doc records what was set up and how to repeat it for a new environment. The deployment gains no step and no check for it. Example: CMS content storage ([cms.md](cms.md#content-storage-one-time-setup)).
+A feature that needs infrastructure once (a role, a storage container, an app setting) gets it once, directly in Azure, until the cutover (the note at the top). The feature's doc records what was set up and how to repeat it for a new environment. The deployment gains no step and no check for it. Example: CMS content storage ([cms.md](cms.md#content-storage-one-time-setup)).
 
 ## Production: www.sidefx.io (existing App Service)
 

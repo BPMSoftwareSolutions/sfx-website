@@ -96,7 +96,29 @@
     "inputs": {
       "type": "object",
       "propertyNames": {
-        "$ref": "#/$defs/name"
+        "allOf": [
+          {
+            "$ref": "#/$defs/name"
+          },
+          {
+            "not": {
+              "enum": [
+                "theme",
+                "embed",
+                "flows",
+                "trace",
+                "t",
+                "play",
+                "view",
+                "layout",
+                "step",
+                "tour",
+                "expand"
+              ]
+            },
+            "description": "The members of an address that are the page's own (its theme, its view, its trace, its tour): an input named so would never reach the workspace, since the server keeps them (scripts/serve.mjs reads this list)."
+          }
+        ]
       },
       "additionalProperties": {
         "$ref": "#/$defs/input"

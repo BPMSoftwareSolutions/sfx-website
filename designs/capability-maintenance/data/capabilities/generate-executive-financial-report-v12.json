@@ -1,0 +1,518 @@
+{
+ "$schema": "../../contracts/capability.draft.schema.json",
+ "id": "generate-executive-financial-report-v12",
+ "read": {
+  "at": "2026-12-03T02:12:48.616Z",
+  "model": 34,
+  "tool": "designs/capability-maintenance/scripts/capture.mjs"
+ },
+ "namespace": "sidefx:capabilities",
+ "family": "generate-executive-financial-report",
+ "siblings": [
+  "generate-executive-financial-report",
+  "generate-executive-financial-report-v2",
+  "generate-executive-financial-report-v3",
+  "generate-executive-financial-report-v4",
+  "generate-executive-financial-report-v5",
+  "generate-executive-financial-report-v6",
+  "generate-executive-financial-report-v7",
+  "generate-executive-financial-report-v8",
+  "generate-executive-financial-report-v9",
+  "generate-executive-financial-report-v10",
+  "generate-executive-financial-report-v11",
+  "generate-executive-financial-report-v13",
+  "generate-executive-financial-report-v14",
+  "generate-executive-financial-report-v15",
+  "generate-executive-financial-report-v17"
+ ],
+ "name": "Generate Executive Financial Report V12",
+ "emblem": null,
+ "catalogue": {
+  "tooling": false,
+  "inquiries": [
+   null,
+   null,
+   null
+  ],
+  "debt": null,
+  "debt-reason": null,
+  "skill": null,
+  "silent": null,
+  "summary": false
+ },
+ "definition": {
+  "digest": "sha256:4a554fe89dc8ef710b51cead992cac97fbda0c76529b7c5a3e74a6ceff74c14e",
+  "bytes": 677
+ },
+ "document": "sha256:9732414b0c4da89983cfdc3c7669ea4192d31277e1be391a9ada03ca074e99cc",
+ "words": {
+  "actor": "a caller",
+  "intent": "generate-executive-financial-report-v3",
+  "outcome": "the outcome of apply-declared-change, as it answered it.",
+  "experience": {
+   "id": "generate-executive-financial-report-v12.v1",
+   "actor": "a caller",
+   "promise": "generate-executive-financial-report-v3"
+  },
+  "columns": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "experience": null
+  },
+  "feature": {
+   "path": "features/generate-executive-financial-report-v12.feature",
+   "digest": "sha256:bc643aadc84840cf9eaf06e77d83f95c9c661b38b903b6b5e981100dfc48bbce",
+   "digestOf": "feature file"
+  }
+ },
+ "scenario": {
+  "id": "generate-executive-financial-report-v12",
+  "namespace": "owner:sha256:442fdeea023f3a398add24fc924df481d365a0509cbbc3c2685abcb9ac3e43ac",
+  "name": "Generate Executive Financial Report V12",
+  "digest": "sha256:9430149cba29677f18ce79458bca150af73513d484842054aa1e0cefcd004976",
+  "steps": [
+   {
+    "keyword": "Given",
+    "text": "a request request-capability-from-objective-v3 accepts"
+   },
+   {
+    "keyword": "When",
+    "text": "request-capability-from-objective-v3, ask-system-one, ask-model, generate-executive-financial-report, apply-declared-change, read-dsl-authoring-fingerprint, apply-declared-change run in order, each bound as the provider of one operation"
+   },
+   {
+    "keyword": "Then",
+    "text": "the outcome is what apply-declared-change answered"
+   }
+  ],
+  "tags": [
+   {
+    "kind": "capability",
+    "value": "generate-executive-financial-report-v12"
+   },
+   {
+    "kind": "event",
+    "value": "generate-executive-financial-report-v12-requested"
+   },
+   {
+    "kind": "event-authority",
+    "value": "generate-executive-financial-report-v12.v1"
+   },
+   {
+    "kind": "input",
+    "value": "generate-executive-financial-report-v12-request"
+   },
+   {
+    "kind": "input-contract",
+    "value": "generate-executive-financial-report-v12-request.v1"
+   },
+   {
+    "kind": "outcome",
+    "value": "generate-executive-financial-report-v12-outcome"
+   },
+   {
+    "kind": "outcome-contract",
+    "value": "generate-executive-financial-report-v12-result.v1"
+   },
+   {
+    "kind": "root-scenario",
+    "value": "generate-executive-financial-report-v12"
+   },
+   {
+    "kind": "scenario",
+    "value": "generate-executive-financial-report-v12"
+   },
+   {
+    "kind": "outcome-terminal",
+    "value": null
+   }
+  ],
+  "versions": 1,
+  "event": {
+   "id": "generate-executive-financial-report-v12-requested",
+   "responsibility": "request-capability-from-objective-v3, ask-system-one, ask-model, generate-executive-financial-report, apply-declared-change, read-dsl-authoring-fingerprint, apply-declared-change run in order, each bound as the provider of one operation",
+   "state": "RESOLVED"
+  }
+ },
+ "contracts": {
+  "input": "generate-executive-financial-report-v12-request.v1",
+  "output": "generate-executive-financial-report-v12-result.v1",
+  "cli": null
+ },
+ "authority": {
+  "id": "generate-executive-financial-report-v12.v1",
+  "version": 125066,
+  "digest": "sha256:2e89e7a6b9f5b7681ce10b4412356722f4e18741870b8c8dd95f9411dbc2ac66",
+  "operations": [
+   {
+    "ordinal": 1,
+    "id": "generate-executive-financial-report-v12.operation.1",
+    "name": "operation.1",
+    "port": "generate-executive-financial-report-v12-c1-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "request-capability-from-objective-v3",
+    "calls": "request-capability-from-objective-v3",
+    "dispatch": null,
+    "emblem": "request-capability-from-objective-v3",
+    "digest": "sha256:46e7343d1abc1644a969b59a1a2f300203e3bfc415f65497eb45d7be71e8dd30",
+    "namespace": "sidefx:capability:generate-executive-financial-report-v12",
+    "config": "{\n  \"providerId\": \"request-capability-from-objective-v3\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 2,
+    "id": "generate-executive-financial-report-v12.operation.2",
+    "name": "operation.2",
+    "port": "generate-executive-financial-report-v12-c2-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ask-system-one",
+    "calls": "ask-system-one",
+    "dispatch": null,
+    "emblem": "ask-system-one",
+    "digest": "sha256:ce7d46995671ea800260544c85ae7fee310ed763ed6e5a43b0fa1e9bc27dfdd4",
+    "namespace": "sidefx:capability:generate-executive-financial-report-v12",
+    "config": "{\n  \"providerId\": \"ask-system-one\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 3,
+    "id": "generate-executive-financial-report-v12.operation.3",
+    "name": "operation.3",
+    "port": "generate-executive-financial-report-v12-c4-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "ask-model",
+    "calls": "ask-model",
+    "dispatch": null,
+    "emblem": "ask-model",
+    "digest": "sha256:92993f52b5617c1a6f70914c01046e219e23eb985d073309776bec695c610b5c",
+    "namespace": "sidefx:capability:generate-executive-financial-report-v12",
+    "config": "{\n  \"providerId\": \"ask-model\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 4,
+    "id": "generate-executive-financial-report-v12.operation.4",
+    "name": "operation.4",
+    "port": "generate-executive-financial-report-v12-c5-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "generate-executive-financial-report",
+    "calls": "generate-executive-financial-report",
+    "dispatch": null,
+    "emblem": "generate-executive-financial-report",
+    "digest": "sha256:30af928e05e26329d87135204164bbc908a1acaa7f77cd3074f9c5f195f4d1e6",
+    "namespace": "sidefx:capability:generate-executive-financial-report-v12",
+    "config": "{\n  \"providerId\": \"generate-executive-financial-report\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 5,
+    "id": "generate-executive-financial-report-v12.operation.5",
+    "name": "operation.5",
+    "port": "generate-executive-financial-report-v12-c12-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "apply-declared-change",
+    "calls": "apply-declared-change",
+    "dispatch": null,
+    "emblem": "apply-declared-change",
+    "digest": "sha256:d3a125dc6e5a7f471c80fe0e269bc79fbf7d5ecf2a7db0f6690732e20dc07580",
+    "namespace": "sidefx:capability:generate-executive-financial-report-v12",
+    "config": "{\n  \"providerId\": \"apply-declared-change\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 6,
+    "id": "generate-executive-financial-report-v12.operation.6",
+    "name": "operation.6",
+    "port": "generate-executive-financial-report-v12-c15-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "read-dsl-authoring-fingerprint",
+    "calls": "read-dsl-authoring-fingerprint",
+    "dispatch": null,
+    "emblem": "read-dsl-authoring-fingerprint",
+    "digest": "sha256:f57547a872148da25ec2f7ad2c4b88a5896a57a2672ad4420e9c21785399396b",
+    "namespace": "sidefx:capability:generate-executive-financial-report-v12",
+    "config": "{\n  \"providerId\": \"read-dsl-authoring-fingerprint\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   },
+   {
+    "ordinal": 7,
+    "id": "generate-executive-financial-report-v12.operation.7",
+    "name": "operation.7",
+    "port": "generate-executive-financial-report-v12-c16-port",
+    "platform": "generic-capability-invocation.v1",
+    "kind": "invocation",
+    "provider": "apply-declared-change",
+    "calls": "apply-declared-change",
+    "dispatch": null,
+    "emblem": "apply-declared-change",
+    "digest": "sha256:680feb108c6a42d6a8d9d4da1803875148ae39216ddb6cc176165a123989aca2",
+    "namespace": "sidefx:capability:generate-executive-financial-report-v12",
+    "config": "{\n  \"providerId\": \"apply-declared-change\",\n  \"authoritySource\": \"DATABASE\",\n  \"capabilityIdPath\": \"executionTarget\",\n  \"namespacePath\": \"executionNamespace\",\n  \"scenarioPath\": \"executionScenario\",\n  \"requestPath\": \"dispatchRequest\",\n  \"resultPath\": \"result\",\n  \"lineageMode\": \"retain-nested-execution\"\n}",
+    "language": "plain"
+   }
+  ]
+ },
+ "versions": [
+  {
+   "pk": 5273247,
+   "n": 1,
+   "digest": "sha256:4a554fe89dc8ef710b51cead992cac97fbda0c76529b7c5a3e74a6ceff74c14e",
+   "current": true,
+   "scenario": 114647,
+   "authority": 125066,
+   "operations": 7,
+   "added": [],
+   "removed": []
+  }
+ ],
+ "label": {
+  "name": "generate-executive-financial-report-v12",
+  "digest": "sha256:4a554fe89dc8ef710b51cead992cac97fbda0c76529b7c5a3e74a6ceff74c14e",
+  "newest": true,
+  "newest-digest": "sha256:4a554fe89dc8ef710b51cead992cac97fbda0c76529b7c5a3e74a6ceff74c14e"
+ },
+ "providers": [
+  {
+   "id": "request-capability-from-objective-v3",
+   "name": "Request Capability From Objective V3 (capability provider)",
+   "role": "capability",
+   "operations": 1,
+   "emblem": "request-capability-from-objective-v3",
+   "declared": true
+  },
+  {
+   "id": "ask-system-one",
+   "name": "Ask System One (capability provider)",
+   "role": "capability",
+   "operations": 1,
+   "emblem": "ask-system-one",
+   "declared": true
+  },
+  {
+   "id": "ask-model",
+   "name": "Ask Model (capability provider)",
+   "role": "capability",
+   "operations": 1,
+   "emblem": "ask-model",
+   "declared": true
+  },
+  {
+   "id": "generate-executive-financial-report",
+   "name": "Generate Executive Financial Report (capability provider)",
+   "role": "capability",
+   "operations": 1,
+   "emblem": "generate-executive-financial-report",
+   "declared": true
+  },
+  {
+   "id": "apply-declared-change",
+   "name": "Apply Declared Change (capability provider)",
+   "role": "capability",
+   "operations": 2,
+   "emblem": "apply-declared-change",
+   "declared": true
+  },
+  {
+   "id": "read-dsl-authoring-fingerprint",
+   "name": "Read Dsl Authoring Fingerprint (capability provider)",
+   "role": "capability",
+   "operations": 1,
+   "emblem": "read-dsl-authoring-fingerprint",
+   "declared": true
+  }
+ ],
+ "given": {
+  "contract": "generate-executive-financial-report-v12-request.v1",
+  "fields": [
+   {
+    "name": "objective",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "principalId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "conversationId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "contractId",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "payload",
+    "type": "object",
+    "required": false
+   }
+  ]
+ },
+ "then": {
+  "contract": "generate-executive-financial-report-v12-result.v1",
+  "variants": [
+   {
+    "id": "RETURNED",
+    "terminal": true,
+    "classification": "success"
+   }
+  ],
+  "statuses": []
+ },
+ "neighbours": {
+  "request-capability-from-objective-v3": {
+   "input": "objective-pursuit-request.v1",
+   "event": "request-capability-from-objective-v3-requested",
+   "output": "objective-pursuit-request.v1",
+   "emblem": "request-capability-from-objective-v3"
+  },
+  "ask-system-one": {
+   "input": "system-one-request.v1",
+   "event": "ask-system-one-requested",
+   "output": "system-one-answers.v1",
+   "emblem": "ask-system-one"
+  },
+  "ask-model": {
+   "input": "model-ask-request.v1",
+   "event": "ask-model-requested",
+   "output": "model-ask-evidence.v1",
+   "emblem": "ask-model"
+  },
+  "generate-executive-financial-report": {
+   "input": "executive-financial-report-request.v3",
+   "event": "generate-executive-financial-report-requested",
+   "output": "executive-financial-report.v1",
+   "emblem": "generate-executive-financial-report"
+  },
+  "apply-declared-change": {
+   "input": "declared-change.v1",
+   "event": "apply-declared-change-requested",
+   "output": "declared-change-receipt.v1",
+   "emblem": "apply-declared-change"
+  },
+  "read-dsl-authoring-fingerprint": {
+   "input": "read-dsl-authoring-fingerprint-request.v1",
+   "event": "read-dsl-authoring-fingerprint-requested",
+   "output": "read-dsl-authoring-fingerprint-result.v1",
+   "emblem": "read-dsl-authoring-fingerprint"
+  }
+ },
+ "calls": [
+  "request-capability-from-objective-v3",
+  "ask-system-one",
+  "ask-model",
+  "generate-executive-financial-report",
+  "apply-declared-change",
+  "read-dsl-authoring-fingerprint"
+ ],
+ "dispatches": 0,
+ "dependents": [],
+ "media": [],
+ "checks": [
+  {
+   "id": "label",
+   "holds": true
+  },
+  {
+   "id": "pointer",
+   "holds": true
+  },
+  {
+   "id": "root-tags",
+   "holds": true
+  },
+  {
+   "id": "root-scenario",
+   "holds": true
+  },
+  {
+   "id": "event-resolved",
+   "holds": true
+  },
+  {
+   "id": "ports-in-namespace",
+   "holds": true
+  },
+  {
+   "id": "operations-bound",
+   "holds": true
+  },
+  {
+   "id": "catalogue-filled",
+   "holds": false
+  },
+  {
+   "id": "words-in-columns",
+   "holds": false
+  }
+ ],
+ "status": {
+  "tooling": "withheld",
+  "debt": "unset",
+  "inquiries": [
+   "missing",
+   "missing",
+   "missing"
+  ],
+  "words": "definition-only",
+  "label": "newest",
+  "silent": "none",
+  "skill": "none",
+  "filled": 2,
+  "of": 11
+ },
+ "values": {
+  "tooling": true,
+  "inquiry-1": false,
+  "inquiry-2": false,
+  "inquiry-3": false,
+  "debt": false,
+  "skill": false,
+  "actor": false,
+  "intent": false,
+  "outcome": false,
+  "experience": false,
+  "label": true
+ },
+ "counts": {
+  "holding": 7,
+  "checks": 9,
+  "operations": 7,
+  "versions": 1,
+  "providers": 6,
+  "callers": 0,
+  "family": 15,
+  "unfilled": 9
+ },
+ "tabs": {
+  "capability-words": {
+   "count": 4,
+   "tone": "warn"
+  },
+  "capability-discovery": {
+   "count": 4,
+   "tone": "warn"
+  },
+  "capability-flow": {
+   "count": 7,
+   "tone": "quiet"
+  },
+  "capability-versions": {
+   "count": 1,
+   "tone": "quiet"
+  },
+  "capability-rules": {
+   "count": 2,
+   "tone": "danger"
+  }
+ }
+}

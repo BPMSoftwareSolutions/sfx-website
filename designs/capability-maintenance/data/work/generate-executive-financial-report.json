@@ -1,0 +1,206 @@
+{
+ "$schema": "../../contracts/work.draft.schema.json",
+ "capability": "generate-executive-financial-report",
+ "figures": {
+  "today": "generate-executive-financial-report",
+  "designed": "generate-executive-financial-report-at-once"
+ },
+ "stages": [
+  {
+   "id": "drafted",
+   "state": "done",
+   "evidence": "Declared by the estate's own authoring from features/generate-executive-financial-report.feature."
+  },
+  {
+   "id": "declared",
+   "state": "done",
+   "evidence": "6 versions in model.capability_version; the current estate model points at version 6."
+  },
+  {
+   "id": "verified",
+   "state": "done",
+   "evidence": "Its selected definition sha256:7d6d02f9… is the current version's."
+  },
+  {
+   "id": "conformant",
+   "state": "failed",
+   "evidence": "Its version label points at sha256:455f2fa4…, not its newest definition: the compiler's GRAPH_COMPILER_INVALID_INTERFACE_AUTHORITY rule does not hold."
+  },
+  {
+   "id": "proven",
+   "state": "done",
+   "evidence": "Run 321bffd5 completed: 18 operations, 655 steps, 48.3 s."
+  },
+  {
+   "id": "offered",
+   "state": "now",
+   "evidence": "Offered to OV3 with its three inquiries filled."
+  },
+  {
+   "id": "withdrawn",
+   "state": "ahead",
+   "evidence": "Nothing withdraws it: it is the report the estate makes."
+  },
+  {
+   "id": "retired",
+   "state": "ahead",
+   "evidence": "Not retiring: 3 capabilities call it, and OV3 may select it."
+  }
+ ],
+ "proposals": [
+  {
+   "glyph": "decl-newer",
+   "step": "Move its label to its newest definition",
+   "because": "The label points at sha256:455f2fa4…; the newest estate-linked definition is sha256:7d6d02f9…, so the estate's compiler would refuse it (GRAPH_COMPILER_INVALID_INTERFACE_AUTHORITY). 82 of the estate's 762 labels are the same.",
+   "tab": "capability-versions"
+  },
+  {
+   "glyph": "pilcrow",
+   "step": "Write its words into the catalogue's columns",
+   "because": "Its definition says its actor, intent, outcome and promise; the current version's columns are NULL, as for 648 of the estate's 862 current versions, so anything that reads the columns finds nothing.",
+   "tab": "capability-words"
+  },
+  {
+   "glyph": "archive",
+   "step": "Retire the abandoned promotions in its family",
+   "because": "15 other capabilities carry its name; v12, v13 and v15 call it, v8 to v17 keep no inquiry and never said whether they are debt.",
+   "tab": "capability-reach"
+  },
+  {
+   "glyph": "parallel",
+   "step": "Run its analysis and the company lookup at once",
+   "because": "Nothing in run 321bffd5 ran at once; as designed, the analysis's seven sources and the company lookup run beside each other, about 31 s instead of 48.3 s.",
+   "tab": "capability-flow"
+  },
+  {
+   "glyph": "learning",
+   "step": "Write its skill",
+   "because": "No skill document is kept for it, as for every capability the estate declares.",
+   "tab": "capability-discovery"
+  }
+ ],
+ "retire": {
+  "holds": [
+   {
+    "label": "Withdrawn from OV3",
+    "holds": false,
+    "about": "OV3 may select it: withdraw it first, so no objective picks a capability on its way out."
+   },
+   {
+    "label": "Nothing calls it",
+    "holds": false,
+    "about": "3 capabilities' ports name it (generate-executive-financial-report-v12, -v13, -v15): retire or rebind them first."
+   },
+   {
+    "label": "No run in flight",
+    "holds": true,
+    "about": "Read when retiring; none is recorded now."
+   }
+  ],
+  "writes": [
+   "model.capability.is_mcp_tooling = 0",
+   "model.capability.is_technical_debt = 1, with the reason the person gives",
+   "The current estate model's pointer (model.estate_capability) removed, so the catalogue, OV3 and composition no longer offer it"
+  ],
+  "keeps": [
+   "Every version, definition and port, by digest",
+   "Its label and its capability document",
+   "Every run of it, readable as it ran"
+  ]
+ },
+ "change": {
+  "about": "A sample change set, as the console's Words and Versions tabs would leave it: the words its definition already carries written into the catalogue's columns, and its label moved to its newest definition. Declaring it writes no new definition, so no new version.",
+  "edits": [
+   {
+    "tab": "capability-words",
+    "field": "Actor column",
+    "glyph": "user",
+    "before": "NULL",
+    "after": "caller",
+    "because": "Its definition's userStory says it."
+   },
+   {
+    "tab": "capability-words",
+    "field": "Intent column",
+    "glyph": "target",
+    "before": "NULL",
+    "after": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+    "because": "Its definition's userStory says it."
+   },
+   {
+    "tab": "capability-words",
+    "field": "Outcome column",
+    "glyph": "receipt",
+    "before": "NULL",
+    "after": "executive-financial-report.v1 GENERATED with the report address (artifact id, content digest), the report file authored through author-workspace-file into the request's workspace with its delivery receipt, and the model testimony; PARTIAL when the model gives no narrative; NOT_RETAINED when the report is not stored",
+    "because": "Its definition's userStory says it."
+   },
+   {
+    "tab": "capability-words",
+    "field": "Experience column",
+    "glyph": "badge",
+    "before": "NULL",
+    "after": "generate-executive-financial-report.v1",
+    "because": "Its definition's experience says it, with its actor and promise."
+   },
+   {
+    "tab": "capability-versions",
+    "field": "Version label",
+    "glyph": "decl-current",
+    "before": "sha256:455f2fa45b129a0993492d352796293d897b9b7695f44c1b3420c95fc1e278fd",
+    "after": "sha256:7d6d02f970216d424d28fb17abdd748d65505b61c2d0fc7f697534bdefb364f9",
+    "because": "The label must point at the newest estate-linked definition."
+   }
+  ],
+  "statements": [
+   {
+    "id": "readProviders",
+    "effect": "reads"
+   },
+   {
+    "id": "putSemanticObject",
+    "effect": "unchanged"
+   },
+   {
+    "id": "putLabel",
+    "effect": "writes"
+   },
+   {
+    "id": "putProvider",
+    "effect": "unchanged"
+   },
+   {
+    "id": "putCapabilityShell",
+    "effect": "writes"
+   },
+   {
+    "id": "putContract",
+    "effect": "unchanged"
+   },
+   {
+    "id": "putScenarioEventAuthority",
+    "effect": "unchanged"
+   },
+   {
+    "id": "putOperation",
+    "effect": "unchanged"
+   },
+   {
+    "id": "putScenarioIo",
+    "effect": "unchanged"
+   },
+   {
+    "id": "putDocumentLedger",
+    "effect": "unchanged"
+   },
+   {
+    "id": "readBackPorts",
+    "effect": "reads"
+   }
+  ],
+  "checks": [
+   "pointer",
+   "words-in-columns"
+  ]
+ }
+}

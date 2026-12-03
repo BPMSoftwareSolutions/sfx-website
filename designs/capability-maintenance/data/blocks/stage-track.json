@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+  "id": "stage-track",
+  "label": "Stage track",
+  "meaning": "A lifecycle as a track of stages, each a node with its glyph, its name and where this one stands at it (done, now, failed, ahead) in a word and a tone, and on hover or focus what says so.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true
+    },
+    "stages": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "glyph": "value",
+        "label": "text",
+        "state": "value",
+        "word": "text",
+        "evidence": "text"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "ol",
+      "class": "cm-track",
+      "attrs": {
+        "aria-label": "@label"
+      },
+      "children": [
+        {
+          "tag": "li",
+          "class": "cm-stage cm-stage-{@s/state}",
+          "attrs": {
+            "tabindex": 0
+          },
+          "children": [
+            {
+              "tag": "span",
+              "class": "cm-stage-dot",
+              "children": [
+                {
+                  "icon": "@s/glyph",
+                  "size": "sm"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-stage-label",
+              "text": "@s/label"
+            },
+            {
+              "tag": "span",
+              "class": "cm-stage-word",
+              "text": "@s/word"
+            },
+            {
+              "tag": "span",
+              "class": "cm-pop",
+              "attrs": {
+                "role": "tooltip"
+              },
+              "text": "@s/evidence"
+            }
+          ],
+          "each": "@stages",
+          "as": "s"
+        }
+      ]
+    }
+  ]
+}

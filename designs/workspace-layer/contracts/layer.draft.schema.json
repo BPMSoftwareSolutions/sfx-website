@@ -76,6 +76,30 @@
       ],
       "description": "The folder of catalogs of choices (contracts/choices.draft.schema.json), or several: the candidates a workspace's decisions pick among, each with its kind, its mark and its role."
     },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "folder",
+          "contract"
+        ],
+        "properties": {
+          "folder": {
+            "$ref": "#/$defs/path",
+            "description": "A folder of the design's own data/ that holds the documents, by path from the repository's root."
+          },
+          "contract": {
+            "$ref": "#/$defs/path",
+            "description": "The draft contract every document in the folder is held to, by path from the repository's root: one of the design's own contracts/<name>.draft.schema.json."
+          }
+        }
+      },
+      "description": "The documents a design's workspaces read that no other file keeps (what an estate read answers, a design's own words), each folder held to a draft contract of the design's own: every JSON document in it validated when the layer loads, and the folder kept beside the block types and workspaces. Nothing in a design's data stands outside a contract."
+    },
     "diagrams": {
       "$ref": "#/$defs/path",
       "description": "Where the Learning Studio keeps its diagrams, which a figure names by id."

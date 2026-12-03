@@ -11,7 +11,7 @@
 
 This plan restates every fact it relies on, so later work doesn't have to research the other repositories again. Item I0.1 re-verifies those facts against the live API before anything depends on them.
 
-**Rules:** the [README architecture rules](../README.md#architecture-rules) and [architecture.md](architecture.md) apply to every item, as revised in `823b898` (2026-11-11). That includes its deployment rule: one-time setup is done directly in Azure and recorded in the feature's doc, and the deployment gains no step and no check for it ([deploy.md](deploy.md#what-changes-the-deployment)). Section 10 says how to keep this plan current.
+**Rules:** the [README architecture rules](../README.md#architecture-rules) and [architecture.md](architecture.md) apply to every item, as revised in `823b898` (2026-11-11). That includes its deployment rule: one-time setup is done directly in Azure (until the cutover to Google Cloud, decided 2026-11-30) and recorded in the feature's doc, and the deployment gains no step and no check for it ([deploy.md](deploy.md#what-changes-the-deployment)). Section 10 says how to keep this plan current.
 
 ---
 

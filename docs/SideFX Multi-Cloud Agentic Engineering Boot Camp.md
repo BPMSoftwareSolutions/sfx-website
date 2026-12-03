@@ -1,5 +1,7 @@
 # SideFX Multi-Cloud Agentic Engineering Boot Camp
 
+> **SideFX's own platform is migrating fully from Azure to Google Cloud** (decided 2026-11-30, [the decision](gcp-integration/README.md#the-decision-sidefx-fully-migrates-from-azure-to-google-cloud)). The clouds in this boot camp are course material. Nothing here keeps a part of SideFX on Azure.
+
 This is an opportunity to turn the SideFX integration network into three things simultaneously: an enterprise orchestration evaluation environment, a hands-on engineering boot camp, and a growing library of proven cloud capabilities.
 
 The central proposition is:

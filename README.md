@@ -188,7 +188,7 @@ test/critical/            the five owner-approved outage-critical checks
 test/invariants/          Ring 0 guards: import direction, security, privacy, durable lead storage, credential
                           containment, outage isolation, public pages that don't vary by session, verified bytes
 Dockerfile                production container (node:24-alpine + app files)
-infra/                    Bicep for a fresh environment only (see infra/README.md)
+infra/                    Bicep for a fresh Azure environment: no new one is stood up; removed when the move to Google Cloud completes
 infra/gcp-integration/    the GCP environment: environment.json (its facts, stated once) and its OpenTofu profile,
                           planned and applied only through the estate's infrastructure capabilities by owner-approved
                           flights (README.md there)
@@ -251,6 +251,8 @@ Security headers, CSP, caching, limits, endpoint paths, robots rules and storage
 
 ## Deploy to Azure
 
+SideFX is moving to Google Cloud (decided 2026-11-30): this is how production deploys until the cutover. The plan is [designs/gcp-cluster](designs/gcp-cluster/README.md).
+
 Production is the existing App Service `sidefx` in `sidefx_group` (www.sidefx.io). It runs as a container built in ACR `bpmaiengineacr`. With the Azure CLI logged in:
 
 ```powershell
@@ -261,7 +263,7 @@ Production is the existing App Service `sidefx` in `sidefx_group` (www.sidefx.io
 
 See [docs/deploy.md](docs/deploy.md) for details, CI/CD, and the Bicep templates for standing up a fresh environment.
 
-A feature's one-time setup (a role, a container, an app setting) is done directly in Azure and recorded in the feature's doc. It never changes the deployment: see [What changes the deployment](docs/deploy.md#what-changes-the-deployment).
+A feature's one-time setup (a role, a container, an app setting) is done directly in Azure until the cutover, recorded in the feature's doc, and added to the migration's inventory the same day. It never changes the deployment: see [What changes the deployment](docs/deploy.md#what-changes-the-deployment).
 
 ## Before going public
 
