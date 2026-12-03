@@ -6,12 +6,14 @@ The owner, 2026-12-02: “In the designs surface, let's create an entire mainten
 
 ## Narrow and deep, from the scenario circuit
 
-The first version had a tab for each part of a capability, eleven of them, each a page of cards and text. The owner corrected it, 2026-12-02: “I think we need some lessons in real UX/UI design. Narrow and deep is the way to go. Everything needs to start with the scenario circuit.” And: “The user should be able to drilldown into the circuit components to maintain them. This should always be a visual experience. The user shouldn't need to read a bunch of text to navigate and make changes.” And, on the platform's wide blueprint: “Don't forget about this view.”
+The owner, 2026-12-02, on a first version that spread a capability over pages of cards and text: “I think we need some lessons in real UX/UI design. Narrow and deep is the way to go. Everything needs to start with the scenario circuit.” And: “The user should be able to drilldown into the circuit components to maintain them. This should always be a visual experience. The user shouldn't need to read a bunch of text to navigate and make changes.” And, on the platform's wide blueprint: “Don't forget about this view.”
+
+The first version is gone, not kept beside this one: its pages, block types, words and data were removed, and what it maintained moved into the levels below. The owner, 2026-12-02: “we need to clean up this design because that initial design was not correct. We shouldnot be be leaving that around causing confusion.” A design the owner corrects is replaced, never left standing next to its correction.
 
 So the console holds to these rules, and so does every maintenance surface built after it:
 
 - **It starts with the circuit.** A capability's page is its scenario circuit, never a summary or a tab strip. The catalogue opens a capability onto it.
-- **Narrow and deep.** Each level shows one thing: the circuit, then a lane or a page of operations, then one operation, provider, field or outcome, then what is changed there. A level shows a few big tiles, never a wall of cards. The drill trail at the top shows how deep the page is and leads back up.
+- **Narrow and deep.** Each level shows one thing: the circuit, then a lane or a page of operations, then one operation, provider, field or outcome, then the one value changed there, drawn as its field. A level shows a few big tiles, in rows under short headings where it has more than one kind, never a wall of cards. The drill trail at the top shows how deep the page is and leads back up.
 - **The picture is the navigation.** Every node of the circuit is a link. The open component lights up and everything else dims, so the circuit stays the map while its lens opens beneath it on the same screen. Arrows step to the one before and after it.
 - **Icons and emblems guide; words stay short.** Each node, tile and action is a glyph or a product emblem with a name of a few words. What it means, its value and its unit open in a popup on hover or keyboard focus.
 
@@ -61,19 +63,24 @@ A page's address is the capability, the view and the open component: `?cap=<id>&
 
 | Level | `at` | What opens beneath the circuit |
 |---|---|---|
-| The circuit | `circuit` | The capability's vitals: values filled, its words, its label, the change set. |
-| The capability | `boundary` (1); discovery (2), rules (3), lifecycle (4) | Its catalogue values; whether OV3 is offered it and its inquiries; the estate's rules with their refusals; its lifecycle and retirement. |
-| Input contract, a field | `given`, `field` | The contract, then one field: its type, whether it is required, what it carries. |
-| Event | `event` | Its words, its definition beside its columns, with a field to change each. |
-| A page of operations | `page` | The flow as it runs today, and the design that runs steps at once. |
+| The circuit | `circuit` | The capability's vitals (values filled, its words, its label, its last run, the change set), then what the console proposes, each opening where it is done. |
+| The capability | `boundary` (1) | Its offering, rules, lifecycle, words, label and runs, each a tile opening its level. |
+| How OV3 finds it | `boundary` (2) | Whether it is offered, its three inquiries, its skill, and what OV3 picked instead for objectives like its own. |
+| A relevant inquiry | `inquiry` (1 to 3) | The inquiry as a field, where the catalogue keeps it, and whether an edit of it waits. |
+| The estate's rules | `boundary` (3) | Each rule held or broken, its refusal and fix in its popup, opening where it is fixed; every value the catalogue keeps, filled or missing, opening where it is written; its debt, silent failures and visuals. |
+| Where it stands | `boundary` (4) | Each lifecycle stage with its evidence; whether it can be retired, what retiring writes and what it keeps. |
+| Input contract, a field | `given`, `field` | The contract's fields and its contracts, then one field: its type, whether it is required, what it carries. |
+| Event | `event` | Its state and authority, its four words, and its scenario as the estate keeps it (each step opening where it stands, its tags, feature file and document). |
+| A word of it | `word` (1 to 4) | Its definition's words beside the catalogue's column, as a field, and whether an edit of it waits. |
+| A page of operations | `page` | Each operation's time in the last run, and on the first page the infographic of the flow as it runs today. |
 | An operation | `operation` | Its port, platform, provider, time in the last run and binding (SQL or JSON), with actions to bind another provider, run it beside the one before, insert one after or remove it. |
 | A provider | `provider` | Its input, event and outcome, and the operations it answers. |
 | An outcome | `outcome` | Each variant and whether the last run reached it, and the end that no variant matches. |
-| Runs | `observe` | Each run, completed or failed where it failed. |
-| Execution authority | `authority` | Its version label against its newest definition, and every version. |
-| Change set | `change` | Each edit before and after, the statements a declaration runs, and how it can end. |
+| Runs | `observe` | Each run, completed or opening the operation it failed at, and where the last run's time went, stage by stage, beside the design. |
+| Execution authority | `authority` | Its version label against its newest definition, and every version, newest first, with what each added and removed. |
+| Change set | `change` | Each edit before and after, opening where it was made; the statements a declaration runs, by what they do; the rules it makes hold; and each way a declaration ends. |
 
-Every action opens the change set. In the build, an edit joins the change set instead of navigating to it.
+Every action opens the change set. In the build, an edit joins the change set instead of navigating to it. The circuit tool refuses to lay out a link (a tile, a trail step, an action, an arrow) that opens no level. `at` is a choice set only by the page's links, never drawn as a select, so it names every kind of level there is.
 
 ## The documents and their contracts
 
@@ -82,20 +89,20 @@ Every action opens the change set. In the build, an edit joins the change set in
 | [data/catalogue/catalogue.json](data/catalogue/catalogue.json) | [catalogue](contracts/catalogue.draft.schema.json) | Every capability as one compact row, the catalogue's health, the queues in pages and the groups. |
 | [data/capabilities/&lt;id&gt;.json](data/capabilities) | [capability](contracts/capability.draft.schema.json) | One capability whole, as the console draws it. Tri-state columns become status words when captured, so no block has to tell false from NULL. |
 | [data/runs/&lt;id&gt;.json](data/runs) | [runs](contracts/runs.draft.schema.json) | Its runs and OV3's selections. Each names the file in this repository that records it. Runs are not kept in the estate database. |
-| [data/work/&lt;id&gt;.json](data/work) | [work](contracts/work.draft.schema.json) | Its lifecycle stages with evidence, the proposals, the retirement holds, and a sample change set. |
-| [data/console/console.json](data/console/console.json) | [console](contracts/console.draft.schema.json) | Every word the console says: tabs, statuses, catalogue values, rules and their refusals, platforms, lifecycle, authoring statements, outcomes and the page size. |
-| [data/circuit/views.json](data/circuit/views.json) | [views](contracts/views.draft.schema.json) | The four views as data: how each lays its parts out (in the drawing's own units), the route its dot takes, the tone each kind of part takes, the glyph each kind of thing wears, which lens each level opens, and every word a circuit says that is not the estate's. Nothing in it names a capability. |
-| [data/circuits/&lt;id&gt;.json](data/circuits) | [circuit](contracts/circuit.draft.schema.json) | One capability's circuit, laid out by [scripts/circuit.mjs](scripts/circuit.mjs) from its capability, runs and work documents: each view's frames, wires (each with the parts it joins), words, nodes (with their popups, links and the part each is on the dot's route), the dot's route, what each component lights, and each component's head, tiles, actions and code. |
-| [data/workspaces/capability.json](data/workspaces/capability.json), [catalogue.json](data/workspaces/catalogue.json) | the workspace layer's | The two pages. The console is one workspace with `cap`, `look`, `at` and `n` inputs: the toolbar, the circuit, the open component's head and tiles, then the lens its level opens. |
+| [data/work/&lt;id&gt;.json](data/work) | [work](contracts/work.draft.schema.json) | Its lifecycle stages with evidence, the proposals (each with the level it is done at), the retirement holds, and a sample change set (each edit with the level it was made at). |
+| [data/console/console.json](data/console/console.json) | [console](contracts/console.draft.schema.json) | Every word the console says: statuses, catalogue values (each with the level it is written at), rules and their refusals (each with the level it is fixed at), platforms, lifecycle (each stage with its level), authoring statements, outcomes and the page size. |
+| [data/circuit/views.json](data/circuit/views.json) | [views](contracts/views.draft.schema.json) | The four views as data: how each lays its parts out (in the drawing's own units), the route its dot takes, the tone each kind of part takes, the glyph each kind of thing wears, each kind of level, the glyph and level of each step keyword, how long a tile's value runs before it is cut, and every word a circuit says that is not the estate's. Nothing in it names a capability. |
+| [data/circuits/&lt;id&gt;.json](data/circuits) | [circuit](contracts/circuit.draft.schema.json) | One capability's circuit, laid out by [scripts/circuit.mjs](scripts/circuit.mjs) from its capability, runs and work documents: each view's frames, wires (each with the parts it joins), words, nodes (with their popups, links and the part each is on the dot's route), the dot's route, what each component lights, and each component's head, tiles (in rows under headings), actions, code, the field it changes and its figure. |
+| [data/workspaces/capability.json](data/workspaces/capability.json), [catalogue.json](data/workspaces/catalogue.json) | the workspace layer's | The two pages. The console is one workspace with `cap`, `look`, `at` and `n` inputs: the toolbar, the circuit, then the open component's head, field, tiles, code, further rows of tiles and figure. |
 
-The design adds 18 block types in [data/blocks](data/blocks), each a `cm-` part under the layer's block contract, with their look in [styles/console.css](styles/console.css). The circuit is one of them: an SVG drawn from its laid-out data, each node a link that shows its popup on hover or focus. The others new to this version are the drill trail, the toolbar and the open component's head. It also reuses the workspace layer's controls, figure and Gherkin steps, and the SRE dashboard's pills and bar charts.
+The design adds 11 block types in [data/blocks](data/blocks), each a `cm-` part under the layer's block contract, with their look in [styles/console.css](styles/console.css). The console draws with seven of them: the circuit (an SVG drawn from its laid-out data, each node a link that shows its popup on hover or focus), the toolbar, the open component's head, the drill trail, the tiles (`vitals`), the word field and a quote; the catalogue with the rest and the tiles. It also reuses the workspace layer's stack, figure, editor and controls, and the SRE dashboard's pills.
 
 ## What it costs
 
 - **Capture:** one read-only batch for the whole catalogue, plus one batch per capability. In the build, the same reads run when a page is opened, under the same contracts. Opening a page starts no estate run.
-- **Stored:** the catalogue is 149 KB for 866 rows (about 170 bytes a row). A capability is 26 KB for the 18-operation report and 15 KB for v12, growing with its operations and versions. The runs, by contrast, name their evidence and never copy it.
-- **Laid out:** a circuit document is 306 KB for the 18-operation report and 192 KB for v12, four views each. About two thirds of that is the popups' words. It grows with the operations, since every view draws each one. It is computed from the capability document, so the build can lay it out when the page is asked for and keep nothing.
-- **A page:** the console is about 148 KB on the wide blueprint or in rows, 74 KB in the node or language view, 153 KB with an operation open and 161 KB on the change set. Only the view shown is on the page. The catalogue is about 147 KB, and most of that is the 866 group members inside collapsed details. A queue page never holds more than 40 rows, whatever the size of its queue.
+- **Stored:** the catalogue is 149 KB for 866 rows (about 170 bytes a row). A capability is 27 KB for the 18-operation report and 16 KB for v12, growing with its operations and versions. The runs, by contrast, name their evidence and never copy it.
+- **Laid out:** a circuit document is 340 KB for the 18-operation report and 216 KB for v12, four views each, with every level's tiles. Most of it is the popups' words. It grows with the operations, since every view draws each one. It is computed from the capability document, so the build can lay it out when the page is asked for and keep nothing.
+- **A page:** the console is about 154 KB on the wide blueprint or in rows, 78 KB in the node or language view, 155 KB with an operation open, 159 KB on the change set and 162 KB on the estate's rules, the fullest level. Only the view shown and the level open are on the page; the flow's figure is the infographic layer's own page in a frame, so it adds nothing to it. The catalogue is about 147 KB, and most of that is the 866 group members inside collapsed details. A queue page never holds more than 40 rows, whatever the size of its queue.
 
 ## What the workspace layer gained
 
@@ -105,6 +112,8 @@ These additions are generic, for every design built on the layer:
 - The tags `caption`, `textarea`, `progress` and `meter`, and the attributes `rows`, `readonly`, `required`, `maxlength`, `low`, `high` and `optimum`, in the block contract.
 - The SVG tags (`svg`, `g`, `rect`, `circle`, `line`, `path`, `polygon`, `text`, `tspan`, `use`, `foreignObject`, `animateMotion`, `defs`, `marker` and gradients) and their geometry attributes, in the block contract, so a block can draw a diagram whose every node is a link.
 - `reference/` is a folder a design may keep: the owner's example images the design is drawn to.
+- A choice input may say `set: link`: set only by the page's own links (a part of a drawing opened by a click) and never drawn as a select, so it is not held to a select's twelve options.
+- An input may not take a name the design server keeps for itself (`theme`, `view`, `trace` …): the workspace contract refuses it, and the server reads the same list.
 - The words check now counts the theme switch's labels, which `data/layer.json themes` declares. Before, a design passed only when another sentence happened to contain “Light”.
 
 ## What the build needs that the estate lacks

@@ -2,7 +2,7 @@
  "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
  "id": "word-field",
  "label": "Word field",
- "meaning": "One of the words a capability keeps, to read and change: what it is and where the estate keeps it, its state in a word and a glyph, what its definition says beside what the catalogue's column holds (a NULL said as nothing, never as a default), and a field to change it, in the page's form.",
+ "meaning": "One value a capability keeps, to read and change: what it is and where the estate keeps it, its state in a word and a glyph, where its definition says it too what the definition says beside what the catalogue's column holds (a NULL said as nothing, never as a default), and a field to change it.",
  "slots": {
   "label": {
    "kind": "text",
@@ -36,6 +36,10 @@
   },
   "kept": {
    "kind": "text"
+  },
+  "compare": {
+   "kind": "flag",
+   "about": "Whether its definition says it too: what the definition says stands beside what the catalogue keeps."
   },
   "definition-word": {
    "kind": "text"
@@ -167,7 +171,7 @@
        ]
       }
      ],
-     "when": "@definition-word"
+     "when": "@compare"
     },
     {
      "tag": "textarea",

@@ -50,6 +50,8 @@ function wrap(s, w, size, most) {
   if (lines.length > most) { const kept = lines.slice(0, most); kept[most - 1] = fit(`${kept[most - 1]} ${lines.slice(most).join(' ')}`, w, size); return kept.map((l) => fit(l, w, size)); }
   return lines.map((l) => fit(l, w, size));
 }
+/** Words cut to a length for a tile's value, the cut said with an ellipsis; the whole stands in its popup. @param {string} s @param {number} n */
+const clip = (s, n) => (s.length <= n ? s : `${s.slice(0, n - 1)}…`);
 const secondsOf = (/** @type {number} */ ms) => (ms >= 1000 ? fill(W.s, { v: r1(ms / 1000) }) : fill(W.ms, { v: ms }));
 
 /** The address of a component in a view. @param {string} cap @param {string} view @param {string} at @param {number} [n] */
@@ -580,17 +582,17 @@ function wideView(cap, runs) {
     const platform = C.platforms[o.kind]?.label ?? o.platform;
     const lines = [fill(W['op-pop'], { n: i + 1, name: o.name }), fill(W['pop-port'], { v: o.port }), fill(W['pop-provider'], { v: pidOf(o) }), fill(W['pop-platform'], { v: platform }),
       s.state === 'done' && s.ms !== undefined && s.ms !== null ? fill(W['pop-time'], { v: secondsOf(s.ms), id: run.short }) : s.state === 'failed' ? fill(W['pop-failed'], { id: run.short, code: run.failure?.code }) : run ? fill(W['pop-unreached'], { id: run.short }) : W.unobserved];
-    const name = wrap(o.name, w - C1.tab - 16, T.name, 2);
+    const name = wrap(o.name, w - C1.ordinal - 16, T.name, 2);
     const parts = /** @type {any} */ ({
-      shapes: [A.rect([x, y, w, h], `cm-s cm-s-cell cm-run-${s.state}`, 12), A.rect([x, y, C1.tab, h], 'cm-s cm-s-ordinal', 12)],
-      glyphs: [A.g(o.kind, x + C1.tab + 8, y + h - 30, 20, 'cm-g-quiet')], marks: [],
-      words: [A.t(x + C1.tab / 2, y + h / 2 + 5, String(i + 1).padStart(2, '0'), T.tiny, 'cm-w-ordinal cm-mid'),
-        ...name.map((l, k) => A.t(x + C1.tab + 10, y + 28 + k * 22, l, T.name, 'cm-w-name'))],
+      shapes: [A.rect([x, y, w, h], `cm-s cm-s-cell cm-run-${s.state}`, 12), A.rect([x, y, C1.ordinal, h], 'cm-s cm-s-ordinal', 12)],
+      glyphs: [A.g(o.kind, x + C1.ordinal + 8, y + h - 30, 20, 'cm-g-quiet')], marks: [],
+      words: [A.t(x + C1.ordinal / 2, y + h / 2 + 5, String(i + 1).padStart(2, '0'), T.tiny, 'cm-w-ordinal cm-mid'),
+        ...name.map((l, k) => A.t(x + C1.ordinal + 10, y + 28 + k * 22, l, T.name, 'cm-w-name'))],
     });
     if (o.emblem) parts.marks.push(A.m(o.emblem, x + w - 30, y + h - 32, 24));
     if (s.state === 'done' && typeof s.ms === 'number') {
-      parts.shapes.push(A.rect([x + C1.tab + 34, y + h - 14, Math.max(3, (w - C1.tab - 74) * s.share), 5], 'cm-s cm-s-bar', 2.5));
-      parts.words.push(A.t(x + C1.tab + 34, y + h - 21, secondsOf(s.ms), T.tiny, 'cm-w-tiny'));
+      parts.shapes.push(A.rect([x + C1.ordinal + 34, y + h - 14, Math.max(3, (w - C1.ordinal - 74) * s.share), 5], 'cm-s cm-s-bar', 2.5));
+      parts.words.push(A.t(x + C1.ordinal + 34, y + h - 21, secondsOf(s.ms), T.tiny, 'cm-w-tiny'));
     }
     if (s.state === 'failed') { const b = A.badge(x + w - 4, y + 4, 'red'); parts.shapes.push(b.shape); parts.glyphs.push(b.glyph); }
     A.node({ id: `op-${i + 1}`, part: 'operation', steps: [i + 1], label: `${i + 1} · ${o.name}`, cls: A.tone('operation'), box: [x, y, w, h], at: 'operation', n: i + 1, lights: [keyOf('page', r + 1)], pop: lines, ...parts });
@@ -961,7 +963,20 @@ function components(cap, runs, work) {
   const ops = cap.authority.operations, P = V.page, pages = Math.max(1, Math.ceil(ops.length / P));
   const to = (/** @type {string} */ at, /** @type {number} [n] */ n) => `at=${at}${n ? `&n=${n}` : ''}`;
   const status = (/** @type {string} */ k, /** @type {string} */ v) => C.status[k]?.[v] ?? { label: v, tone: 'quiet', glyph: 'info', about: v };
-  const toneOf = (/** @type {string} */ t) => ({ good: 'good', warn: 'warn', danger: 'danger', quiet: 'quiet' })[t] ?? 'quiet';
+  const toneOf = (/** @type {string} */ t) => ({ good: 'good', warn: 'warn', danger: 'danger', quiet: 'quiet', accent: 'accent' })[t] ?? 'quiet';
+  /** A state said as a tile says it: its glyph, its word, its tone and what it means. @param {string} k @param {string} v */
+  const said = (k, v) => { const s = status(k, v); return { glyph: s.glyph, value: s.label, tone: toneOf(s.tone), about: s.about }; };
+  /** Where a component of the circuit opens, from its key (word-2 → at=word&n=2). @param {string} key */
+  const toKey = (key) => { const m = /^([a-z]+)-([0-9]+)$/.exec(key); if (!m || !V.kinds[m[1]]) throw new Error(`no component of the circuit is keyed ${key}`); return to(m[1], Number(m[2])); };
+  /** A row of tiles under its heading, left out where it has none. @param {string} label @param {string} g @param {any[]} facts */
+  const row = (label, g, facts) => (facts.length ? [{ label, glyph: g, facts }] : []);
+  const edits = work.change?.edits ?? [];
+  /** The words the catalogue keeps in a version's columns (actor, intent, outcome, experience), as the view data names them. */
+  const WORDS = Object.keys(cap.words.columns);
+  /** What its definition says of a word (an experience by its id), and what the catalogue's column holds; a NULL stays null. @param {string} w */
+  const wordOf = (w) => { const d = cap.words[w]; return { definition: d == null ? null : typeof d === 'string' ? d : d.id ?? null, column: cap.words.columns[w] ?? null }; };
+  /** Whether an edit of a component waits in the change set, as a tile. @param {string} key */
+  const waiting = (key) => { const e = edits.find((/** @type {any} */ x) => x.at === key); return { glyph: 'difference', label: CW['change-title'], value: e ? '●' : '○', tone: e ? 'warn' : 'quiet', about: e ? fill(CW['edit-waits'], { because: e.because }) : CW['no-edit'], to: to('change') }; };
   /** @type {Record<string, any>} */
   const out = {};
   const trail = (/** @type {any[]} */ steps) => [{ glyph: 'route', label: cap.id, to: to('circuit') }, ...steps];
@@ -977,8 +992,10 @@ function components(cap, runs, work) {
       F.event && { glyph: 'pilcrow', label: CW['words-title'], value: status('words', cap.status.words).label, tone: 'warn', about: F.event.text, to: to('event') },
       F.authority && { glyph: 'decl-newer', label: CW['label-title'], value: status('label', cap.status.label).label, tone: 'danger', about: F.authority.text, to: to('authority') },
       F.observe && { glyph: 'alert', label: CW['last-run'], value: W['state-failed'], tone: 'danger', about: F.observe.text, to: to('observe') },
-      { glyph: 'difference', label: CW['change-title'], value: String(work.change?.edits?.length ?? 0), tone: 'quiet', about: CW['change-note'], to: to('change') },
+      { glyph: 'difference', label: CW['change-title'], value: String(edits.length), tone: 'quiet', about: CW['change-note'], to: to('change') },
     ].filter(Boolean),
+    // What the console proposes from this read, each opening the component where it is done.
+    sets: row(CW.proposals, 'finding', (work.proposals ?? []).map((/** @type {any} */ p) => ({ glyph: p.glyph, label: p.step, value: V.kinds[p.at.replace(/-[0-9]+$/, '')].label, tone: 'warn', about: p.because, to: toKey(p.at) }))),
   });
   // The capability itself, and one level beneath it: how OV3 finds it, the estate's rules of it, and its lifecycle.
   const holding = cap.counts.holding, rulesTone = holding === cap.counts.checks ? 'good' : 'danger';
@@ -990,7 +1007,7 @@ function components(cap, runs, work) {
     facts: [
       { glyph: 'target', label: CW.offering, value: status('tooling', cap.status.tooling).label, tone: toneOf(status('tooling', cap.status.tooling).tone), about: CW['offering-note'], to: to('boundary', 2) },
       { glyph: 'checklist', label: CW.rules, value: String(holding), of: `${CW.of} ${cap.counts.checks}`, tone: rulesTone, about: fill(CW['rules-note'], { holding, of: cap.counts.checks }), to: to('boundary', 3) },
-      { glyph: 'stages', label: CW['lifecycle-title'], value: now ? (C.lifecycle[now.id]?.label ?? now.id) : '—', tone: 'quiet', about: CW['stage-note'], to: to('boundary', 4) },
+      { glyph: 'stages', label: CW['lifecycle-title'], value: now ? (C.lifecycle[now.id]?.label ?? now.id) : '—', tone: now ? toneOf(status('stage', now.state).tone) : 'quiet', about: CW['stage-note'], to: to('boundary', 4) },
       { glyph: status('words', cap.status.words).glyph, label: CW['words-title'], value: status('words', cap.status.words).label, tone: toneOf(status('words', cap.status.words).tone), about: status('words', cap.status.words).about, to: to('event') },
       { glyph: status('label', cap.status.label).glyph, label: CW['label-title'], value: status('label', cap.status.label).label, tone: toneOf(status('label', cap.status.label).tone), about: status('label', cap.status.label).about, to: to('authority') },
       { glyph: 'signal', label: CW['runs-title'], value: String(runs.runs.length), tone: F.observe ? 'danger' : 'quiet', about: run ? fill(W['pop-runs'], { n: runs.runs.length }) : W.unobserved, to: to('observe') },
@@ -1006,29 +1023,69 @@ function components(cap, runs, work) {
     prev: i > 0 ? to('boundary', i + 1) : null, next: i < asides.length - 1 ? to('boundary', i + 3) : null,
     facts: [], actions: [],
   }));
-  put('boundary-2', {
-    ...out['boundary-2'],
+  // How OV3 finds it: whether it is offered, its three inquiries (each a level of its own, where it is written), its skill, and what OV3 picked instead.
+  const inquiry = (/** @type {number} */ i) => ({ text: cap.catalogue.inquiries[i] ?? null, s: status('inquiry', cap.status.inquiries[i]), v: C.values[`inquiry-${i + 1}`] });
+  Object.assign(out['boundary-2'], {
     facts: [
-      { glyph: status('tooling', cap.status.tooling).glyph, label: CW.offering, value: status('tooling', cap.status.tooling).label, tone: toneOf(status('tooling', cap.status.tooling).tone), about: status('tooling', cap.status.tooling).about, to: to('boundary') },
-      { glyph: 'question', label: CW.inquiries, value: `${cap.status.inquiries.filter((/** @type {string} */ s) => s === 'filled').length}`, of: `${CW.of} 3`, tone: cap.status.inquiries.every((/** @type {string} */ s) => s === 'filled') ? 'good' : 'warn', about: CW['inquiries-note'], to: to('boundary') },
-      { glyph: status('debt', cap.status.debt).glyph, label: CW['debt-title'], value: status('debt', cap.status.debt).label, tone: toneOf(status('debt', cap.status.debt).tone), about: status('debt', cap.status.debt).about, to: to('boundary') },
-      { glyph: status('skill', cap.status.skill).glyph, label: CW['skill-title'], value: status('skill', cap.status.skill).label, tone: toneOf(status('skill', cap.status.skill).tone), about: status('skill', cap.status.skill).about, to: to('boundary') },
-      { glyph: status('words', cap.status.words).glyph, label: CW['words-title'], value: status('words', cap.status.words).label, tone: toneOf(status('words', cap.status.words).tone), about: status('words', cap.status.words).about, to: to('event') },
-      { glyph: status('label', cap.status.label).glyph, label: CW['label-title'], value: status('label', cap.status.label).label, tone: toneOf(status('label', cap.status.label).tone), about: status('label', cap.status.label).about, to: to('authority') },
+      { ...said('tooling', cap.status.tooling), label: CW.offering, to: to('change') },
+      ...[0, 1, 2].map((i) => { const q = inquiry(i); return { glyph: q.v.glyph, label: q.v.label, value: q.s.label, ...(q.text ? { note: q.text } : {}), tone: toneOf(q.s.tone), about: q.text ?? q.s.about, to: to('inquiry', i + 1) }; }),
+      { ...said('skill', cap.status.skill), label: CW['skill-title'], about: cap.catalogue.skill ?? CW['skill-empty'], to: to('change') },
     ],
+    sets: [{ label: CW.selections, glyph: 'funnel', facts: runs.selections.length
+      ? runs.selections.map((/** @type {any} */ s) => ({ glyph: 'funnel', label: s.objective, value: s.run, note: fill(CW.picked, { id: s.picked }), tone: 'danger', about: fill(CW['picked-pop'], { outcome: s.outcome, why: s.why }), to: to('inquiry', 1) }))
+      : [{ glyph: 'funnel', label: CW.selections, value: '0', tone: 'quiet', about: CW['no-selections'], to: to('inquiry', 1) }] }],
     actions: [
       { glyph: cap.status.tooling === 'offered' ? 'eye-off' : 'target', text: cap.status.tooling === 'offered' ? CW.withdraw : CW.offer, to: to('change') },
-      { glyph: 'alert', text: CW['debt-mark'], to: to('change') },
       { glyph: 'learning', text: CW['write-skill'], to: to('change') },
     ],
   });
+  [0, 1, 2].forEach((i) => {
+    const q = inquiry(i), key = keyOf('inquiry', i + 1);
+    put(key, {
+      kind: 'inquiry', title: q.v.label, glyph: q.v.glyph, tone: toneOf(q.s.tone), sub: q.text ?? CW.nothing,
+      trail: [{ glyph: 'cube', label: CW.capability, to: to('boundary') }, { glyph: 'target', label: CW.offering, to: to('boundary', 2) }, { glyph: q.v.glyph, label: q.v.label, to: to('inquiry', i + 1) }],
+      prev: i > 0 ? to('inquiry', i) : null, next: i < 2 ? to('inquiry', i + 2) : null,
+      field: { name: key, label: q.v.label, glyph: q.v.glyph, value: q.text, state: q.s.label, tone: toneOf(q.s.tone), stateGlyph: q.s.glyph, kept: q.v.kept },
+      facts: [{ glyph: 'database', label: CW['kept-in'], value: q.v.kept.replace(/^.*\./, ''), tone: 'quiet', about: fill(CW['kept-at'], { kept: q.v.kept }), to: to('boundary', 3) }, waiting(key)],
+      actions: [{ glyph: 'plus', text: CW['add-to-change'], to: to('change') }],
+    });
+  });
   out['boundary-2'].trail = out['boundary-2'].trail.slice(1);
-  out['boundary-4'].actions = [{ glyph: 'archive', text: CW.retire, to: to('change') }];
+  // The estate's rules of it, each opening where it is fixed; what the catalogue keeps, each opening where it is written; its debt, failures and visuals.
+  Object.assign(out['boundary-3'], {
+    tone: rulesTone,
+    facts: cap.checks.map((/** @type {any} */ c) => { const k = C.checks[c.id]; return { ...said('holds', String(c.holds)), glyph: k.glyph, label: k.label, about: k.refusal ? fill(CW['rule-pop'], { rule: k.rule, refusal: k.refusal, fix: k.fix }) : fill(CW['rule-pop-plain'], { rule: k.rule, fix: k.fix }), to: toKey(k.at) }; }),
+    sets: [
+      ...row(CW['values-title'], 'checklist', Object.entries(cap.values).map(([id, filled]) => { const v = C.values[id]; return { ...said('filled', String(filled)), glyph: v.glyph, label: v.label, about: fill(CW['kept-at'], { kept: v.kept }), to: toKey(v.at) }; })),
+      ...row(CW['standing-title'], 'alert', [
+        { ...said('debt', cap.status.debt), label: CW['debt-title'], about: cap.catalogue['debt-reason'] ?? status('debt', cap.status.debt).about, to: to('change') },
+        { ...said('silent', cap.status.silent), label: CW['silent-title'], to: to('observe') },
+        { glyph: 'eye', label: CW.media, value: String(cap.media.length), tone: 'quiet', about: cap.media.length ? cap.media.map((/** @type {any} */ m) => `${m.purpose}: ${m.state}`).join(' · ') : CW['no-media'], to: to('boundary', 3) },
+      ]),
+    ],
+    actions: [cap.status.debt === 'debt' ? { glyph: 'check', text: CW['debt-clear'], to: to('change') } : { glyph: 'alert', text: CW['debt-mark'], to: to('change') }],
+  });
+  // Where it stands, a stage a tile with its evidence; and whether it can be retired, what retiring writes and what it keeps.
+  const retire = work.retire;
+  Object.assign(out['boundary-4'], {
+    facts: stages.map((/** @type {any} */ s) => { const l = C.lifecycle[s.id]; return { ...said('stage', s.state), glyph: l.glyph, label: l.label, about: s.evidence, to: toKey(l.at) }; }),
+    sets: retire ? row(CW['retire-title'], 'archive', [
+      ...retire.holds.map((/** @type {any} */ h) => ({ ...said('holds', String(h.holds)), label: h.label, about: h.about, to: toKey(h.at) })),
+      { glyph: 'pencil', label: CW['retire-writes'], value: String(retire.writes.length), tone: 'warn', about: retire.writes.join(' · '), to: to('change') },
+      { glyph: 'archive', label: CW['retire-keeps'], value: String(retire.keeps.length), tone: 'good', about: retire.keeps.join(' · '), to: to('authority') },
+    ]) : [],
+    actions: [{ glyph: 'archive', text: CW.retire, to: to('change') }],
+  });
   const nReq = cap.given.fields.filter((/** @type {any} */ f) => f.required).length;
   put('given-1', {
     kind: 'given', title: cap.given.contract ?? CW.input, glyph: 'input-mark', tone: 'quiet', sub: fill(W.fields, { n: cap.given.fields.length, r: nReq }),
     trail: [{ glyph: 'input-mark', label: CW.input, to: to('given') }],
     facts: cap.given.fields.map((/** @type {any} */ f, /** @type {number} */ i) => ({ glyph: glyph(f.type), label: f.name, value: f.type, note: f.required ? W.required : W.optional, tone: f.required ? 'good' : 'quiet', about: fill(W['pop-type'], { type: f.type, req: f.required ? W.required : W.optional }), to: to('field', i + 1) })),
+    sets: row(CW['contracts-title'], 'contract', [
+      { glyph: 'input-mark', label: CW.input, value: cap.contracts.input ?? '—', tone: 'quiet', about: CW['contract-input-about'], to: to('given') },
+      { glyph: 'receipt', label: CW.output, value: cap.contracts.output ?? '—', tone: 'quiet', about: CW['contract-output-about'], to: to('outcome', 1) },
+      ...(cap.contracts.cli ? [{ glyph: 'keyboard', label: CW['cli-input'], value: cap.contracts.cli, tone: 'quiet', about: CW['contract-cli-about'], to: to('given') }] : []),
+    ]),
     actions: [{ glyph: 'plus', text: CW['add-to-change'], to: to('change') }],
   });
   cap.given.fields.forEach((/** @type {any} */ f, /** @type {number} */ i) => put(keyOf('field', i + 1), {
@@ -1044,9 +1101,31 @@ function components(cap, runs, work) {
     trail: [{ glyph: 'bolt', label: CW.event, to: to('event') }],
     facts: [
       { glyph: 'verified', label: CW.event, value: cap.scenario.event?.state ?? '—', tone: cap.scenario.event?.state === 'RESOLVED' ? 'good' : 'danger', about: cap.scenario.event?.responsibility ?? '', to: to('event') },
-      { glyph: status('words', cap.status.words).glyph, label: CW['words-title'], value: status('words', cap.status.words).label, tone: toneOf(status('words', cap.status.words).tone), about: status('words', cap.status.words).about, to: to('event') },
+      { ...said('words', cap.status.words), label: CW['words-title'], to: to('word', 1) },
       { glyph: 'database', label: CW.authority, value: cap.authority.id, tone: 'quiet', about: fill(W.version, { v: cap.authority.version }), to: to('authority') },
     ],
+    // Its words, each a level of its own where it is written; and its scenario as the estate keeps it, each step opening where it stands.
+    sets: [
+      ...row(CW['words-title'], 'pilcrow', WORDS.map((w, i) => { const v = C.values[w], wd = wordOf(w); return { ...said('filled', String(cap.values[w])), glyph: v.glyph, label: v.label, ...(wd.definition ? { note: wd.definition } : {}), about: wd.definition ?? CW.nothing, to: to('word', i + 1) }; })),
+      ...row(CW['steps-title'], 'walkthrough', [
+        ...cap.scenario.steps.map((/** @type {any} */ s) => { const k = V.keywords[s.keyword]; if (!k) throw new Error(`no step keyword ${s.keyword} in data/circuit/views.json keywords`); return { glyph: k.glyph, label: s.keyword, value: s.text, tone: 'quiet', about: `${s.keyword} ${s.text}`, to: toKey(k.at) }; }),
+        { glyph: 'checklist', label: CW.tags, value: String(cap.scenario.tags.filter((/** @type {any} */ t) => t.value).length), of: `${CW.of} ${cap.scenario.tags.length}`, tone: cap.scenario.tags.every((/** @type {any} */ t) => t.value) ? 'good' : 'warn', about: fill(CW['tags-pop'], { tags: cap.scenario.tags.map((/** @type {any} */ t) => `${t.kind} ${t.value ?? CW.nothing}`).join(' · ') }), to: to('boundary', 3) },
+        { glyph: 'file', label: CW['feature-file'], value: cap.words.feature.path.replace(/^.*\//, ''), tone: 'quiet', about: `${cap.words.feature.path} ${cap.words.feature.digest}`, to: to('event') },
+        { glyph: 'digest', label: CW.scenario, value: cap.scenario.id, tone: 'quiet', about: cap.scenario.digest, to: to('event') },
+        { glyph: 'ledger', label: CW.document, value: String(cap.document).slice(0, 15), tone: 'quiet', about: cap.document, to: to('authority') },
+      ]),
+    ],
+  });
+  WORDS.forEach((w, i) => {
+    const v = C.values[w], { definition, column } = wordOf(w), s = said('filled', String(cap.values[w])), key = keyOf('word', i + 1);
+    put(key, {
+      kind: 'word', title: v.label, glyph: v.glyph, tone: s.tone, sub: fill(CW['kept-at'], { kept: v.kept }),
+      trail: [{ glyph: 'bolt', label: CW.event, to: to('event') }, { glyph: v.glyph, label: v.label, to: to('word', i + 1) }],
+      prev: i > 0 ? to('word', i) : null, next: i < WORDS.length - 1 ? to('word', i + 2) : null,
+      field: { name: key, label: v.label, glyph: v.glyph, value: column ?? definition, multiline: w !== 'actor', state: s.value, tone: s.tone, stateGlyph: s.glyph, kept: v.kept, compare: true, definition, column },
+      facts: [{ ...said('words', cap.status.words), label: CW['words-title'], to: to('event') }, waiting(key)],
+      actions: [{ glyph: 'plus', text: CW['add-to-change'], to: to('change') }],
+    });
   });
   for (let r = 0; r < pages; r++) {
     const from = r * P, rowOps = ops.slice(from, from + P);
@@ -1055,6 +1134,8 @@ function components(cap, runs, work) {
       trail: [{ glyph: 'rows', label: fill(W.page, { n: r + 1, of: pages, from: from + 1, to: from + rowOps.length }), to: to('page', r + 1) }],
       prev: r > 0 ? to('page', r) : null, next: r < pages - 1 ? to('page', r + 2) : null,
       facts: rowOps.map((/** @type {any} */ o, /** @type {number} */ c) => { const s = R.of(o, from + c); return { glyph: glyph(o.kind), mark: o.emblem, label: `${from + c + 1} · ${o.name}`, value: s.state === 'done' && typeof s.ms === 'number' ? secondsOf(s.ms) : s.state === 'failed' ? W['state-failed'] : '—', tone: s.state === 'failed' ? 'danger' : 'quiet', about: `${o.port} → ${pidOf(o)}`, to: to('operation', from + c + 1) }; }),
+      // The infographic of its flow as it runs today, where the infographic layer draws one, beneath the first page's tiles.
+      ...(r === 0 && work.figures?.today ? { figure: work.figures.today } : {}),
     });
   }
   ops.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
@@ -1107,7 +1188,9 @@ function components(cap, runs, work) {
   put('observe-1', {
     kind: 'observe', title: CW['runs-title'], glyph: 'signal', tone: F.observe ? 'danger' : run ? 'good' : 'quiet', sub: run ? fill(W['pop-runs'], { n: runs.runs.length }) : W.unobserved,
     trail: [{ glyph: 'signal', label: CW['runs-title'], to: to('observe') }],
-    facts: runs.runs.map((/** @type {any} */ ru) => ({ glyph: glyph(`run-${ru.state}`), label: ru.short, value: ru.state === 'completed' ? fill(W.s, { v: ru.seconds }) : W['state-failed'], tone: ru.state === 'completed' ? 'good' : 'danger', about: ru.state === 'completed' ? ru.how : `${ru.failure?.code}`, to: to('observe') })),
+    facts: runs.runs.map((/** @type {any} */ ru) => ({ glyph: glyph(`run-${ru.state}`), label: ru.short, value: ru.state === 'completed' ? fill(W.s, { v: ru.seconds }) : W['state-failed'], tone: ru.state === 'completed' ? 'good' : 'danger', about: ru.state === 'completed' ? ru.how : `${ru.failure?.code}: ${ru.failure?.words ?? ''}`, to: ru.failure ? toKey(`operation-${Number(String(ru.failure.operation).replace(/^.*\./, ''))}`) : to('page', 1) })),
+    // Where its last run's time went, stage by stage, beside the time each stage takes as designed.
+    sets: run?.stages ? row(CW['by-stage'], 'stopwatch', run.stages.labels.map((/** @type {string} */ l, /** @type {number} */ i) => ({ glyph: 'stopwatch', label: l, value: fill(W.s, { v: run.stages.seconds[i] }), ...(run.stages.designed ? { note: fill(CW['designed-was'], { v: fill(W.s, { v: run.stages.designed[i] }) }) } : {}), tone: run.stages.designed && run.stages.designed[i] < run.stages.seconds[i] ? 'warn' : 'quiet', about: run.stages.designed ? fill(CW['stage-pop'], { today: fill(W.s, { v: run.stages.seconds[i] }), designed: fill(W.s, { v: run.stages.designed[i] }) }) : fill(W.s, { v: run.stages.seconds[i] }), to: to('page', 1) }))) : [],
     actions: [{ glyph: 'play', text: CW['run-it'], to: to('change') }],
   });
   put('authority-1', {
@@ -1119,11 +1202,21 @@ function components(cap, runs, work) {
       { glyph: 'history', label: CW.versions, value: String(cap.versions.length), tone: 'quiet', about: CW['version-ops'].replace('{n}', String(ops.length)), to: to('authority') },
       { glyph: 'rows', label: CW.operations, value: String(ops.length), tone: 'quiet', about: CW['operations-note'], to: to('page', 1) },
     ],
+    // Every version it keeps, the newest first, each with what it added and removed; pointing the estate at one is an edit of the change set.
+    sets: row(CW.versions, 'history', [...cap.versions].reverse().map((/** @type {any} */ v) => { const s = said('current', String(v.current)); return { ...s, label: fill(CW['version-n'], { n: v.n }), value: fill(CW['version-ops'], { n: v.operations }), ...(v.added.length || v.removed.length ? { note: [v.added.length ? fill(CW['version-added'], { v: v.added.join(', ') }) : '', v.removed.length ? fill(CW['version-removed'], { v: v.removed.join(', ') }) : ''].filter(Boolean).join(' · ') } : {}), about: fill(CW['version-pop'], { digest: v.digest, about: s.about }), to: to('change') }; })),
     actions: cap.label?.newest ? [] : [{ glyph: 'pin', text: CW['point-here'], to: to('change') }],
   });
+  // The change set: each edit opening where it was made, what declaring runs, the rules it makes hold, and each way a declaration ends.
+  const statements = work.change?.statements ?? [], effects = [...new Set(statements.map((/** @type {any} */ s) => s.effect))];
   put('change-1', {
-    kind: 'change', title: CW['change-title'], glyph: 'difference', tone: 'quiet', sub: CW['change-note'], count: String(work.change?.edits?.length ?? 0),
+    kind: 'change', title: CW['change-title'], glyph: 'difference', tone: edits.length ? 'warn' : 'quiet', sub: work.change?.about ?? CW['change-note'], count: String(edits.length),
     trail: [{ glyph: 'difference', label: CW['change-title'], to: to('change') }],
+    facts: edits.map((/** @type {any} */ e) => ({ glyph: e.glyph, label: e.field, value: clip(e.after, V.tile), note: fill(CW['before-was'], { v: clip(e.before, V.tile) }), tone: 'warn', about: fill(CW['edit-pop'], { before: e.before, after: e.after, because: e.because }), to: toKey(e.at) })),
+    sets: [
+      ...row(CW['statements-title'], 'statement', effects.map((e) => { const ids = statements.filter((/** @type {any} */ s) => s.effect === e).map((/** @type {any} */ s) => s.id); return { ...said('effect', e), label: said('effect', e).value, value: String(ids.length), about: fill(CW['statements-pop'], { about: status('effect', e).about, ids: ids.join(', ') }), to: to('change') }; })),
+      ...row(CW['after-title'], 'verified', (work.change?.checks ?? []).map((/** @type {string} */ id) => { const k = C.checks[id]; return { ...said('holds', 'true'), glyph: k.glyph, label: k.label, about: k.rule, to: to('boundary', 3) }; })),
+      ...row(CW['outcome-title'], 'flight', Object.entries(C.outcomes).map(([id, o]) => ({ glyph: o.glyph, label: o.label, value: id === work.change?.state ? '●' : '○', tone: toneOf(o.tone), about: o.about, to: to('change') }))),
+    ],
     actions: [{ glyph: 'publish', text: CW.declare, to: to('change') }, { glyph: 'x', text: CW.discard, to: to('circuit') }],
   });
   return out;
@@ -1145,6 +1238,12 @@ function build() {
     const run = runs.runs[0] ?? null, R = runOf(cap, run);
     for (const [view, d] of Object.entries(docs[id].views)) d.trace = traceOf(view, d, run, R, cap.authority.operations.length);
     for (const [key, c] of Object.entries(docs[id].components)) if (c.code && !GRAMMARS.has(c.code.language)) throw new Error(`${id} ${key}: no source grammar is named ${c.code.language}`);
+    // Every link a level draws (a tile, a step of its trail, an action, the one before or after it) opens a level that is laid out.
+    const C_ = docs[id].components, keyOfTo = (/** @type {string} */ t) => { const m = /^at=([a-z]+)(?:&n=([0-9]+))?$/.exec(t); return m ? `${m[1]}-${m[2] ?? 1}` : t; };
+    for (const [key, c] of Object.entries(C_)) {
+      const links = [...c.facts, ...(c.sets ?? []).flatMap((/** @type {any} */ s) => s.facts), ...c.trail, ...c.actions].map((/** @type {any} */ l) => l.to).concat([c.prev, c.next].filter(Boolean));
+      for (const t of links) if (!C_[keyOfTo(t)]) throw new Error(`${id} ${key}: links to ${t}, which no level of the circuit is`);
+    }
   }
   return docs;
 }

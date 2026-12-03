@@ -1,63 +1,6 @@
 {
  "$schema": "../../contracts/console.draft.schema.json",
  "id": "console",
- "tabs": {
-  "capability": {
-   "label": "Overview",
-   "glyph": "home",
-   "about": "Where it stands: what the catalogue keeps, the estate's rules, its last run, its flow."
-  },
-  "capability-words": {
-   "label": "Words",
-   "glyph": "pilcrow",
-   "about": "Its actor, intent, outcome and promise, its scenario and tags, in its definition and in the catalogue's columns."
-  },
-  "capability-discovery": {
-   "label": "Discovery",
-   "glyph": "target",
-   "about": "How OV3 finds it: whether it is offered, its three inquiries, its skill, and what OV3 picked for objectives like its own."
-  },
-  "capability-contracts": {
-   "label": "Contracts",
-   "glyph": "contract",
-   "about": "What it takes and what it answers, by contract id, and the outcomes its outcome contract names."
-  },
-  "capability-flow": {
-   "label": "Flow",
-   "glyph": "route",
-   "about": "Its operations in order, each port, platform, provider and binding configuration, drawn as it runs and as designed."
-  },
-  "capability-versions": {
-   "label": "Versions",
-   "glyph": "history",
-   "about": "Every version the estate keeps, what each changed, and the one the estate points at."
-  },
-  "capability-rules": {
-   "label": "Rules",
-   "glyph": "verified",
-   "about": "The estate's rules as checks, with the refusal each answers; technical debt and silent failures."
-  },
-  "capability-runs": {
-   "label": "Runs",
-   "glyph": "play",
-   "about": "Its runs, how long each operation took, and where one failed."
-  },
-  "capability-reach": {
-   "label": "Reach",
-   "glyph": "relations",
-   "about": "What it calls, who calls it, and its family."
-  },
-  "capability-lifecycle": {
-   "label": "Lifecycle",
-   "glyph": "stages",
-   "about": "From drafted to retired: where it stands and what moves it on."
-  },
-  "capability-change": {
-   "label": "Change set",
-   "glyph": "revision",
-   "about": "The edits waiting to be declared: each before and after, the statements they run and the checks after."
-  }
- },
  "status": {
   "tooling": {
    "offered": {
@@ -191,26 +134,6 @@
     "tone": "quiet",
     "glyph": "learning",
     "about": "No skill document is kept for it; none of the estate's 866 capabilities has one yet."
-   }
-  },
-  "run": {
-   "completed": {
-    "label": "Completed",
-    "tone": "good",
-    "glyph": "check-circle",
-    "about": "The run completed."
-   },
-   "failed": {
-    "label": "Failed",
-    "tone": "danger",
-    "glyph": "x",
-    "about": "The run failed at an operation."
-   },
-   "not-fulfilled": {
-    "label": "Not fulfilled",
-    "tone": "warn",
-    "glyph": "alert",
-    "about": "The objective was not fulfilled."
    }
   },
   "holds": {
@@ -347,67 +270,67 @@
    "label": "Offered to OV3 or not",
    "kept": "model.capability.is_mcp_tooling",
    "glyph": "target",
-   "tab": "capability-discovery"
+   "at": "boundary-2"
   },
   "inquiry-1": {
    "label": "First relevant inquiry",
    "kept": "model.capability.relevant_inquery_1",
    "glyph": "question",
-   "tab": "capability-discovery"
+   "at": "inquiry-1"
   },
   "inquiry-2": {
    "label": "Second relevant inquiry",
    "kept": "model.capability.relevant_inquery_2",
    "glyph": "question",
-   "tab": "capability-discovery"
+   "at": "inquiry-2"
   },
   "inquiry-3": {
    "label": "Third relevant inquiry",
    "kept": "model.capability.relevant_inquery_3",
    "glyph": "question",
-   "tab": "capability-discovery"
+   "at": "inquiry-3"
   },
   "debt": {
    "label": "Technical debt or not",
    "kept": "model.capability.is_technical_debt",
    "glyph": "alert",
-   "tab": "capability-rules"
+   "at": "boundary-3"
   },
   "skill": {
    "label": "Skill document",
    "kept": "model.capability.skill_md",
    "glyph": "learning",
-   "tab": "capability-discovery"
+   "at": "boundary-2"
   },
   "actor": {
    "label": "Actor",
    "kept": "model.capability_version.actor",
    "glyph": "user",
-   "tab": "capability-words"
+   "at": "word-1"
   },
   "intent": {
    "label": "Intent",
    "kept": "model.capability_version.intent",
    "glyph": "target",
-   "tab": "capability-words"
+   "at": "word-2"
   },
   "outcome": {
    "label": "Outcome",
    "kept": "model.capability_version.outcome",
    "glyph": "receipt",
-   "tab": "capability-words"
+   "at": "word-3"
   },
   "experience": {
    "label": "Experience and its promise",
    "kept": "model.capability_version.experience_id, experience_actor, experience_promise",
    "glyph": "badge",
-   "tab": "capability-words"
+   "at": "word-4"
   },
   "label": {
    "label": "Version label on its newest definition",
    "kept": "model.definition_version_label",
    "glyph": "decl-current",
-   "tab": "capability-versions"
+   "at": "authority-1"
   }
  },
  "checks": {
@@ -416,63 +339,72 @@
    "glyph": "badge",
    "refusal": "TOPOLOGY_LABEL_MISSING",
    "rule": "The capability and every provider it references carry a display label.",
-   "fix": "The authoring's putLabel writes it when the capability is declared."
+   "fix": "The authoring's putLabel writes it when the capability is declared.",
+   "at": "authority-1"
   },
   "pointer": {
    "label": "Its label on its newest definition",
    "glyph": "decl-current",
    "refusal": "GRAPH_COMPILER_INVALID_INTERFACE_AUTHORITY",
    "rule": "The estate pointer points at the newest estate-linked definition.",
-   "fix": "Declare it again: putLabel moves the label to the newest definition."
+   "fix": "Declare it again: putLabel moves the label to the newest definition.",
+   "at": "authority-1"
   },
   "root-tags": {
    "label": "Its scenario's full tag set",
    "glyph": "checklist",
    "refusal": "SCENARIO_ROOT_NOT_UNIQUE_OR_UNRESOLVED",
    "rule": "The scenario carries capability, event, event-authority, input, input-contract, outcome, outcome-contract, root-scenario, scenario and outcome-terminal.",
-   "fix": "The authoring writes the whole set from the capability's id and contracts."
+   "fix": "The authoring writes the whole set from the capability's id and contracts.",
+   "at": "event-1"
   },
   "root-scenario": {
    "label": "One root scenario, its own",
    "glyph": "target",
    "refusal": "SCENARIO_ROOT_NOT_UNIQUE_OR_UNRESOLVED",
    "rule": "The root scenario tag and the capability's rootScenarioId both name the capability.",
-   "fix": "Declare it again with its own id as its root scenario."
+   "fix": "Declare it again with its own id as its root scenario.",
+   "at": "event-1"
   },
   "event-resolved": {
    "label": "Its event's authority resolved",
    "glyph": "admission",
    "refusal": null,
    "rule": "Its scenario event resolves to its execution authority (authority_reference_state RESOLVED).",
-   "fix": "Declare it again: putScenarioEventAuthority writes the event with its authority."
+   "fix": "Declare it again: putScenarioEventAuthority writes the event with its authority.",
+   "at": "event-1"
   },
   "ports-in-namespace": {
    "label": "Ports in its own namespace",
    "glyph": "plug",
    "refusal": null,
    "rule": "Every port lives in sidefx:capability:<id>; the kernel resolves every operation's port there, and a port anywhere else compiles to nothing, so the run fails with a null reference.",
-   "fix": "Declare the operation's port in the capability's own namespace."
+   "fix": "Declare the operation's port in the capability's own namespace.",
+   "at": "page-1"
   },
   "operations-bound": {
    "label": "Every operation binds a port",
    "glyph": "binding",
    "refusal": null,
    "rule": "Each operation invokes a port that binds a platform.",
-   "fix": "Bind the operation on the Flow tab."
+   "fix": "Bind the operation at its operation in the circuit.",
+   "at": "page-1"
   },
   "catalogue-filled": {
    "label": "Every catalogue value filled",
    "glyph": "checklist",
    "refusal": null,
    "rule": "The three relevant inquiries, whether OV3 may select it, and whether it is technical debt are all said; the owner, 2026-11-18: “All data needs to be filled out completely and correctly.”",
-   "fix": "Fill them on the Discovery and Rules tabs."
+   "fix": "Fill them where OV3 finds it and among its rules.",
+   "at": "boundary-2"
   },
   "words-in-columns": {
    "label": "Its words in the catalogue's columns",
    "glyph": "pilcrow",
    "refusal": null,
    "rule": "The current version's actor, intent, outcome and experience columns hold what its definition says.",
-   "fix": "Declare it again: putCapabilityShell writes the columns from the definition's words."
+   "fix": "Declare it again: putCapabilityShell writes the columns from the definition's words.",
+   "at": "event-1"
   }
  },
  "platforms": {
@@ -496,10 +428,6 @@
    "glyph": "cube",
    "about": "A platform this console has no word for yet."
   }
- },
- "languages": {
-  "sql": "sql",
-  "json": "plain"
  },
  "facets": {
   "urgent": {
@@ -537,42 +465,50 @@
   "drafted": {
    "label": "Drafted",
    "glyph": "pencil",
-   "about": "A composition draft or a change set, not yet in the estate."
+   "about": "A composition draft or a change set, not yet in the estate.",
+   "at": "change-1"
   },
   "declared": {
    "label": "Declared",
    "glyph": "publish",
-   "about": "The authoring statements wrote it into the estate database."
+   "about": "The authoring statements wrote it into the estate database.",
+   "at": "authority-1"
   },
   "verified": {
    "label": "Read back",
    "glyph": "digest",
-   "about": "What the estate stored was read back and matched digest for digest."
+   "about": "What the estate stored was read back and matched digest for digest.",
+   "at": "authority-1"
   },
   "conformant": {
    "label": "Conformant",
    "glyph": "verified",
-   "about": "The estate's topology and execution authority conformance hold."
+   "about": "The estate's topology and execution authority conformance hold.",
+   "at": "boundary-3"
   },
   "proven": {
    "label": "Proven by a run",
    "glyph": "replay",
-   "about": "A run of it completed and answered what its source run answered."
+   "about": "A run of it completed and answered what its source run answered.",
+   "at": "observe-1"
   },
   "offered": {
    "label": "Offered to OV3",
    "glyph": "target",
-   "about": "OV3 may select it; every catalogue value is filled."
+   "about": "OV3 may select it; every catalogue value is filled.",
+   "at": "boundary-2"
   },
   "withdrawn": {
    "label": "Withdrawn",
    "glyph": "eye-off",
-   "about": "No longer offered to OV3; runs by declared invocation only."
+   "about": "No longer offered to OV3; runs by declared invocation only.",
+   "at": "boundary-2"
   },
   "retired": {
    "label": "Retired",
    "glyph": "archive",
-   "about": "Out of the current estate model; its versions stay by digest, so every run of it stays readable."
+   "about": "Out of the current estate model; its versions stay by digest, so every run of it stays readable.",
+   "at": "boundary-4"
   }
  },
  "statements": {
@@ -628,13 +564,10 @@
  },
  "words": {
   "estate": "Estate",
-  "capabilities": "Capabilities",
   "catalogue-title": "The capability catalogue",
   "catalogue-lede": "Every capability the estate declares, read from the estate database. Start from the work: the filters are queues, the most urgent first.",
   "catalogue-health": "The catalogue's health",
-  "catalogue-health-note": "Counted over every capability in the current estate model",
   "queue": "Work queue",
-  "queue-note": "Pick a queue; each row says what the catalogue keeps for it",
   "groups": "Every capability, by group",
   "groups-note": "Grouped by the first word of the id, the largest group first",
   "group-meta": "{size} capabilities · {tooling} offered to OV3 · {attention} needing work",
@@ -660,49 +593,29 @@
   "skills-about": "Capabilities with a skill document (skill_md).",
   "of": "of",
   "capability": "Capability",
-  "group": "Group",
   "flags": "What the catalogue keeps",
   "versions": "Versions",
   "inquiries": "Inquiries",
   "open-console": "Open its console",
   "listed": "Listed; its console is drawn for the two capabilities this design is built on",
   "row-tooling": "Offered to OV3",
-  "row-debt": "Technical debt",
-  "row-debt-unset": "Debt never said",
   "row-silent": "Silent failures open",
-  "row-lineage": "A superseded version of {lineage}",
   "row-inquiries": "{n} of 3 inquiries",
-  "picker": "Capability",
   "picker-open": "Open",
-  "panel-left": "Capability",
-  "panel-right": "What needs work",
-  "tabs-label": "The capability's console",
-  "read-at": "Read from the estate model {model} at {at}",
   "completeness": "Catalogue values filled",
-  "completeness-note": "{filled} of {of} values the catalogue keeps",
   "rules": "The estate's rules",
   "rules-note": "{holding} of {of} hold in this read",
   "last-run": "Last run",
-  "no-runs": "No run is recorded.",
   "operations": "Operations",
   "operations-note": "In the order the estate runs them",
-  "providers": "Providers",
-  "callers": "Called by",
-  "nobody-calls": "No capability's port names it.",
-  "family": "Family",
-  "siblings-note": "{n} other capabilities carry its name",
-  "open-tab": "Open",
-  "fix": "Fix",
   "kept-in": "Kept in",
   "definition-says": "Its definition says",
   "column-holds": "The catalogue's column holds",
   "nothing": "Nothing (NULL)",
   "edit": "Change",
-  "review-change": "Review the change set",
   "add-to-change": "Add to the change set",
   "scenario": "Scenario",
   "tags": "Tags",
-  "tags-note": "The estate's rules read these: the root set must be whole",
   "feature-file": "Feature file",
   "event": "Event",
   "authority": "Execution authority",
@@ -710,143 +623,86 @@
   "input": "Input contract",
   "output": "Output contract",
   "cli-input": "Its command line takes",
-  "outcomes": "Outcomes its outcome names",
-  "flow-today": "As it runs today",
-  "flow-designed": "As designed, at once",
-  "flow-shape": "Shape",
   "port": "Port",
   "platform": "Platform",
   "provider": "Provider",
-  "calls": "Calls",
   "dispatch": "Names its target at run time",
   "binding": "Binding configuration",
-  "measured": "In run {run}",
-  "move-up": "Move up",
-  "move-down": "Move down",
   "rebind": "Bind another provider",
   "insert": "Insert an operation after",
   "remove": "Remove",
   "at-once": "Run beside the one before",
-  "version": "Version",
-  "digest": "Digest",
-  "added": "Added",
-  "removed": "Removed",
-  "unchanged": "Its operations unchanged; its definition changed",
-  "first": "The first version",
   "point-here": "Point the estate here",
-  "compare": "Compare with the current",
-  "label": "Version label",
   "debt-title": "Technical debt",
-  "debt-reason": "Its reason",
   "silent-title": "Silent failures",
   "media": "Visuals the estate requires",
   "no-media": "The estate's media store requires no visual of it.",
   "runs-title": "Its runs",
-  "by-operation": "By operation",
   "by-stage": "By stage, today and as designed",
-  "failed-at": "Failed at {operation}",
   "run-it": "Run it",
-  "run-it-about": "A declared invocation with an input you give, approved by you; its run is listed here.",
-  "compare-runs": "Compare its answer with its source run",
   "selections": "What OV3 picked for objectives like its own",
-  "objective": "Objective",
-  "picked": "Picked",
-  "why": "Why",
+  "picked": "Picked {id}",
   "offering": "Offering to OV3",
   "offering-note": "Withdraw what is not finished: a failed or abandoned promotion is never left offered",
   "offer": "Offer to OV3",
   "withdraw": "Withdraw from OV3",
-  "inquiries-title": "Its three relevant inquiries",
-  "inquiries-note": "What a person or OV3 would ask for it, in their words",
   "skill-title": "Its skill",
   "skill-empty": "No skill document is kept for it. Write how to use it well: the inputs it needs, what it answers, and what to try when it refuses.",
   "write-skill": "Write the skill",
-  "summary": "Generates a summary",
-  "reach-title": "What it reaches",
-  "calls-title": "What it calls",
-  "called-title": "Who calls it",
-  "family-title": "Its family",
   "lifecycle-title": "Where it stands",
-  "stage-now": "Now",
-  "next-title": "What moves it on",
   "retire-title": "Retire it",
-  "retire-note": "Deterministic, in the consumer first, then mirrored in the estate",
-  "retire-holds": "Holds before retiring",
   "retire-writes": "What retiring writes",
   "retire-keeps": "What it keeps",
   "retire": "Retire",
   "change-title": "The change set",
-  "change-lede": "Every edit made on the console's tabs, held together until you declare them as one authoring request.",
-  "edit-field": "What",
-  "before": "Before",
-  "after": "After",
-  "because": "Why",
   "statements-title": "What declaring runs",
-  "statements-note": "The consumer's own authoring statements, in order, each idempotent and content-addressed",
-  "touches": "This change set",
   "after-title": "Then the estate's checks",
   "declare": "Declare the change set",
-  "declare-about": "Signed by you; the consumer's authoring writes it, reads it back digest for digest, then the estate's conformance judges it.",
   "discard": "Discard",
   "outcome-title": "How a declaration ends",
-  "empty-change": "No edit is waiting.",
   "proposals": "Proposed by the console",
-  "proposals-note": "From what this read found; each opens where it is fixed",
   "console": "Capability console",
   "crumbs": "Where you are",
-  "actions": "What you can do with it",
-  "ms": "ms",
-  "vitals": "Its vitals at a glance",
   "values-title": "What the catalogue keeps for it",
   "stage-note": "Hover or focus a stage for its evidence",
   "version-ops": "{n} operations",
   "took": "Took",
-  "steps": "Steps",
-  "seconds": "{n} s",
-  "recorded-in": "Recorded in",
   "no-selections": "No objective is recorded to have picked it, or another capability in its place.",
   "label-title": "Its version label",
   "label-points": "Points at",
   "label-newest": "Its newest definition",
-  "provider-ops": "{n} of its operations bind it",
   "role-platform": "A platform its ports run on",
   "role-capability": "A capability it calls",
-  "writes-word": "Writes",
-  "keeps-word": "Keeps",
-  "holds-before": "Must hold first",
   "debt-mark": "Mark it as debt",
   "debt-clear": "Say it is not debt",
-  "event-title": "Its event and execution authority",
   "contract-input-about": "The request it takes: the estate holds every request to this contract before it runs.",
   "contract-output-about": "What it answers, held to this contract.",
   "contract-cli-about": "What its command line takes.",
-  "authority-version": "Authority version",
   "catalogue-open": "Open the catalogue",
-  "page": "Page",
   "queue-empty": "Nothing on this page: the queue is shorter. Go back a page.",
   "queue-size": "{size} in this queue, {per} to a page",
-  "stages-today": "Today",
-  "stages-designed": "As designed, at once",
-  "after-note": "The rules this change set makes hold",
-  "definition": "Definition",
   "document": "Capability document",
   "steps-title": "Its scenario, as the estate keeps it",
-  "feature-digest": "Its digest",
   "words-title": "Its words",
-  "words-note": "In its definition, and in the catalogue's columns that the catalogue and OV3 read",
-  "offering-state": "Offered to OV3",
-  "run-title": "Run {id}",
-  "flow-note": "The infographic of its flow, Flat or Spatial; Play follows one run through it",
-  "no-figure": "The infographic layer draws no figure of its flow yet: its operations stand below.",
-  "edits": "Edits",
-  "statements-count": "{n} statements",
   "change-note": "Held in the consumer until declared; nothing is in the estate yet",
   "providers-title": "Its providers",
-  "dependents-port": "Through {port}",
-  "family-member": "Another capability of its name",
-  "select-capability": "Which capability",
-  "outcome-state": "Each state the declaration can end in",
-  "tag-word": "Tag"
+  "kept-at": "Kept in {kept}",
+  "rule-pop": "{rule} The estate refuses it as {refusal}. {fix}",
+  "rule-pop-plain": "{rule} {fix}",
+  "edit-pop": "{before} → {after}. {because}",
+  "edit-waits": "An edit of it waits in the change set: {because}",
+  "no-edit": "No edit of it waits in the change set.",
+  "standing-title": "Debt, silent failures and visuals",
+  "picked-pop": "{outcome}. {why}",
+  "statements-pop": "{about} {ids}",
+  "version-n": "Version {n}",
+  "version-pop": "{digest}. {about}",
+  "before-was": "Before: {v}",
+  "designed-was": "As designed, at once: {v}",
+  "stage-pop": "Today it took {today}; as designed, at once, it takes {designed}.",
+  "version-added": "Added {v}",
+  "version-removed": "Removed {v}",
+  "tags-pop": "The estate's rules read these, and the root set must be whole: {tags}"
  },
  "outcomes": {
   "ready": {
@@ -878,44 +734,6 @@
    "glyph": "uncertain",
    "tone": "warn",
    "about": "The connection ended before the answer came back; reading the estate again says whether it was written. Nothing is sent twice."
-  }
- },
- "here": {
-  "capability": {
-   "capability": "page"
-  },
-  "capability-words": {
-   "capability-words": "page"
-  },
-  "capability-discovery": {
-   "capability-discovery": "page"
-  },
-  "capability-contracts": {
-   "capability-contracts": "page"
-  },
-  "capability-flow": {
-   "capability-flow": "page"
-  },
-  "capability-versions": {
-   "capability-versions": "page"
-  },
-  "capability-rules": {
-   "capability-rules": "page"
-  },
-  "capability-runs": {
-   "capability-runs": "page"
-  },
-  "capability-reach": {
-   "capability-reach": "page"
-  },
-  "capability-lifecycle": {
-   "capability-lifecycle": "page"
-  },
-  "capability-change": {
-   "capability-change": "page"
-  },
-  "catalogue": {
-   "catalogue": "page"
   }
  },
  "page": 40

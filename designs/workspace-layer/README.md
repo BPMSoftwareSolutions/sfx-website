@@ -134,6 +134,8 @@ The [capability console](../capability-maintenance/README.md) is a third design 
 - **Form and measure tags** in the block contract: `caption`, `textarea`, `progress` and `meter`, with the attributes `rows`, `readonly`, `required`, `maxlength`, `low`, `high` and `optimum`.
 - **SVG** in the block contract: the tags `svg`, `g`, `rect`, `circle`, `line`, `path`, `polygon`, `text`, `tspan`, `use`, `foreignObject`, `animateMotion`, `defs`, `marker` and the gradients, with their geometry attributes. A block can then draw a diagram from laid-out data, each node an `a` that opens it, its popup shown on hover or focus, and the app's glyphs drawn by `use` from the page's sprite. A class token that is a reference with a template inside it is written as a template, `{@here/{@nd/id}?}`; a bare `@here/{@nd/id}?` is read as a path.
 - **`reference/`** may stand in a design's folder: the owner's example images that the design is drawn to.
+- **A choice set by links** (`set: link`): an input set only by the page's own links, such as the part of a drawing a click opens, and never drawn as a select. A select keeps its bound of twelve options; a choice set by links names every part the page can open.
+- **The server's own names**: an input may not be named `theme`, `view`, `trace` or any other address member the design server keeps for itself. The workspace contract refuses one, and the server reads the same list.
 - **The theme switch's words** are the layer's `themes` labels, so the words check now counts them as declared.
 
 ## A candidate's values reach the formulas

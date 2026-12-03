@@ -52,31 +52,31 @@
    "glyph": "decl-newer",
    "step": "Move its label to its newest definition",
    "because": "The label points at sha256:455f2fa4…; the newest estate-linked definition is sha256:7d6d02f9…, so the estate's compiler would refuse it (GRAPH_COMPILER_INVALID_INTERFACE_AUTHORITY). 82 of the estate's 762 labels are the same.",
-   "tab": "capability-versions"
+   "at": "authority-1"
   },
   {
    "glyph": "pilcrow",
    "step": "Write its words into the catalogue's columns",
    "because": "Its definition says its actor, intent, outcome and promise; the current version's columns are NULL, as for 648 of the estate's 862 current versions, so anything that reads the columns finds nothing.",
-   "tab": "capability-words"
+   "at": "event-1"
   },
   {
    "glyph": "archive",
    "step": "Retire the abandoned promotions in its family",
    "because": "15 other capabilities carry its name; v12, v13 and v15 call it, v8 to v17 keep no inquiry and never said whether they are debt.",
-   "tab": "capability-reach"
+   "at": "boundary-4"
   },
   {
    "glyph": "parallel",
    "step": "Run its analysis and the company lookup at once",
    "because": "Nothing in run 321bffd5 ran at once; as designed, the analysis's seven sources and the company lookup run beside each other, about 31 s instead of 48.3 s.",
-   "tab": "capability-flow"
+   "at": "page-1"
   },
   {
    "glyph": "learning",
    "step": "Write its skill",
    "because": "No skill document is kept for it, as for every capability the estate declares.",
-   "tab": "capability-discovery"
+   "at": "boundary-2"
   }
  ],
  "retire": {
@@ -84,17 +84,20 @@
    {
     "label": "Withdrawn from OV3",
     "holds": false,
-    "about": "OV3 may select it: withdraw it first, so no objective picks a capability on its way out."
+    "about": "OV3 may select it: withdraw it first, so no objective picks a capability on its way out.",
+    "at": "boundary-2"
    },
    {
     "label": "Nothing calls it",
     "holds": false,
-    "about": "3 capabilities' ports name it (generate-executive-financial-report-v12, -v13, -v15): retire or rebind them first."
+    "about": "3 capabilities' ports name it (generate-executive-financial-report-v12, -v13, -v15): retire or rebind them first.",
+    "at": "circuit-1"
    },
    {
     "label": "No run in flight",
     "holds": true,
-    "about": "Read when retiring; none is recorded now."
+    "about": "Read when retiring; none is recorded now.",
+    "at": "observe-1"
    }
   ],
   "writes": [
@@ -109,10 +112,11 @@
   ]
  },
  "change": {
-  "about": "A sample change set, as the console's Words and Versions tabs would leave it: the words its definition already carries written into the catalogue's columns, and its label moved to its newest definition. Declaring it writes no new definition, so no new version.",
+  "about": "A sample change set, as editing its words and its version label leaves it: the words its definition already carries written into the catalogue's columns, and its label moved to its newest definition. Declaring it writes no new definition, so no new version.",
+  "state": "ready",
   "edits": [
    {
-    "tab": "capability-words",
+    "at": "word-1",
     "field": "Actor column",
     "glyph": "user",
     "before": "NULL",
@@ -120,7 +124,7 @@
     "because": "Its definition's userStory says it."
    },
    {
-    "tab": "capability-words",
+    "at": "word-2",
     "field": "Intent column",
     "glyph": "target",
     "before": "NULL",
@@ -128,7 +132,7 @@
     "because": "Its definition's userStory says it."
    },
    {
-    "tab": "capability-words",
+    "at": "word-3",
     "field": "Outcome column",
     "glyph": "receipt",
     "before": "NULL",
@@ -136,7 +140,7 @@
     "because": "Its definition's userStory says it."
    },
    {
-    "tab": "capability-words",
+    "at": "word-4",
     "field": "Experience column",
     "glyph": "badge",
     "before": "NULL",
@@ -144,7 +148,7 @@
     "because": "Its definition's experience says it, with its actor and promise."
    },
    {
-    "tab": "capability-versions",
+    "at": "authority-1",
     "field": "Version label",
     "glyph": "decl-current",
     "before": "sha256:455f2fa45b129a0993492d352796293d897b9b7695f44c1b3420c95fc1e278fd",

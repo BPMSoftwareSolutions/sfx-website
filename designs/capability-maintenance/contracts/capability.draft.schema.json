@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/capability.draft.json",
  "title": "A declared capability, as its console draws it (designs/capability-maintenance, draft)",
- "description": "The view data of one capability's console: what the estate keeps for it, read where it lives by scripts/capture.mjs and named by identity and digest, never a definition copied whole. Every tab of the console draws from this one document (and the capability's runs and change set beside it). In the build the console reads the same facts from the estate database on each request, under this contract; nothing of it is kept by the website.",
+ "description": "The view data of one capability's console: what the estate keeps for it, read where it lives by scripts/capture.mjs and named by identity and digest, never a definition copied whole. Every level of the console draws from this one document (and the capability's runs and change set beside it). In the build the console reads the same facts from the estate database on each request, under this contract; nothing of it is kept by the website.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -32,7 +32,6 @@
   "status",
   "values",
   "counts",
-  "tabs",
   "given",
   "then",
   "neighbours"
@@ -859,37 +858,6 @@
     "": {
      "type": "integer",
      "minimum": 0
-    }
-   }
-  },
-  "tabs": {
-   "type": "object",
-   "description": "What each console tab's label counts for this capability, where it counts something (data/console/console.json tabs): a number and its tone.",
-   "propertyNames": {
-    "type": "string",
-    "pattern": "^capability(-[a-z]+)?$"
-   },
-   "additionalProperties": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-     "count",
-     "tone"
-    ],
-    "properties": {
-     "count": {
-      "type": "integer",
-      "minimum": 1
-     },
-     "tone": {
-      "enum": [
-       "good",
-       "quiet",
-       "warn",
-       "danger",
-       "accent"
-      ]
-     }
     }
    }
   },

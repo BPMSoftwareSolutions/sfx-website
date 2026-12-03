@@ -328,20 +328,9 @@ SELECT x.declared_id AS id, x.definition_json AS definition FROM analysis.v_sele
     status,
     values: Object.fromEntries(values.map((v) => [v.id, v.filled])),
   };
-  // What the console counts, and what each tab's label says for this capability (a count only where there is something to count).
-  const unfilledOf = (/** @type {string[]} */ ids) => values.filter((v) => ids.includes(v.id) && !v.filled).length;
+  // What the console counts for this capability.
   const failing = checks.filter((c) => !c.holds).length;
   view.counts = { holding: checks.length - failing, checks: checks.length, operations: operations.length, versions: versionRows.length, providers: providers.length, callers: view.dependents.length, family: view.siblings.length, unfilled: values.filter((v) => !v.filled).length };
-  /** @type {Record<string, { count: number, tone: string }>} */
-  const tabs = {};
-  const tab = (/** @type {string} */ t, /** @type {number} */ count, /** @type {string} */ tone) => { if (count > 0) tabs[t] = { count, tone }; };
-  tab('capability-words', unfilledOf(['actor', 'intent', 'outcome', 'experience']), 'warn');
-  tab('capability-discovery', unfilledOf(['tooling', 'inquiry-1', 'inquiry-2', 'inquiry-3', 'skill']), 'warn');
-  tab('capability-flow', operations.length, 'quiet');
-  tab('capability-versions', versionRows.length, status.label === 'newest' ? 'quiet' : 'danger');
-  tab('capability-rules', failing, 'danger');
-  tab('capability-reach', view.dependents.length, 'quiet');
-  view.tabs = tabs;
   fs.mkdirSync(CAPABILITIES, { recursive: true });
   fs.writeFileSync(path.join(CAPABILITIES, `${id}.json`), `${JSON.stringify(view, null, 1)}\n`);
   console.log(`${id}: ${operations.length} operations, ${versionRows.length} versions, ${providers.length} providers, ${view.dependents.length} callers, ${checks.filter((c) => !c.holds).length} checks that do not hold`);

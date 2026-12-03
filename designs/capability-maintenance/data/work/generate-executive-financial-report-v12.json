@@ -48,19 +48,19 @@
       "glyph": "archive",
       "step": "Retire it",
       "because": "Its only run failed at its first operation, the promotion that followed it (v13 to v17) superseded it, nothing calls it and OV3 never selects it: the owner, 2026-11-18: “Why would we keep junk in our capability catalogue?”",
-      "tab": "capability-lifecycle"
+      "at": "boundary-4"
     },
     {
       "glyph": "finding",
       "step": "Or, to keep it, give it its own words",
       "because": "Its intent and its first inquiry say “generate-executive-financial-report-v3”, another capability's id; its outcome is “the outcome of apply-declared-change”.",
-      "tab": "capability-words"
+      "at": "event-1"
     },
     {
       "glyph": "checklist",
       "step": "Or fill what the catalogue keeps for it",
       "because": "Its three inquiries are NULL and whether it is technical debt was never said: 2 of the 11 values the catalogue keeps are filled.",
-      "tab": "capability-discovery"
+      "at": "boundary-3"
     }
   ],
   "retire": {
@@ -68,17 +68,20 @@
       {
         "label": "Withdrawn from OV3",
         "holds": true,
-        "about": "Not offered to OV3 (is_mcp_tooling = 0)."
+        "about": "Not offered to OV3 (is_mcp_tooling = 0).",
+        "at": "boundary-2"
       },
       {
         "label": "Nothing calls it",
         "holds": true,
-        "about": "No other capability's port names it."
+        "about": "No other capability's port names it.",
+        "at": "circuit-1"
       },
       {
         "label": "No run in flight",
         "holds": true,
-        "about": "Read when retiring; its one recorded run ended."
+        "about": "Read when retiring; its one recorded run ended.",
+        "at": "observe-1"
       }
     ],
     "writes": [
@@ -92,10 +95,11 @@
     ]
   },
   "change": {
-    "about": "A sample change set, as the Lifecycle tab's Retire leaves it: it is marked technical debt with its reason and taken out of the current estate model. Nothing of it is deleted.",
+    "about": "A sample change set, as retiring it leaves it: it is marked technical debt with its reason and taken out of the current estate model. Nothing of it is deleted.",
+    "state": "ready",
     "edits": [
       {
-        "tab": "capability-rules",
+        "at": "boundary-3",
         "field": "Technical debt",
         "glyph": "alert",
         "before": "NULL",
@@ -103,7 +107,7 @@
         "because": "Retiring says why, in the catalogue."
       },
       {
-        "tab": "capability-lifecycle",
+        "at": "boundary-4",
         "field": "In the current estate model",
         "glyph": "archive",
         "before": "version 1, sha256:4a554fe8…",

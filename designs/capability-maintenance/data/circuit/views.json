@@ -3,6 +3,7 @@
  "about": "The scenario circuit's three ways to see a capability, as data: how each view lays its parts out (in the drawing's own units), the tone each kind of part takes, the glyph each kind of thing wears, and every word a circuit says that is not the estate's own. scripts/circuit.mjs lays every capability out from these and its estate data; nothing here names a capability.",
  "advance": 0.57,
  "page": 7,
+ "tile": 120,
  "order": [
   "wide",
   "blueprint",
@@ -55,7 +56,7 @@
     "gap": 22,
     "top": 300,
     "height": 96,
-    "tab": 30
+    "ordinal": 30
    },
    "open": 452,
    "caption": 488,
@@ -671,6 +672,10 @@
    "label": "The capability",
    "glyph": "cube"
   },
+  "inquiry": {
+   "label": "Relevant inquiry",
+   "glyph": "question"
+  },
   "given": {
    "label": "Input contract",
    "glyph": "input-mark"
@@ -682,6 +687,10 @@
   "event": {
    "label": "Event",
    "glyph": "bolt"
+  },
+  "word": {
+   "label": "A word of it",
+   "glyph": "pilcrow"
   },
   "page": {
    "label": "A page of operations",
@@ -712,33 +721,26 @@
    "glyph": "difference"
   }
  },
- "lens": {
-  "boundary-2": {
-   "discovery": "on"
+ "keywords": {
+  "Given": {
+   "glyph": "input-mark",
+   "at": "given-1"
   },
-  "boundary-3": {
-   "rules": "on"
+  "When": {
+   "glyph": "bolt",
+   "at": "page-1"
   },
-  "boundary-4": {
-   "lifecycle": "on"
+  "Then": {
+   "glyph": "target",
+   "at": "outcome-1"
   },
-  "event-1": {
-   "words": "on"
+  "And": {
+   "glyph": "plus",
+   "at": "page-1"
   },
-  "given-1": {
-   "contracts": "on"
-  },
-  "page-1": {
-   "flow": "on"
-  },
-  "authority-1": {
-   "versions": "on"
-  },
-  "observe-1": {
-   "runs": "on"
-  },
-  "change-1": {
-   "change": "on"
+  "But": {
+   "glyph": "minus",
+   "at": "page-1"
   }
  }
 }

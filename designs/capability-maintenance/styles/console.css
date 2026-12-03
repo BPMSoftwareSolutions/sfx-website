@@ -7,31 +7,17 @@
 .cm-tone-accent{--cm-tone:var(--accent-2)}
 .cm-muted{color:var(--muted)}
 .cm-null{margin:0;color:var(--muted);font-style:italic}
-.cm-digest{font-family:var(--mono);font-size:11.5px;word-break:break-all;color:var(--muted)}
 
 /* Popups: what an icon, a chip or a tile indicates, at full fidelity, on hover or focus. */
 .cm-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;gap:4px;width:max-content;max-width:340px;padding:9px 11px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);box-shadow:0 12px 30px rgba(0,0,0,.35);color:var(--text);font-size:12px;font-weight:400;line-height:1.45;text-align:left;white-space:normal;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .2s,visibility .15s .2s}
-.cm-pop-value{font-family:var(--mono);font-size:11.5px;color:var(--muted);word-break:break-all}
 :is(.cm-vital,.cm-guide,.cm-flag):is(:hover,:focus-visible,:focus-within)>.cm-pop{opacity:1;visibility:visible}
 
-/* Buttons and badges. */
-.cm-btn{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;color:var(--text);font-size:12.5px;font-weight:500;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
-.cm-btn:hover{background:var(--panel-2)}
-.cm-btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
-.cm-btn-primary{border-color:transparent;background:var(--accent);color:#fff}
-.cm-btn-primary:hover{background:var(--accent-2)}
-.cm-btn-ghost{background:transparent}
+/* Badges. */
 .cm-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--cm-tone,var(--muted)) 16%,transparent);color:var(--cm-tone,var(--muted));font-size:11.5px;font-weight:500;white-space:nowrap}
 
-/* Codes and facts a lens card lists. */
-.cm-chip-code{display:inline-block;margin:2px 4px 2px 0;padding:1px 7px;border-radius:6px;background:var(--panel-2);font-family:var(--mono);font-size:11.5px}
-.cm-facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 22px;margin:14px 0 0}
-.cm-fact{min-width:0}
-.cm-fact dt{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.cm-fact dd{margin:2px 0 0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-/* Vitals: a tile per count, each a link to where it is changed. */
-.cm-vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 16px}
+/* Vitals: rows of tiles, each under its heading where it has one, each tile a link to where it is changed. */
+.cm-set-head{display:flex;align-items:center;gap:8px;margin:18px 0 -4px;font-size:13px;font-weight:600;color:var(--muted)}
+.cm-vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));gap:10px;margin:14px 0 16px}
 .cm-vital{position:relative;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--cm-tone,var(--line-2));border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none;transition:border-color .15s,background .15s}
 .cm-vital:hover{background:var(--panel-2)}
 .cm-vital:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
@@ -41,29 +27,14 @@
 .cm-vital-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-vital-note{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* Cards and their grid. */
-.cm-grid{display:grid;gap:14px;margin:0 0 14px}
-.cm-grid-2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
-.cm-grid>.cm-card{margin:0}
+/* Cards. */
 .cm-card{--sd-text:var(--text);--sd-muted:var(--muted);--sd-line:var(--line);--sd-tile:var(--bg-2);--sd-accent:var(--accent-2);--sd-on-accent:var(--bg);--sd-good:var(--green);--sd-fair:var(--gold);--sd-poor:var(--danger);--sd-violet:var(--orchid);--sd-teal:var(--accent-light);--sd-track:var(--line);min-width:0;margin:0 0 14px;padding:16px 18px;border:1px solid var(--line);border-top:2px solid var(--cm-tone,var(--line));border-radius:16px;background:var(--panel)}
 .cm-card-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:0 0 12px}
 .cm-card-head h2{display:inline-flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:600}
 .cm-card-head .cm-muted{font-size:12px}
 .cm-card-body{display:grid;gap:12px;min-width:0}
-.cm-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 
-/* A checklist: each value or rule, its state in its tone, what it is kept in, and where it is changed. */
-.cm-checks{display:grid;gap:2px;margin:0;padding:0;list-style:none}
-.cm-check{display:grid;grid-template-columns:minmax(120px,auto) minmax(0,1fr) auto;gap:12px;align-items:start;padding:8px 6px;border-bottom:1px solid var(--line)}
-.cm-check:last-child{border-bottom:0}
-.cm-check-state{display:inline-flex;align-items:center;gap:6px;color:var(--cm-tone,var(--muted));font-size:12px;font-weight:500}
-.cm-check-word{white-space:nowrap}
-.cm-check-main{display:flex;flex-direction:column;gap:3px;min-width:0}
-.cm-check-title{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
-.cm-check-code{padding:0 6px;border-radius:6px;background:var(--panel-2);font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all}
-.cm-check-detail{font-size:12.5px;color:var(--muted);line-height:1.45}
-
-/* A word field: what the definition says beside what the column holds, and the field that changes it. */
+/* A word field: the one value a level changes; where its definition says it too, the two side by side; and the field that changes it. */
 .cm-field{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--cm-tone,var(--line-2));border-radius:12px;background:var(--bg-2)}
 .cm-field-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
 .cm-field-label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
@@ -84,49 +55,9 @@
 .cm-guide:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .cm-guide-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
 
-/* Versions: newest last, the current one marked, what each added or removed. */
-.cm-versions{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.cm-version{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--cm-tone,var(--line));border-radius:12px;background:var(--bg-2)}
-.cm-version-n{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--panel-2);font-weight:600;font-variant-numeric:tabular-nums}
-.cm-version-main{display:grid;gap:4px;min-width:0}
-.cm-version-main p{margin:0;font-size:12.5px}
-.cm-version-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.cm-version-change{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.cm-version-change .cm-field-k{display:inline;margin-right:4px}
-.cm-version-actions{display:flex;flex-direction:column;gap:6px}
-
-/* Runs. */
-.cm-run{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--cm-tone,var(--line));border-radius:12px;background:var(--bg-2)}
-.cm-run-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.cm-run-id{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.cm-run>p{margin:0;font-size:12.5px}
-.cm-run-source code{font-family:var(--mono);font-size:11.5px}
-
-/* The change set: before and after per edit, the statements a declaration runs, in order. */
+/* A quote: a line said in its tone. */
 .cm-quote{margin:0;padding:10px 14px;border-left:3px solid var(--cm-tone,var(--line-2));border-radius:0 10px 10px 0;background:var(--panel);font-size:13px;line-height:1.55}
 .cm-quote p{margin:0}
-.cm-diff{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.cm-edit{display:grid;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
-.cm-edit-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px}
-.cm-edit-tab{margin-left:auto;font-size:12px;color:var(--accent-light);text-decoration:none}
-.cm-edit-tab:hover{text-decoration:underline}
-.cm-edit-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
-.cm-edit-before,.cm-edit-after{padding:8px 10px;border-radius:8px;font-size:12.5px;line-height:1.5}
-.cm-edit-before{background:color-mix(in srgb,var(--danger) 8%,transparent)}
-.cm-edit-after{background:color-mix(in srgb,var(--green) 9%,transparent)}
-.cm-edit-old{display:block;max-height:9em;overflow:auto;color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--danger) 55%,transparent);word-break:break-word}
-.cm-edit-new{display:block;max-height:9em;overflow:auto;word-break:break-word}
-.cm-edit-because{margin:0;font-size:12px;color:var(--muted)}
-.cm-statements{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-.cm-stmt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg-2)}
-.cm-stmt-n{font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
-.cm-stmt-main p{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
-.cm-stmt-title{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px}
-.cm-stmt-title code{font-family:var(--mono)}
-.cm-effect-writes{--cm-tone:var(--gold);border-left:3px solid var(--gold)}
-.cm-effect-unchanged{opacity:.65}
-.cm-effect-reads{--cm-tone:var(--accent-2)}
-.cm-effect-badge{background:color-mix(in srgb,var(--cm-tone,var(--muted)) 16%,transparent);color:var(--cm-tone,var(--muted))}
 
 /* The catalogue: a queue as a table, a page at a time, and every capability by group. */
 .cm-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
@@ -150,12 +81,6 @@
 .cm-group-ids code{font-family:var(--mono)}
 .cm-group-ids a{color:var(--accent-light);text-decoration:none}
 
-/* A phone: the rows stack. */
-@media (max-width:720px){
-  .cm-check{grid-template-columns:1fr}
-  .cm-version{grid-template-columns:32px minmax(0,1fr)}
-  .cm-version-actions{grid-column:2;flex-direction:row;flex-wrap:wrap}
-}
 
 /* The circuit (data/blocks/circuit.json): an SVG drawn from its laid-out data. A tone class (cm-k-*) sets --k, and every frame, wire, shape, glyph
  * and word under it takes it; words take their size from the data. The open component's nodes stand lit (cm-at) and the rest dim (cm-focus); each

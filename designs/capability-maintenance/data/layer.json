@@ -63,19 +63,20 @@
   {
    "set": {
     "title": "The capability console",
-    "about": "Every aspect of a capability the estate declares, kept in one place a person can read and change: what the catalogue keeps for it, its words and how OV3 finds it, its contracts, its flow and the providers it binds, its versions, the estate's rules, its runs, who depends on it, and its lifecycle to retirement. Every page is a workspace and nothing else: JSON under the workspace layer's contracts, drawn from what the estate answers, read by reference.",
+    "about": "Every aspect of a capability the estate declares, kept in one place a person can read and change, starting from its scenario circuit: every part of the circuit opens one level deeper, and each level shows one thing as a few big tiles with icons and emblems, the rest in popups. Every page is a workspace and nothing else: JSON under the workspace layer's contracts, drawn from what the estate answers, read by reference.",
     "back": "The console",
     "workspaces": "Pages",
-    "workspacesAbout": "The catalogue, then a capability's console, whose eleven tabs are one workspace with a tab input. Each is one JSON document under the workspace contract, built when asked for after every check; nothing else exists for it. Pick the capability in the console's left panel: the two-pages rule's two, the estate's own report capability and one of its abandoned promotions.",
+    "workspacesAbout": "The catalogue, then a capability's console: one workspace whose address names the capability, the view of its circuit and the component open. Each is one JSON document under the workspace contract, built when asked for after every check; nothing else exists for it. The two-pages rule's two capabilities: the estate's own report capability and one of its abandoned promotions.",
     "proves": [
      "Maintenance starts from what needs work: the catalogue leads with the estate's own health (866 declared, 727 with a value missing, 126 offered to OV3 with values missing, 82 labels not on their newest definition), and its filters are the work queues.",
-     "One capability, every aspect, one console: what the catalogue keeps, words, discovery, contracts, flow, versions, rules, runs, reach and lifecycle are tabs over the same capability, picked in the left panel and kept on the address.",
-     "Nothing is shown as filled that is not: every value the catalogue keeps is listed as filled or missing, a NULL is never drawn as a default, and an inquiry that only names an id is said to be one.",
-     "The estate's rules are drawn as checks, each with the refusal the estate answers when it fails (TOPOLOGY_LABEL_MISSING, GRAPH_COMPILER_INVALID_INTERFACE_AUTHORITY …): the production report's label is not on its newest definition, and the console says so with the fix.",
-     "The flow is the infographic layer's own figure of the capability, in Flat and Spatial, as it runs today and as designed to run at once, beside every operation with its port, platform, provider emblem and binding configuration.",
-     "Every change is one change set, reviewed before it is declared: each edit before and after, the consumer's authoring statements it runs in order, the checks after, and the states a declaration ends in (declared, refused, uncertain).",
+     "Narrow and deep, from the scenario circuit: a capability opens on its circuit, drawn as the platform's wide blueprint, in rows, as a capability node or in the SideFX node language; every component of it is a link one level deeper, the open one lit and the rest dimmed, its level beneath on the same screen.",
+     "Every level is visual: its head with its emblem or glyph, a few big tiles each opening where it is changed, the rest in popups; the one value a level changes drawn as its field, its definition's words beside the catalogue's column.",
+     "Nothing is shown as filled that is not: every value the catalogue keeps is filled or missing, a NULL is never drawn as a default, and an inquiry that only names an id is said to be one.",
+     "The estate's rules are tiles, each with the refusal the estate answers when it fails (TOPOLOGY_LABEL_MISSING, GRAPH_COMPILER_INVALID_INTERFACE_AUTHORITY …) and its fix, opening the component where it is fixed: the production report's label is not on its newest definition, and the console says so.",
+     "The run's dot follows the drawing's own wires: out of each operation through its call port to the provider and back, a route declared as data and walked by one generic tool that refuses a hop no wire draws.",
+     "Every change is one change set, reviewed before it is declared: each edit before and after, opening where it was made; the consumer's authoring statements it runs; the rules it makes hold; and the states a declaration ends in.",
      "Retirement is a lifecycle, not a delete: withdrawn from OV3, held while anything calls it, then taken out of the current estate model with its versions kept by digest, so every run of it stays readable.",
-     "Icons are the guides: the app's glyphs, the provider emblems PhotoCraft drew for the estate, each with a popup that says what it stands for from the data, and every word on every page is the data's."
+     "Icons are the guides: the app's glyphs and the provider emblems PhotoCraft drew for the estate, each with a popup that says what it stands for from the data, and every word on every page is the data's."
     ]
    }
   }

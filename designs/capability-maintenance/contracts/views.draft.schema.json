@@ -17,7 +17,8 @@
   "words",
   "markers",
   "kinds",
-  "lens"
+  "keywords",
+  "tile"
  ],
  "properties": {
   "$schema": {
@@ -39,6 +40,12 @@
    "minimum": 1,
    "maximum": 40,
    "description": "How many operations a row of the blueprint holds."
+  },
+  "tile": {
+   "type": "integer",
+   "minimum": 24,
+   "maximum": 300,
+   "description": "How many characters a tile value holds before it is cut; the whole stands in its popup."
   },
   "order": {
    "type": "array",
@@ -524,25 +531,42 @@
     }
    }
   },
-  "lens": {
-   "type": "object",
-   "propertyNames": {
-    "pattern": "^[a-z]+-[0-9]+$"
-   },
-   "additionalProperties": {
-    "type": "object",
-    "additionalProperties": {
-     "const": "on"
-    }
-   },
-   "description": "For a component (its at and n), the console's sections that stand beneath its head: its discovery, rules, lifecycle, words, contracts, flow, versions, runs or change set."
-  },
   "words": {
    "type": "object",
    "additionalProperties": {
     "type": "string",
     "minLength": 1,
     "maxLength": 600
+   }
+  },
+  "keywords": {
+   "type": "object",
+   "description": "Each step keyword a scenario says (Given, When, Then, And, But): the glyph its tile wears and the component of the circuit the step stands at.",
+   "propertyNames": {
+    "enum": [
+     "Given",
+     "When",
+     "Then",
+     "And",
+     "But"
+    ]
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "glyph",
+     "at"
+    ],
+    "properties": {
+     "glyph": {
+      "type": "string"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9]+$"
+     }
+    }
    }
   }
  },

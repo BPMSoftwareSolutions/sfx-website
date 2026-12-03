@@ -2,23 +2,20 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/console.draft.json",
  "title": "The capability console's words (designs/capability-maintenance, draft)",
- "description": "Every word the console's pages say that is not the estate's own, and every word a state is said in: its tabs, the words for each status a capability's view data carries (data/capabilities status), each value the catalogue keeps, each of the estate's rules with the refusal it answers, the platforms a port binds, the work queues, the lifecycle, the authoring statements a declaration runs, and how a declaration ends. A block names them by key (@console/status/tooling/{@cap/status/tooling}/label), so no block holds a word and none tells a false from a NULL.",
+ "description": "Every word the console's pages say that is not the estate's own, and every word a state is said in: the words for each status a capability's view data carries (data/capabilities status), each value the catalogue keeps, each of the estate's rules with the refusal it answers, the platforms a port binds, the work queues, the lifecycle, the authoring statements a declaration runs, and how a declaration ends. A block names them by key (@console/status/tooling/{@cap/status/tooling}/label), so no block holds a word and none tells a false from a NULL.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "$schema",
   "id",
-  "tabs",
   "status",
   "values",
   "checks",
   "platforms",
-  "languages",
   "facets",
   "lifecycle",
   "statements",
   "outcomes",
-  "here",
   "words",
   "page"
  ],
@@ -28,35 +25,6 @@
   },
   "id": {
    "const": "console"
-  },
-  "tabs": {
-   "type": "object",
-   "minProperties": 2,
-   "maxProperties": 12,
-   "description": "The console's tabs, by id, in the order they stand: each a value of the console workspace's tab input (data/workspaces/capability.json).",
-   "propertyNames": {
-    "$ref": "#/$defs/name"
-   },
-   "additionalProperties": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-     "label",
-     "glyph",
-     "about"
-    ],
-    "properties": {
-     "label": {
-      "$ref": "#/$defs/short"
-     },
-     "glyph": {
-      "$ref": "#/$defs/name"
-     },
-     "about": {
-      "$ref": "#/$defs/words"
-     }
-    }
-   }
   },
   "status": {
    "type": "object",
@@ -75,7 +43,7 @@
   },
   "values": {
    "type": "object",
-   "description": "Each value the catalogue keeps (data/capabilities values ids): its name, where the estate keeps it, its glyph and the tab it is filled on.",
+   "description": "Each value the catalogue keeps (data/capabilities values ids): its name, where the estate keeps it, its glyph and the component of the circuit it is changed at.",
    "additionalProperties": {
     "type": "object",
     "additionalProperties": false,
@@ -83,7 +51,7 @@
      "label",
      "kept",
      "glyph",
-     "tab"
+     "at"
     ],
     "properties": {
      "label": {
@@ -95,8 +63,10 @@
      "glyph": {
       "$ref": "#/$defs/name"
      },
-     "tab": {
-      "$ref": "#/$defs/name"
+     "at": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9]+$",
+      "description": "A component of the circuit, by its at and n (data/circuits components): the level a link opens."
      }
     }
    }
@@ -112,7 +82,8 @@
      "glyph",
      "refusal",
      "rule",
-     "fix"
+     "fix",
+     "at"
     ],
     "properties": {
      "label": {
@@ -133,6 +104,11 @@
      },
      "fix": {
       "$ref": "#/$defs/words"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9]+$",
+      "description": "The component of the circuit it is changed at (data/circuits components)."
      }
     }
    }
@@ -158,14 +134,6 @@
       "$ref": "#/$defs/words"
      }
     }
-   }
-  },
-  "languages": {
-   "type": "object",
-   "description": "The app's source language (policy/learning-source) each configuration's language is drawn in.",
-   "additionalProperties": {
-    "type": "string",
-    "pattern": "^[a-z]+$"
    }
   },
   "facets": {
@@ -211,7 +179,8 @@
     "required": [
      "label",
      "glyph",
-     "about"
+     "about",
+     "at"
     ],
     "properties": {
      "label": {
@@ -222,6 +191,11 @@
      },
      "about": {
       "$ref": "#/$defs/words"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9]+$",
+      "description": "The component of the circuit it is changed at (data/circuits components)."
      }
     }
    }
@@ -296,18 +270,6 @@
    },
    "additionalProperties": {
     "$ref": "#/$defs/words"
-   }
-  },
-  "here": {
-   "type": "object",
-   "description": "For each page, the tab that is that page: here/<page>/<tab> is page only where the two are the same, so a tab link says aria-current without the grammar comparing two values.",
-   "additionalProperties": {
-    "type": "object",
-    "minProperties": 1,
-    "maxProperties": 1,
-    "additionalProperties": {
-     "const": "page"
-    }
    }
   },
   "page": {

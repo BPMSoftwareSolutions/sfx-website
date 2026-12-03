@@ -360,7 +360,6 @@
             "options": {
               "type": "array",
               "minItems": 2,
-              "maxItems": 12,
               "items": {
                 "type": "object",
                 "additionalProperties": false,
@@ -377,6 +376,13 @@
                   }
                 }
               }
+            },
+            "set": {
+              "enum": [
+                "select",
+                "link"
+              ],
+              "description": "How the choice is set: with a select (the default), so a few options, at most twelve; or only by the page's own links (a part of a drawing opened by a click), never drawn as a select, so its options name every part the page can open, as many as there are."
             },
             "about": {
               "$ref": "#/$defs/words"
@@ -395,7 +401,25 @@
               "description": "The workspace places this input in an inline block instead of the side-panel list: the range as pills in the head, or a setting a pick offers on its choice card (the catalog candidate's settings name it)."
             }
           },
-          "description": "One of a few options, set with a select."
+          "description": "One of a few options, set with a select.",
+          "if": {
+            "required": [
+              "set"
+            ],
+            "properties": {
+              "set": {
+                "const": "link"
+              }
+            }
+          },
+          "then": true,
+          "else": {
+            "properties": {
+              "options": {
+                "maxItems": 12
+              }
+            }
+          }
         },
         {
           "type": "object",

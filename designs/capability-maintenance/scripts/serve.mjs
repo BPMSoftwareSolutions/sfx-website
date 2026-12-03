@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Serves the capability console design on this machine only (127.0.0.1): the workspace layer's own server (designs/workspace-layer/scripts/serve.mjs)
- * with this design's folder as its root, so the review page, the catalogue and every tab of a capability's console are built when asked for from this
+ * with this design's folder as its root, so the review page, the catalogue and every level of a capability's console are built when asked for from this
  * design's data (data/layer.json, data/blocks, data/workspaces, and the documents they read: data/catalogue, data/capabilities, data/runs,
  * data/work, data/console) with that layer's contracts, renderer, runtime and hooks; the flow's figures are the infographic layer's own pages.
  * Nothing is written for a page; data is read on every request and --watch restarts on a change to the engine's code. Ctrl+C stops it.

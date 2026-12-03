@@ -492,27 +492,5 @@
   "callers": 0,
   "family": 15,
   "unfilled": 9
- },
- "tabs": {
-  "capability-words": {
-   "count": 4,
-   "tone": "warn"
-  },
-  "capability-discovery": {
-   "count": 4,
-   "tone": "warn"
-  },
-  "capability-flow": {
-   "count": 7,
-   "tone": "quiet"
-  },
-  "capability-versions": {
-   "count": 1,
-   "tone": "quiet"
-  },
-  "capability-rules": {
-   "count": 2,
-   "tone": "danger"
-  }
  }
 }
