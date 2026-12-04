@@ -158,3 +158,7 @@ These additions are generic, for every design built on the layer:
 
 - `retireFromEstateModel`, marked as designed in the console's statements. Today, retiring can only set debt and withdraw from OV3, while the current estate model still points at the capability ([lifecycle 2.8](../../docs/composition-lifecycle.md)). The consumer's deterministic authoring gets the statement first, and it is then mirrored in the estate.
 - Runs and OV3's selections, read through the SideFX API's existing evidence operations under the runs contract. "Run it" goes through the existing admission.
+
+## How the platform built it
+
+sfx-platform imported this design at `c055123e` into its live circuit. It draws the five views from this design's data and engine, but builds the capability, the levels, the lights, the catalogue, the change set and the run strip in code, with their words in it, and checks none of these contracts. [The review of 2026-12-03](../../docs/live-circuit-implementation-review.md) records what it holds, where it departs, and what the model asks of it. sfx-platform's desktop and web apps draw its console from one set of contracts, one engine and one set of tests the contracts drive, all kept in sfx-platform as its own source. This design is not their change surface, and the platform takes nothing more from it ([the decision](../../docs/live-circuit-implementation-review.md#one-console-for-the-desktop-and-web-apps)).
