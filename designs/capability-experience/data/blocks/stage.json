@@ -452,6 +452,148 @@
                "when": "@live/values/{@v/id}?",
                "children": [
                 {
+                 "tag": "svg",
+                 "class": "cx-ch",
+                 "when": "@v/chart?",
+                 "attrs": {
+                  "viewBox": "@live/values/{@v/id}/chart/box",
+                  "role": "img",
+                  "aria-label": "@live/values/{@v/id}/chart/label"
+                 },
+                 "children": [
+                  {
+                   "each": "@live/values/{@v/id}/chart/rects",
+                   "as": "c",
+                   "tag": "rect",
+                   "class": "@c/class",
+                   "attrs": {
+                    "x": "@c/x",
+                    "y": "@c/y",
+                    "width": "@c/w",
+                    "height": "@c/h",
+                    "rx": "@c/rx?"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/paths",
+                   "as": "c",
+                   "tag": "path",
+                   "class": "@c/class",
+                   "attrs": {
+                    "d": "@c/d"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/circles",
+                   "as": "c",
+                   "tag": "circle",
+                   "class": "@c/class",
+                   "attrs": {
+                    "cx": "@c/cx",
+                    "cy": "@c/cy",
+                    "r": "@c/r"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/lines",
+                   "as": "c",
+                   "tag": "line",
+                   "class": "@c/class",
+                   "attrs": {
+                    "x1": "@c/x1",
+                    "y1": "@c/y1",
+                    "x2": "@c/x2",
+                    "y2": "@c/y2"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/texts",
+                   "as": "c",
+                   "tag": "text",
+                   "class": "@c/class",
+                   "attrs": {
+                    "x": "@c/x",
+                    "y": "@c/y"
+                   },
+                   "text": "@c/text"
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/glyphs",
+                   "as": "c",
+                   "tag": "use",
+                   "class": "@c/class",
+                   "attrs": {
+                    "href": "#i-{@c/name}",
+                    "x": "@c/x",
+                    "y": "@c/y",
+                    "width": "@c/size",
+                    "height": "@c/size"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/marks",
+                   "as": "m",
+                   "tag": "g",
+                   "class": "cx-ch-mark",
+                   "attrs": {
+                    "tabindex": "0",
+                    "role": "img",
+                    "aria-label": "@m/label"
+                   },
+                   "children": [
+                    {
+                     "tag": "rect",
+                     "class": "cx-ch-hit",
+                     "when": "@m/hit/w?",
+                     "attrs": {
+                      "x": "@m/hit/x",
+                      "y": "@m/hit/y",
+                      "width": "@m/hit/w",
+                      "height": "@m/hit/h",
+                      "rx": "6"
+                     }
+                    },
+                    {
+                     "tag": "path",
+                     "class": "cx-ch-hit",
+                     "when": "@m/hit/d?",
+                     "attrs": {
+                      "d": "@m/hit/d"
+                     }
+                    },
+                    {
+                     "tag": "g",
+                     "class": "cx-ch-tip",
+                     "children": [
+                      {
+                       "tag": "rect",
+                       "class": "cx-ch-tip-box",
+                       "attrs": {
+                        "x": "@m/tip/x",
+                        "y": "@m/tip/y",
+                        "width": "@m/tip/w",
+                        "height": "@m/tip/h",
+                        "rx": "8"
+                       }
+                      },
+                      {
+                       "each": "@m/tip/lines",
+                       "as": "l",
+                       "tag": "text",
+                       "class": "@l/class",
+                       "attrs": {
+                        "x": "@l/x",
+                        "y": "@l/y"
+                       },
+                       "text": "@l/text"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
                  "tag": "div",
                  "class": "cx-doc",
                  "when": "@v/rich?",

@@ -82,11 +82,15 @@ export function stages(M) {
     const hitOf = (/** @type {string} */ label, /** @type {any} */ hit, /** @type {string[][]} */ groups, /** @type {string | null} */ href, /** @type {Clocked | undefined} */ appear) =>
       D.hits.push({ label, ...(href ? { href } : {}), hit: { x: r1(hit.x), y: r1(hit.y), w: r1(hit.w), h: r1(hit.h), rx: 12 }, pop: popOf(hit, groups), ...(appear ? { appear } : {}) });
     const opens = (/** @type {string} */ cap) => `alignment?cap=${cap}`;
-    const value = (/** @type {any} */ show, /** @type {string} */ base, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {Clocked | undefined} */ appear) => {
+    const value = (/** @type {any} */ show, /** @type {string} */ base, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {Clocked | undefined} */ appear, /** @type {any} */ kept) => {
       const id = `v${++nv}`;
       const as = show.as ?? 'words';
-      pointers[id] = { pointer: base + show.value, ...(as === 'document' ? { whole: true } : {}), ...(show.from ? { from: show.from } : {}) };
-      D.values.push({ id, x: r1(x), y: r1(y), w: r1(w), h: r1(h), label: show.label, glyph: show.glyph, as, ...(show.wide ? { wide: true } : {}), ...(as === 'document' || (show.from && !show.from.cell) ? { rich: true } : {}), ...(show.unit ? { unit: show.unit } : {}), ...(appear ? { appear } : {}) });
+      const C = as === 'chart' ? show.chart : null;
+      // A chart names its figures (each item's pointer made whole from the step's output) and the width it is laid out to; its reading draws it.
+      const chart = C ? { chart: { form: C.form, w: r1(w), label: show.label, ...(C.items ? { items: C.items.map((/** @type {any} */ it) => ({ label: it.label, pointer: base + it.value, ...(it.from ? { from: it.from } : {}), ...(it.step ? { step: it.step } : {}), ...(it.role ? { role: it.role } : {}) })) } : {}), ...(C.rows ? { rows: C.rows } : {}), ...(C.count ? { count: C.count } : {}), ...(C.tones ? { tones: C.tones } : {}), ...(C.prefix ? { prefix: C.prefix } : {}) } } : {};
+      // A value read from an execution's kept outcome names that execution's capability, the operation that invoked it and its own operation.
+      pointers[id] = { ...(kept ? { kept } : {}), ...(show.value ? { pointer: base + show.value } : {}), ...(as === 'document' ? { whole: true } : {}), ...(show.from ? { from: show.from } : {}), ...chart };
+      D.values.push({ id, x: r1(x), y: r1(y), w: r1(w), h: r1(h), label: show.label, glyph: show.glyph, as, ...(show.wide ? { wide: true } : {}), ...(C ? { chart: true } : {}), ...(C || as === 'document' || (show.from && !show.from.cell) ? { rich: true } : {}), ...(show.unit ? { unit: show.unit } : {}), ...(appear ? { appear } : {}) });
     };
     /** Only while a part works: shown from a to b. @returns {Clocked | undefined} */
     const during = (/** @type {number | null} */ a, /** @type {number | null} */ b) => (a == null || b == null ? undefined : { values: a > 0 ? 'hidden;visible;hidden' : 'visible;hidden', keyTimes: a > 0 ? `0;${kt(a)};${kt(Math.max(b, a + 1))}` : `0;${kt(b)}` });
@@ -123,8 +127,8 @@ export function stages(M) {
         if (working) [0.92, 0.74, 0.84].forEach((f, j) => D.frames.push({ class: 'cx-skel', x: r1(bx + 4), y: r1(by + 8 + j * 22), w: r1((bw - 8) * f), h: 10, rx: 5, appear: working }));
         if (it.show.as === 'facts') {
           const k = showKind(it.show), per = Math.max(1, Math.floor((bw + S.panel.factGap) / (S.panel.factW + S.panel.factGap))), fw = (bw - S.panel.factGap * (per - 1)) / per;
-          it.show.facts.forEach((/** @type {any} */ f, /** @type {number} */ j) => value(f, it.base, bx + (j % per) * (fw + S.panel.factGap), by + Math.floor(j / per) * (k.h + S.panel.factGap), fw, k.h, filled));
-        } else value(it.show, it.base, bx, by, bw, showKind(it.show).h, filled);
+          it.show.facts.forEach((/** @type {any} */ f, /** @type {number} */ j) => value(f, it.base, bx + (j % per) * (fw + S.panel.factGap), by + Math.floor(j / per) * (k.h + S.panel.factGap), fw, k.h, filled, it.kept));
+        } else value(it.show, it.base, bx, by, bw, showKind(it.show).h, filled, it.kept);
         col += span; rowH = Math.max(rowH, ph);
         if (col >= cols) { cy += rowH + gap; col = 0; rowH = 0; }
       }
@@ -314,7 +318,7 @@ export function stages(M) {
           const of = list.filter((/** @type {any} */ c) => c.capability === v.after && (v.by == null || c.by === v.by));
           const name = M.capabilities.get(v.after)?.name ?? v.after;
           return {
-            show: v, base, a: of.length ? Math.min(...of.map((/** @type {any} */ c) => c.admitted)) : null, b: of.length && of.every((/** @type {any} */ c) => c.returned != null) ? Math.max(...of.map((/** @type {any} */ c) => c.returned)) : null,
+            show: v, base: v.cell ? '' : base, ...(v.cell ? { kept: { capability: v.after, ...(v.by ? { by: v.by } : {}), cell: v.cell } } : {}), a: of.length ? Math.min(...of.map((/** @type {any} */ c) => c.admitted)) : null, b: of.length && of.every((/** @type {any} */ c) => c.returned != null) ? Math.max(...of.map((/** @type {any} */ c) => c.returned)) : null,
             failed: false, doing: fill(W.regionWaits, { capability: name, n: of.length }), done: fill(W.regionRead, { capability: name, n: of.length }),
           };
         });

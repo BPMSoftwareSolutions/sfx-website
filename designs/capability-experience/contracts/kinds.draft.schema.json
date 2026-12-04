@@ -13,6 +13,8 @@
   "tones",
   "presents",
   "shows",
+  "statuses",
+  "charts",
   "stage",
   "words"
  ],
@@ -306,6 +308,72 @@
    },
    "description": "The kinds of value a UI/UX contract shows (a show's as): what each is, the glyph it is drawn with, where it stands and how tall. A new kind is a new entry here and its look in the stylesheet."
   },
+  "statuses": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "meaning"],
+    "properties": {
+     "id": { "$ref": "#/$defs/name" },
+     "meaning": { "type": "string", "minLength": 1, "maxLength": 300 }
+    }
+   },
+   "description": "The statuses a chart gives a result or a split (a show's chart tones): each one the stylesheet colours (cx-tone-<id>), never drawn without its glyph and its word."
+  },
+  "charts": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "reads",
+     "under",
+     "meaning",
+     "glyph"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "needs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["label", "value", "max", "rule", "result", "group", "note"] },
+      "description": "For a chart that reads rows: the columns a show must name for it."
+     },
+     "under": {
+      "enum": ["part", "figures"],
+      "description": "What stands under the chart: the part of the document its table stands in, as written (its table and its notes), or its figures as a table."
+     },
+     "roles": {
+      "const": true,
+      "description": "Its items each name a role (low, high, a mark, now)."
+     },
+     "steps": {
+      "const": true,
+      "description": "Its items each name a step (a whole, or what is added or taken away)."
+     },
+     "reads": {
+      "enum": ["items", "rows", "count"],
+      "description": "What a show drawn as this chart names: items (each figure by pointer, or a document's cell), rows (the columns of the show's table that are each row's name, figure, maximum, rule and result) or count (the columns of the show's table it counts by and splits by)."
+     },
+     "meaning": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     }
+    }
+   },
+   "description": "The charts a show drawn as a chart may be (its chart's form), each laid out by scripts/chart.mjs from the figures the output carries: what each says and the glyph it is drawn with. A new chart is a new entry here, its layout there and its look in the stylesheet."
+  },
   "stage": {
    "type": "object",
    "additionalProperties": false,
@@ -319,6 +387,7 @@
     "card",
     "end",
     "tile",
+    "chart",
     "panel",
     "pop",
     "clock",
@@ -453,6 +522,81 @@
        "minimum": 0
       }
      }
+    },
+    "chart": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "pad",
+      "top",
+      "row",
+      "bar",
+      "label",
+      "value",
+      "radius",
+      "gap",
+      "tick",
+      "room",
+      "arc",
+      "arcW",
+      "sweep",
+      "radar",
+      "rings",
+      "dot",
+      "ticks",
+      "donut",
+      "hole",
+      "cell",
+      "cellGap",
+      "funnelBar",
+      "ring",
+      "ringW",
+      "ringGap",
+      "text",
+      "legend",
+      "tipW",
+      "tipLine",
+      "chars",
+      "compact"
+     ],
+     "properties": {
+      "pad": { "type": "number", "minimum": 0 },
+      "top": { "type": "number", "minimum": 0 },
+      "row": { "type": "number", "minimum": 0, "description": "The height of a chart's row." },
+      "bar": { "type": "number", "minimum": 0, "maximum": 24, "description": "A bar's thickness: at most 24, the band's rest left as air." },
+      "label": { "type": "number", "minimum": 0, "description": "The width of the column of names at a chart's left." },
+      "value": { "type": "number", "minimum": 0, "description": "The width kept at a chart's right for a figure, a result or a total." },
+      "radius": { "type": "number", "minimum": 0, "description": "The rounding of a bar's data end; its baseline end is square." },
+      "gap": { "type": "number", "minimum": 0, "description": "The gap in the surface's colour between touching marks." },
+      "tick": { "type": "number", "minimum": 0, "description": "How far a rule's mark reaches above and below its bar." },
+      "room": { "type": "number", "minimum": 1, "description": "A meter against a rule runs to this much past the larger of its figure and its rule." },
+      "arc": { "type": "number", "minimum": 0, "description": "A gauge's outer radius." },
+      "arcW": { "type": "number", "minimum": 0, "description": "A gauge's thickness." },
+      "sweep": { "type": "number", "minimum": 90, "maximum": 330, "description": "How many degrees a gauge's arc turns through." },
+      "radar": { "type": "number", "minimum": 0, "description": "A radar's radius." },
+      "rings": { "type": "integer", "minimum": 1, "description": "The rings a radar draws at even shares." },
+      "dot": { "type": "number", "minimum": 4, "description": "A dot's radius: at least 4, so it reads." },
+      "ticks": { "type": "integer", "minimum": 1, "description": "About how many steps a scale's ticks take." },
+      "donut": { "type": "number", "minimum": 0, "description": "A donut's outer radius." },
+      "hole": { "type": "number", "minimum": 0, "description": "A donut's inner radius." },
+      "cell": { "type": "number", "minimum": 8, "description": "A waffle's cell." },
+      "cellGap": { "type": "number", "minimum": 0, "description": "The gap between a waffle's cells." },
+      "funnelBar": { "type": "number", "minimum": 0, "maximum": 24, "description": "A funnel's bar." },
+      "ring": { "type": "number", "minimum": 0, "description": "The outermost ring's radius." },
+      "ringW": { "type": "number", "minimum": 0, "description": "A ring's thickness." },
+      "ringGap": { "type": "number", "minimum": 0, "description": "The gap between rings." },
+      "text": { "type": "number", "minimum": 8 },
+      "legend": { "type": "number", "minimum": 0, "description": "The height of a legend's row." },
+      "tipW": { "type": "number", "minimum": 0 },
+      "tipLine": { "type": "number", "minimum": 0 },
+      "chars": { "type": "integer", "minimum": 1, "description": "A figure longer than this many characters is written compact at its bar (52.3B); its tip says it as the output writes it." },
+      "compact": {
+       "type": "array",
+       "items": { "type": "object", "additionalProperties": false, "required": ["at", "suffix"], "properties": { "at": { "type": "number", "minimum": 1 }, "suffix": { "type": "string", "minLength": 1, "maxLength": 4 } } },
+       "description": "How a figure is written compact, the largest first: from at, divided by it, with its suffix."
+      }
+     },
+     "description": "The sizes a chart is laid out with (scripts/chart.mjs), in the pixels of the panel it stands in."
     },
     "panel": {
      "type": "object",

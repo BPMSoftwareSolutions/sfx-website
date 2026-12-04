@@ -32,6 +32,30 @@ export function align(M) {
   const note = (/** @type {string} */ c, /** @type {string} */ s) => { if (!notes.get(c)?.includes(s)) notes.set(c, [...(notes.get(c) ?? []), s]); };
   const glyph = (/** @type {string} */ c, /** @type {string} */ where, /** @type {string | undefined} */ g) => { if (g && !M.icons.has(g)) problems.push(`${c} ${where}: ${g} is none of the app's glyphs`); };
   const kinds = new Map(M.kinds.shows.map((/** @type {any} */ k) => [k.id, k]));
+  const charts = new Map(M.kinds.charts.map((/** @type {any} */ k) => [k.id, k]));
+  const tones = new Set(M.kinds.statuses.map((/** @type {any} */ t) => t.id));
+  /**
+   * A chart: one of the vocabulary's, naming what its form reads and nothing else (items, each a value or a document's cell, a step only where the
+   * form has steps; or the show's own table, with the columns of its rows or its count), its tones the vocabulary's and its glyphs the app's.
+   * @param {string} c @param {string} where @param {any} v
+   */
+  const chartOf = (c, where, v) => {
+    const C = v.chart, f = charts.get(C.form);
+    if (!f) { problems.push(`${c} ${where}: a chart of ${C.form}, which is none of the vocabulary's charts`); return; }
+    for (const r of ['items', 'rows', 'count']) {
+      if (r === f.reads && !C[r]) problems.push(`${c} ${where}: a chart of ${f.id} reads ${r}, and names none`);
+      if (r !== f.reads && C[r]) problems.push(`${c} ${where}: a chart of ${f.id} reads ${f.reads}, and names ${r}`);
+    }
+    for (const need of f.needs ?? []) if (C.rows && !C.rows[need]) problems.push(`${c} ${where}: a chart of ${f.id} needs the column of each row's ${need}, and names none`);
+    if (f.reads === 'items' && (v.value || v.from)) problems.push(`${c} ${where}: a chart of ${f.id} reads its items, and the show names a value of its own`);
+    if (f.reads !== 'items' && !v.from) problems.push(`${c} ${where}: a chart of ${f.id} reads the rows of a table, and selects no part of a document`);
+    for (const it of C.items ?? []) {
+      if (!!it.role !== !!f.roles) problems.push(`${c} ${where} item ${it.label}: ${f.roles ? 'a role of a chart of ' + f.id + ' names none' : 'names a role, and a chart of ' + f.id + ' has none'}`);
+      if (it.from && !it.from.cell) problems.push(`${c} ${where} item ${it.label}: selects a part of a document and no cell of it`);
+      if (!!it.step !== !!f.steps) problems.push(`${c} ${where} item ${it.label}: ${f.steps ? 'a step of a chart of ' + f.id + ' names none' : 'names a step, and a chart of ' + f.id + ' has none'}`);
+    }
+    for (const t of C.tones ?? []) { if (!tones.has(t.tone)) problems.push(`${c} ${where}: tone ${t.tone} is none of the vocabulary's statuses`); glyph(c, `${where} tone ${t.is}`, t.glyph); }
+  };
   /**
    * A value it shows: a kind of the vocabulary's, standing where that kind stands (a panel under a stage or in a region that waits for one of
    * the capabilities it gathers), a document's part selected only where a part is drawn (a cell only for a fact), and its glyphs the app's.
@@ -43,6 +67,8 @@ export function align(M) {
     for (const f of v.facts ?? []) { glyph(c, `${where} fact ${f.label}`, f.glyph); if (f.from && !f.from.cell) problems.push(`${c} ${where} fact ${f.label}: selects a part of a document and no cell of it`); }
     if (!k) { problems.push(`${c} ${where}: as ${v.as}, which is none of the vocabulary's shows`); return; }
     if (v.facts && v.as !== 'facts') problems.push(`${c} ${where}: has facts and is drawn as ${k.id}`);
+    if (v.chart && v.as !== 'chart') problems.push(`${c} ${where}: has a chart and is drawn as ${k.id}`);
+    if (v.as === 'chart' && v.chart) chartOf(c, where, v);
     if (v.from?.cell) problems.push(`${c} ${where}: a cell is a fact's, and it is drawn as ${k.id}`);
     if ((k.id === 'sections' || k.id === 'table') && !v.from) problems.push(`${c} ${where}: as ${k.id} selects no part of a document`);
     if (v.from && k.stands !== 'panel') problems.push(`${c} ${where}: selects a part of a document, and ${k.id} is drawn whole`);
@@ -51,7 +77,8 @@ export function align(M) {
       if (k.stands !== 'panel') problems.push(`${c} ${where}: a region shows panels, and ${k.id} is none`);
       if (!v.after || !at.gathers.includes(v.after)) problems.push(`${c} ${where}: waits for ${v.after ?? 'nothing'}, which the region does not gather`);
       else if (v.by && !executionsOf(M, v.after).some(({ x }) => x.by === v.by)) problems.push(`${c} ${where}: waits for ${v.after} invoked by ${v.by}, which no kept run did`);
-    } else if (v.after || v.by) problems.push(`${c} ${where}: waits for ${v.after}, and only a region's panel waits`);
+      if (v.cell && v.after && !executionsOf(M, v.after).some(({ x }) => (x.operations ?? []).some((/** @type {any} */ o) => o.id === v.cell))) problems.push(`${c} ${where}: reads the kept outcome of ${v.after}'s ${v.cell}, an operation no kept run of it ran`);
+    } else if (v.after || v.by || v.cell) problems.push(`${c} ${where}: waits for ${v.after}, and only a region's panel waits`);
     if (k.stands === 'panel' && !at.gathers && !at.stage) problems.push(`${c} ${where}: a panel stands under a step's stage or in a region, and this stands in neither`);
   };
   for (const [file, E] of M.experiences) {
@@ -129,5 +156,5 @@ export function pointers(M, capability, base) {
   const E = M.experiences.get(capability);
   if (!E) return [];
   const all = [E.component.headline, ...E.steps.flatMap((/** @type {any} */ s) => s.shows ?? []), ...(E.component.regions ?? []).flatMap((/** @type {any} */ r) => r.shows ?? []), ...(E.result?.shows ?? [])].filter(Boolean);
-  return all.flatMap((/** @type {any} */ v) => v.facts ?? [v]).map((/** @type {any} */ v) => ({ capability, label: v.label, pointer: base + v.value, ...(v.from ? { from: v.from } : {}) }));
+  return all.flatMap((/** @type {any} */ v) => v.facts ?? (v.chart?.items ? v.chart.items : [v])).map((/** @type {any} */ v) => ({ capability, label: v.label, pointer: base + v.value, ...(v.from ? { from: v.from } : {}) }));
 }

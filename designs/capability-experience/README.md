@@ -23,11 +23,12 @@ The server reads run 321bffd5's output once when it starts, with the session you
 - **The objective heads the run.** The objective component shows what was asked (“Generate the executive financial report for AVGO.”) and its steps on one track. Each step is a beat that lights as it works, acts out what it does (a flask bubbles while analyzing, a globe turns while fetching, a pen writes), and turns green with its time when it is done. Values appear as they become known: the capability chosen, the ticker, whether the result was verified.
 - **The work it hands off opens as its own card.** The report capability stands as a report component. Its five stages sit side by side and light in turn. The company, its FP&A score and grade, the models that wrote and reviewed the commentary and how much each wrote appear when their steps finish. The capabilities it invokes stand as tiles whose rings fill as their steps run, and the web reads are gathered into **Sources consulted**.
 - **Every step shows what it is making.** Under the stages, each step's panels appear as it starts, shimmering with what it is doing, and fill when it is done. In run 321bffd5:
-  - **Sources consulted:** each source's own figures, as that read returns. The financial data and the statistics Finance15 returned (each input, its value and where it came from), the statement pages read, Yahoo's price and key statistics (status, HTTP and response hash), and the figures checked against Yahoo's.
-  - **Analyze:** the scorecard, the valuation (with its reference DCF and sensitivity), liquidity and leverage, and the financial health checks.
+  - **Sources consulted:** each source's own figures, as that read returns. The financial data and the statistics Finance15 returned (each input, its value and where it came from), and a chart of what it returned in dollars (EBITDA, operating and free cash flow, cash, debt and net debt). Then what Finance15's own response says, read from where the run keeps it: how revenue becomes cash (a funnel from revenue through gross profit, EBITDA and operating cash flow to free cash flow, each a share of revenue), the margins as concentric rings, where the analysts put the price (the span from the lowest target to the highest, the median and mean marked on it, and the price now as a dot, wherever it falls), growth and returns as bars from zero, and what the analysts say (their recommendation, mean rating and count, revenue and cash per share, debt to equity). Then the statement pages read, Yahoo's price and key statistics (status, HTTP and response hash), and the figures checked against Yahoo's.
+  - **Analyze:** the FP&A score as a gauge against its maximum, with its grade, and the scorecard's profile as a radar of every dimension against its own maximum, each vertex's tip saying what drove it. How market cap becomes enterprise value: the market cap, the net debt added to it, and the enterprise value it comes to. The valuation multiples as dots on one scale, those the report could not compute written as n/a. The valuation as written (with its reference DCF and sensitivity), liquidity and leverage, and the health checks, each a meter against its rule with the rule marked and PASS or FAIL beside it, the report's findings under them.
   - **Company:** the company's profile. Its name and ticker, price, market cap, enterprise value, shares, revenue, net income, free cash flow, EPS, beta, dividend and multiples.
   - **Commentary:** the analyst's commentary as it was written, set in two columns: the report's headline, executive summary, what the numbers do not say, strengths, risks, what to watch, the bottom line and the data's caveats. Then the reviewer's notes, rule by rule.
-  - **Finalize:** every deterministic check, with its kind, severity, result and detail.
+  - **Finalize:** the deterministic checks by result as a donut, and every check as a cell of a waffle grouped by severity, each cell in its result's tone with its glyph, its tip the check's detail; every check under the chart with its kind, severity, result and detail.
+- **Every chart answers the pointer and the keyboard.** Each bar, dot, ring, slice, cell and vertex shows a tip with its figure as the report writes it (the full number where the bar writes it short, in billions), and each chart's figures stand under it as a table. A pass or a fail is never colour alone: it carries its glyph and its word, and a segment its count.
 - **The report itself** appears at the end, set as a document (its headings, paragraphs, lists and tables), read from the run's output.
 - **Every end reads in its tone.** The report ended *Report ready* (GENERATED). The analysis tile ended *Refused*. The web scrapes and the objective returned outcomes their contracts do not declare, so they read *unmatched* in amber, never as success.
 - **Every part opens.** Pointing at a part shows a popup from the data: the operations it stands for, its times, what it invoked and the end it reached. Clicking opens that capability's UI/UX contract beside its circuit.
@@ -41,19 +42,22 @@ Each capability has one: `data/experiences/<capability>.json`, under [contracts/
 | `aligns` | The capability it is written for, by identity and digest: its experience, its authority (id, version, digest), its scenario's digest, and its input and outcome contracts. |
 | `component` | The kind of component (objective, report, or the plain steps), its title, promise, glyph and artwork. Also its headline fact, the input fields it shows, its stages, and its regions (which invoked capabilities it gathers). |
 | `steps` | One per operation of the circuit: its beat kind, its words while doing, once done and if failed. Either it stands as a beat, or it folds into another beat (`into`). Its stage, how a capability it invokes appears (`card`, `tile` or `folded`) and where that capability's output stands in its own (`child.output`). What it shows (`shows`), each a JSON pointer into the capability's own output, drawn as one of the vocabulary's kinds of value. |
-| `shows` | A value beside its step (words, a number, a badge), or a panel under the stages: `facts` (a grid of values), `sections` (sections of a document the output carries, set as written) or `table` (one table, its rows picked by a column and its columns chosen). A document's part is selected by its structure, never its words (`from`: sections by heading or level, and of each all of it, its paragraphs, its list or its first table); a fact may be one cell of a table. `wide` takes the whole row. |
-| `regions` | Rows of tiles gathered from everything the component invokes, and panels under them (`shows`), each waiting for a gathered capability (`after`), or only the executions of it one operation invoked (`by`), so a source's figures fill as that source returns. |
+| `shows` | A value beside its step (words, a number, a badge), or a panel under the stages: `facts` (a grid of values), `sections` (sections of a document the output carries, set as written) `table` (one table, its rows picked by a column and its columns chosen) or `chart` (below). A document's part is selected by its structure, never its words (`from`: sections by heading or level, and of each all of it, its paragraphs, its list or its first table); a fact may be one cell of a table. `wide` takes the whole row. |
+| `chart` | One of the vocabulary's charts and the figures it reads, as its form says. `rows` read the show's own table by its columns (each row's name, and its figure, maximum, rule, result, group or note, those its form needs). `items` are figures, each a pointer or one cell of a document's table, a bridge's each a `step` (`total`, `add` or `less`) and a range's each a `role` (`low`, `high`, `mark` or `now`). `count` counts the table's rows by a column. `tones` gives a result its status and glyph, and `prefix` writes $ before a figure the source writes without it. |
+| `regions` | Rows of tiles gathered from everything the component invokes, and panels under them (`shows`), each waiting for a gathered capability (`after`), or only the executions of it one operation invoked (`by`), so a source's figures fill as that source returns. With `cell`, a panel reads that execution's own outcome at one of its operations, where the run's events keep it, instead of the component's output. |
 | `result`, `ends` | What it shows when it returns, and an end for every outcome variant plus `unmatched`, each with its tone, words and glyph. |
 
 The vocabulary those contracts are written in is [data/kinds/kinds.json](data/kinds/kinds.json), under [its contract](contracts/kinds.draft.schema.json):
 
 - 3 component kinds;
 - 24 beat kinds, each with the motion it acts out;
-- 8 kinds of value a contract shows, each with where it stands, its height and its glyph;
+- 9 kinds of value a contract shows, each with where it stands, its height and its glyph;
+- 12 charts, each with what it reads (rows of a table, figures, or a count), the columns it needs and what stands under it: gauge, radar and meters (a figure against its maximum or rule), bars and dots (figures on one scale), bridge (a total built from additions and deductions), funnel (each figure a share of the first), rings (percentages as concentric arcs), range (a span with marks and a figure now), diverge (bars either side of zero), donut (a count by category) and waffle (a cell per row, grouped);
+- the statuses a result takes (good, warn, bad);
 - the three ways an invoked capability is presented;
-- the rules a draft is derived by, the tones, the layout's sizes and every word the stages say.
+- the rules a draft is derived by, the tones, the layout's and the charts' sizes, and every word the stages and charts say.
 
-A new beat kind, component kind or kind of value is a new entry there and its look in the stylesheet, never code.
+A new beat kind, component kind or kind of value is a new entry there and its look in the stylesheet, never code. A new chart is an entry there, its layout in `scripts/chart.mjs` and its look in the stylesheet.
 
 **Two are authored**, as the two-pages rule asks:
 
@@ -78,7 +82,9 @@ So nothing the estate runs is invisible before anyone writes a contract, and aut
 - **The scenario circuit:** a step for every declared operation, and none for an operation the circuit lacks. The exception is a step marked `ran`, for an operation a kept run executed that the declaration no longer has. Every folded step folds into a beat in the same stage.
 - **Every kept run:** a step for every operation that ran. A step whose operation the run's graph made a call says how the invoked capability appears; a step that called nothing says nothing.
 - **The vocabulary:** every beat, component and value kind is declared, every glyph is one of the app's, and every emblem is retained artwork.
-- **Where each value stands:** a panel stands under a stage or in a region, a region's panel waits for a capability the region gathers (and, with `by`, for one an operation of a kept run invoked), a document's part is selected only where a part is drawn, and a cell only for a fact.
+- **Where each value stands:** a panel stands under a stage or in a region, a region's panel waits for a capability the region gathers (and, with `by`, for one an operation of a kept run invoked), a document's part is selected only where a part is drawn, and a cell only for a fact or a chart's item.
+- **What each chart reads:** its form is the vocabulary's, it names what that form reads and nothing else (items, the show's own table, or a count of it), the table has the columns the form needs, only a bridge's items name steps and only a range's name roles, and its statuses and glyphs are declared.
+- **Where a kept outcome is read:** `cell` stands only on a region's panel, and names an operation a kept run of that capability ran.
 
 What the estate says that a contract draws as it is goes on the capability's alignment page as a note, beside its circuit. In run 321bffd5:
 
@@ -98,7 +104,11 @@ The run's structure and times are its kept timeline, read once from its events b
 
 The values are never kept. A stage names each value by a pointer into the run's output, and for a document there the part its contract selects. The server reads that output where the estate retains it (`scripts/live.mjs`, `readRunOutput`), sets each selected part as blocks (`scripts/document.mjs`: headings, paragraphs, list items and tables, each line as runs marked bold, italic or code), and holds the values in memory. The stage block draws those blocks with no code.
 
-Where the richer content comes from: the run's own output carries the report's whole document (27 KB), its validation checks and its model receipts, and that is where every panel reads. The run's events keep a step's payload inline for only 122 of its 1,518 cells, the rest by digest, so no panel reads them. The kept timeline does name the operation that invoked each execution (`fetch-financial-data`, `scrape-key-statistics`), which is how a source's panel fills as that source returns.
+A chart is laid out the same way, in memory. `scripts/chart.mjs` reads each figure in any of the forms the report writes (a dollar figure with a T or B suffix, a number with thousands separators, a multiple with an x, n/a) and lays the chart out to its panel's width as rectangles, paths, lines, words and glyphs, each with its class, plus a mark per figure with its tip (contract: `chart` in [contracts/live.draft.schema.json](contracts/live.draft.schema.json)). The stage block draws that as SVG, and the stylesheet shows a tip on hover or focus, so the page still has no script. Its sizes and words are the vocabulary's. Bars are one hue, the theme's accent, and touching segments keep a 2px gap. The colours were run through the dataviz palette validator against both themes' surfaces. The accent clears contrast in both. Green and red separate poorly for deuteranopia (ΔE 4.8 on the dark surface), which is why a status always carries its glyph and word.
+
+The app's own chart engine draws gauges, stats, time series, hourly bars and heatmaps. Some of these forms the app draws (a gauge), most it does not (radar, meters, ranked bars and dots, bridge, funnel, rings, range, diverging bars, donut, waffle), and a design never changes the app's source, so this design carries its own engine. Where bars fall either side of zero they take two hues, the accent for above and a warm orange for below (`--cx-warm`, #d9863c dark and #b35c1e light, with the light accent #4b53c4); that pair passed every check of the palette validator on both surfaces, and the build adds the warm token to the theme. Zero stands where the figures put it, at the left when none falls below it.
+
+Where the richer content comes from: the run's own output carries the report's whole document (27 KB), its validation checks and its model receipts, and that is where every panel reads. The run's events keep a step's payload inline for only 122 of its 1,518 cells, the rest by digest. One of those kept inline is what Finance15's financial data answered, its whole response (revenue, gross profit, EBITDA, cash flows, margins, growth, returns, the analysts' targets and rating), so the panels that name it read it there (`readRunEvents`, once, and only when a panel asks; about 3 s), finding the execution by the kept timeline and the outcome by its operation's cell. The statement pages and the price history Yahoo answered are kept by digest only, and no read reaches a digest, so no panel draws them. The kept timeline does name the operation that invoked each execution (`fetch-financial-data`, `scrape-key-statistics`), which is how a source's panel fills as that source returns.
 
 That uses a generic piece added to the workspace layer, `live` in a layer's `data/layer.json`:
 
@@ -112,8 +122,8 @@ That uses a generic piece added to the workspace layer, `live` in a layer's `dat
 | What | Bytes | Grows with |
 |---|---|---|
 | A run's timeline | 53 KB for 36 executions and 227 operation runs | the run's executions and operations, never its values |
-| A run's stage | 84 KB | the same |
-| A run's values, held in memory | 75 KB (the report's document set as blocks, and every selected part) | the documents the output carries |
+| A run's stage | 104 KB | the same |
+| A run's values, held in memory | 129 KB (the report's document set as blocks, every selected part, and the twelve charts' drawings, 68 KB), read in about 2.5 s: the output once and the events once | the documents the output carries, a chart's rows, and the kept outcomes a panel names |
 | A UI/UX contract | 1 to 6 KB (36 KB for all 15) | the capability's operations |
 | An alignment stage | 3 to 15 KB (136 KB for all 15) | the same |
 
@@ -127,6 +137,7 @@ sfx-platform builds this in its own source, from its own copies of the contracts
 2. **The alignment check as a contract-driven test,** run over every contract against its capability and the platform's retained runs.
 3. **The stage drawn live from the run's events** as they arrive, instead of from a kept timeline. A beat lights on its cell's testimony, and a card or tile opens on a nested invocation.
 4. **Each invoked capability's own output, per execution.** Today the run's events keep a payload inline for only some cells and the rest by digest, so this design shows values only from the run's own output (the objective's, and the report's inside it, whose document records each source). A tile showing its own retrieval as it lands, for a capability whose caller keeps no such record, needs the estate to retain each execution's output, read through the existing output and evidence operations.
+5. **The twelve charts in the platform's own chart engine:** gauge, radar, meters, bars, dots, bridge, funnel, rings, range, diverge, donut and waffle, laid out from the figures as `scripts/chart.mjs` lays them out, each mark with its tip and the figures as a table under the chart, a status always with its glyph and word, and the warm token for figures below zero.
 
 ## Files
 
@@ -137,6 +148,6 @@ sfx-platform builds this in its own source, from its own copies of the contracts
 - `scripts/`:
   - `model.mjs` reads it all;
   - `derive.mjs`, `align.mjs` and `stage.mjs` derive, check and lay out;
-  - `read-timeline.mjs` and `live.mjs` read the run, and `document.mjs` sets a document's selected parts as blocks;
+  - `read-timeline.mjs` and `live.mjs` read the run, `document.mjs` sets a document's selected parts as blocks, and `chart.mjs` lays out its charts;
   - `serve.mjs` and `check.mjs` serve and check it.
 - `styles/experience.css`: how it looks and moves, in Dark and Light.

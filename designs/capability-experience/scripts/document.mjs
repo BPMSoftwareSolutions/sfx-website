@@ -140,13 +140,13 @@ export function select(md, sel) {
   return out.length ? { blocks: out } : null;
 }
 
-/** A table with only the rows whose column is or starts with the words given, and only the columns named, in their order. @param {any} t @param {any} sel */
+/** A table with only the rows whose column is or starts with the words given (and is none of those it names not), and only the columns named, in their order. @param {any} t @param {any} sel */
 function shape(t, sel) {
   const col = (/** @type {string} */ name) => t.head.findIndex((/** @type {any} */ h) => plain(h.runs) === name);
   let rows = t.rows;
   if (sel.rows) {
     const k = col(sel.rows.column);
-    rows = k < 0 ? [] : rows.filter((/** @type {any} */ r) => { const v = plain(r.cells[k]?.runs ?? []); return (sel.rows.is == null || v === sel.rows.is) && (sel.rows.starts == null || v.startsWith(sel.rows.starts)); });
+    rows = k < 0 ? [] : rows.filter((/** @type {any} */ r) => { const v = plain(r.cells[k]?.runs ?? []); return (sel.rows.is == null || v === sel.rows.is) && (sel.rows.starts == null || v.startsWith(sel.rows.starts)) && !(sel.rows.not ?? []).includes(v); });
   }
   if (!sel.columns) return { head: t.head, rows };
   const ks = sel.columns.map(col).filter((/** @type {number} */ k) => k >= 0);
